@@ -15,24 +15,21 @@
     "run_worker_first": ["/api/*", "/files/*"]
   },
 
-  // TODO(parent): after creating the D1 database, replace database_id
-  // with the real ID from `npx wrangler d1 create learning-progress`.
-  // Until then the API returns 501 and the frontend uses localStorage.
+  // D1 database "learning-progress" (progress sync).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "learning-progress",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "173dab9d-5c49-43b5-8fa7-b709bb7e7af7"
     }
   ],
 
-  // TODO(parent): create the R2 bucket `learning-files`
-  // (`npx wrangler r2 bucket create learning-files`) and upload PDFs
-  // from r2-files/ into it. Bucket name is the only config needed.
-  "r2_buckets": [
+  // KV namespace "learning-files" holds PDF resources (R2 is not
+  // enabled on this account; KV values up to 25 MiB are plenty).
+  "kv_namespaces": [
     {
       "binding": "FILES",
-      "bucket_name": "learning-files"
+      "id": "4876c158ecbb45d8b7a988780005009d"
     }
   ]
 }

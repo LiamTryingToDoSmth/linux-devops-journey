@@ -5,14 +5,14 @@
 //   GET    /api/progress          -> { items: { key: {value, updated_at} } }
 //   PUT    /api/progress          -> { key, value } upsert one item
 //   DELETE /api/progress?key=...  -> delete one item
-//   GET    /files/<name>          -> stream object from R2 (PDFs)
+//   GET    /files/<name>          -> stream file from KV (PDFs)
 //   everything else               -> static assets (SPA fallback)
 //
 // Auth is expected to be Cloudflare Access in front of the whole site
 // (see README). There is deliberately no login code here: Access
 // rejects unauthenticated requests before they reach this Worker.
 //
-// If the D1 / R2 bindings are not configured yet, the API answers 501
+// If the D1 / KV bindings are not configured yet, the API answers 501
 // and the frontend transparently falls back to localStorage.
 
 const JSON_HEADERS = {
@@ -91,27 +91,42 @@ async function handleFile(request, env, pathname) {
     return json({ error: "method not allowed" }, 405);
   }
   if (!env.FILES) {
-    return json({ error: "R2 binding FILES not configured yet" }, 501);
+    return json({ error: "KV binding FILES not configured yet" }, 501);
   }
   const name = decodeURIComponent(pathname.slice("/files/".length));
   // No directory traversal, no nested tricks: flat file names only.
   if (!name || name.includes("/") || name.includes("..")) {
     return json({ error: "invalid file name" }, 400);
   }
-  const object = await env.FILES.get(name);
-  if (!object) return json({ error: "file not found", name }, 404);
+  let data = await env.FILES.get(name, { type: "arrayBuffer" });
+  if (!data) {
+    // Large files may be stored in chunks: <name>.parts = count,
+    // <name>.part0 .. <name>.partN-1 = raw bytes.
+    const count = parseInt(await env.FILES.get(`${name}.parts`) ?? "0", 10);
+    if (count > 0 && count <= 200) {
+      const chunks = await Promise.all(
+        Array.from({ length: count }, (_, i) =>
+          env.FILES.get(`${name}.part${i}`, { type: "arrayBuffer" }))
+      );
+      if (chunks.every(Boolean)) {
+        const total = chunks.reduce((n, c) => n + c.byteLength, 0);
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) { merged.set(new Uint8Array(c), offset); offset += c.byteLength; }
+        data = merged.buffer;
+      }
+    }
+  }
+  if (!data) return json({ error: "file not found", name }, 404);
 
   const ext = name.split(".").pop().toLowerCase();
   const headers = new Headers();
-  headers.set("content-type", object.httpMetadata?.contentType || CONTENT_TYPES[ext] || "application/octet-stream");
+  headers.set("content-type", CONTENT_TYPES[ext] || "application/octet-stream");
   headers.set("content-disposition", `inline; filename="${name}"`);
+  headers.set("content-length", String(data.byteLength));
   // Private site: let the browser cache, never shared caches.
   headers.set("cache-control", "private, max-age=3600");
-  headers.set("etag", object.httpEtag);
-  if (request.headers.get("if-none-match") === object.httpEtag) {
-    return new Response(null, { status: 304, headers });
-  }
-  return new Response(request.method === "HEAD" ? null : object.body, { headers });
+  return new Response(request.method === "HEAD" ? null : data, { headers });
 }
 
 export default {

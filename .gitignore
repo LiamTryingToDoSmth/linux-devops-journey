@@ -4,8 +4,8 @@ node_modules/
 .dev.vars
 .dev.vars.*
 
-# PDF binaries live in R2, never in git.
-# Upload the contents of r2-files/ to the R2 bucket instead (see README).
+# PDF binaries live in KV, never in git.
+# Upload the contents of r2-files/ to the KV namespace instead (see README).
 r2-files/
 *.pdf
 

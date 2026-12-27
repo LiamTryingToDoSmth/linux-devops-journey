@@ -8,14 +8,14 @@ glossary) and search. Explanations in Burmese, technical terms in
 English, light theme, mobile-friendly.
 
 **Stack:** Cloudflare Workers + Static Assets, D1 (progress sync),
-R2 (PDF files), Cloudflare Access (private login). No build step —
+KV (PDF files), Cloudflare Access (private login). No build step —
 plain HTML/CSS/JS in `public/`.
 
 ```
 learning-website/
-├── wrangler.jsonc          Worker + assets + D1/R2 bindings
+├── wrangler.jsonc          Worker + assets + D1/KV bindings
 ├── schema.sql              D1 schema (progress key/value table)
-├── src/index.js            Worker: /api/* (D1), /files/* (R2), else assets
+├── src/index.js            Worker: /api/* (D1), /files/* (KV), else assets
 ├── public/
 │   ├── index.html          SPA shell
 │   ├── css/styles.css
@@ -27,20 +27,20 @@ learning-website/
 │       ├── week-01.json    Week 1 full interactive lesson
 │       ├── notes/week-01.md
 │       └── library.json    PDFs, cheat sheets, glossary
-└── r2-files/               ⚠️ NOT in git (.gitignore) — PDFs for R2 upload
+└── r2-files/               ⚠️ NOT in git (.gitignore) — PDFs for KV upload
     └── week-01-study.pdf
 ```
 
-> **PDFs are binaries and never go in git.** They live in the R2 bucket
+> **PDFs are binaries and never go in git.** They live in the KV namespace
 > and are served by the Worker at `/files/<name>`. The local copies to
 > upload sit in `r2-files/` (gitignored). Upload each one, e.g.:
 >
 > ```bash
-> npx wrangler r2 object put learning-files/week-01-study.pdf \
->   --file=r2-files/week-01-study.pdf --content-type=application/pdf
+> npx wrangler kv key put --namespace-id=4876c158ecbb45d8b7a988780005009d \
+>   week-01-study.pdf --path=r2-files/week-01-study.pdf
 > ```
 >
-> (or drag-and-drop in the Cloudflare dashboard → R2 → learning-files).
+> (R2 is not enabled on this account, so PDFs live in KV; the Worker also reassembles chunked uploads <name>.part0… with a <name>.parts count.)
 
 ## Deploy
 
@@ -49,7 +49,7 @@ learning-website/
 ```bash
 npx wrangler login
 npx wrangler d1 create learning-progress     # prints database_id
-npx wrangler r2 bucket create learning-files
+# KV namespace learning-files already created: 4876c158ecbb45d8b7a988780005009d
 ```
 
 Paste the printed `database_id` into `wrangler.jsonc`
@@ -58,11 +58,11 @@ upload the Week 1 PDF:
 
 ```bash
 npm run db:init:remote
-npx wrangler r2 object put learning-files/week-01-study.pdf \
-  --file=r2-files/week-01-study.pdf --content-type=application/pdf
+npx wrangler kv key put --namespace-id=4876c158ecbb45d8b7a988780005009d \
+  week-01-study.pdf --path=r2-files/week-01-study.pdf
 ```
 
-Until D1/R2 exist the site still works: `/api/*` and `/files/*`
+Until D1/KV exist the site still works: `/api/*` and `/files/*`
 return 501 and progress falls back to localStorage on each device.
 
 ### 2a. Deploy via Workers Builds (recommended — auto-deploy on push)
@@ -80,7 +80,7 @@ npm install
 npm run deploy        # npx wrangler deploy
 ```
 
-Local dev: `npm run dev` (wrangler dev, with local D1/R2 emulation;
+Local dev: `npm run dev` (wrangler dev, with local D1/KV emulation;
 run `npm run db:init:local` once first).
 
 ### 3. Make it private — Cloudflare Access
@@ -114,7 +114,7 @@ newer `updated_at` wins. Footer shows "synced (cloud)" or
 2. Create `public/content/notes/week-<nn>.md` (Markdown).
 3. In `public/content/roadmap.json`, set that week's
    `"status": "available"`.
-4. PDF: put the file in `r2-files/`, upload it to R2 (command above),
+4. PDF: put the file in `r2-files/`, upload it to KV (command above),
    add it to the week's `resources` and to `library.json` → `pdfs`.
 5. Commit + push → Workers Builds redeploys. Done.
 
