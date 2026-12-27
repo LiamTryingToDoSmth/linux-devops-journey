@@ -1,0 +1,38 @@
+{
+  // Private Learning Website — Cloudflare Workers + Static Assets
+  // Deploy: Workers Builds (Git integration) or `npx wrangler deploy`
+  "name": "linux-devops-learning",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+
+  // Static frontend in public/. SPA fallback serves index.html for
+  // unknown paths; /api/* and /files/* always go to the Worker first.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/files/*"]
+  },
+
+  // TODO(parent): after creating the D1 database, replace database_id
+  // with the real ID from `npx wrangler d1 create learning-progress`.
+  // Until then the API returns 501 and the frontend uses localStorage.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learning-progress",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+
+  // TODO(parent): create the R2 bucket `learning-files`
+  // (`npx wrangler r2 bucket create learning-files`) and upload PDFs
+  // from r2-files/ into it. Bucket name is the only config needed.
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "learning-files"
+    }
+  ]
+}
