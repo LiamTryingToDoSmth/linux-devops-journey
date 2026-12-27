@@ -77,6 +77,10 @@ async function handleProgress(request, env) {
 }
 
 const CONTENT_TYPES = {
+  html: "text/html; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  json: "application/json; charset=utf-8",
   pdf: "application/pdf",
   md: "text/markdown; charset=utf-8",
   txt: "text/plain; charset=utf-8",
@@ -85,6 +89,25 @@ const CONTENT_TYPES = {
   jpeg: "image/jpeg",
   zip: "application/zip",
 };
+
+// Read a KV value as bytes, reassembling chunked uploads
+// (<key>.parts = count, <key>.part0..N-1 = raw bytes).
+async function kvBytes(env, key) {
+  const direct = await env.FILES.get(key, { type: "arrayBuffer" });
+  if (direct) return direct;
+  const count = parseInt((await env.FILES.get(`${key}.parts`)) ?? "0", 10);
+  if (!(count > 0 && count <= 200)) return null;
+  const chunks = await Promise.all(
+    Array.from({ length: count }, (_, i) =>
+      env.FILES.get(`${key}.part${i}`, { type: "arrayBuffer" }))
+  );
+  if (!chunks.every(Boolean)) return null;
+  const total = chunks.reduce((n, c) => n + c.byteLength, 0);
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) { merged.set(new Uint8Array(c), offset); offset += c.byteLength; }
+  return merged.buffer;
+}
 
 async function handleFile(request, env, pathname) {
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -98,25 +121,7 @@ async function handleFile(request, env, pathname) {
   if (!name || name.includes("/") || name.includes("..")) {
     return json({ error: "invalid file name" }, 400);
   }
-  let data = await env.FILES.get(name, { type: "arrayBuffer" });
-  if (!data) {
-    // Large files may be stored in chunks: <name>.parts = count,
-    // <name>.part0 .. <name>.partN-1 = raw bytes.
-    const count = parseInt(await env.FILES.get(`${name}.parts`) ?? "0", 10);
-    if (count > 0 && count <= 200) {
-      const chunks = await Promise.all(
-        Array.from({ length: count }, (_, i) =>
-          env.FILES.get(`${name}.part${i}`, { type: "arrayBuffer" }))
-      );
-      if (chunks.every(Boolean)) {
-        const total = chunks.reduce((n, c) => n + c.byteLength, 0);
-        const merged = new Uint8Array(total);
-        let offset = 0;
-        for (const c of chunks) { merged.set(new Uint8Array(c), offset); offset += c.byteLength; }
-        data = merged.buffer;
-      }
-    }
-  }
+  const data = await kvBytes(env, name);
   if (!data) return json({ error: "file not found", name }, 404);
 
   const ext = name.split(".").pop().toLowerCase();
@@ -151,7 +156,31 @@ export default {
       return json({ error: "internal error", detail: String(err?.message ?? err) }, 500);
     }
 
-    // Static assets + SPA fallback (configured in wrangler.jsonc).
-    return env.ASSETS.fetch(request);
+    // Static assets: prefer the Workers Static Assets binding (when
+    // deployed via wrangler / Workers Builds). When the Worker was
+    // deployed directly via API without assets, serve the same files
+    // from KV under asset:<path> keys, with SPA fallback to index.
+    if (env.ASSETS) {
+      const res = await env.ASSETS.fetch(request);
+      if (res.status !== 404) return res;
+    }
+    if (env.FILES && (request.method === "GET" || request.method === "HEAD")) {
+      const path = pathname === "/" ? "/index.html" : pathname;
+      if (!path.includes("..")) {
+        let data = await kvBytes(env, `asset:${path}`);
+        let served = path;
+        if (!data) { data = await kvBytes(env, "asset:/index.html"); served = "/index.html"; }
+        if (data) {
+          const ext = served.split(".").pop().toLowerCase();
+          return new Response(request.method === "HEAD" ? null : data, {
+            headers: {
+              "content-type": CONTENT_TYPES[ext] || "application/octet-stream",
+              "cache-control": "private, max-age=300",
+            },
+          });
+        }
+      }
+    }
+    return json({ error: "not found" }, 404);
   },
 };
