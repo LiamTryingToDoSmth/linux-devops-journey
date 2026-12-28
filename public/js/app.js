@@ -593,3 +593,29 @@
     await route();
   })();
 })();
+
+  // ---- top bar: search toggle (mobile) + hide on scroll down ----
+  (function () {
+    const bar = document.querySelector(".topbar");
+    const toggle = document.getElementById("search-toggle");
+    const form = document.getElementById("search-form");
+    const input = document.getElementById("search-input");
+    if (toggle && form) {
+      toggle.addEventListener("click", () => {
+        const open = form.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(open));
+        if (open && input) input.focus();
+      });
+      form.addEventListener("submit", () => form.classList.remove("open"));
+    }
+    if (bar) {
+      let lastY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        const y = window.scrollY;
+        const searching = form && form.classList.contains("open");
+        if (!searching && y > 120 && y > lastY + 4) bar.classList.add("hidden");
+        else if (y < lastY - 4 || y <= 120) bar.classList.remove("hidden");
+        lastY = y;
+      }, { passive: true });
+    }
+  })();

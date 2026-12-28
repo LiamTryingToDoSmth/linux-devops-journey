@@ -61,6 +61,14 @@ code {
   padding: 12px 20px;
   background: var(--secondary);
   color: #fff;
+  transition: transform .25s ease;
+}
+.topbar.hidden { transform: translateY(-100%); }
+.search-toggle {
+  display: none; flex: none; margin-left: auto;
+  background: rgba(255,255,255,.14); color: #fff; border: 0;
+  width: 36px; height: 36px; border-radius: 999px;
+  font-size: 20px; line-height: 1; cursor: pointer;
 }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; }
 .brand:hover { text-decoration: none; color: #fff; }
@@ -306,14 +314,21 @@ mark { background: #f6d9c4; padding: 0 2px; border-radius: 3px; }
 .pdf-link .pdf-open { margin-left: auto; flex: none; color: var(--accent); font-weight: 800; white-space: nowrap; }
 
 @media (max-width: 640px) {
-  .topbar { gap: 8px 10px; padding: 10px 14px; }
-  .brand { font-size: 15px; gap: 8px; }
-  .brand-mark { padding: 4px 7px; font-size: 14px; border-radius: 8px; }
+  /* One-line bar: brand + nav + search toggle. Search opens below. */
+  .topbar { gap: 8px; padding: 8px 12px; flex-wrap: nowrap; }
+  .brand { font-size: 14px; gap: 7px; min-width: 0; }
+  .brand-mark { padding: 4px 6px; font-size: 13px; border-radius: 7px; flex: none; }
+  .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-text small { display: none; }
-  .topnav { margin-left: auto; order: 2; }
-  .topnav a { padding: 5px 10px; font-size: 14px; }
-  .searchbox { order: 3; flex: 1 1 100%; }
-  .searchbox input { width: 100%; max-width: none; padding: 7px 14px; font-size: 14px; }
+  .topnav { margin-left: auto; order: 2; flex: none; }
+  .topnav a { padding: 5px 8px; font-size: 13.5px; }
+  .search-toggle { display: block; order: 3; margin-left: 0; width: 34px; height: 34px; }
+  .searchbox {
+    order: 4; display: none; position: absolute; left: 0; right: 0; top: 100%;
+    padding: 10px 12px; background: var(--secondary);
+  }
+  .searchbox.open { display: block; }
+  .searchbox input { width: 100%; max-width: none; padding: 8px 14px; font-size: 14px; }
   .container { padding: 24px 14px 48px; }
   .hero { padding: 24px 20px; }
   .hero h1 { font-size: 23px; }
