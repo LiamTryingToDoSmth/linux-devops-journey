@@ -94,392 +94,565 @@
     {
       "id": "q1",
       "type": "mcq",
-      "topic": "DNS Basics",
-      "question": "DNS ရဲ့ အလုပ်က ဘာလဲ?",
+      "topic": "DNS Diagnosis",
+      "question": "15:40 မှာ facebook.com ကို user အများစု resolve မရတော့ပေမယ့် server process တွေ run နေဆဲပါ။ ဒီ symptom နဲ့ အကိုက်ဆုံးက ဘယ်အလွှာ ပျက်တာလဲ?",
       "options": [
-        "Email ပို့တာ",
-        "Domain နာမည်ကို IP address အဖြစ် ပြောင်းပေးတာ",
-        "Website ဆောက်တာ",
-        "File သိမ်းတာ"
+        "Web server process တွေ crash ပြီး port ပိတ်သွားတာ",
+        "Authoritative DNS ဆီ သွားတဲ့ BGP route ပျောက်သွားတာ",
+        "TLS certificate သက်တမ်းကုန်ပြီး handshake ရပ်သွားတာ",
+        "Database က read-only ဖြစ်ပြီး page မဆောက်နိုင်တာ"
       ],
       "answer": 1,
-      "explain": "DNS က internet ရဲ့ လိပ်စာစာအုပ်ပါ။"
+      "explain": "Server run နေပေမယ့် DNS route မရှိရင် user က အဲဒီ server ဆီ စတင်ရောက်ဖို့တောင် လမ်းမရှိဘူး။",
+      "optionExplains": [
+        "Process crash ဆိုရင် DNS resolve ရပြီးမှ connection refused လို error မြင်ရမယ်။ App crash case မှာတော့ ဒါက အဓိက စစ်ရမယ့်အချက် ဖြစ်တယ်။",
+        "ဒီ case မှာ DNS server တွေ အသက်ရှင်ပေမယ့် BGP ကြေညာချက် ရုပ်သိမ်းခံရလို့ resolver က သူတို့ဆီ မရောက်နိုင်ဘူး။",
+        "Cert ကုန်ရင် IP ရောက်ပြီးမှ TLS warning ပြမယ်၊ resolve ကိုယ်တိုင် မပျောက်ဘူး။ HTTPS expiry case မှာတော့ ဒါကို အရင် စစ်သင့်တယ်။",
+        "DB ပြဿနာဆိုရင် DNS နဲ့ TCP ရောက်ပြီး app error/5xx ပြမယ်။ Backend data layer ပျက်တဲ့ case မှာတော့ ဒါက မှန်တဲ့ ဦးတည်ချက် ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "DNS Records",
-      "question": "A record က ဘာကို ညွှန်းလဲ?",
+      "question": "William ရဲ့ domain ကို VPS IP အသစ်ဆီ ညွှန်းချင်တယ်၊ mail က တခြား provider မှာ ဆက်ရှိရမယ်။ ဘယ် record ကို ပြင်ရမလဲ?",
       "options": [
-        "Domain ကို IPv4 address ဆီ",
-        "Text မှတ်ချက်",
-        "တခြား domain",
-        "Mail server"
+        "MX record ကို IP အသစ်ဆီ ပြောင်းပြီး A ကို ထားတာ",
+        "CNAME ကို IP address တိုက်ရိုက် ထည့်ပြီး A ကို ဖျက်တာ",
+        "TXT record မှာ IP အသစ်ရေးပြီး resolver ကို ဖတ်ခိုင်းတာ",
+        "A record ကို IP အသစ်ဆီ ပြောင်းပြီး MX ကို မထိဘဲ ထားတာ"
       ],
-      "answer": 0,
-      "explain": "A က IPv4, AAAA က IPv6, CNAME က တခြား နာမည်၊ MX က mail ပါ။"
+      "answer": 3,
+      "explain": "Web traffic အတွက် A က IPv4 ကို ညွှန်းတယ်၊ MX က mail လမ်းကြောင်းသီးခြားပါ။",
+      "optionExplains": [
+        "MX က mail server ကို ညွှန်းတာမို့ web IP ပြောင်းဖို့ မဟုတ်ဘူး။ Mail provider ပြောင်းတဲ့ case မှာတော့ MX ကို ပြင်ရတယ်။",
+        "CNAME က တခြား hostname ကို ညွှန်းရတာဖြစ်ပြီး IP တိုက်ရိုက် ထည့်လို့ မရဘူး။ Subdomain ကို main domain နောက် လိုက်စေချင်တဲ့ case မှာ CNAME အသုံးဝင်တယ်။",
+        "TXT က verification/SPF လို text အတွက်ပဲ၊ routing မလုပ်ဘူး။ Domain ownership သက်သေပြတဲ့ case မှာတော့ TXT လိုအပ်တယ်။",
+        "A ပြောင်းရင် website က VPS အသစ်ဆီ သွားပြီး MX မထိလို့ mail မပျက်ဘူး။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "dig",
-      "question": "dig command က ဘာလုပ်တာလဲ?",
+      "question": "User တချို့က site ရပြီး တချို့က SERVFAIL ရနေတယ်။ TTL မကုန်သေးတဲ့ cache ကြောင့်လား၊ authoritative ပျက်တာလား ခွဲဖို့ အကောင်းဆုံး စစ်နည်းက?",
       "options": [
-        "Server restart",
-        "File ရှာတာ",
-        "Port ဖွင့်တာ",
-        "DNS အဖြေ စစ်တာ"
+        "dig နဲ့ authoritative ကို တိုက်ရိုက် မေးကြည့်တာ",
+        "ကိုယ့် laptop မှာ browser refresh အကြိမ်ကြိမ် လုပ်ကြည့်တာ",
+        "Server ပေါ်မှာ ss -tlnp နဲ့ listening port စာရင်း ကြည့်တာ",
+        "curl -I နဲ့ HTTP status ကိုပဲ အထပ်ထပ် စစ်ကြည့်တာ"
       ],
-      "answer": 3,
-      "explain": "dig domain က DNS resolve ဖြစ်လား၊ ဘယ် IP ပြန်လာလဲ ပြတယ်။"
+      "answer": 0,
+      "explain": "Cache ကျန်သူ ရနေတာနဲ့ authoritative ပျောက်တာကို ခွဲဖို့ resolver အမျိုးမျိုးနဲ့ တိုက်ရိုက် query လိုတယ်။",
+      "optionExplains": [
+        "Authoritative ကို တိုက်ရိုက်မေးလို့ မရရင် ပြဿနာက cache မဟုတ်ဘဲ DNS လမ်းကြောင်း ကိုယ်တိုင် ဖြစ်ကြောင်း သိရတယ်။",
+        "Browser cache တစ်ခုတည်းက ကမ္ဘာလုံးဆိုင်ရာ DNS အခြေအနေကို မပြနိုင်ဘူး။ ကိုယ့်စက်တစ်ခုတည်း ပြဿနာလား စစ်တဲ့ case မှာတော့ refresh က အစပဲ ဖြစ်နိုင်တယ်။",
+        "ss က port နားထောင်မှုကို ပြပေမယ့် DNS resolve ဖြစ်မဖြစ် မပြောဘူး။ App port လွဲနေတဲ့ 502 case မှာတော့ ss က အဓိက tool ဖြစ်တယ်။",
+        "curl က DNS ရပြီးမှ HTTP စစ်တာမို့ SERVFAIL ရဲ့ အကြောင်းကို မခွဲနိုင်ဘူး။ Site တက်ပြီး status မှားတဲ့ case မှာတော့ curl -I က သင့်တော်တယ်။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "BGP",
-      "question": "BGP ရဲ့ အလုပ်က ဘာလဲ?",
+      "question": "DNS server IP တွေ မပြောင်းဘူး၊ process လည်း run နေတယ်၊ ဒါပေမယ့် ပြင်ပ network တွေက အဲဒီ IP ဆီ packet မပို့နိုင်ဘူး။ ဘာပျောက်သွားတာလဲ?",
       "options": [
-        "Email ပို့တာ",
-        "Network တွေက IP prefix တွေကို ကြေညာပြီး routing လမ်း သတ်မှတ်တာ",
-        "Encryption",
-        "Website host လုပ်တာ"
+        "DNS record ထဲက A record တန်ဖိုး ပြောင်းသွားတာ",
+        "Server ရဲ့ private key သက်တမ်း ကုန်သွားတာ",
+        "အဲဒီ IP prefix အတွက် BGP ကြေညာချက် (route) ပျောက်သွားတာ",
+        "Firewall က port 443 ကိုပဲ ရွေးပြီး ပိတ်လိုက်တာ"
       ],
-      "answer": 1,
-      "explain": "BGP ကြေညာချက် မရှိရင် IP ရှိပေမယ့် လမ်း မရှိဘူး။"
+      "answer": 2,
+      "explain": "IP ရှိရုံနဲ့ မလုံလောက်ဘူး၊ တခြား AS တွေက အဲဒီ prefix ဆီ လမ်းသိဖို့ BGP ကြေညာချက် လိုတယ်။",
+      "optionExplains": [
+        "A record ပြောင်းရင် resolver က IP အဟောင်း/အသစ် တစ်ခုခု ပြန်ပေးဦးမယ်။ IP migration မှားတဲ့ case မှာတော့ A record ကို စစ်ရတယ်။",
+        "Private key ပြဿနာက TLS handshake မှာ ပြပြီး packet လမ်းကြောင်းကို မဖျက်ဘူး။ Certificate case မှာတော့ key ကို စစ်သင့်တယ်။",
+        "Route ရုပ်သိမ်းရင် IP က တည်ရှိနေပေမယ့် internet က ဘယ်လမ်းက သွားရမလဲ မသိတော့ဘူး။",
+        "443 ပိတ်ရင် DNS resolve ရပြီး TCP ပဲ ပျက်မယ်။ Firewall rule မှားတဲ့ case မှာတော့ ဒါက အဓိက သံသယ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Facebook outage က ဘယ်လောက် ကြာခဲ့လဲ?",
+      "topic": "MTTR Numbers",
+      "question": "Backbone ပြတ်တာက 15:39၊ route ပြန်ရတာက 21:00 လောက်ပါ။ ပြဿနာ စဖြစ်ချိန်က မိနစ်ပိုင်းပဲ ဆိုရင် ၅ နာရီကျော် ကြာရတဲ့ အဓိက အကြောင်းကို ဘယ်လို ချုပ်ပြောမလဲ?",
       "options": [
-        "၂၇ မိနစ်",
-        "၆ နာရီခန့်",
-        "၁၈ နာရီ",
-        "၁ နာရီ"
+        "DNS TTL က ၅ နာရီ သတ်မှတ်ထားလို့ cache ကြာကြာ စောင့်ရတာ",
+        "Server တွေက data ပြန်ဆောက်ဖို့ ၅ နာရီ အချိန်ယူခဲ့ရတာ",
+        "Recovery လမ်းက ပျက်နေတဲ့ network ပေါ် မှီခိုနေလို့",
+        "BGP protocol ကိုယ်တိုင်က route ပြန်ပျံ့ဖို့ အမြဲ ၅ နာရီ ကြာတာ"
       ],
-      "answer": 1,
-      "explain": "15:39 ကနေ 21:00 ကျော် အထိ ၆ နာရီခန့်ပါ။"
+      "answer": 2,
+      "explain": "MTTR ကို ဆုံးဖြတ်တာ ပြဿနာအရွယ်မဟုတ်ဘဲ recovery လမ်းရဲ့ လွတ်ကင်းမှုပါ။",
+      "optionExplains": [
+        "TTL က user cache ပျံ့နှုန်းကို ထိပေမယ့် route ပြန်ကြေညာဖို့ ၅ နာရီ မတားဘူး။ IP ပြောင်းပြီးနောက် user တချို့ အဟောင်းရောက်နေတဲ့ case မှာ TTL က အဓိက ဖြစ်တယ်။",
+        "Data loss မရှိခဲ့ဘူး၊ server တွေ run နေဆဲပါ။ Disk ပျက်ပြီး restore လုပ်ရတဲ့ case မှာတော့ data ပြန်ဆောက်ချိန်က MTTR ကို ဆုံးဖြတ်တယ်။",
+        "Remote tool တွေ DNS/network ပေါ် မှီခိုနေလို့ လူကိုယ်တိုင် သွားရပြီး အဲဒါက အချိန်အများစုကို စားသွားတယ်။",
+        "BGP convergence က ပုံမှန် ဒီလောက် မကြာဘူး။ Route flap များတဲ့ network case မှာတော့ convergence ကို စဉ်းစားရတယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Server တွေက outage အတွင်း ဘာဖြစ်နေခဲ့လဲ?",
+      "topic": "Availability vs Data",
+      "question": "Outage ပြီးတော့ post/photo တွေ မပျောက်ဘဲ service ပြန်လာတယ်။ ဒါက ဘယ် failure အမျိုးအစားလဲ၊ ဘာကြောင့်လဲ?",
       "options": [
-        "ပိတ်သွားတယ်",
-        "Hack ခံရတယ်",
-        "Run နေဆဲပါ — ရောက်မရတာ ပြဿနာပါ",
-        "Data ပျောက်တယ်"
+        "Availability failure — data ရှိပေမယ့် ရောက်မရခဲ့တာ",
+        "Durability failure — data ပျောက်ပြီး backup က ပြန်ဆယ်ခဲ့တာ",
+        "Consistency failure — data တွေ နေရာအလိုက် မကိုက်ခဲ့တာ",
+        "Confidentiality failure — data တွေ ပြင်ပကို ပေါက်သွားတာ"
       ],
-      "answer": 2,
-      "explain": "Availability ပြဿနာပါ၊ data loss မဟုတ်ဘူး။"
+      "answer": 0,
+      "explain": "Server နဲ့ data ကျန်ပေမယ့် DNS/routing ပျောက်လို့ user မရောက်နိုင်ခဲ့တာပါ။",
+      "optionExplains": [
+        "Route ပြန်ရတာနဲ့ data ပြန်မဆောက်ရဘဲ service ပြန်လာတာက availability ပြဿနာမှန်း ပြတယ်။",
+        "Durability ဆိုရင် data ဆုံးပြီး restore လိုမယ်။ Disk ပျက်တဲ့ backup case မှာတော့ ဒါက အဓိက ဖြစ်တယ်။",
+        "Consistency ပြဿနာမှာ user ရောက်နိုင်ပေမယ့် အဖြေတွေ မကိုက်ဘူး။ Replication lag case မှာတော့ ဒါကို စစ်ရတယ်။",
+        "Confidentiality က data ပေါက်ကြားမှုဖြစ်ပြီး ဒီ case မှာ မဖြစ်ခဲ့ဘူး။ SSRF/IAM breach case မှာတော့ ဒါက အဓိက ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
-      "topic": "Health Check",
-      "question": "DNS server တွေက ဘာကြောင့် route ရုပ်သိမ်းခဲ့တာလဲ?",
+      "topic": "Health Check Design",
+      "question": "DNS site တစ်ခု ကျရင် route ရုပ်သိမ်းတာ မှန်ပေမယ့် site အားလုံး backbone ပြတ်ရင် အားလုံး ရုပ်သိမ်းမိတယ်။ ဒီ design ကို ဘယ်လို ပြင်သင့်လဲ?",
       "options": [
-        "Data center နဲ့ ဆက်မရရင် unhealthy လို့ သတ်မှတ်တဲ့ design rule ကြောင့်",
-        "Power ကြောင့်",
-        "Hacker ကြောင့်",
-        "Bug ကြောင့်"
+        "Health check ကို လုံးဝပိတ်ပြီး route ကို အမြဲ ကြေညာထားတာ",
+        "Check interval ကို ပိုမြန်အောင်လုပ်ပြီး မြန်မြန် ရုပ်သိမ်းတာ",
+        "DNS server အရေအတွက် နှစ်ဆတိုးပြီး rule ကို မပြောင်းဘဲ ထားတာ",
+        "အားလုံး unhealthy ဆိုရင် route ထိန်းတဲ့ global guard ထည့်တာ"
       ],
-      "answer": 0,
-      "explain": "Rule က ဒီဇိုင်းအတိုင်း အလုပ်လုပ်ခဲ့တယ် — ဒါပေမယ့် အားလုံး တစ်ပြိုင်နက် ဖြစ်သွားတယ်။"
+      "answer": 3,
+      "explain": "Local rule မှန်ပေမယ့် global failure မှာ အားလုံး ရုပ်သိမ်းတာကို တားတဲ့ guard လိုတယ်။",
+      "optionExplains": [
+        "Health check ပိတ်ရင် ကျတဲ့ site ဆီ traffic ဆက်သွားမယ်။ Site တစ်ခုတည်း stable ဖြစ်တဲ့ simple setup မှာတော့ static route က လုံလောက်နိုင်တယ်။",
+        "ပိုမြန်တဲ့ check က ဒီ case မှာ ပျောက်သွားမှုကိုပဲ မြန်စေမယ်။ Failover မြန်ဖို့ အရေးကြီးပြီး global failure မရှိတဲ့ case မှာတော့ interval တိုတာ အသုံးဝင်တယ်။",
+        "Server များလာလည်း တူညီ rule ကြောင့် အားလုံး တစ်ပြိုင်နက် ရုပ်သိမ်းဦးမယ်။ Capacity မလောက်တဲ့ case မှာတော့ server တိုးတာ မှန်တယ်။",
+        "Guard ရှိရင် တစ်နေရာကျရင် failover လုပ်နိုင်ပြီး အားလုံးကျရင်တော့ domain လုံးဝ မပျောက်အောင် ထိန်းနိုင်တယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
-      "topic": "CIDR",
-      "question": "10.0.0.0/24 မှာ host ဘယ်နှစ်လုံး သုံးလို့ရလဲ?",
+      "topic": "CIDR Planning",
+      "question": "Lab network အတွက် host ၂၀၀ လောက် လိုပြီး နောင် တိုးဖို့ နည်းနည်းကျန်ချင်တယ်။ ဘယ် subnet က အသင့်တော်ဆုံးလဲ?",
       "options": [
-        "24",
-        "10",
-        "256",
-        "254"
+        "/25 — usable host 126 လုံး ရပြီး ပိုကျစ်လစ်တယ်",
+        "/24 — usable host 254 လုံး ရပြီး ၂၀၀ ကို ကာမိတယ်",
+        "/16 — usable host 65,534 လုံး ရပြီး အများကြီး ကျန်တယ်",
+        "/30 — usable host 2 လုံး ရပြီး point-to-point အတွက် ကောင်းတယ်"
       ],
-      "answer": 3,
-      "explain": "256 လုံး စုစုပေါင်း၊ network နဲ့ broadcast ဖယ်ရင် 254 လုံး သုံးလို့ရတယ်။"
+      "answer": 1,
+      "explain": "/24 က 256 address ထဲက network/broadcast ဖယ်ရင် 254 usable ရတယ်။",
+      "optionExplains": [
+        "/25 က 126 ပဲ ရလို့ 200 host မလောက်ဘူး။ Host 100 အောက် network မှာတော့ /25 က သင့်တော်တယ်။",
+        "200 host လိုတာကို /24 က ကာမိပြီး အလွန်အကျွံ မကြီးဘဲ တိုးဖို့နေရာ ကျန်တယ်။",
+        "/16 က အလုပ်ဖြစ်ပေမယ့် lab အတွက် အလွန်ကြီးပြီး စီမံရခက်တယ်။ ကြီးမားတဲ့ corporate network ကို ခွဲဖို့ reserve လုပ်တဲ့ case မှာ အသုံးဝင်တယ်။",
+        "/30 က router နှစ်လုံး ဆက်ဖို့ပဲ သင့်တော်ပြီး 200 host မရဘူး။ Point-to-point link case မှာတော့ /30 က မှန်တယ်။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
-      "topic": "Private IP",
-      "question": "ဘယ်ဟာက private IP လဲ?",
+      "topic": "Private IP and NAT",
+      "question": "အိမ်က laptop က 192.168.1.10 ရပြီး website က မြင်တဲ့ IP က router ရဲ့ public IP ဖြစ်နေတယ်။ ဘာဖြစ်နေတာလဲ?",
       "options": [
-        "8.8.8.8",
-        "1.1.1.1",
-        "192.168.1.10",
-        "203.0.113.5"
+        "DNS က laptop IP ကို website IP အဖြစ် ပြောင်းပေးတာ",
+        "BGP က အိမ်တွင်း IP ကို internet မှာ ကြေညာပေးတာ",
+        "Proxy က laptop ကိုယ်စား website ကို cache လုပ်ပေးတာ",
+        "NAT က private IP ကို public IP အဖြစ် ဘာသာပြန်တာ"
       ],
-      "answer": 2,
-      "explain": "192.168.x, 10.x, 172.16-31.x က private ပါ။ NAT က ဘာသာပြန်ပေးတယ်။"
+      "answer": 3,
+      "explain": "Private IP က local network အတွင်းပဲ အလုပ်လုပ်ပြီး NAT က public ဘက်ကို ဘာသာပြန်တယ်။",
+      "optionExplains": [
+        "DNS က နာမည်ကို IP ပြောင်းတာပဲ၊ source IP ကို မဘာသာပြန်ဘူး။ Domain resolve မရတဲ့ case မှာ DNS ကို စစ်ရတယ်။",
+        "BGP က public prefix တွေကိုပဲ ကြေညာပြီး private IP ကို internet မှာ မကြေညာဘူး။ ISP routing case မှာတော့ BGP က အဓိက ဖြစ်တယ်။",
+        "Proxy ရှိရင်လည်း ဒီလို မြင်နိုင်ပေမယ့် အိမ်သုံး ပုံမှန် setup မှာ အကြောင်းက NAT ပါ။ Corporate web filtering case မှာတော့ proxy က မှန်တဲ့ ရှင်းပြချက် ဖြစ်တယ်။",
+        "192.168.x က private range ဖြစ်လို့ router NAT မရှိရင် internet က တိုက်ရိုက် မရောက်နိုင်ဘူး။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
-      "topic": "Ports",
-      "question": "HTTPS ရဲ့ port က ဘာလဲ?",
+      "topic": "Ports in Practice",
+      "question": "VPS မှာ website က HTTPS နဲ့ တက်ပြီး SSH လည်း ဝင်ရတယ်၊ ဒါပေမယ့် DNS query ကို ကိုယ်ပိုင် server က မဖြေဘူး။ Firewall မှာ ဘယ် port ကို အရင် သံသယရှိမလဲ?",
       "options": [
-        "22",
-        "80",
-        "53",
-        "443"
+        "Port 443 (HTTPS) — website တက်နေလို့ ထပ်စစ်တာ",
+        "Port 53 (DNS) — UDP/TCP နှစ်မျိုးလုံး ပိတ်မိနေလား စစ်တာ",
+        "Port 22 (SSH) — ဝင်ရနေလို့ rule ကို ပြန်ရေးတာ",
+        "Port 80 (HTTP) — redirect အလုပ်လုပ်လား အရင်ကြည့်တာ"
       ],
-      "answer": 3,
-      "explain": "443 က HTTPS, 80 က HTTP, 22 က SSH, 53 က DNS ပါ။"
+      "answer": 1,
+      "explain": "Service တစ်ခုချင်းစီက port သီးခြားသုံးလို့ အလုပ်လုပ်နေတဲ့ port ကို မထိဘဲ ပျက်တဲ့ service ရဲ့ port ကို စစ်ရမယ်။",
+      "optionExplains": [
+        "443 ရနေတာက HTTPS လမ်းကြောင်း ကောင်းကြောင်း ပြပြီးသား။ Website မတက်တဲ့ case မှာတော့ 443 ကို အရင် စစ်သင့်တယ်။",
+        "DNS က 53 ကို သုံးတာမို့ HTTPS/SSH ရနေတာက 53 ပွင့်ကြောင်း မအာမခံဘူး။",
+        "SSH ရနေရင် 22 ပွင့်နေပြီ။ Admin ဝင်မရတဲ့ case မှာတော့ 22 က အဓိက သံသယ ဖြစ်တယ်။",
+        "80 က HTTP/redirect အတွက်ဖြစ်ပြီး DNS query နဲ့ မဆိုင်ဘူး။ HTTP ကနေ HTTPS redirect ပျက်တဲ့ case မှာ 80 ကို စစ်ရတယ်။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "ss Command",
-      "question": "ss -tlnp က ဘာပြလဲ?",
+      "question": "Site က 502 ပြနေပြီး nginx က localhost:3000 ကို ချိတ်မရဘူးလို့ log ပြောတယ်။ ss -tlnp မှာ ဘာတွေ့ရင် app port လွဲနေကြောင်း အတည်ပြုနိုင်မလဲ?",
       "options": [
-        "Disk",
-        "Listening TCP port တွေနဲ့ process တွေ",
-        "User list",
-        "Log"
+        "Nginx က 80 နဲ့ 443 မှာ နားထောင်နေတာ တွေ့ရတာ",
+        "SSH က 22 မှာ နားထောင်နေတာ တွေ့ရတာ",
+        "App က 3001 မှာ နားထောင်နေပြီး 3000 မှာ ဘယ်သူမှ မရှိတာ",
+        "DNS resolver က 53 မှာ နားထောင်နေတာ တွေ့ရတာ"
       ],
-      "answer": 1,
-      "explain": "ဘယ် port မှာ ဘယ် process နားထောင်နေလဲ စစ်ဖို့ပါ။"
+      "answer": 2,
+      "explain": "Upstream port နဲ့ app တကယ် နားထောင်တဲ့ port ကို တိုက်စစ်ရမယ်။",
+      "optionExplains": [
+        "Nginx 80/443 မှာ ရှိတာက ပုံမှန်ပဲ၊ upstream ပြဿနာကို မရှင်းဘူး။ Nginx ကိုယ်တိုင် မတက်တဲ့ case မှာတော့ ဒါက အရေးကြီးတယ်။",
+        "22 မှာ SSH ရှိတာက admin access ကောင်းကြောင်းပဲ ပြတယ်။ SSH ဝင်မရတဲ့ case မှာ ဒါကို စစ်ရတယ်။",
+        "3001 မှာ app ရှိပြီး 3000 လွတ်နေတာက config drift ကို တိုက်ရိုက် ပြတယ်။",
+        "53 မှာ resolver ရှိတာက DNS service အတွက်ပဲ။ ကိုယ်ပိုင် DNS server ပျက်တဲ့ case မှာ အသုံးဝင်တယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
-      "topic": "curl",
-      "question": "curl -I က ဘာလုပ်တာလဲ?",
+      "topic": "curl Diagnosis",
+      "question": "dig က IP မှန်ပြန်ပေးတယ်၊ ဒါပေမယ့် site ဖွင့်မရဘူး။ နောက်အဆင့် ခွဲဖို့ curl -I က ဘာကို အတည်ပြုပေးနိုင်လဲ?",
       "options": [
-        "File download",
-        "DNS ပြောင်း",
-        "Port ဖွင့်",
-        "HTTP header ပဲ တောင်းပြီး status စစ်တာ"
+        "TCP/TLS ရောက်ပြီး HTTP status ဘာပြန်လာလဲ ဆိုတာ",
+        "Authoritative DNS က route ကြေညာထားလား ဆိုတာ",
+        "App process က ဘယ် port မှာ နားထောင်နေလဲ ဆိုတာ",
+        "Firewall rule စာရင်း အပြည့်အစုံ မှန်လား ဆိုတာ"
       ],
-      "answer": 3,
-      "explain": "200/404/502 စတဲ့ status ကို မြန်မြန် စစ်ဖို့ပါ။"
+      "answer": 0,
+      "explain": "DNS ရပြီးရင် HTTP အလွှာကို စစ်တာက နောက်အဆင့်ပါ။",
+      "optionExplains": [
+        "Status code (200/404/502) က ပြဿနာ app မှာလား proxy မှာလား ခွဲပေးတယ်။",
+        "Route ကြေညာချက်ကို curl က မမြင်ရဘူး၊ dig/BGP tool လိုတယ်။ Domain လုံးဝ ပျောက်တဲ့ case မှာ အဲဒါကို စစ်ရတယ်။",
+        "Listening port ကို ss က ပြပြီး curl က client ဘက်က စမ်းတာပဲ။ Port လွဲတဲ့ case မှာ ss က ပိုတိကျတယ်။",
+        "Firewall rule ကို curl ရလဒ်က ခန့်မှန်းစေနိုင်ပေမယ့် စာရင်း မပြဘူး။ Rule audit case မှာ ufw status လိုတယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
-      "topic": "TTL",
-      "question": "DNS TTL တိုရင် trade-off က?",
+      "topic": "TTL Trade-off",
+      "question": "VPS IP ပြောင်းဖို့ ၁ ပတ် အချိန်ရှိပြီး လက်ရှိ TTL က 24 နာရီပါ။ Migration နေ့မှာ user အကြာကြီး အဟောင်းရောက်မနေအောင် ဘာလုပ်သင့်လဲ?",
       "options": [
-        "အမြဲ ကောင်းတယ်",
-        "IP ပြောင်းရင် မြန်မြန် ပျံ့ပေမယ့် DNS query များပြီး DNS ကျရင် မြန်မြန် ထိခိုက်တယ်",
-        "စျေးကြီးတယ်",
-        "နှေးတယ်"
+        "TTL ကို ကြိုလျှော့ထားပြီးမှ IP ပြောင်းတာ",
+        "Migration ပြီးမှ TTL ကို 60s လျှော့ပြီး cache ကို စောင့်တာ",
+        "TTL ကို 7 ရက် တိုးထားပြီး IP ကို ချက်ချင်း ပြောင်းတာ",
+        "A record ကို ဖျက်ပြီး တစ်ရက် စောင့်ပြီးမှ အသစ် ထည့်တာ"
       ],
-      "answer": 1,
-      "explain": "TTL က ပျံ့နှုန်းနဲ့ cache ခံနိုင်မှုကို လဲထားတာပါ။"
+      "answer": 0,
+      "explain": "TTL လျှော့တာကို ကြိုလုပ်မှ အဟောင်း cache တွေ သက်တမ်းကုန်ပြီး migration မြန်မြန် ပျံ့မယ်။",
+      "optionExplains": [
+        "ကြိုလျှော့ထားရင် IP ပြောင်းတဲ့နေ့မှာ resolver တွေက အသစ်ကို မိနစ်ပိုင်းအတွင်း ယူနိုင်တယ်။",
+        "Migration ပြီးမှ လျှော့ရင် အဟောင်း 24h cache ကျန်သူတွေ ဆက်ရောက်နေမယ်။ အရေးပေါ် IP ပြောင်းရတဲ့ case မှာတော့ ဒါပဲ လုပ်နိုင်ပြီး စောင့်ရမယ်။",
+        "TTL တိုးရင် အဟောင်း IP ကို ပိုကြာကြာ ကိုင်ထားမိမယ်။ IP မပြောင်းဘဲ DNS load လျှော့ချင်တဲ့ case မှာ TTL ရှည်တာ အသုံးဝင်တယ်။",
+        "Record ဖျက်ရင် site လုံးဝ ပျောက်သွားမယ်။ Domain ပိတ်သိမ်းတဲ့ case မှာပဲ ဖျက်တာ သင့်တော်တယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
-      "topic": "SERVFAIL",
-      "question": "Resolver က SERVFAIL ပြန်ပေးတာ ဘာကို ဆိုလိုလဲ?",
+      "topic": "SERVFAIL vs NXDOMAIN",
+      "question": "Resolver က SERVFAIL ပြန်ပေးပြီး တခြား resolver က cache ကနေ အဖြေဟောင်း ပေးနေတယ်။ SERVFAIL က ဘာကို အတိအကျ ပြောတာလဲ?",
       "options": [
-        "Authoritative server ကို ရောက်မရလို့ အဖြေ ရမလာတာ",
-        "Website ကျတယ်",
-        "Password မှားတယ်",
-        "Domain မရှိဘူး"
+        "Domain ကို မှတ်ပုံတင်ထားသူ မရှိတော့တာ",
+        "Website က HTTP 404 ပြန်ပေးနေတာ",
+        "Authoritative ဆီက အဖြေ ရမလာတာ",
+        "User ရဲ့ password သက်တမ်း ကုန်သွားတာ"
       ],
-      "answer": 0,
-      "explain": "'မရှိဘူး' (NXDOMAIN) နဲ့ 'အဖြေ မရဘူး' (SERVFAIL) က မတူဘူး။"
+      "answer": 2,
+      "explain": "SERVFAIL နဲ့ NXDOMAIN က မတူဘူး — တစ်ခုက အဖြေမရ၊ တစ်ခုက မရှိဘူးလို့ အဖြေရတာပါ။",
+      "optionExplains": [
+        "Domain မရှိရင် NXDOMAIN ပြန်လာမယ်။ Typo domain ဒါမှမဟုတ် record ဖျက်ထားတဲ့ case မှာ NXDOMAIN က မှန်တယ်။",
+        "404 က DNS ရပြီး HTTP အလွှာက ပြန်ပေးတဲ့ status ပါ။ Page ပျောက်တဲ့ case မှာ 404 ကို စစ်ရတယ်။",
+        "Authoritative ကို ရောက်မရလို့ resolver က အဖြေ မထုတ်နိုင်တာ ဒီ case ရဲ့ အခြေအနေနဲ့ ကိုက်တယ်။",
+        "Password ပြဿနာက login အလွှာမှာပဲ ပြပြီး DNS ကို မထိဘူး။ Auth failure case မှာ ဒါကို စစ်ရတယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Diagnosis Order",
-      "question": "Domain ဖွင့်မရရင် စစ်တဲ့ အစဉ်က?",
+      "question": "Domain ဖွင့်မရဘူး၊ server ကို SSH တော့ ဝင်ရတယ်။ အချိန်မဖြုန်းဘဲ အလွှာခွဲဖို့ အကောင်းဆုံး အစဉ်က?",
       "options": [
-        "DNS (dig) → IP/routing → port (curl/ss) → service log",
-        "Config ဖျက်",
-        "Service → port → DNS",
-        "Reboot အရင်"
+        "Service log အကုန်ဖတ် → DNS → firewall rule အကုန်ဖျက်",
+        "dig နဲ့ DNS → curl နဲ့ HTTP/port → ss/log နဲ့ service",
+        "Reboot → dig → certificate renew → DNS ပြန်ရေး",
+        "Firewall ပိတ် → app restart → dig → user ကို စောင့်ခိုင်း"
       ],
-      "answer": 0,
-      "explain": "အပြင်အလွှာကနေ အတွင်းအလွှာဆီ အဆင့်ဆင့် စစ်တာပါ။"
+      "answer": 1,
+      "explain": "အပြင်အလွှာကနေ အတွင်းကို စစ်တာက ဘယ်အလွှာ ပျက်လဲ မြန်မြန် ခွဲပေးတယ်။",
+      "optionExplains": [
+        "Log က အသုံးဝင်ပေမယ့် DNS ပျက်နေရင် app log မှာ ဘာမှ မတွေ့ဘဲ အချိန်ကုန်မယ်။ 502 case မှာတော့ log-first က မှန်တယ်။",
+        "SSH ရတာက machine အသက်ရှင်ကြောင်း ပြပေမယ့် DNS/HTTP လမ်းကြောင်း ကောင်းကြောင်း မပြဘူး။",
+        "Reboot က evidence ဖျက်ပြီး DNS ပြဿနာကို မပြင်ဘူး။ Kernel hang လို case မှာပဲ reboot က နောက်ဆုံး ရွေးချယ်မှု ဖြစ်တယ်။",
+        "Firewall ပိတ်တာက အန္တရာယ်များပြီး အကြောင်းရင်းကို မခွဲဘူး။ Rule ကိုယ်တိုင် သံသယရှိပြီး test window ရှိတဲ့ case မှာတော့ ခဏပိတ်စမ်းနိုင်တယ်။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Out-of-Band",
-      "question": "Out-of-band access ဆိုတာ ဘာလဲ?",
+      "question": "SSH ဝင်မရ၊ internal tool တွေလည်း DNS မရလို့ မတက်ဘူး။ Recovery အတွက် တကယ် လွတ်ကင်းတဲ့ လမ်းက ဘယ်ဟာလဲ?",
       "options": [
-        "ပျက်နေတဲ့ စနစ်နဲ့ မဆိုင်တဲ့ သီးခြား ပြင်ဖို့ လမ်း (provider console လိုမျိုး)",
-        "Email",
-        "Band အပြင်က music",
-        "VPN"
+        "အဲဒီ network ပေါ်က VPN tunnel ကနေ ပြန်ဝင်ဖို့ ကြိုးစားတာ",
+        "Internal wiki မှာ ရေးထားတဲ့ recovery အဆင့်တွေကို ဖတ်တာ",
+        "DNS ပြန်ရတဲ့အထိ စောင့်ပြီး SSH ကို ထပ်စမ်းတာ",
+        "Provider console လို ပျက်နေတဲ့ network/DNS မလိုတဲ့ သီးခြားလမ်း"
       ],
-      "answer": 0,
-      "explain": "Recovery လမ်းက failure နဲ့ လွတ်ကင်းရမယ်။"
+      "answer": 3,
+      "explain": "Recovery လမ်းက failure နဲ့ မဆိုင်မှ အရေးပေါ်မှာ အလုပ်ဖြစ်တယ်။",
+      "optionExplains": [
+        "VPN က ပျက်နေတဲ့ network ပေါ် မှီခိုရင် အတူတူ ကျမယ်။ Network ကောင်းပြီး access policy ပဲ တင်းတဲ့ case မှာ VPN က မှန်တယ်။",
+        "Wiki က internal DNS ပေါ် မှီခိုရင် ဖတ်လို့တောင် မရဘူး။ Tool တွေ ရနေတဲ့ သာမန် incident မှာတော့ runbook က အသုံးဝင်တယ်။",
+        "စောင့်တာက MTTR ကို ရှည်စေပြီး ကိုယ်တိုင် ပြင်နိုင်တဲ့ အခွင့်အရေး ဆုံးတယ်။ ပြင်ပ provider က ပြင်နေပြီး ကိုယ် လုပ်စရာမရှိတဲ့ case မှာတော့ စောင့်ရတယ်။",
+        "Provider console က server ရဲ့ network/DNS ပျက်နေရင်တောင် ဝင်နိုင်တဲ့ out-of-band လမ်းပါ။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
-      "topic": "NAT",
-      "question": "NAT ရဲ့ အလုပ်က ဘာလဲ?",
+      "topic": "NAT Limits",
+      "question": "User တွေက VPS ကို IP နဲ့ တိုက်ရိုက် ရောက်နိုင်ပေမယ့် domain နဲ့ မရဘူး။ NAT ကို သံသယရှိသင့်လား၊ ဘာကြောင့်လဲ?",
       "options": [
-        "Encryption",
-        "File သိမ်း",
-        "DNS ပြောင်း",
-        "Private IP တွေကို public IP တစ်ခုနဲ့ ဘာသာပြန်ပြီး internet ထွက်စေတာ"
+        "ရှိသင့်တယ် — NAT က domain နာမည်ကို ဘာသာပြန်ပေးတာ",
+        "မရှိသင့်ဘူး — ပြဿနာက DNS ဘက်မှာ ရှိတာ",
+        "ရှိသင့်တယ် — NAT ပျက်ရင် IP ပဲ ရပြီး domain မရတာ",
+        "မရှိသင့်ဘူး — NAT က HTTPS ကိုပဲ ကိုင်တွယ်တာ"
       ],
-      "answer": 3,
-      "explain": "အိမ်က device များစွာက public IP တစ်ခုတည်းနဲ့ ထွက်တာပါ။"
+      "answer": 1,
+      "explain": "IP တိုက်ရိုက်ရတာက network လမ်းကြောင်း ကောင်းကြောင်း ပြပြီး domain ပြဿနာကို DNS ဆီ ညွှန်းတယ်။",
+      "optionExplains": [
+        "Domain ကို IP ပြောင်းတာက DNS ဖြစ်ပြီး NAT မဟုတ်ဘူး။ Private IP ကနေ internet ထွက်မရတဲ့ case မှာ NAT ကို စစ်ရတယ်။",
+        "NAT က IP address ဘာသာပြန်တာဖြစ်ပြီး နာမည်ဖြေရှင်းတာက DNS အလုပ်ပါ။",
+        "NAT ပျက်ရင် IP တိုက်ရိုက်လည်း မရောက်နိုင်ဘူး။ အိမ်တွင်း device တွေ internet မရတဲ့ case မှာ NAT က အဓိက ဖြစ်တယ်။",
+        "NAT က protocol အများကြီးကို ကိုင်တွယ်ပြီး HTTPS သီးသန့် မဟုတ်ဘူး။ Port forwarding case မှာတော့ NAT rule ကို စစ်ရတယ်။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
-      "topic": "Audit Tool",
-      "question": "Audit tool bug က ဘာကို ပြလဲ?",
+      "topic": "Audit Tool Layers",
+      "question": "Audit tool bug ကြောင့် အန္တရာယ်ရှိ command ကို မတားနိုင်ခဲ့ဘူး။ နောက်တစ်ခါ မဖြစ်အောင် အကောင်းဆုံး ပြင်ဆင်ချက်က?",
       "options": [
-        "Tool မလိုဘူး",
-        "အကာအကွယ် တစ်ခုတည်း အားကိုးလို့ မရဘူး — အလွှာများစွာ လိုတယ်",
-        "Network မလိုဘူး",
-        "Command မရိုက်သင့်ဘူး"
+        "Audit ပြင်တာအပြင် staged change နဲ့ blast-radius guard ကို ထပ်ထည့်တာ",
+        "Audit tool ကို ပိုတင်းကျပ်အောင် ပြင်ပြီး တစ်ခုတည်းကိုပဲ အားကိုးတာ",
+        "Command ရိုက်ခွင့်ကို လူတစ်ယောက်တည်းဆီ ကန့်သတ်ထားတာ",
+        "Maintenance ကို လုံးဝ ရပ်ပြီး backbone ကို မထိဘဲ ထားတာ"
       ],
-      "answer": 1,
-      "explain": "Safety mechanism ကိုယ်တိုင် ပျက်နိုင်တယ်။"
+      "answer": 0,
+      "explain": "အကာအကွယ် တစ်ခုတည်း ပျက်နိုင်လို့ အလွှာများစွာ လိုတယ်။",
+      "optionExplains": [
+        "Staged change က audit လွတ်သွားရင်တောင် ထိခိုက်မှုကို တစ်နေရာမှာပဲ ရပ်စေတယ်။",
+        "Audit ပြင်တာ လိုပေမယ့် တစ်ခုတည်းအားကိုးရင် နောက် bug မှာ ထပ်ပျက်မယ်။ သေးငယ်တဲ့ team မှာ audit က ပထမအဆင့် ဖြစ်နိုင်ပေမယ့် မလုံလောက်ဘူး။",
+        "လူကန့်သတ်တာက အမှားအခွင့်အရေး လျှော့ပေမယ့် အဲဒီလူ မှားရင် blast radius အတူတူပဲ။ Access control audit case မှာ ဒါက အသုံးဝင်တယ်။",
+        "Maintenance ရပ်ရင် capacity/security ပြဿနာ စုလာမယ်။ Freeze window ခဏထားတဲ့ case မှာတော့ ရပ်ထားတာ သင့်တော်နိုင်တယ်။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Server run နေရင် user တွေ ရောက်နိုင်မယ်လို့ သေချာတယ်။",
+      "type": "mcq",
+      "topic": "Reachability Layers",
+      "question": "Server process run နေတယ်၊ port လည်း listen လုပ်နေတယ်၊ ဒါပေမယ့် user မရောက်နိုင်ဘူး။ ဘယ်အချက်က ဒါကို ရှင်းပြနိုင်လဲ?",
       "options": [
-        "True",
-        "False"
+        "Process run နေရင် user အမြဲ ရောက်နိုင်ရမှာ",
+        "Port listen လုပ်ရင် DNS အလိုအလျောက် ကောင်းသွားတာ",
+        "Firewall က listen port ကို အမြဲ ဖွင့်ပေးတာ",
+        "DNS/routing/firewall အလွှာတစ်ခုခု ကြားမှာ ပျက်နေတာ"
       ],
-      "answer": 1,
-      "explain": "DNS, routing, firewall, port အလွှာတွေ ကျွန်းနိုင်တယ်။ Facebook server တွေ run နေခဲ့ပေမယ့် ရောက်မရခဲ့ဘူး။"
+      "answer": 3,
+      "explain": "'Server up' နဲ့ 'user ရောက်နိုင်တယ်' ကြားမှာ အလွှာများစွာ ရှိတယ်။",
+      "optionExplains": [
+        "ဒါက case က ဖြိုချခဲ့တဲ့ ယူဆချက်ပဲ။ Localhost test မှာတော့ process ရရင် ရောက်နိုင်တာ မှန်နိုင်တယ်။",
+        "DNS က သီးခြားစနစ်ဖြစ်ပြီး port listen က မပြင်ပေးဘူး။ Service discovery အလိုအလျောက် register လုပ်တဲ့ platform မှာတော့ ဆက်စပ်နိုင်တယ်။",
+        "Firewall က default deny ဆိုရင် listen port ကိုတောင် ပိတ်ထားနိုင်တယ်။ Rule မှန်မှန်ကန်ကန် ဖွင့်ထားတဲ့ case မှာပဲ ဒါ မှန်တယ်။",
+        "Facebook case မှာလည်း server တွေ ကောင်းပေမယ့် DNS route ပျောက်လို့ မရောက်နိုင်ခဲ့ဘူး။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Local အတွက် မှန်တဲ့ health rule က global မှာ မှားနိုင်တယ်။",
+      "type": "mcq",
+      "topic": "Global vs Local Rule",
+      "question": "Site ၁၀ ခုမှာ ၁ ခု ကျရင် route ရုပ်သိမ်းတာ ကောင်းပေမယ့် ၁၀ ခုလုံး ကျရင် ဘာကြောင့် ဆိုးသွားတာလဲ?",
       "options": [
-        "True",
-        "False"
+        "Route ရုပ်သိမ်းတာ များလာရင် DNS record တွေ ပျက်သွားလို့",
+        "Server တွေက အချင်းချင်း data ဖျက်မိသွားလို့",
+        "ကျန်းမာတဲ့ site မကျန်ဘဲ domain ပျောက်သွားလို့",
+        "User browser တွေက cache ကို အမြဲ သိမ်းထားလိုက်လို့"
       ],
-      "answer": 0,
-      "explain": "တစ်နေရာ ကျရင် route ရုပ်သိမ်းတာ မှန်ပေမယ့် အားလုံး ကျရင် ကပ်ဘေး ဖြစ်တယ်။"
+      "answer": 2,
+      "explain": "Local failover rule က global failure မှာ ရွေးချယ်စရာ မကျန်အောင် လုပ်ပစ်နိုင်တယ်။",
+      "optionExplains": [
+        "Record တွေ မပျက်ဘူး၊ ကြေညာချက်ပဲ ပျောက်တာပါ။ DNS zone corruption case မှာတော့ record ကို စစ်ရတယ်။",
+        "Data ဖျက်တာ မဖြစ်ခဲ့ဘူး။ Replication conflict case မှာတော့ data မကိုက်တာ ဖြစ်နိုင်တယ်။",
+        "အားလုံး ရုပ်သိမ်းရင် traffic ကို ပို့စရာ လမ်းမရှိတော့ဘူး။",
+        "Cache က user တချို့ကို ခဏ ကယ်ထားပြီး ပြဿနာကို ပိုမဆိုးစေဘူး။ Stale cache က IP အဟောင်းဆီ ပို့နေတဲ့ case မှာတော့ cache က ပြဿနာ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
-      "topic": "Numbers",
-      "question": "/23 prefix မှာ IP ဘယ်နှစ်လုံး ပါလဲ?",
+      "topic": "Prefix Size",
+      "question": "BGP မှာ /23 prefix တစ်ခု ရုပ်သိမ်းခံရရင် IP address ဘယ်နှစ်လုံးစာ လမ်းပျောက်သွားမလဲ?",
       "options": [
-        "23",
-        "1024",
-        "512",
-        "256"
+        "256 လုံး — /24 နဲ့ အတူတူပဲ ဖြစ်နေလို့",
+        "23 လုံး — prefix ဂဏန်းအတိုင်း ဖြစ်လို့",
+        "512 လုံး — 2^(32−23) = 512",
+        "1024 လုံး — /22 နဲ့ အတူတူပဲ ဖြစ်လို့"
       ],
       "answer": 2,
-      "explain": "2^(32-23) = 512 လုံးပါ။"
+      "explain": "/23 က host bit 9 ခု ကျန်လို့ 512 address ပါတဲ့ block ပါ။",
+      "optionExplains": [
+        "256 က /24 ရဲ့ အရွယ်ပါ။ /24 ကြေညာချက် ပျောက်တဲ့ case မှာ 256 က မှန်တယ်။",
+        "23 က network bit အရေအတွက်ဖြစ်ပြီး address အရေအတွက် မဟုတ်ဘူး။ Prefix length ကို ဖတ်တဲ့ အခြေခံ case မှာ ဒီဂဏန်းက အဓိပ္ပာယ်ရှိတယ်။",
+        "Prefix တစ်ခု ရုပ်သိမ်းရင် အဲဒီ block တစ်ခုလုံး internet ကနေ ပျောက်သွားတယ်။",
+        "1024 က /22 ရဲ့ အရွယ်ပါ။ ပိုကြီးတဲ့ block ကြေညာတဲ့ case မှာ အဲဒါ မှန်တယ်။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Ping Limits",
-      "question": "Ping မရတာက server ကျတယ်လို့ အမြဲ ဆိုလိုလား?",
+      "question": "Ping မရပေမယ့် curl က 200 ပြန်ပေးနေတယ်။ Server ကျတယ်လို့ ဆုံးဖြတ်သင့်လား?",
       "options": [
-        "မဟုတ်ဘူး — firewall က ICMP ပိတ်ထားနိုင်တယ်၊ curl/dig နဲ့ တွဲစစ်ရမယ်",
-        "ဟုတ်တယ်",
-        "Network မရှိတာ",
-        "Ping က အမြဲ မှန်တယ်"
+        "ဆုံးဖြတ်သင့်တယ် — ping က အမြဲ အမှန်ဆုံး စစ်ဆေးမှုမို့",
+        "မဆုံးဖြတ်သင့်ဘူး — curl 200 က cache က လာတာ အမြဲမို့",
+        "ဆုံးဖြတ်သင့်တယ် — ICMP မရရင် TCP လည်း မရနိုင်လို့",
+        "မဆုံးဖြတ်သင့်ဘူး — ICMP ပိတ်ထားနိုင်လို့"
       ],
-      "answer": 0,
-      "explain": "Ping က clue တစ်ခုပဲ၊ သက်သေ အပြည့် မဟုတ်ဘူး။"
+      "answer": 3,
+      "explain": "Ping က clue တစ်ခုပဲ၊ service တကယ် ဖြေနေတာက ပိုခိုင်မာတဲ့ သက်သေပါ။",
+      "optionExplains": [
+        "Ping က firewall ကြောင့် မရနိုင်လို့ အမြဲ မမှန်ဘူး။ ICMP ဖွင့်ထားတဲ့ internal network မှာတော့ ping က ကောင်းတဲ့ စစ်ဆေးမှု ဖြစ်တယ်။",
+        "Curl က cache မသုံးဘဲ တိုက်ရိုက် တောင်းတာမို့ 200 က တကယ့် response ပါ။ CDN cache case မှာတော့ cache ကို သံသယရှိသင့်တယ်။",
+        "ICMP နဲ့ TCP က သီးခြား protocol တွေမို့ တစ်ခုပိတ်တာ နောက်တစ်ခု မပိတ်ဘူး။ Network လုံးဝ ပြတ်တဲ့ case မှာတော့ နှစ်ခုလုံး မရဘူး။",
+        "HTTP 200 ရတာက DNS၊ routing၊ port၊ app အားလုံး အလုပ်လုပ်ကြောင်း ပြတယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
-      "topic": "MTTR",
-      "question": "Recovery က ၆ နာရီ ကြာရတဲ့ အဓိက အကြောင်းက?",
+      "topic": "Recovery Independence",
+      "question": "William ရဲ့ VPS ကို SSH မရတော့ဘူး၊ ဒါပေမယ့် Cloudflare DNS က အလုပ်လုပ်နေတယ်။ အမြန်ဆုံး recovery လမ်းက ဘာဖြစ်သင့်လဲ?",
       "options": [
-        "Engineer နည်းလို့",
-        "ပြင်ဖို့ tool/access က ကျထားတဲ့ network ပေါ် မှီခိုနေလို့",
-        "Data ပျောက်လို့",
-        "ပြဿနာ ကြီးလို့"
+        "Vultr console လို provider out-of-band access ကနေ ဝင်ပြီး စစ်တာ",
+        "DNS record ကို IP အသစ်ဆီ ချက်ချင်း ပြောင်းလိုက်တာ",
+        "Domain TTL ကို လျှော့ပြီး SSH ပြန်ရမလား စောင့်တာ",
+        "Cloudflare proxy ကို ပိတ်ပြီး origin ကို တိုက်ရိုက် စမ်းတာ"
       ],
-      "answer": 1,
-      "explain": "MTTR ကို ဆုံးဖြတ်တာက recovery လမ်းရဲ့ လွတ်ကင်းမှုပါ။"
+      "answer": 0,
+      "explain": "DNS ကောင်းနေတာက ပြဿနာ VPS/network ဘက်မှာ ရှိကြောင်း ပြပြီး console က လွတ်ကင်းတဲ့ လမ်းပါ။",
+      "optionExplains": [
+        "Console က SSH/network ပျက်နေရင်တောင် machine အခြေအနေကို မြင်ရတယ်။",
+        "Backup VPS အသင့်ရှိရင် DNS ပြောင်းတာ မှန်ပေမယ့် မရှိရင် ညွှန်းစရာ မရှိဘူး။ Failover server ရှိတဲ့ case မှာ ဒါက အကောင်းဆုံး ဖြစ်တယ်။",
+        "TTL က SSH access နဲ့ မဆိုင်ဘူး။ IP migration case မှာတော့ TTL လျှော့တာ အသုံးဝင်တယ်။",
+        "Proxy ပိတ်တာက origin ပြဿနာကို ခွဲဖို့ ကူညီနိုင်ပေမယ့် SSH မရတာကို မပြင်ဘူး။ Cloudflare error လား origin error လား ခွဲတဲ့ case မှာ အသုံးဝင်တယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "DNS Separation",
-      "question": "DNS ကို VPS နဲ့ သီးခြား provider မှာ ထားရင် အကျိုးက?",
+      "question": "VPS ကျသွားပေမယ့် DNS က Cloudflare မှာ သီးခြားရှိတယ်။ ဒီ ခွဲထားမှုက ဘာအကျိုး ပေးလဲ၊ ဘာကို မပေးဘူးလဲ?",
       "options": [
-        "စျေးကြီးတယ်",
-        "ပိုနှေးတယ်",
-        "ဘာမှ မရှိဘူး",
-        "VPS ကျရင်တောင် DNS ဆက်ရှိပြီး IP ပြောင်းလို့ရတယ်"
+        "Domain ရော service ပါ အလိုအလျောက် ပြန်တက်လာတယ်",
+        "Resolve ဆက်ရပြီး IP ပြောင်းလို့ရတယ်၊ service တော့ မတက်ဘူး",
+        "DNS က VPS data ကို backup လုပ်ထားပေးတယ်",
+        "User traffic ကို backup server ဆီ အမြဲ လွှဲပေးတယ်"
       ],
-      "answer": 3,
-      "explain": "Blast radius ခွဲထားတာပါ — Cloudflare DNS က ဒီပုံစံပါ။"
+      "answer": 1,
+      "explain": "DNS ခွဲထားတာက blast radius လျှော့ပေမယ့် service ကိုယ်တိုင်ကို မပြင်ဘူး။",
+      "optionExplains": [
+        "Service ပြန်တက်ဖို့ app/server ကိုယ်တိုင် လိုတယ်။ Managed failover ရှိတဲ့ platform မှာတော့ အလိုအလျောက် လွှဲနိုင်တယ်။",
+        "Resolve ရနေလို့ failover IP ရှိရင် ညွှန်းပြောင်းနိုင်တယ်၊ ဒါပေမယ့် ကျတဲ့ VPS က ကျဆဲပဲ။",
+        "DNS က record ပဲ သိမ်းပြီး data backup မလုပ်ဘူး။ Backup service သီးခြားရှိတဲ့ case မှာပဲ data ပြန်ရမယ်။",
+        "Failover rule မသတ်မှတ်ထားရင် DNS က အလိုအလျောက် မလွှဲဘူး။ Health-check failover ဖွင့်ထားတဲ့ case မှာတော့ လွှဲပေးနိုင်တယ်။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
       "topic": "Firewall Trap",
-      "question": "SSH port ကို firewall မှာ မှားပိတ်မိရင် ဘာဖြစ်မလဲ?",
+      "question": "Firewall rule အသစ်ထည့်ပြီး SSH session အဟောင်းက ရနေဆဲပေမယ့် session အသစ် ဖွင့်မရဘူး။ ဘာလုပ်သင့်လဲ?",
       "options": [
-        "Log နည်းမယ်",
-        "Server မြန်လာမယ်",
-        "ကိုယ့်ကိုယ်ကို server ပြင်ပကနေ ပိတ်မိပြီး provider console လိုလာမယ်",
-        "ဘာမှ မဖြစ်ဘူး"
+        "Session အဟောင်းကို ပိတ်ပြီး ပြန်ဝင်ကြည့်တာ",
+        "Server ကို reboot လုပ်ပြီး rule အသစ် အသက်ဝင်စေတာ",
+        "Firewall ကို လုံးဝ ပိတ်ပြီး နောက်မှ ပြန်ဖွင့်တာ",
+        "အဟောင်း session မပိတ်ဘဲ rule ပြင်ပြီး အသစ်နဲ့ စမ်းတာ"
       ],
-      "answer": 2,
-      "explain": "Firewall ပြင်ရင် SSH session အသစ် တစ်ခုနဲ့ စမ်းပြီးမှ အဟောင်း ပိတ်ရမယ်။"
+      "answer": 3,
+      "explain": "အလုပ်လုပ်နေတဲ့ session က နောက်ဆုံး လမ်းဖြစ်နိုင်လို့ မပိတ်ခင် အသစ်နဲ့ စမ်းရမယ်။",
+      "optionExplains": [
+        "အဟောင်း ပိတ်လိုက်ရင် ဝင်စရာ လမ်းမကျန်နိုင်ဘူး။ Console access သေချာရှိတဲ့ case မှာတော့ ပြန်ဝင်စမ်းတာ အန္တရာယ် နည်းတယ်။",
+        "Reboot က မှားတဲ့ rule ကို ဆက်ထားပြီး session ကိုပါ ဖျက်မယ်။ Kernel update ပြီးလို့ reboot လိုတဲ့ case မှာတော့ reboot က မှန်တယ်။",
+        "Firewall လုံးဝပိတ်တာက server ကို ဖွင့်ချလိုက်သလို ဖြစ်တယ်။ Isolated lab network မှာတော့ စမ်းဖို့ ပိတ်နိုင်တယ်။",
+        "အဟောင်း session ကျန်နေသရွေ့ rule မှားတာကို ပြင်နိုင်ပြီး ကိုယ့်ကိုယ်ကို မပိတ်မိဘူး။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
-      "topic": "AS Number",
-      "question": "Autonomous System (AS) ဆိုတာ ဘာလဲ?",
+      "topic": "Autonomous Systems",
+      "question": "Facebook ရဲ့ prefix ကို တခြား ISP တွေက လက်ခံပြီး လမ်းညွှန်းပေးနေတာ ဘာကြောင့်လဲ?",
       "options": [
-        "Database",
-        "Website",
-        "ကိုယ်ပိုင် routing policy ရှိတဲ့ network တစ်ခု — BGP နဲ့ ကြေညာတယ်",
-        "Server အမျိုးအစား"
+        "DNS resolver တွေက IP လမ်းကြောင်းကို ဆုံးဖြတ်ပေးလို့",
+        "Browser တွေက server တည်နေရာကို မှတ်ထားလို့",
+        "AS တွေက BGP ကြေညာချက်ကို သင်ယူထားလို့",
+        "Certificate authority က route ကို အာမခံပေးလို့"
       ],
       "answer": 2,
-      "explain": "Internet က AS များစွာ ဆက်ထားတာပါ။"
+      "explain": "Internet က AS များစွာ ဆက်ထားပြီး BGP ကြေညာချက်တွေက လမ်းကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "DNS က နာမည်ကို IP ပြောင်းတာပဲ၊ လမ်းမရွေးဘူး။ Resolve ပြဿနာ case မှာ DNS က အဓိက ဖြစ်တယ်။",
+        "Browser က route မသိဘဲ OS/network ကို အားကိုးတယ်။ Cache ပြဿနာ case မှာတော့ browser ကို စစ်ရတယ်။",
+        "ကြေညာချက် ရုပ်သိမ်းရင် ISP တွေက လမ်းကို ဖျက်လိုက်ပြီး packet ပို့စရာ မရှိတော့ဘူး။",
+        "CA က identity ကို အာမခံပြီး routing နဲ့ မဆိုင်ဘူး။ TLS case မှာတော့ CA က အဓိက ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
       "topic": "Staged Change",
-      "question": "Backbone change ကို staged လုပ်ရင် အကျိုးက?",
+      "question": "Backbone maintenance ကို site တစ်ခုမှာ အရင်စမ်းပြီး ၃၀ မိနစ် ကြည့်ပြီးမှ ကျန်တာ ဖြန့်တာက ဘာကို လဲထားတာလဲ?",
       "options": [
-        "စျေးကြီးတယ်",
-        "မလိုဘူး",
-        "Blast radius သေးပြီး ပြဿနာကို စောစော ဖမ်းနိုင်တယ်",
-        "နှေးတယ် ပဲ"
+        "ပိုမြန်သွားပေမယ့် server ပိုများများ လိုလာတာ",
+        "နှေးသွားပေမယ့် blast radius သေးသွားတာ",
+        "Security ပိုကောင်းသွားပေမယ့် DNS TTL ရှည်သွားတာ",
+        "Cost ပိုနည်းသွားပေမယ့် user ပိုနည်းသွားတာ"
       ],
-      "answer": 2,
-      "explain": "Week 3 Cloudflare သင်ခန်းစာနဲ့ အတူတူပဲ။"
+      "answer": 1,
+      "explain": "Staged change ရဲ့ trade-off က speed နဲ့ blast radius ပါ။",
+      "optionExplains": [
+        "Staged က ပိုနှေးပြီး server အသစ် မလိုဘူး။ Capacity တိုးတဲ့ case မှာတော့ server များတာ အကျိုးရှိတယ်။",
+        "တစ်နေရာမှာ ပြဿနာပေါ်ရင် ရပ်လို့ရပြီး ကမ္ဘာလုံးဆိုင်ရာ outage မဖြစ်ဘူး။",
+        "TTL နဲ့ မဆိုင်ဘဲ change risk ကို ထိန်းတာပါ။ Security patch အရေးပေါ် case မှာတော့ speed ကို ဦးစားပေးရနိုင်တယ်။",
+        "Cost/user အရေအတွက်က ဒီ trade-off ရဲ့ အဓိက မဟုတ်ဘူး။ App rollout case မှာတော့ user percentage ကို တိုင်းရတယ်။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
-      "topic": "Decision",
-      "question": "ကိုယ့် domain အတွက် TTL ရွေးရင် စဉ်းစားရမှာက?",
+      "topic": "TTL Decision",
+      "question": "Subscription domain က IP ခဏခဏ ပြောင်းရနိုင်ပြီး DNS provider က stable ဖြစ်တယ်။ TTL ဘယ်လို ရွေးသင့်လဲ?",
       "options": [
-        "IP ပြောင်းနှုန်း လိုအပ်ချက်နဲ့ DNS ကျရင် cache ခံနိုင်မှု trade-off",
-        "အရှည်ဆုံး အမြဲ",
-        "TTL မလိုဘူး",
-        "အတိုဆုံး အမြဲ"
+        "TTL တိုတို (60–300s) ထားပြီး query ပိုများတာ လက်ခံတာ",
+        "ရှည်ရှည် (24h) ထားပြီး IP ပြောင်းရင် တစ်ရက် စောင့်တာ",
+        "TTL ကို 0 ထားပြီး cache လုံးဝ မရှိအောင် လုပ်တာ",
+        "TTL မသတ်မှတ်ဘဲ provider default ကိုပဲ အမြဲ ထားတာ"
       ],
       "answer": 0,
-      "explain": "အခြေအနေပေါ် မူတည်တဲ့ ဆုံးဖြတ်ချက်ပါ။"
+      "explain": "IP ပြောင်းနှုန်း မြင့်ရင် TTL တိုတာက ပျံ့နှုန်းကို ဦးစားပေးတဲ့ ရွေးချယ်မှုပါ။",
+      "optionExplains": [
+        "Provider stable ဖြစ်လို့ query များတဲ့ ဒဏ်ကို ခံနိုင်ပြီး failover မြန်တာ ပိုတန်တယ်။",
+        "TTL ရှည်ရင် failover နှေးပြီး user အဟောင်းဆီ ကြာကြာ သွားမယ်။ IP မပြောင်းဘဲ DNS ကျရင် cache ခံချင်တဲ့ case မှာ TTL ရှည်တာ ကောင်းတယ်။",
+        "TTL 0 ကို resolver တချို့က လျစ်လျူရှုပြီး query အလွန်များစေတယ်။ Debugging ခဏစမ်းတဲ့ case မှာတော့ အလွန်တိုတာ သုံးနိုင်တယ်။",
+        "Default က ကိုယ့် failover လိုအပ်ချက်နဲ့ ကိုက်ချင်မှ ကိုက်မယ်။ သာမန် static site မှာတော့ default က လုံလောက်တယ်။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",

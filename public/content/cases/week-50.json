@@ -1,508 +1,683 @@
 {
- "week": 50,
- "title": "Discord's Trillion Messages: When 177 Nodes Still Aren't Enough",
- "subtitle": "Node တိုးတိုင်း မရှင်းဘူး — hot partition တစ်ခုက cluster တစ်ခုလုံးကို နှေးစေနိုင်တယ်",
- "sourceType": "famous",
- "sourceName": "Discord engineering blog — How Discord Stores Trillions of Messages (Bo Ingram, 6 March 2023)",
- "sourceUrl": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
- "complexity": "Long",
- "summary": "Discord က message တွေကို ထာဝရ သိမ်းထားပြီး ၂၀၂၂ အစမှာ Cassandra node ၁၇၇ လုံးပေါ်မှာ message ထရီလီယံချီ ရှိနေခဲ့တယ်။ ဒါပေမယ့် hot partition၊ compaction နောက်ကျတာနဲ့ JVM garbage collection pause တွေကြောင့် latency က ခန့်မှန်းလို့ မရဘဲ on-call team က ခဏခဏ page ခံရတယ်။ အဖြေက database အသစ် (ScyllaDB) တစ်ခုတည်း မဟုတ်ဘဲ ရှေ့မှာ Rust data service layer ပါ ထည့်ပြီး request coalescing လုပ်ခဲ့တာပဲ ဖြစ်ပါတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "Discord ရဲ့ message သိမ်းတဲ့ သမိုင်းက database သုံးခု ဖြတ်သန်းခဲ့တယ်။ ၂၀၁၅ မှာ MongoDB replica set တစ်ခုတည်းနဲ့ စခဲ့ပြီး message ၁၀၀ သန်း ရောက်လာချိန်မှာ data နဲ့ index က RAM ထဲ မဆံ့တော့လို့ latency က ခန့်မှန်းမရအောင် ဖြစ်လာတယ်။ ၂၀၁၇ မှာ Cassandra ကို ပြောင်းခဲ့ပြီး node ၁၂ လုံးနဲ့ message ဘီလီယံချီ သိမ်းခဲ့တယ်။ Cassandra ကို ရွေးရတဲ့ အကြောင်းက node ထည့်ရုံနဲ့ scale ဖြစ်တာ၊ node ကျလည်း ဆက် run နိုင်တာ၊ ထိန်းသိမ်းမှု နည်းမယ်လို့ မျှော်လင့်ခဲ့တာတွေပဲ။",
-    "၂၀၂၂ အစရောက်တော့ cluster က node ၁၇၇ လုံး၊ message ထရီလီယံချီ ဖြစ်လာပြီ။ ဒါပေမယ့် Discord ရဲ့ ၂၀၂၃ engineering blog အရ ဒီ cluster က \"high-toil\" စနစ် ဖြစ်နေခဲ့တယ် — on-call team က ခဏခဏ page ခံရတယ်၊ latency က ခန့်မှန်းမရဘူး၊ maintenance အလုပ်တွေကိုတောင် ကုန်ကျစရိတ် ကြီးလွန်းလို့ လျှော့လုပ်နေရတယ်။ Database က ကြီးလာတာနဲ့အမျှ ထိန်းသိမ်းမှု ဝန်ကပါ ကြီးလာခဲ့တာပဲ — မူလ မျှော်လင့်ချက်နဲ့ ဆန့်ကျင်ဘက် ဖြစ်သွားတယ်။",
-    "ပြဿနာ သုံးခု ထပ်နေခဲ့တယ်။ ပထမ hot partition — လူသိန်းချီရှိတဲ့ server ရဲ့ channel တစ်ခုကို လူအများကြီး တစ်ပြိုင်နက် ဖတ်ရင် အဲဒီ partition ကို ကိုင်ထားတဲ့ node ၃ လုံးပေါ်မှာပဲ ဝန်အားလုံး ကျပြီး node နှေးသွားတယ်၊ အဲဒီ node ကို ထိတဲ့ query အားလုံး (မဆိုင်တဲ့ channel တွေပါ) နှေးသွားတယ်။ ဒုတိယ compaction နောက်ကျတာ — SSTable တွေ များလာလေ read က ပိုစျေးကြီးလေပဲ။ တတိယ JVM garbage collection pause — Cassandra က Java နဲ့ ရေးထားလို့ GC pause က latency spike ဖြစ်စေပြီး တစ်ခါတလေ node ကို လက်နဲ့ reboot လုပ်ရတဲ့အထိ ဆိုးခဲ့တယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2015 — Discord စတင်တယ်။ Message အားလုံး MongoDB replica set တစ်ခုတည်းမှာ။ မြန်မြန် ဆောက်ဖို့က အဓိက ဦးစားပေး။",
-    "2015 November ခန့် — Message ၁၀၀ သန်း ရောက်လာပြီး data/index က RAM ထဲ မဆံ့တော့လို့ latency ခန့်မှန်းမရ ဖြစ်လာတယ်။",
-    "2017 — Cassandra ကို ပြောင်းတယ်။ Node ၁၂ လုံး၊ message ဘီလီယံချီ။ Partition key က (channel_id, bucket) — bucket က အချိန်ပြတင်းပေါက် (၁၀ ရက်ခန့်) ဖြစ်ပြီး partition အရွယ်ကို 100 MB အောက် ထိန်းထားတယ်။",
-    "2020 — Message cluster ကလွဲလို့ ကျန် database အားလုံးကို ScyllaDB ကို ပြောင်းပြီးပြီ။ Message cluster က အကြီးဆုံးမို့ နောက်ဆုံးမှ ပြောင်းဖို့ ထားတယ်။",
-    "2022 အစ — Cassandra-messages cluster က node ၁၇၇ လုံး၊ message ထရီလီယံချီ။ Hot partition၊ compaction backlog၊ GC pause တွေကြောင့် on-call ဝန် အရမ်းကြီးနေပြီ။",
-    "2022 — Rust data service layer ကို database ရှေ့မှာ ထည့်တယ်။ Request coalescing နဲ့ consistent hash routing (channel ID အလိုက်) က hot partition ဖိအားကို လျော့ပေးတယ်။",
-    "2022 May — Migration ပြီးပြီး ScyllaDB က primary message database ဖြစ်လာတယ်။ Node ၁၇၇ လုံးကနေ ၇၂ လုံး၊ node တစ်ခုကို disk 4 TB ပျမ်းမျှကနေ 9 TB။",
-    "2023 March 6 — Discord engineering blog မှာ Bo Ingram က ဇာတ်လမ်းတစ်ခုလုံးကို ထုတ်ပြန်တယ်။ Historical message fetch p99 က 40–125 ms ကနေ 15 ms၊ insert p99 က 5–70 ms ကနေ တည်ငြိမ်တဲ့ 5 ms။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ဒီ case ကို ဖတ်တဲ့အခါ \"Cassandra မကောင်းလို့ ScyllaDB ပြောင်းတယ်\" လို့ အလွယ် မှတ်မထားပါနဲ့။ အဲဒါက tool အဆင့် အဖြေပဲ။ Mechanism အဆင့်မှာ မေးရမှာက — partition key design က ဘယ်လို အလုပ်လုပ်လဲ၊ read က write ထက် ဘာကြောင့် စျေးကြီးလဲ၊ quorum consistency က နှေးတဲ့ node တစ်ခုရဲ့ ပြဿနာကို ဘာကြောင့် ဖြန့်ပေးတာလဲ၊ compaction ဆိုတာ ဘာလုပ်တာလဲ ဆိုတာတွေပဲ။ ဒီ mechanism တွေက PostgreSQL သုံးသုံး၊ Cassandra သုံးသုံး၊ မင်း Singapore VPS ပေါ်က database သုံးသုံး အတူတူ အရေးကြီးတယ်။",
-    "Week 50 ရဲ့ scaling ladder ကို မှတ်မိလား — index → connection pooling → cache → read replica → sharding (နောက်ဆုံးမှ)။ Discord က ladder ရဲ့ အပေါ်ဆုံးအဆင့်မှာ ရောက်နေပြီ — သူတို့က sharding/partitioning ကို ၂၀၁၇ ကတည်းက လုပ်ထားပြီးသား။ ဒီ case က ladder အပေါ်ရောက်ရင် ဘာတွေ ဖြစ်လာလဲ ဆိုတာ ပြတယ် — partition key ရွေးချယ်မှုရဲ့ အကျိုးဆက်၊ skew (ဝန် မညီမျှမှု) ပြဿနာ၊ maintenance ဝန်။ Scale ကြီးလေ design ဆုံးဖြတ်ချက်ရဲ့ အကျိုးဆက်က ကြီးလေပဲ။",
-    "နောက်တစ်ချက်က အစဉ်အစီအစဉ်ပဲ။ Discord က database ကို အရင် မပြောင်းဘူး — အရင် data service layer နဲ့ database ကို ကာကွယ်တယ်၊ ပြီးမှ database ကို ပြောင်းတယ်။ ဘာကြောင့်လဲဆိုတော့ database အသစ်မှာလည်း hot partition က ရှိနေဦးမှာမို့လို့ပဲ။ ပြဿနာရဲ့ အရင်းအမြစ် (skew ဖြစ်တဲ့ access pattern) ကို မကိုင်တွယ်ဘဲ tool ပဲ ပြောင်းရင် ပြဿနာက tool အသစ်ဆီ လိုက်လာမယ်။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Partition key design ကို အရင် လေ့လာပါ။ Discord ရဲ့ primary key က ((channel_id, bucket), message_id) ဖြစ်တယ်။ Channel_id တစ်ခုတည်းကို partition key လုပ်ရင် လူကြိုက်များတဲ့ channel ရဲ့ partition က အဆုံးမရှိ ကြီးလာမယ် — Cassandra က 2 GB partition ကို support လုပ်ပေမယ့် လက်တွေ့မှာ 100 MB ကျော်ရင် ပြဿနာ စတတ်တယ်။ Bucket (၁၀ ရက်ခန့် အချိန်ပြတင်းပေါက်) ထည့်လိုက်တော့ partition အရွယ်က ကန့်သတ်ချက် ရှိသွားတယ်။ ဒါပေမယ့် bucket က အရွယ်ကိုပဲ ကန့်သတ်တာ၊ traffic ကို မကန့်သတ်ဘူး — လူသိန်းချီ တစ်ပြိုင်နက် ဖတ်တဲ့ channel ရဲ့ လက်ရှိ bucket က hot partition ဖြစ်နေတုန်းပဲ။ Size skew နဲ့ traffic skew က မတူတဲ့ ပြဿနာ နှစ်ခု။",
-    "Read/write asymmetry ကို နားလည်ပါ။ Cassandra (LSM-tree အခြေခံ) မှာ write က စျေးသက်သာတယ် — commit log ထဲ append လုပ်ပြီး memtable (memory) ထဲ ရေးရုံပဲ။ Read ကတော့ memtable ရော SSTable အများကြီးကိုပါ စစ်ရနိုင်လို့ စျေးကြီးတယ်။ Compaction က SSTable တွေကို ပေါင်းပြီး read ကို မြန်စေတဲ့ background အလုပ်ပဲ။ Compaction နောက်ကျရင် read က ပိုစျေးကြီးလာတယ်၊ read နှေးတော့ ဝန်ပိုတက်တယ်၊ ဝန်ပိုတက်တော့ compaction လုပ်ဖို့ အရင်းအမြစ် ပိုနည်းလာတယ် — ဒါက death spiral ပဲ။ Discord team က node ကို rotation ကနေ ထုတ်ပြီး compaction လုပ်ခိုင်း၊ ပြန်ထည့်၊ hinted handoff ကနေ ပြန်ဖမ်းယူ — ဒီ \"gossip dance\" ကို လက်နဲ့ အကြိမ်ကြိမ် လုပ်နေရတယ်။",
-    "Quorum consistency ရဲ့ အကျိုးဆက်ကို စဉ်းစားပါ။ Replication factor 3 မှာ quorum ဆိုတာ node ၃ လုံးထဲက ၂ လုံးက အဖြေပေးရမယ်။ ဒါက consistency ကောင်းစေပေမယ့် နှေးတဲ့ node တစ်လုံး ပါလာရင် query က အဲဒီ node ကို စောင့်ရတယ်။ Hot partition က node တစ်လုံးကို နှေးစေရင် အဲဒီ node ကို ထိတဲ့ query အားလုံး — မဆိုင်တဲ့ channel တွေရဲ့ query တွေပါ — နှေးသွားတယ်။ Failure က နေရာတစ်ခုမှာ မရပ်ဘဲ ဖြန့်သွားတာပဲ။ ဒါက tail latency (p99) ကို ကြည့်ရတဲ့ အကြောင်းရင်းပဲ — ပျမ်းမျှက ကောင်းနေပေမယ့် p99 က 125 ms ထိ တက်နေတာ user အများကြီးကို ထိနေတာ။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Cassandra node တွေ ထပ်တိုးတာ။ Storage ပြဿနာအတွက်တော့ အလုပ်ဖြစ်တယ်။ ဒါပေမယ့် hot partition က node တစ်လုံး/၃ လုံးပေါ်မှာပဲ ကျတာဖြစ်လို့ node စုစုပေါင်း တိုးတာက hot partition ကို မကူညီဘူး။ GC pause နဲ့ compaction ပြဿနာလည်း ဒီအတိုင်းပဲ။ ၁၇၇ လုံးကနေ ၂၅၀ လုံး တိုးရင် ကုန်ကျစရိတ် တက်လာပြီး ပြဿနာ ကျန်နေမယ်။",
-    "Option B — Partition key ကို ပြန် design လုပ်တာ။ ဥပမာ bucket ကို ပိုသေးအောင် လုပ်တာ (၁ ရက်) ဒါမှမဟုတ် channel ကို sub-partition ခွဲတာ။ ဒါက hot partition ဝန်ကို ဖြန့်ပေးနိုင်ပေမယ့် data ထရီလီယံချီကို re-partition လုပ်ရတာ migration လောက်နီးပါး ကြီးမားတဲ့ အလုပ်ပဲ။ ပြီးတော့ query pattern က channel အလိုက် ဖတ်တာဖြစ်လို့ ခွဲလိုက်ရင် read တစ်ခုအတွက် partition အများကြီးကို ထိရပြီး ပိုနှေးနိုင်တယ်။",
-    "Option C — Database ရှေ့မှာ cache/coalescing layer ထည့်တာ (data services)။ တူညီတဲ့ row ကို လူအများကြီး တစ်ပြိုင်နက် တောင်းရင် database ကို တစ်ကြိမ်ပဲ မေးပြီး အဖြေကို အားလုံးကို ပေးတယ် (request coalescing)။ Consistent hashing နဲ့ channel တစ်ခုရဲ့ request အားလုံးကို data service instance တစ်ခုတည်းဆီ ပို့ရင် coalescing က ပိုထိရောက်တယ်။ ဒါက hot partition ဖိအားကို တိုက်ရိုက် လျော့ပေးတယ်။ အားနည်းချက်က layer အသစ် တစ်ခု ထိန်းရတာ၊ ပြီးတော့ GC/compaction ပြဿနာကို မရှင်းဘူး။",
-    "Option D — ScyllaDB ကို migrate လုပ်တာ။ ScyllaDB က Cassandra-compatible (တူညီတဲ့ data model နဲ့ query language) ဖြစ်ပေမယ့် C++ နဲ့ ရေးထားလို့ GC မရှိဘူး၊ shard-per-core architecture ကြောင့် workload isolation ကောင်းတယ်။ Data model ပြန် design လုပ်စရာ မလိုဘူး။ အားနည်းချက်က migration ကိုယ်တိုင်က ကြီးမားတဲ့ စွန့်စားမှုပဲ — ထရီလီယံချီ message ကို downtime မရှိဘဲ ရွှေ့ရမယ်၊ ပြီးတော့ hot partition က ScyllaDB မှာလည်း ဖြစ်နိုင်သေးတယ်။ Discord က C + D နှစ်ခုလုံး လုပ်ခဲ့တယ် — အရင် C နဲ့ ကာကွယ်ပြီး နောက် D နဲ့ အစားထိုးတာ။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "အဆင့် ၁ — Data services (Rust) ကို API နဲ့ database ကြားမှာ ထည့်တယ်။ Endpoint တစ်ခုက database query တစ်ခုနဲ့ နီးပါး ကိုက်ညီပြီး business logic မပါဘူး။ အဓိက feature က request coalescing ပဲ — ပထမဆုံး request က worker task တစ်ခု စပြီး နောက် request တွေက အဲဒီ task ကို subscribe လုပ်တယ်၊ database query တစ်ခုတည်းရဲ့ အဖြေကို အားလုံး ရတယ်။ @everyone mention ပါတဲ့ announcement တစ်ခုကို လူသောင်းချီ ဖွင့်ဖတ်ရင် database ဆီ query သောင်းချီ မရောက်တော့ဘဲ အနည်းငယ်ပဲ ရောက်တယ်။ Consistent hash routing က channel တစ်ခုရဲ့ request အားလုံးကို instance တစ်ခုတည်းဆီ ပို့ပြီး coalescing ကို ထိရောက်စေတယ်။",
-    "အဆင့် ၂ — ScyllaDB cluster အသစ် ဆောက်တယ်။ \"Super-disk\" topology ကို သုံးတယ် — local SSD က မြန်နှုန်းအတွက်၊ RAID mirror နဲ့ persistent disk က durability အတွက်။ Local SSD က မြန်ပေမယ့် instance ပျက်ရင် data ပျောက်နိုင်တယ်၊ persistent disk က နှေးပေမယ့် ခံနိုင်ရည် ရှိတယ် — နှစ်ခုကို mirror လုပ်ပြီး နှစ်ခုလုံးရဲ့ ကောင်းကွက် ယူတယ်။",
-    "အဆင့် ၃ — Migration။ အရင် dual-write လုပ်တယ် — message အသစ်တွေကို Cassandra ရော ScyllaDB ပါ နှစ်ခုလုံးမှာ ရေးတယ်။ Historical data ကို ရွှေ့ဖို့ ScyllaDB ရဲ့ Spark-based migrator ကို စမ်းတော့ ၃ လ ကြာမယ်လို့ ခန့်မှန်းတယ်။ Team က data service library ကို တိုးချဲ့ပြီး Rust migrator ကို တစ်နေ့လည်အတွင်း ရေးလိုက်တယ် — token range တွေကို ဖတ်ပြီး SQLite နဲ့ checkpoint လုပ်ကာ ScyllaDB ထဲ firehose လုပ်တယ်။ ခန့်မှန်းချက် ၉ ရက် ဖြစ်သွားတယ်။ တကယ် run တော့ တစ်စက္ကန့်ကို message ၃.၂ သန်းနှုန်း အထိ ရောက်ခဲ့တယ်။",
-    "အဆင့် ၄ — 99.9999% မှာ ရပ်နေတယ်။ နောက်ဆုံး token range တွေထဲမှာ Cassandra မှာ compaction မလုပ်ရသေးတဲ့ tombstone (ဖျက်ထားတဲ့ data ရဲ့ အမှတ်အသား) အကြီးကြီးတွေ ပါနေလို့ migrator က timeout ဖြစ်နေတာ။ အဲဒီ range ကို compact လုပ်လိုက်တော့ စက္ကန့်ပိုင်းအတွင်း migration ပြီးသွားတယ်။ ပြီးတော့ read အနည်းငယ်ကို database နှစ်ခုလုံးဆီ ပို့ပြီး အဖြေ တိုက်စစ်တယ် (automated validation)။ ၂၀၂၂ May မှာ ScyllaDB ကို primary အဖြစ် ပြောင်းလိုက်တယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေက ပြောပြတယ်။ Node ၁၇၇ လုံးကနေ ၇၂ လုံး — ထက်ဝက်ကျော် လျော့သွားတယ်၊ ဒါပေမယ့် node တစ်ခုချင်းက disk 9 TB (အရင် ပျမ်းမျှ 4 TB) ဆိုတော့ စုစုပေါင်း disk က 177×4=708 TB ကနေ 72×9=648 TB ခန့် — အလားတူပဲ၊ ဒါပေမယ့် node နည်းတော့ ထိန်းသိမ်းရ ပိုလွယ်တယ်၊ failure ဖြစ်နိုင်တဲ့ အစိတ်အပိုင်း နည်းတယ်။ Historical fetch p99 က 40–125 ms (တက်လိုက်ကျလိုက်) ကနေ တည်ငြိမ်တဲ့ 15 ms။ Insert p99 က 5–70 ms ကနေ တည်ငြိမ်တဲ့ 5 ms။ အရေးကြီးတာက ပျမ်းမျှ မဟုတ်ဘူး — tail က တည်ငြိမ်သွားတာ။ User ခံစားရတာ tail ပဲ။",
-    "Migration နည်းလမ်းရဲ့ trade-off ကိုလည်း ကြည့်ပါ။ Spark migrator က အဆင်သင့် tool ဖြစ်ပေမယ့် ၃ လ ကြာမယ် — အဲဒီ ၃ လလုံး Cassandra ကို firefighting လုပ်နေရမယ်၊ dual-write ကို ထိန်းထားရမယ်။ ကိုယ်ပိုင် migrator ရေးတာက တစ်နေ့လည်ပဲ ကြာပြီး ၉ ရက်နဲ့ ပြီးတယ်။ ဒါပေမယ့် ဒါက သူတို့မှာ data service library အဆင်သင့် ရှိနေလို့ပဲ — အခြေခံအုတ်မြစ် ရှိမှ အမြန်ဆောက်လို့ရတာ။ Checkpoint (SQLite) ပါတာက migrator crash ဖြစ်ရင် အစက ပြန်မစရအောင် လုပ်ပေးတယ်။",
-    "Failure mode တွေ ကျန်သေးတယ်။ Hot partition က ScyllaDB မှာလည်း ဖြစ်နိုင်သေးတယ် — data service layer က လျော့ပေးရုံပဲ၊ ပျောက်အောင် မလုပ်နိုင်ဘူး။ Coalescing က တူညီတဲ့ row ကို တစ်ပြိုင်နက် တောင်းမှ အလုပ်ဖြစ်တယ် — မတူတဲ့ query တွေက မပေါင်းဘူး။ Consistent hashing က instance တစ်ခု ကျရင် အဲဒီ channel တွေရဲ့ coalescing က ခဏ ပျက်သွားမယ်။ Super-disk RAID က disk တစ်ခု ပျက်တာကို ခံနိုင်ပေမယ့် instance တစ်ခုလုံး ပျက်ရင် replica ကနေ ပြန်ဆောက်ရမယ်။ ပြီးတော့ ၂၀၂၂ World Cup final မှာ goal တွေက message graph ပေါ်မှာ spike အဖြစ် ပေါ်လာခဲ့ပေမယ့် စနစ်က ကောင်းကောင်း ခံခဲ့တယ်လို့ blog က ပြောတယ် — ဒါက load test ကို လက်တွေ့ ဖြတ်သန်းခဲ့တဲ့ သက်သေပဲ။",
-    "Harry ရဲ့ ရှုထောင့်နဲ့ ကြည့်ရင် ဒီ case က \"tool ပြောင်းရုံနဲ့ မပြီးဘူး\" ဆိုတဲ့ သင်ခန်းစာပဲ။ Discord ကိုယ်တိုင်က blog မှာ database အသစ် တပ်လိုက်ရုံနဲ့ အကုန် magic လို ကောင်းသွားမှာ မဟုတ်ဘူးလို့ သံသယ ရှိခဲ့တယ်လို့ ရေးထားတယ်။ အဲဒီ သံသယကပဲ data service layer ကို ဆောက်စေခဲ့တာ။ Mechanism ကို နားလည်ပြီး အလွှာနှစ်ခုလုံးမှာ ကိုင်တွယ်ခဲ့လို့ ရလဒ် ကောင်းခဲ့တာ။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က Cassandra \"မကောင်း\" တာ မဟုတ်ဘူး။ ၂၀၁၇ မှာ Cassandra က မှန်တဲ့ ရွေးချယ်မှု ဖြစ်ခဲ့တယ် — ၆ နှစ်နီးပါး အလုပ်ဖြစ်ခဲ့တယ်။ ပြဿနာက scale ကြီးလာတာနဲ့အမျှ access pattern ရဲ့ skew က ပိုဆိုးလာတာ၊ maintenance ဝန်က data နဲ့အတူ ကြီးလာတာ၊ JVM GC လို runtime လက္ခဏာတွေက tail latency ကို ထိခိုက်လာတာပဲ။ စနစ်တစ်ခုက scale တစ်ခုမှာ မှန်ပြီး နောက် scale တစ်ခုမှာ မှားသွားနိုင်တယ် — ဒါက ပုံမှန်ပဲ။",
-    "သင်ခန်းစာ တစ်ခု — partition/shard key ရွေးချယ်မှုက နောက်ပိုင်းမှာ ပြင်ဖို့ အခက်ဆုံး ဆုံးဖြတ်ချက်တွေထဲက တစ်ခုပဲ။ Bucket ထည့်ခဲ့တဲ့ ဆုံးဖြတ်ချက်က partition အရွယ်ကို ထိန်းပေးခဲ့ပေမယ့် traffic skew ကိုတော့ မဖြေရှင်းနိုင်ခဲ့ဘူး။ Key ကို ရွေးတဲ့အခါ \"data ဘယ်လို ပြန့်မလဲ\" တင် မဟုတ်ဘဲ \"traffic ဘယ်လို ပြန့်မလဲ\" ကိုပါ စဉ်းစားရမယ်။",
-    "သင်ခန်းစာ နှစ်ခု — maintenance ဝန်က ကုန်ကျစရိတ် အစစ်ပဲ။ Node ၁၇၇ လုံးကို gossip dance လုပ်နေရတဲ့ engineer အချိန်၊ GC tuning အချိန်၊ on-call page တွေရဲ့ အချိန် — ဒါတွေက server bill မှာ မပေါ်ပေမယ့် တကယ့် ကုန်ကျစရိတ်ပဲ။ Harry ရဲ့ trade-off တွက်ပုံအတိုင်းပဲ — နံပါတ်ထဲမှာ လူ့အချိန်ကိုပါ ထည့်တွက်ရမယ်။ Node ၇၂ လုံးနဲ့ တည်ငြိမ်တဲ့ စနစ်က node ၁၇၇ လုံးနဲ့ ခဏခဏ page ခံရတဲ့ စနစ်ထက် စျေးသက်သာတယ်၊ server bill တင် မဟုတ်ဘူး။",
-    "သင်ခန်းစာ သုံးခု — migration ကို အဆင့်ဆင့် လုပ်ပါ။ အရင် ကာကွယ်တဲ့ layer ထည့်၊ ပြီးမှ dual-write၊ ပြီးမှ backfill၊ ပြီးမှ validation၊ နောက်ဆုံးမှ cutover။ တစ်ဆင့်ချင်းက ပြန်လှည့်လို့ရတဲ့ အဆင့်တွေ ဖြစ်နေရမယ်။ 99.9999% မှာ ရပ်တဲ့ tombstone ပြဿနာက migration မှာ မမျှော်လင့်တဲ့ အရာတွေ အမြဲ ရှိတယ်ဆိုတာ ပြတယ် — checkpoint နဲ့ validation ရှိလို့ ကိုင်တွယ်လို့ ရခဲ့တာ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "\"မင်း database က နှေးနေတယ်ဆိုတာ ဘယ် နံပါတ်နဲ့ ပြောတာလဲ — p50 လား p99 လား?\" — ပျမ်းမျှက လိမ်တတ်တယ်။ User ခံစားရတာ tail latency ပဲ။ Discord ရဲ့ ပြဿနာက p99 က 40 ကနေ 125 ms အထိ တက်လိုက်ကျလိုက် ဖြစ်နေတာပဲ။",
-    "\"Hot partition က ဘာကြောင့် ဖြစ်တာလဲ — data skew လား traffic skew လား?\" — အဖြေ မတူဘူး။ Size skew ကို bucket နဲ့ ရှင်းလို့ရတယ်၊ traffic skew ကို coalescing/cache နဲ့ ရှင်းရတယ်။",
-    "\"Node ထပ်တိုးရင် ဒီပြဿနာ ရှင်းမှာလား?\" — Hot partition က node အနည်းငယ်ပေါ်မှာပဲ ကျတာဖြစ်လို့ စုစုပေါင်း node တိုးတာက မကူညီဘူး။ Bottleneck က ဘယ်မှာလဲ အရင် ရှာပါ။",
-    "\"Maintenance ဝန်ကို နံပါတ်ထဲ ထည့်တွက်ထားလား?\" — Gossip dance၊ GC tuning၊ on-call page တွေက ကုန်ကျစရိတ် အစစ်ပဲ။ Server bill ပဲ ကြည့်ရင် ဆုံးဖြတ်ချက် မှားမယ်။",
-    "\"Migration ကို ပြန်လှည့်လို့ ရလား၊ ဘယ် အဆင့်မှာ မရတော့ဘူးလဲ?\" — Dual-write နဲ့ validation ရှိမှ cutover က လုံခြုံတယ်။ ပြန်လှည့်လို့ မရတဲ့ အဆင့်ကို နောက်ဆုံးမှ ထားပါ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ scale က Discord နဲ့ အဆမတန် ကွာတယ် — ဒါပေမယ့် mechanism တွေက အတူတူပဲ။ Safe Route VPN ရဲ့ subscription database မှာ user တစ်ယောက်ရဲ့ record ကို ခဏခဏ ဖတ်နေရရင် အဲဒါ hot row ပဲ။ Singapore VPS ပေါ်က database CPU 100% ဖြစ်ရင် ပထမဆုံး စစ်ရမှာက index ရှိလား (EXPLAIN ANALYZE နဲ့ seq scan ဖြစ်နေလား)၊ connection pool ကုန်နေလား၊ query တစ်ခုတည်းက ဝန်အားလုံး ယူနေလား ဆိုတာတွေပဲ — Week 50 ရဲ့ scaling ladder အတိုင်း အစဉ်လိုက် သွားပါ၊ sharding ကို အရင် မစဉ်းစားပါနဲ့။",
-    "School system မှာလည်း hot partition ပုံစံ ရှိနိုင်တယ် — result ထွက်တဲ့နေ့မှာ ကျောင်းသား/မိဘ အားလုံးက result page ကို တစ်ပြိုင်နက် ဖွင့်ကြရင် အဲဒါ @everyone announcement နဲ့ အတူတူပဲ။ Cache ထည့်တာ၊ result ကို static page အဖြစ် ကြိုထုတ်ထားတာ၊ ဒါမှမဟုတ် request coalescing ပုံစံ သေးသေးလေး လုပ်တာက database ကို ကာကွယ်ပေးမယ်။ Scale က သေးပေမယ့် spike ပုံစံက အတူတူပဲ။",
-    "အရေးကြီးဆုံး သင်ခန်းစာက — Discord လို scale မရောက်မချင်း Cassandra/ScyllaDB လို စနစ်တွေ မလိုဘူး။ PostgreSQL တစ်လုံးနဲ့ index ကောင်းကောင်း၊ connection pooling၊ cache အနည်းငယ် ဆိုရင် user သောင်းချီအထိ လုံလောက်တတ်တယ်။ Ladder ကို အစဉ်လိုက် တက်ပါ၊ အပေါ်ဆုံးအဆင့်ကို ကျော်မသွားပါနဲ့။ Harry ရဲ့ 80:20 principle ပဲ — အခြေခံကို ကောင်းကောင်း လုပ်ထားရင် ပြဿနာ အများစု ရှင်းပြီးသားပဲ။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Discord timeline",
-   "question": "၂၀၁၇ မှာ Discord ရဲ့ message cluster က ဘာလဲ?",
-   "options": [
-    "MongoDB node ၁၂ လုံး",
-    "ScyllaDB node ၇၂ လုံး",
-    "Cassandra node ၁၂ လုံး၊ message ဘီလီယံချီ",
-    "Cassandra node ၁၇၇ လုံး"
-   ],
-   "answer": 2,
-   "explain": "၂၀၁၇ မှာ Cassandra node ၁၂ လုံးနဲ့ message ဘီလီယံချီ သိမ်းခဲ့တယ်။ ၁၇၇ လုံးက ၂၀၂၂ အစ အခြေအနေ၊ ၇၂ လုံး ScyllaDB က migration ပြီးနောက်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Hot partition",
-   "question": "Hot partition ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Partition တစ်ခုတည်းဆီ traffic အများကြီး တစ်ပြိုင်နက် ကျပြီး ကိုင်ထားတဲ့ node တွေ နှေးသွားတာ",
-    "Disk ပူလာတာ",
-    "Partition ပျက်သွားတာ",
-    "Partition အရွယ်အစား ကြီးလွန်းတာ"
-   ],
-   "answer": 0,
-   "explain": "Hot partition က traffic skew ပြဿနာပဲ — လူကြိုက်များတဲ့ channel တစ်ခုကို လူအများကြီး ဖတ်ရင် အဲဒီ partition ရဲ့ node တွေပေါ်မှာပဲ ဝန်ကျတယ်။ အရွယ်ကြီးတာက size skew၊ မတူတဲ့ ပြဿနာ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Partition key design",
-   "question": "Discord က partition key မှာ bucket (အချိန်ပြတင်းပေါက်) ထည့်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Replication အတွက်",
-    "Query မြန်အောင်",
-    "Security အတွက်",
-    "Channel တစ်ခုရဲ့ partition က အဆုံးမရှိ ကြီးမလာအောင် အရွယ်ကို ကန့်သတ်ဖို့"
-   ],
-   "answer": 3,
-   "explain": "Channel တစ်ခုတည်းဆိုရင် လူကြိုက်များတဲ့ channel ရဲ့ partition က ကြီးလာပြီး 100 MB ကျော်ရင် ပြဿနာ စတယ်။ Bucket က အရွယ်ကို ကန့်သတ်တယ် — ဒါပေမယ့် traffic skew ကိုတော့ မရှင်းဘူး။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Read vs write cost",
-   "question": "Cassandra/LSM-tree မှာ read က write ထက် ဘာကြောင့် စျေးကြီးတာလဲ?",
-   "options": [
-    "Network ကြောင့်",
-    "Write က commit log + memtable ပဲ၊ read က memtable နဲ့ SSTable အများကြီးကို စစ်ရနိုင်လို့",
-    "Read က lock ယူရလို့",
-    "Index မရှိလို့"
-   ],
-   "answer": 1,
-   "explain": "LSM design က write ကို မြန်အောင် လုပ်ထားပြီး read ကို စျေးကြီးစေတယ်။ Compaction က SSTable တွေ ပေါင်းပြီး read စျေးကို လျော့ပေးတဲ့ background အလုပ်ပဲ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Compaction",
-   "question": "Compaction နောက်ကျရင် ဘာဖြစ်လာမလဲ?",
-   "options": [
-    "Data ပျောက်သွားမယ်",
-    "Node အလိုအလျောက် တိုးလာမယ်",
-    "Write နှေးသွားမယ်",
-    "SSTable များလာပြီး read ပိုစျေးကြီးလာကာ death spiral ဖြစ်နိုင်တယ်"
-   ],
-   "answer": 3,
-   "explain": "SSTable များလေ read က ပိုစစ်ရလေပဲ။ Read နှေးတော့ ဝန်တက်၊ ဝန်တက်တော့ compaction အတွက် အရင်းအမြစ် နည်းလာပြီး ပိုနောက်ကျတယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Quorum consistency",
-   "question": "Replication factor 3 မှာ quorum read ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Leader ပဲ အဖြေပေးရမယ်",
-    "Node ၃ လုံးလုံး အဖြေပေးရမယ်",
-    "Node ၃ လုံးထဲက အနည်းဆုံး ၂ လုံး အဖြေပေးရမယ်",
-    "Node ၁ လုံး အဖြေပေးရင် ရပြီ"
-   ],
-   "answer": 2,
-   "explain": "Quorum က အများစု — 3 ထဲက 2။ Consistency ကောင်းစေပေမယ့် နှေးတဲ့ node ပါရင် query က စောင့်ရပြီး hot partition ရဲ့ နှေးမှုက ဖြန့်သွားတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "GC pauses",
-   "question": "Cassandra မှာ GC pause က ပြဿနာ ဖြစ်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Disk ပြည့်စေလို့",
-    "JVM garbage collection က process ကို ခဏ ရပ်စေပြီး latency spike ဖြစ်စေလို့",
-    "Network ပြတ်စေလို့",
-    "Data ပျက်စေလို့"
-   ],
-   "answer": 1,
-   "explain": "Cassandra က Java/JVM ပေါ်မှာ run တယ်။ GC pause ကြာရင် node က အဖြေ မပေးနိုင်ဘဲ latency spike ဖြစ်တယ်၊ တစ်ခါတလေ လက်နဲ့ reboot လုပ်ရတဲ့အထိ ဆိုးခဲ့တယ်။ ScyllaDB က C++ ဖြစ်လို့ GC မရှိဘူး။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Request coalescing",
-   "question": "Request coalescing ဆိုတာ ဘာလဲ?",
-   "options": [
-    "တူညီတဲ့ row ကို တစ်ပြိုင်နက် တောင်းတဲ့ request အများကြီးကို database query တစ်ခုတည်းနဲ့ ဖြေတာ",
-    "Request တွေကို ဖျက်ပစ်တာ",
-    "Request တွေကို cache ထဲ သိမ်းတာ",
-    "Request တွေကို တန်းစီထားတာ"
-   ],
-   "answer": 0,
-   "explain": "ပထမ request က query စပြီး နောက် request တွေက အဲဒီ ရလဒ်ကို စောင့်ယူတယ်။ @everyone announcement လို spike မှာ database ဝန် အဆမတန် လျော့သွားတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Consistent hashing",
-   "question": "Data service တွေဆီ consistent hash routing သုံးရတဲ့ အကြောင်းက?",
-   "options": [
-    "Database ရွေးဖို့",
-    "Channel တစ်ခုရဲ့ request အားလုံး instance တစ်ခုတည်းဆီ ရောက်မှ coalescing ထိရောက်လို့",
-    "Load ညီအောင် သက်သက်",
-    "Security အတွက်"
-   ],
-   "answer": 1,
-   "explain": "Coalescing က တူညီတဲ့ request တွေ နေရာတစ်ခုတည်းမှာ ဆုံမှ အလုပ်ဖြစ်တယ်။ Channel ID နဲ့ hash လုပ်ပြီး ပို့ရင် တူညီတဲ့ channel ရဲ့ request အားလုံး instance တစ်ခုတည်းဆီ ရောက်တယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Migration numbers",
-   "question": "Migration ပြီးနောက် node အရေအတွက်နဲ့ disk က ဘယ်လို ပြောင်းသွားလဲ?",
-   "options": [
-    "72 → 177 node",
-    "177 → 177 node၊ disk အတူတူ",
-    "12 → 72 node",
-    "177 → 72 node၊ node တစ်ခုကို 4 TB ပျမ်းမျှ → 9 TB"
-   ],
-   "answer": 3,
-   "explain": "Node ထက်ဝက်ကျော် လျော့သွားပြီး node တစ်ခုချင်းက ပိုကြီးလာတယ်။ စုစုပေါင်း disk က အလားတူ (708 TB → 648 TB ခန့်) ဒါပေမယ့် ထိန်းသိမ်းရ ပိုလွယ်တယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Tail latency",
-   "question": "Historical fetch p99 က ဘယ်လို ပြောင်းသွားလဲ?",
-   "options": [
-    "40–125 ms (တက်လိုက်ကျလိုက်) → တည်ငြိမ်တဲ့ 15 ms",
-    "5 ms → 5 ms",
-    "1,000 ms → 15 ms",
-    "15 ms → 125 ms"
-   ],
-   "answer": 0,
-   "explain": "Cassandra မှာ p99 က 40–125 ms ကြား တက်လိုက်ကျလိုက် ဖြစ်နေပြီး ScyllaDB မှာ တည်ငြိမ်တဲ့ 15 ms ဖြစ်သွားတယ်။ Insert p99 ကလည်း 5–70 ms ကနေ တည်ငြိမ်တဲ့ 5 ms။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "p99 meaning",
-   "question": "p99 latency ဆိုတာ ဘာလဲ?",
-   "options": [
-    "99% CPU သုံးနေတာ",
-    "ပျမ်းမျှ latency",
-    "Request ၁၀၀ မှာ ၉၉ ခုက ဒီထက် မြန်ပြီး ၁ ခုက ဒီထက် နှေးတဲ့ တန်ဖိုး",
-    "အနှေးဆုံး request"
-   ],
-   "answer": 2,
-   "explain": "p99 က tail ကို တိုင်းတယ်။ ပျမ်းမျှ ကောင်းနေပေမယ့် p99 ဆိုးနေရင် user အများကြီးက နှေးတာကို ခံစားနေရတယ် — request များတဲ့ စနစ်မှာ user တစ်ယောက်က request အများကြီး လုပ်လို့ tail ကို ထိဖို့ အခွင့်အလမ်း များတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Dual-write",
-   "question": "Migration မှာ dual-write လုပ်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Data နှစ်ဆ သိမ်းချင်လို့",
-    "Speed အတွက်",
-    "Message အသစ်တွေကို database နှစ်ခုလုံးမှာ ရေးထားမှ cutover လုပ်တဲ့အခါ data မပျောက်ဘဲ ပြန်လှည့်လို့လည်း ရလို့",
-    "Backup အတွက် သက်သက်"
-   ],
-   "answer": 2,
-   "explain": "Dual-write က historical data ရွှေ့နေစဉ်မှာ အသစ်ဝင်တဲ့ data ကို နှစ်နေရာလုံးမှာ ရှိစေတယ်။ Cutover က ခလုတ်တစ်ခု ပြောင်းရုံ ဖြစ်သွားပြီး ပြဿနာရှိရင် ပြန်လှည့်လို့ရတယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Migrator speed",
-   "question": "Rust migrator ရဲ့ အမြန်နှုန်းနဲ့ ကြာချိန် ခန့်မှန်းချက်က?",
-   "options": [
-    "Spark migrator ၃ လ၊ Rust migrator ၉ ရက် ခန့်မှန်း၊ တစ်စက္ကန့် message ၃.၂ သန်း အထိ",
-    "၉ လ၊ တစ်စက္ကန့် ၃.၂ သန်း",
-    "တစ်နေ့၊ တစ်စက္ကန့် ၃၂၀,၀၀၀",
-    "၃ ရက်၊ တစ်စက္ကန့် ၃၂ သန်း"
-   ],
-   "answer": 0,
-   "explain": "Spark-based migrator က ၃ လ ခန့်မှန်းလို့ team က data service library ကို တိုးချဲ့ပြီး Rust migrator ကို တစ်နေ့လည်အတွင်း ရေးခဲ့တယ်။ ခန့်မှန်းချက် ၉ ရက်၊ အမြန်နှုန်း 3.2M message/s အထိ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Tombstones",
-   "question": "Migration က 99.9999% မှာ ရပ်သွားရတဲ့ အကြောင်းက?",
-   "options": [
-    "ScyllaDB crash ဖြစ်လို့",
-    "Network ပြတ်သွားလို့",
-    "Disk ပြည့်သွားလို့",
-    "နောက်ဆုံး token range တွေထဲမှာ compaction မလုပ်ရသေးတဲ့ tombstone အကြီးကြီးတွေ ပါနေလို့"
-   ],
-   "answer": 3,
-   "explain": "Tombstone က ဖျက်ထားတဲ့ data ရဲ့ အမှတ်အသားပဲ။ Compaction မလုပ်ရသေးတဲ့ tombstone အများကြီး ရှိတဲ့ range ကို ဖတ်ရတာ timeout ဖြစ်နေခဲ့တယ်။ Compact လုပ်လိုက်တော့ စက္ကန့်ပိုင်းနဲ့ ပြီးသွားတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "tf",
-   "topic": "True/false: more nodes fix hot partition",
-   "question": "Node ထပ်တိုးလိုက်ရင် hot partition ပြဿနာ ရှင်းသွားမယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မမှန်ဘူး။ Hot partition က node အနည်းငယ် (replica ၃ လုံး) ပေါ်မှာပဲ ကျတာဖြစ်လို့ စုစုပေါင်း node တိုးတာက အဲဒီ partition ရဲ့ ဝန်ကို မဖြန့်ပေးဘူး။ Coalescing/cache ဒါမှမဟုတ် key design ပြင်တာက အဖြေ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Scaling ladder",
-   "question": "Week 50 scaling ladder အရ DB CPU 100% ဖြစ်ရင် ပထမဆုံး စစ်သင့်တာက?",
-   "options": [
-    "Sharding လုပ်တာ",
-    "Index ရှိလား၊ slow query ရှိလား (EXPLAIN ANALYZE)",
-    "Database အသစ် ပြောင်းတာ",
-    "Node တိုးတာ"
-   ],
-   "answer": 1,
-   "explain": "Ladder က index → pooling → cache → replica → sharding အစဉ်ပဲ။ Index မရှိတဲ့ query တစ်ခုက CPU အားလုံး စားနေတာ ဖြစ်တတ်တယ် — အလွယ်ဆုံး အဖြေက အရင်ဆုံး စစ်ရမယ့် အရာပဲ။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Super-disk topology",
-   "question": "Discord ရဲ့ super-disk topology က ဘာကို ပေါင်းစပ်ထားတာလဲ?",
-   "options": [
-    "RAM နဲ့ disk",
-    "Network disk နှစ်ခု",
-    "SSD နှစ်ခု",
-    "Local SSD ရဲ့ မြန်နှုန်းနဲ့ persistent disk ရဲ့ durability ကို RAID mirror နဲ့"
-   ],
-   "answer": 3,
-   "explain": "Local SSD က မြန်ပေမယ့် instance ပျက်ရင် data ပျောက်နိုင်တယ်။ Persistent disk က ခံနိုင်ရည် ရှိပေမယ့် နှေးတယ်။ RAID mirror က နှစ်ခုလုံးရဲ့ ကောင်းကွက်ကို ယူတယ် — trade-off ကို engineering နဲ့ ဖြေရှင်းတဲ့ ဥပမာ။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Order of operations",
-   "question": "Discord က data service layer ကို database migration မတိုင်ခင် ထည့်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "ကုန်ကျစရိတ် လျော့ဖို့",
-    "Rust ရေးချင်လို့",
-    "Database အသစ်မှာလည်း hot partition ရှိနေဦးမှာမို့ အရင် ကာကွယ်ပြီး migration ကိုပါ လုံခြုံစေဖို့",
-    "ScyllaDB က အဆင်သင့် မဖြစ်သေးလို့ သက်သက်"
-   ],
-   "answer": 2,
-   "explain": "Hot partition ရဲ့ အရင်းအမြစ်က access pattern skew ပဲ၊ database tool မဟုတ်ဘူး။ Layer က အရင် ကာကွယ်ပေးမှ migration ကာလမှာလည်း စနစ်က တည်ငြိမ်နေမယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Validation",
-   "question": "Cutover မတိုင်ခင် Discord က data မှန်ကြောင်း ဘယ်လို စစ်ခဲ့လဲ?",
-   "options": [
-    "မစစ်ဘူး၊ ယုံကြည်ပြီး ပြောင်းလိုက်တယ်",
-    "Read အနည်းငယ်ကို database နှစ်ခုလုံးဆီ ပို့ပြီး အဖြေ တိုက်စစ်တယ်",
-    "User complaint စောင့်တယ်",
-    "Row count ပဲ စစ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Automated validation — read sample ကို နှစ်နေရာလုံးဆီ ပို့ပြီး တိုက်စစ်တာ။ Row count တူတာက content မှန်ကြောင်း မအာမခံဘူး။"
-  },
-  {
-   "id": "q21",
-   "type": "tf",
-   "topic": "True/false: Cassandra was a mistake",
-   "question": "Cassandra ကို ၂၀၁၇ မှာ ရွေးခဲ့တာက အမှားပဲ။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မမှန်ဘူး။ Cassandra က ၆ နှစ်နီးပါး အလုပ်ဖြစ်ခဲ့ပြီး scale ကြီးလာမှ ပြဿနာ ပေါ်လာတာ။ စနစ်တစ်ခုက scale တစ်ခုမှာ မှန်ပြီး နောက် scale မှာ မှားသွားနိုင်တယ် — ဒါက design အမှား မဟုတ်ဘူး၊ ကြီးထွားမှုရဲ့ သဘာဝပဲ။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Maintenance cost",
-   "question": "\"High-toil\" ဆိုတာ ဘာကို ဆိုလိုတာလဲ?",
-   "options": [
-    "Engineer တွေ လက်နဲ့ အကြိမ်ကြိမ် လုပ်နေရတဲ့ maintenance ဝန် (gossip dance၊ GC tuning၊ on-call page) ကြီးတာ",
-    "Data များတာ",
-    "User များတာ",
-    "Server bill ကြီးတာ"
-   ],
-   "answer": 0,
-   "explain": "Toil က လူ့အချိန်ကို စားတဲ့ ထပ်ခါထပ်ခါ လက်လုပ်အလုပ်ပဲ။ Server bill မှာ မပေါ်ပေမယ့် တကယ့် ကုန်ကျစရိတ်ပဲ — node ၇၂ လုံးနဲ့ တည်ငြိမ်တဲ့ စနစ်က ဒီနေရာမှာ အများကြီး သက်သာတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Skew types",
-   "question": "Bucket က size skew ကို ရှင်းပေမယ့် traffic skew ကို မရှင်းနိုင်တဲ့ အကြောင်းက?",
-   "options": [
-    "Read က write ထက် နည်းလို့",
-    "Bucket က partition အရွယ်ကို ကန့်သတ်ပေမယ့် လူအများကြီး တစ်ပြိုင်နက် ဖတ်တဲ့ လက်ရှိ bucket က hot ဖြစ်နေတုန်းပဲမို့",
-    "Bucket က သေးလွန်းလို့",
-    "Traffic က နည်းလို့"
-   ],
-   "answer": 1,
-   "explain": "အရွယ်နဲ့ traffic က မတူတဲ့ ပြဿနာ နှစ်ခု။ လက်ရှိ bucket ကို လူသိန်းချီ ဖတ်နေရင် partition အရွယ် သေးလည်း node က ဝန်ပိနေမှာပဲ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "When to shard",
-   "question": "Sharding/partitioning ကို scaling ladder မှာ နောက်ဆုံးမှ လုပ်သင့်တဲ့ အကြောင်းက?",
-   "options": [
-    "Sharding က နှေးလို့",
-    "Sharding က data ပျောက်စေလို့",
-    "Tool မရှိလို့",
-    "Complexity အရမ်းတက်ပြီး key ရွေးမှားရင် ပြင်ဖို့ အရမ်းခက်လို့ — index/cache/replica နဲ့ ရှင်းလို့ရရင် အဲဒါအရင် လုပ်သင့်လို့"
-   ],
-   "answer": 3,
-   "explain": "Sharding က query pattern၊ transaction၊ rebalancing အားလုံးကို ရှုပ်ထွေးစေတယ်။ Discord လို scale မှာတော့ လိုအပ်တယ်၊ ဒါပေမယ့် အဲဒီ scale မရောက်ခင် ladder အောက်အဆင့်တွေက လုံလောက်တတ်တယ်။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "Checkpointing",
-   "question": "Migrator မှာ SQLite checkpoint ပါရတဲ့ အကြောင်းက?",
-   "options": [
-    "Migrator crash ဖြစ်ရင် ပြီးသွားတဲ့ token range တွေကို ပြန်မလုပ်ရဘဲ ဆက်လုပ်နိုင်ဖို့",
-    "Security အတွက်",
-    "Log သိမ်းဖို့",
-    "Speed အတွက်"
-   ],
-   "answer": 0,
-   "explain": "ထရီလီယံချီ data ရွှေ့တဲ့ အလုပ်က crash ဖြစ်နိုင်တယ်။ Checkpoint ရှိရင် ပြီးတဲ့နေရာက ဆက်လုပ်လို့ရတယ် — အစက ပြန်စရင် ၉ ရက် အလုပ်က အဆုံးမရှိ ဖြစ်သွားမယ်။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Read replica vs coalescing",
-   "question": "Read replica တိုးတာနဲ့ request coalescing က ဘယ်လို ကွာလဲ?",
-   "options": [
-    "Replica က cache ပဲ",
-    "အတူတူပဲ",
-    "Replica က read ဝန်ကို node အများကြီးဆီ ဖြန့်တယ်၊ coalescing က တူညီတဲ့ read အများကြီးကို query တစ်ခုတည်း ဖြစ်အောင် လျော့ချတယ်",
-    "Coalescing က write အတွက်ပဲ"
-   ],
-   "answer": 2,
-   "explain": "Replica က capacity တိုးတာ၊ coalescing က demand လျော့ချတာ။ Hot partition လို တူညီတဲ့ data ကို လူအများကြီး ဖတ်တဲ့ အခြေအနေမှာ coalescing က ပိုထိရောက်တယ်။"
-  },
-  {
-   "id": "q27",
-   "type": "tf",
-   "topic": "True/false: new DB fixes everything",
-   "question": "ScyllaDB ကို ပြောင်းလိုက်ရုံနဲ့ hot partition ပြဿနာ ပျောက်သွားတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မမှန်ဘူး။ Discord ကိုယ်တိုင်က database အသစ်တပ်ရုံနဲ့ magic လို ကောင်းသွားမှာ မဟုတ်ဘူးလို့ သံသယ ရှိခဲ့ပြီး data service layer ကိုပါ ဆောက်ခဲ့တယ်။ Hot partition က ScyllaDB မှာလည်း ဖြစ်နိုင်သေးတယ်။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Your scale decision",
-   "question": "William ရဲ့ VPN subscription DB က CPU 100% ဖြစ်နေရင် အစဉ်လိုက် မှန်တဲ့ လုပ်ဆောင်မှုက?",
-   "options": [
-    "ချက်ချင်း sharding လုပ်မယ်",
-    "Database ကို Cassandra ပြောင်းမယ်",
-    "Slow query ရှာ (EXPLAIN ANALYZE) → index ထည့် → connection pooling စစ် → cache စဉ်းစား → replica စဉ်းစား",
-    "Server ပိုကြီးတာ ဝယ်မယ် (ဘာမှ မစစ်ဘဲ)"
-   ],
-   "answer": 2,
-   "explain": "Scaling ladder အစဉ်အတိုင်း သွားပါ။ အများစု ပြဿနာက index မရှိတဲ့ query ဒါမှမဟုတ် connection ကုန်တာပဲ ဖြစ်တတ်တယ်။ Tool ပြောင်းတာက နောက်ဆုံးအဆင့်ပဲ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "Discord ရဲ့ partition key ((channel_id, bucket), message_id) ကို ကိုယ့်စကားနဲ့ ရှင်းပြပါ — အစိတ်အပိုင်း တစ်ခုချင်းက ဘာ ပြဿနာကို ရှင်းတာလဲ၊ ဘာ ပြဿနာကို မရှင်းနိုင်ဘူးလဲ?",
-   "prompt": "Case Week 50 Q1: Discord partition key design explained — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "School result ထွက်တဲ့နေ့မှာ မိဘ ၂,၀၀၀ က result page ကို တစ်ပြိုင်နက် ဖွင့်ကြမယ်။ Database ကို ကာကွယ်ဖို့ request coalescing/cache/static page ထဲက ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ၊ trade-off က ဘာလဲ ဆိုတာ နံပါတ်နဲ့ ရှင်းပြပါ။",
-   "prompt": "Case Week 50 Q2: Protecting the school results database from a spike — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "\"Node တိုးတိုင်း ပြဿနာ ရှင်းတယ်\" ဆိုတဲ့ အယူအဆကို Discord case က ဘယ်လို ချေပသလဲ? Hot partition၊ GC pause၊ compaction — တစ်ခုချင်းအတွက် node တိုးတာက ကူညီလား မကူညီဘူးလား ရှင်းပြပါ။",
-   "prompt": "Case Week 50 Q3: Why more nodes do not fix everything — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 50,
+  "title": "Discord's Trillion Messages: When 177 Nodes Still Aren't Enough",
+  "subtitle": "Node တိုးတိုင်း မရှင်းဘူး — hot partition တစ်ခုက cluster တစ်ခုလုံးကို နှေးစေနိုင်တယ်",
+  "sourceType": "famous",
+  "sourceName": "Discord engineering blog — How Discord Stores Trillions of Messages (Bo Ingram, 6 March 2023)",
+  "sourceUrl": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+  "complexity": "Long",
+  "summary": "Discord က message တွေကို ထာဝရ သိမ်းထားပြီး ၂၀၂၂ အစမှာ Cassandra node ၁၇၇ လုံးပေါ်မှာ message ထရီလီယံချီ ရှိနေခဲ့တယ်။ ဒါပေမယ့် hot partition၊ compaction နောက်ကျတာနဲ့ JVM garbage collection pause တွေကြောင့် latency က ခန့်မှန်းလို့ မရဘဲ on-call team က ခဏခဏ page ခံရတယ်။ အဖြေက database အသစ် (ScyllaDB) တစ်ခုတည်း မဟုတ်ဘဲ ရှေ့မှာ Rust data service layer ပါ ထည့်ပြီး request coalescing လုပ်ခဲ့တာပဲ ဖြစ်ပါတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Discord ရဲ့ message သိမ်းတဲ့ သမိုင်းက database သုံးခု ဖြတ်သန်းခဲ့တယ်။ ၂၀၁၅ မှာ MongoDB replica set တစ်ခုတည်းနဲ့ စခဲ့ပြီး message ၁၀၀ သန်း ရောက်လာချိန်မှာ data နဲ့ index က RAM ထဲ မဆံ့တော့လို့ latency က ခန့်မှန်းမရအောင် ဖြစ်လာတယ်။ ၂၀၁၇ မှာ Cassandra ကို ပြောင်းခဲ့ပြီး node ၁၂ လုံးနဲ့ message ဘီလီယံချီ သိမ်းခဲ့တယ်။ Cassandra ကို ရွေးရတဲ့ အကြောင်းက node ထည့်ရုံနဲ့ scale ဖြစ်တာ၊ node ကျလည်း ဆက် run နိုင်တာ၊ ထိန်းသိမ်းမှု နည်းမယ်လို့ မျှော်လင့်ခဲ့တာတွေပဲ။",
+        "၂၀၂၂ အစရောက်တော့ cluster က node ၁၇၇ လုံး၊ message ထရီလီယံချီ ဖြစ်လာပြီ။ ဒါပေမယ့် Discord ရဲ့ ၂၀၂၃ engineering blog အရ ဒီ cluster က \"high-toil\" စနစ် ဖြစ်နေခဲ့တယ် — on-call team က ခဏခဏ page ခံရတယ်၊ latency က ခန့်မှန်းမရဘူး၊ maintenance အလုပ်တွေကိုတောင် ကုန်ကျစရိတ် ကြီးလွန်းလို့ လျှော့လုပ်နေရတယ်။ Database က ကြီးလာတာနဲ့အမျှ ထိန်းသိမ်းမှု ဝန်ကပါ ကြီးလာခဲ့တာပဲ — မူလ မျှော်လင့်ချက်နဲ့ ဆန့်ကျင်ဘက် ဖြစ်သွားတယ်။",
+        "ပြဿနာ သုံးခု ထပ်နေခဲ့တယ်။ ပထမ hot partition — လူသိန်းချီရှိတဲ့ server ရဲ့ channel တစ်ခုကို လူအများကြီး တစ်ပြိုင်နက် ဖတ်ရင် အဲဒီ partition ကို ကိုင်ထားတဲ့ node ၃ လုံးပေါ်မှာပဲ ဝန်အားလုံး ကျပြီး node နှေးသွားတယ်၊ အဲဒီ node ကို ထိတဲ့ query အားလုံး (မဆိုင်တဲ့ channel တွေပါ) နှေးသွားတယ်။ ဒုတိယ compaction နောက်ကျတာ — SSTable တွေ များလာလေ read က ပိုစျေးကြီးလေပဲ။ တတိယ JVM garbage collection pause — Cassandra က Java နဲ့ ရေးထားလို့ GC pause က latency spike ဖြစ်စေပြီး တစ်ခါတလေ node ကို လက်နဲ့ reboot လုပ်ရတဲ့အထိ ဆိုးခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2015 — Discord စတင်တယ်။ Message အားလုံး MongoDB replica set တစ်ခုတည်းမှာ။ မြန်မြန် ဆောက်ဖို့က အဓိက ဦးစားပေး။",
+        "2015 November ခန့် — Message ၁၀၀ သန်း ရောက်လာပြီး data/index က RAM ထဲ မဆံ့တော့လို့ latency ခန့်မှန်းမရ ဖြစ်လာတယ်။",
+        "2017 — Cassandra ကို ပြောင်းတယ်။ Node ၁၂ လုံး၊ message ဘီလီယံချီ။ Partition key က (channel_id, bucket) — bucket က အချိန်ပြတင်းပေါက် (၁၀ ရက်ခန့်) ဖြစ်ပြီး partition အရွယ်ကို 100 MB အောက် ထိန်းထားတယ်။",
+        "2020 — Message cluster ကလွဲလို့ ကျန် database အားလုံးကို ScyllaDB ကို ပြောင်းပြီးပြီ။ Message cluster က အကြီးဆုံးမို့ နောက်ဆုံးမှ ပြောင်းဖို့ ထားတယ်။",
+        "2022 အစ — Cassandra-messages cluster က node ၁၇၇ လုံး၊ message ထရီလီယံချီ။ Hot partition၊ compaction backlog၊ GC pause တွေကြောင့် on-call ဝန် အရမ်းကြီးနေပြီ။",
+        "2022 — Rust data service layer ကို database ရှေ့မှာ ထည့်တယ်။ Request coalescing နဲ့ consistent hash routing (channel ID အလိုက်) က hot partition ဖိအားကို လျော့ပေးတယ်။",
+        "2022 May — Migration ပြီးပြီး ScyllaDB က primary message database ဖြစ်လာတယ်။ Node ၁၇၇ လုံးကနေ ၇၂ လုံး၊ node တစ်ခုကို disk 4 TB ပျမ်းမျှကနေ 9 TB။",
+        "2023 March 6 — Discord engineering blog မှာ Bo Ingram က ဇာတ်လမ်းတစ်ခုလုံးကို ထုတ်ပြန်တယ်။ Historical message fetch p99 က 40–125 ms ကနေ 15 ms၊ insert p99 က 5–70 ms ကနေ တည်ငြိမ်တဲ့ 5 ms။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ဒီ case ကို ဖတ်တဲ့အခါ \"Cassandra မကောင်းလို့ ScyllaDB ပြောင်းတယ်\" လို့ အလွယ် မှတ်မထားပါနဲ့။ အဲဒါက tool အဆင့် အဖြေပဲ။ Mechanism အဆင့်မှာ မေးရမှာက — partition key design က ဘယ်လို အလုပ်လုပ်လဲ၊ read က write ထက် ဘာကြောင့် စျေးကြီးလဲ၊ quorum consistency က နှေးတဲ့ node တစ်ခုရဲ့ ပြဿနာကို ဘာကြောင့် ဖြန့်ပေးတာလဲ၊ compaction ဆိုတာ ဘာလုပ်တာလဲ ဆိုတာတွေပဲ။ ဒီ mechanism တွေက PostgreSQL သုံးသုံး၊ Cassandra သုံးသုံး၊ မင်း Singapore VPS ပေါ်က database သုံးသုံး အတူတူ အရေးကြီးတယ်။",
+        "Week 50 ရဲ့ scaling ladder ကို မှတ်မိလား — index → connection pooling → cache → read replica → sharding (နောက်ဆုံးမှ)။ Discord က ladder ရဲ့ အပေါ်ဆုံးအဆင့်မှာ ရောက်နေပြီ — သူတို့က sharding/partitioning ကို ၂၀၁၇ ကတည်းက လုပ်ထားပြီးသား။ ဒီ case က ladder အပေါ်ရောက်ရင် ဘာတွေ ဖြစ်လာလဲ ဆိုတာ ပြတယ် — partition key ရွေးချယ်မှုရဲ့ အကျိုးဆက်၊ skew (ဝန် မညီမျှမှု) ပြဿနာ၊ maintenance ဝန်။ Scale ကြီးလေ design ဆုံးဖြတ်ချက်ရဲ့ အကျိုးဆက်က ကြီးလေပဲ။",
+        "နောက်တစ်ချက်က အစဉ်အစီအစဉ်ပဲ။ Discord က database ကို အရင် မပြောင်းဘူး — အရင် data service layer နဲ့ database ကို ကာကွယ်တယ်၊ ပြီးမှ database ကို ပြောင်းတယ်။ ဘာကြောင့်လဲဆိုတော့ database အသစ်မှာလည်း hot partition က ရှိနေဦးမှာမို့လို့ပဲ။ ပြဿနာရဲ့ အရင်းအမြစ် (skew ဖြစ်တဲ့ access pattern) ကို မကိုင်တွယ်ဘဲ tool ပဲ ပြောင်းရင် ပြဿနာက tool အသစ်ဆီ လိုက်လာမယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Partition key design ကို အရင် လေ့လာပါ။ Discord ရဲ့ primary key က ((channel_id, bucket), message_id) ဖြစ်တယ်။ Channel_id တစ်ခုတည်းကို partition key လုပ်ရင် လူကြိုက်များတဲ့ channel ရဲ့ partition က အဆုံးမရှိ ကြီးလာမယ် — Cassandra က 2 GB partition ကို support လုပ်ပေမယ့် လက်တွေ့မှာ 100 MB ကျော်ရင် ပြဿနာ စတတ်တယ်။ Bucket (၁၀ ရက်ခန့် အချိန်ပြတင်းပေါက်) ထည့်လိုက်တော့ partition အရွယ်က ကန့်သတ်ချက် ရှိသွားတယ်။ ဒါပေမယ့် bucket က အရွယ်ကိုပဲ ကန့်သတ်တာ၊ traffic ကို မကန့်သတ်ဘူး — လူသိန်းချီ တစ်ပြိုင်နက် ဖတ်တဲ့ channel ရဲ့ လက်ရှိ bucket က hot partition ဖြစ်နေတုန်းပဲ။ Size skew နဲ့ traffic skew က မတူတဲ့ ပြဿနာ နှစ်ခု။",
+        "Read/write asymmetry ကို နားလည်ပါ။ Cassandra (LSM-tree အခြေခံ) မှာ write က စျေးသက်သာတယ် — commit log ထဲ append လုပ်ပြီး memtable (memory) ထဲ ရေးရုံပဲ။ Read ကတော့ memtable ရော SSTable အများကြီးကိုပါ စစ်ရနိုင်လို့ စျေးကြီးတယ်။ Compaction က SSTable တွေကို ပေါင်းပြီး read ကို မြန်စေတဲ့ background အလုပ်ပဲ။ Compaction နောက်ကျရင် read က ပိုစျေးကြီးလာတယ်၊ read နှေးတော့ ဝန်ပိုတက်တယ်၊ ဝန်ပိုတက်တော့ compaction လုပ်ဖို့ အရင်းအမြစ် ပိုနည်းလာတယ် — ဒါက death spiral ပဲ။ Discord team က node ကို rotation ကနေ ထုတ်ပြီး compaction လုပ်ခိုင်း၊ ပြန်ထည့်၊ hinted handoff ကနေ ပြန်ဖမ်းယူ — ဒီ \"gossip dance\" ကို လက်နဲ့ အကြိမ်ကြိမ် လုပ်နေရတယ်။",
+        "Quorum consistency ရဲ့ အကျိုးဆက်ကို စဉ်းစားပါ။ Replication factor 3 မှာ quorum ဆိုတာ node ၃ လုံးထဲက ၂ လုံးက အဖြေပေးရမယ်။ ဒါက consistency ကောင်းစေပေမယ့် နှေးတဲ့ node တစ်လုံး ပါလာရင် query က အဲဒီ node ကို စောင့်ရတယ်။ Hot partition က node တစ်လုံးကို နှေးစေရင် အဲဒီ node ကို ထိတဲ့ query အားလုံး — မဆိုင်တဲ့ channel တွေရဲ့ query တွေပါ — နှေးသွားတယ်။ Failure က နေရာတစ်ခုမှာ မရပ်ဘဲ ဖြန့်သွားတာပဲ။ ဒါက tail latency (p99) ကို ကြည့်ရတဲ့ အကြောင်းရင်းပဲ — ပျမ်းမျှက ကောင်းနေပေမယ့် p99 က 125 ms ထိ တက်နေတာ user အများကြီးကို ထိနေတာ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Cassandra node တွေ ထပ်တိုးတာ။ Storage ပြဿနာအတွက်တော့ အလုပ်ဖြစ်တယ်။ ဒါပေမယ့် hot partition က node တစ်လုံး/၃ လုံးပေါ်မှာပဲ ကျတာဖြစ်လို့ node စုစုပေါင်း တိုးတာက hot partition ကို မကူညီဘူး။ GC pause နဲ့ compaction ပြဿနာလည်း ဒီအတိုင်းပဲ။ ၁၇၇ လုံးကနေ ၂၅၀ လုံး တိုးရင် ကုန်ကျစရိတ် တက်လာပြီး ပြဿနာ ကျန်နေမယ်။",
+        "Option B — Partition key ကို ပြန် design လုပ်တာ။ ဥပမာ bucket ကို ပိုသေးအောင် လုပ်တာ (၁ ရက်) ဒါမှမဟုတ် channel ကို sub-partition ခွဲတာ။ ဒါက hot partition ဝန်ကို ဖြန့်ပေးနိုင်ပေမယ့် data ထရီလီယံချီကို re-partition လုပ်ရတာ migration လောက်နီးပါး ကြီးမားတဲ့ အလုပ်ပဲ။ ပြီးတော့ query pattern က channel အလိုက် ဖတ်တာဖြစ်လို့ ခွဲလိုက်ရင် read တစ်ခုအတွက် partition အများကြီးကို ထိရပြီး ပိုနှေးနိုင်တယ်။",
+        "Option C — Database ရှေ့မှာ cache/coalescing layer ထည့်တာ (data services)။ တူညီတဲ့ row ကို လူအများကြီး တစ်ပြိုင်နက် တောင်းရင် database ကို တစ်ကြိမ်ပဲ မေးပြီး အဖြေကို အားလုံးကို ပေးတယ် (request coalescing)။ Consistent hashing နဲ့ channel တစ်ခုရဲ့ request အားလုံးကို data service instance တစ်ခုတည်းဆီ ပို့ရင် coalescing က ပိုထိရောက်တယ်။ ဒါက hot partition ဖိအားကို တိုက်ရိုက် လျော့ပေးတယ်။ အားနည်းချက်က layer အသစ် တစ်ခု ထိန်းရတာ၊ ပြီးတော့ GC/compaction ပြဿနာကို မရှင်းဘူး။",
+        "Option D — ScyllaDB ကို migrate လုပ်တာ။ ScyllaDB က Cassandra-compatible (တူညီတဲ့ data model နဲ့ query language) ဖြစ်ပေမယ့် C++ နဲ့ ရေးထားလို့ GC မရှိဘူး၊ shard-per-core architecture ကြောင့် workload isolation ကောင်းတယ်။ Data model ပြန် design လုပ်စရာ မလိုဘူး။ အားနည်းချက်က migration ကိုယ်တိုင်က ကြီးမားတဲ့ စွန့်စားမှုပဲ — ထရီလီယံချီ message ကို downtime မရှိဘဲ ရွှေ့ရမယ်၊ ပြီးတော့ hot partition က ScyllaDB မှာလည်း ဖြစ်နိုင်သေးတယ်။ Discord က C + D နှစ်ခုလုံး လုပ်ခဲ့တယ် — အရင် C နဲ့ ကာကွယ်ပြီး နောက် D နဲ့ အစားထိုးတာ။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အဆင့် ၁ — Data services (Rust) ကို API နဲ့ database ကြားမှာ ထည့်တယ်။ Endpoint တစ်ခုက database query တစ်ခုနဲ့ နီးပါး ကိုက်ညီပြီး business logic မပါဘူး။ အဓိက feature က request coalescing ပဲ — ပထမဆုံး request က worker task တစ်ခု စပြီး နောက် request တွေက အဲဒီ task ကို subscribe လုပ်တယ်၊ database query တစ်ခုတည်းရဲ့ အဖြေကို အားလုံး ရတယ်။ @everyone mention ပါတဲ့ announcement တစ်ခုကို လူသောင်းချီ ဖွင့်ဖတ်ရင် database ဆီ query သောင်းချီ မရောက်တော့ဘဲ အနည်းငယ်ပဲ ရောက်တယ်။ Consistent hash routing က channel တစ်ခုရဲ့ request အားလုံးကို instance တစ်ခုတည်းဆီ ပို့ပြီး coalescing ကို ထိရောက်စေတယ်။",
+        "အဆင့် ၂ — ScyllaDB cluster အသစ် ဆောက်တယ်။ \"Super-disk\" topology ကို သုံးတယ် — local SSD က မြန်နှုန်းအတွက်၊ RAID mirror နဲ့ persistent disk က durability အတွက်။ Local SSD က မြန်ပေမယ့် instance ပျက်ရင် data ပျောက်နိုင်တယ်၊ persistent disk က နှေးပေမယ့် ခံနိုင်ရည် ရှိတယ် — နှစ်ခုကို mirror လုပ်ပြီး နှစ်ခုလုံးရဲ့ ကောင်းကွက် ယူတယ်။",
+        "အဆင့် ၃ — Migration။ အရင် dual-write လုပ်တယ် — message အသစ်တွေကို Cassandra ရော ScyllaDB ပါ နှစ်ခုလုံးမှာ ရေးတယ်။ Historical data ကို ရွှေ့ဖို့ ScyllaDB ရဲ့ Spark-based migrator ကို စမ်းတော့ ၃ လ ကြာမယ်လို့ ခန့်မှန်းတယ်။ Team က data service library ကို တိုးချဲ့ပြီး Rust migrator ကို တစ်နေ့လည်အတွင်း ရေးလိုက်တယ် — token range တွေကို ဖတ်ပြီး SQLite နဲ့ checkpoint လုပ်ကာ ScyllaDB ထဲ firehose လုပ်တယ်။ ခန့်မှန်းချက် ၉ ရက် ဖြစ်သွားတယ်။ တကယ် run တော့ တစ်စက္ကန့်ကို message ၃.၂ သန်းနှုန်း အထိ ရောက်ခဲ့တယ်။",
+        "အဆင့် ၄ — 99.9999% မှာ ရပ်နေတယ်။ နောက်ဆုံး token range တွေထဲမှာ Cassandra မှာ compaction မလုပ်ရသေးတဲ့ tombstone (ဖျက်ထားတဲ့ data ရဲ့ အမှတ်အသား) အကြီးကြီးတွေ ပါနေလို့ migrator က timeout ဖြစ်နေတာ။ အဲဒီ range ကို compact လုပ်လိုက်တော့ စက္ကန့်ပိုင်းအတွင်း migration ပြီးသွားတယ်။ ပြီးတော့ read အနည်းငယ်ကို database နှစ်ခုလုံးဆီ ပို့ပြီး အဖြေ တိုက်စစ်တယ် (automated validation)။ ၂၀၂၂ May မှာ ScyllaDB ကို primary အဖြစ် ပြောင်းလိုက်တယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေက ပြောပြတယ်။ Node ၁၇၇ လုံးကနေ ၇၂ လုံး — ထက်ဝက်ကျော် လျော့သွားတယ်၊ ဒါပေမယ့် node တစ်ခုချင်းက disk 9 TB (အရင် ပျမ်းမျှ 4 TB) ဆိုတော့ စုစုပေါင်း disk က 177×4=708 TB ကနေ 72×9=648 TB ခန့် — အလားတူပဲ၊ ဒါပေမယ့် node နည်းတော့ ထိန်းသိမ်းရ ပိုလွယ်တယ်၊ failure ဖြစ်နိုင်တဲ့ အစိတ်အပိုင်း နည်းတယ်။ Historical fetch p99 က 40–125 ms (တက်လိုက်ကျလိုက်) ကနေ တည်ငြိမ်တဲ့ 15 ms။ Insert p99 က 5–70 ms ကနေ တည်ငြိမ်တဲ့ 5 ms။ အရေးကြီးတာက ပျမ်းမျှ မဟုတ်ဘူး — tail က တည်ငြိမ်သွားတာ။ User ခံစားရတာ tail ပဲ။",
+        "Migration နည်းလမ်းရဲ့ trade-off ကိုလည်း ကြည့်ပါ။ Spark migrator က အဆင်သင့် tool ဖြစ်ပေမယ့် ၃ လ ကြာမယ် — အဲဒီ ၃ လလုံး Cassandra ကို firefighting လုပ်နေရမယ်၊ dual-write ကို ထိန်းထားရမယ်။ ကိုယ်ပိုင် migrator ရေးတာက တစ်နေ့လည်ပဲ ကြာပြီး ၉ ရက်နဲ့ ပြီးတယ်။ ဒါပေမယ့် ဒါက သူတို့မှာ data service library အဆင်သင့် ရှိနေလို့ပဲ — အခြေခံအုတ်မြစ် ရှိမှ အမြန်ဆောက်လို့ရတာ။ Checkpoint (SQLite) ပါတာက migrator crash ဖြစ်ရင် အစက ပြန်မစရအောင် လုပ်ပေးတယ်။",
+        "Failure mode တွေ ကျန်သေးတယ်။ Hot partition က ScyllaDB မှာလည်း ဖြစ်နိုင်သေးတယ် — data service layer က လျော့ပေးရုံပဲ၊ ပျောက်အောင် မလုပ်နိုင်ဘူး။ Coalescing က တူညီတဲ့ row ကို တစ်ပြိုင်နက် တောင်းမှ အလုပ်ဖြစ်တယ် — မတူတဲ့ query တွေက မပေါင်းဘူး။ Consistent hashing က instance တစ်ခု ကျရင် အဲဒီ channel တွေရဲ့ coalescing က ခဏ ပျက်သွားမယ်။ Super-disk RAID က disk တစ်ခု ပျက်တာကို ခံနိုင်ပေမယ့် instance တစ်ခုလုံး ပျက်ရင် replica ကနေ ပြန်ဆောက်ရမယ်။ ပြီးတော့ ၂၀၂၂ World Cup final မှာ goal တွေက message graph ပေါ်မှာ spike အဖြစ် ပေါ်လာခဲ့ပေမယ့် စနစ်က ကောင်းကောင်း ခံခဲ့တယ်လို့ blog က ပြောတယ် — ဒါက load test ကို လက်တွေ့ ဖြတ်သန်းခဲ့တဲ့ သက်သေပဲ။",
+        "Harry ရဲ့ ရှုထောင့်နဲ့ ကြည့်ရင် ဒီ case က \"tool ပြောင်းရုံနဲ့ မပြီးဘူး\" ဆိုတဲ့ သင်ခန်းစာပဲ။ Discord ကိုယ်တိုင်က blog မှာ database အသစ် တပ်လိုက်ရုံနဲ့ အကုန် magic လို ကောင်းသွားမှာ မဟုတ်ဘူးလို့ သံသယ ရှိခဲ့တယ်လို့ ရေးထားတယ်။ အဲဒီ သံသယကပဲ data service layer ကို ဆောက်စေခဲ့တာ။ Mechanism ကို နားလည်ပြီး အလွှာနှစ်ခုလုံးမှာ ကိုင်တွယ်ခဲ့လို့ ရလဒ် ကောင်းခဲ့တာ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က Cassandra \"မကောင်း\" တာ မဟုတ်ဘူး။ ၂၀၁၇ မှာ Cassandra က မှန်တဲ့ ရွေးချယ်မှု ဖြစ်ခဲ့တယ် — ၆ နှစ်နီးပါး အလုပ်ဖြစ်ခဲ့တယ်။ ပြဿနာက scale ကြီးလာတာနဲ့အမျှ access pattern ရဲ့ skew က ပိုဆိုးလာတာ၊ maintenance ဝန်က data နဲ့အတူ ကြီးလာတာ၊ JVM GC လို runtime လက္ခဏာတွေက tail latency ကို ထိခိုက်လာတာပဲ။ စနစ်တစ်ခုက scale တစ်ခုမှာ မှန်ပြီး နောက် scale တစ်ခုမှာ မှားသွားနိုင်တယ် — ဒါက ပုံမှန်ပဲ။",
+        "သင်ခန်းစာ တစ်ခု — partition/shard key ရွေးချယ်မှုက နောက်ပိုင်းမှာ ပြင်ဖို့ အခက်ဆုံး ဆုံးဖြတ်ချက်တွေထဲက တစ်ခုပဲ။ Bucket ထည့်ခဲ့တဲ့ ဆုံးဖြတ်ချက်က partition အရွယ်ကို ထိန်းပေးခဲ့ပေမယ့် traffic skew ကိုတော့ မဖြေရှင်းနိုင်ခဲ့ဘူး။ Key ကို ရွေးတဲ့အခါ \"data ဘယ်လို ပြန့်မလဲ\" တင် မဟုတ်ဘဲ \"traffic ဘယ်လို ပြန့်မလဲ\" ကိုပါ စဉ်းစားရမယ်။",
+        "သင်ခန်းစာ နှစ်ခု — maintenance ဝန်က ကုန်ကျစရိတ် အစစ်ပဲ။ Node ၁၇၇ လုံးကို gossip dance လုပ်နေရတဲ့ engineer အချိန်၊ GC tuning အချိန်၊ on-call page တွေရဲ့ အချိန် — ဒါတွေက server bill မှာ မပေါ်ပေမယ့် တကယ့် ကုန်ကျစရိတ်ပဲ။ Harry ရဲ့ trade-off တွက်ပုံအတိုင်းပဲ — နံပါတ်ထဲမှာ လူ့အချိန်ကိုပါ ထည့်တွက်ရမယ်။ Node ၇၂ လုံးနဲ့ တည်ငြိမ်တဲ့ စနစ်က node ၁၇၇ လုံးနဲ့ ခဏခဏ page ခံရတဲ့ စနစ်ထက် စျေးသက်သာတယ်၊ server bill တင် မဟုတ်ဘူး။",
+        "သင်ခန်းစာ သုံးခု — migration ကို အဆင့်ဆင့် လုပ်ပါ။ အရင် ကာကွယ်တဲ့ layer ထည့်၊ ပြီးမှ dual-write၊ ပြီးမှ backfill၊ ပြီးမှ validation၊ နောက်ဆုံးမှ cutover။ တစ်ဆင့်ချင်းက ပြန်လှည့်လို့ရတဲ့ အဆင့်တွေ ဖြစ်နေရမယ်။ 99.9999% မှာ ရပ်တဲ့ tombstone ပြဿနာက migration မှာ မမျှော်လင့်တဲ့ အရာတွေ အမြဲ ရှိတယ်ဆိုတာ ပြတယ် — checkpoint နဲ့ validation ရှိလို့ ကိုင်တွယ်လို့ ရခဲ့တာ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "\"မင်း database က နှေးနေတယ်ဆိုတာ ဘယ် နံပါတ်နဲ့ ပြောတာလဲ — p50 လား p99 လား?\" — ပျမ်းမျှက လိမ်တတ်တယ်။ User ခံစားရတာ tail latency ပဲ။ Discord ရဲ့ ပြဿနာက p99 က 40 ကနေ 125 ms အထိ တက်လိုက်ကျလိုက် ဖြစ်နေတာပဲ။",
+        "\"Hot partition က ဘာကြောင့် ဖြစ်တာလဲ — data skew လား traffic skew လား?\" — အဖြေ မတူဘူး။ Size skew ကို bucket နဲ့ ရှင်းလို့ရတယ်၊ traffic skew ကို coalescing/cache နဲ့ ရှင်းရတယ်။",
+        "\"Node ထပ်တိုးရင် ဒီပြဿနာ ရှင်းမှာလား?\" — Hot partition က node အနည်းငယ်ပေါ်မှာပဲ ကျတာဖြစ်လို့ စုစုပေါင်း node တိုးတာက မကူညီဘူး။ Bottleneck က ဘယ်မှာလဲ အရင် ရှာပါ။",
+        "\"Maintenance ဝန်ကို နံပါတ်ထဲ ထည့်တွက်ထားလား?\" — Gossip dance၊ GC tuning၊ on-call page တွေက ကုန်ကျစရိတ် အစစ်ပဲ။ Server bill ပဲ ကြည့်ရင် ဆုံးဖြတ်ချက် မှားမယ်။",
+        "\"Migration ကို ပြန်လှည့်လို့ ရလား၊ ဘယ် အဆင့်မှာ မရတော့ဘူးလဲ?\" — Dual-write နဲ့ validation ရှိမှ cutover က လုံခြုံတယ်။ ပြန်လှည့်လို့ မရတဲ့ အဆင့်ကို နောက်ဆုံးမှ ထားပါ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ scale က Discord နဲ့ အဆမတန် ကွာတယ် — ဒါပေမယ့် mechanism တွေက အတူတူပဲ။ Safe Route VPN ရဲ့ subscription database မှာ user တစ်ယောက်ရဲ့ record ကို ခဏခဏ ဖတ်နေရရင် အဲဒါ hot row ပဲ။ Singapore VPS ပေါ်က database CPU 100% ဖြစ်ရင် ပထမဆုံး စစ်ရမှာက index ရှိလား (EXPLAIN ANALYZE နဲ့ seq scan ဖြစ်နေလား)၊ connection pool ကုန်နေလား၊ query တစ်ခုတည်းက ဝန်အားလုံး ယူနေလား ဆိုတာတွေပဲ — Week 50 ရဲ့ scaling ladder အတိုင်း အစဉ်လိုက် သွားပါ၊ sharding ကို အရင် မစဉ်းစားပါနဲ့။",
+        "School system မှာလည်း hot partition ပုံစံ ရှိနိုင်တယ် — result ထွက်တဲ့နေ့မှာ ကျောင်းသား/မိဘ အားလုံးက result page ကို တစ်ပြိုင်နက် ဖွင့်ကြရင် အဲဒါ @everyone announcement နဲ့ အတူတူပဲ။ Cache ထည့်တာ၊ result ကို static page အဖြစ် ကြိုထုတ်ထားတာ၊ ဒါမှမဟုတ် request coalescing ပုံစံ သေးသေးလေး လုပ်တာက database ကို ကာကွယ်ပေးမယ်။ Scale က သေးပေမယ့် spike ပုံစံက အတူတူပဲ။",
+        "အရေးကြီးဆုံး သင်ခန်းစာက — Discord လို scale မရောက်မချင်း Cassandra/ScyllaDB လို စနစ်တွေ မလိုဘူး။ PostgreSQL တစ်လုံးနဲ့ index ကောင်းကောင်း၊ connection pooling၊ cache အနည်းငယ် ဆိုရင် user သောင်းချီအထိ လုံလောက်တတ်တယ်။ Ladder ကို အစဉ်လိုက် တက်ပါ၊ အပေါ်ဆုံးအဆင့်ကို ကျော်မသွားပါနဲ့။ Harry ရဲ့ 80:20 principle ပဲ — အခြေခံကို ကောင်းကောင်း လုပ်ထားရင် ပြဿနာ အများစု ရှင်းပြီးသားပဲ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Migration decision at scale",
+      "question": "2015 မှာ MongoDB replica set တစ်ခုက message ၁၀၀ သန်းမှာ RAM မဆံ့တော့ဘူး၊ 2017 မှာ Cassandra ၁၂ node၊ 2022 မှာ ၁၇၇ node ဖြစ်လာတယ်။ ဒီ timeline က design ဆုံးဖြတ်ချက်အပေါ် ဘာကို ပြလဲ?",
+      "options": [
+        "MongoDB က အစကတည်းက မှားပြီး Cassandra ကို ပထမနေ့ကတည်းက သုံးသင့်တယ်",
+        "Scale ပြောင်းတိုင်း မှန်တဲ့ tool ပြောင်းနိုင်ပြီး အရင် ရွေးချယ်မှုက အဲဒီအချိန်မှာ မှန်နိုင်တယ်",
+        "Node အရေအတွက် တိုးလာတာက design အောင်မြင်မှုရဲ့ တစ်ခုတည်းသော သက်သေပဲ",
+        "Database ပြောင်းတိုင်း data model ကို အမြဲ အသစ် ပြန် design လုပ်ရမယ်၊ ပြီးရင် user impact ကို တိုင်းတာပြီး အဖွဲ့ကို အသိပေးရမယ်"
+      ],
+      "answer": 1,
+      "explain": "စနစ်တစ်ခုက scale တစ်ခုမှာ မှန်ပြီး နောက် scale မှာ မကိုက်တော့တာ ပုံမှန်ပဲ။",
+      "optionExplains": [
+        "အစောပိုင်းမှာ မြန်မြန် ဆောက်ဖို့က ဦးစားပေးဖြစ်ပြီး scale က သေးသေးပဲ ရှိသေးတယ်။ Data က အစကတည်းက partition လိုတဲ့ case မှာတော့ distributed DB ကို စောစော ရွေးတာ အသုံးဝင်တယ်။",
+        "ဒီ case မှာ Cassandra က နှစ်ပေါင်းများစွာ အလုပ်ဖြစ်ခဲ့ပြီး နောက်မှ toil ကြီးလာတယ်။",
+        "Node များတာက toil နဲ့ ကုန်ကျစရိတ်ပါ တိုးစေနိုင်တယ်။ Capacity တိုးဖို့ လိုတဲ့ case မှာတော့ node အရေအတွက်က metric တစ်ခု ဖြစ်တယ်။",
+        "ScyllaDB က Cassandra-compatible မို့ data model ပြန်ရေးစရာ မလိုခဲ့ဘူး။ Query pattern ပြောင်းတဲ့ case မှာတော့ data model ပြန် design လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Hot partition",
+      "question": "Channel တစ်ခုကို လူသိန်းချီ တစ်ပြိုင်နက် ဖတ်နေပြီး အဲဒီ partition ရဲ့ replica node ၃ လုံး နှေးသွားတယ်။ မဆိုင်တဲ့ channel တွေပါ နှေးလာရတဲ့ အကြောင်းက?",
+      "options": [
+        "Channel အားလုံးက partition တစ်ခုတည်းကို မျှသုံးနေလို့ အတူတူ နှေးတယ်",
+        "Compaction က cluster တစ်ခုလုံးကို ရပ်ထားလို့ query အားလုံး စောင့်နေရတယ်၊ ကုန်ကျစရိတ်နဲ့ အန္တရာယ်ကို ချိန်ဆပြီး နောက်အဆင့်ကို စီစဉ်ရမယ်",
+        "GC pause က node အားလုံးမှာ တစ်ချိန်တည်း ဖြစ်လို့ latency တက်တယ်",
+        "နှေးတဲ့ node တွေကို ထိတဲ့ quorum query အားလုံး စောင့်ရလို့ နှေးမှု ဖြန့်သွားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Hot partition က node အနည်းငယ်ကို နှေးစေပြီး quorum က နှေးမှုကို query အများကြီးဆီ ဖြန့်တယ်။",
+      "optionExplains": [
+        "Channel တိုင်းမှာ ကိုယ့် partition ရှိတယ်။ Partition key ကို အားလုံး တူညီစွာ ရွေးမိတဲ့ case မှာတော့ ဒီလို ဖြစ်နိုင်တယ်။",
+        "Compaction က background အလုပ်ဖြစ်ပြီး cluster ကို မရပ်ဘူး။ Compaction backlog ကြီးတဲ့ case မှာတော့ read နှေးနိုင်တယ်။",
+        "GC က node တစ်ခုချင်းမှာ ဖြစ်တယ်။ JVM heap ဖိအား တူညီတဲ့ case မှာတော့ pause တွေ တိုက်ဆိုင်နိုင်ပေမယ့် ဒီ case ရဲ့ အကြောင်းရင်း မဟုတ်ဘူး။",
+        "ဒီ case မှာ ပြဿနာက traffic skew ဖြစ်ပြီး node စုစုပေါင်း တိုးတာနဲ့ မရှင်းဘူး။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Partition key design",
+      "question": "Channel တစ်ခုရဲ့ message က တစ်လကို 300 MB တိုးနေပြီး partition က 100 MB ကျော်ရင် ပြဿနာ စတယ်။ Bucket ကို ၁၀ ရက် ထားတာက ဘာကို ထိန်းပြီး ဘာကို မထိန်းဘူးလဲ?",
+      "options": [
+        "Partition အရွယ်ကို ခန့်မှန်း 100 MB ဝန်းကျင် ထိန်းပေမယ့် လက်ရှိ bucket ရဲ့ traffic ကို မထိန်းဘူး",
+        "Partition အရွယ်နဲ့ traffic နှစ်ခုလုံးကို ထိန်းပြီး hot partition ကို ပျောက်စေတယ်၊ ပြီးရင် အခြေအနေ ပြောင်းလဲမှုကို စောင့်ကြည့်ပြီး မှတ်ထားရမယ်",
+        "Read query ကို partition တစ်ခုတည်းမှာပဲ ထိန်းပြီး အရွယ်ကို အဆုံးမရှိ ကြီးစေတယ်",
+        "Replication factor ကို တိုးပေးပြီး node နှေးတာကို အလိုအလျောက် ကျော်စေတယ်"
+      ],
+      "answer": 0,
+      "explain": "Bucket က size skew ကို ထိန်းတယ်၊ traffic skew ကို မထိန်းဘူး။",
+      "optionExplains": [
+        "ဒီ case မှာ လူအများကြီး ဖတ်နေတဲ့ လက်ရှိ bucket က အရွယ်သေးလည်း hot ဖြစ်နိုင်တယ်။",
+        "Traffic က access pattern က လာတာမို့ bucket တစ်ခုတည်းနဲ့ မပျောက်ဘူး။ Cache/coalescing ထည့်တဲ့ case မှာတော့ traffic ဖိအားကို လျှော့နိုင်တယ်။",
+        "Bucket ခွဲလိုက်ရင် သမိုင်း အရှည်ကြီး ဖတ်တဲ့အခါ partition အများကြီး ထိရနိုင်တယ်။ Channel တစ်ခုလုံးကို တစ်ခါတည်း ဖတ်ရတဲ့ case မှာတော့ bucket မခွဲတာက ပိုမြန်နိုင်တယ်။",
+        "Replication က သီးခြား setting ပဲ။ Node ကျတဲ့ case မှာတော့ replication factor က durability/availability ကို ကူညီတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Read vs write cost",
+      "question": "Write latency က တည်ငြိမ်နေပေမယ့် historical read p99 က 40–125 ms တက်လိုက်ကျလိုက် ဖြစ်နေတယ်။ LSM-tree မှာ ဒီ ကွာခြားချက် ဘာကြောင့် ဖြစ်တာလဲ?",
+      "options": [
+        "Read က lock အများကြီး ယူရပြီး write က lock လုံးဝ မယူရလို့",
+        "Write က network မဖြတ်ဘဲ read ကပဲ quorum စောင့်ရလို့",
+        "Write က commit log + memtable ပဲ၊ read က SSTable အများကြီးကို စစ်ရနိုင်လို့",
+        "Index မရှိလို့ read က table အားလုံးကို အမြဲ scan လုပ်ရလို့"
+      ],
+      "answer": 2,
+      "explain": "LSM က write ကို မြန်အောင် လုပ်ထားပြီး read ကို စျေးကြီးစေတယ်။",
+      "optionExplains": [
+        "Cassandra က ဒီလို lock ပုံစံ မဟုတ်ဘူး။ Relational DB မှာ row lock ယှဉ်တဲ့ case မှာတော့ lock က latency အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+        "Write လည်း quorum နဲ့ network ဖြတ်ရတယ်။ Replica နှေးတဲ့ case မှာတော့ write latency လည်း တက်နိုင်တယ်။",
+        "ဒီ case မှာ compaction နောက်ကျလေ read က ပိုစျေးကြီးလေ ဖြစ်တယ်။",
+        "Partition key နဲ့ ဖတ်တာမို့ full scan မဟုတ်ဘူး။ Index မရှိတဲ့ relational query case မှာတော့ seq scan က အကြောင်းရင်း ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Compaction",
+      "question": "Compaction backlog ကြီးလာပြီး read နှေးလာတယ်၊ read နှေးတော့ node ဝန်တက်ပြီး compaction အတွက် resource နည်းလာတယ်။ ဒီ death spiral ကို ဖြတ်ဖို့ Discord က လုပ်ခဲ့တဲ့ နည်းလမ်းရဲ့ trade-off က?",
+      "options": [
+        "Node အားလုံးမှာ compaction ကို ပိတ်လိုက်တာက CPU လွတ်ပြီး read ကို မြန်စေတယ်၊ ပြီးရင် metric ကို စောင့်ကြည့်ပြီး လိုအပ်ရင် ပြန်ချိန်ရမယ်",
+        "Write တွေကို ရပ်လိုက်တာက SSTable မတိုးတော့ဘဲ user impact မရှိဘူး",
+        "Node ကို rotation က ထုတ်ပြီး compaction လုပ်ခိုင်းတာက read ကို ကူညီပေမယ့် လက်လုပ် toil ကြီးတယ်",
+        "Replication factor ကို လျှော့လိုက်တာက compaction ဝန်ကို ပျောက်စေတယ်"
+      ],
+      "answer": 2,
+      "explain": "Gossip dance က အလုပ်ဖြစ်ပေမယ့် high-toil ဖြစ်လို့ ရေရှည် အဖြေ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Compaction ပိတ်ရင် SSTable ပိုများလာပြီး read ပိုစျေးကြီးမယ်။ Disk I/O ကို ခဏ ကာကွယ်ဖို့ compaction throttle လုပ်တဲ့ case မှာတော့ အသုံးဝင်တယ်။",
+        "Write ရပ်ရင် message ပို့လို့ မရတော့ဘူး။ Maintenance window မှာ write ကို ခဏ ရပ်တဲ့ case မှာတော့ အသုံးဝင်နိုင်တယ်။",
+        "ဒီ case မှာ ဒီ လက်လုပ်အလုပ်က migration ဆုံးဖြတ်ချက်ရဲ့ အကြောင်းရင်း တစ်ခုပဲ။",
+        "Replication လျှော့ရင် durability/availability ကျမယ်။ Replica အလွန်များပြီး ကုန်ကျစရိတ် ကြီးတဲ့ case မှာတော့ ပြန်ချိန်ဆတာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Quorum consistency",
+      "question": "Replication factor 3၊ quorum read မှာ node ၂ လုံးက 15 ms နဲ့ ပြန်ဖြေပြီး တစ်လုံးက 125 ms ကြာနေတယ်။ Query latency က ဘာဖြစ်မလဲ?",
+      "options": [
+        "အမြန်ဆုံး ၂ လုံးရဲ့ အဖြေနဲ့ ပြီးနိုင်ပေမယ့် နှေးတဲ့ node က နောက် query တွေကို ထိနိုင်တယ်",
+        "Node ၃ လုံးလုံးကို စောင့်ရလို့ အမြဲ 125 ms ကြာမယ်",
+        "Node ၁ လုံး ဖြေတာနဲ့ ပြီးလို့ အမြဲ 15 ms အောက် ဖြစ်မယ်",
+        "Quorum က latency ကို ပျမ်းမျှ ယူပေးလို့ ၅၀ ms ဝန်းကျင် ဖြစ်မယ်၊ အခြေအနေကို မှတ်တမ်းတင်ပြီး ရလဒ်ကို စောင့်ကြည့်ရမယ်"
+      ],
+      "answer": 0,
+      "explain": "Quorum က အများစု အဖြေကို စောင့်တယ်၊ အားလုံးကို မဟုတ်ဘူး။",
+      "optionExplains": [
+        "ဒီ case မှာ နှေးတဲ့ node က hot partition ကြောင့် ဖြစ်ရင် သူ့ကို ထိတဲ့ query အများကြီးမှာ tail တက်မယ်။",
+        "ဒါက consistency level ALL ရဲ့ အပြုအမူပဲ။ အလွန်ခိုင်မာတဲ့ consistency လိုတဲ့ case မှာတော့ ALL ကို ရွေးနိုင်ပေမယ့် latency/availability ကျမယ်။",
+        "ဒါက ONE consistency ပဲ။ Stale read လက်ခံလို့ရတဲ့ case မှာတော့ ONE က မြန်တယ်။",
+        "Quorum က ပျမ်းမျှ မယူဘူး၊ လိုအပ်တဲ့ အဖြေ အရေအတွက် ပြည့်တာနဲ့ ပြီးတယ်။ Hedged request သုံးတဲ့ case မှာတော့ tail ကို လျှော့နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "GC pauses",
+      "question": "Node တစ်လုံးရဲ့ latency spike က GC pause နဲ့ တိုက်ဆိုင်နေပြီး တစ်ခါတလေ လက်နဲ့ reboot လုပ်ရတယ်။ ScyllaDB က ဒါကို ဘယ်လို ဖြေရှင်းပြီး ဘာကို မဖြေရှင်းဘူးလဲ?",
+      "options": [
+        "C++ ဖြစ်လို့ partition key ပြဿနာနဲ့ traffic skew နှစ်ခုလုံး ပျောက်သွားတယ်၊ ပြီးရင် user impact ကို တိုင်းတာပြီး အဖွဲ့ကို အသိပေးရမယ်",
+        "GC ကို ပိုမြန်အောင် tune လုပ်ပြီး Java heap ကို အလိုအလျောက် တိုးပေးတယ်",
+        "Node အရေအတွက်ကို လျှော့ပေးလို့ GC pause က အလိုအလျောက် ပျောက်တယ်",
+        "C++ ဖြစ်လို့ JVM GC မရှိဘူး၊ ဒါပေမယ့် hot partition traffic skew က ကျန်နေနိုင်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Runtime ပြောင်းတာက GC ကို ရှင်းတယ်၊ access pattern ကို မရှင်းဘူး။",
+      "optionExplains": [
+        "Traffic skew က application access pattern က လာတယ်။ Cache/coalescing case မှာတော့ အဲဒီ ဖိအားကို လျှော့နိုင်တယ်။",
+        "ScyllaDB က JVM မဟုတ်ဘူး။ Cassandra ဆက်သုံးတဲ့ case မှာတော့ GC tuning က အသုံးဝင်တယ်။",
+        "Node နည်းတာက toil လျှော့ပေမယ့် GC ရဲ့ အကြောင်းရင်း မဟုတ်ဘူး။ Cluster အရွယ် လျှော့တဲ့ case မှာတော့ maintenance က သက်သာတယ်။",
+        "ဒီ case မှာ data service layer ကို အရင် ထည့်ခဲ့ရတဲ့ အကြောင်းရင်းက ဒါပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Request coalescing",
+      "question": "@everyone announcement ကို လူ ၅၀,၀၀၀ က တစ်ပြိုင်နက် ဖွင့်ဖတ်တယ်။ Request coalescing ရှိရင် database ဆီ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Query ၅၀,၀၀၀ လုံး သွားပေမယ့် cache ထဲမှာ အရင် သိမ်းထားမယ်",
+        "တူညီတဲ့ row အတွက် query အနည်းငယ်ပဲ သွားပြီး အဖြေကို အားလုံး မျှယူကြမယ်",
+        "Request တွေကို တန်းစီထားပြီး တစ်ခုချင်း အစဉ်လိုက် ဖြေမယ်",
+        "Read တွေကို write အဖြစ် ပြောင်းပြီး replica အားလုံးဆီ ပို့မယ်"
+      ],
+      "answer": 1,
+      "explain": "Coalescing က တူညီတဲ့ concurrent read အများကြီးကို query တစ်ခုတည်း ဖြစ်အောင် လျှော့တယ်။",
+      "optionExplains": [
+        "Cache က နောက် request တွေကို ကူညီနိုင်ပေမယ့် ပထမ spike မှာ stampede ဖြစ်နိုင်တယ်။ မကြာခဏ ဖတ်တဲ့ data case မှာတော့ cache က အသုံးဝင်တယ်။",
+        "ဒီ case မှာ announcement row က တူညီလို့ coalescing က အထူး ထိရောက်တယ်။",
+        "တန်းစီတာက latency ကို တိုးစေပြီး ဝန်ကို မလျှော့ဘူး။ Rate limit ကာကွယ်တဲ့ case မှာတော့ queue က အသုံးဝင်တယ်။",
+        "Read ကို write ပြောင်းတာ မရှိဘူး။ Counter တိုးတဲ့ case မှာတော့ write path က သီးခြား စဉ်းစားရတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Consistent hashing",
+      "question": "Data service instance ၂၀ ရှိပြီး channel တစ်ခုရဲ့ request တွေ instance အမျိုးမျိုးဆီ ပြန့်သွားရင် coalescing ဘာကြောင့် အားနည်းသွားလဲ?",
+      "options": [
+        "Instance များလေ database query က အလိုအလျောက် နည်းလေ ဖြစ်တယ်",
+        "တူညီတဲ့ request တွေ နေရာတစ်ခုတည်းမှာ မဆုံလို့ instance တိုင်းက DB ကို သီးခြား မေးမယ်",
+        "Consistent hashing က database partition ကို အလိုအလျောက် ပြန် design လုပ်တယ်၊ ပြီးရင် အခြေအနေ ပြောင်းလဲမှုကို စောင့်ကြည့်ပြီး မှတ်ထားရမယ်",
+        "Channel ID ကို hash လုပ်ရင် message အစဉ်က အလိုအလျောက် မှန်သွားတယ်"
+      ],
+      "answer": 1,
+      "explain": "Coalescing က တူညီတဲ့ request တွေ ဆုံမှ အလုပ်ဖြစ်တယ်။",
+      "optionExplains": [
+        "Instance တိုးတာက capacity တိုးနိုင်ပေမယ့် duplicate query ကို မလျှော့ဘူး။ CPU bottleneck case မှာတော့ instance တိုးတာ အသုံးဝင်တယ်။",
+        "ဒီ case မှာ channel ID နဲ့ routing လုပ်တာက request တွေကို instance တစ်ခုတည်းဆီ စုပေးတယ်။",
+        "Routing layer က storage partition ကို မပြောင်းဘူး။ Re-partition လုပ်တဲ့ case မှာတော့ migration လိုတယ်။",
+        "Ordering က message_id/sequence က လာတယ်။ Sequence လိုတဲ့ case မှာတော့ ordering design က သီးခြား လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Migration numbers",
+      "question": "Migration အပြီး node 177→72၊ disk က node တစ်ခုကို 4 TB→9 TB ဖြစ်သွားတယ်။ စုစုပေါင်း disk နဲ့ toil အပေါ် သက်ရောက်မှုက?",
+      "options": [
+        "စုစုပေါင်း disk က ထက်ဝက်ကျော် ကျသွားပြီး data ကို ဖျက်ပစ်ခဲ့ရတယ်၊ ရလဒ်ကို စစ်ဆေးပြီး လိုအပ်ရင် အစီအစဉ်ကို ပြန်ပြင်ရမယ်",
+        "Node နည်းသွားလို့ စုစုပေါင်း disk က အလိုအလျောက် နှစ်ဆ တက်သွားတယ်",
+        "Disk ပမာဏက အတူတူမို့ maintenance toil က လုံးဝ မပြောင်းဘူး",
+        "စုစုပေါင်း disk က 708 TB→648 TB ခန့် အလားတူပေမယ့် node နည်းလို့ ထိန်းရလွယ်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Node နည်းပြီး တစ်ခုချင်း ကြီးလာတာက စုစုပေါင်း ပမာဏ အလားတူပေမယ့် toil လျှော့တယ်။",
+      "optionExplains": [
+        "Data ကို ရွှေ့ခဲ့တာ၊ ဖျက်ခဲ့တာ မဟုတ်ဘူး။ Retention ပြင်တဲ့ case မှာတော့ disk ကျသွားနိုင်တယ်။",
+        "177×4 နဲ့ 72×9 ကို တွက်ရင် အလားတူပဲ။ Node တစ်ခုချင်း disk အများကြီး တိုးတဲ့ case မှာတော့ စုစုပေါင်း တက်နိုင်တယ်။",
+        "Node နည်းတာနဲ့ GC မရှိတာက toil ကို လျှော့တယ်။ Toil က application bug က လာတဲ့ case မှာတော့ node အရေအတွက်က မပြောင်းစေဘူး။",
+        "ဒီ case မှာ အကျိုးက storage သက်သာတာ မဟုတ်ဘဲ တည်ငြိမ်မှုနဲ့ ထိန်းသိမ်းမှု သက်သာတာပဲ။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Tail latency",
+      "question": "Historical fetch p99 က 40–125 ms တက်လိုက်ကျလိုက်ကနေ တည်ငြိမ် 15 ms ဖြစ်သွားတယ်။ ပျမ်းမျှက အရင်ကတည်းက ကောင်းနေရင် ဒီ ပြောင်းလဲမှု ဘာကြောင့် အရေးကြီးတာလဲ?",
+      "options": [
+        "User အများကြီးက tail ကို ထိပြီး ခန့်မှန်းမရတဲ့ နှေးမှုကို ခံစားနေရလို့",
+        "p99 က CPU အသုံးပြုမှုကို ပြတာမို့ server ကုန်ကျစရိတ် ကျသွားလို့၊ ပြီးရင် metric ကို စောင့်ကြည့်ပြီး လိုအပ်ရင် ပြန်ချိန်ရမယ်",
+        "15 ms က အနှေးဆုံး request ဖြစ်လို့ အားလုံး ဒီထက် မြန်သွားလို့",
+        "ပျမ်းမျှကောင်းရင် p99 က user experience ကို မထိခိုက်လို့"
+      ],
+      "answer": 0,
+      "explain": "Tail latency တည်ငြိမ်သွားတာက user ခံစားရတဲ့ နှေးမှုကို လျှော့တယ်။",
+      "optionExplains": [
+        "ဒီ case မှာ ပြဿနာက ပျမ်းမျှ မဟုတ်ဘဲ ခန့်မှန်းမရတဲ့ spike တွေပဲ။",
+        "p99 က latency percentile ပဲ၊ CPU မဟုတ်ဘူး။ Capacity planning case မှာတော့ CPU metric က အသုံးဝင်တယ်။",
+        "p99 ထက် နှေးတဲ့ 1% ကျန်သေးတယ်။ Max latency ကို ကြည့်တဲ့ case မှာတော့ p100 ကို သီးခြား စစ်ရတယ်။",
+        "Request များတဲ့ user က tail ကို ထိဖို့ အခွင့်များတယ်။ Request နည်းပြီး ပျမ်းမျှပဲ အရေးကြီးတဲ့ batch case မှာတော့ p50 က လုံလောက်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "p99 meaning",
+      "question": "တစ်နေ့ကို request သန်း ၁၀၀ ရှိပြီး p99 က 125 ms ဖြစ်နေတယ်။ တစ်နေ့မှာ 125 ms ထက် နှေးတဲ့ request ခန့်မှန်း ဘယ်နှစ်ခု ရှိမလဲ?",
+      "options": [
+        "ခန့်မှန်း ၁၀၀ ခု (0.0001%)",
+        "ခန့်မှန်း သန်း ၉၉ ခု (99%)",
+        "ခန့်မှန်း သန်း ၁ ခု (1%)",
+        "ခန့်မှန်း သောင်း ၁၀ ခု (0.1%)"
+      ],
+      "answer": 2,
+      "explain": "p99 ထက် နှေးတာက 1% မို့ သန်း ၁၀၀ ရဲ့ 1% က သန်း ၁ ခုပဲ။",
+      "optionExplains": [
+        "ဒါက p99.9999 လို အဆင့်အတွက်ပဲ။ အလွန် ရှားတဲ့ spike ကို ကြည့်တဲ့ case မှာတော့ ပိုမြင့်တဲ့ percentile က အသုံးဝင်တယ်။",
+        "99% က 125 ms ထက် မြန်တဲ့ အပိုင်းပဲ။ မြန်တဲ့ request အရေအတွက်တွက်တဲ့ case မှာတော့ ဒီနံပါတ်က မှန်တယ်။",
+        "ဒီ case မှာ tail က ရာခိုင်နှုန်း သေးပေမယ့် အရေအတွက်အားဖြင့် user အများကြီး ထိတယ်။",
+        "0.1% က p99.9 အတွက်ပဲ။ ပိုနက်တဲ့ tail ကို ကြည့်တဲ့ case မှာတော့ p99.9 က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Dual-write",
+      "question": "Historical data ကို ရွှေ့နေစဉ် message အသစ်တွေ ဆက်ဝင်နေတယ်။ Dual-write မလုပ်ဘဲ backfill ပဲ လုပ်ရင် cutover မှာ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Historical data က နှစ်ဆ ဖြစ်သွားပြီး disk ပြည့်သွားမယ်",
+        "Read တွေက အလိုအလျောက် မြန်လာပြီး validation မလိုတော့ဘူး",
+        "Backfill ကာလအတွင်း ဝင်တဲ့ message အသစ်တွေ ScyllaDB မှာ မရှိဘဲ ပျောက်သွားမယ်",
+        "Cassandra က write ကို အလိုအလျောက် ရပ်ပြီး data ကို ကာကွယ်မယ်၊ ပြီးရင် user impact ကို တိုင်းတာပြီး အဖွဲ့ကို အသိပေးရမယ်"
+      ],
+      "answer": 2,
+      "explain": "Dual-write က အသစ်ဝင်တဲ့ data ကို နှစ်နေရာလုံးမှာ ရှိစေတယ်။",
+      "optionExplains": [
+        "Dual-write က data နှစ်ဆ သိမ်းတာဖြစ်ပေမယ့် ဒါက ရည်ရွယ်ထားတဲ့ ယာယီ ကုန်ကျစရိတ်ပဲ။ Storage နည်းတဲ့ case မှာတော့ ဒီ ကုန်ကျစရိတ်ကို ချိန်ဆရတယ်။",
+        "Validation က content မှန်ကြောင်း စစ်ဖို့ လိုသေးတယ်။ Row count စစ်တဲ့ case မှာတော့ အရေအတွက်ပဲ သိရပြီး content ကို မအာမခံဘူး။",
+        "ဒီ case မှာ cutover ကို ပြန်လှည့်လို့ရအောင်လည်း dual-write က ကူညီတယ်။",
+        "Database က ကိုယ့်ဘာသာ write မရပ်ဘူး။ Maintenance mode ထားတဲ့ case မှာတော့ write ကို တမင် ရပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Migrator speed",
+      "question": "Spark migrator က ၃ လ ကြာမယ်လို့ ခန့်မှန်းပြီး Rust migrator က ၉ ရက် ခန့်မှန်းနဲ့ 3.2M message/s အထိ ရောက်တယ်။ ကိုယ်ပိုင် migrator ရေးတာ ဘာကြောင့် ဒီ case မှာ အလုပ်ဖြစ်ခဲ့တာလဲ?",
+      "options": [
+        "Data service library အဆင်သင့် ရှိပြီးသားမို့ တစ်နေ့လည်အတွင်း တိုးချဲ့ ရေးနိုင်ခဲ့တယ်",
+        "Rust က အမြဲ Spark ထက် ဆယ်ဆ မြန်လို့ tool အသစ်တိုင်း ကိုယ်တိုင် ရေးသင့်တယ်",
+        "Checkpoint မပါလို့ migrator က ပိုမြန်ပြီး crash ဖြစ်လည်း ပြဿနာ မရှိဘူး",
+        "Message တွေကို စစ်ဆေးမှု မလုပ်ဘဲ ရွှေ့လို့ မြန်ခဲ့ပြီး validation မလိုခဲ့ဘူး၊ ကုန်ကျစရိတ်နဲ့ အန္တရာယ်ကို ချိန်ဆပြီး နောက်အဆင့်ကို စီစဉ်ရမယ်"
+      ],
+      "answer": 0,
+      "explain": "အခြေခံအုတ်မြစ် ရှိပြီးသားက custom tool ကို မြန်မြန် ဆောက်နိုင်စေတယ်။",
+      "optionExplains": [
+        "ဒီ case မှာ ၃ လ firefighting လုပ်ရမယ့် ကုန်ကျစရိတ်က custom migrator ထက် ကြီးတယ်။",
+        "Language တစ်ခုတည်းက အမြန်နှုန်းကို မဆုံးဖြတ်ဘူး။ အဆင်သင့် tool က လုံလောက်တဲ့ case မှာတော့ ကိုယ်တိုင် ရေးတာက အချိန်ဖြုန်းတာ ဖြစ်တယ်။",
+        "SQLite checkpoint က crash ပြီးရင် ဆက်လုပ်နိုင်အောင် လုပ်ပေးတယ်။ Data နည်းပြီး အစက ပြန်စလို့ရတဲ့ case မှာတော့ checkpoint မလိုနိုင်ဘူး။",
+        "Validation ကို cutover မတိုင်ခင် လုပ်ခဲ့တယ်။ Data ကို စစ်စရာမလိုတဲ့ disposable case မှာတော့ validation ကျော်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Tombstones",
+      "question": "Migration က 99.9999% မှာ ရပ်နေပြီး နောက်ဆုံး token range က timeout ဖြစ်နေတယ်။ Range ကို compact လုပ်လိုက်တော့ စက္ကန့်ပိုင်းနဲ့ ပြီးသွားတယ်။ ဒါက ဘာကို ပြလဲ?",
+      "options": [
+        "ScyllaDB က data ကို လက်မခံတော့လို့ migration က ရပ်နေတယ်၊ ပြီးရင် အခြေအနေ ပြောင်းလဲမှုကို စောင့်ကြည့်ပြီး မှတ်ထားရမယ်",
+        "Token range က ပျောက်သွားလို့ data ကို ပြန်ဆောက်ရမယ်",
+        "Network က ပြတ်သွားလို့ migrator က ဆက်မသွားနိုင်ဘူး",
+        "Compaction မလုပ်ရသေးတဲ့ tombstone အများကြီးက read ကို စျေးကြီးစေပြီး timeout ဖြစ်စေတယ်"
+      ],
+      "answer": 3,
+      "explain": "Tombstone က ဖျက်ထားတဲ့ data ရဲ့ အမှတ်အသားဖြစ်ပြီး compaction မလုပ်ရင် read ကို နှေးစေတယ်။",
+      "optionExplains": [
+        "Compact လုပ်ပြီးတာနဲ့ ပြီးသွားတာက လက်ခံတဲ့ ဘက်က ပြဿနာ မဟုတ်ကြောင်း ပြတယ်။ Disk ပြည့်တဲ့ case မှာတော့ လက်ခံတဲ့ ဘက်က ရပ်နိုင်တယ်။",
+        "Range က ရှိနေပြီး ဖတ်ရတာ နှေးနေတာပဲ။ Data ပျောက်တဲ့ case မှာတော့ replica ကနေ ပြန်ဆောက်ရတယ်။",
+        "Network ပြဿနာဆိုရင် range တစ်ခုတည်းမှာ မရပ်ဘူး။ Connection ပြတ်တဲ့ case မှာတော့ retry/checkpoint က အသုံးဝင်တယ်။",
+        "ဒီ case မှာ ပြဿနာက နောက်ဆုံး range မှာပဲ ရှိနေလို့ compact လုပ်တာက တိုက်ရိုက် အဖြေဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Node scaling and hot partition",
+      "question": "Cluster ကို 177 node ကနေ 250 node တိုးဖို့ အကြံပြုတယ်၊ ဒါပေမယ့် hot partition က replica ၃ လုံးပေါ်မှာပဲ ကျတယ်။ ဒီ အကြံက ဘာကြောင့် အားနည်းတာလဲ?",
+      "options": [
+        "Node တိုးရင် replication factor က အလိုအလျောက် ကျသွားလို့ data ပျောက်မယ်",
+        "Node အသစ်တွေက အဲဒီ partition ရဲ့ ဝန်ကို မမျှယူလို့ hot node တွေ ဆက် နှေးနေမယ်",
+        "Node များလေ GC pause က အလိုအလျောက် ပျောက်လေ ဖြစ်တယ်",
+        "Partition key က node အရေအတွက်နဲ့ အလိုအလျောက် ပြောင်းသွားတယ်"
+      ],
+      "answer": 1,
+      "explain": "စုစုပေါင်း capacity တိုးတာက skew ပြဿနာကို မရှင်းဘူး။",
+      "optionExplains": [
+        "Replication factor က setting ပဲ၊ အလိုအလျောက် မကျဘူး။ Durability ချိန်ဆတဲ့ case မှာတော့ RF ကို သီးခြား ဆုံးဖြတ်ရတယ်။",
+        "ဒီ case မှာ coalescing/cache ဒါမှမဟုတ် key design က ဝန်ကို ဖြန့်ပေးရမယ်။",
+        "GC က node တစ်ခုချင်းရဲ့ JVM ပြဿနာပဲ။ Heap ဖိအား လျှော့တဲ့ case မှာတော့ tuning က အသုံးဝင်တယ်။",
+        "Key က application design ပဲ။ Re-partition လုပ်တဲ့ case မှာတော့ key ကို တမင် ပြောင်းရတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Scaling ladder",
+      "question": "William ရဲ့ subscription DB CPU 100% ဖြစ်နေပြီး query တစ်ခုက index မရှိဘဲ table ကို scan လုပ်နေတာ တွေ့တယ်။ Ladder အရ နောက်အဆင့်က?",
+      "options": [
+        "Sharding လုပ်ပြီး data ကို node အများကြီးဆီ ခွဲရမယ်",
+        "Index ထည့်ပြီး EXPLAIN ANALYZE နဲ့ ပြန်စစ်ကာ CPU ကျသွားလား ကြည့်ရမယ်",
+        "Database ကို Cassandra ပြောင်းပြီး partition key အသစ် design လုပ်ရမယ်",
+        "Read replica အများကြီး ထည့်ပြီး scan ဝန်ကို ဖြန့်ရမယ်"
+      ],
+      "answer": 1,
+      "explain": "Ladder က index → pooling → cache → replica → sharding အစဉ်ပဲ။",
+      "optionExplains": [
+        "Sharding က complexity အကြီးဆုံးဖြစ်ပြီး index ပြဿနာကို မရှင်းဘူး။ Data/traffic က တစ်လုံးတည်း မခံနိုင်တဲ့ case မှာတော့ sharding က လိုတယ်။",
+        "ဒီ case မှာ အကြောင်းရင်းကို တွေ့ပြီးသားမို့ အရိုးရှင်းဆုံး အဖြေကို အရင် စမ်းရမယ်။",
+        "Tool ပြောင်းတာက query pattern ပြဿနာကို လိုက်လာစေမယ်။ Data model က မကိုက်တော့တဲ့ case မှာတော့ migration က သင့်တော်တယ်။",
+        "Replica က scan ကို ဖြန့်နိုင်ပေမယ့် အကြောင်းရင်းကို မပြင်ဘူး။ Read traffic များပြီး query က ကောင်းနေတဲ့ case မှာတော့ replica က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Super-disk topology",
+      "question": "Local SSD က မြန်ပေမယ့် instance ပျက်ရင် data ပျောက်နိုင်တယ်၊ persistent disk က နှေးပေမယ့် ခံနိုင်ရည် ရှိတယ်။ RAID mirror နဲ့ ပေါင်းတာက ဘာ trade-off ကို လက်ခံတာလဲ?",
+      "options": [
+        "Speed ကို စွန့်ပြီး durability တစ်ခုတည်းကိုပဲ အပြည့်အဝ ယူတယ်",
+        "Durability ကို စွန့်ပြီး speed တစ်ခုတည်းကိုပဲ အပြည့်အဝ ယူတယ်",
+        "Replica မလိုတော့ဘဲ instance တစ်ခုလုံး ပျက်လည်း data မပျောက်ဘူး၊ အခြေအနေကို မှတ်တမ်းတင်ပြီး ရလဒ်ကို စောင့်ကြည့်ရမယ်",
+        "Disk နှစ်ခု သုံးရတဲ့ ကုန်ကျစရိတ်နဲ့ complexity ကို လက်ခံပြီး speed + durability ယူတယ်"
+      ],
+      "answer": 3,
+      "explain": "Super-disk က နှစ်ခုလုံးရဲ့ ကောင်းကွက်ကို ယူပြီး ကုန်ကျစရိတ်ကို လက်ခံတယ်။",
+      "optionExplains": [
+        "Mirror က local SSD ရဲ့ speed ကို ထိန်းထားဖို့ ရည်ရွယ်တယ်။ Archive storage case မှာတော့ speed စွန့်တာ သင့်တော်တယ်။",
+        "Persistent disk က durability ကို ပေးတယ်။ Cache/temp data case မှာတော့ durability စွန့်တာ သင့်တော်တယ်။",
+        "Instance တစ်ခုလုံး ပျက်ရင် replica ကနေ ပြန်ဆောက်ရသေးတယ်။ Disk တစ်ခုပဲ ပျက်တဲ့ case မှာတော့ RAID က ကာကွယ်ပေးတယ်။",
+        "ဒီ case မှာ message database အတွက် speed ရော durability ရော လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Order of operations",
+      "question": "Discord က data service layer ကို အရင် ထည့်ပြီးမှ ScyllaDB ကို migrate လုပ်တယ်။ အစဉ် ပြောင်းပြန် လုပ်ရင် ဘာအန္တရာယ် ရှိလဲ?",
+      "options": [
+        "Database အသစ်မှာလည်း hot partition ရှိနေပြီး migration ကာလမှာ စနစ် မတည်ငြိမ်နိုင်တယ်",
+        "ScyllaDB က data service layer မရှိရင် လုံးဝ run လို့ မရဘူး",
+        "Rust layer ကို နောက်မှ ထည့်ရင် consistent hashing က အလုပ်မဖြစ်တော့ဘူး၊ ပြီးရင် user impact ကို တိုင်းတာပြီး အဖွဲ့ကို အသိပေးရမယ်",
+        "Migration က ပိုမြန်သွားပြီး validation ကို ကျော်လို့ ရသွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "အရင် ကာကွယ်ပြီး နောက်မှ အစားထိုးတာက migration ကို လုံခြုံစေတယ်။",
+      "optionExplains": [
+        "ဒီ case မှာ hot partition ရဲ့ အရင်းအမြစ်က access pattern မို့ tool ပြောင်းရုံနဲ့ မပျောက်ဘူး။",
+        "ScyllaDB က သူ့ဘာသာ run နိုင်တယ်။ Layer က မဖြစ်မနေ လိုတဲ့ architecture case မှာတော့ အစဉ်က ကွာနိုင်တယ်။",
+        "Hashing က နောက်မှ ထည့်လည်း အလုပ်ဖြစ်တယ်။ Client ကို ပြောင်းရတဲ့ case မှာတော့ အစဉ်က အရေးကြီးနိုင်တယ်။",
+        "Validation က အစဉ်နဲ့ မဆိုင်ဘဲ လိုအပ်နေသေးတယ်။ Disposable data case မှာတော့ validation ကျော်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Validation",
+      "question": "Cutover မတိုင်ခင် row count က နှစ်ခုလုံးမှာ တူနေတယ်။ ဒါပေမယ့် Discord က read sample ကို နှစ်ခုလုံးဆီ ပို့ပြီး တိုက်စစ်တယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "Row count ကို ယုံလို့ မရလို့ data အားလုံးကို ဖျက်ပြီး ပြန်ရွှေ့ရတယ်",
+        "Read sample က migration ကို မြန်စေပြီး dual-write ကို အစားထိုးတယ်",
+        "Row count တူတာက content မှန်ကြောင်း မအာမခံလို့ အဖြေကိုပါ တိုက်စစ်ရတယ်",
+        "Validation က user complaint ကို စောင့်တာထက် နှေးလို့ ကျော်သင့်တယ်"
+      ],
+      "answer": 2,
+      "explain": "အရေအတွက်တူတာနဲ့ အကြောင်းအရာ မှန်တာ မတူဘူး။",
+      "optionExplains": [
+        "Count တူတာက သက်သေတစ်ခု ဖြစ်တယ်။ Count မတူတဲ့ case မှာတော့ ပြန်စစ်ပြီး ပြန်ရွှေ့ရနိုင်တယ်။",
+        "Validation က စစ်ဆေးတာပဲ၊ dual-write က အသစ်ဝင်တဲ့ data ကို ထိန်းတာပဲ။ Backfill ပြီးတဲ့ case မှာတော့ validation က အဓိက အဆင့် ဖြစ်တယ်။",
+        "ဒီ case မှာ message content မှားနေရင် user က သမိုင်း မှားတာ မြင်ရမယ်။",
+        "Complaint စောင့်တာက ပြဿနာကို user ဆီ ရောက်ပြီးမှ သိရတယ်။ အန္တရာယ်နည်းတဲ့ internal tool case မှာတော့ validation ပေါ့ပေါ့ လုပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Cassandra choice in hindsight",
+      "question": "2017 မှာ Cassandra ကို ရွေးခဲ့ပြီး ၆ နှစ်နီးပါး အလုပ်ဖြစ်ခဲ့တယ်၊ 2022 မှာ toil ကြီးလာတယ်။ ဒါကို ဘယ်လို အကဲဖြတ်သင့်လဲ?",
+      "options": [
+        "အစကတည်းက မှားခဲ့ပြီး ScyllaDB ကို 2017 ကတည်းက သုံးသင့်တယ်",
+        "Node ၁၇၇ လုံး ရောက်လာတာက ရွေးချယ်မှု မှန်ကြောင်း အပြည့်အဝ သက်သေပဲ၊ ပြီးရင် အခြေအနေ ပြောင်းလဲမှုကို စောင့်ကြည့်ပြီး မှတ်ထားရမယ်",
+        "အဲဒီအချိန်က scale အတွက် မှန်ခဲ့ပြီး scale ပြောင်းလာမှ မကိုက်တော့တာပဲ",
+        "Toil ကြီးလာတာက engineer တွေ ပျင်းလို့ ဖြစ်ပြီး tool နဲ့ မဆိုင်ဘူး"
+      ],
+      "answer": 2,
+      "explain": "ရွေးချယ်မှုကို အဲဒီအချိန်က အခြေအနေနဲ့ အကဲဖြတ်ရတယ်။",
+      "optionExplains": [
+        "2017 မှာ လိုအပ်ချက်နဲ့ scale က မတူသေးဘူး။ အနာဂတ် scale ကို သေချာ သိတဲ့ case မှာတော့ စောစော ရွေးတာ အသုံးဝင်တယ်။",
+        "Node များတာက toil ကိုပါ ပြတယ်။ Capacity လိုအပ်ချက်ကို တိုင်းတဲ့ case မှာတော့ node အရေအတွက်က အသုံးဝင်တယ်။",
+        "ဒီ case မှာ သင်ခန်းစာက scale ပြောင်းရင် ပြန်အကဲဖြတ်ဖို့ပဲ။",
+        "Gossip dance နဲ့ GC tuning က စနစ်ရဲ့ လက္ခဏာတွေ ဖြစ်တယ်။ Process အားနည်းတဲ့ case မှာတော့ လူ့အလေ့အထက toil ကို တိုးစေနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Maintenance cost",
+      "question": "Server bill က အလားတူပေမယ့် engineer တွေက gossip dance၊ GC tuning၊ on-call page တွေနဲ့ အချိန်ကုန်နေတယ်။ Migration ဆုံးဖြတ်ချက်မှာ ဒါကို ဘယ်လို ထည့်တွက်ရမလဲ?",
+      "options": [
+        "လူ့အချိန်နဲ့ on-call ဝန်ကို ကုန်ကျစရိတ်အဖြစ် ထည့်တွက်ပြီး node နည်းတဲ့ စနစ်နဲ့ ယှဉ်ရမယ်",
+        "Server bill ပဲ ကြည့်ပြီး လူ့အချိန်ကို ကုန်ကျစရိတ် မဟုတ်ဘူးလို့ ထားရမယ်၊ ရလဒ်ကို စစ်ဆေးပြီး လိုအပ်ရင် အစီအစဉ်ကို ပြန်ပြင်ရမယ်",
+        "Toil ကို လျှော့ဖို့ node တွေ ထပ်တိုးပြီး maintenance ကို ဖြန့်ရမယ်",
+        "On-call page တွေကို ပိတ်လိုက်ရင် toil က အလိုအလျောက် ပျောက်သွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "Maintenance ဝန်က bill မှာ မပေါ်ပေမယ့် ကုန်ကျစရိတ် အစစ်ပဲ။",
+      "optionExplains": [
+        "ဒီ case မှာ ၇၂ node နဲ့ တည်ငြိမ်တဲ့ စနစ်က လူ့အချိန်ကို သက်သာစေတယ်။",
+        "Bill ပဲ ကြည့်ရင် ဆုံးဖြတ်ချက် မှားမယ်။ လူ့အချိန် မကုန်တဲ့ managed service case မှာတော့ bill က အဓိက ဖြစ်နိုင်တယ်။",
+        "Node တိုးရင် ထိန်းရတဲ့ အစိတ်အပိုင်း ပိုများလာမယ်။ Capacity မလောက်တဲ့ case မှာတော့ node တိုးတာ အသုံးဝင်တယ်။",
+        "Page ပိတ်တာက ပြဿနာကို ဖုံးထားရုံပဲ။ Alert noise များတဲ့ case မှာတော့ threshold ပြင်တာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Skew types",
+      "question": "Bucket ကို ၁၀ ရက်ကနေ ၁ ရက် လျှော့လိုက်ရင် partition အရွယ် သေးသွားမယ်။ ဒါပေမယ့် @everyone announcement ကို လူသောင်းချီ ဖတ်နေတဲ့ ပြဿနာ ဘာကြောင့် ကျန်နေဦးမလဲ?",
+      "options": [
+        "Bucket သေးရင် read query က partition အများကြီး ထိပြီး ပိုနှေးသွားလို့၊ ပြီးရင် metric ကို စောင့်ကြည့်ပြီး လိုအပ်ရင် ပြန်ချိန်ရမယ်",
+        "Bucket သေးရင် replication က အလိုအလျောက် ရပ်သွားလို့",
+        "Traffic က bucket အရွယ်နဲ့ အချိုးကျ ကျသွားလို့ ပြဿနာ ပျောက်သွားမယ်",
+        "လက်ရှိ bucket ကို လူအများကြီး တစ်ပြိုင်နက် ဖတ်နေတဲ့ traffic skew က ကျန်နေလို့"
+      ],
+      "answer": 3,
+      "explain": "Size skew နဲ့ traffic skew က မတူတဲ့ ပြဿနာနှစ်ခုပဲ။",
+      "optionExplains": [
+        "ဒါက bucket သေးရဲ့ အားနည်းချက်တစ်ခု ဖြစ်ပေမယ့် hot traffic ကို မရှင်းတဲ့ အကြောင်းရင်း မဟုတ်ဘူး။ သမိုင်း အရှည်ကြီး ဖတ်တဲ့ case မှာတော့ ဒီ trade-off က အရေးကြီးတယ်။",
+        "Replication က bucket အရွယ်နဲ့ မဆိုင်ဘူး။ Durability case မှာတော့ RF ကို သီးခြား စဉ်းစားရတယ်။",
+        "ဖတ်တဲ့ လူအရေအတွက်က bucket ခွဲတာနဲ့ မကျဘူး။ Data အရွယ်ကြောင့် နှေးတဲ့ case မှာတော့ bucket သေးတာက အသုံးဝင်တယ်။",
+        "ဒီ case မှာ coalescing/cache က traffic ဖိအားကို လျှော့ပေးရမယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "When to shard",
+      "question": "User သောင်းချီ ရှိတဲ့ စနစ်မှာ DB CPU မြင့်နေပြီး index/pooling/cache ကို မစစ်ရသေးဘူး။ Sharding ကို အရင် လုပ်တာရဲ့ အန္တရာယ်က?",
+      "options": [
+        "Sharding က အမြဲ နှေးလို့ ဘယ်အခြေအနေမှာမှ မသုံးသင့်ဘူး",
+        "Complexity အကြီးဆုံး အဆင့်ကို အရင် လုပ်ပြီး key ရွေးမှားရင် ပြင်ဖို့ အရမ်းခက်သွားမယ်",
+        "Sharding လုပ်ရင် data က အလိုအလျောက် ပျောက်သွားမယ်",
+        "Index က sharding ပြီးမှ အလုပ်ဖြစ်လို့ အစဉ် ပြောင်းပြန် လုပ်ရမယ်"
+      ],
+      "answer": 1,
+      "explain": "Ladder အောက်အဆင့်တွေက လုံလောက်တတ်လို့ sharding က နောက်ဆုံးမှ လုပ်ရမယ်။",
+      "optionExplains": [
+        "Discord လို scale မှာတော့ sharding/partitioning က လိုအပ်တယ်။ Data က တစ်လုံးတည်း မဆံ့တဲ့ case မှာတော့ sharding က အသုံးဝင်တယ်။",
+        "ဒီ case မှာ Discord လို scale မရောက်သေးလို့ အရိုးရှင်းဆုံး အဖြေကို အရင် စမ်းရမယ်။",
+        "Sharding က data ကို ခွဲထားတာပဲ၊ မဖျက်ဘူး။ Migration မှားတဲ့ case မှာတော့ data ဆုံးရှုံးနိုင်လို့ validation လိုတယ်။",
+        "Index က တစ်လုံးတည်း DB မှာလည်း အလုပ်ဖြစ်တယ်။ Shard အတွင်း query မြန်ဖို့ index က ဆက်လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Checkpointing",
+      "question": "Migrator က ၅ ရက် run ပြီးမှ crash ဖြစ်သွားတယ်။ SQLite checkpoint ရှိရင် ဘာဖြစ်ပြီး မရှိရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Checkpoint က data ကို backup လုပ်ပေးပြီး ScyllaDB မလိုတော့ဘူး",
+        "ပြီးသွားတဲ့ token range တွေကို ကျော်ပြီး ဆက်လုပ်နိုင်မယ်၊ မရှိရင် အစက ပြန်စရနိုင်တယ်",
+        "Checkpoint မရှိရင် migrator က ပိုမြန်ပြီး crash က ပြဿနာ မရှိဘူး",
+        "Checkpoint က validation ကို အစားထိုးပြီး content မှန်ကြောင်း အာမခံတယ်၊ ပြီးရင် user impact ကို တိုင်းတာပြီး အဖွဲ့ကို အသိပေးရမယ်"
+      ],
+      "answer": 1,
+      "explain": "Checkpoint က ရှည်တဲ့ အလုပ်ကို crash ပြီးရင် ဆက်လုပ်နိုင်စေတယ်။",
+      "optionExplains": [
+        "Checkpoint က progress ကိုပဲ မှတ်တယ်၊ data backup မဟုတ်ဘူး။ Backup/restore case မှာတော့ သီးခြား backup လိုတယ်။",
+        "ဒီ case မှာ ၉ ရက် အလုပ်ကို အစက ပြန်စရရင် migration က အဆုံးမရှိ ဖြစ်သွားနိုင်တယ်။",
+        "Crash ဖြစ်ရင် ပြန်လုပ်ရတဲ့ အလုပ်က အချိန်ကုန်တယ်။ Data နည်းပြီး မြန်မြန် ပြီးတဲ့ case မှာတော့ checkpoint မလိုနိုင်ဘူး။",
+        "Content စစ်တာက validation ရဲ့ အလုပ်ပဲ။ Progress သိချင်တဲ့ case မှာတော့ checkpoint က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Read replica vs coalescing",
+      "question": "တူညီတဲ့ announcement row ကို လူ ၅၀,၀၀၀ ဖတ်နေတယ်။ Read replica တိုးတာနဲ့ coalescing ဘယ်ဟာက ဒီ ပုံစံနဲ့ ပိုကိုက်လဲ?",
+      "options": [
+        "Replica က demand ကို လျှော့ပြီး coalescing က capacity ကို တိုးတယ်၊ ကုန်ကျစရိတ်နဲ့ အန္တရာယ်ကို ချိန်ဆပြီး နောက်အဆင့်ကို စီစဉ်ရမယ်",
+        "နှစ်ခုလုံး အတူတူပဲ ဖြစ်လို့ ဘယ်ဟာ ရွေးရွေး ရလဒ် တူတယ်",
+        "Coalescing က write အတွက်ပဲ ဖြစ်လို့ read spike မှာ မကူညီဘူး",
+        "Coalescing က demand ကို query အနည်းငယ် ဖြစ်အောင် လျှော့လို့ ပိုကိုက်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Replica က capacity တိုးတာ၊ coalescing က demand လျှော့တာပဲ။",
+      "optionExplains": [
+        "အဓိပ္ပာယ် ပြောင်းပြန် ဖြစ်နေတယ်။ မတူတဲ့ read များတဲ့ case မှာတော့ replica က capacity တိုးပေးတယ်။",
+        "Mechanism မတူလို့ ရလဒ် ကွာတယ်။ Read တွေ ပြန့်နေတဲ့ case မှာတော့ replica က ပိုကိုက်တယ်။",
+        "Coalescing က တူညီတဲ့ concurrent request အတွက် ဖြစ်တယ်။ Write batching case မှာတော့ အလားတူ ပေါင်းတဲ့ နည်းလမ်းက အသုံးဝင်တယ်။",
+        "ဒီ case မှာ query တွေက တူညီလို့ ပေါင်းလိုက်တာက အထိရောက်ဆုံးပဲ။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "New DB and hot partition",
+      "question": "ScyllaDB ကို ပြောင်းပြီးနောက် p99 တည်ငြိမ်သွားတယ်။ ဒါပေမယ့် data service layer ကို ဖြုတ်လိုက်ရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Hot partition ဖိအား ပြန်တက်လာနိုင်ပြီး @everyone spike မှာ latency ပြန် မတည်ငြိမ်နိုင်တယ်",
+        "ScyllaDB က GC မရှိလို့ traffic skew က ဘယ်တော့မှ ပြဿနာ မဖြစ်တော့ဘူး၊ ပြီးရင် အခြေအနေ ပြောင်းလဲမှုကို စောင့်ကြည့်ပြီး မှတ်ထားရမယ်",
+        "Layer ဖြုတ်ရင် query တွေ ပိုမြန်လာပြီး coalescing က မလိုတော့ဘူး",
+        "Partition key က အလိုအလျောက် ပြောင်းသွားပြီး ဝန် ညီသွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "Database အသစ်က runtime ကို ရှင်းတယ်၊ access pattern ကို မရှင်းဘူး။",
+      "optionExplains": [
+        "ဒီ case မှာ Discord ကိုယ်တိုင်က magic လို ကောင်းသွားမှာ မဟုတ်ဘူးလို့ သံသယ ရှိခဲ့တယ်။",
+        "GC မရှိတာက pause ကို ရှင်းတယ်၊ skew ကို မရှင်းဘူး။ GC က အဓိက ပြဿနာ ဖြစ်တဲ့ case မှာတော့ DB ပြောင်းတာက လုံလောက်နိုင်တယ်။",
+        "Layer ဖြုတ်ရင် duplicate query တွေ DB ဆီ ပြန်ရောက်မယ်။ Traffic ပြန့်နေပြီး coalescing မလိုတဲ့ case မှာတော့ layer က အပို ဖြစ်နိုင်တယ်။",
+        "Key က design ပဲ၊ အလိုအလျောက် မပြောင်းဘူး။ Re-partition case မှာတော့ key ကို တမင် ပြောင်းရတယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Your scale decision",
+      "question": "VPN subscription DB CPU 100%၊ connection pool ကုန်နေပြီး slow query တစ်ခု တွေ့တယ်။ အစဉ်လိုက် မှန်တဲ့ လုပ်ဆောင်မှုက?",
+      "options": [
+        "ချက်ချင်း sharding လုပ်ပြီး data ကို node အများကြီး ခွဲ",
+        "Database ကို Cassandra ပြောင်းပြီး partition key အသစ် design လုပ်",
+        "Slow query ကို EXPLAIN ANALYZE နဲ့ စစ် → index/pooling ပြင် → cache/replica စဉ်းစား",
+        "Server ပိုကြီး ဝယ်ပြီး ဘာမှ မစစ်ဘဲ CPU ကို တိုး"
+      ],
+      "answer": 2,
+      "explain": "Scaling ladder အစဉ်အတိုင်း သွားမှ အကြောင်းရင်းကို အရင် ရှင်းနိုင်တယ်။",
+      "optionExplains": [
+        "Sharding က နောက်ဆုံးအဆင့်ဖြစ်ပြီး index/pool ပြဿနာကို မရှင်းဘူး။ Scale က တစ်လုံးတည်း မခံနိုင်တဲ့ case မှာတော့ sharding က လိုတယ်။",
+        "Tool ပြောင်းတာက query ပြဿနာကို လိုက်လာစေမယ်။ Data model မကိုက်တော့တဲ့ case မှာတော့ migration က သင့်တော်တယ်။",
+        "ဒီ case မှာ လက္ခဏာနှစ်ခုလုံးက ladder အောက်အဆင့်တွေကို ညွှန်ပြနေတယ်။",
+        "Vertical scaling က ခဏ သက်သာစေနိုင်ပေမယ့် အကြောင်းရင်း ကျန်နေမယ်။ Resource သက်သက် မလောက်တဲ့ case မှာတော့ server တိုးတာ အသုံးဝင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "Discord ရဲ့ partition key ((channel_id, bucket), message_id) ကို ကိုယ့်စကားနဲ့ ရှင်းပြပါ — အစိတ်အပိုင်း တစ်ခုချင်းက ဘာ ပြဿနာကို ရှင်းတာလဲ၊ ဘာ ပြဿနာကို မရှင်းနိုင်ဘူးလဲ?",
+      "prompt": "Case Week 50 Q1: Discord partition key design explained — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "School result ထွက်တဲ့နေ့မှာ မိဘ ၂,၀၀၀ က result page ကို တစ်ပြိုင်နက် ဖွင့်ကြမယ်။ Database ကို ကာကွယ်ဖို့ request coalescing/cache/static page ထဲက ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ၊ trade-off က ဘာလဲ ဆိုတာ နံပါတ်နဲ့ ရှင်းပြပါ။",
+      "prompt": "Case Week 50 Q2: Protecting the school results database from a spike — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "\"Node တိုးတိုင်း ပြဿနာ ရှင်းတယ်\" ဆိုတဲ့ အယူအဆကို Discord case က ဘယ်လို ချေပသလဲ? Hot partition၊ GC pause၊ compaction — တစ်ခုချင်းအတွက် node တိုးတာက ကူညီလား မကူညီဘူးလား ရှင်းပြပါ။",
+      "prompt": "Case Week 50 Q3: Why more nodes do not fix everything — I will answer in chat, please grade with explanation."
+    }
+  ],
+  "testsVersion": 2
 }

@@ -95,335 +95,484 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Helm Concepts",
-      "question": "Helm chart, values, release ကွာခြားချက်က?",
+      "question": "Friday 17:40 မှာ staging values နဲ့ production ကို helm upgrade လုပ်မိတယ်။ Replica ၅→၁၊ DB host က staging ကို ညွှန်းသွားတယ်။ Helm က ဘာကြောင့် မတားခဲ့တာလဲ?",
       "options": [
-        "Chart က pod၊ values က node",
-        "အတူတူပဲ",
-        "Release က Git branch",
-        "Chart က template အစု၊ values က တန်ဖိုးတွေ၊ release က cluster ထဲ တင်ထားတဲ့ instance"
+        "Helm က template + ပေးတဲ့ values ကို render လုပ်ပြီး apply လုပ်ပေးရုံပဲ — values မှန်မမှန်က လူ့တာဝန်၊ guardrail က သီးခြား ဆောက်ရတယ်",
+        "Helm က values file နာမည်ကို စစ်ပြီး environment ကို အလိုအလျောက် ခွဲခြားပေးရမှာ ဖြစ်ပေမယ့် bug ကြောင့် မတားခဲ့တာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Chart version အဟောင်း ဖြစ်နေလို့ values validation က အလုပ်မလုပ်တာ",
+        "Production namespace က staging values ကို လက်ခံအောင် သတ်မှတ်ထားလို့ (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)"
       ],
-      "answer": 3,
-      "explain": "Chart + values ကို render လုပ်ရင် manifest ရပြီး အဲဒါကို တင်ထားတာက release ပဲ။"
+      "answer": 0,
+      "explain": "Automation က ပေးတဲ့ အတိုင်း အတိအကျ လုပ်တယ် — အမှားကို တားဖို့ စနစ်ဒီဇိုင်းမှာ guardrail ပါရမယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် pipeline က values ရွေးပေးပြီး chart က environment စစ်ချက် ထည့်ရတာပဲ။",
+        "Helm မှာ အဲဒီလို environment စစ်ချက်က built-in မပါဘူး။ Chart ထဲမှာ ကိုယ်တိုင် ထည့်မှ ရတယ်။",
+        "Chart version နဲ့ values validation က တိုက်ရိုက် မဆိုင်ဘူး။",
+        "Namespace က values ရဲ့ အကြောင်းအရာကို မစစ်ဘူး။ ResourceQuota လို ကန့်သတ်ချက်ပဲ ထားနိုင်တယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Helm Values",
-      "question": "Values precedence အစဉ်က ဘယ်လိုလဲ (အနိုင်ရဆုံး နောက်ဆုံး)?",
+      "question": "Chart default replica=3, -f values-prod.yaml မှာ replica=5, command မှာ --set replica=1 ပါတယ်။ Deploy ပြီးရင် replica ဘယ်နှစ်ခု ဖြစ်မလဲ?",
       "options": [
-        "default values.yaml < -f file < --set",
-        "Git က အနိုင်ရတယ်",
-        "အကုန် အတူတူ",
-        "--set < -f file < default"
+        "Error — တန်ဖိုး သုံးခု ကွာနေလို့ Helm က ရပ်သွားမယ်",
+        "5 — values file က command line ထက် ဦးစားပေး ရတယ်",
+        "3 — chart default က အမြဲ အနိုင်ရတယ်",
+        "1 — --set က -f file ကို override လုပ်ပြီး အနိုင်ရဆုံး ဖြစ်တယ်"
       ],
-      "answer": 0,
-      "explain": "--set က အကုန်လုံးကို override လုပ်တယ်။ ဘယ် values နဲ့ render ဖြစ်မလဲ helm template နဲ့ ကြိုကြည့်ပါ။"
+      "answer": 3,
+      "explain": "Precedence က default < -f file < --set ဖြစ်ပြီး နောက်ဆုံးက အနိုင်ရတယ်။",
+      "optionExplains": [
+        "Helm က ကွာခြားချက်ကို error မပြဘူး၊ precedence အတိုင်း တစ်ခုကို ရွေးလိုက်တယ်။",
+        "-f file က default ကို override လုပ်ပေမယ့် --set ကို မနိုင်ဘူး။ ဒီ အစဉ်ကို မှားသိတာက incident ဖြစ်စေနိုင်တယ်။",
+        "Default က အခြေခံပဲ၊ override လုပ်လို့ ရဖို့ ထားတာ။",
+        "မှန်တယ် — --set တစ်ခုက production replica ကို ၁ ခု ချပစ်နိုင်လို့ pipeline မှာ သတိထားရတယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Helm Diff",
-      "question": "Deploy မလုပ်ခင် ဘာပြောင်းမလဲ ကြိုကြည့်ဖို့ နည်းက?",
+      "question": "Hotfix deploy မလုပ်ခင် ၂ မိနစ်ပဲ အချိန်ရှိတယ်။ ဘာပြောင်းသွားမလဲ ကြိုမြင်ဖို့ အကောင်းဆုံး နည်းက?",
       "options": [
-        "helm template / helm diff နဲ့ render ပြီး လက်ရှိနဲ့ နှိုင်းတာ",
-        "kubectl delete",
-        "helm history",
-        "မှန်းတာ"
+        "kubectl get pods နဲ့ pod အခြေအနေကို ကြည့်ပြီး deploy လုပ်တာ",
+        "helm history နဲ့ အရင် revision တွေကို ကြည့်ပြီး မှန်းဆတာ",
+        "helm diff / helm template နဲ့ render လုပ်ပြီး လက်ရှိ release နဲ့ ကွာခြားချက်ကို ကြည့်တာ",
+        "Git log နဲ့ နောက်ဆုံး commit ကို ကြည့်ပြီး ပြောင်းလဲမှုကို ခန့်မှန်းတာ။ ဒီရွေးချယ်မှုက လက်ရှိ အခြေအနေနဲ့ အကိုက်ဆုံး ဖြစ်ပြီး အပို အလုပ် အနည်းဆုံး လိုမယ်"
       ],
-      "answer": 0,
-      "explain": "Diff မမြင်ဘဲ apply လုပ်တာက မျက်စိမှိတ် deploy ပဲ။ Pipeline မှာ diff ကို PR comment ပြတာ ကောင်းတဲ့ အလေ့အထပဲ။"
+      "answer": 2,
+      "explain": "Diff ကို မမြင်ဘဲ apply လုပ်တာက မျက်စိမှိတ် deploy လုပ်တာပဲ။",
+      "optionExplains": [
+        "Pod အခြေအနေက လက်ရှိ ကျန်းမာရေးပဲ၊ deploy ရဲ့ သက်ရောက်မှုကို မပြဘူး။",
+        "History က အတိတ်ကို ပြတယ်၊ အနာဂတ် ပြောင်းလဲမှုကို မပြဘူး။ Rollback case မှာတော့ အဓိက ကိရိယာပဲ။",
+        "မှန်တယ် — replica ၅→၁ လို ပြောင်းလဲမှုက diff မှာ ချက်ချင်း မြင်ရမယ်။",
+        "Git log က code ပြောင်းလဲမှုကို ပြပေမယ့် values ကြောင့် ဖြစ်မယ့် manifest ကွာခြားချက်ကို မပြဘူး။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Helm Rollback",
-      "question": "Helm deploy မှားသွားရင် အမြန်ဆုံး restore က?",
+      "question": "Staging values မှားတင်မိပြီး ၅ မိနစ်အတွင်း alert တက်လာတယ်။ Service အမြန်ဆုံး ပြန်တက်ဖို့ ပထမအဆင့်က?",
       "options": [
-        "Chart ပြန်ရေးတာ",
-        "Cluster restart",
-        "helm rollback နဲ့ အရင် revision ပြန်ချတာ",
-        "Node တိုးတာ"
+        "helm rollback နဲ့ အရင် revision ကို ပြန်ချပြီး ပြီးမှ အကြောင်းရင်း စစ်တာ",
+        "Values file မှန်တာကို ရှာပြီး helm upgrade အသစ် ပြန်လုပ်တာ",
+        "Chart ကို ပြင်ပြီး environment စစ်ချက် ထည့်ကာ ပြန် deploy လုပ်တာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Pod တွေကို scale လုပ်ပြီး replica ကို လက်နဲ့ ၅ ခု ပြန်တင်တာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)"
       ],
-      "answer": 2,
-      "explain": "Helm က revision history သိမ်းထားတယ်။ Restore အရင်၊ root cause နောက်မှ။"
+      "answer": 0,
+      "explain": "Rollback က အမြန်ဆုံး restore ပဲ — အရင် ပြန်တင်၊ ပြီးမှ ဘာကြောင့် မှားလဲ စဉ်းစား။",
+      "optionExplains": [
+        "မှန်တယ် — case မှာ 18:10 မှာ rollback နဲ့ ပြန်တက်ခဲ့တယ်။",
+        "Upgrade အသစ်က values မှန်တာ သေချာရင် အလုပ်ဖြစ်ပေမယ့် ရှာနေရတဲ့ အချိန်မှာ user ထိခိုက်နေတုန်းပဲ။",
+        "Guardrail ထည့်တာက ရေရှည် အလုပ်ပဲ၊ incident အတွင်း လုပ်ရင် အချိန် ပိုကုန်မယ်။",
+        "Replica လက်နဲ့ တင်တာက DB host မှားနေတာကို မပြင်ဘူး၊ Helm state နဲ့လည်း ကွာသွားမယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "GitOps Principle",
-      "question": "GitOps ရဲ့ အဓိက principle က?",
+      "question": "Developer က manifest folder မှားဖျက်ပြီး main ကို push လိုက်တယ်။ ၃ မိနစ်အတွင်း production resource တွေ ပျောက်သွားတယ်။ ဒါက GitOps ရဲ့ ဘယ် principle ရဲ့ အကျိုးဆက်လဲ?",
       "options": [
-        "Git က desired state ရဲ့ source of truth ဖြစ်ပြီး agent က cluster ကို အဲဒီအတိုင်း အမြဲ ညှိပေးနေတာ",
-        "CI က cluster ကို push လုပ်တာ",
-        "Manual deploy",
-        "Git ထဲမှာ code ပဲ ထားတာ"
+        "CI က cluster credential ကို သုံးပြီး push လုပ်တဲ့ principle",
+        "Developer က production ကို တိုက်ရိုက် deploy လုပ်ခွင့် ရှိတဲ့ principle (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Kubernetes က resource တွေကို အလိုအလျောက် ရှင်းလင်းပေးတဲ့ principle",
+        "Git က desired state ရဲ့ source of truth ဖြစ်ပြီး agent က cluster ကို အဲဒီအတိုင်း အမြဲ ညှိပေးနေတဲ့ principle (လက်ရှိ setup နဲ့ အကိုက်ဆုံး ရွေးချယ်မှု)"
       ],
-      "answer": 0,
-      "explain": "Declarative + reconciliation ကို deployment အထိ တိုးချဲ့တာပဲ။ ပြင်ရမယ့် နေရာက Git၊ cluster မဟုတ်ဘူး။"
+      "answer": 3,
+      "explain": "GitOps ရဲ့ စွမ်းအားက Git က source of truth ဖြစ်တာပဲ၊ အန္တရာယ်ကလည်း အဲဒါပဲ။",
+      "optionExplains": [
+        "Pull ပုံစံမှာ CI က cluster ကို push မလုပ်ဘူး။ Credential က cluster အတွင်းမှာပဲ ရှိတယ်။",
+        "Git permission က production permission ဖြစ်သွားတာက အကျိုးဆက်ပဲ၊ principle ကိုယ်တိုင် မဟုတ်ဘူး။",
+        "Kubernetes က resource ကို ကိုယ့်သဘောနဲ့ မဖျက်ဘူး။ Prune က Argo CD ရဲ့ ဆုံးဖြတ်ချက်ပဲ။",
+        "မှန်တယ် — Argo CD က သူ့အလုပ် သူ မှန်မှန် လုပ်ခဲ့တာပဲ။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Argo CD Sync",
-      "question": "Argo CD automated sync က ဘာလုပ်လဲ?",
+      "question": "Argo CD က OutOfSync ပြနေပြီး automated sync ပိတ်ထားတယ်။ Cluster မှာ လက်နဲ့ ပြင်ထားတဲ့ replica အရေအတွက် ရှိနေတယ်။ ဘာဖြစ်နေမလဲ?",
       "options": [
-        "Pod scale လုပ်တယ်",
-        "Git ကို ပြင်ပေးတယ်",
-        "Git နဲ့ cluster ကွာရင် အလိုအလျောက် ညှိပေးတယ်",
-        "Backup ယူတယ်"
+        "Resource တွေက prune ဖြစ်ပြီး ပျောက်သွားမယ်",
+        "Argo CD က အလိုအလျောက် ပြန်ညှိပြီး လက်နဲ့ ပြင်ထားတာ ပျောက်သွားမယ် (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "Manual sync မလုပ်မချင်း cluster က လက်နဲ့ ပြင်ထားတဲ့ အတိုင်း ကျန်နေပြီး diff က မြင်နေရမယ် (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "Git က cluster အတိုင်း အလိုအလျောက် update ဖြစ်သွားမယ်"
       ],
       "answer": 2,
-      "explain": "OutOfSync ဖြစ်တာနဲ့ sync လုပ်တယ်။ မြန်ပေမယ့် Git ထဲက အမှားလည်း မြန်မြန် ရောက်သွားတယ်။"
+      "explain": "Automated sync ပိတ်ထားရင် လူက diff ကြည့်ပြီး sync လုပ်မှ ညှိတယ်။",
+      "optionExplains": [
+        "Prune က sync လုပ်တဲ့ အချိန်မှာပဲ အလုပ်လုပ်တယ်။",
+        "အလိုအလျောက် ပြန်ညှိတာက automated sync + selfHeal ဖွင့်ထားတဲ့ case ပဲ။",
+        "မှန်တယ် — ဒါက production မှာ manual sync ရွေးတဲ့ အကြောင်းရင်းပဲ၊ လူက မြင်ပြီးမှ ဖြစ်တယ်။",
+        "Argo CD က Git ကို ပြင်မပေးဘူး၊ cluster ကိုပဲ Git အတိုင်း ညှိတယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Argo CD Prune",
-      "question": "Prune option က ဘာလုပ်လဲ?",
+      "question": "Production Application မှာ automated sync ဖွင့်ထားပြီး prune ပိတ်ထားတယ်။ Git ကနေ resource တစ်ခု ဖျက်လိုက်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Replica လျှော့တယ်",
-        "Git မှာ မရှိတော့တဲ့ resource တွေကို cluster ကနေ ဖျက်ပစ်တယ်",
-        "Image ရှင်းတယ်",
-        "Log ရှင်းတယ်"
+        "Resource က cluster ကနေ ချက်ချင်း ပျောက်သွားမယ်",
+        "Sync က fail ဖြစ်ပြီး Application က error အခြေအနေမှာ ရပ်နေမယ် (လက်ရှိ အခြေအနေကို အရင် တည်ငြိမ်အောင် လုပ်မယ့် နည်း)",
+        "Argo CD က Git commit ကို အလိုအလျောက် revert လုပ်ပေးမယ် (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "Resource က cluster မှာ orphan အဖြစ် ကျန်နေပြီး လက်နဲ့ ရှင်းရမယ် — မှားဖျက်မိရင်တော့ ကာကွယ်ပြီးသား ဖြစ်တယ် (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)"
       ],
-      "answer": 1,
-      "explain": "Prune က စွမ်းအားကြီးပြီး အန္တရာယ်ရှိတယ်။ Manifest မှားဖျက်မိရင် production resource ပါ ပျောက်တယ်။"
+      "answer": 3,
+      "explain": "Prune ပိတ်တာရဲ့ trade-off က orphan ရှင်းရတဲ့ အလုပ်နဲ့ incident ကာကွယ်မှုကို လဲတာပဲ။",
+      "optionExplains": [
+        "ချက်ချင်း ပျောက်တာက prune ဖွင့်ထားတဲ့ case ပဲ — case ရဲ့ incident က အဲဒါပဲ။",
+        "Sync က အောင်မယ်၊ resource အဟောင်းက ကျန်နေရုံပဲ။",
+        "Argo CD က Git ကို မပြင်ဘူး။ Revert က လူက လုပ်ရတယ်။",
+        "မှန်တယ် — orphan ရှင်းရတာ production ပျောက်တဲ့ incident ထက် ဈေးပေါတယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Self-Heal",
-      "question": "selfHeal ဖွင့်ထားပြီး cluster ကို kubectl နဲ့ လက်နဲ့ ပြင်လိုက်ရင် ဘာဖြစ်မလဲ?",
+      "question": "selfHeal ဖွင့်ထားတဲ့ cluster မှာ incident အတွင်း kubectl scale နဲ့ replica ကို လက်နဲ့ တိုးလိုက်တယ်။ ၁ မိနစ်ကြာတော့ replica က အရင်အတိုင်း ပြန်ဖြစ်သွားတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို လုပ်ရမလဲ?",
       "options": [
-        "Alert ပဲ တက်တယ်",
-        "Argo CD က Git အတိုင်း ပြန်ညှိပစ်တယ်",
-        "Cluster ကျိုးတယ်",
-        "အဲဒီအတိုင်း ကျန်တယ်"
+        "Node capacity မလောက်လို့ pod အသစ်တွေ Pending ဖြစ်နေတာမို့ node တိုးရမယ်။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်",
+        "Argo CD က Git အတိုင်း ပြန်ညှိပစ်တာမို့ ပြောင်းလဲမှုကို Git မှာ commit လုပ်ရမယ် (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "HPA က replica ကို ပြန်ချလိုက်တာမို့ HPA max ကို တိုးရမယ်",
+        "Pod တွေ crash ဖြစ်ပြီး အရေအတွက် လျော့သွားတာမို့ log စစ်ရမယ်"
       ],
       "answer": 1,
-      "explain": "GitOps မှာ လက်နဲ့ ပြင်တာက ယာယီပဲ။ အမြဲတမ်း ပြင်ချင်ရင် Git မှာ ပြင်ရတယ်။"
+      "explain": "GitOps မှာ ပြင်ရမယ့် နေရာက Git ပဲ — cluster ကို လက်နဲ့ ပြင်တာ အလုပ်မဖြစ်ဘူး။",
+      "optionExplains": [
+        "Pending pod က replica spec ကို မပြောင်းဘူး၊ pod အခြေအနေကိုပဲ ထိတယ်။",
+        "မှန်တယ် — emergency ပြောင်းလဲမှုတောင် Git ကနေ သွားရတယ်၊ ဒါမှမဟုတ် sync ကို ခဏ ပိတ်ထားရတယ်။",
+        "HPA ရှိရင် ဒီလို ဖြစ်နိုင်ပေမယ့် selfHeal ဖွင့်ထားတဲ့ evidence က Argo CD ကို ညွှန်းတယ်။ HPA case မှာတော့ ဒါ ပထမ သံသယပဲ။",
+        "Crash ဆိုရင် pod အခြေအနေမှာ မြင်ရမယ်၊ replica spec ကိုယ်တိုင် ပြန်ပြောင်းတာ မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Push vs Pull",
-      "question": "GitOps pull ပုံစံရဲ့ လုံခြုံရေး အားသာချက်က?",
+      "question": "CI pipeline က cluster ကို push လုပ်တဲ့ ပုံစံကနေ Argo CD pull ပုံစံကို ပြောင်းဖို့ စဉ်းစားနေတယ်။ လုံခြုံရေး အကျိုး အဓိကက?",
       "options": [
-        "မြန်တယ်",
-        "Cluster credential က CI ထဲ မထားရဘဲ cluster အတွင်းက agent က Git ကို ဆွဲတာ",
-        "YAML တိုတယ်",
-        "Replica များတယ်"
+        "YAML file တွေ တိုသွားပြီး review လုပ်ရ လွယ်လာမှာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Replica အရေအတွက်ကို အလိုအလျောက် ညှိပေးလာမှာ",
+        "Deploy က ပိုမြန်လာပြီး pipeline အချိန် လျော့သွားမှာ (ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ စမ်းနိုင်မယ့် ရွေးချယ်မှု)",
+        "Cluster credential ကို CI ထဲ မထားရတော့ဘဲ cluster အတွင်းက agent က Git ကို ဆွဲတာမို့ credential က cluster ထဲမှာပဲ ရှိမှာ"
       ],
-      "answer": 1,
-      "explain": "Credential ရှိတဲ့ နေရာ နည်းလေ၊ leak ဖြစ်နိုင်ခြေ နည်းလေပဲ။"
+      "answer": 3,
+      "explain": "Pull ပုံစံရဲ့ အဓိက လုံခြုံရေး အားသာချက်က credential နေရာပဲ။",
+      "optionExplains": [
+        "YAML အရှည်က deployment ပုံစံနဲ့ မဆိုင်ဘူး။",
+        "Replica ညှိတာက HPA ရဲ့ အလုပ်ပဲ။",
+        "အမြန်နှုန်းက အဓိက ကွာခြားချက် မဟုတ်ဘူး၊ sync interval ကြောင့် နှေးတောင် နှေးနိုင်တယ်။",
+        "မှန်တယ် — CI compromise ဖြစ်ရင် cluster credential ပါ ပါသွားတဲ့ အန္တရာယ် လျော့တယ်။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Branch Protection",
-      "question": "GitOps မှာ main branch protection က ဘာကြောင့် အရေးကြီးလဲ?",
+      "question": "GitOps သုံးနေတဲ့ team မှာ main branch ကို တိုက်ရိုက် push လုပ်ခွင့် ရှိနေတယ်။ ဒါက ဘာကြောင့် production အန္တရာယ် ဖြစ်လဲ?",
       "options": [
-        "Git မြန်ဖို့",
-        "Main ကို push လုပ်တာက production deploy နဲ့ အတူတူပဲ မို့ review မပါရင် အမှား တန်းရောက်သွားတယ်",
-        "အလှဆင်ဖို့",
-        "Disk သက်သာဖို့"
+        "Main ကို push လုပ်တာက production deploy နဲ့ အတူတူပဲ မို့ review မပါတဲ့ အမှားက ၃ မိနစ်အတွင်း production ရောက်သွားလို့ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "Branch များလာပြီး repo အရွယ်အစား ကြီးလာလို့",
+        "CI pipeline က အချိန် ပိုကြာသွားလို့",
+        "Git history က ရှုပ်သွားပြီး log ဖတ်ရ ခက်သွားလို့။ ဒါက ယခင် အခြေအနေတွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်းဖြစ်ပြီး team က ရင်းနှီးပြီးသားပဲ"
       ],
-      "answer": 1,
-      "explain": "Git permission = production permission။ Review က guardrail ပဲ။"
+      "answer": 0,
+      "explain": "Git က source of truth ဖြစ်သွားရင် Git ကို ကာကွယ်တာက production ကို ကာကွယ်တာနဲ့ အတူတူပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — PR + review က GitOps ရဲ့ လုံခြုံရေး နံရံပဲ။",
+        "Repo အရွယ်က ဒီ ဆုံးဖြတ်ချက်နဲ့ မဆိုင်ဘူး။",
+        "Pipeline အချိန်က trade-off တစ်ခု ဖြစ်နိုင်ပေမယ့် အဓိက အန္တရာယ် မဟုတ်ဘူး။",
+        "History ရှုပ်တာက အဆင်မပြေမှု ပဲ၊ incident မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Guardrails",
-      "question": "'သတိထားပါ' ဆိုတဲ့ စည်းမျဉ်းထက် pipeline guardrail က ဘာကြောင့် ကောင်းလဲ?",
+      "question": "Incident ပြီးတော့ manager က 'နောက်တစ်ခါ သတိထားပါ' လို့ ပြောတယ်။ Engineer က pipeline guardrail ဆောက်ဖို့ အဆိုပြုတယ်။ ဘာကြောင့် guardrail က ပိုကောင်းလဲ?",
       "options": [
-        "ပင်ပန်းတဲ့ အချိန်မှာ လူတိုင်း မှားနိုင်တယ်၊ စနစ်က မမေ့ဘူး",
-        "Manager ကြိုက်လို့",
-        "YAML တိုလို့",
-        "ဈေးပေါလို့"
+        "Guardrail ဆောက်ရင် deploy က ပိုမြန်လာပြီး အချိန် သက်သာလို့ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "သတိထားခိုင်းတာက ဥပဒေအရ အကျိုးမရှိလို့",
+        "Guardrail က manager ကို စိတ်ချမ်းသာစေပြီး report မှာ ကောင်းကောင်း မြင်ရလို့ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "ပင်ပန်းတဲ့ Friday ညနေမှာ လူတိုင်း မှားနိုင်တယ်၊ စနစ်က မမေ့ဘဲ အမှားကို တားပေးလို့ (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)"
       ],
-      "answer": 0,
-      "explain": "လူမှတ်ဉာဏ်ကို mechanism နဲ့ အစားထိုးတာက ယုံကြည်ရတဲ့ နည်းပဲ။"
+      "answer": 3,
+      "explain": "လူကို သတိထားခိုင်းတာက ကုန်ကျစရိတ် သုညပေမယ့် အလုပ်မဖြစ်ဘူး။",
+      "optionExplains": [
+        "Guardrail က deploy ကို ခဏ နှေးစေနိုင်ပေမယ့် အမှား ကာကွယ်မှုက တန်တယ်။",
+        "ဥပဒေ အကြောင်းက ဒီ ဆုံးဖြတ်ချက်နဲ့ မဆိုင်ဘူး။",
+        "Report အလှဆင်တာက ရည်ရွယ်ချက် မဟုတ်ဘူး။",
+        "မှန်တယ် — guardrail ဆောက်ဖို့ တစ်ရက် ကုန်ပေမယ့် incident တစ်ခါက ၃၀ မိနစ် + weekend traffic ကို ထိတယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Public Charts",
-      "question": "Public Helm chart ကို production မှာ သုံးခါနီး စစ်ရမယ့် အရာက?",
+      "question": "Public Helm chart တစ်ခုကို production မှာ သုံးဖို့ ရွေးထားတယ်။ Install မလုပ်ခင် အရေးအကြီးဆုံး စစ်ချက်က?",
       "options": [
-        "Star အရေအတွက်",
-        "Download အရေအတွက်",
-        "Chart အရောင်",
-        "Default values တွေ (replica, resource, security setting) က ကိုယ့် အခြေအနေနဲ့ ကိုက်လား ဆိုတာ"
+        "Default values တွေ (replica, resource, security setting, persistence) က ကိုယ့် အခြေအနေနဲ့ ကိုက်လား ဆိုတာနဲ့ render ဖြစ်မယ့် manifest တွေ",
+        "Chart ရဲ့ GitHub star အရေအတွက်နဲ့ download အရေအတွက် (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)။ ဒီရွေးချယ်မှုက လက်ရှိ အခြေအနေနဲ့ အကိုက်ဆုံး ဖြစ်ပြီး အပို အလုပ် အနည်းဆုံး လိုမယ်",
+        "Chart maintainer ရဲ့ နာမည်နဲ့ company အရွယ်အစား",
+        "Chart ရဲ့ README အရှည်နဲ့ logo ဒီဇိုင်း"
       ],
-      "answer": 3,
-      "explain": "Default က သူများ အခြေအနေအတွက် ရေးထားတာ။ Values ကို ဖတ်ပြီး ညှိပြီးမှ သုံးပါ။"
+      "answer": 0,
+      "explain": "Default values က သူများ အခြေအနေအတွက် ရွေးထားတာ — ကိုယ့်နဲ့ ကိုက်မကိုက် စစ်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ် — helm template နဲ့ render ကြည့်တာက အမှန်တရားကို ပြတယ်။",
+        "Star/download က လူကြိုက်များတာကို ပြပေမယ့် default က ကိုယ့်နဲ့ ကိုက်မကိုက် မပြောဘူး။",
+        "Maintainer က ယုံကြည်မှု အတွက် အရေးပါပေမယ့် config ကိုက်မကိုက်က ပထမပဲ။",
+        "README အရှည်က documentation အရည်အသွေးကို ညွှန်းနိုင်ပေမယ့် manifest ကို တိုက်ရိုက် ကြည့်တာ ပိုစိတ်ချရတယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Values Safety",
-      "question": "Staging values ကို production မှာ မှားသုံးမိတာ ကာကွယ်ဖို့ နည်းက?",
+      "question": "Staging values မှားသုံးမိတဲ့ incident ထပ်မဖြစ်အောင် guardrail နှစ်ခု ပေါင်းဖို့ စီစဉ်တယ်။ အခိုင်ဆုံး ပေါင်းစပ်မှုက?",
       "options": [
-        "Values file ဖျက်တာ",
-        "Helm မသုံးတာ",
-        "Pipeline က environment အလိုက် values ရွေးပေးပြီး chart ထဲမှာ environment စစ်ချက် ထည့်တာ",
-        "သတိထားတာ"
+        "Production values file ကို read-only လုပ်ပြီး staging file ကို ဖျက်ပစ်တာ",
+        "Pipeline က environment အလိုက် values ကို ရွေးပေးပြီး chart template က namespace နဲ့ environment မကိုက်ရင် fail လုပ်တာ",
+        "Values file နာမည်တွေကို ပိုရှည်အောင် ပြောင်းပြီး team ကို သတိပေးစာ ပို့တာ။ ဒီနည်းက လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်ပြီး အမြန်ဆုံး အကျိုးမြင်ရမယ်လို့ ယူဆတယ်",
+        "Helm command ကို alias နဲ့ အစားထိုးပြီး warning message ပြခိုင်းတာ"
       ],
-      "answer": 2,
-      "explain": "လူက ရွေးစရာ မလိုအောင် လုပ်တာနဲ့ မကိုက်ရင် fail ဖြစ်အောင် လုပ်တာ နှစ်ခု ပေါင်းရင် အခိုင်ဆုံးပဲ။"
+      "answer": 1,
+      "explain": "Pipeline ရွေးပေးတာက လူ ရွေးစရာ မလိုအောင် လုပ်ပြီး chart စစ်ချက်က နောက်ဆုံး နံရံပဲ။",
+      "optionExplains": [
+        "Staging file ဖျက်ရင် staging deploy မရတော့ဘူး။ ပြဿနာက file ရှိတာ မဟုတ်ဘူး၊ မှားရွေးမိတာပဲ။",
+        "မှန်တယ် — A + C ပေါင်းတာက case ရဲ့ အဖြေပဲ။",
+        "နာမည်ရှည်တာက သတိထားမှုကို မှီခိုနေတုန်းပဲ။ ပင်ပန်းတဲ့ အချိန်မှာ မှားနိုင်တုန်းပဲ။",
+        "Warning ကို လူက ကျော်သွားနိုင်တယ်။ Fail လုပ်တဲ့ စစ်ချက်က တားနိုင်တယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "PVC Protection",
-      "question": "PVC ကို Argo CD prune ကနေ ကာကွယ်ဖို့ နည်းက?",
+      "question": "Argo CD prune က PVC တစ်ခုကို ဖျက်လုနီးပါး ဖြစ်ခဲ့ပြီး finalizer က ကယ်လိုက်တယ်။ Data resource ကို ရေရှည် ကာကွယ်နည်းက?",
       "options": [
-        "Label ဖျက်တာ",
-        "Prune=false annotation ထည့်တာ ဒါမှမဟုတ် finalizer ထားတာ",
-        "နာမည် ပြောင်းတာ",
-        "Replica တိုးတာ"
+        "Prune=false annotation ထည့်ပြီး data resource ကို automation ရဲ့ လက်ထဲ အပြည့်အဝ မအပ်တာ",
+        "PVC ကို namespace အသစ်ကို ရွှေ့ပြီး Argo CD က မမြင်အောင် လုပ်တာ။ ဒီချဉ်းကပ်ပုံက ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်ပြီး risk နည်းတယ်လို့ မြင်တယ်",
+        "Replica တိုးပြီး PVC ကို pod အများကြီးနဲ့ မျှသုံးခိုင်းတာ",
+        "PVC နာမည်ကို ပြောင်းပြီး Git ထဲက manifest နဲ့ မတူအောင် လုပ်တာ"
       ],
-      "answer": 1,
-      "explain": "Data ပါတဲ့ resource ကို automation ရဲ့ လက်ထဲ အပြည့်အဝ မအပ်ပါနဲ့။"
+      "answer": 0,
+      "explain": "Data ပါတဲ့ resource ကို သီးခြား ကာကွယ်မှု ပေးရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — annotation က prune ကို အဲဒီ resource အတွက် ကျော်သွားစေတယ်။",
+        "Namespace ရွှေ့တာက data migration အန္တရာယ် ရှိပြီး GitOps စီမံမှုကနေ လွတ်သွားမယ်။",
+        "Replica တိုးတာက PVC ဖျက်ခံရတဲ့ အန္တရာယ်နဲ့ မဆိုင်ဘူး။",
+        "နာမည် ပြောင်းတာက Git နဲ့ ကွာပြီး sync ပြဿနာ ဖြစ်စေမယ်။"
+      ]
     },
     {
       "id": "q15",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Helm က values file မှားနေရင် တားပေးတယ်။",
+      "type": "mcq",
+      "topic": "Helm Validation",
+      "question": "'Helm က values မှားရင် တားပေးတယ်' လို့ junior က ထင်နေတယ်။ Case evidence နဲ့ ပြင်ပေးရင်?",
       "options": [
-        "True",
-        "False"
+        "မှန်တယ် — ဒါပေမယ့် namespace က production လို့ နာမည်မပေးထားလို့ မတားခဲ့တာ",
+        "မမှန်ဘူး — Helm က ပေးတဲ့ values အတိုင်း render လုပ်ပေးရုံပဲ၊ staging values ကို production မှာ သုံးမိတာကို မတားခဲ့ဘူး (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "မမှန်ဘူး — Helm က values file ကို လုံးဝ မဖတ်ဘဲ default ပဲ သုံးတယ်",
+        "မှန်တယ် — Helm က environment ကို စစ်ပေးပေမယ့် ဒီ incident မှာ version အဟောင်းမို့ မတားခဲ့တာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)"
       ],
       "answer": 1,
-      "explain": "False။ Helm က ပေးတဲ့ values အတိုင်း render လုပ်ပေးရုံပဲ။ စစ်ချက်က ကိုယ်တိုင် ထည့်ရတယ်။"
+      "explain": "Helm ရဲ့ အလုပ်က render + apply ပဲ၊ အဓိပ္ပာယ် မှန်မမှန် စစ်တာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Namespace နာမည်က Helm ရဲ့ ဆုံးဖြတ်ချက်ကို မပြောင်းဘူး။",
+        "မှန်တယ် — ဒါကြောင့် guardrail ကို စနစ်မှာ ဆောက်ရတာပဲ။",
+        "Helm က -f file ကို ဖတ်ပြီး override လုပ်တယ်၊ ဒါကြောင့်ပဲ incident ဖြစ်ခဲ့တာ။",
+        "Built-in environment စစ်ချက် မရှိဘူး။ Chart ထဲ ကိုယ်တိုင် ထည့်ရတယ်။"
+      ]
     },
     {
       "id": "q16",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "GitOps မှာ cluster ကို လက်နဲ့ ပြင်တာက အမြဲတမ်း အဖြေ ဖြစ်တယ်။",
+      "type": "mcq",
+      "topic": "GitOps Fix",
+      "question": "Manifest မှားဖျက်မိတဲ့ commit ကြောင့် resource တွေ ပျောက်သွားတယ်။ selfHeal + automated sync ဖွင့်ထားတယ်။ ပြင်နည်းက?",
       "options": [
-        "True",
-        "False"
+        "Argo CD ကို ဖျက်ပြီး resource တွေကို လက်နဲ့ စီမံတာ (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "Git revert လုပ်ပြီး Argo CD ကို sync လုပ်ခိုင်းတာ — ပြင်ရမယ့် နေရာက Git ပဲ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "Repo အသစ် ဆောက်ပြီး Application ကို အသစ် ညွှန်းတာ",
+        "Cluster မှာ kubectl apply နဲ့ resource တွေကို လက်နဲ့ ပြန်ဆောက်တာ (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)"
       ],
       "answer": 1,
-      "explain": "False။ SelfHeal က ပြန်ညှိပစ်မယ်။ Git မှာ ပြင်မှ အမြဲတမ်း ဖြစ်တယ်။"
+      "explain": "GitOps မှာ Git က source of truth မို့ Git ကို ပြင်မှ cluster က လိုက်ပြင်မယ်။",
+      "optionExplains": [
+        "Argo CD ဖျက်တာက GitOps အကျိုးကို စွန့်လွှတ်တာပဲ၊ ပြဿနာရဲ့ အဖြေ မဟုတ်ဘူး။",
+        "မှန်တယ် — case မှာ 10:15 မှာ revert + sync နဲ့ ပြန်တက်ခဲ့တယ်။",
+        "Repo အသစ်က history နဲ့ review လမ်းကြောင်းကို ပျက်စေပြီး အချိန် ပိုကုန်မယ်။",
+        "လက်နဲ့ ပြန်ဆောက်ရင် selfHeal က Git အတိုင်း ပြန်ဖျက်ပစ်မယ်။ Sync ပိတ်ထားတဲ့ emergency case မှာတော့ ခဏ သုံးနိုင်တယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Release History",
-      "question": "helm history က ဘာပြလဲ?",
+      "question": "Helm deploy မှားသွားပြီး 'ဘာတွေ ပြောင်းသွားလဲ၊ အရင်က ဘာရှိခဲ့လဲ' သိချင်တယ်။ ကိရိယာ ပေါင်းစပ်မှုက?",
       "options": [
-        "Git log",
-        "Release ရဲ့ revision တွေ — ဘယ်အချိန်မှာ ဘာတင်ခဲ့လဲ",
-        "Pod log",
-        "Node စာရင်း"
+        "helm history နဲ့ revision တွေ ကြည့်ပြီး helm get values နဲ့ လက်ရှိ values ကို စစ်တာ",
+        "kubectl logs နဲ့ pod log ထဲမှာ deploy မှတ်တမ်း ရှာတာ",
+        "Node event တွေကို ကြည့်ပြီး deploy အချိန်ကို ခန့်မှန်းတာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "Git log နဲ့ commit history ကို ကြည့်ပြီး values ပြောင်းလဲမှုကို ရှာတာ (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)"
       ],
-      "answer": 1,
-      "explain": "Incident မှာ 'ဘာပြောင်းသွားလဲ' ကို အရင် ကြည့်ဖို့ သုံးတယ်။ Rollback target ရွေးဖို့လည်း လိုတယ်။"
+      "answer": 0,
+      "explain": "Helm history က revision မှတ်တမ်းဖြစ်ပြီး get values က လက်ရှိ အခြေအနေကို ပြတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒီ evidence နဲ့ rollback လုပ်ဖို့ revision ရွေးနိုင်တယ်။",
+        "Pod log က app အပြုအမူကို ပြပေမယ့် Helm revision မှတ်တမ်း မပါဘူး။",
+        "Node event က scheduling ပြဿနာအတွက်ပဲ။",
+        "Git log က code/values ပြောင်းလဲမှုအတွက် အသုံးဝင်ပေမယ့် cluster မှာ တကယ် တင်ထားတဲ့ revision ကို မပြဘူး။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Environment Values",
-      "question": "Environment အလိုက် values file ခွဲထားတာရဲ့ ရည်ရွယ်ချက်က?",
+      "question": "Chart တစ်ခုတည်းကို staging မှာ replica 1, production မှာ replica 5 နဲ့ သုံးနေတယ်။ Values file ခွဲထားတာရဲ့ ရည်ရွယ်ချက်နဲ့ အန္တရာယ်က?",
       "options": [
-        "Speed အတွက်",
-        "Chart တစ်ခုတည်းကို staging/production မှာ တန်ဖိုး မတူဘဲ သုံးဖို့",
-        "File များဖို့",
-        "Git အတွက်"
+        "Chart ကို နှစ်ခု ပွားရတာ ရှောင်ဖို့ ဖြစ်ပြီး အန္တရာယ် မရှိဘူး",
+        "Developer တွေ values ကို မမြင်ရအောင် ဖုံးဖို့ ဖြစ်ပြီး လုံခြုံရေး တိုးလာတယ်။ ဒါက အချိန်တိုအတွင်း တည်ငြိမ်မှု ပြန်ရစေပြီး နောက်အဆင့်ကို အေးအေးဆေးဆေး စဉ်းစားနိုင်မယ်",
+        "Template တစ်ခုတည်းကို တန်ဖိုး မတူဘဲ သုံးဖို့ ဖြစ်ပြီး မှားတဲ့ file ရွေးမိရင် production က staging အခြေအနေ ဖြစ်သွားနိုင်တဲ့ အန္တရာယ် ရှိတယ်",
+        "Git repo အရွယ်အစား လျှော့ဖို့ ဖြစ်ပြီး deploy မြန်လာတယ်"
       ],
-      "answer": 1,
-      "explain": "Template က အတူတူ၊ တန်ဖိုးပဲ ကွာတယ်။ ဒါကြောင့် file မှားရွေးမိရင် အန္တရာယ် ကြီးတာ။"
+      "answer": 2,
+      "explain": "Values ခွဲတာက စွမ်းအားပဲ၊ ဒါပေမယ့် ရွေးချယ်မှု အမှားက incident ဖြစ်စေနိုင်တယ်။",
+      "optionExplains": [
+        "Chart ပွားတာ ရှောင်တာက အကျိုးတစ်ခု ဖြစ်ပေမယ့် အန္တရာယ် မရှိဘူး ဆိုတာ case နဲ့ ဆန့်ကျင်တယ်။",
+        "Values file က Git ထဲမှာ မြင်ရတယ်၊ secret ကိုတော့ သီးခြား စီမံရတယ်။",
+        "မှန်တယ် — ဒါကြောင့် pipeline က ရွေးပေးတဲ့ guardrail လိုတာပဲ။",
+        "Repo အရွယ်နဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q19",
       "type": "mcq",
       "topic": "Automation Risk",
-      "question": "Automation ရဲ့ အန္တရာယ်က ဘာလဲ?",
+      "question": "Incident နှစ်ခုလုံးရဲ့ ဘုံ အချက်ကို manager က မေးတယ်။ အတိအကျ အဖြေက?",
       "options": [
-        "လူ့အမှားကို မြန်မြန်နဲ့ အတိအကျ အကောင်အထည် ဖော်ပေးလိုက်တာ",
-        "ဈေးကြီးတယ်",
-        "YAML လိုတယ်",
-        "နှေးတယ်"
+        "Production မှာ automation သုံးတာကိုက အမှား ဖြစ်နေတာ",
+        "Team က training မလုံလောက်လို့ tool တွေကို မှားသုံးမိတာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Automation က မှန်မှန်ကန်ကန် အလုပ်လုပ်နေတာပဲ — လူ့အမှားကို စက်က မြန်မြန်နဲ့ အတိအကျ အကောင်အထည် ဖော်ပေးလိုက်တာ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "Automation tool နှစ်ခုလုံး bug ရှိနေပြီး vendor ကို report လုပ်ရမှာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)"
       ],
-      "answer": 0,
-      "explain": "Guardrail မပါတဲ့ automation က အမှားကို scale လုပ်ပေးတယ်။ Guardrail ပါရင် ကာကွယ်ပေးတယ်။"
+      "answer": 2,
+      "explain": "Guardrail မပါတဲ့ automation က အမှားကို scale လုပ်ပေးတယ်။",
+      "optionExplains": [
+        "Automation က အကျိုး များတယ်။ ပြဿနာက စွမ်းအား အပြည့် ပေးပြီး ကာကွယ်မှု မထည့်ခဲ့တာပဲ။",
+        "Training က ကူညီနိုင်ပေမယ့် စနစ်က အမှားကို တားနိုင်အောင် ဒီဇိုင်းလုပ်တာ ပိုခိုင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် ဖြေရှင်းချက်က tool ဖျက်တာ မဟုတ်ဘူး၊ guardrail ထည့်တာပဲ။",
+        "Tool တွေ bug မဟုတ်ဘူး၊ ဒီဇိုင်းအတိုင်း အလုပ်လုပ်ခဲ့တာ။"
+      ]
     },
     {
       "id": "q20",
       "type": "mcq",
       "topic": "Diff Review",
-      "question": "PR မှာ helm diff / Argo CD diff ပြတာရဲ့ တန်ဖိုးက?",
+      "question": "PR မှာ helm diff / Argo CD diff ကို comment အဖြစ် ပြဖို့ စီစဉ်တယ်။ Reviewer အတွက် တန်ဖိုး အဓိကက?",
       "options": [
-        "Reviewer က ဘာပြောင်းမလဲ မြင်ပြီး အမှား ဖမ်းနိုင်ဖို့",
-        "PR လှဖို့",
-        "Disk အတွက်",
-        "Speed အတွက်"
+        "Git history က ပိုရှင်းသွားပြီး blame လုပ်ရ လွယ်လာမှာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "PR က ပိုပြီး professional မြင်ရပြီး merge မြန်လာမှာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)။ ဒီချဉ်းကပ်ပုံက ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်ပြီး risk နည်းတယ်လို့ မြင်တယ်",
+        "ဘာပြောင်းမလဲ ဆိုတာကို manifest အဆင့်မှာ မြင်ပြီး replica ကျတာ၊ resource ပျောက်တာလို အမှားကို merge မလုပ်ခင် ဖမ်းနိုင်မှာ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "CI အချိန် လျော့သွားပြီး pipeline က မြန်လာမှာ"
       ],
-      "answer": 0,
-      "explain": "မမြင်ရတဲ့ change ကို review လုပ်လို့ မရဘူး။ Diff က review ကို အဓိပ္ပာယ် ရှိစေတယ်။"
+      "answer": 2,
+      "explain": "မမြင်ရတဲ့ change က အန္တရာယ်ပဲ — diff က change ကို မြင်ရအောင် လုပ်တယ်။",
+      "optionExplains": [
+        "Blame က incident ပြီးမှ သုံးတဲ့ ကိရိယာပဲ၊ ကာကွယ်မှု မဟုတ်ဘူး။",
+        "အမြင်ကောင်းတာက အကျိုးဆက်ပဲ၊ ရည်ရွယ်ချက် မဟုတ်ဘူး။",
+        "မှန်တယ် — folder ဖျက်တဲ့ PR မှာ diff က resource ပျောက်မယ့်ဟာကို ပြခဲ့လိမ့်မယ်။",
+        "Diff ထုတ်တာက CI အချိန် အနည်းငယ် တိုးစေနိုင်တယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Prune Trade-off",
-      "question": "Production မှာ prune ပိတ်ထားတာရဲ့ trade-off က?",
+      "question": "Team သေးသေးလေးအတွက် production Argo CD setting ရွေးရမယ်။ Case ရဲ့ အကြံပြုချက်နဲ့ အကိုက်ဆုံးက?",
       "options": [
-        "Deploy နှေးတယ်",
-        "Certificate ကုန်တယ်",
-        "DNS ပြတ်တယ်",
-        "Orphan resource ကျန်ပြီး လက်နဲ့ ရှင်းရတယ်၊ ဒါပေမယ့် မှားဖျက်တဲ့ incident ကို ကာကွယ်တယ်"
+        "Argo CD ကို ဖျက်ပြီး CI ကနေ kubectl apply တိုက်ရိုက် လုပ်တာ",
+        "Automated sync ပိတ်ပြီး deploy တိုင်းကို လက်နဲ့ sync လုပ်တာ",
+        "Automated sync + prune + selfHeal အကုန် ဖွင့်ပြီး branch protection ကိုပဲ အားကိုးတာ",
+        "Automated sync ဖွင့်ထား၊ prune ပိတ်ထား၊ main ကို PR + review နဲ့ ကာကွယ်တာ (team ရင်းနှီးပြီးသား လုပ်ထုံး)"
       ],
       "answer": 3,
-      "explain": "Orphan ရှင်းရတဲ့ အလုပ်က production ပျောက်တဲ့ incident ထက် ဈေးပေါတယ်။"
+      "explain": "Deploy မြန်နေတုန်းပဲ ဖြစ်ပြီး ဖျက်တာကတော့ လူ အတည်ပြုရမယ် — team သေးရင် ဒါက ချိန်ခွင် ကိုက်တယ်။",
+      "optionExplains": [
+        "CI push က credential ကို CI ထဲ ထားရပြီး GitOps အကျိုး ပျောက်သွားမယ်။",
+        "Manual sync က အလုံခြုံဆုံး ဖြစ်နိုင်ပေမယ့် deploy နှေးပြီး လူ မှီခိုမှု များတယ်။ Sensitive production မှာတော့ ရွေးနိုင်တယ်။",
+        "အကုန် ဖွင့်တာက team ကြီးပြီး review တင်းကျပ်တဲ့ case မှာ အလုပ်ဖြစ်နိုင်ပေမယ့် team သေးရင် အန္တရာယ် ကြီးတယ်။",
+        "မှန်တယ် — case ရဲ့ solution အတိုင်းပဲ။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
-      "topic": "Git Revert",
-      "question": "Manifest မှားဖျက်မိတဲ့ commit ကို ပြင်ဖို့ မှန်တဲ့ နည်းက?",
+      "topic": "Chart Versioning",
+      "question": "Chart dependency version ကို 'latest' လို့ ထားထားပြီး တစ်နေ့မှာ deploy က အပြုအမူ ပြောင်းသွားတယ်။ ကာကွယ်နည်းက?",
       "options": [
-        "Git revert လုပ်ပြီး Argo CD ကို sync လုပ်ခိုင်းတာ",
-        "Repo အသစ် ဆောက်",
-        "Cluster မှာ လက်နဲ့ ပြန်ဆောက်",
-        "Argo CD ဖျက်"
+        "Deploy ကို ညဘက်မှ လုပ်ပြီး user နည်းတဲ့ အချိန်မှာ ပြောင်းလဲမှု ခံတာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Version ကို အတိအကျ pin လုပ်ပြီး upgrade ကို တမင် PR နဲ့ လုပ်ကာ diff ကြည့်တာ (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "Chart ကို repo ထဲ copy ကူးပြီး ကိုယ်ပိုင် version အဖြစ် ထိန်းတာ (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "Helm ကို မသုံးတော့ဘဲ manifest တွေကို လက်နဲ့ ရေးတာ"
       ],
-      "answer": 0,
-      "explain": "Git က source of truth မို့ Git မှာပဲ ပြင်ရတယ်။ Revert က history လည်း ရှင်းတယ်။"
+      "answer": 1,
+      "explain": "Pin လုပ်တာက မသိဘဲ ရောက်လာတဲ့ ပြောင်းလဲမှုကို တားပြီး upgrade ကို ရည်ရွယ်ချက် ရှိတဲ့ အလုပ် ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "ညဘက် deploy က ထိခိုက်မှု လျှော့ပေမယ့် အံ့အားသင့် ပြောင်းလဲမှုကို မတားဘူး။",
+        "မှန်တယ် — version bump PR မှာ diff မြင်ရတယ်။",
+        "Copy ကူးတာက vendoring အဖြစ် တစ်ခါတလေ သုံးပေမယ့် upstream ပြင်ဆင်ချက်တွေ မရတော့ဘူး။",
+        "လက်နဲ့ ရေးတာက template အကျိုး ပျောက်ပြီး အမှား ပိုများမယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
-      "topic": "Chart Versioning",
-      "question": "Chart version ကို pin လုပ်ထားဖို့ (အတိအကျ သတ်မှတ်) ဘာကြောင့် လိုလဲ?",
+      "topic": "Auto-Deploy Habit",
+      "question": "Learning website က Git push တိုင်း auto-deploy ဖြစ်နေတယ်။ ဒီ case ရဲ့ သင်ခန်းစာအရ အရေးအကြီးဆုံး အကျင့်က?",
       "options": [
-        "Speed အတွက်",
-        "Disk အတွက်",
-        "အသစ် version က မသိဘဲ ရောက်လာပြီး အပြုအမူ ပြောင်းသွားတာ ကာကွယ်ဖို့",
-        "အလှဆင်ဖို့"
+        "Branch အများကြီး ဆောက်ပြီး တစ်ခုချင်းစီကို သီးခြား deploy လုပ်တာ",
+        "Push မလုပ်ခင် diff ကြည့်တာ — push က production deploy ပဲ ဆိုတာ မှတ်ထားတာ",
+        "မြန်မြန် push လုပ်ပြီး ပြဿနာ ရှိရင် နောက် commit နဲ့ ပြင်တာ",
+        "Commit message ကို ရှည်ရှည် ရေးပြီး ပြောင်းလဲမှုကို မှတ်တမ်းတင်တာ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)"
       ],
-      "answer": 2,
-      "explain": "Version မသတ်မှတ်ရင် deploy တိုင်းက စမ်းသပ်မှု ဖြစ်သွားတယ်။ တမင် upgrade လုပ်မှ ပြောင်းရမယ်။"
+      "answer": 1,
+      "explain": "Auto-deploy စနစ်မှာ Git permission က production permission ပဲ။",
+      "optionExplains": [
+        "Branch များတာက စီမံမှု ရှုပ်စေပြီး main ကို merge တဲ့ အချိန်မှာ အန္တရာယ် ကျန်နေတုန်းပဲ။",
+        "မှန်တယ် — Workers Builds က GitOps ရဲ့ ပုံစံငယ်ပဲ။",
+        "နောက် commit နဲ့ ပြင်တာက recovery နည်းပဲ၊ ကာကွယ်မှု မဟုတ်ဘူး။",
+        "Commit message ကောင်းတာက အထောက်အကူ ဖြစ်ပေမယ့် diff ကြည့်တာကို အစားမထိုးဘူး။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
-      "topic": "In Your World",
-      "question": "Git push တိုင်း auto-deploy ဖြစ်တဲ့ website မှာ အရေးကြီးဆုံး အကျင့်က?",
+      "topic": "Finalizer",
+      "question": "PVC က prune ကနေ လွတ်သွားတာ finalizer ကြောင့်လို့ ပြောတယ်။ Finalizer ရဲ့ အလုပ်က?",
       "options": [
-        "Branch အများကြီး ဆောက်တာ",
-        "မြန်မြန် push တာ",
-        "Commit message ရှည်ရှည် ရေးတာ",
-        "Push မလုပ်ခင် diff ကြည့်တာ — push က production deploy ပဲ ဆိုတာ မှတ်ထားတာ"
+        "Resource ကို Git ထဲ ပြန်ရေးပြီး manifest ကို ပြန်ဆောက်ပေးတာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Pod ကို node တစ်ခုတည်းမှာ အမြဲ ထားပေးတာ",
+        "Resource ဖျက်ခါနီးမှာ သတ်မှတ်ထားတဲ့ အလုပ် ပြီးမှ တကယ် ပျောက်အောင် တားထားတာ",
+        "Resource ကို အလိုအလျောက် backup ယူပြီး restore လုပ်ပေးတာ"
       ],
-      "answer": 3,
-      "explain": "GitOps principle က အရွယ်အစား မရွေး အတူတူပဲ။ Diff ကြည့်တဲ့ အကျင့်က အခုကတည်းက တန်ဖိုးရှိတယ်။"
+      "answer": 2,
+      "explain": "Finalizer က ဖျက်တာကို တားပြီး cleanup အလုပ် ပြီးမှ လွှတ်ပေးတယ်။",
+      "optionExplains": [
+        "Git ကို ပြန်ရေးတာ Argo CD ရဲ့ အလုပ် မဟုတ်ဘူး။",
+        "Node သတ်မှတ်တာက nodeSelector/affinity ရဲ့ အလုပ်ပဲ။",
+        "မှန်တယ် — ဒါကြောင့် PVC က ချက်ချင်း မပျောက်ခဲ့တာပဲ။",
+        "Backup က Velero လို tool ရဲ့ အလုပ်ပဲ၊ finalizer က backup မလုပ်ဘူး။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",

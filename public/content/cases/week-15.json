@@ -1,435 +1,582 @@
 {
- "week": 15,
- "title": "When Pulling an Image Started Failing",
- "subtitle": "CI pipeline တွေ တစ်ပြိုင်နက် ပျက်သွားတယ် — code ကြောင့် မဟုတ်ဘူး",
- "sourceType": "famous",
- "sourceName": "Docker Hub rate limit announcement",
- "sourceUrl": "https://www.docker.com/blog/expanded-support-for-open-source-software-projects/",
- "complexity": "Medium",
- "summary": "2020 November မှာ Docker Hub က free/anonymous user တွေအတွက် image pull rate limit စတင် သတ်မှတ်ခဲ့တယ် — anonymous ၁၀၀ pull/၆ နာရီ (IP အလိုက်), free account ၂၀၀ pull/၆ နာရီ။ CI pipeline တွေနဲ့ Kubernetes cluster တွေက ရုတ်တရက် 'toomanyrequests' error နဲ့ ပျက်ကုန်တယ်။ Registry က dependency တစ်ခုဖြစ်ကြောင်း၊ cache/mirror က ဘာကြောင့် လိုကြောင်း ဒီ case က သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "Docker Hub က container image တွေရဲ့ အဓိက registry ပါ — nginx, postgres, node စတဲ့ base image တွေကို လူတိုင်း အဲဒီကနေ pull လုပ်တယ်။ နှစ်ပေါင်းများစွာ free pull က အကန့်အသတ် မရှိသလောက် ဖြစ်ခဲ့တယ်။ 2020 August မှာ Docker က ကြေညာတယ် — November 1 ကနေ anonymous user က ၁၀၀ pull/၆ နာရီ (IP တစ်ခုချင်းစီ), free authenticated user က ၂၀၀ pull/၆ နာရီ ပဲ ရတော့မယ်။ Paid plan က unlimited ပါ။",
-    "ပြဿနာက CI system တွေပါ — GitHub Actions, GitLab CI, Kubernetes node တွေက image တွေကို ထပ်ခါထပ်ခါ pull လုပ်တယ်၊ NAT နောက်မှာ IP တစ်ခုတည်းကနေ လူအများကြီး pull လုပ်ရင် limit က မြန်မြန် ကုန်တယ်။ 'toomanyrequests: You have reached your pull rate limit' ဆိုတဲ့ error က build တွေကို ပျက်စေခဲ့တယ်။ Code တစ်ကြောင်းမှ မပြောင်းဘဲ pipeline ပျက်သွားတာ — dependency က ပြင်ပမှာ ရှိလို့ပါ။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2020 Aug 24 — Docker က rate limit policy ကြေညာတယ်။",
-    "2020 Nov 1–2 — Limit တွေ စတင် enforce လုပ်တယ် (ဖြည်းဖြည်းချင်း)။",
-    "2020 Nov 19 လောက် — အပြည့်အဝ enforce ဖြစ်ပြီး CI/cluster ပြဿနာတွေ report တက်လာတယ်။ Docker က user ၁.၅% လောက်ပဲ ထိတယ်လို့ ပြောခဲ့တယ်။",
-    "2020 Nov နောက်ပိုင်း — အဖွဲ့အစည်းတွေက pull-through cache, mirror registry, paid account တွေ သုံးလာကြတယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ပထမဆုံး နားလည်ရမှာက pull ဆိုတာ ဘာလဲ — image manifest request တစ်ခုပါ။ CI က build တိုင်းမှာ base image ကို pull လုပ်ရင် တစ်ရက်မှာ pull ရာချီ ဖြစ်နိုင်တယ်။ ကိုယ့် usage ကို ကိန်းဂဏန်းနဲ့ တွက်ပါ — build ၅၀/ရက် × image ၃ ခု = ၁၅၀ pull/ရက်၊ ၆ နာရီ window မှာ စုမိရင် limit ထိနိုင်တယ်။",
-    "ဒုတိယက shared IP ပြဿနာ — office NAT, cloud NAT gateway နောက်က machine အားလုံးက IP တစ်ခုတည်းအဖြစ် မြင်ရတယ်။ Anonymous limit က IP အလိုက် မို့ လူ ၅၀ ရှိတဲ့ office က ၁၀၀ pull ကို မျှသုံးရတယ်။ Authenticated ဖြစ်ရင် account အလိုက် ဖြစ်သွားပြီး ၂၀၀ ရတယ်။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Image vs container ကို ပြန်သတိရပါ — image က template, container က run နေတဲ့ အကောင်။ Image ကို တစ်ခါ pull ပြီးရင် local မှာ cache ဖြစ်နေတယ်၊ ဒါပေမယ့် CI runner က အသစ်စက်စက် ဖြစ်တတ်လို့ cache မရှိဘူး — build တိုင်းမှာ ပြန် pull ရတယ်။ ဒါကြောင့် CI က limit ကို အရင် ထိတာ။",
-    "Pull-through cache / mirror ဆိုတာ ကိုယ့် registry တစ်ခုက Docker Hub ကနေ တစ်ခါ pull ပြီး ကျန်တဲ့သူတွေကို cache ကနေ ပေးတာပါ — pull ၁၀၀၀ က cache hit ဖြစ်ပြီး Hub ကို ၁ ခါပဲ ထိတယ်။ Google, AWS စတဲ့ cloud တွေကလည်း ကိုယ့် mirror တွေ ပေးလာတယ်။",
-    "Tag pinning ကိုလည်း ချိတ်ပါ — `nginx:latest` က ပြောင်းသွားနိုင်တယ်၊ `nginx:1.27-alpine` လို version အတိအကျ သတ်မှတ်တာက reproducible ဖြစ်စေတယ်။ Digest pin (`@sha256:...`) က အတိအကျဆုံးပါ။ Limit ပြဿနာနဲ့ တိုက်ရိုက် မဆိုင်ပေမယ့် registry dependency ကို စီမံတဲ့ အလေ့အကျင့်ချင်း တူတယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — docker login လုပ်တာ (free account): ၁၀၀ ကနေ ၂၀၀ ဖြစ်သွားတယ်၊ အခမဲ့၊ ၅ မိနစ် အလုပ်။ Option B — Paid account: unlimited ဒါပေမယ့် လစဉ် ကုန်တယ်။ Option C — Pull-through cache/mirror ဆောက်တာ: setup အချိန် ကုန်တယ် ဒါပေမယ့် pull ကို အဆပေါင်းများစွာ လျှော့တယ်၊ မြန်လည်း မြန်တယ်။ Option D — Image တွေကို ကိုယ့် registry (GHCR, ECR) ထဲ ကူးထားတာ: control အပြည့် ရတယ် ဒါပေမယ့် update ကို ကိုယ်တိုင် လုပ်ရတယ်။",
-    "Small team/user အတွက် အစဉ်က — အရင် login လုပ် (အခမဲ့ ၂ ဆ), ပြီးရင် cache/mirror စဉ်းစား, paid က နောက်ဆုံးမှ။ ဈေးအပေါဆုံး fix ကို အရင် လုပ်တဲ့ principle ပါ။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "Industry က တုံ့ပြန်ခဲ့တယ် — cloud provider တွေက mirror ပေးတယ်၊ CI service တွေက cache ထည့်တယ်၊ အဖွဲ့အစည်းတွေက base image တွေကို ကိုယ့် registry ထဲ ပြောင်းတယ်။ Docker က open source project တွေအတွက် exemption program လည်း ဖွင့်ခဲ့တယ်။",
-    "ကိုယ့်အတွက် လက်တွေ့ — lab/production server မှာ `docker login` လုပ်ထားပါ၊ compose file မှာ image version pin လုပ်ပါ၊ အရေးကြီးတဲ့ image ကို local မှာ pull ထားပြီး မဖျက်ပါနဲ့ (server restart မှာ ပြန် pull စရာ မလိုအောင်)။ Volume နဲ့ data ကို ခွဲထားတာကလည်း အတူတူပါပဲ — container ပျက်ရင် data မပျောက်အောင်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Numbers — anonymous ၁၀၀/၆နာရီ = ၄၀၀/ရက် IP တစ်ခုအတွက်။ CI က build တစ်ခုမှာ image ၅ ခု pull လုပ်ပြီး တစ်ရက် build ၁၀၀ ဆိုရင် ၅၀၀ pull — limit ကျော်ပြီ။ Cache ရှိရင် Hub pull က တစ်ရက် ၅ ခုလောက်ပဲ ဖြစ်သွားတယ် — ၁၀၀ ဆ လျှော့သွားတယ်။ Cache ရဲ့ တန်ဖိုးက ကိန်းဂဏန်းနဲ့ ရှင်းတယ်။",
-    "Failure mode က စိတ်ဝင်စားဖို့ ကောင်းတယ် — ကိုယ့် code က အကောင်း၊ ကိုယ့် server က အကောင်း၊ ဒါပေမယ့် ပြင်ပ dependency ရဲ့ policy ပြောင်းလို့ build ပျက်တယ်။ Dependency တိုင်းက risk တစ်ခုပါ — 'ဒါ ပျက်သွားရင် ငါ ဘာဖြစ်မလဲ' လို့ မေးတဲ့ အလေ့အကျင့် လိုတယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က free resource ကို အကန့်အသတ်မရှိ ယူဆထားတာပါ — Docker Hub ရဲ့ bandwidth က ပိုက်ဆံကုန်တယ်၊ policy က တစ်နေ့ ပြောင်းမှာပဲ။ Lesson ၁ — ပြင်ပ dependency တိုင်းမှာ limit ရှိတယ်၊ ကိုယ့် usage ကို သိထားပါ။ Lesson ၂ — cache/mirror က speed ရော resilience ရော ပေးတယ်။ Lesson ၃ — အခမဲ့ fix (login) ကို အရင် လုပ်ပါ။",
-    "နောက်ထပ် lesson — announcement က August မှာ ထွက်ပြီး November မှာ enforce လုပ်တာပါ — ၂ လ ကျော် ကြိုသတိပေးခဲ့တယ်။ ဒါပေမယ့် အများကြီးက မပြင်ဆင်ခဲ့ဘူး။ ကြိုသတိပေးချက်ကို လျစ်လျူရှုတာက incident ရဲ့ တစ်ဝက်ပါ — Week 10 root expiry နဲ့ အတူတူပါပဲ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'ကိုယ့် build က တစ်ရက် pull ဘယ်လောက် လုပ်နေလဲ သိလား?' — usage ကို မတိုင်းရင် limit ကို မမြင်ရဘူး။",
-    "'Docker Hub မနက်ဖြန် ပိတ်သွားရင် ဘာဖြစ်မလဲ?' — dependency risk ကို စမ်းတာ။",
-    "'Paid account ဝယ်တာနဲ့ cache ဆောက်တာ ဘယ်ဟာ တန်လဲ — ကိန်းဂဏန်းနဲ့ ပြပါ။'",
-    "'latest tag ကို ဘာကြောင့် production မှာ မသုံးသင့်တာလဲ?' — reproducibility။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ n8n / compose service တွေမှာ image version pin လုပ်ထားပါ၊ server မှာ docker login လုပ်ထားပါ။ Singapore VPS က restart ဖြစ်ပြီး image ပြန် pull ရရင် limit ထိပြီး service နောက်ကျနိုင်တယ် — image ကို local မှာ ထားပြီး `docker images` နဲ့ စစ်တဲ့ အလေ့အကျင့် လုပ်ပါ။",
-    "GitHub Actions မှာ Docker image သုံးရင်လည်း အတူတူပါပဲ — GHCR (GitHub Container Registry) ကို သုံးရင် Hub limit ကို ရှောင်နိုင်တယ်။ ကိုယ့် app image ကို ကိုယ့် registry မှာ ထားတာက control ပိုရတယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "Docker Hub rate limit စတင် enforce လုပ်တဲ့ အချိန်က?",
-   "options": [
-    "2020 November",
-    "2021 September",
-    "2024 July",
-    "2019 July"
-   ],
-   "answer": 0,
-   "explain": "Aug 2020 ကြေညာ၊ Nov 1-2 2020 စတင် enforce။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Limits",
-   "question": "Anonymous limit က ဘယ်လောက်လဲ?",
-   "options": [
-    "အကန့်အသတ် မရှိ",
-    "၁၀၀ pull / ၆ နာရီ (IP အလိုက်)",
-    "၁၀ pull / ရက်",
-    "၁၀၀၀ pull / နာရီ"
-   ],
-   "answer": 1,
-   "explain": "Free authenticated က ၂၀၀/၆နာရီ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Limits",
-   "question": "Free authenticated limit က?",
-   "options": [
-    "Unlimited",
-    "၁၀၀/၆နာရီ",
-    "၂၀၀/၆နာရီ (account အလိုက်)",
-    "၅၀/၆နာရီ"
-   ],
-   "answer": 2,
-   "explain": "Login လုပ်ရုံနဲ့ ၂ ဆ ရတယ်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Shared IP",
-   "question": "NAT နောက်က office တစ်ခုလုံးက ဘာကြောင့် limit မြန်မြန် ထိတာလဲ?",
-   "options": [
-    "Computer နှေးလို့",
-    "Password မှားလို့",
-    "Disk ပြည့်လို့",
-    "IP တစ်ခုတည်းအဖြစ် မြင်ရလို့ ၁၀၀ pull ကို မျှသုံးရတယ်"
-   ],
-   "answer": 3,
-   "explain": "Anonymous limit က IP အလိုက် ဖြစ်လို့ပါ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "CI",
-   "question": "CI pipeline တွေက ဘာကြောင့် အရင် ထိတာလဲ?",
-   "options": [
-    "Runner အသစ်မှာ cache မရှိလို့ build တိုင်း ပြန် pull လုပ်ရတယ်",
-    "Code မှားလို့",
-    "Server ပျက်လို့",
-    "User များလို့"
-   ],
-   "answer": 0,
-   "explain": "Fresh runner = no cache = pull တိုင်း အသစ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Image vs Container",
-   "question": "Image နဲ့ container ကွာခြားချက်က?",
-   "options": [
-    "Image က run နေတာ",
-    "Image = template, container = run နေတဲ့ အကောင်",
-    "နှစ်ခုလုံး တူတယ်",
-    "Container = template"
-   ],
-   "answer": 1,
-   "explain": "Program vs process နဲ့ တူတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Cache",
-   "question": "Pull-through cache ရဲ့ အကျိုးက?",
-   "options": [
-    "နှေးတယ်",
-    "Password လိုတယ်",
-    "Hub ကနေ တစ်ခါ pull ပြီး ကျန်တာ cache က ပေးလို့ pull အများကြီး လျှော့တယ်",
-    "Disk ပိုကုန်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Speed + resilience နှစ်ခုလုံး ရတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Build ၁၀၀/ရက် × image ၅ ခု = pull ဘယ်လောက်လဲ?",
-   "options": [
-    "၅၀၀၀",
-    "၁၀၅",
-    "၅၀",
-    "၅၀၀"
-   ],
-   "answer": 3,
-   "explain": "500 pull/day — anonymous 400/day limit ကျော်တယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Fix Order",
-   "question": "အရင်ဆုံး လုပ်သင့်တဲ့ အခမဲ့ fix က?",
-   "options": [
-    "docker login လုပ် (၁၀၀→၂၀၀)",
-    "Server အသစ် ဝယ်",
-    "Docker မသုံးတော့",
-    "Paid account ဝယ်"
-   ],
-   "answer": 0,
-   "explain": "ဈေးအပေါဆုံး fix ကို အရင် လုပ်ပါ။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Tag Pinning",
-   "question": "Production မှာ latest tag မသုံးသင့်တဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Disk ကုန်လို့",
-    "ပြောင်းသွားနိုင်လို့ reproducible မဖြစ်ဘူး",
-    "နာမည် ရှည်လို့",
-    "နှေးလို့"
-   ],
-   "answer": 1,
-   "explain": "Version အတိအကျ pin လုပ်မှ ဘာ run နေလဲ သိတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Volumes",
-   "question": "Volume က ဘာအတွက် လဲ?",
-   "options": [
-    "Network အတွက်",
-    "Password အတွက်",
-    "Container ပျက်/restart ဖြစ်ရင် data မပျောက်အောင်",
-    "Image မြန်အောင်"
-   ],
-   "answer": 2,
-   "explain": "Container filesystem က ephemeral — data ကို volume မှာ ထားရမယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Ports",
-   "question": "Container port mapping `-p 8080:80` ဆိုတာ?",
-   "options": [
-    "Container 8080 ကို host 80",
-    "Port ပိတ်တယ်",
-    "DNS ပြောင်းတယ်",
-    "Host 8080 ကို container 80 ဆီ လွှဲတယ်"
-   ],
-   "answer": 3,
-   "explain": "Host:container အစဉ်ပါ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Dependency Risk",
-   "question": "ပြင်ပ dependency policy ပြောင်းရင် ဘာဖြစ်နိုင်လဲ?",
-   "options": [
-    "ကိုယ့် code မပြောင်းဘဲ build/service ပျက်နိုင်တယ်",
-    "ဘာမှ မဖြစ်",
-    "ပိုမြန်တယ်",
-    "Disk သက်သာတယ်"
-   ],
-   "answer": 0,
-   "explain": "Dependency တိုင်းက risk တစ်ခုပါ။"
-  },
-  {
-   "id": "q14",
-   "type": "tf",
-   "topic": "True/False",
-   "question": "Image ကို တစ်ခါ pull ပြီးရင် local cache မှာ ရှိလို့ ပြန် pull စရာ မလိုဘူး (မဖျက်ရင်)။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "ဒါကြောင့် အရေးကြီး image ကို local မှာ ထားသင့်တာ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Compose",
-   "question": "Docker Compose က ဘာလုပ်တာလဲ?",
-   "options": [
-    "DNS စီမံတယ်",
-    "Service အများကြီးကို file တစ်ခုနဲ့ define/run လုပ်တယ်",
-    "Image ဆောက်တယ်",
-    "Backup လုပ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "n8n လို multi-service app အတွက် သုံးတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Registry",
-   "question": "ကိုယ့် registry (GHCR/ECR) သုံးတဲ့ အကျိုးက?",
-   "options": [
-    "နှေးတယ်",
-    "Password မလို",
-    "Control အပြည့် ရပြီး Hub limit ကို ရှောင်နိုင်တယ်",
-    "အခမဲ့ အမြဲ"
-   ],
-   "answer": 2,
-   "explain": "Trade-off က update ကို ကိုယ်တိုင် စီမံရတာ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Warning",
-   "question": "Announcement က August, enforce က November — lesson က?",
-   "options": [
-    "ကြေညာချက် မလိုဘူး",
-    "November က ဆိုးတယ်",
-    "Docker က မှားတယ်",
-    "ကြိုသတိပေးချက်ကို လျစ်လျူရှုရင် incident ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "၂ လ ကြိုသိခဲ့ပေမယ့် အများကြီး မပြင်ဆင်ခဲ့ဘူး။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Error",
-   "question": "Rate limit error message က ဘာလဲ?",
-   "options": [
-    "toomanyrequests",
-    "404 not found",
-    "502 bad gateway",
-    "permission denied"
-   ],
-   "answer": 0,
-   "explain": "'You have reached your pull rate limit' လို့ ပါတတ်တယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Docker Group",
-   "question": "Docker group ထဲက user က ဘာကြောင့် သတိထားရတာလဲ?",
-   "options": [
-    "နာမည် ကြောင့်",
-    "Root နဲ့ အတူတူလောက် အခွင့်ရှိလို့",
-    "နှေးလို့",
-    "Disk ကုန်လို့"
-   ],
-   "answer": 1,
-   "explain": "Container ကနေ host ကို ဝင်လို့ရတယ် — ယုံကြည်ရတဲ့သူပဲ ထည့်ပါ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Alpine",
-   "question": "Alpine image က ဘာကြောင့် small VPS အတွက် ကောင်းတာလဲ?",
-   "options": [
-    "နှေးတယ်",
-    "Windows အတွက်",
-    "Size သေးပြီး RAM/disk သက်သာတယ်",
-    "ပိုကြီးတယ်"
-   ],
-   "answer": 2,
-   "explain": "$1 lab VPS မှာ ပေါ့တဲ့ image က အရေးကြီးတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Cache ရှိရင် Hub pull ၅၀၀ ကနေ ၅ ခု ဖြစ်သွားရင် လျှော့သွားတာ ဘယ်လောက် ဆ လဲ?",
-   "options": [
-    "၅ ဆ",
-    "၁၀ ဆ",
-    "၅၀ ဆ",
-    "၁၀၀ ဆ"
-   ],
-   "answer": 3,
-   "explain": "500 ÷ 5 = 100 ဆ။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "Server restart ပြီး service မတက်ဘူး၊ image pull fail ဖြစ်နေရင်?",
-   "options": [
-    "Rate limit ထိနေနိုင်တယ် — login/cache/local image စစ်ရမယ်",
-    "DNS ပျက်တာ",
-    "CPU ပျက်တာ",
-    "Password မှားတာ"
-   ],
-   "answer": 0,
-   "explain": "Local image ရှိရင် pull မလိုဘဲ တက်နိုင်တယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Principle",
-   "question": "ဒီ case ရဲ့ principle က?",
-   "options": [
-    "CI မလိုဘူး",
-    "Free dependency မှာလည်း limit ရှိတယ် — usage ကို သိပြီး cache ထားပါ",
-    "Docker မသုံးသင့်",
-    "Paid အမြဲ ဝယ်"
-   ],
-   "answer": 1,
-   "explain": "There is no magic — bandwidth က ပိုက်ဆံကုန်တယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Digest",
-   "question": "Digest pin (@sha256:...) ရဲ့ အကျိုးက?",
-   "options": [
-    "Size သေးတယ်",
-    "Password မလို",
-    "Image အတိအကျ တစ်ခုတည်းကို ညွှန်းလို့ လုံးဝ reproducible ဖြစ်တယ်",
-    "ပိုမြန်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Tag က ရွေ့နိုင်တယ်၊ digest က မရွေ့ဘူး။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် compose service တွေအတွက် registry/cache strategy တစ်ခု ရေးပြပါ။",
-   "prompt": "Case Week 15 Q1: Registry and cache strategy — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Docker Hub မနက်ဖြန် ပိတ်သွားရင် ကိုယ့် service တွေ ဘာဖြစ်မလဲ သုံးသပ်ပြပါ။",
-   "prompt": "Case Week 15 Q2: Dependency failure analysis — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 15,
+  "title": "When Pulling an Image Started Failing",
+  "subtitle": "CI pipeline တွေ တစ်ပြိုင်နက် ပျက်သွားတယ် — code ကြောင့် မဟုတ်ဘူး",
+  "sourceType": "famous",
+  "sourceName": "Docker Hub rate limit announcement",
+  "sourceUrl": "https://www.docker.com/blog/expanded-support-for-open-source-software-projects/",
+  "complexity": "Medium",
+  "summary": "2020 November မှာ Docker Hub က free/anonymous user တွေအတွက် image pull rate limit စတင် သတ်မှတ်ခဲ့တယ် — anonymous ၁၀၀ pull/၆ နာရီ (IP အလိုက်), free account ၂၀၀ pull/၆ နာရီ။ CI pipeline တွေနဲ့ Kubernetes cluster တွေက ရုတ်တရက် 'toomanyrequests' error နဲ့ ပျက်ကုန်တယ်။ Registry က dependency တစ်ခုဖြစ်ကြောင်း၊ cache/mirror က ဘာကြောင့် လိုကြောင်း ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Docker Hub က container image တွေရဲ့ အဓိက registry ပါ — nginx, postgres, node စတဲ့ base image တွေကို လူတိုင်း အဲဒီကနေ pull လုပ်တယ်။ နှစ်ပေါင်းများစွာ free pull က အကန့်အသတ် မရှိသလောက် ဖြစ်ခဲ့တယ်။ 2020 August မှာ Docker က ကြေညာတယ် — November 1 ကနေ anonymous user က ၁၀၀ pull/၆ နာရီ (IP တစ်ခုချင်းစီ), free authenticated user က ၂၀၀ pull/၆ နာရီ ပဲ ရတော့မယ်။ Paid plan က unlimited ပါ။",
+        "ပြဿနာက CI system တွေပါ — GitHub Actions, GitLab CI, Kubernetes node တွေက image တွေကို ထပ်ခါထပ်ခါ pull လုပ်တယ်၊ NAT နောက်မှာ IP တစ်ခုတည်းကနေ လူအများကြီး pull လုပ်ရင် limit က မြန်မြန် ကုန်တယ်။ 'toomanyrequests: You have reached your pull rate limit' ဆိုတဲ့ error က build တွေကို ပျက်စေခဲ့တယ်။ Code တစ်ကြောင်းမှ မပြောင်းဘဲ pipeline ပျက်သွားတာ — dependency က ပြင်ပမှာ ရှိလို့ပါ။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2020 Aug 24 — Docker က rate limit policy ကြေညာတယ်။",
+        "2020 Nov 1–2 — Limit တွေ စတင် enforce လုပ်တယ် (ဖြည်းဖြည်းချင်း)။",
+        "2020 Nov 19 လောက် — အပြည့်အဝ enforce ဖြစ်ပြီး CI/cluster ပြဿနာတွေ report တက်လာတယ်။ Docker က user ၁.၅% လောက်ပဲ ထိတယ်လို့ ပြောခဲ့တယ်။",
+        "2020 Nov နောက်ပိုင်း — အဖွဲ့အစည်းတွေက pull-through cache, mirror registry, paid account တွေ သုံးလာကြတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး နားလည်ရမှာက pull ဆိုတာ ဘာလဲ — image manifest request တစ်ခုပါ။ CI က build တိုင်းမှာ base image ကို pull လုပ်ရင် တစ်ရက်မှာ pull ရာချီ ဖြစ်နိုင်တယ်။ ကိုယ့် usage ကို ကိန်းဂဏန်းနဲ့ တွက်ပါ — build ၅၀/ရက် × image ၃ ခု = ၁၅၀ pull/ရက်၊ ၆ နာရီ window မှာ စုမိရင် limit ထိနိုင်တယ်။",
+        "ဒုတိယက shared IP ပြဿနာ — office NAT, cloud NAT gateway နောက်က machine အားလုံးက IP တစ်ခုတည်းအဖြစ် မြင်ရတယ်။ Anonymous limit က IP အလိုက် မို့ လူ ၅၀ ရှိတဲ့ office က ၁၀၀ pull ကို မျှသုံးရတယ်။ Authenticated ဖြစ်ရင် account အလိုက် ဖြစ်သွားပြီး ၂၀၀ ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Image vs container ကို ပြန်သတိရပါ — image က template, container က run နေတဲ့ အကောင်။ Image ကို တစ်ခါ pull ပြီးရင် local မှာ cache ဖြစ်နေတယ်၊ ဒါပေမယ့် CI runner က အသစ်စက်စက် ဖြစ်တတ်လို့ cache မရှိဘူး — build တိုင်းမှာ ပြန် pull ရတယ်။ ဒါကြောင့် CI က limit ကို အရင် ထိတာ။",
+        "Pull-through cache / mirror ဆိုတာ ကိုယ့် registry တစ်ခုက Docker Hub ကနေ တစ်ခါ pull ပြီး ကျန်တဲ့သူတွေကို cache ကနေ ပေးတာပါ — pull ၁၀၀၀ က cache hit ဖြစ်ပြီး Hub ကို ၁ ခါပဲ ထိတယ်။ Google, AWS စတဲ့ cloud တွေကလည်း ကိုယ့် mirror တွေ ပေးလာတယ်။",
+        "Tag pinning ကိုလည်း ချိတ်ပါ — `nginx:latest` က ပြောင်းသွားနိုင်တယ်၊ `nginx:1.27-alpine` လို version အတိအကျ သတ်မှတ်တာက reproducible ဖြစ်စေတယ်။ Digest pin (`@sha256:...`) က အတိအကျဆုံးပါ။ Limit ပြဿနာနဲ့ တိုက်ရိုက် မဆိုင်ပေမယ့် registry dependency ကို စီမံတဲ့ အလေ့အကျင့်ချင်း တူတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — docker login လုပ်တာ (free account): ၁၀၀ ကနေ ၂၀၀ ဖြစ်သွားတယ်၊ အခမဲ့၊ ၅ မိနစ် အလုပ်။ Option B — Paid account: unlimited ဒါပေမယ့် လစဉ် ကုန်တယ်။ Option C — Pull-through cache/mirror ဆောက်တာ: setup အချိန် ကုန်တယ် ဒါပေမယ့် pull ကို အဆပေါင်းများစွာ လျှော့တယ်၊ မြန်လည်း မြန်တယ်။ Option D — Image တွေကို ကိုယ့် registry (GHCR, ECR) ထဲ ကူးထားတာ: control အပြည့် ရတယ် ဒါပေမယ့် update ကို ကိုယ်တိုင် လုပ်ရတယ်။",
+        "Small team/user အတွက် အစဉ်က — အရင် login လုပ် (အခမဲ့ ၂ ဆ), ပြီးရင် cache/mirror စဉ်းစား, paid က နောက်ဆုံးမှ။ ဈေးအပေါဆုံး fix ကို အရင် လုပ်တဲ့ principle ပါ။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Industry က တုံ့ပြန်ခဲ့တယ် — cloud provider တွေက mirror ပေးတယ်၊ CI service တွေက cache ထည့်တယ်၊ အဖွဲ့အစည်းတွေက base image တွေကို ကိုယ့် registry ထဲ ပြောင်းတယ်။ Docker က open source project တွေအတွက် exemption program လည်း ဖွင့်ခဲ့တယ်။",
+        "ကိုယ့်အတွက် လက်တွေ့ — lab/production server မှာ `docker login` လုပ်ထားပါ၊ compose file မှာ image version pin လုပ်ပါ၊ အရေးကြီးတဲ့ image ကို local မှာ pull ထားပြီး မဖျက်ပါနဲ့ (server restart မှာ ပြန် pull စရာ မလိုအောင်)။ Volume နဲ့ data ကို ခွဲထားတာကလည်း အတူတူပါပဲ — container ပျက်ရင် data မပျောက်အောင်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Numbers — anonymous ၁၀၀/၆နာရီ = ၄၀၀/ရက် IP တစ်ခုအတွက်။ CI က build တစ်ခုမှာ image ၅ ခု pull လုပ်ပြီး တစ်ရက် build ၁၀၀ ဆိုရင် ၅၀၀ pull — limit ကျော်ပြီ။ Cache ရှိရင် Hub pull က တစ်ရက် ၅ ခုလောက်ပဲ ဖြစ်သွားတယ် — ၁၀၀ ဆ လျှော့သွားတယ်။ Cache ရဲ့ တန်ဖိုးက ကိန်းဂဏန်းနဲ့ ရှင်းတယ်။",
+        "Failure mode က စိတ်ဝင်စားဖို့ ကောင်းတယ် — ကိုယ့် code က အကောင်း၊ ကိုယ့် server က အကောင်း၊ ဒါပေမယ့် ပြင်ပ dependency ရဲ့ policy ပြောင်းလို့ build ပျက်တယ်။ Dependency တိုင်းက risk တစ်ခုပါ — 'ဒါ ပျက်သွားရင် ငါ ဘာဖြစ်မလဲ' လို့ မေးတဲ့ အလေ့အကျင့် လိုတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က free resource ကို အကန့်အသတ်မရှိ ယူဆထားတာပါ — Docker Hub ရဲ့ bandwidth က ပိုက်ဆံကုန်တယ်၊ policy က တစ်နေ့ ပြောင်းမှာပဲ။ Lesson ၁ — ပြင်ပ dependency တိုင်းမှာ limit ရှိတယ်၊ ကိုယ့် usage ကို သိထားပါ။ Lesson ၂ — cache/mirror က speed ရော resilience ရော ပေးတယ်။ Lesson ၃ — အခမဲ့ fix (login) ကို အရင် လုပ်ပါ။",
+        "နောက်ထပ် lesson — announcement က August မှာ ထွက်ပြီး November မှာ enforce လုပ်တာပါ — ၂ လ ကျော် ကြိုသတိပေးခဲ့တယ်။ ဒါပေမယ့် အများကြီးက မပြင်ဆင်ခဲ့ဘူး။ ကြိုသတိပေးချက်ကို လျစ်လျူရှုတာက incident ရဲ့ တစ်ဝက်ပါ — Week 10 root expiry နဲ့ အတူတူပါပဲ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'ကိုယ့် build က တစ်ရက် pull ဘယ်လောက် လုပ်နေလဲ သိလား?' — usage ကို မတိုင်းရင် limit ကို မမြင်ရဘူး။",
+        "'Docker Hub မနက်ဖြန် ပိတ်သွားရင် ဘာဖြစ်မလဲ?' — dependency risk ကို စမ်းတာ။",
+        "'Paid account ဝယ်တာနဲ့ cache ဆောက်တာ ဘယ်ဟာ တန်လဲ — ကိန်းဂဏန်းနဲ့ ပြပါ။'",
+        "'latest tag ကို ဘာကြောင့် production မှာ မသုံးသင့်တာလဲ?' — reproducibility။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ n8n / compose service တွေမှာ image version pin လုပ်ထားပါ၊ server မှာ docker login လုပ်ထားပါ။ Singapore VPS က restart ဖြစ်ပြီး image ပြန် pull ရရင် limit ထိပြီး service နောက်ကျနိုင်တယ် — image ကို local မှာ ထားပြီး `docker images` နဲ့ စစ်တဲ့ အလေ့အကျင့် လုပ်ပါ။",
+        "GitHub Actions မှာ Docker image သုံးရင်လည်း အတူတူပါပဲ — GHCR (GitHub Container Registry) ကို သုံးရင် Hub limit ကို ရှောင်နိုင်တယ်။ ကိုယ့် app image ကို ကိုယ့် registry မှာ ထားတာက control ပိုရတယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Rate Limit Diagnosis",
+      "question": "CI build တွေက code မပြောင်းဘဲ `toomanyrequests` နဲ့ ပျက်တယ်၊ local laptop မှာ pull ရနေတယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းရင်းက?",
+      "options": [
+        "Base image tag ကို upstream က ဖျက်လိုက်လို့ manifest မရှိတော့တာ",
+        "CI ရဲ့ shared IP ကနေ pull များပြီး limit ပြည့်သွားတာ",
+        "CI runner ရဲ့ disk ပြည့်ပြီး layer တွေ သိမ်းစရာ မရှိတော့တာ",
+        "Docker daemon က CI မှာ restart ဖြစ်ပြီး local cache ပျောက်တာ"
+      ],
+      "answer": 1,
+      "explain": "Error ကိုယ်တိုင်က rate limit လို့ ပြောနေပြီး local မှာ ရတာက IP/account ကွာလို့ပါ။",
+      "optionExplains": [
+        "Tag ဖျက်ခံရရင် `manifest unknown` လို error ရမယ်၊ `toomanyrequests` မဟုတ်ဘူး။ Image ကို တခြားသူက ဖျက်လိုက်တဲ့ case မှာ ဒါကို စစ်ရတယ်။",
+        "ဒီ case မှာ limit က IP/account အလိုက် မို့ CI ရဲ့ shared egress က အရင် ပြည့်တယ်။",
+        "Disk ပြည့်ရင် pull က စပြီး layer သိမ်းချိန်မှာ fail ဖြစ်မယ်၊ limit error မဟုတ်ဘူး။ Runner disk ကြပ်တဲ့ case မှာ စစ်ရတယ်။",
+        "Cache ပျောက်တာက pull ကို ပိုဖြစ်စေပေမယ့် error ရဲ့ အကြောင်းရင်း မဟုတ်ဘူး။ Daemon restart ပြဿနာမှာ ဒါက သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Shared IP Math",
+      "question": "Office NAT နောက်က developer ၄၀ ယောက်က anonymous pull လုပ်တယ်၊ တစ်ယောက် ၆ နာရီမှာ ပျမ်းမျှ ၄ pull။ ဘာဖြစ်မလဲ?",
+      "options": [
+        "NAT က IP ကို ခွဲပေးလို့ limit က developer အလိုက် ဖြစ်မယ်",
+        "၆ နာရီမှာ ၁၆၀ ဆိုတာ နည်းလို့ limit နဲ့ အဝေးကြီး ရှိသေးတယ်",
+        "၁၆၀ pull ဖြစ်ပြီး IP တစ်ခုတည်းရဲ့ ၁၀၀ limit ကျော်မယ်",
+        "တစ်ယောက်ချင်း ၁၀၀ ရလို့ စုစုပေါင်း ၄၀၀၀ pull အထိ ရမယ်"
+      ],
+      "answer": 2,
+      "explain": "Anonymous limit က လူအလိုက် မဟုတ်ဘဲ IP အလိုက် မို့ NAT နောက်က လူအားလုံး မျှသုံးရတယ်။",
+      "optionExplains": [
+        "NAT က အတွင်း IP တွေကို အပြင် IP တစ်ခုတည်းအဖြစ် ပြောင်းပေးတာပါ။ Public IP အများကြီး ရှိတဲ့ office မှာတော့ ခွဲမြင်ရတယ်။",
+        "တစ်ယောက်ချင်း နည်းပေမယ့် ပေါင်းလိုက်ရင် ကျော်တယ်။ လူနည်းတဲ့ home network မှာတော့ ဒီ ပမာဏက လုံလောက်တယ်။",
+        "၄၀×၄=၁၆၀ ဖြစ်ပြီး Docker Hub က မြင်ရတဲ့ IP တစ်ခုတည်းရဲ့ ၁၀၀ ကို ကျော်တယ်။",
+        "အဲဒါက authenticated account အလိုက် limit နဲ့ ရောတာပါ။ လူတိုင်း ကိုယ့် account နဲ့ login လုပ်ထားတဲ့ case မှာ မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Fix Selection",
+      "question": "Team သေးသေးက တစ်နေ့ build ၃၀၊ build တစ်ခုမှာ image ၂ ခု pull လုပ်တယ်၊ အကုန် ၆ နာရီအတွင်း စုဖြစ်တယ်။ အရင်ဆုံး လုပ်သင့်တဲ့ fix က?",
+      "options": [
+        "Free account နဲ့ login လုပ်ပြီး limit ကို ၂၀၀ အထိ တိုးယူတာ",
+        "Base image အားလုံးကို GHCR ထဲ ကူးပြီး reference တွေ ပြောင်းတာ",
+        "Pull-through cache ကို ကိုယ့် server မှာ အရင် ဆောက်ပြီး သုံးတာ",
+        "Paid plan ဝယ်ပြီး unlimited pull ကို ချက်ချင်း ရယူလိုက်တာ"
+      ],
+      "answer": 0,
+      "explain": "၆၀ pull ပဲ လိုတာမို့ အခမဲ့ login ရဲ့ ၂၀၀ limit က လုံလောက်ပြီး အမြန်ဆုံးပါ။",
+      "optionExplains": [
+        "လိုအပ်ချက် ၆၀ က ၂၀၀ အောက်မှာ ရှိလို့ ၅ မိနစ် အလုပ်နဲ့ ပြီးတယ်။",
+        "ကိုယ့် registry က control ပေးပေမယ့် update တာဝန် ပါလာတယ်။ Hub dependency ကို လုံးဝ ဖြတ်ချင်တဲ့ case မှာ သင့်တော်တယ်။",
+        "Cache က pull ကို အများကြီး လျှော့ပေးပေမယ့် ဒီ scale မှာ setup အချိန်က မတန်သေးဘူး။ Build ရာချီ ရှိတဲ့ team ကြီးမှာ ဒါက အကောင်းဆုံးပါ။",
+        "Paid က unlimited ပေးပေမယ့် ၆၀ pull အတွက် လစဉ် ကုန်တာ မတန်ဘူး။ Login/cache နဲ့တောင် မလောက်တဲ့ usage မှာ တန်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "CI Cache",
+      "question": "Laptop မှာ `docker pull nginx:1.27` က ချက်ချင်း ပြီးပေမယ့် CI မှာ build တိုင်း ကြာပြီး limit ထိတယ်။ ကွာခြားချက်က?",
+      "options": [
+        "Laptop ရဲ့ network က CI ထက် မြန်လို့ pull က ပိုမြန်နေတာ",
+        "CI က image ကို compress လုပ်ပြီး ပြန်ဆောက်နေလို့ ကြာတာ",
+        "Nginx image က CI မှာ ပိုကြီးတဲ့ variant ကို ရွေးမိနေတာ",
+        "Laptop မှာ cache ရှိပြီး CI runner အသစ်မှာ မရှိတာ"
+      ],
+      "answer": 3,
+      "explain": "Fresh runner မှာ cache မရှိလို့ build တိုင်း တကယ် pull ဖြစ်တယ်။",
+      "optionExplains": [
+        "Network speed က ကြာချိန်ကို ထိပေမယ့် limit ထိတာကို မရှင်းဘူး။ Bandwidth ကျဉ်းတဲ့ server မှာ ဒါက အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+        "Build က layer ဆောက်တာ မှန်ပေမယ့် base image pull က သီးခြား အဆင့်ပါ။ Dockerfile compile ကြာတဲ့ case မှာ ဒါကို စစ်ရတယ်။",
+        "Multi-arch variant ကွာရင် size ကွာနိုင်ပေမယ့် limit ပြဿနာရဲ့ အရင်း မဟုတ်ဘူး။ ARM/x86 ရောတဲ့ fleet မှာ ဒါက သက်ဆိုင်တယ်။",
+        "Local မှာ ရှိပြီးသား layer တွေကို ပြန် မဆွဲရဘူး၊ CI မှာတော့ အစကနေ ဆွဲရတယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Pull-Through Cache",
+      "question": "Build ၅၀၀/ရက်၊ image ၅ မျိုးပဲ ထပ်ခါထပ်ခါ pull လုပ်နေတယ်။ Pull-through cache တပ်ရင် Hub pull က ဘယ်လို ပြောင်းမလဲ?",
+      "options": [
+        "Cache က image ကို compress လုပ်ပေးလို့ Hub pull အရေအတွက် တစ်ဝက် ကျမယ်",
+        "Login လုပ်ထားမှ cache အလုပ်လုပ်လို့ Hub pull က ၂၀၀ မှာ ရပ်သွားမယ်",
+        "Image တွေကို တစ်ခါစီ pull ပြီးရင် ကျန်တာ cache hit ဖြစ်ပြီး Hub pull နည်းသွားမယ်",
+        "Cache က pull တိုင်းကို Hub ဆီ forward လုပ်လို့ Hub pull က ၂၅၀၀ အတိုင်းပဲ ရှိမယ်"
+      ],
+      "answer": 2,
+      "explain": "ထပ်ခါထပ်ခါ pull တဲ့ image နည်းနည်းကို cache က စုပ်ယူလိုက်တယ်။",
+      "optionExplains": [
+        "Compression က bandwidth ကို သက်သာစေပေမယ့် pull အရေအတွက်ကို မလျှော့ဘူး။ Network ကုန်ကျစရိတ် ပြဿနာမှာ အသုံးဝင်တယ်။",
+        "Cache က login မပါဘဲလည်း အလုပ်လုပ်တယ်။ ၂၀၀ ဆိုတာ free account limit ပါ၊ cache ရဲ့ limit မဟုတ်ဘူး။",
+        "၂၅၀၀ pull ရဲ့ အများစုက cache hit ဖြစ်ပြီး Hub ကို image အသစ်/သက်တမ်းကုန်မှသာ ထိတယ်။",
+        "Forward ပဲ လုပ်ရင် အဲဒါ proxy သက်သက်ပါ၊ cache မဟုတ်ဘူး။ Cache မပါတဲ့ mirror config မှားတဲ့ case မှာ ဒီလိုဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Tag vs Digest",
+      "question": "`nginx:1.27-alpine` နဲ့ pin လုပ်ထားပေမယ့် တစ်ပတ်ကြာတော့ image content ပြောင်းသွားတယ်။ ဘာကြောင့်လဲ၊ အတိအကျ ဖြစ်အောင် ဘာလုပ်ရမလဲ?",
+      "options": [
+        "Registry က tag ကို random ပေးလို့ ကိုယ့် registry ထဲ ကူးထားရမယ်",
+        "Tag ရွေ့နိုင်လို့ digest နဲ့ pin လုပ်ရမယ်",
+        "Alpine variant က အမြဲ ပြောင်းနေလို့ Debian variant ကို ပြောင်းသုံးရမယ်",
+        "Local cache က သက်တမ်းကုန်လို့ `docker pull` ကို အမြဲ run ထားရမယ်"
+      ],
+      "answer": 1,
+      "explain": "Tag က ရွေ့နိုင်တဲ့ နာမည်ပါ၊ digest ကသာ content အတိအကျကို ညွှန်းတယ်။",
+      "optionExplains": [
+        "ကိုယ့် registry က control ပေးပေမယ့် tag ရွေ့တာကို သူ့ဘာသာ မတားဘူး။ Hub ပျောက်သွားမှာကို ကြောက်တဲ့ case မှာ ကူးထားတာ တန်တယ်။",
+        "Upstream က security patch နဲ့ tag ကို update လုပ်နိုင်ပြီး digest က မရွေ့ဘူး။",
+        "Variant ပြောင်းတာက size/compatibility ကို ထိပေမယ့် tag ရွေ့တာကို မတားဘူး။ Library compatibility ပြဿနာမှာ variant ရွေးရတယ်။",
+        "ထပ်ခါ pull လုပ်တာက ပြောင်းသွားတာကို ပိုမြန်မြန် ရစေရုံပါ။ Update ကို တမင် လိုချင်တဲ့ case မှာတော့ ဒါက မှန်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Volume vs Image",
+      "question": "Container ကို ဖျက်ပြီး image အသစ်နဲ့ ပြန်တက်တော့ app data ပျောက်သွားတယ်၊ image pull ကတော့ အောင်မြင်တယ်။ အရင်းက?",
+      "options": [
+        "Image အသစ်က data ကို overwrite လုပ်သွားလို့ ပျောက်တာ",
+        "Pull limit ထိပြီး data layer ကို မဆွဲမိလို့ ပျောက်တာ",
+        "Tag pin မလုပ်ထားလို့ version အဟောင်းက data ကို ဖျက်တာ",
+        "Data ကို volume မသုံးဘဲ container filesystem ထဲမှာပဲ ထားခဲ့လို့"
+      ],
+      "answer": 3,
+      "explain": "Container filesystem က ephemeral ပါ၊ data က volume မှာ ရှိရမယ်။",
+      "optionExplains": [
+        "Image က read-only template ပါ၊ data ကို overwrite မလုပ်ဘူး။ Bind mount မှားတဲ့ case မှာတော့ file ပျောက်သလို ဖြစ်နိုင်တယ်။",
+        "Limit ထိရင် pull က fail ဖြစ်မယ်၊ data တစ်စိတ်တစ်ပိုင်းပဲ ပျောက်တာ မဟုတ်ဘူး။ Pull fail case မှာ ဒါကို စစ်ရတယ်။",
+        "Version ပြောင်းတာက schema ပြဿနာ ဖြစ်စေနိုင်ပေမယ့် data ပျောက်တာရဲ့ အရင်း မဟုတ်ဘူး။ Migration မပါတဲ့ upgrade မှာ ဒါက သက်ဆိုင်တယ်။",
+        "Container ဖျက်ရင် သူ့ writable layer ပါ ပျောက်ပြီး volume ကသာ ကျန်တယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Port Mapping",
+      "question": "Compose မှာ `-p 8080:80` ထားပြီး host ရဲ့ 80 ကို ဝင်ကြည့်တာ မရဘူး၊ 8080 ကိုတော့ ရတယ်။ ရှင်းပြချက်က?",
+      "options": [
+        "Host 8080 ကို container 80 ဆီ လွှဲထားလို့",
+        "Nginx က 80 မှာ မနားဘဲ 8080 မှာ နားနေလို့ အဲဒီကပဲ ရတာ",
+        "Firewall က 80 ကို ပိတ်ထားပြီး 8080 ကို ခွင့်ပြုထားလို့ ရတာ",
+        "Container က host ရဲ့ 80 ကို ပိတ်ထားလို့ 8080 ကိုပဲ ဖွင့်ပေးတာ"
+      ],
+      "answer": 0,
+      "explain": "Port mapping က host:container အစဉ်ပါ။",
+      "optionExplains": [
+        "အပြင်က 8080 ကို ခေါ်မှ container ထဲက 80 ဆီ ရောက်တယ်။",
+        "Nginx က container ထဲမှာ 80 မှာ နားနေတာပါ။ App ကိုယ်တိုင် 8080 မှာ နားတဲ့ case မှာတော့ ဒီရှင်းပြချက် မှန်တယ်။",
+        "Firewall ကလည်း ဒီလို symptom ပေးနိုင်ပေမယ့် ဒီ config ကိုယ်တိုင်က အဖြေပါ။ Mapping မှန်ပြီး မရောက်တဲ့ case မှာ firewall စစ်ရတယ်။",
+        "Container က host port ကို ပိတ်တာ မဟုတ်ဘူး၊ mapping မရှိလို့ မရောက်တာပါ။ Port conflict case မှာတော့ ပိတ်သလို ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Dependency Risk",
+      "question": "ကိုယ့် code၊ server၊ network အကုန် ကောင်းနေပေမယ့် build တွေ ပျက်တယ်။ ဒီ case က သင်ပေးတဲ့ စစ်ဆေးမှုက?",
+      "options": [
+        "Dependency တစ်ခုချင်း ပျက်/ပြောင်းရင် ကိုယ့် စနစ် ဘာဖြစ်မလဲ ကြိုမေးတာ",
+        "Build ကို လက်နဲ့ run ပြီး automation ကို ခဏ ပိတ်ထားတာ",
+        "ကိုယ့် code ကို test coverage ၁၀၀% ဖြစ်အောင် အရင် မြှင့်ထားတာ",
+        "Server ကို ပိုကြီးအောင် upgrade လုပ်ပြီး capacity အပို ထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Registry လို ပြင်ပ dependency ရဲ့ policy ပြောင်းတာက ကိုယ့် code မပြောင်းဘဲ ပျက်စေတယ်။",
+      "optionExplains": [
+        "Dependency တိုင်းမှာ limit/policy ရှိပြီး ကိုယ့် usage ကို သိထားမှ ကြိုပြင်နိုင်တယ်။",
+        "လက်နဲ့ run တာက ယာယီ ရှောင်တာပဲ၊ limit က ဆက်ရှိနေမယ်။ Automation ကိုယ်တိုင် ပျက်နေတဲ့ case မှာတော့ ပိတ်ထားတာ သင့်တော်တယ်။",
+        "Test က code bug ကို ဖမ်းပေးပေမယ့် ပြင်ပ policy ပြောင်းတာကို မတားဘူး။ Code quality ပြဿနာမှာ ဒါက အဖြေပါ။",
+        "Capacity အပိုက load ပြဿနာကို ကူပေမယ့် pull limit ကို မဖြေရှင်းဘူး။ Traffic တက်တဲ့ case မှာ upgrade က မှန်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Local Image Retention",
+      "question": "Production VPS က restart ဖြစ်ပြီး service ပြန်မတက်ဘူး၊ Hub limit ထိနေတယ်။ ကြိုလုပ်ထားသင့်တာက?",
+      "options": [
+        "Restart တိုင်း image အသစ်ကို latest tag နဲ့ pull လုပ်တာ",
+        "Container ကို နေ့တိုင်း ဖျက်ပြီး image ကို ရှင်းထားတာ",
+        "Compose file မှာ image နာမည်ကို အမြဲ ပြောင်းထားတာ",
+        "အရေးကြီး image ကို local မှာ ထားတာ"
+      ],
+      "answer": 3,
+      "explain": "Local image ရှိရင် restart မှာ ပြန် pull စရာ မလိုဘဲ တက်နိုင်တယ်။",
+      "optionExplains": [
+        "Latest ကို အမြဲ pull တာက limit ကို ပိုထိပြီး version လည်း မသေချာဘူး။ Update ကို တမင် လိုချင်တဲ့ lab မှာတော့ လုပ်လို့ရတယ်။",
+        "နေ့တိုင်း ရှင်းတာက disk သက်သာပေမယ့် restart မှာ pull အသစ် လိုလာတယ်။ Disk ပြည့်တဲ့ server မှာတော့ ရှင်းရတယ်။",
+        "နာမည် ပြောင်းတာက pull ကို ပိုဖြစ်စေရုံပါ။ Registry ပြောင်းတဲ့ migration မှာတော့ reference ပြောင်းရတယ်။",
+        "Limit ထိနေချိန်မှာတောင် cache ထဲက image နဲ့ service ပြန်တက်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Compose Role",
+      "question": "n8n + Postgres + Redis ကို compose နဲ့ run ထားတယ်။ Postgres container ပျက်ပြီး ပြန်တက်တော့ data ရှိသေးတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "Postgres က data ကို RAM ထဲမှာ ထားပြီး restart မှာ ပြန်ရလို့",
+        "Data က named volume မှာ ရှိပြီး container အသစ်က အဲဒီ volume ကို ပြန်သုံးလို့",
+        "Redis က Postgres data ကို backup အဖြစ် သိမ်းထားပေးလို့",
+        "Compose က data ကို image ထဲမှာ အလိုအလျောက် သိမ်းပေးလို့"
+      ],
+      "answer": 1,
+      "explain": "Compose က service တွေကို စီမံတယ်၊ data ကို volume က ထိန်းတယ်။",
+      "optionExplains": [
+        "RAM က restart မှာ ပျောက်တယ်။ Cache data အတွက်တော့ RAM မှာ ထားတာ ပုံမှန်ပါ။",
+        "Volume က container lifecycle နဲ့ သီးခြား ဖြစ်လို့ data ကျန်တယ်။",
+        "Redis က cache/queue အတွက်ပါ၊ Postgres backup မဟုတ်ဘူး။ Session store case မှာ Redis က အဖြေပါ။",
+        "Image က template ပဲ၊ runtime data ကို မသိမ်းဘူး။ Pre-built data ပါတဲ့ image မှာတော့ အစပိုင်း data ရှိနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Own Registry Tradeoff",
+      "question": "Base image တွေကို GHCR ထဲ ကူးထားလိုက်တော့ Hub limit ပြဿနာ ပျောက်တယ်။ အသစ် ပေါ်လာတဲ့ တာဝန်က?",
+      "options": [
+        "GHCR သုံးရင် compose ကို သုံးလို့ မရတော့လို့ run command ပြောင်းရတာ",
+        "GHCR က pull တိုင်းအတွက် ပိုက်ဆံ ကောက်လို့ bill ကို စောင့်ကြည့်ရတာ",
+        "Upstream update တွေကို ကိုယ်တိုင် ကူးရတာ",
+        "Image တွေကို နေ့တိုင်း ပြန်ဆောက်မှ GHCR က လက်ခံလို့ build လုပ်ရတာ"
+      ],
+      "answer": 2,
+      "explain": "Control ရတာနဲ့ အတူ update တာဝန်ပါ ကိုယ့်ဆီ ရောက်လာတယ်။",
+      "optionExplains": [
+        "Compose က ဘယ် registry က image ကိုမဆို သုံးနိုင်တယ်။ Registry authentication ပြဿနာမှာတော့ config ပြောင်းရတယ်။",
+        "GHCR က public image အတွက် အခမဲ့ များပြီး bill က အဓိက ပြဿနာ မဟုတ်ဘူး။ Private storage ကြီးတဲ့ case မှာတော့ ကုန်ကျနိုင်တယ်။",
+        "ကူးထားတဲ့ image က upstream ပြောင်းလည်း အလိုအလျောက် မပြောင်းဘူး။",
+        "နေ့တိုင်း ပြန်ဆောက်စရာ မလိုဘူး၊ update ရှိမှသာ ကူးရတယ်။ CI က ကိုယ့် app image ဆောက်တဲ့ case မှာတော့ build က ပုံမှန်ပါ။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Warning Ignored",
+      "question": "Policy ကို August မှာ ကြေညာပြီး November မှာ enforce လုပ်တယ်၊ အများကြီးက November မှ ပျက်တယ်။ အဓိက သင်ခန်းစာက?",
+      "options": [
+        "ကြေညာချက်တွေက အမြဲ မှားတတ်လို့ လျစ်လျူရှုထားတာ ကောင်းတာ",
+        "November လက deploy လုပ်ဖို့ မကောင်းတဲ့ လ ဖြစ်နေတာ",
+        "Docker က ကြေညာချက် မပေးဘဲ ရုတ်တရက် ပြောင်းလိုက်တာ",
+        "ကြိုသတိပေးချက်ရပေမယ့် လက်တွေ့ မပြင်ဆင်ရင် incident ဖြစ်လာတာ"
+      ],
+      "answer": 3,
+      "explain": "၂ လ ကျော် ကြိုသိခဲ့ပေမယ့် မပြင်ဆင်ခဲ့တာက incident ရဲ့ တစ်ဝက်ပါ။",
+      "optionExplains": [
+        "ကြေညာချက်ကို လျစ်လျူရှုတာက ဒီ case ရဲ့ ပြဿနာကိုယ်တိုင်ပါ။ Spam/marketing email မှာတော့ လျစ်လျူရှုတာ မှန်တယ်။",
+        "လနဲ့ မဆိုင်ဘူး၊ ပြင်ဆင်မှု မရှိတာနဲ့ ဆိုင်တယ်။ Freeze period ရှိတဲ့ company မှာတော့ အချိန်က သက်ဆိုင်နိုင်တယ်။",
+        "တကယ်တမ်း ကြိုကြေညာခဲ့တာပါ။ ကြေညာချက် မရှိတဲ့ ပြောင်းလဲမှုမှာတော့ ဒီအကြောင်းပြချက်က မှန်နိုင်တယ်။",
+        "Login/cache လို ပြင်ဆင်မှုက ကြိုလုပ်ရင် မိနစ်ပိုင်း အလုပ်ပါ။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Error Triage",
+      "question": "Build log မှာ `toomanyrequests`၊ `manifest unknown`၊ `connection refused` သုံးမျိုး တွေ့ရတယ်။ Rate limit ကို ညွှန်းတာက ဘယ်ဟာလဲ၊ ဘာလို့လဲ?",
+      "options": [
+        "`toomanyrequests` — quota ပြည့်ကြောင်း ပြောတာ",
+        "`connection refused` — registry က limit ကြောင့် connection ပိတ်လိုက်လို့",
+        "သုံးခုလုံး — error တိုင်းက rate limit ကြောင့် ဖြစ်တတ်လို့",
+        "`manifest unknown` — tag ကို ရှာမတွေ့တာက limit ထိတဲ့ လက္ခဏာ ဖြစ်လို့"
+      ],
+      "answer": 0,
+      "explain": "Error message ကိုယ်တိုင်က အကြောင်းရင်းကို ခွဲပေးတယ်။",
+      "optionExplains": [
+        "ဒီ စာသားက pull rate limit ပြည့်တာကို သီးခြား ညွှန်းတယ်။",
+        "Connection refused က network/service down ကို ညွှန်းတယ်။ Registry down တဲ့ case မှာ ဒါကို စစ်ရတယ်။",
+        "Error တိုင်းကို တစ်ကြောင်းတည်း ယူဆရင် diagnosis မှားမယ်။ Log မှာ error တစ်ခုတည်း ရှိတဲ့ case မှာတော့ ရိုးရှင်းတယ်။",
+        "Manifest unknown က tag/digest မှားတာ ဒါမှမဟုတ် ဖျက်ခံရတာပါ။ Typo ပါတဲ့ image နာမည် case မှာ ဒါက အဖြေပါ။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Docker Group Risk",
+      "question": "Developer ကို docker group ထဲ ထည့်လိုက်တော့ sudo မပါဘဲ docker run လို့ရတယ်။ လုံခြုံရေး အမြင်က?",
+      "options": [
+        "Password မလိုတော့လို့ brute force အန္တရာယ် ပျောက်သွားတယ်",
+        "Sudo မလိုတော့လို့ လုံခြုံရေး ပိုကောင်းသွားတယ် လို့ ယူဆရမယ်",
+        "Docker group က root နဲ့ အတူတူလောက် အခွင့်ရှိလို့ ယုံကြည်ရတဲ့သူပဲ ထည့်ရမယ်",
+        "Group ထဲ ထည့်တာက read-only အခွင့်ပဲ ပေးတာ ဖြစ်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Container ကနေ host filesystem ကို mount လုပ်ရင် root အခွင့် ရသွားနိုင်တယ်။",
+      "optionExplains": [
+        "Password မလိုတာက အခွင့်ကို ပိုလွယ်စေတာပါ။ SSH key-only login မှာတော့ brute force လျော့တာ မှန်တယ်။",
+        "အဆင်ပြေတာနဲ့ လုံခြုံတာ မတူဘူး။ ကိုယ်တစ်ယောက်တည်း သုံးတဲ့ lab မှာတော့ risk က လက်ခံနိုင်တယ်။",
+        "Docker daemon ကို ထိန်းနိုင်တာက host ကို ထိန်းနိုင်တာနဲ့ နီးစပ်တယ်။",
+        "Docker group က run/create အကုန် လုပ်နိုင်တယ်၊ read-only မဟုတ်ဘူး။ Monitoring user အတွက်တော့ read-only က သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Alpine Tradeoff",
+      "question": "$1 lab VPS (RAM နည်းနည်း) မှာ `node:20` အစား `node:20-alpine` သုံးဖို့ စဉ်းစားတယ်။ အဓိက trade-off က?",
+      "options": [
+        "Alpine က ပိုမြန်ပေမယ့် pull limit ကို နှစ်ဆ ပိုထိစေတာ",
+        "ပေါ့ပေမယ့် native library compatibility ရှိနိုင်တယ်",
+        "Alpine က Windows အတွက် ဖြစ်လို့ Linux VPS မှာ run မရတာ",
+        "Alpine က image size ပိုကြီးပေမယ့် RAM ပိုသက်သာတာ"
+      ],
+      "answer": 1,
+      "explain": "ပေါ့တဲ့ image က small VPS အတွက် ကောင်းပေမယ့် musl libc ကို သတိထားရတယ်။",
+      "optionExplains": [
+        "Pull အရေအတွက်က tag နဲ့ မဆိုင်ဘူး၊ တစ်ခါ pull က တစ်ခါပဲ။ Image အများကြီး pull တဲ့ case မှာတော့ limit ထိတယ်။",
+        "Disk/pull အချိန် သက်သာပြီး RAM နည်းတဲ့ server မှာ တန်တယ်။",
+        "Alpine က Linux distribution ပါ။ Windows container case မှာတော့ host ကိုက်ညီမှု လိုတယ်။",
+        "Alpine က ပိုသေးတာပါ။ Full image က tool အစုံ ပါလို့ debug လုပ်ရ လွယ်တဲ့ case မှာ တန်တယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Cache Math",
+      "question": "Cache မရှိရင် Hub pull ၅၀၀/ရက်၊ cache ရှိရင် ၅/ရက် ဖြစ်သွားတယ်။ လျှော့သွားတဲ့ အဆနဲ့ အဓိပ္ပာယ်က?",
+      "options": [
+        "၅၀ ဆ လျှော့သွားပြီး login လုပ်မှ လုံလောက်သွားမယ်",
+        "၁၀၀ ဆ လျှော့သွားပြီး limit ပြဿနာ ပျောက်သွားတယ်",
+        "၉၅ ဆ လျှော့သွားပြီး paid plan လိုနေသေးတယ်",
+        "၅ ဆ လျှော့သွားပြီး limit ကို တစ်ခါတလေ ထိနေဦးမယ်"
+      ],
+      "answer": 1,
+      "explain": "၅၀၀÷၅=၁၀၀ ဆ ဖြစ်ပြီး ၅ pull က limit အောက် အများကြီး ရှိတယ်။",
+      "optionExplains": [
+        "၅၀ ဆ ကလည်း တွက်မှားပြီး login က မလိုတော့ဘူး။ Cache က တစ်ဝက်ပဲ ထိတဲ့ case မှာတော့ login က ကူတယ်။",
+        "Cache hit က pull အများစုကို စုပ်ယူလို့ Hub ကို ထိတာ အနည်းငယ်ပဲ ကျန်တယ်။",
+        "ရာခိုင်နှုန်း ၉၉% လျှော့တာနဲ့ အဆ ကို ရောတာပါ။ Paid က cache နဲ့တောင် မလောက်မှ လိုတယ်။",
+        "၅ ဆ ဆိုတာ တွက်မှားတာပါ။ Pull ၂၅၀ ကနေ ၅၀ ဖြစ်တဲ့ case မှာတော့ ၅ ဆ မှန်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Restart Scenario",
+      "question": "Server restart ပြီးနောက် compose service မတက်ဘူး၊ log မှာ pull fail တွေ့တယ်၊ disk/CPU ပုံမှန်ပဲ။ အရင် စစ်ရမှာက?",
+      "options": [
+        "Limit/local image/login ကို စစ်တာ",
+        "Compose file ကို ဖျက်ပြီး အသစ် ပြန်ရေးတာ",
+        "DNS record တွေ ပြောင်းသွားလား အရင် စစ်တာ",
+        "CPU ကို upgrade လုပ်ပြီး restart ပြန် လုပ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Pull fail + resource ပုံမှန် ဆိုရင် registry/limit ကို အရင် စစ်ရတယ်။",
+      "optionExplains": [
+        "Local image ရှိရင် pull မလိုဘဲ တက်နိုင်ပြီး login က limit ကို တိုးပေးတယ်။",
+        "File ပြန်ရေးတာက အကြောင်းရင်းကို မဖြေရှင်းဘူး။ Config ပျက်သွားတဲ့ case မှာတော့ ပြန်ရေးရတယ်။",
+        "DNS ပြဿနာကလည်း pull fail ဖြစ်စေနိုင်ပေမယ့် error စာသားက ခွဲပေးတယ်။ Name resolution error မှာ DNS က အဖြေပါ။",
+        "CPU က pull fail နဲ့ မဆိုင်ဘူး။ Build က compile မှာ နှေးတဲ့ case မှာတော့ CPU က သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Usage Measurement",
+      "question": "'Pull ဘယ်လောက် လုပ်နေလဲ မသိဘူး' ဆိုတဲ့ team က limit ထိမှ သိတယ်။ ကြိုကာကွယ်တဲ့ အလေ့အကျင့်က?",
+      "options": [
+        "Build ကို ညဘက်မှ run ပြီး limit ကို ရှောင်တာ",
+        "Image နာမည်တွေကို တိုအောင် ပြောင်းပြီး pull ကို လျှော့တာ",
+        "CI runner ကို ပိုကြီးအောင် လုပ်ပြီး pull ကို မြန်စေတာ",
+        "Build အရေအတွက် × image အရေအတွက်ကို တွက်ပြီး limit နဲ့ နှိုင်းထားတာ"
+      ],
+      "answer": 3,
+      "explain": "Usage ကို မတိုင်းရင် limit ကို မမြင်ရဘူး။",
+      "optionExplains": [
+        "အချိန် ရွှေ့တာက ၆ နာရီ window ကို ရှောင်နိုင်ပေမယ့် စုစုပေါင်း မလျော့ဘူး။ Peak ကို ဖြန့်တဲ့ case မှာတော့ အချိန်ခွဲတာ ကူတယ်။",
+        "နာမည် အရှည်က pull အရေအတွက်နဲ့ မဆိုင်ဘူး။ Typo ကြောင့် fail တဲ့ case မှာတော့ နာမည် စစ်ရတယ်။",
+        "Runner ကြီးတာက speed ကို ကူပေမယ့် quota ကို မတိုးဘူး။ Compile ကြာတဲ့ build မှာတော့ runner ကြီးတာ တန်တယ်။",
+        "ကိန်းဂဏန်းနဲ့ တွက်ထားမှ login/cache/paid ဘယ်ဟာ လိုလဲ ဆုံးဖြတ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Paid vs Cache",
+      "question": "Team ကြီးက build ၂၀၀၀/ရက်၊ image ၁၀ မျိုး ထပ်ခါထပ်ခါ pull လုပ်တယ်။ ရေရှည် အတန်ဆုံး ရွေးချယ်မှုက?",
+      "options": [
+        "Paid plan ကို လတိုင်း ဝယ်ပြီး unlimited pull သုံးတာ",
+        "Build အရေအတွက်ကို လျှော့ပြီး developer တွေကို စောင့်ခိုင်းတာ",
+        "Pull-through cache ဆောက်ပြီး Hub pull ကို လျှော့တာ",
+        "Free account အများကြီး ဖွင့်ပြီး limit ကို ခွဲသုံးတာ"
+      ],
+      "answer": 2,
+      "explain": "ထပ်ခါထပ်ခါ pull တဲ့ ပုံစံမှာ cache က အတန်ဆုံးပါ။",
+      "optionExplains": [
+        "Paid က ရိုးရှင်းပေမယ့် cache က speed ပါ ပေးပြီး ရေရှည် သက်သာတယ်။ Image အမျိုးစုံ တစ်ခါစီ pull တဲ့ case မှာတော့ paid က တန်နိုင်တယ်။",
+        "Build လျှော့တာက developer productivity ကို ထိတယ်။ မလိုအပ်တဲ့ build တွေ များတဲ့ case မှာတော့ လျှော့တာ မှန်တယ်။",
+        "Image ၁၀ မျိုးကိုပဲ cache လုပ်ရင် ၂၀၀၀၀ pull က cache hit ဖြစ်သွားတယ်။",
+        "Account ခွဲသုံးတာက policy ကို ရှောင်တာဖြစ်ပြီး စီမံရ ခက်တယ်။ Team တစ်ခုချင်းစီ ကိုယ့် account သုံးတဲ့ case ကတော့ ပုံမှန်ပါ။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Image vs Container",
+      "question": "Image တစ်ခုကနေ container ၅ ခု run ထားတယ်၊ တစ်ခုကို ဖျက်လိုက်တယ်။ ကျန်တာနဲ့ image ဘာဖြစ်မလဲ?",
+      "options": [
+        "ကျန် container တွေနဲ့ image က မထိခိုက်ဘဲ ဆက် ရှိမယ်",
+        "Image က container အသစ် အလိုအလျောက် ပြန် ဆောက်ပေးမယ်",
+        "Image က ပျက်သွားလို့ ကျန် container တွေပါ ရပ်သွားမယ်",
+        "Container အားလုံး တစ်ပြိုင်နက် ဖျက်ခံရပြီး image ပဲ ကျန်မယ်"
+      ],
+      "answer": 0,
+      "explain": "Image က template၊ container က run နေတဲ့ အကောင်ပါ — သီးခြားစီပါ။",
+      "optionExplains": [
+        "Container တစ်ခုချင်းက ကိုယ့် writable layer နဲ့ သီးခြား run တယ်။",
+        "Restart policy ထားမှသာ ပြန်တက်တယ်။ `restart: unless-stopped` ထားတဲ့ case မှာတော့ အလိုအလျောက် ပြန်တက်တယ်။",
+        "Image ကို ဖျက်မှ အဲဒီလို ဖြစ်နိုင်တယ်၊ container ဖျက်တာနဲ့ မဖြစ်ဘူး။ Image cleanup case မှာ ဒါကို သတိထားရတယ်။",
+        "Compose down လို command ကတော့ အကုန် ရပ်နိုင်တယ်။ Stack တစ်ခုလုံး ပိတ်တဲ့ case မှာ ဒါက မှန်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Anonymous vs Auth",
+      "question": "Login လုပ်ပြီးနောက် limit က ၂၀၀ ဖြစ်သွားပေမယ့် office တစ်ခုလုံးက account တစ်ခုတည်း မျှသုံးနေတယ်။ ကျန်တဲ့ risk က?",
+      "options": [
+        "Login လုပ်ထားရင် limit က လုံးဝ ပျောက်သွားလို့ risk မရှိတာ",
+        "Account မျှသုံးရင် password က အလိုအလျောက် ပြောင်းသွားတာ",
+        "Account တစ်ခုတည်းကို မျှသုံးရလို့ ပြန်ပြည့်နိုင်တယ်",
+        "IP limit က account limit ထက် ပိုကြီးလို့ ပြဿနာ မရှိတာ"
+      ],
+      "answer": 2,
+      "explain": "Authenticated limit က account အလိုက် မို့ မျှသုံးရင် ပြန်ပြည့်နိုင်တယ်။",
+      "optionExplains": [
+        "Unlimited က paid plan မှာပဲ ရတယ်။ Paid သုံးထားတဲ့ case မှာတော့ risk မရှိဘူး။",
+        "Password က အလိုအလျောက် မပြောင်းဘူး၊ ဒါပေမယ့် မျှသုံးတာက လုံခြုံရေး risk ပါ။ Credential ပေါက်တဲ့ case မှာ ပြောင်းရတယ်။",
+        "IP ပြဿနာက account ပြဿနာ အဖြစ် ပြောင်းသွားရုံပါ။",
+        "IP limit ၁၀၀ က account ၂၀၀ ထက် နည်းတယ်။ Anonymous သုံးနေတဲ့ case မှာတော့ IP က အရင် ထိတယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "GHCR Choice",
+      "question": "GitHub Actions မှာ ကိုယ့် app image ကို build လုပ်ပြီး deploy လုပ်တယ်။ GHCR သုံးတာ ဘာလို့ သင့်တော်လဲ?",
+      "options": [
+        "GHCR က Docker Hub ထက် အမြဲ ပိုမြန်လို့ pull က ချက်ချင်း ပြီးလို့",
+        "Actions နဲ့ တစ်နေရာတည်း ဖြစ်ပြီး Hub limit ကို ရှောင်ကာ control ရလို့",
+        "GHCR သုံးရင် Dockerfile ရေးစရာ မလိုတော့လို့ အလုပ်သက်သာလို့",
+        "GHCR က image ကို အလိုအလျောက် စမ်းသပ်ပေးလို့ test မလိုလို့"
+      ],
+      "answer": 1,
+      "explain": "ကိုယ့် image ကို ကိုယ့် registry မှာ ထားတာက dependency ကို လျှော့တယ်။",
+      "optionExplains": [
+        "Speed က region/network ပေါ် မူတည်တယ်၊ အမြဲ မမြန်ဘူး။ Cache နီးတဲ့ case မှာတော့ မြန်နိုင်တယ်။",
+        "GitHub token နဲ့ push/pull လုပ်နိုင်ပြီး Hub quota ကို မထိဘူး။",
+        "Dockerfile က image ဆောက်ဖို့ လိုနေသေးတယ်။ Buildpack သုံးတဲ့ case မှာတော့ Dockerfile မလိုနိုင်ဘူး။",
+        "Registry က test မလုပ်ပေးဘူး၊ CI က လုပ်ရတယ်။ Actions workflow မှာတော့ test step ထည့်လို့ရတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Principle Application",
+      "question": "အသစ် dependency တစ်ခု (free API) ကို app မှာ ထည့်မယ်။ ဒီ case ရဲ့ principle အရ အရင် မေးရမှာက?",
+      "options": [
+        "Paid plan က ဈေးအကြီးဆုံး ဖြစ်လား အရင် ကြည့်တာ",
+        "API ရဲ့ logo က လှလား၊ documentation က ရှည်လား ဆိုတာ",
+        "Free ဆိုတော့ limit မရှိဘူးလို့ ယူဆပြီး တန်းထည့်လိုက်တာ",
+        "Limit/usage/ပျက်ရင် ဘာဖြစ်မလဲ မေးတာ"
+      ],
+      "answer": 3,
+      "explain": "Free dependency မှာလည်း limit ရှိပြီး usage ကို သိထားရတယ်။",
+      "optionExplains": [
+        "ဈေးနှုန်းက နောက်မှ စဉ်းစားရမှာ၊ limit/usage က အရင်ပါ။ Budget ဆုံးဖြတ်တဲ့ case မှာတော့ ဈေးက အဓိက ဖြစ်နိုင်တယ်။",
+        "Documentation ကောင်းတာက အရေးကြီးပေမယ့် limit ကို မဖြေရှင်းဘူး။ Integration လွယ်မလွယ် ဆုံးဖြတ်တဲ့ case မှာ ကြည့်ရတယ်။",
+        "အဲဒီ ယူဆချက်က ဒီ case ရဲ့ root cause ကိုယ်တိုင်ပါ။ တကယ် unlimited ဖြစ်တဲ့ internal API မှာတော့ ရနိုင်တယ်။",
+        "Docker Hub လိုပဲ policy ပြောင်းရင် ကိုယ့် app ပျက်နိုင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် compose service တွေအတွက် registry/cache strategy တစ်ခု ရေးပြပါ။",
+      "prompt": "Case Week 15 Q1: Registry and cache strategy — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Docker Hub မနက်ဖြန် ပိတ်သွားရင် ကိုယ့် service တွေ ဘာဖြစ်မလဲ သုံးသပ်ပြပါ။",
+      "prompt": "Case Week 15 Q2: Dependency failure analysis — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

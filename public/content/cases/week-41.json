@@ -1,435 +1,588 @@
 {
- "week": 41,
- "title": "Certificate or Skills? Choosing What to Prove First",
- "subtitle": "လက်မှတ်က ဆိုင်းဘုတ်ပဲ — အိမ်က foundation ပဲ",
- "sourceType": "harry",
- "sourceName": "Harry Yan blog (career & learning articles)",
- "sourceUrl": "https://harryyan.uk/article8.html",
- "complexity": "Medium",
- "summary": "Harry Yan ရဲ့ career/learning အမြင်နဲ့ certificate ရွေးပုံကို လေ့လာမယ် — destination အရင်၊ tool နောက်။ Gap ကို mock data နဲ့ ရှာပြီး အချိန်ကို အမှတ်အများဆုံး တက်မယ့် နေရာမှာ သုံးပုံ၊ certificate က HR filter နဲ့ deadline ပြဿနာကို ဖြေရှင်းပေးပေမယ့် foundation ကို အစားမထိုးနိုင်ပုံကို နံပါတ်တွေနဲ့ ချိန်ဆမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "ဒီ case က incident တစ်ခု မဟုတ်ဘူး — ဆုံးဖြတ်ချက် တစ်ခုရဲ့ case ပဲ။ William လို beginner တစ်ယောက် Linux, cloud, DevOps ကို တစ်နှစ်လောက် သင်ပြီးချိန်မှာ မေးခွန်းတစ်ခု ပေါ်လာတယ် — certificate ယူသင့်လား၊ ယူရင် ဘယ်ဟာလဲ၊ ဒါမှမဟုတ် project ပဲ ဆက်ဆောက်ရမလား။ Harry Yan ရဲ့ career/learning article တွေက ဒီမေးခွန်းကို တိုက်ရိုက် မဖြေဘူး၊ ဒါပေမယ့် ဖြေပုံဖြေနည်းကို ပေးတယ် — tool ကို အရင် မရွေးနဲ့၊ destination ကို အရင် ရွေးပါ။",
-    "Harry ရဲ့ အခြေခံ အမြင်က ရှင်းတယ် — programming language ဆိုတာ ခဲတံပဲ၊ အလုပ်ရတာက ခဲတံ ကိုင်တတ်လို့ မဟုတ်ဘူး၊ ခဲတံနဲ့ ဘာဆွဲနိုင်လဲ ဆိုတာကြောင့်ပဲ (article 6)။ Certificate ကိုလည်း အတူတူပဲ မြင်ရမယ် — certificate က သက်သေပြတဲ့ ကိရိယာ တစ်ခုပဲ၊ skill ကိုယ်တိုင် မဟုတ်ဘူး။ ဒါပေမယ့် ကိရိယာက အသုံးမဝင်ဘူး လို့ မဆိုလိုဘူး — HR filter ကို ကျော်ဖို့၊ ကိုယ့် gap ကို မြင်ဖို့၊ deadline တစ်ခု ဖန်တီးဖို့ certificate က တကယ် အလုပ်လုပ်တယ်။ မေးခွန်းက 'certificate ကောင်းလား' မဟုတ်ဘူး — 'ငါ့အခြေအနေမှာ ဘယ် certificate က ဘယ် ပြဿနာကို ဖြေရှင်းပေးမှာလဲ' ပဲ။",
-    "နောက်ထပ် Harry ရဲ့ အမြင်တစ်ခုက 80:20 rule (article 8) — networking, OS, Linux admin, data structure, SQL, system design လို foundation ၂၀% က အလုပ်ရဲ့ ၈၀% ကို ထမ်းတယ်။ Certificate ရွေးတဲ့အခါ ဒီ foundation တွေကို စစ်တဲ့ exam လား၊ tool တစ်ခုရဲ့ menu တွေကို မှတ်မိလား စစ်တဲ့ exam လား ခွဲရမယ်။ LFCS နဲ့ CKA က လက်တွေ့ machine ပေါ်မှာ လုပ်ပြရတယ်၊ AWS SAA က design ရွေးချယ်မှုကို စစ်တယ် — နှစ်မျိုးလုံး တန်ဖိုးရှိတယ်၊ ဒါပေမယ့် သက်သေပြတာ မတူဘူး။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "အပတ် ၁–၄၀ — Linux ကနေ Kubernetes အထိ သင်ပြီး၊ VPN production လည်ပတ်နေဆဲ၊ ဒါပေမယ့် ကိုယ့် skill ကို သူစိမ်းတစ်ယောက် ယုံအောင် ပြစရာ သက်သေ မရှိသေး",
-    "ဒီအပတ် — certificate ရွေးချယ်စရာ စာရင်းချ: LFCS (Linux လက်တွေ့), CKA (Kubernetes လက်တွေ့), AWS SAA (cloud design), Terraform Associate (IaC)",
-    "နောက်အဆင့် — blueprint ဖတ်၊ mock test တစ်ခု ဖြေ၊ domain အလိုက် gap စာရင်း ထုတ်",
-    "အပတ် ၄၂–၄၄ — timed practice, ပြီးရင် exam week; အပတ် ၄၅–၄၈ — portfolio, résumé, အလုပ်ရှာ",
-    "သတိထားရန် — certificate က အလုပ်ရှာတဲ့ အစီအစဉ်ရဲ့ အစိတ်အပိုင်း တစ်ခုပဲ၊ အစီအစဉ် တစ်ခုလုံး မဟုတ်ဘူး"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "အရင်ဆုံး destination ကို သတ်မှတ်ပါ — နောက် ၁၂ လအတွင်း ဘယ် role ကို လျှောက်မှာလဲ။ Junior DevOps လား၊ sysadmin လား၊ cloud support လား။ Role မသိဘဲ certificate ရွေးတာက Harry ပြောတဲ့ 'ဘယ် language သင်ရင် အလုပ်ရမလဲ' မေးခွန်းနဲ့ အတူတူပဲ — အဖြေက role ပေါ် မူတည်တယ်။ Myanmar/remote job posting ၁၀ ခုလောက် ဖတ်ပြီး ထပ်တလဲလဲ ပါတဲ့ requirement တွေကို မှတ်ပါ — အဲဒါက ဈေးကွက်ရဲ့ data ပဲ၊ ခံစားချက် မဟုတ်ဘူး။",
-    "ပြီးရင် gap analysis လုပ်ပါ — exam blueprint ရဲ့ domain တစ်ခုချင်းကို 'လုပ်ဖူးတယ် / theory သိတယ် / မထိဖူးဘူး' သုံးမျိုး ခွဲပါ။ ဒါက Week 48 မှာ job description ဖတ်တဲ့ နည်းနဲ့ အတူတူပဲ။ Gap စာရင်းက study plan ရဲ့ အခြေခံပဲ — အားနည်းတဲ့ domain ကို အရင် ဖြည့်ရမယ်၊ သိပြီးသားကို ပြန်ဖတ်ပြီး စိတ်ချမ်းသာနေတာ အချိန်ဖြုန်းတာပဲ။",
-    "နောက်ဆုံးမှာ ကုန်ကျစရိတ်ကို နံပါတ်နဲ့ တွက်ပါ — exam fee (LFCS/CKA တစ်ခု $445 ဝန်းကျင်၊ AWS SAA $150 ဝန်းကျင် — ဝယ်ခါနီး official site မှာ ပြန်စစ်ပါ), ပြင်ဆင်ချိန် (တစ်ပတ် ၇ နာရီနဲ့ ၄ ပတ်ဆို ၂၈ နာရီ), retake policy, သက်တမ်း (များသောအားဖြင့် ၂–၃ နှစ်)။ William အတွက် $445 က လစာရဲ့ အစိတ်အပိုင်း ကြီးတယ် — ဒါကြောင့် 'အားလုံး ယူမယ်' က အဖြေ မဟုတ်ဘူး၊ တစ်ခုကို သေချာရွေးပြီး pass ဖြစ်အောင် လုပ်တာက အဖြေပဲ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Exam blueprint ကို domain weight နဲ့ ဖတ်ပါ — weight ၂၅% ရှိတဲ့ domain က ၁၀% domain ထက် ၂.၅ ဆ ပိုအရေးကြီးတယ်။ Mock test တစ်ခု အချိန်မှတ်ပြီး ဖြေပါ၊ အမှတ်တစ်ခုတည်း မကြည့်ဘဲ domain အလိုက် အမှတ်ကို ကြည့်ပါ။ ဥပမာ စုစုပေါင်း ၆၀% ရပေမယ့် networking domain မှာ ၃၀% ပဲ ရရင် ပြဿနာက ရှင်းနေပြီ — အဲဒီ domain ကိုပဲ အရင် ဖြည့်ရမယ်။",
-    "Harry ရဲ့ self-taught CS article (article 15) ကို ကိုယ့် plan နဲ့ တိုက်စစ်ပါ — OS, networking, database, software engineering ဆိုတဲ့ foundation တွေ ကိုယ့်မှာ ဘယ်လောက် ရှိပြီလဲ။ Certificate က foundation ကို အစားထိုးတာ မဟုတ်ဘူး၊ foundation ပေါ်မှာ တင်တဲ့ ဆိုင်းဘုတ်ပဲ။ Foundation မရှိဘဲ certificate ယူရင် interview မှာ ပထမ follow-up မေးခွန်းမှာတင် ပြိုတယ်။",
-    "ကိုယ့် production အတွေ့အကြုံကို gap နဲ့ တိုက်ပါ — VPN လည်ပတ်နေတာက Linux, networking, troubleshooting မှာ 'လုပ်ဖူးတယ်' အဆင့်ပဲ။ ဒါပေမယ့် storage (LVM, RAID), user management အသေးစိတ်၊ Kubernetes အတွင်းပိုင်းလို production မှာ မထိဖူးတဲ့ နေရာတွေက gap ဖြစ်နိုင်တယ်။ Mock data ကပဲ အမှန်ကို ပြောမယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — LFCS: Linux လက်တွေ့ exam, ၂ နာရီ, task ၁၇–၂၀ ခု။ အားသာချက် — ဒီသင်ရိုးရဲ့ Week 1–20 နဲ့ တိုက်ရိုက် ကိုက်တယ်၊ လက်တွေ့လုပ်ပြရလို့ interview မှာလည်း ယုံကြည်မှု ရတယ်။ အားနည်းချက် — $445 ဝန်းကျင် ဈေးကြီးတယ်၊ cloud role တွေမှာ AWS နာမည်လောက် HR မသိဘူး။ Retake တစ်ကြိမ် ပါတာက risk ကို လျှော့ပေးတယ်။",
-    "Option B — AWS SAA: multiple choice, design ရွေးချယ်မှု။ အားသာချက် — $150 ဝန်းကျင်နဲ့ ဈေးသက်သာတယ်၊ HR တွေ သိတဲ့ နာမည်ပဲ၊ cloud role တွေမှာ filter ကျော်လွယ်တယ်။ အားနည်းချက် — လက်တွေ့ လုပ်ပြတာ မဟုတ်လို့ 'စာကျက်ပြီး အောင်တာ' လို့ မြင်ခံရနိုင်တယ်၊ AWS service နာမည်တွေ အများကြီး မှတ်ရတယ်။",
-    "Option C — CKA: Kubernetes လက်တွေ့။ အားသာချက် — DevOps role တွေမှာ တန်ဖိုးမြင့်တယ်။ အားနည်းချက် — Kubernetes ကို production မှာ မသုံးဖူးသေးရင် exam က ခက်တယ်၊ $445 ဝန်းကျင်။ Option D — certificate မယူဘဲ portfolio ပဲ ဆောက်တာ: ပိုက်ဆံ မကုန်ဘူး၊ ဒါပေမယ့် HR filter မှာ ကျသွားနိုင်တယ်၊ deadline မရှိလို့ လေ့လာတာ ပျံ့သွားနိုင်တယ်။ ဘယ် option ကမှ အခမဲ့ မဟုတ်ဘူး — အချိန် ဒါမှမဟုတ် ပိုက်ဆံ တစ်ခုခုတော့ ကုန်တယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "အဖြေက 'တစ်ခုရွေး၊ gap ကို data နဲ့ ရှာ၊ အဲဒီ gap ကိုပဲ ဖြည့်' ဆိုတဲ့ လုပ်ငန်းစဉ်ပဲ။ William ရဲ့ အခြေအနေမှာ — Linux production အတွေ့အကြုံ ရှိတယ်၊ သင်ရိုးက Linux အခြေခံ ခိုင်တယ်၊ ပိုက်ဆံက အကန့်အသတ် ရှိတယ် — LFCS ဒါမှမဟုတ် AWS SAA တစ်ခုခုက ကျိုးကြောင်းဆီလျော်တယ်။ ဘယ်ဟာလဲ ဆိုတာက target role ပေါ် မူတည်တယ် — sysadmin/Linux role ဆို LFCS, cloud/DevOps role ဆို AWS SAA က HR filter မှာ ပိုအလုပ်လုပ်တယ်။",
-    "Study plan ကို gap အပေါ် တည်ဆောက်ပါ — တစ်ပတ် ၇ နာရီ၊ ၄ ပတ်ဆို ၂၈ နာရီ။ အားနည်းဆုံး domain နှစ်ခုကို အချိန်ရဲ့ ၆၀% ပေးပါ၊ အလယ်အလတ်ကို ၃၀%, သိပြီးသားကို ၁၀% (review ပဲ)။ ဒါက 80:20 ကို ကိုယ့် plan ထဲမှာ သုံးတာပဲ — အမှတ်အများဆုံး တက်မယ့် နေရာကို အချိန် အများဆုံး ပေးတာ။",
-    "Certificate ကို portfolio နဲ့ တွဲပါ — Week 45 မှာ VPN project document, Week 46 မှာ résumé။ Certificate က တံခါးဖွင့်ပေးတယ်၊ portfolio က အခန်းထဲမှာ စကားပြောပေးတယ်။ တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Trade-off ကို နံပါတ်နဲ့ မြင်ပါ — LFCS $445 က AWS SAA $150 ရဲ့ ၃ ဆနီးပါး။ ဒါပေမယ့် LFCS က လက်တွေ့ skill ကို သက်သေပြလို့ interview pass rate ကို တက်စေနိုင်တယ်။ တစ်ပတ် ၇ နာရီနဲ့ ပြင်ဆင်ချိန် ၂၈ နာရီဆိုတာ VPN အလုပ်နဲ့ ကျောင်းအလုပ်ကြားက အချိန်ပဲ — အဲဒီ အချိန်ကို မှားတဲ့ exam မှာ သုံးရင် ဆုံးရှုံးမှုက fee ထက် ကြီးတယ်။",
-    "Failure mode တွေကို ကြိုမြင်ပါ — (၁) certificate စုဆောင်းတဲ့ ထောင်ချောက်: exam တွေ တစ်ခုပြီး တစ်ခု ယူနေပြီး project မဆောက်တာ။ (၂) Blueprint မဖတ်ဘဲ ကိုယ်သိတာ ပြန်ဖတ်တာ — စိတ်ချမ်းသာပေမယ့် gap မပိတ်ဘူး။ (၃) Mock မဖြေဘဲ exam ဝင်တာ — အချိန်ဖိအားကို ပထမဆုံး ကြုံရတာ exam နေ့မှာ ဖြစ်သွားတယ်။ (၄) သက်တမ်း ကုန်သွားတာ — certificate က ၂–၃ နှစ်ပဲ ခံတယ်၊ အလုပ်မရှာဘဲ ထားရင် တန်ဖိုး ပျောက်တယ်။",
-    "Harry ရဲ့ အမြင်အရ principle က tool ထက် ကြာရှည်ခံတယ် — Linux foundation က ဘယ် cloud မှာမဆို အလုပ်လုပ်တယ်၊ AWS service နာမည်က နှစ်အနည်းငယ်မှာ ပြောင်းတယ်။ ဒါကြောင့် certificate တစ်ခုရွေးရင် foundation ကို စစ်တဲ့ exam က ကြာရှည်မှာ ပိုတန်ဖိုးရှိတယ်၊ ဒါပေမယ့် HR filter ဆိုတဲ့ လက်တွေ့ ပြဿနာကိုလည်း လျစ်လျူရှုလို့ မရဘူး။ နှစ်ခုလုံးကို ချိန်ဆတာက engineer ရဲ့ အလုပ်ပဲ။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause ဆိုတာ ဒီ case မှာ 'certificate လိုအပ်ချက်' မဟုတ်ဘူး — 'ကိုယ့် skill ကို သူစိမ်း ယုံကြည်အောင် ပြနိုင်စွမ်း မရှိသေးတာ' ပဲ။ Certificate က အဲဒီ ပြဿနာရဲ့ ဖြေရှင်းချက် တစ်စိတ်တစ်ပိုင်းပဲ။ Portfolio, interview မှာ ရှင်းပြနိုင်စွမ်း, production အတွေ့အကြုံ — အားလုံး ပေါင်းမှ ပြဿနာ ပြေလည်တယ်။",
-    "သင်ခန်းစာ — (၁) Destination အရင်၊ tool နောက်။ (၂) Gap ကို ခံစားချက်နဲ့ မဟုတ်ဘဲ mock data နဲ့ ရှာပါ။ (၃) အချိန်ကို အမှတ်အများဆုံး တက်မယ့် နေရာမှာ သုံးပါ (80:20)။ (၄) Certificate က ဆိုင်းဘုတ်ပဲ၊ အိမ်က foundation ပဲ — ဆိုင်းဘုတ်ပဲ ရှိပြီး အိမ်မရှိရင် interview မှာ သိသာတယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'မင်း ဘယ် role အတွက် ပြင်နေတာလဲ?' — role မသိရင် certificate ရွေးတာ မှန်းဆတာပဲ ဖြစ်နေတယ်။",
-    "'ဒီ certificate က ဘယ် ပြဿနာကို ဖြေရှင်းပေးမှာလဲ — HR filter လား၊ gap ရှာဖို့လား၊ deadline လား?' — ပြဿနာ မရှင်းရင် ဖြေရှင်းချက်က မှားနိုင်တယ်။",
-    "'Mock data က ဘာပြောလဲ?' — ခံစားချက်က လိမ်တယ်၊ domain အလိုက် အမှတ်က မလိမ်ဘူး။",
-    "'Certificate မရှိဘဲ မင်း skill ကို ဘယ်လို သက်သေပြမလဲ?' — portfolio အဖြေ ရှိရင် certificate က ရွေးချယ်စရာ ဖြစ်လာတယ်၊ မရှိရင် မဖြစ်မနေ ဖြစ်လာတယ်။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ VPN production က ကြီးမားတဲ့ အားသာချက်ပဲ — လူအများစု beginner တွေမှာ production user မရှိဘူး။ ဒါပေမယ့် အဲဒီ အတွေ့အကြုံက သူ့ခေါင်းထဲမှာပဲ ရှိသေးတယ် — document မလုပ်ရသေးဘူး၊ သက်သေ မဖြစ်သေးဘူး။ Certificate + portfolio က အဲဒီ အတွေ့အကြုံကို သူစိမ်း ဖတ်လို့ရတဲ့ ပုံစံ ပြောင်းပေးတာ။",
-    "ကျောင်း admin system တွေကလည်း သက်သေပဲ — Apps Script, Sheets, n8n နဲ့ တကယ့် အလုပ်တွေ လုပ်ထားတယ်။ Gap analysis လုပ်တဲ့အခါ ဒါတွေကို 'လုပ်ဖူးတယ်' စာရင်းထဲ ထည့်ပါ — ကိုယ့်ကိုယ်ကို အထင်သေးတာက gap ကို ပိုကြီးသလို မြင်စေတယ်။ Harry ပြောတဲ့ imposter syndrome (article 24) က ဒီနေရာမှာ သတိထားရမယ့် အရာပဲ — data နဲ့ ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဟုတ်ဘူး။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "Harry ရဲ့ အမြင်အရ certificate ရွေးခင် အရင်ဆုံး သတ်မှတ်ရမယ့်အရာက ဘာလဲ?",
-   "options": [
-    "Target role (destination)",
-    "အဈေးအသက်သာဆုံး exam",
-    "သူငယ်ချင်းတွေ ယူထားတဲ့ certificate",
-    "အသစ်ဆုံး tool"
-   ],
-   "answer": 0,
-   "explain": "Destination အရင်၊ tool နောက် — role မသိဘဲ ရွေးတာ မှန်းဆတာပဲ။ ဈေးသက်သာတာ၊ သူငယ်ချင်း ယူတာ၊ အသစ်ဖြစ်တာက role နဲ့ ကိုက်မကိုက် မပြောဘူး။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "LFCS နဲ့ AWS SAA ရဲ့ အဓိက ကွာခြားချက်က ဘာလဲ?",
-   "options": [
-    "LFCS က multiple choice, SAA က လက်တွေ့",
-    "LFCS က လက်တွေ့ machine ပေါ်မှာ လုပ်ပြ၊ SAA က design ရွေးချယ်မှု multiple choice",
-    "နှစ်ခုလုံး အတူတူပဲ",
-    "SAA က Linux ကို စစ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "LFCS/CKA က hands-on, SAA က MCQ design exam ပဲ။ သက်သေပြတာ မတူဘူး။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Gap Analysis",
-   "question": "Mock မှာ စုစုပေါင်း ၆၀% ရပေမယ့် networking domain မှာ ၃၀% ပဲ ရတယ်။ အကောင်းဆုံး နောက်အဆင့်က?",
-   "options": [
-    "သိပြီးသား topic တွေ ပြန်ဖတ်",
-    "Exam ကို ချက်ချင်း ဝင်",
-    "Networking domain ကို အချိန်အများဆုံး ပေးပြီး ဖြည့်",
-    "Certificate ပြောင်း"
-   ],
-   "answer": 2,
-   "explain": "Gap က ရှင်းနေပြီ — အားနည်းဆုံး domain က အမှတ်အများဆုံး တက်မယ့် နေရာပဲ (80:20)။ သိပြီးသား ပြန်ဖတ်တာ စိတ်ချမ်းသာပေမယ့် အမှတ် မတက်ဘူး။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Gap Analysis",
-   "question": "Blueprint domain weight ၂၅% နဲ့ ၁၀% ရှိရင် study time ကို ဘယ်လို ခွဲသင့်လဲ?",
-   "options": [
-    "အတူတူ ခွဲ",
-    "Weight နည်းတာ အရင်",
-    "Weight ကို လျစ်လျူရှု",
-    "Weight များတဲ့ domain ကို ပိုပေး၊ gap နဲ့လည်း ပေါင်းစဉ်းစား"
-   ],
-   "answer": 3,
-   "explain": "Weight × gap က အမှတ်တက်နိုင်ခြေပဲ။ အတူတူ ခွဲတာက အခွင့်အလမ်း ဆုံးရှုံးတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "tf",
-   "topic": "Certification Strategy",
-   "question": "Certificate ရှိရင် portfolio မလိုတော့ဘူး။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "False — certificate က တံခါးဖွင့်တယ်၊ portfolio က interview မှာ စကားပြောတယ်။ နှစ်ခုလုံး လိုတယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Cost Estimation",
-   "question": "တစ်ပတ် ၇ နာရီ၊ ၄ ပတ် ပြင်ဆင်ရင် စုစုပေါင်း ဘယ်နှစ်နာရီလဲ?",
-   "options": [
-    "၂၈ နာရီ",
-    "၇ နာရီ",
-    "၁၄ နာရီ",
-    "၄၀ နာရီ"
-   ],
-   "answer": 0,
-   "explain": "၇ × ၄ = ၂၈ နာရီ။ ဒီနံပါတ်က plan ရဲ့ တကယ့် budget ပဲ။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Cost Estimation",
-   "question": "LFCS $445 နဲ့ AWS SAA $150 ဆိုရင် LFCS က SAA ရဲ့ ဘယ်နှစ်ဆ နီးပါးလဲ?",
-   "options": [
-    "၁ ဆ",
-    "၃ ဆနီးပါး",
-    "၂ ဆ",
-    "၁၀ ဆ"
-   ],
-   "answer": 1,
-   "explain": "445/150 ≈ 2.97 — ၃ ဆနီးပါး။ ဒါပေမယ့် hands-on သက်သေက interview မှာ တန်ဖိုး ပြန်ရနိုင်တယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "80:20 Rule",
-   "question": "Harry ရဲ့ 80:20 list ထဲမှာ ဘယ်ဟာ ပါလဲ?",
-   "options": [
-    "Framework အများကြီး",
-    "Certificate အများကြီး",
-    "Networking, OS, Linux admin, SQL, system design လို foundation",
-    "Tool နာမည်တွေ အကုန် မှတ်"
-   ],
-   "answer": 2,
-   "explain": "Foundation ၂၀% က အလုပ် ၈၀% ကို ထမ်းတယ်။ Framework breadth က foundation နောက်မှ လာတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "Certificate စုဆောင်းတဲ့ ထောင်ချောက် ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Certificate တစ်ခု ယူတာ",
-    "Mock ဖြေတာ",
-    "Blueprint ဖတ်တာ",
-    "Exam တွေ တစ်ခုပြီး တစ်ခု ယူပြီး project မဆောက်တာ"
-   ],
-   "answer": 3,
-   "explain": "ဆိုင်းဘုတ်တွေ စုနေပြီး အိမ်မဆောက်တာပဲ။ Interview မှာ follow-up မေးခွန်းနဲ့ ပြိုတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "tf",
-   "topic": "Gap Analysis",
-   "question": "Gap ကို ခံစားချက်နဲ့ ခန့်မှန်းတာက mock data ထက် ပိုတိကျတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "False — ခံစားချက်က imposter syndrome ကြောင့် လိမ်တတ်တယ်။ Domain အလိုက် mock အမှတ်က data ပဲ။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "HR filter ပြဿနာကို ဘယ် certificate က ပိုဖြေရှင်းပေးနိုင်လဲ (cloud role အတွက်)?",
-   "options": [
-    "နာမည်ကြီး cloud certificate (AWS SAA လို)",
-    "ဘယ်သူမှ မသိတဲ့ certificate",
-    "Certificate မယူတာ",
-    "အသစ်ဆုံး tool certificate"
-   ],
-   "answer": 0,
-   "explain": "HR က သိတဲ့ နာမည်ကိုပဲ filter လုပ်တယ်။ ဒါက လက်တွေ့ ပြဿနာ — foundation တန်ဖိုးနဲ့ ချိန်ဆရမယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Study Plan",
-   "question": "၂၈ နာရီ plan မှာ အချိန်ခွဲပုံ အကောင်းဆုံးက?",
-   "options": [
-    "သိပြီးသား ၆၀%, gap ၁၀%",
-    "Gap domain နှစ်ခု ၆၀%, အလယ် ၃၀%, review ၁၀%",
-    "အကုန် အတူတူ",
-    "နောက်ဆုံးရက်မှ အကုန်ဖတ်"
-   ],
-   "answer": 1,
-   "explain": "အမှတ်အများဆုံး တက်မယ့် နေရာကို အချိန်အများဆုံး ပေးတာ 80:20 ပဲ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "Retake တစ်ကြိမ် ပါတဲ့ exam ရဲ့ တန်ဖိုးက ဘာလဲ?",
-   "options": [
-    "ဈေးသက်သာတယ်",
-    "အမှတ် ပိုရတယ်",
-    "ကျရင် fee အကုန် မဆုံးရှုံးလို့ risk လျော့တယ်",
-    "အချိန် ပိုရတယ်"
-   ],
-   "answer": 2,
-   "explain": "Retake က insurance ပဲ — ပထမအကြိမ် ကျရင် ဒုတိယအကြိမ် အခမဲ့ ဖြေလို့ရတယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Foundation",
-   "question": "Harry ရဲ့ article 15 အရ foundation မရှိဘဲ framework ကို တန်းသင်ရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "ပိုမြန်တယ်",
-    "အလုပ်ချက်ချင်း ရတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "အချိန်နဲ့ ပိုက်ဆံ ဖြုန်းတယ်၊ နောက်မှ ပြန်ဖြည့်ရတယ်"
-   ],
-   "answer": 3,
-   "explain": "Foundation က framework ရဲ့ အပြုအမူကို ရှင်းပြတယ်။ မရှိရင် ပြဿနာတိုင်းက magic လို ဖြစ်နေတယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "tf",
-   "topic": "Certification Strategy",
-   "question": "Certificate သက်တမ်းက တစ်သက်လုံး ခံတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "False — များသောအားဖြင့် ၂–၃ နှစ်ပဲ။ အလုပ်မရှာဘဲ ထားရင် တန်ဖိုး ပျောက်တယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Gap Analysis",
-   "question": "'လုပ်ဖူးတယ် / theory သိတယ် / မထိဖူးဘူး' ခွဲခြားမှုကို ဘယ်နေရာမှာ ထပ်သုံးမလဲ?",
-   "options": [
-    "Week 48 job description ဖတ်တဲ့အခါ",
-    "ဘယ်နေရာမှ မသုံးဘူး",
-    "Exam နေ့မှာပဲ",
-    "Portfolio မှာပဲ"
-   ],
-   "answer": 0,
-   "explain": "JD requirement ကို ကိုယ့် skill နဲ့ တိုက်တဲ့ နည်းက အတူတူပဲ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "William ရဲ့ VPN production အတွေ့အကြုံက gap analysis မှာ ဘယ်လို သက်ရောက်လဲ?",
-   "options": [
-    "ဘာမှ မသက်ရောက်ဘူး",
-    "Linux/networking/troubleshooting မှာ 'လုပ်ဖူးတယ်' အဆင့် ဖြစ်စေတယ်",
-    "Exam အကုန် လွယ်စေတယ်",
-    "Certificate မလိုတော့ဘူး"
-   ],
-   "answer": 1,
-   "explain": "Production အတွေ့အကြုံက တကယ့် skill ပဲ၊ ဒါပေမယ့် မထိဖူးတဲ့ domain တွေ (storage, K8s အတွင်းပိုင်း) က gap ဖြစ်နေဆဲ။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "Foundation ကို စစ်တဲ့ exam က ကြာရှည်မှာ ပိုတန်ဖိုးရှိတယ်လို့ ဘာကြောင့် ပြောတာလဲ?",
-   "options": [
-    "ဈေးကြီးလို့",
-    "ပိုခက်လို့",
-    "Linux/networking principle က ဘယ် cloud မှာမဆို အလုပ်လုပ်တယ်၊ service နာမည်က ပြောင်းတယ်",
-    "HR ကြိုက်လို့"
-   ],
-   "answer": 2,
-   "explain": "Principle က tool ထက် ကြာရှည်ခံတယ် — Harry ရဲ့ အဓိက အမြင်ပဲ။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Study Plan",
-   "question": "Mock မဖြေဘဲ exam ဝင်တဲ့ risk က ဘာလဲ?",
-   "options": [
-    "ပိုက်ဆံ ကုန်တာ",
-    "Certificate သက်တမ်း တိုတာ",
-    "ဘာမှ မရှိဘူး",
-    "အချိန်ဖိအားကို exam နေ့မှ ပထမဆုံး ကြုံရတာ"
-   ],
-   "answer": 3,
-   "explain": "Panic, အချိန်စီမံမှု၊ မသိတဲ့မေးခွန်း တွေ့တဲ့ ခံစားချက် — ဒါတွေကို practice မှာ ကြိုကြုံထားရမယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "tf",
-   "topic": "Imposter Syndrome",
-   "question": "ကိုယ့်ကိုယ်ကို အထင်သေးတာက gap ကို ပိုကြီးသလို မြင်စေနိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — Harry ရဲ့ article 24 အရ imposter syndrome က အတွေ့အကြုံရှိသူတွေမှာတောင် ရှိတယ်။ Data နဲ့ ဆုံးဖြတ်ပါ။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "Job posting ၁၀ ခု ဖတ်ပြီး requirement မှတ်တာက ဘာကြောင့် အသုံးဝင်လဲ?",
-   "options": [
-    "ဈေးကွက်ရဲ့ data ရတယ် — ခံစားချက်အစား အထောက်အထား",
-    "ပျင်းလို့",
-    "Certificate ဈေး သိရတယ်",
-    "Interview မေးခွန်း ရတယ်"
-   ],
-   "answer": 0,
-   "explain": "ထပ်တလဲလဲ ပါတဲ့ requirement က တကယ့် လိုအပ်ချက်ပဲ။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Cost Estimation",
-   "question": "Exam fee အပြင် certificate ရဲ့ တခြား ကုန်ကျစရိတ်က ဘာလဲ?",
-   "options": [
-    "ဘာမှ မရှိဘူး",
-    "ပြင်ဆင်ချိန် (နာရီ) နဲ့ အခွင့်အလမ်း ဆုံးရှုံးမှု",
-    "Internet ဖိုးပဲ",
-    "Computer ဖိုးပဲ"
-   ],
-   "answer": 1,
-   "explain": "၂၈ နာရီဆိုတာ VPN/ကျောင်းအလုပ်က ယူရတဲ့ အချိန်ပဲ — မှားတဲ့ exam မှာ သုံးရင် fee ထက် ဆုံးရှုံးမှု ကြီးတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Certification Strategy",
-   "question": "CKA ကို အခုမယူသင့်တဲ့ အကြောင်းပြချက် ဖြစ်နိုင်တာက?",
-   "options": [
-    "CKA က တန်ဖိုးမရှိဘူး",
-    "Kubernetes က သေပြီ",
-    "Kubernetes production အတွေ့အကြုံ မရှိသေးရင် exam ခက်ပြီး fee ဆုံးနိုင်တယ်",
-    "CKA က MCQ ပဲ"
-   ],
-   "answer": 2,
-   "explain": "CKA က တန်ဖိုးမြင့်တယ်၊ ဒါပေမယ့် အချိန်ကိုက် ဖြစ်ဖို့ လိုတယ် — foundation အရင်၊ ပြီးမှ CKA။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Gap Analysis",
-   "question": "Blueprint ဖတ်တဲ့အခါ အရေးအကြီးဆုံး ကြည့်ရမှာက?",
-   "options": [
-    "Font အရွယ်အစား",
-    "Exam company သမိုင်း",
-    "စာမျက်နှာ အရေအတွက်",
-    "Domain weight နဲ့ ကိုယ့် gap တိုက်ကြည့်တာ"
-   ],
-   "answer": 3,
-   "explain": "Weight × gap = အမှတ်တက်နိုင်ခြေ။ အဲဒါက study plan ရဲ့ မြေပုံပဲ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "မင်း target role အတွက် LFCS နဲ့ AWS SAA ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ — fee, HR filter, foundation တန်ဖိုး သုံးခုနဲ့ ချိန်ဆပြီး ဖြေပါ။",
-   "prompt": "Case Week 41 Q1: Choosing a certification — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Mock data မရှိသေးရင် ကိုယ့် gap ကို ဘယ်လို ခန့်မှန်းမလဲ၊ အဲဒီ ခန့်မှန်းချက်က ဘာကြောင့် မှားနိုင်လဲ။",
-   "prompt": "Case Week 41 Q2: Gap analysis without data — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 41,
+  "title": "Certificate or Skills? Choosing What to Prove First",
+  "subtitle": "လက်မှတ်က ဆိုင်းဘုတ်ပဲ — အိမ်က foundation ပဲ",
+  "sourceType": "harry",
+  "sourceName": "Harry Yan blog (career & learning articles)",
+  "sourceUrl": "https://harryyan.uk/article8.html",
+  "complexity": "Medium",
+  "summary": "Harry Yan ရဲ့ career/learning အမြင်နဲ့ certificate ရွေးပုံကို လေ့လာမယ် — destination အရင်၊ tool နောက်။ Gap ကို mock data နဲ့ ရှာပြီး အချိန်ကို အမှတ်အများဆုံး တက်မယ့် နေရာမှာ သုံးပုံ၊ certificate က HR filter နဲ့ deadline ပြဿနာကို ဖြေရှင်းပေးပေမယ့် foundation ကို အစားမထိုးနိုင်ပုံကို နံပါတ်တွေနဲ့ ချိန်ဆမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "ဒီ case က incident တစ်ခု မဟုတ်ဘူး — ဆုံးဖြတ်ချက် တစ်ခုရဲ့ case ပဲ။ William လို beginner တစ်ယောက် Linux, cloud, DevOps ကို တစ်နှစ်လောက် သင်ပြီးချိန်မှာ မေးခွန်းတစ်ခု ပေါ်လာတယ် — certificate ယူသင့်လား၊ ယူရင် ဘယ်ဟာလဲ၊ ဒါမှမဟုတ် project ပဲ ဆက်ဆောက်ရမလား။ Harry Yan ရဲ့ career/learning article တွေက ဒီမေးခွန်းကို တိုက်ရိုက် မဖြေဘူး၊ ဒါပေမယ့် ဖြေပုံဖြေနည်းကို ပေးတယ် — tool ကို အရင် မရွေးနဲ့၊ destination ကို အရင် ရွေးပါ။",
+        "Harry ရဲ့ အခြေခံ အမြင်က ရှင်းတယ် — programming language ဆိုတာ ခဲတံပဲ၊ အလုပ်ရတာက ခဲတံ ကိုင်တတ်လို့ မဟုတ်ဘူး၊ ခဲတံနဲ့ ဘာဆွဲနိုင်လဲ ဆိုတာကြောင့်ပဲ (article 6)။ Certificate ကိုလည်း အတူတူပဲ မြင်ရမယ် — certificate က သက်သေပြတဲ့ ကိရိယာ တစ်ခုပဲ၊ skill ကိုယ်တိုင် မဟုတ်ဘူး။ ဒါပေမယ့် ကိရိယာက အသုံးမဝင်ဘူး လို့ မဆိုလိုဘူး — HR filter ကို ကျော်ဖို့၊ ကိုယ့် gap ကို မြင်ဖို့၊ deadline တစ်ခု ဖန်တီးဖို့ certificate က တကယ် အလုပ်လုပ်တယ်။ မေးခွန်းက 'certificate ကောင်းလား' မဟုတ်ဘူး — 'ငါ့အခြေအနေမှာ ဘယ် certificate က ဘယ် ပြဿနာကို ဖြေရှင်းပေးမှာလဲ' ပဲ။",
+        "နောက်ထပ် Harry ရဲ့ အမြင်တစ်ခုက 80:20 rule (article 8) — networking, OS, Linux admin, data structure, SQL, system design လို foundation ၂၀% က အလုပ်ရဲ့ ၈၀% ကို ထမ်းတယ်။ Certificate ရွေးတဲ့အခါ ဒီ foundation တွေကို စစ်တဲ့ exam လား၊ tool တစ်ခုရဲ့ menu တွေကို မှတ်မိလား စစ်တဲ့ exam လား ခွဲရမယ်။ LFCS နဲ့ CKA က လက်တွေ့ machine ပေါ်မှာ လုပ်ပြရတယ်၊ AWS SAA က design ရွေးချယ်မှုကို စစ်တယ် — နှစ်မျိုးလုံး တန်ဖိုးရှိတယ်၊ ဒါပေမယ့် သက်သေပြတာ မတူဘူး။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "အပတ် ၁–၄၀ — Linux ကနေ Kubernetes အထိ သင်ပြီး၊ VPN production လည်ပတ်နေဆဲ၊ ဒါပေမယ့် ကိုယ့် skill ကို သူစိမ်းတစ်ယောက် ယုံအောင် ပြစရာ သက်သေ မရှိသေး",
+        "ဒီအပတ် — certificate ရွေးချယ်စရာ စာရင်းချ: LFCS (Linux လက်တွေ့), CKA (Kubernetes လက်တွေ့), AWS SAA (cloud design), Terraform Associate (IaC)",
+        "နောက်အဆင့် — blueprint ဖတ်၊ mock test တစ်ခု ဖြေ၊ domain အလိုက် gap စာရင်း ထုတ်",
+        "အပတ် ၄၂–၄၄ — timed practice, ပြီးရင် exam week; အပတ် ၄၅–၄၈ — portfolio, résumé, အလုပ်ရှာ",
+        "သတိထားရန် — certificate က အလုပ်ရှာတဲ့ အစီအစဉ်ရဲ့ အစိတ်အပိုင်း တစ်ခုပဲ၊ အစီအစဉ် တစ်ခုလုံး မဟုတ်ဘူး"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "အရင်ဆုံး destination ကို သတ်မှတ်ပါ — နောက် ၁၂ လအတွင်း ဘယ် role ကို လျှောက်မှာလဲ။ Junior DevOps လား၊ sysadmin လား၊ cloud support လား။ Role မသိဘဲ certificate ရွေးတာက Harry ပြောတဲ့ 'ဘယ် language သင်ရင် အလုပ်ရမလဲ' မေးခွန်းနဲ့ အတူတူပဲ — အဖြေက role ပေါ် မူတည်တယ်။ Myanmar/remote job posting ၁၀ ခုလောက် ဖတ်ပြီး ထပ်တလဲလဲ ပါတဲ့ requirement တွေကို မှတ်ပါ — အဲဒါက ဈေးကွက်ရဲ့ data ပဲ၊ ခံစားချက် မဟုတ်ဘူး။",
+        "ပြီးရင် gap analysis လုပ်ပါ — exam blueprint ရဲ့ domain တစ်ခုချင်းကို 'လုပ်ဖူးတယ် / theory သိတယ် / မထိဖူးဘူး' သုံးမျိုး ခွဲပါ။ ဒါက Week 48 မှာ job description ဖတ်တဲ့ နည်းနဲ့ အတူတူပဲ။ Gap စာရင်းက study plan ရဲ့ အခြေခံပဲ — အားနည်းတဲ့ domain ကို အရင် ဖြည့်ရမယ်၊ သိပြီးသားကို ပြန်ဖတ်ပြီး စိတ်ချမ်းသာနေတာ အချိန်ဖြုန်းတာပဲ။",
+        "နောက်ဆုံးမှာ ကုန်ကျစရိတ်ကို နံပါတ်နဲ့ တွက်ပါ — exam fee (LFCS/CKA တစ်ခု $445 ဝန်းကျင်၊ AWS SAA $150 ဝန်းကျင် — ဝယ်ခါနီး official site မှာ ပြန်စစ်ပါ), ပြင်ဆင်ချိန် (တစ်ပတ် ၇ နာရီနဲ့ ၄ ပတ်ဆို ၂၈ နာရီ), retake policy, သက်တမ်း (များသောအားဖြင့် ၂–၃ နှစ်)။ William အတွက် $445 က လစာရဲ့ အစိတ်အပိုင်း ကြီးတယ် — ဒါကြောင့် 'အားလုံး ယူမယ်' က အဖြေ မဟုတ်ဘူး၊ တစ်ခုကို သေချာရွေးပြီး pass ဖြစ်အောင် လုပ်တာက အဖြေပဲ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Exam blueprint ကို domain weight နဲ့ ဖတ်ပါ — weight ၂၅% ရှိတဲ့ domain က ၁၀% domain ထက် ၂.၅ ဆ ပိုအရေးကြီးတယ်။ Mock test တစ်ခု အချိန်မှတ်ပြီး ဖြေပါ၊ အမှတ်တစ်ခုတည်း မကြည့်ဘဲ domain အလိုက် အမှတ်ကို ကြည့်ပါ။ ဥပမာ စုစုပေါင်း ၆၀% ရပေမယ့် networking domain မှာ ၃၀% ပဲ ရရင် ပြဿနာက ရှင်းနေပြီ — အဲဒီ domain ကိုပဲ အရင် ဖြည့်ရမယ်။",
+        "Harry ရဲ့ self-taught CS article (article 15) ကို ကိုယ့် plan နဲ့ တိုက်စစ်ပါ — OS, networking, database, software engineering ဆိုတဲ့ foundation တွေ ကိုယ့်မှာ ဘယ်လောက် ရှိပြီလဲ။ Certificate က foundation ကို အစားထိုးတာ မဟုတ်ဘူး၊ foundation ပေါ်မှာ တင်တဲ့ ဆိုင်းဘုတ်ပဲ။ Foundation မရှိဘဲ certificate ယူရင် interview မှာ ပထမ follow-up မေးခွန်းမှာတင် ပြိုတယ်။",
+        "ကိုယ့် production အတွေ့အကြုံကို gap နဲ့ တိုက်ပါ — VPN လည်ပတ်နေတာက Linux, networking, troubleshooting မှာ 'လုပ်ဖူးတယ်' အဆင့်ပဲ။ ဒါပေမယ့် storage (LVM, RAID), user management အသေးစိတ်၊ Kubernetes အတွင်းပိုင်းလို production မှာ မထိဖူးတဲ့ နေရာတွေက gap ဖြစ်နိုင်တယ်။ Mock data ကပဲ အမှန်ကို ပြောမယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — LFCS: Linux လက်တွေ့ exam, ၂ နာရီ, task ၁၇–၂၀ ခု။ အားသာချက် — ဒီသင်ရိုးရဲ့ Week 1–20 နဲ့ တိုက်ရိုက် ကိုက်တယ်၊ လက်တွေ့လုပ်ပြရလို့ interview မှာလည်း ယုံကြည်မှု ရတယ်။ အားနည်းချက် — $445 ဝန်းကျင် ဈေးကြီးတယ်၊ cloud role တွေမှာ AWS နာမည်လောက် HR မသိဘူး။ Retake တစ်ကြိမ် ပါတာက risk ကို လျှော့ပေးတယ်။",
+        "Option B — AWS SAA: multiple choice, design ရွေးချယ်မှု။ အားသာချက် — $150 ဝန်းကျင်နဲ့ ဈေးသက်သာတယ်၊ HR တွေ သိတဲ့ နာမည်ပဲ၊ cloud role တွေမှာ filter ကျော်လွယ်တယ်။ အားနည်းချက် — လက်တွေ့ လုပ်ပြတာ မဟုတ်လို့ 'စာကျက်ပြီး အောင်တာ' လို့ မြင်ခံရနိုင်တယ်၊ AWS service နာမည်တွေ အများကြီး မှတ်ရတယ်။",
+        "Option C — CKA: Kubernetes လက်တွေ့။ အားသာချက် — DevOps role တွေမှာ တန်ဖိုးမြင့်တယ်။ အားနည်းချက် — Kubernetes ကို production မှာ မသုံးဖူးသေးရင် exam က ခက်တယ်၊ $445 ဝန်းကျင်။ Option D — certificate မယူဘဲ portfolio ပဲ ဆောက်တာ: ပိုက်ဆံ မကုန်ဘူး၊ ဒါပေမယ့် HR filter မှာ ကျသွားနိုင်တယ်၊ deadline မရှိလို့ လေ့လာတာ ပျံ့သွားနိုင်တယ်။ ဘယ် option ကမှ အခမဲ့ မဟုတ်ဘူး — အချိန် ဒါမှမဟုတ် ပိုက်ဆံ တစ်ခုခုတော့ ကုန်တယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အဖြေက 'တစ်ခုရွေး၊ gap ကို data နဲ့ ရှာ၊ အဲဒီ gap ကိုပဲ ဖြည့်' ဆိုတဲ့ လုပ်ငန်းစဉ်ပဲ။ William ရဲ့ အခြေအနေမှာ — Linux production အတွေ့အကြုံ ရှိတယ်၊ သင်ရိုးက Linux အခြေခံ ခိုင်တယ်၊ ပိုက်ဆံက အကန့်အသတ် ရှိတယ် — LFCS ဒါမှမဟုတ် AWS SAA တစ်ခုခုက ကျိုးကြောင်းဆီလျော်တယ်။ ဘယ်ဟာလဲ ဆိုတာက target role ပေါ် မူတည်တယ် — sysadmin/Linux role ဆို LFCS, cloud/DevOps role ဆို AWS SAA က HR filter မှာ ပိုအလုပ်လုပ်တယ်။",
+        "Study plan ကို gap အပေါ် တည်ဆောက်ပါ — တစ်ပတ် ၇ နာရီ၊ ၄ ပတ်ဆို ၂၈ နာရီ။ အားနည်းဆုံး domain နှစ်ခုကို အချိန်ရဲ့ ၆၀% ပေးပါ၊ အလယ်အလတ်ကို ၃၀%, သိပြီးသားကို ၁၀% (review ပဲ)။ ဒါက 80:20 ကို ကိုယ့် plan ထဲမှာ သုံးတာပဲ — အမှတ်အများဆုံး တက်မယ့် နေရာကို အချိန် အများဆုံး ပေးတာ။",
+        "Certificate ကို portfolio နဲ့ တွဲပါ — Week 45 မှာ VPN project document, Week 46 မှာ résumé။ Certificate က တံခါးဖွင့်ပေးတယ်၊ portfolio က အခန်းထဲမှာ စကားပြောပေးတယ်။ တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Trade-off ကို နံပါတ်နဲ့ မြင်ပါ — LFCS $445 က AWS SAA $150 ရဲ့ ၃ ဆနီးပါး။ ဒါပေမယ့် LFCS က လက်တွေ့ skill ကို သက်သေပြလို့ interview pass rate ကို တက်စေနိုင်တယ်။ တစ်ပတ် ၇ နာရီနဲ့ ပြင်ဆင်ချိန် ၂၈ နာရီဆိုတာ VPN အလုပ်နဲ့ ကျောင်းအလုပ်ကြားက အချိန်ပဲ — အဲဒီ အချိန်ကို မှားတဲ့ exam မှာ သုံးရင် ဆုံးရှုံးမှုက fee ထက် ကြီးတယ်။",
+        "Failure mode တွေကို ကြိုမြင်ပါ — (၁) certificate စုဆောင်းတဲ့ ထောင်ချောက်: exam တွေ တစ်ခုပြီး တစ်ခု ယူနေပြီး project မဆောက်တာ။ (၂) Blueprint မဖတ်ဘဲ ကိုယ်သိတာ ပြန်ဖတ်တာ — စိတ်ချမ်းသာပေမယ့် gap မပိတ်ဘူး။ (၃) Mock မဖြေဘဲ exam ဝင်တာ — အချိန်ဖိအားကို ပထမဆုံး ကြုံရတာ exam နေ့မှာ ဖြစ်သွားတယ်။ (၄) သက်တမ်း ကုန်သွားတာ — certificate က ၂–၃ နှစ်ပဲ ခံတယ်၊ အလုပ်မရှာဘဲ ထားရင် တန်ဖိုး ပျောက်တယ်။",
+        "Harry ရဲ့ အမြင်အရ principle က tool ထက် ကြာရှည်ခံတယ် — Linux foundation က ဘယ် cloud မှာမဆို အလုပ်လုပ်တယ်၊ AWS service နာမည်က နှစ်အနည်းငယ်မှာ ပြောင်းတယ်။ ဒါကြောင့် certificate တစ်ခုရွေးရင် foundation ကို စစ်တဲ့ exam က ကြာရှည်မှာ ပိုတန်ဖိုးရှိတယ်၊ ဒါပေမယ့် HR filter ဆိုတဲ့ လက်တွေ့ ပြဿနာကိုလည်း လျစ်လျူရှုလို့ မရဘူး။ နှစ်ခုလုံးကို ချိန်ဆတာက engineer ရဲ့ အလုပ်ပဲ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause ဆိုတာ ဒီ case မှာ 'certificate လိုအပ်ချက်' မဟုတ်ဘူး — 'ကိုယ့် skill ကို သူစိမ်း ယုံကြည်အောင် ပြနိုင်စွမ်း မရှိသေးတာ' ပဲ။ Certificate က အဲဒီ ပြဿနာရဲ့ ဖြေရှင်းချက် တစ်စိတ်တစ်ပိုင်းပဲ။ Portfolio, interview မှာ ရှင်းပြနိုင်စွမ်း, production အတွေ့အကြုံ — အားလုံး ပေါင်းမှ ပြဿနာ ပြေလည်တယ်။",
+        "သင်ခန်းစာ — (၁) Destination အရင်၊ tool နောက်။ (၂) Gap ကို ခံစားချက်နဲ့ မဟုတ်ဘဲ mock data နဲ့ ရှာပါ။ (၃) အချိန်ကို အမှတ်အများဆုံး တက်မယ့် နေရာမှာ သုံးပါ (80:20)။ (၄) Certificate က ဆိုင်းဘုတ်ပဲ၊ အိမ်က foundation ပဲ — ဆိုင်းဘုတ်ပဲ ရှိပြီး အိမ်မရှိရင် interview မှာ သိသာတယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း ဘယ် role အတွက် ပြင်နေတာလဲ?' — role မသိရင် certificate ရွေးတာ မှန်းဆတာပဲ ဖြစ်နေတယ်။",
+        "'ဒီ certificate က ဘယ် ပြဿနာကို ဖြေရှင်းပေးမှာလဲ — HR filter လား၊ gap ရှာဖို့လား၊ deadline လား?' — ပြဿနာ မရှင်းရင် ဖြေရှင်းချက်က မှားနိုင်တယ်။",
+        "'Mock data က ဘာပြောလဲ?' — ခံစားချက်က လိမ်တယ်၊ domain အလိုက် အမှတ်က မလိမ်ဘူး။",
+        "'Certificate မရှိဘဲ မင်း skill ကို ဘယ်လို သက်သေပြမလဲ?' — portfolio အဖြေ ရှိရင် certificate က ရွေးချယ်စရာ ဖြစ်လာတယ်၊ မရှိရင် မဖြစ်မနေ ဖြစ်လာတယ်။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ VPN production က ကြီးမားတဲ့ အားသာချက်ပဲ — လူအများစု beginner တွေမှာ production user မရှိဘူး။ ဒါပေမယ့် အဲဒီ အတွေ့အကြုံက သူ့ခေါင်းထဲမှာပဲ ရှိသေးတယ် — document မလုပ်ရသေးဘူး၊ သက်သေ မဖြစ်သေးဘူး။ Certificate + portfolio က အဲဒီ အတွေ့အကြုံကို သူစိမ်း ဖတ်လို့ရတဲ့ ပုံစံ ပြောင်းပေးတာ။",
+        "ကျောင်း admin system တွေကလည်း သက်သေပဲ — Apps Script, Sheets, n8n နဲ့ တကယ့် အလုပ်တွေ လုပ်ထားတယ်။ Gap analysis လုပ်တဲ့အခါ ဒါတွေကို 'လုပ်ဖူးတယ်' စာရင်းထဲ ထည့်ပါ — ကိုယ့်ကိုယ်ကို အထင်သေးတာက gap ကို ပိုကြီးသလို မြင်စေတယ်။ Harry ပြောတဲ့ imposter syndrome (article 24) က ဒီနေရာမှာ သတိထားရမယ့် အရာပဲ — data နဲ့ ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဟုတ်ဘူး။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "William က LFCS, CKA, AWS SAA, Terraform Associate လေးခုလုံးကို စိတ်ဝင်စားနေပြီး ဘယ်ဟာ အရင် ယူရမလဲ မသိဘူး။ Harry ရဲ့ နည်းအရ ပထမအဆင့်က?",
+      "options": [
+        "နောက် ၁၂ လအတွင်း လျှောက်မယ့် target role ကို သတ်မှတ်ပြီး job posting တွေက requirement နဲ့ တိုက်စစ်တာ",
+        "အဈေးအသက်သာဆုံး AWS SAA ကို အရင် ယူပြီး ကျန်တာကို နောက်မှ စဉ်းစားတာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "သူငယ်ချင်းတွေ ယူထားတဲ့ certificate ကို လိုက်ယူပြီး အတူတူ ပြင်ဆင်တာ",
+        "အခက်ဆုံး CKA ကို အရင် ယူပြီး ကျန်တာတွေကို လွယ်အောင် လုပ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Destination အရင်၊ tool နောက် — role မသိဘဲ certificate ရွေးတာက မှန်းဆတာပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ဈေးကွက်ရဲ့ data က ခံစားချက်ထက် ယုံကြည်ရတယ်။",
+        "ဈေးသက်သာတာက အချက်တစ်ခု ဖြစ်ပေမယ့် role နဲ့ မကိုက်ရင် အချိန် ဖြုန်းရာကျမယ်။",
+        "အတူပြင်တာက motivation အတွက် ကောင်းပေမယ့် ကိုယ့် role နဲ့ ကိုက်မကိုက် မသိရဘူး။",
+        "အခက်ဆုံးက အတန်ဆုံး မဟုတ်ဘူး။ Kubernetes production အတွေ့အကြုံ မရှိရင် fee ဆုံးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Sysadmin role ကို လျှောက်မယ်၊ Linux production အတွေ့အကြုံ ရှိတယ်၊ budget က တင်းကျပ်တယ်။ LFCS ($445) နဲ့ AWS SAA ($150) ချိန်ဆရင်?",
+      "options": [
+        "နှစ်ခုလုံး တစ်ပြိုင်နက် ပြင်ပြီး နှစ်ခုလုံး ယူတာ အကောင်းဆုံး ဖြစ်တယ်",
+        "SAA က ဈေးသက်သာပြီး HR သိတဲ့ နာမည်မို့ sysadmin role အတွက်လည်း အကောင်းဆုံး ဖြစ်တယ် (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်",
+        "Certificate မယူဘဲ portfolio ပဲ ဆောက်တာ အကောင်းဆုံး ဖြစ်တယ်",
+        "LFCS က လက်တွေ့ Linux skill ကို သက်သေပြပြီး သင်ရိုး Week 1–20 နဲ့ တိုက်ရိုက် ကိုက်တယ်၊ ဒါပေမယ့် ဈေးကြီးလို့ retake ပါတာက risk လျှော့ပေးတယ်"
+      ],
+      "answer": 3,
+      "explain": "Role နဲ့ ကိုက်တဲ့ သက်သေပြမှုက ဈေးထက် အရေးကြီးနိုင်ပေမယ့် budget ကိုလည်း ချိန်ရတယ်။",
+      "optionExplains": [
+        "အချိန် တစ်ပတ် ၇ နာရီပဲ ရှိလို့ နှစ်ခုလုံး ပြင်ရင် နှစ်ခုလုံး အားနည်းသွားမယ်။",
+        "SAA က cloud design ကို စစ်တာမို့ sysadmin role ရဲ့ Linux လက်တွေ့ကို မသက်သေပြနိုင်ဘူး။ Cloud role ဆိုရင်တော့ ဒီအဖြေ မှန်နိုင်တယ်။",
+        "Portfolio က လိုအပ်ပေမယ့် HR filter မှာ ကျသွားနိုင်ပြီး deadline မရှိရင် လေ့လာတာ ပျံ့သွားနိုင်တယ်။",
+        "မှန်တယ် — ဒါပေမယ့် cloud/DevOps role ဆိုရင် SAA က HR filter မှာ ပိုအလုပ်လုပ်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Gap Analysis",
+      "question": "Mock မှာ စုစုပေါင်း 60% ရတယ်။ Domain အလိုက် ကြည့်တော့ networking 30%, Linux admin 85%, storage 45% ဖြစ်နေတယ်။ ၂၈ နာရီ plan ကို ဘယ်လို ခွဲမလဲ?",
+      "options": [
+        "Networking နဲ့ storage ကို အချိန်ရဲ့ 60% ပေးပြီး အလယ်အလတ်ကို 30%, Linux admin review ကို 10% ပဲ ပေးတာ",
+        "Linux admin က အမှတ် အများဆုံးမို့ အဲဒါကို ပိုလေ့လာပြီး 100% ရောက်အောင် လုပ်တာ။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်",
+        "အားလုံးကို အတူတူ ခွဲပြီး domain တိုင်းကို ၇ နာရီစီ ပေးတာ",
+        "Mock အမှတ် 60% က pass နီးပြီမို့ exam ကို ချက်ချင်း ဝင်တာ"
+      ],
+      "answer": 0,
+      "explain": "အချိန်ကို အမှတ်အများဆုံး တက်မယ့် နေရာမှာ သုံးတာက 80:20 ကို plan ထဲ သုံးတာပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — အားနည်းဆုံး domain နှစ်ခုက အမှတ် တက်ဖို့ အခွင့်အလမ်း အများဆုံးပဲ။",
+        "85% ကနေ 100% တက်ဖို့ ကြိုးစားတာက 30% ကနေ 60% တက်တာထက် အမှတ် နည်းနည်း ပဲ ရမယ်။",
+        "အတူခွဲတာက သိပြီးသားနေရာမှာ အချိန် ဖြုန်းပြီး gap ကို မပိတ်ဘူး။",
+        "60% က pass မဟုတ်သေးဘူး၊ domain gap က ရှင်းနေတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Gap Analysis",
+      "question": "Blueprint မှာ domain A က weight 25%, domain B က weight 10% ရှိတယ်။ Mock မှာ A က 50%, B က 40% ရတယ်။ ဘယ် domain ကို အရင် ဖြည့်ရင် အမှတ် ပိုတက်မလဲ?",
+      "options": [
+        "Weight ကို လျစ်လျူရှုပြီး ကိုယ် ကြိုက်တဲ့ domain ကို လေ့လာတာ။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "B — အမှတ် ပိုနည်းလို့ gap ပိုကြီးတယ်",
+        "နှစ်ခုလုံး အတူတူပဲ — အမှတ် တက်နှုန်းက weight နဲ့ မဆိုင်ဘူး",
+        "A — weight ၂.၅ ဆ ပိုများလို့ A မှာ 20% တက်ရင် စုစုပေါင်း 5% တက်ပြီး B မှာ 20% တက်ရင် 2% ပဲ တက်တယ် (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)"
+      ],
+      "answer": 3,
+      "explain": "Weight × gap က အမှတ် တက်နိုင်ခြေကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "ကြိုက်တာလေ့လာတာက စိတ်ချမ်းသာပေမယ့် gap မပိတ်ဘူး။",
+        "Gap ကြီးတာ တစ်ခုတည်းနဲ့ မဆုံးဖြတ်ရဘူး၊ weight နဲ့ပါ မြှောက်ကြည့်ရမယ်။",
+        "Weight က စုစုပေါင်း အမှတ်ထဲ ပါဝင်နှုန်းကို ဆုံးဖြတ်တယ်။",
+        "မှန်တယ် — ဒါက blueprint ကို weight နဲ့ ဖတ်ရတဲ့ အကြောင်းရင်းပဲ။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Certificate ရပြီးရင် portfolio မလိုတော့ဘူးလို့ ထင်နေတယ်။ Case အရ ဘာကြောင့် မလုံလောက်တာလဲ?",
+      "options": [
+        "HR က portfolio ကိုပဲ ကြည့်ပြီး certificate ကို လုံးဝ မကြည့်လို့",
+        "Certificate က တံခါးဖွင့်ပေးပြီး HR filter ကျော်စေပေမယ့် interview မှာ portfolio နဲ့ production အတွေ့အကြုံက စကားပြောပေးတယ်",
+        "Portfolio က certificate ထက် အမြဲ ပိုအရေးကြီးလို့ certificate က အသုံးမဝင်ဘူး။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "Portfolio ဆောက်တာက certificate ထက် ဈေးသက်သာလို့"
+      ],
+      "answer": 1,
+      "explain": "Certificate က ဆိုင်းဘုတ်ပဲ၊ အိမ်က foundation နဲ့ portfolio ပဲ။",
+      "optionExplains": [
+        "HR filter မှာ certificate က အလုပ်လုပ်တယ်၊ အဲဒါကြောင့် ယူတာပဲ။",
+        "မှန်တယ် — တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး၊ တွဲရမယ်။",
+        "Certificate က HR filter နဲ့ deadline ပြဿနာကို တကယ် ဖြေရှင်းပေးတယ်။",
+        "ဈေးက ဆုံးဖြတ်ချက် အချက်တစ်ခု ဖြစ်ပေမယ့် အဓိက အကြောင်းရင်း မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Cost Estimation",
+      "question": "တစ်ပတ် ၇ နာရီ၊ ၄ ပတ် ပြင်ဆင်မယ်။ Exam fee က $445 ဖြစ်ပြီး လစာရဲ့ အစိတ်အပိုင်း ကြီးတယ်။ တကယ့် ကုန်ကျစရိတ် တွက်ချက်မှုမှာ ပါရမယ့်အရာက?",
+      "options": [
+        "Fee ကို လျှော့စျေး ရမလား စောင့်ကြည့်ပြီး အချိန်ကို မတွက်တာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Fee + ပြင်ဆင်ချိန် ၂၈ နာရီရဲ့ တန်ဖိုး + ကျရင် retake/အခွင့်အလမ်း ဆုံးရှုံးမှုပါ ပါရမယ် (လက်ရှိ setup နဲ့ အကိုက်ဆုံး ရွေးချယ်မှု)",
+        "Fee $445 တစ်ခုတည်းပဲ — အချိန်က အလကား ဖြစ်တယ် (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "သူငယ်ချင်းတွေနဲ့ ခွဲပေးပြီး fee ကို လျှော့တာ"
+      ],
+      "answer": 1,
+      "explain": "Exam fee ထက် မှားတဲ့ exam မှာ သုံးတဲ့ အချိန် ဆုံးရှုံးမှုက ပိုကြီးနိုင်တယ်။",
+      "optionExplains": [
+        "လျှော့စျေး စောင့်တာက deadline ကို ပျံ့သွားစေနိုင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် တစ်ခုကို သေချာရွေးပြီး pass ဖြစ်အောင် လုပ်ရတာပဲ။",
+        "အချိန်က VPN အလုပ်နဲ့ ကျောင်းအလုပ်ကြားက အချိန်ပဲ၊ အလကား မဟုတ်ဘူး။",
+        "Fee က တစ်ယောက်ချင်း ပေးရတာပဲ၊ ခွဲလို့ မရဘူး။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Cost Estimation",
+      "question": "LFCS $445 က AWS SAA $150 ရဲ့ ၃ ဆနီးပါး ဖြစ်နေတယ်။ ဒီ ဈေးကွာခြားချက်ကို ဘယ်လို ဆုံးဖြတ်ချက်မှာ သုံးရမလဲ?",
+      "options": [
+        "ဈေးကြီးတာက အမြဲ ပိုကောင်းလို့ LFCS ကို ရွေးရမယ် (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "ဈေးက ဆုံးဖြတ်ချက်မှာ လုံးဝ မပါသင့်ဘူး",
+        "ဈေးသက်သာတာက အမြဲ ပိုတန်လို့ SAA ကို ရွေးရမယ်",
+        "Role နဲ့ ကိုက်မှု၊ သက်သေပြတဲ့ အရာ (လက်တွေ့ vs design), HR filter အကျိုးကို ဈေးနဲ့ ချိန်ဆရမယ်"
+      ],
+      "answer": 3,
+      "explain": "ဈေးက အချက်တစ်ခု ဖြစ်ပေမယ့် ဘယ် ပြဿနာကို ဖြေရှင်းပေးမလဲ ဆိုတာက အဓိကပဲ။",
+      "optionExplains": [
+        "ဈေးကြီးတာက တန်ဖိုး ကြီးတာနဲ့ အမြဲ မတူဘူး။",
+        "Budget က တင်းကျပ်တဲ့ အခြေအနေမှာ ဈေးကို လျစ်လျူရှုလို့ မရဘူး။",
+        "ဈေးသက်သာပေမယ့် role နဲ့ မကိုက်ရင် အချိန် ဆုံးရှုံးမှုက ပိုကြီးတယ်။",
+        "မှန်တယ် — LFCS က interview pass rate ကို တက်စေနိုင်ပြီး SAA က filter ကျော်လွယ်တယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "80:20 Rule",
+      "question": "Harry ရဲ့ 80:20 list အရ အချိန် အများဆုံး ပေးသင့်တဲ့ နေရာက?",
+      "options": [
+        "Social media မှာ personal brand တည်ဆောက်တာ",
+        "Framework အသစ်တွေနဲ့ tool နာမည်တွေကို အကုန် မှတ်မိအောင် လုပ်တာ",
+        "Networking, OS, Linux admin, SQL, system design လို foundation တွေ (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)",
+        "Certificate အများကြီး စုဆောင်းပြီး CV မှာ စာရင်းရှည်အောင် လုပ်တာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)"
+      ],
+      "answer": 2,
+      "explain": "Foundation 20% က အလုပ်ရဲ့ 80% ကို ထမ်းတယ်။",
+      "optionExplains": [
+        "Brand က အထောက်အကူ ဖြစ်နိုင်ပေမယ့် foundation ကို အစားမထိုးဘူး။",
+        "Tool နာမည်က နှစ်အနည်းငယ်မှာ ပြောင်းတယ်၊ principle က ကြာရှည်ခံတယ်။",
+        "မှန်တယ် — certificate ရွေးရင်လည်း foundation ကို စစ်တဲ့ exam က ကြာရှည်မှာ ပိုတန်တယ်။",
+        "Certificate စုဆောင်းတာက ထောင်ချောက်ပဲ၊ project မဆောက်ရင် အကျိုးနည်းတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Exam သုံးခု ဆက်တိုက် အောင်ပြီးပေမယ့် project တစ်ခု မဆောက်ရသေးဘူး၊ interview မှာ follow-up မေးခွန်းမှာ ပိတ်နေတယ်။ ဒါက ဘယ် ထောင်ချောက်လဲ?",
+      "options": [
+        "Imposter syndrome — ကိုယ့်ကိုယ်ကို အထင်သေးတာ (ယခင် incident တွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်း)",
+        "Certificate စုဆောင်းတဲ့ ထောင်ချောက် — ဆိုင်းဘုတ်ပဲ ရှိပြီး အိမ်မရှိတာ",
+        "Gap analysis မလုပ်တဲ့ ထောင်ချောက်",
+        "Deadline မရှိတဲ့ ထောင်ချောက်"
+      ],
+      "answer": 1,
+      "explain": "Foundation မရှိဘဲ certificate ယူရင် interview ပထမ follow-up မှာတင် ပြိုတယ်။",
+      "optionExplains": [
+        "Imposter syndrome က ဆန့်ကျင်ဘက်ပဲ — ကိုယ့် skill ကို အထင်သေးတာ။",
+        "မှန်တယ် — portfolio နဲ့ production အတွေ့အကြုံက ဒါကို ဖြည့်ပေးတယ်။",
+        "Gap analysis က study plan အတွက်ပဲ၊ ဒီ အခြေအနေက project မရှိတာပဲ။",
+        "Deadline ရှိခဲ့လို့ exam တွေ အောင်ခဲ့တာပဲ။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Gap Analysis",
+      "question": "'Networking က ငါ အားနည်းတယ်လို့ ခံစားရတယ်' ဆိုပြီး networking ကိုပဲ လေ့လာနေတယ်။ Mock data က storage က ပိုအားနည်းတယ်လို့ ပြတယ်။ ဘယ်ဟာကို ယုံရမလဲ?",
+      "options": [
+        "သူငယ်ချင်းရဲ့ အကြံကို — သူက exam ဖြေဖူးတယ်",
+        "ခံစားချက်ကို — ကိုယ့်ကိုယ်ကို အသိဆုံးက ကိုယ်ပဲ",
+        "Mock data ကို — domain အလိုက် အမှတ်က မလိမ်ဘူး၊ ခံစားချက်က imposter syndrome ကြောင့် လွဲနိုင်တယ်",
+        "နှစ်ခုလုံးကို လျစ်လျူရှုပြီး blueprint အစဉ်အတိုင်း လေ့လာတာ"
+      ],
+      "answer": 2,
+      "explain": "Gap ကို ခံစားချက်နဲ့ မဟုတ်ဘဲ data နဲ့ ရှာရတယ်။",
+      "optionExplains": [
+        "သူငယ်ချင်း အတွေ့အကြုံက အထောက်အကူ ဖြစ်ပေမယ့် ကိုယ့် data က ပိုတိကျတယ်။",
+        "ခံစားချက်က ကိုယ့်ကိုယ်ကို အထင်သေးတာ/အထင်ကြီးတာ နှစ်မျိုးလုံး ဖြစ်နိုင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် mock ကို အချိန်မှတ်ပြီး ဖြေရတာပဲ။",
+        "Blueprint အစဉ်က weight နဲ့ gap ကို မကြည့်ဘူး။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Cloud role တွေမှာ HR filter ကို ကျော်ဖို့ အခက်အခဲ ဖြစ်နေတယ်။ ဘယ် certificate က ဒီ ပြဿနာကို ပိုဖြေရှင်းပေးနိုင်လဲ?",
+      "options": [
+        "LFCS — လက်တွေ့ skill ကို သက်သေပြလို့ HR က ပိုသဘောကျမယ် (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Terraform Associate — IaC က ခေတ်စားနေလို့",
+        "CKA — အခက်ဆုံး ဖြစ်လို့ HR က အထင်ကြီးမယ်",
+        "AWS SAA လို နာမည်ကြီး cloud certificate — HR တွေ သိတဲ့ နာမည်ဖြစ်ပြီး filter ကျော်လွယ်တယ် (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)"
+      ],
+      "answer": 3,
+      "explain": "Certificate က ဘယ် ပြဿနာကို ဖြေရှင်းပေးမလဲ ဆိုတာပေါ် မူတည်ပြီး ရွေးရတယ်။",
+      "optionExplains": [
+        "LFCS က interview မှာ ယုံကြည်မှု ပေးပေမယ့် cloud role HR တွေက AWS နာမည်လောက် မသိဘူး။ Sysadmin role ဆိုရင်တော့ LFCS က ပိုကိုက်တယ်။",
+        "Terraform က သီးခြား skill ပဲ၊ cloud role filter အတွက် အဓိက မဟုတ်ဘူး။",
+        "CKA က DevOps role မှာ တန်ဖိုးမြင့်ပေမယ့် cloud HR filter အတွက် SAA က ပိုတိုက်ရိုက် ကိုက်တယ်။",
+        "မှန်တယ် — ဒါပေမယ့် လက်တွေ့ မဟုတ်လို့ interview မှာ portfolio လိုနေတုန်းပဲ။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Study Plan",
+      "question": "၂၈ နာရီ plan မှာ အချိန်ခွဲပုံ အကောင်းဆုံးက case အရ?",
+      "options": [
+        "Gap domain နှစ်ခု 60%, အလယ်အလတ် 30%, သိပြီးသား review 10%",
+        "သိပြီးသား 60%, gap 10%, ကျန်တာ review",
+        "Domain အားလုံးကို အတူတူ ခွဲပြီး တစ်ခုချင်းစီကို အစဉ်လိုက် လေ့လာ",
+        "နောက်ဆုံး ရက်မှာ အကုန် စုဖတ်ပြီး အရင် ရက်တွေမှာ portfolio ဆောက်"
+      ],
+      "answer": 0,
+      "explain": "အမှတ်အများဆုံး တက်မယ့် နေရာကို အချိန် အများဆုံး ပေးတာက 80:20 ပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — mock data က ဘယ် domain က gap လဲ ပြောပြမယ်။",
+        "သိပြီးသားကို ပြန်ဖတ်တာက စိတ်ချမ်းသာပေမယ့် gap မပိတ်ဘူး။",
+        "အတူခွဲတာက weight နဲ့ gap ကို လျစ်လျူရှုတာပဲ။",
+        "Cramming က timed lab exam အတွက် အလုပ်မဖြစ်ဘူး၊ လက်တွေ့ လေ့ကျင့်မှု လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "LFCS မှာ retake တစ်ကြိမ် ပါတာက ဆုံးဖြတ်ချက်မှာ ဘာကြောင့် အရေးပါလဲ?",
+      "options": [
+        "Retake ပါရင် exam က ပိုလွယ်သွားပြီး pass rate တက်လာလို့",
+        "Retake ပါရင် အမှတ် ပိုရပြီး CV မှာ ပိုကောင်းမြင်ရလို့",
+        "ကျရင် fee အကုန် မဆုံးရှုံးလို့ risk လျော့ပြီး budget တင်းကျပ်တဲ့ အခြေအနေမှာ စွန့်စားရတာ တန်လာလို့",
+        "Retake ပါရင် ပြင်ဆင်ချိန် လျှော့လို့ ရပြီး အချိန် သက်သာလို့ (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)"
+      ],
+      "answer": 2,
+      "explain": "Retake က risk ကို လျှော့ပေးတဲ့ အာမခံပဲ။",
+      "optionExplains": [
+        "Exam အခက်အခဲက မပြောင်းဘူး။",
+        "အမှတ်က ကိုယ့် performance ပေါ်ပဲ မူတည်တယ်။",
+        "မှန်တယ် — $445 က လစာရဲ့ အစိတ်အပိုင်း ကြီးလို့ risk စီမံမှု အရေးကြီးတယ်။",
+        "Retake ကို အားကိုးပြီး ပြင်ဆင်ချိန် လျှော့တာက ကျဖို့ အခွင့်အလမ်း တိုးစေတယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Foundation",
+      "question": "Harry ရဲ့ article 15 အရ foundation မရှိဘဲ framework/tool ကို တန်းသင်ရင် ဘာဖြစ်လဲ?",
+      "options": [
+        "Interview မှာ tool နာမည် ပြောနိုင်ရင် လုံလောက်မယ်။ ဒီရွေးချယ်မှုက လက်ရှိ အခြေအနေနဲ့ အကိုက်ဆုံး ဖြစ်ပြီး အပို အလုပ် အနည်းဆုံး လိုမယ်",
+        "Tool က foundation ကို အလိုအလျောက် သင်ပေးသွားမယ်",
+        "အချိန်နဲ့ ပိုက်ဆံ ဖြုန်းပြီး နောက်မှ foundation ကို ပြန်ဖြည့်ရမယ် — certificate က foundation ကို အစားမထိုးဘူး (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "ပိုမြန်ပြီး အလုပ်ချက်ချင်း ရလာမယ်"
+      ],
+      "answer": 2,
+      "explain": "Certificate က foundation ပေါ်မှာ တင်တဲ့ ဆိုင်းဘုတ်ပဲ။",
+      "optionExplains": [
+        "Interview က principle ကို မေးတတ်တယ်။",
+        "Tool သုံးရင်း foundation အချို့ ရနိုင်ပေမယ့် စနစ်တကျ မဟုတ်ဘူး။",
+        "မှန်တယ် — OS, networking, database, software engineering က အခြေခံပဲ။",
+        "မြန်သလို ထင်ရပေမယ့် follow-up မေးခွန်းမှာ ပြိုကျမယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Certificate ရပြီး ၃ နှစ် ကြာသွားတယ်၊ အလုပ်မရှာဖြစ်သေးဘူး။ ဘာဖြစ်သွားမလဲ?",
+      "options": [
+        "Certificate က အလိုအလျောက် renew ဖြစ်သွားမယ် (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "သက်တမ်း ကုန်ရင် fee ပြန်ရမယ်",
+        "သက်တမ်း ၂–၃ နှစ်ပဲ ခံလို့ ကုန်သွားပြီး တန်ဖိုး ပျောက်သွားမယ် — အလုပ်ရှာတဲ့ အစီအစဉ်နဲ့ timing ကိုက်ရမယ် (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)",
+        "Certificate က တစ်သက်လုံး ခံလို့ တန်ဖိုး ဆက်ရှိနေမယ် (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)။ ဒီနည်းက လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်ပြီး အမြန်ဆုံး အကျိုးမြင်ရမယ်လို့ ယူဆတယ်"
+      ],
+      "answer": 2,
+      "explain": "Certificate က အလုပ်ရှာတဲ့ အစီအစဉ်ရဲ့ အစိတ်အပိုင်းပဲ၊ timing က အရေးကြီးတယ်။",
+      "optionExplains": [
+        "Renew က ကိုယ်တိုင် လုပ်ရတယ်၊ အလိုအလျောက် မဖြစ်ဘူး။",
+        "Fee ပြန်မရဘူး။",
+        "မှန်တယ် — ဒါကြောင့် Week 42–44 exam, Week 45–48 portfolio/အလုပ်ရှာ ဆိုတဲ့ အစဉ် ချထားတာပဲ။",
+        "သက်တမ်း ကန့်သတ်ချက် ရှိတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Gap Analysis",
+      "question": "'လုပ်ဖူးတယ် / theory သိတယ် / မထိဖူးဘူး' ဆိုတဲ့ ခွဲခြားမှုကို Week 48 မှာ ဘယ်လို ထပ်သုံးမလဲ?",
+      "options": [
+        "Portfolio မှာ project တွေကို အရောင် ခွဲဖို့ သုံးမယ်။ ဒီရွေးချယ်မှုက လက်ရှိ အခြေအနေနဲ့ အကိုက်ဆုံး ဖြစ်ပြီး အပို အလုပ် အနည်းဆုံး လိုမယ်",
+        "လစာ ညှိနှိုင်းတဲ့ အခါ သုံးမယ်",
+        "Exam နေ့မှာ task တွေကို ခွဲဖို့ သုံးမယ်",
+        "Job description ရဲ့ requirement တစ်ခုချင်းကို ဒီသုံးမျိုးနဲ့ ခွဲပြီး လျှောက်သင့်မလျှောက်သင့် နဲ့ ပြင်ဆင်ရမယ့်ဟာ ဆုံးဖြတ်မယ် (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)"
+      ],
+      "answer": 3,
+      "explain": "Gap analysis နည်းလမ်းက exam ရော job description မှာပါ အလုပ်လုပ်တယ်။",
+      "optionExplains": [
+        "အရောင် ခွဲတာက အလှဆင်တာပဲ။",
+        "လစာ ညှိနှိုင်းမှုက သီးခြား skill ပဲ။",
+        "Exam task ခွဲတာက triage ပဲ၊ ဒီ ခွဲခြားမှုနဲ့ မတူဘူး။",
+        "မှန်တယ် — requirement တိုင်းကို အကုန် ပြည့်မှ လျှောက်ရတာ မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "William ရဲ့ VPN production အတွေ့အကြုံက gap analysis မှာ ဘယ်လို သက်ရောက်ပြီး ဘယ်နေရာမှာ gap ကျန်နိုင်လဲ?",
+      "options": [
+        "Linux/networking/troubleshooting မှာ 'လုပ်ဖူးတယ်' အဆင့် ဖြစ်စေပေမယ့် storage (LVM/RAID), user management အသေးစိတ်လို မထိဖူးတဲ့ နေရာက gap ဖြစ်နိုင်တယ်",
+        "VPN အတွေ့အကြုံက certificate နဲ့ မဆိုင်လို့ လျစ်လျူရှုရမယ်",
+        "Production အတွေ့အကြုံ ရှိရင် certificate လုံးဝ မလိုတော့ဘူး (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "အတွေ့အကြုံ ရှိလို့ exam အကုန် လွယ်သွားပြီး ပြင်ဆင်စရာ မလိုဘူး (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)။ ဒီရွေးချယ်မှုက လက်ရှိ အခြေအနေနဲ့ အကိုက်ဆုံး ဖြစ်ပြီး အပို အလုပ် အနည်းဆုံး လိုမယ်"
+      ],
+      "answer": 0,
+      "explain": "ကိုယ့် အတွေ့အကြုံကို gap နဲ့ တိုက်စစ်မှ plan မှန်မယ်။",
+      "optionExplains": [
+        "မှန်တယ် — mock data ကပဲ အမှန်ကို ပြောမယ်။",
+        "အတွေ့အကြုံက အားသာချက်ကြီးပဲ၊ document လုပ်ရင် သက်သေ ဖြစ်လာမယ်။",
+        "အတွေ့အကြုံက ခေါင်းထဲမှာပဲ ရှိသေးလို့ သူစိမ်း ယုံအောင် ပြဖို့ certificate/portfolio လိုတယ်။",
+        "Production မှာ မထိဖူးတဲ့ topic တွေက exam မှာ ပါလာနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Trade-offs",
+      "question": "Foundation ကို စစ်တဲ့ exam က ကြာရှည်မှာ ပိုတန်ဖိုးရှိတယ်လို့ ဘာကြောင့် ပြောတာလဲ?",
+      "options": [
+        "ပိုခက်လို့ HR က ပိုသဘောကျလို့ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "Linux/networking principle က ဘယ် cloud မှာမဆို အလုပ်လုပ်ပြီး service နာမည်က နှစ်အနည်းငယ်မှာ ပြောင်းသွားလို့",
+        "ဈေးကြီးလို့ တန်ဖိုး ကြီးတာ",
+        "Foundation exam က သက်တမ်း ပိုရှည်လို့ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)။ ဒီနည်းက အခြား အလွှာတွေကို မထိဘဲ ပြဿနာရဲ့ အရင်းကို တိုက်ရိုက် ကိုင်တွယ်နိုင်မယ်"
+      ],
+      "answer": 1,
+      "explain": "Principle က tool ထက် ကြာရှည်ခံတယ်။",
+      "optionExplains": [
+        "အခက်အခဲက တန်ဖိုး မဟုတ်ဘူး။",
+        "မှန်တယ် — ဒါပေမယ့် HR filter ဆိုတဲ့ လက်တွေ့ ပြဿနာကိုလည်း လျစ်လျူရှုလို့ မရဘူး။",
+        "ဈေးက တန်ဖိုးကို မဆုံးဖြတ်ဘူး။",
+        "သက်တမ်းက exam အလိုက် ကွာပေမယ့် အဓိက အကြောင်းရင်း မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Study Plan",
+      "question": "Mock မဖြေဘဲ exam ဝင်ဖို့ စီစဉ်ထားတယ်။ အန္တရာယ် အကြီးဆုံးက?",
+      "options": [
+        "Mock ဖြေရင် အချိန် ကုန်ပြီး တကယ့် လေ့လာချိန် လျော့သွားတာ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "အချိန်ဖိအားကို exam နေ့မှ ပထမဆုံး ကြုံရပြီး domain gap ကိုလည်း မသိဘဲ ဝင်ရတာ",
+        "Mock အမှတ် နည်းရင် စိတ်ဓာတ် ကျပြီး exam မဝင်ဖြစ်တော့တာ",
+        "Mock က တကယ့် exam နဲ့ မတူလို့ အကျိုး မရှိတာ"
+      ],
+      "answer": 1,
+      "explain": "Mock က gap data ရော အချိန်ဖိအား လေ့ကျင့်မှုပါ ပေးတယ်။",
+      "optionExplains": [
+        "Mock က လေ့လာချိန်ရဲ့ အစိတ်အပိုင်းပဲ၊ ဖြုန်းတာ မဟုတ်ဘူး။",
+        "မှန်တယ် — Week 42 ရဲ့ timed lab သင်ခန်းစာနဲ့ ဆက်စပ်တယ်။",
+        "အမှတ် နည်းတာက ပြင်ဆင်ရမယ့် နေရာကို ပြတာပဲ၊ စိတ်ဓာတ် ကျစရာ မဟုတ်ဘူး။",
+        "အတိအကျ မတူပေမယ့် domain gap နဲ့ အချိန်စီမံမှုကို ပြတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Imposter Syndrome",
+      "question": "ကိုယ့်ကိုယ်ကို အထင်သေးပြီး 'ငါက ဘာမှ မသိဘူး' လို့ ထင်နေတယ်။ ဒါပေမယ့် VPN production run နေပြီး school admin system တွေ ဆောက်ထားတယ်။ မှန်တဲ့ တုံ့ပြန်မှုက?",
+      "options": [
+        "သူငယ်ချင်းတွေနဲ့ နှိုင်းယှဉ်ပြီး ကိုယ့် အဆင့်ကို သတ်မှတ်တာ",
+        "အလုပ်မလျှောက်ဘဲ နောက်ထပ် တစ်နှစ် လေ့လာတာ",
+        "Certificate အများကြီး ယူပြီး ယုံကြည်မှု တည်ဆောက်တာ",
+        "Data နဲ့ ဆုံးဖြတ်တာ — လုပ်ဖူးတာတွေကို စာရင်းချပြီး mock အမှတ်နဲ့ တိုက်စစ်ကာ gap ကို အမှန်အတိုင်း မြင်တာ (လက်ရှိ setup နဲ့ အကိုက်ဆုံး ရွေးချယ်မှု)"
+      ],
+      "answer": 3,
+      "explain": "Imposter syndrome က gap ကို ပိုကြီးသလို မြင်စေတယ် — data က အမှန်ကို ပြတယ်။",
+      "optionExplains": [
+        "နှိုင်းယှဉ်တာက data မဟုတ်ဘူး။",
+        "ရွှေ့ဆိုင်းတာက သက်တမ်းနဲ့ အခွင့်အလမ်းကို ဆုံးရှုံးစေတယ်။",
+        "Certificate စုဆောင်းတာက ယုံကြည်မှု ပြဿနာကို မဖြေရှင်းဘူး။",
+        "မှန်တယ် — ကျောင်း system တွေလည်း 'လုပ်ဖူးတယ်' စာရင်းထဲ ပါတယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "Job posting ၁၀ ခု ဖတ်ပြီး ထပ်တလဲလဲ ပါတဲ့ requirement မှတ်တာက ဘာကြောင့် အသုံးဝင်လဲ?",
+      "options": [
+        "ဈေးကွက်ရဲ့ data ရတယ် — ဘယ် skill/certificate က တကယ် တောင်းဆိုခံနေရလဲ ဆိုတာ ခံစားချက် အစား အထောက်အထားနဲ့ သိနိုင်လို့",
+        "Company တွေရဲ့ လစာ အတိုင်းအတာ သိနိုင်လို့ (လက်ရှိ အခြေအနေကို အရင် တည်ငြိမ်အောင် လုပ်မယ့် နည်း)",
+        "Certificate ဈေးနှုန်းတွေ သိနိုင်လို့",
+        "Interview မေးခွန်းတွေ ကြိုသိနိုင်လို့"
+      ],
+      "answer": 0,
+      "explain": "Destination ကို ဈေးကွက် data နဲ့ သတ်မှတ်ရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါက certificate ရွေးချယ်မှုရဲ့ အခြေခံပဲ။",
+        "လစာ အချက်အလက် ပါနိုင်ပေမယ့် အဓိက ရည်ရွယ်ချက် မဟုတ်ဘူး။",
+        "ဈေးနှုန်းက official site မှာ စစ်ရတယ်။",
+        "Posting က မေးခွန်း အတိအကျ မပေးဘူး။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Cost Estimation",
+      "question": "Exam fee အပြင် certificate ရဲ့ တခြား ကုန်ကျစရိတ်နဲ့ အခွင့်အလမ်း ဆုံးရှုံးမှုက?",
+      "options": [
+        "ဘာမှ မရှိဘူး — fee ပေးပြီးရင် ပြီးပြီ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "Internet ဖိုးနဲ့ computer ဖိုးပဲ ရှိတယ် (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်",
+        "ပြင်ဆင်ချိန် ၂၈ နာရီကို portfolio/project အစား သုံးရတဲ့ အခွင့်အလမ်း ဆုံးရှုံးမှုနဲ့ သက်တမ်း ကုန်သွားတဲ့ အန္တရာယ် (လက်ရှိ setup နဲ့ အကိုက်ဆုံး ရွေးချယ်မှု)",
+        "ခရီးသွား ကုန်ကျစရိတ်ပဲ ရှိတယ်"
+      ],
+      "answer": 2,
+      "explain": "ဘယ် option ကမှ အခမဲ့ မဟုတ်ဘူး — အချိန် ဒါမှမဟုတ် ပိုက်ဆံ တစ်ခုခု ကုန်တယ်။",
+      "optionExplains": [
+        "အချိန်က အရှားဆုံး resource ပဲ။",
+        "အဲဒါတွေက အသေးအဖွဲပဲ။",
+        "မှန်တယ် — ဒါကြောင့် တစ်ခုကို သေချာရွေးရတာပဲ။",
+        "Online exam ဆိုရင် ခရီး မလိုဘူး။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Certification Strategy",
+      "question": "CKA ကို အခုမယူသင့်တဲ့ အကြောင်းပြချက် ဖြစ်နိုင်တာက case အရ?",
+      "options": [
+        "Kubernetes production အတွေ့အကြုံ မရှိသေးရင် လက်တွေ့ exam က ခက်ပြီး $445 fee ဆုံးနိုင်လို့",
+        "Kubernetes က သေသွားပြီး ဘယ်သူမှ မသုံးတော့လို့",
+        "CKA က multiple choice ပဲ ဖြစ်ပြီး လက်တွေ့ မဟုတ်လို့ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "CKA က တန်ဖိုးမရှိဘဲ DevOps role တွေမှာ မတောင်းဆိုကြလို့ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)"
+      ],
+      "answer": 0,
+      "explain": "CKA က တန်ဖိုးမြင့်ပေမယ့် အတွေ့အကြုံ မရှိရင် risk ကြီးတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — အတွေ့အကြုံ ရပြီးမှ ယူတာက အစဉ် မှန်တယ်။",
+        "Kubernetes က ဆက်သုံးနေတုန်းပဲ။",
+        "CKA က လက်တွေ့ exam ပဲ။",
+        "CKA က DevOps role မှာ တန်ဖိုးမြင့်တယ်လို့ case က ပြောတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Gap Analysis",
+      "question": "Blueprint ဖတ်တဲ့အခါ အရေးအကြီးဆုံး ကြည့်ရမှာက?",
+      "options": [
+        "Exam center တည်နေရာနဲ့ အချိန်ဇယား",
+        "Domain weight နဲ့ ကိုယ့် gap ကို တိုက်ကြည့်ပြီး အချိန်ခွဲပုံ ဆုံးဖြတ်တာ",
+        "စာမျက်နှာ အရေအတွက်နဲ့ font အရွယ်အစား",
+        "Exam company ရဲ့ သမိုင်းနဲ့ reputation။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ"
+      ],
+      "answer": 1,
+      "explain": "Blueprint က study plan ရဲ့ မြေပုံပဲ။",
+      "optionExplains": [
+        "Logistics က နောက်မှ စီစဉ်ရတဲ့ အရာပဲ။",
+        "မှန်တယ် — weight 25% domain က 10% ထက် ၂.၅ ဆ အရေးကြီးတယ်။",
+        "ပုံစံက အကြောင်းအရာနဲ့ မဆိုင်ဘူး။",
+        "Reputation က ရွေးချယ်မှုမှာ အချက်တစ်ခု ဖြစ်နိုင်ပေမယ့် plan အတွက် မဟုတ်ဘူး။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "မင်း target role အတွက် LFCS နဲ့ AWS SAA ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ — fee, HR filter, foundation တန်ဖိုး သုံးခုနဲ့ ချိန်ဆပြီး ဖြေပါ။",
+      "prompt": "Case Week 41 Q1: Choosing a certification — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Mock data မရှိသေးရင် ကိုယ့် gap ကို ဘယ်လို ခန့်မှန်းမလဲ၊ အဲဒီ ခန့်မှန်းချက်က ဘာကြောင့် မှားနိုင်လဲ။",
+      "prompt": "Case Week 41 Q2: Gap analysis without data — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

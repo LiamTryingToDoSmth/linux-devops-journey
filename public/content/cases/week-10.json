@@ -1,436 +1,583 @@
 {
- "week": 10,
- "title": "The Day an Old Root Certificate Expired",
- "subtitle": "ကိုယ့် certificate က အကောင်း၊ ဒါပေမယ့် user တချို့ ဝင်မရတော့ဘူး",
- "sourceType": "famous",
- "sourceName": "Let's Encrypt DST Root CA X3 expiration reports",
- "sourceUrl": "https://www.darkreading.com/cyber-risk/companies-face-issues-as-let-s-encrypt-root-certificate-expires",
- "complexity": "Medium",
- "summary": "2021 September 30 မှာ Let's Encrypt ရဲ့ နောက်ကွယ်က အဟောင်း root certificate DST Root CA X3 သက်တမ်းကုန်သွားတယ်။ Server တွေရဲ့ certificate က အကောင်းပဲ ဖြစ်ပေမယ့် ISRG Root X1 ကို မယုံတဲ့ device အဟောင်းတွေနဲ့ OpenSSL အဟောင်းသုံးတဲ့ client တွေက certificate error ပြပြီး ချိတ်မရတော့ဘူး။ Chain of trust ဆိုတာ ဘာလဲ၊ root တွေလည်း သက်တမ်းကုန်တတ်တယ်ဆိုတာ ဒီ case က သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "Let's Encrypt က 2015 မှာ စတင်တုန်းက သူ့ကိုယ်ပိုင် root ISRG Root X1 ကို browser/OS တွေက မယုံသေးဘူး — trust store ထဲ ဝင်ဖို့ နှစ်ချီ ကြာတယ်။ ဒါကြောင့် IdenTrust ရဲ့ DST Root CA X3 က cross-sign လုပ်ပေးခဲ့တယ် — device အဟောင်းတွေက DST ကို ယုံပြီးသားမို့ Let's Encrypt certificate တွေကို လက်ခံတယ်။ ဒါက chain of trust ရဲ့ လက်တွေ့ ပုံစံပါ — leaf → intermediate → root။",
-    "2021 September 30, 14:01 UTC လောက်မှာ DST Root CA X3 ကိုယ်တိုင် သက်တမ်းကုန်သွားတယ်။ အဲဒီနောက် ISRG Root X1 ကို မသိတဲ့ client တွေ — macOS 10.12.1 အောက်, iOS 10 အောက်, Android 7.1.1 အောက် (ဒါပေမယ့် Android ကိစ္စက သီးသန့်), Firefox 50 အောက် — က certificate warning ပြတယ်။ OpenSSL 1.0.2 လို library အဟောင်းတွေက ISRG ကို ယုံရင်တောင် chain ကို မှားယူပြီး 'certificate has expired' လို့ ပြောတယ်။ Shopify, Auth0 စတဲ့ service တွေမှာပါ ပြဿနာ တက်ခဲ့တယ်လို့ report တွေ ရှိတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2015 — Let's Encrypt စတင်၊ DST Root CA X3 cross-sign နဲ့ device အဟောင်းတွေပါ အလုပ်လုပ်တယ်။",
-    "2020 December — Let's Encrypt က Android အဟောင်းတွေအတွက် cross-sign အသစ် ကြေညာတယ် — Android က root expiry ကို မစစ်တဲ့အတွက် အဟောင်း Android တွေ ဆက်အလုပ်လုပ်မယ်။",
-    "2021 May 4 — Default chain ကို ISRG Root X1 (DST cross-signed) လမ်းကြောင်း ပြောင်းတယ်။",
-    "2021 September 30 14:01 UTC — DST Root CA X3 သက်တမ်းကုန်တယ်၊ client အဟောင်းတွေ စပျက်တယ်။",
-    "2021 October အစ — အဖွဲ့အစည်းတွေက trust store update, OpenSSL upgrade, chain ပြင်တာတွေ လုပ်ကြရတယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ပထမဆုံး 'certificate has expired' ဆိုတိုင်း ကိုယ့် leaf certificate ကုန်တယ်လို့ မယူဆပါနဲ့။ Chain တစ်ခုလုံးကို စစ်ပါ — leaf, intermediate, root တစ်ခုချင်းစီရဲ့ expiry ကို ကြည့်ပါ။ `openssl s_client -connect example.com:443 -showcerts` နဲ့ server က ပို့တဲ့ chain ကို မြင်ရတယ်။",
-    "ဒုတိယက 'ဘယ် client က ပျက်တာလဲ' လို့ မေးပါ — browser အသစ်မှာ ရပြီး API client အဟောင်းမှာ မရရင် ပြဿနာက server မှာ မဟုတ်ဘဲ client trust store မှာ ရှိတယ်။ ပြဿနာ ဘယ်ဘက်မှာ ရှိလဲ ခွဲတာက diagnosis ရဲ့ တစ်ဝက်ပါ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Chain building mechanism ကို နားလည်ပါ — client က leaf ကနေ root အထိ လမ်းကြောင်း ဆောက်တယ်၊ တစ်ခါတလေ လမ်းကြောင်း နှစ်ခု ရှိတယ် (ISRG တိုက်ရိုက် vs DST ကနေတစ်ဆင့်)။ Client ကောင်းကောင်းက valid လမ်းကြောင်းကို ရွေးတယ်၊ OpenSSL 1.0.2 က ပထမ တွေ့တဲ့ လမ်းကြောင်းမှာပဲ ရပ်ပြီး expired လို့ ပြောတယ်။ Software version က behavior ကို ဆုံးဖြတ်တယ် — magic မဟုတ်ဘူး။",
-    "Trust store ဆိုတာ OS/browser ထဲမှာ ကြိုထည့်ထားတဲ့ root CA စာရင်းပါ။ Device က update မရတော့ရင် trust store က အေးခဲသွားတယ် — root အသစ်တွေ မဝင်လာတော့ဘူး။ ဒါကြောင့် IoT device, printer, API client အဟောင်းတွေက ဒီလို expiry တွေမှာ အရင် ပျက်တယ်။",
-    "Firewall နဲ့ ဆက်စပ်ရင် — HTTPS က port 443 မှာ run တယ်၊ firewall က 443 ကို ပိတ်ထားရင် certificate ကောင်းလည်း ချိတ်မရဘူး။ Error အမျိုးအစား ခွဲပါ — connection timeout/refused ဆိုရင် network/firewall, certificate error ဆိုရင် TLS chain။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Client တွေကို update လုပ်ခိုင်းတာ: မှန်တဲ့ fix ဒါပေမယ့် user device ကို ကိုယ်က ထိန်းချုပ်လို့ မရဘူး။ Option B — Server က alternate (short) chain ပို့တာ: OpenSSL အဟောင်းတွေ ပြန်ရမယ် ဒါပေမယ့် Android အဟောင်းတွေ ပျက်သွားမယ်။ Option C — နှစ်ခုလုံး လုပ်ပြီး user တွေကို လမ်းညွှန်တာ: အချိန်ကုန်ပေမယ့် အကောင်းဆုံး။",
-    "ဒီ trade-off ကို ကိန်းဂဏန်းနဲ့ ကြည့်ရင် — အဲဒီအချိန်က Android အဟောင်း (7.1.1 အောက်) က Android device ရဲ့ သုံးပုံတစ်ပုံလောက် ရှိတယ်လို့ Let's Encrypt က ပြောခဲ့တယ်။ အဲဒီလောက် user ကို စွန့်ပစ်လို့ မရလို့ cross-sign trick ကို သုံးခဲ့တာ — ဒါပေမယ့် အဲဒီ trick ကိုယ်တိုင်က OpenSSL အဟောင်းတွေကို ပျက်စေခဲ့တယ်။ ဖြေရှင်းချက်တိုင်းမှာ ဈေးရှိတယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "Let's Encrypt က cross-sign အသစ်နဲ့ Android အဟောင်းတွေကို 2024 September အထိ ဆက်အလုပ်လုပ်စေခဲ့တယ်။ Server admin တွေဘက်က လုပ်ရတာက — client library တွေ update (OpenSSL 1.1.0+), trust store မှာ ISRG Root X1 ရှိလား စစ်, လိုအပ်ရင် server chain ကို ပြင်တာပါ။",
-    "ကိုယ့် site အတွက်ဆိုရင် certbot renewal ကို auto ထားပြီး `certbot renew --dry-run` နဲ့ စမ်းတာ၊ certificate expiry ကို monitor လုပ်တာ (၃၀ ရက် ကြိုသတိပေး) က ဒီ case ရဲ့ လက်တွေ့ သင်ခန်းစာပါ။ Leaf က ရက် ၉၀ ပဲ ခံတာမို့ renewal ပျက်ရင် ၃ လအတွင်း site ကျမယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Root expiry က ကြိုသိနိုင်တဲ့ ပြဿနာပါ — ရက်စွဲက certificate ထဲမှာ နှစ်ပေါင်းများစွာ ကြိုရေးထားတယ်။ ဒါပေမယ့် 'ကြိုသိတယ်' နဲ့ 'အဆင်သင့်ဖြစ်တယ်' က မတူဘူး — client ထောင်ပေါင်းများစွာရဲ့ trust store ကို update လုပ်ရတာက ကိုယ့်ထိန်းချုပ်မှုအောက်မှာ မရှိဘူး။ ဒါက distributed system ရဲ့ သဘောပါ။",
-    "Failure mode ကို ကြည့်ရင် — server က လုံးဝ အကောင်း၊ ဒါပေမယ့် user တချို့ ဝင်မရဘူး။ Monitoring က server ကိုပဲ စစ်ရင် 'အကုန် အဆင်ပြေတယ်' လို့ ပြမယ်။ User ဘက်ကနေ စစ်တဲ့ synthetic check (တခြား network ကနေ HTTPS ချိတ်ကြည့်တာ) မှ ဒီပြဿနာကို မြင်ရတယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က chain of trust ရဲ့ အပေါ်ဆုံး အလွှာ သက်တမ်းကုန်တာပါ — leaf ကို renew လုပ်နေရုံနဲ့ မလုံလောက်ဘူး၊ chain တစ်ခုလုံးကို နားလည်ရမယ်။ Lesson ၁ — certificate ဆိုတာ ဖိုင်တစ်ခု မဟုတ်ဘူး၊ chain တစ်ခု။ Lesson ၂ — client အဟောင်းတွေက အမြဲ ရှိတယ်၊ update မရတဲ့ device တွေက အရင် ပျက်တယ်။ Lesson ၃ — expiry ရက်စွဲတွေကို calendar ထဲ ထည့်ပြီး ကြိုပြင်ပါ။",
-    "နောက်ထပ် lesson — ကိုယ့် server ကို monitor လုပ်တာနဲ့ user အတွေ့အကြုံကို monitor လုပ်တာ မတူဘူး။ 'Server up' နဲ့ 'user ဝင်လို့ရတယ်' ကြားမှာ DNS, TLS chain, firewall ဆိုတဲ့ အလွှာတွေ ရှိသေးတယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'Certificate က ဘာကို သက်သေပြတာလဲ — encryption လား identity လား?' — နှစ်ခုလုံး ဖြစ်ပြီး chain က identity ကို သက်သေပြတာ။",
-    "'ကိုယ့် cert က အကောင်းပဲ၊ user က error မြင်ရရင် ဘယ်သူ့ ပြဿနာလဲ?' — ownership ကို စမ်းတာပါ၊ user ဘက်က ပျက်လည်း ကိုယ့် ပြဿနာပဲ။",
-    "'ရက် ၉၀ cert က အန္တရာယ်များလား ရှည်တဲ့ cert က ကောင်းလား?' — automation ရှိရင် တိုတဲ့ cert က လုံခြုံရေး ပိုကောင်းတယ်၊ မရှိရင် ရှည်တာက သက်သာတယ်။",
-    "'Firewall မှာ 443 ပဲ ဖွင့်ထားရင် လုံလောက်ပြီလား?' — port ဖွင့်တာနဲ့ service လုံခြုံတာ မတူဘူး။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ VPN user တွေထဲမှာ phone အဟောင်းသုံးတဲ့သူတွေ ရှိနိုင်တယ် — Android version အဟောင်းတွေမှာ certificate ပြဿနာ တက်နိုင်တယ်။ App က TLS error ပြရင် server cert ပဲ မစစ်ဘဲ client version ကိုပါ မေးပါ။",
-    "ကိုယ့် domain တွေမှာ Let's Encrypt သုံးနေရင် renewal auto ဖြစ်လား၊ expiry alert ရှိလား စစ်ပါ။ Cloudflare ကနေတစ်ဆင့် သွားတဲ့ service တွေမှာ Cloudflare က cert ကို ကိုင်ထားပေမယ့် origin server cert က သီးသန့် ကုန်နိုင်သေးတယ် — အလွှာနှစ်ခုလုံးကို သိထားပါ။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Chain of Trust",
-   "question": "Certificate chain ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Leaf → intermediate → root အထိ လက်မှတ်ထိုး ဆက်သွယ်မှု",
-    "Password စာရင်း",
-    "Server အများကြီး ချိတ်ထားတာ",
-    "Backup file တွေ"
-   ],
-   "answer": 0,
-   "explain": "Leaf ကို intermediate က ထိုး၊ intermediate ကို root က ထိုး။ Client က root ကို ယုံရင် chain တစ်ခုလုံး ယုံတယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Root CA",
-   "question": "DST Root CA X3 က ဘယ်သူ့ရဲ့ root လဲ?",
-   "options": [
-    "Let's Encrypt ကိုယ်ပိုင်",
-    "IdenTrust ရဲ့ root၊ Let's Encrypt ကို cross-sign လုပ်ပေးခဲ့တာ",
-    "Google ရဲ့ root",
-    "Cloudflare ရဲ့ root"
-   ],
-   "answer": 1,
-   "explain": "ISRG Root X1 က Let's Encrypt ကိုယ်ပိုင်၊ DST က IdenTrust ရဲ့။ Cross-sign ကြောင့် device အဟောင်းတွေ အလုပ်လုပ်ခဲ့တာ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Expiry",
-   "question": "DST Root CA X3 သက်တမ်းကုန်တဲ့ ရက်က?",
-   "options": [
-    "2019 July 29",
-    "2020 May 30",
-    "2021 September 30",
-    "2024 July 19"
-   ],
-   "answer": 2,
-   "explain": "2021 Sep 30 14:01 UTC လောက်။ 2020 May 30 က AddTrust root ကုန်တဲ့ ရက်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Clients",
-   "question": "ဘယ် client တွေ အဓိက ပျက်ခဲ့လဲ?",
-   "options": [
-    "Windows 11",
-    "iPhone အသစ်တွေ",
-    "Browser အသစ်တွေ",
-    "ISRG Root X1 ကို မယုံတဲ့ device အဟောင်းနဲ့ OpenSSL အဟောင်း client တွေ"
-   ],
-   "answer": 3,
-   "explain": "Trust store အေးခဲနေတဲ့ client တွေပဲ ပျက်တယ်။ Modern client တွေ အဆင်ပြေတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "OpenSSL",
-   "question": "OpenSSL 1.0.2 က ဘာကြောင့် ISRG ကို ယုံရင်တောင် ပျက်တာလဲ?",
-   "options": [
-    "Chain building က expired လမ်းကြောင်းမှာ ရပ်ပြီး alternate ကို မစမ်းလို့",
-    "Internet မရှိလို့",
-    "Password မှားလို့",
-    "Disk ပြည့်လို့"
-   ],
-   "answer": 0,
-   "explain": "Alternate chain ကို မရွေးတတ်တဲ့ bug/behavior ကြောင့်။ 1.1.0+ က ပြင်ပြီးသား။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Android",
-   "question": "Android အဟောင်းတွေ ဘာကြောင့် ဆက်အလုပ်လုပ်ခဲ့လဲ?",
-   "options": [
-    "Android က certificate မစစ်လို့",
-    "Android က trust anchor ရဲ့ expiry ကို မစစ်ဘဲ cross-sign အသစ်ကို လက်ခံလို့",
-    "Google က ပြင်ပေးလို့",
-    "VPN သုံးလို့"
-   ],
-   "answer": 1,
-   "explain": "Android က root expiry ကို enforce မလုပ်တဲ့ အချက်ကို Let's Encrypt က အသုံးချခဲ့တာ။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "TLS Basics",
-   "question": "Certificate က သက်သေပြတာ ဘာတွေလဲ?",
-   "options": [
-    "User password",
-    "Disk space",
-    "Server identity နဲ့ encryption အတွက် public key",
-    "Server မြန်တယ်ဆိုတာ"
-   ],
-   "answer": 2,
-   "explain": "Identity + public key။ Encryption က TLS handshake က လုပ်တာ။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Renewal",
-   "question": "Let's Encrypt leaf certificate သက်တမ်းက?",
-   "options": [
-    "၅ နှစ်",
-    "သက်တမ်း မရှိ",
-    "၁ နှစ်",
-    "ရက် ၉၀"
-   ],
-   "answer": 3,
-   "explain": "ရက် ၉၀ — ဒါကြောင့် auto-renewal မရှိရင် site ကျမယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Renewal",
-   "question": "Auto-renewal စမ်းဖို့ command က?",
-   "options": [
-    "certbot renew --dry-run",
-    "nginx -t",
-    "df -h",
-    "systemctl status"
-   ],
-   "answer": 0,
-   "explain": "Dry-run က တကယ် မပြောင်းဘဲ renewal အလုပ်လုပ်လား စမ်းတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "'certificate has expired' မြင်ရင် ပထမဆုံး ဘာစစ်မလဲ?",
-   "options": [
-    "Server reboot",
-    "Chain တစ်ခုလုံး (leaf/intermediate/root) ရဲ့ expiry နဲ့ ဘယ် client က ပျက်တာလဲ",
-    "Firewall ပိတ်",
-    "DNS ဖျက်"
-   ],
-   "answer": 1,
-   "explain": "Leaf အကောင်းဖြစ်ပြီး root/intermediate ကုန်နေနိုင်တယ်။ Client ဘက်လည်း စစ်ရမယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Trust Store",
-   "question": "Trust store ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Backup folder",
-    "Firewall rule",
-    "OS/browser ထဲ ကြိုထည့်ထားတဲ့ ယုံကြည်ရတဲ့ root CA စာရင်း",
-    "Password သိမ်းတဲ့နေရာ"
-   ],
-   "answer": 2,
-   "explain": "Device update မရရင် trust store အေးခဲသွားတယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Firewall",
-   "question": "HTTPS အတွက် firewall မှာ ဖွင့်ရမယ့် port က?",
-   "options": [
-    "3306",
-    "22",
-    "80 ပဲ",
-    "443"
-   ],
-   "answer": 3,
-   "explain": "443 = HTTPS။ 22 = SSH, 3306 = MySQL (public မဖွင့်သင့်)။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Firewall",
-   "question": "UFW မှာ လိုတဲ့ port ပဲ ဖွင့်တာကို ဘာခေါ်လဲ?",
-   "options": [
-    "Least privilege / default deny",
-    "Load balancing",
-    "Caching",
-    "Open everything"
-   ],
-   "answer": 0,
-   "explain": "Default deny + လိုတာပဲ allow က အခြေခံ လုံခြုံရေး principle။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Private Key",
-   "question": "Private key ကို ဘယ်လို ထားသင့်လဲ?",
-   "options": [
-    "Git ထဲ တင်",
-    "Server ပေါ်မှာပဲ permission 600 နဲ့ ထား",
-    "User တွေကို မျှပေး",
-    "Website မှာ ပြထား"
-   ],
-   "answer": 1,
-   "explain": "Private key ပေါက်ရင် site အတု လုပ်လို့ရတယ်။ 600 + server ပေါ်မှာပဲ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "Alternate short chain ပို့ရင် ဘယ်သူတွေ ပျက်မလဲ?",
-   "options": [
-    "ဘယ်သူမှ မပျက်",
-    "OpenSSL အဟောင်း",
-    "Android အဟောင်း (DST cross-sign လိုတဲ့သူတွေ)",
-    "Browser အသစ်"
-   ],
-   "answer": 2,
-   "explain": "Trade-off ပါ — တစ်ဖက်ကို ကယ်ရင် တစ်ဖက် ပျက်တယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Android အဟောင်း user က သုံးပုံတစ်ပုံ ရှိရင် user ၃၀၀၀ ရှိတဲ့ service မှာ ဘယ်လောက် ထိမလဲ?",
-   "options": [
-    "၃၀၀၀ လုံး",
-    "တစ်ယောက်မှ မထိ",
-    "၁၀၀",
-    "၁၀၀၀ လောက်"
-   ],
-   "answer": 3,
-   "explain": "3000 ÷ 3 = 1000။ ဒါကြောင့် စွန့်ပစ်လို့ မရခဲ့တာ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "Server monitor က 'up' ပြပေမယ့် user ဝင်မရတဲ့ အခြေအနေက?",
-   "options": [
-    "TLS chain ပြဿနာ client ဘက်မှာ ဖြစ်နေတာ",
-    "Server ပျက်တာ",
-    "Disk ပြည့်တာ",
-    "CPU 100%"
-   ],
-   "answer": 0,
-   "explain": "Server-side check က client-side TLS ပြဿနာကို မမြင်ရဘူး။ Synthetic check လိုတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Cross-sign",
-   "question": "Cross-sign ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Certificate ဖျက်တာ",
-    "Root အသစ်ကို root အဟောင်းက လက်မှတ်ထိုးပေးတာ",
-    "Password နှစ်ခု သုံးတာ",
-    "Server နှစ်လုံး ချိတ်တာ"
-   ],
-   "answer": 1,
-   "explain": "အဟောင်း root က အသစ်ကို ယုံပေးလို့ device အဟောင်းတွေ လက်ခံတယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "tf",
-   "topic": "Expiry",
-   "question": "Root certificate တွေလည်း သက်တမ်းကုန်တတ်လား?",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "Root တွေမှာလည်း notAfter ရှိတယ် — DST က သက်သေပဲ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Connection timeout နဲ့ certificate error ကွာခြားချက်က?",
-   "options": [
-    "Timeout = cert၊ cert error = network",
-    "ဘာမှ မကွာ",
-    "Timeout = network/firewall၊ cert error = TLS chain",
-    "နှစ်ခုလုံး တူတယ်"
-   ],
-   "answer": 2,
-   "explain": "Error အမျိုးအစားက အလွှာကို ပြောပြတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Renewal",
-   "question": "Certificate expiry alert ကို ဘယ်လောက် ကြိုထားသင့်လဲ?",
-   "options": [
-    "၁ နှစ် ကြို",
-    "မလိုဘူး",
-    "ကုန်တဲ့နေ့မှ",
-    "၃၀ ရက် လောက် ကြိုပြီး"
-   ],
-   "answer": 3,
-   "explain": "ရက် ၉၀ cert အတွက် ၃၀ ရက် ကြိုသတိပေးရင် ပြင်ချိန် ရတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Security",
-   "question": "SSH password login ပိတ်ပြီး key ပဲ ထားတဲ့ အကျိုးက?",
-   "options": [
-    "Brute force password တိုက်ခိုက်မှု ပျောက်သွားတယ်",
-    "Server မြန်တယ်",
-    "Disk သက်သာတယ်",
-    "Certificate ရတယ်"
-   ],
-   "answer": 0,
-   "explain": "Key-only က password guessing ကို လုံးဝ ဖယ်ရှားတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "API client အဟောင်းက cert error ပြပြီး browser မှာ ရနေရင် ပြဿနာ ဘယ်မှာလဲ?",
-   "options": [
-    "Server leaf ကုန်တယ်",
-    "Client ရဲ့ trust store / library အဟောင်း",
-    "DNS",
-    "Firewall"
-   ],
-   "answer": 1,
-   "explain": "Browser ရနေတာက server chain အလုပ်လုပ်တယ်လို့ ပြတယ် — client ဘက်ကို စစ်ရမယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Principle",
-   "question": "ဒီ case ရဲ့ အဓိက principle က?",
-   "options": [
-    "HTTPS မလိုဘူး",
-    "Certificate က ဖိုင်တစ်ခုပဲ",
-    "Chain တစ်ခုလုံးနဲ့ client ဘက်ကိုပါ နားလည်ရမယ် — there is no magic",
-    "အဟောင်းတွေ စွန့်ပစ်လိုက်"
-   ],
-   "answer": 2,
-   "explain": "Mechanism ကို နားလည်မှ diagnosis မှန်တယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် domain ရဲ့ certificate chain ကို ဘယ်လို စစ်မလဲ — command နဲ့ ကြည့်ရမယ့် အချက်တွေ ရေးပြပါ။",
-   "prompt": "Case Week 10 Q1: Inspecting a certificate chain — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "User တချို့က 'site ဝင်မရဘူး' လို့ ပြောပြီး ကိုယ့်ဆီမှာ ရနေရင် ဘယ်လို investigate လုပ်မလဲ?",
-   "prompt": "Case Week 10 Q2: Works for me debugging — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 10,
+  "title": "The Day an Old Root Certificate Expired",
+  "subtitle": "ကိုယ့် certificate က အကောင်း၊ ဒါပေမယ့် user တချို့ ဝင်မရတော့ဘူး",
+  "sourceType": "famous",
+  "sourceName": "Let's Encrypt DST Root CA X3 expiration reports",
+  "sourceUrl": "https://www.darkreading.com/cyber-risk/companies-face-issues-as-let-s-encrypt-root-certificate-expires",
+  "complexity": "Medium",
+  "summary": "2021 September 30 မှာ Let's Encrypt ရဲ့ နောက်ကွယ်က အဟောင်း root certificate DST Root CA X3 သက်တမ်းကုန်သွားတယ်။ Server တွေရဲ့ certificate က အကောင်းပဲ ဖြစ်ပေမယ့် ISRG Root X1 ကို မယုံတဲ့ device အဟောင်းတွေနဲ့ OpenSSL အဟောင်းသုံးတဲ့ client တွေက certificate error ပြပြီး ချိတ်မရတော့ဘူး။ Chain of trust ဆိုတာ ဘာလဲ၊ root တွေလည်း သက်တမ်းကုန်တတ်တယ်ဆိုတာ ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Let's Encrypt က 2015 မှာ စတင်တုန်းက သူ့ကိုယ်ပိုင် root ISRG Root X1 ကို browser/OS တွေက မယုံသေးဘူး — trust store ထဲ ဝင်ဖို့ နှစ်ချီ ကြာတယ်။ ဒါကြောင့် IdenTrust ရဲ့ DST Root CA X3 က cross-sign လုပ်ပေးခဲ့တယ် — device အဟောင်းတွေက DST ကို ယုံပြီးသားမို့ Let's Encrypt certificate တွေကို လက်ခံတယ်။ ဒါက chain of trust ရဲ့ လက်တွေ့ ပုံစံပါ — leaf → intermediate → root။",
+        "2021 September 30, 14:01 UTC လောက်မှာ DST Root CA X3 ကိုယ်တိုင် သက်တမ်းကုန်သွားတယ်။ အဲဒီနောက် ISRG Root X1 ကို မသိတဲ့ client တွေ — macOS 10.12.1 အောက်, iOS 10 အောက်, Android 7.1.1 အောက် (ဒါပေမယ့် Android ကိစ္စက သီးသန့်), Firefox 50 အောက် — က certificate warning ပြတယ်။ OpenSSL 1.0.2 လို library အဟောင်းတွေက ISRG ကို ယုံရင်တောင် chain ကို မှားယူပြီး 'certificate has expired' လို့ ပြောတယ်။ Shopify, Auth0 စတဲ့ service တွေမှာပါ ပြဿနာ တက်ခဲ့တယ်လို့ report တွေ ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2015 — Let's Encrypt စတင်၊ DST Root CA X3 cross-sign နဲ့ device အဟောင်းတွေပါ အလုပ်လုပ်တယ်။",
+        "2020 December — Let's Encrypt က Android အဟောင်းတွေအတွက် cross-sign အသစ် ကြေညာတယ် — Android က root expiry ကို မစစ်တဲ့အတွက် အဟောင်း Android တွေ ဆက်အလုပ်လုပ်မယ်။",
+        "2021 May 4 — Default chain ကို ISRG Root X1 (DST cross-signed) လမ်းကြောင်း ပြောင်းတယ်။",
+        "2021 September 30 14:01 UTC — DST Root CA X3 သက်တမ်းကုန်တယ်၊ client အဟောင်းတွေ စပျက်တယ်။",
+        "2021 October အစ — အဖွဲ့အစည်းတွေက trust store update, OpenSSL upgrade, chain ပြင်တာတွေ လုပ်ကြရတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး 'certificate has expired' ဆိုတိုင်း ကိုယ့် leaf certificate ကုန်တယ်လို့ မယူဆပါနဲ့။ Chain တစ်ခုလုံးကို စစ်ပါ — leaf, intermediate, root တစ်ခုချင်းစီရဲ့ expiry ကို ကြည့်ပါ။ `openssl s_client -connect example.com:443 -showcerts` နဲ့ server က ပို့တဲ့ chain ကို မြင်ရတယ်။",
+        "ဒုတိယက 'ဘယ် client က ပျက်တာလဲ' လို့ မေးပါ — browser အသစ်မှာ ရပြီး API client အဟောင်းမှာ မရရင် ပြဿနာက server မှာ မဟုတ်ဘဲ client trust store မှာ ရှိတယ်။ ပြဿနာ ဘယ်ဘက်မှာ ရှိလဲ ခွဲတာက diagnosis ရဲ့ တစ်ဝက်ပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Chain building mechanism ကို နားလည်ပါ — client က leaf ကနေ root အထိ လမ်းကြောင်း ဆောက်တယ်၊ တစ်ခါတလေ လမ်းကြောင်း နှစ်ခု ရှိတယ် (ISRG တိုက်ရိုက် vs DST ကနေတစ်ဆင့်)။ Client ကောင်းကောင်းက valid လမ်းကြောင်းကို ရွေးတယ်၊ OpenSSL 1.0.2 က ပထမ တွေ့တဲ့ လမ်းကြောင်းမှာပဲ ရပ်ပြီး expired လို့ ပြောတယ်။ Software version က behavior ကို ဆုံးဖြတ်တယ် — magic မဟုတ်ဘူး။",
+        "Trust store ဆိုတာ OS/browser ထဲမှာ ကြိုထည့်ထားတဲ့ root CA စာရင်းပါ။ Device က update မရတော့ရင် trust store က အေးခဲသွားတယ် — root အသစ်တွေ မဝင်လာတော့ဘူး။ ဒါကြောင့် IoT device, printer, API client အဟောင်းတွေက ဒီလို expiry တွေမှာ အရင် ပျက်တယ်။",
+        "Firewall နဲ့ ဆက်စပ်ရင် — HTTPS က port 443 မှာ run တယ်၊ firewall က 443 ကို ပိတ်ထားရင် certificate ကောင်းလည်း ချိတ်မရဘူး။ Error အမျိုးအစား ခွဲပါ — connection timeout/refused ဆိုရင် network/firewall, certificate error ဆိုရင် TLS chain။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Client တွေကို update လုပ်ခိုင်းတာ: မှန်တဲ့ fix ဒါပေမယ့် user device ကို ကိုယ်က ထိန်းချုပ်လို့ မရဘူး။ Option B — Server က alternate (short) chain ပို့တာ: OpenSSL အဟောင်းတွေ ပြန်ရမယ် ဒါပေမယ့် Android အဟောင်းတွေ ပျက်သွားမယ်။ Option C — နှစ်ခုလုံး လုပ်ပြီး user တွေကို လမ်းညွှန်တာ: အချိန်ကုန်ပေမယ့် အကောင်းဆုံး။",
+        "ဒီ trade-off ကို ကိန်းဂဏန်းနဲ့ ကြည့်ရင် — အဲဒီအချိန်က Android အဟောင်း (7.1.1 အောက်) က Android device ရဲ့ သုံးပုံတစ်ပုံလောက် ရှိတယ်လို့ Let's Encrypt က ပြောခဲ့တယ်။ အဲဒီလောက် user ကို စွန့်ပစ်လို့ မရလို့ cross-sign trick ကို သုံးခဲ့တာ — ဒါပေမယ့် အဲဒီ trick ကိုယ်တိုင်က OpenSSL အဟောင်းတွေကို ပျက်စေခဲ့တယ်။ ဖြေရှင်းချက်တိုင်းမှာ ဈေးရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Let's Encrypt က cross-sign အသစ်နဲ့ Android အဟောင်းတွေကို 2024 September အထိ ဆက်အလုပ်လုပ်စေခဲ့တယ်။ Server admin တွေဘက်က လုပ်ရတာက — client library တွေ update (OpenSSL 1.1.0+), trust store မှာ ISRG Root X1 ရှိလား စစ်, လိုအပ်ရင် server chain ကို ပြင်တာပါ။",
+        "ကိုယ့် site အတွက်ဆိုရင် certbot renewal ကို auto ထားပြီး `certbot renew --dry-run` နဲ့ စမ်းတာ၊ certificate expiry ကို monitor လုပ်တာ (၃၀ ရက် ကြိုသတိပေး) က ဒီ case ရဲ့ လက်တွေ့ သင်ခန်းစာပါ။ Leaf က ရက် ၉၀ ပဲ ခံတာမို့ renewal ပျက်ရင် ၃ လအတွင်း site ကျမယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Root expiry က ကြိုသိနိုင်တဲ့ ပြဿနာပါ — ရက်စွဲက certificate ထဲမှာ နှစ်ပေါင်းများစွာ ကြိုရေးထားတယ်။ ဒါပေမယ့် 'ကြိုသိတယ်' နဲ့ 'အဆင်သင့်ဖြစ်တယ်' က မတူဘူး — client ထောင်ပေါင်းများစွာရဲ့ trust store ကို update လုပ်ရတာက ကိုယ့်ထိန်းချုပ်မှုအောက်မှာ မရှိဘူး။ ဒါက distributed system ရဲ့ သဘောပါ။",
+        "Failure mode ကို ကြည့်ရင် — server က လုံးဝ အကောင်း၊ ဒါပေမယ့် user တချို့ ဝင်မရဘူး။ Monitoring က server ကိုပဲ စစ်ရင် 'အကုန် အဆင်ပြေတယ်' လို့ ပြမယ်။ User ဘက်ကနေ စစ်တဲ့ synthetic check (တခြား network ကနေ HTTPS ချိတ်ကြည့်တာ) မှ ဒီပြဿနာကို မြင်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က chain of trust ရဲ့ အပေါ်ဆုံး အလွှာ သက်တမ်းကုန်တာပါ — leaf ကို renew လုပ်နေရုံနဲ့ မလုံလောက်ဘူး၊ chain တစ်ခုလုံးကို နားလည်ရမယ်။ Lesson ၁ — certificate ဆိုတာ ဖိုင်တစ်ခု မဟုတ်ဘူး၊ chain တစ်ခု။ Lesson ၂ — client အဟောင်းတွေက အမြဲ ရှိတယ်၊ update မရတဲ့ device တွေက အရင် ပျက်တယ်။ Lesson ၃ — expiry ရက်စွဲတွေကို calendar ထဲ ထည့်ပြီး ကြိုပြင်ပါ။",
+        "နောက်ထပ် lesson — ကိုယ့် server ကို monitor လုပ်တာနဲ့ user အတွေ့အကြုံကို monitor လုပ်တာ မတူဘူး။ 'Server up' နဲ့ 'user ဝင်လို့ရတယ်' ကြားမှာ DNS, TLS chain, firewall ဆိုတဲ့ အလွှာတွေ ရှိသေးတယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Certificate က ဘာကို သက်သေပြတာလဲ — encryption လား identity လား?' — နှစ်ခုလုံး ဖြစ်ပြီး chain က identity ကို သက်သေပြတာ။",
+        "'ကိုယ့် cert က အကောင်းပဲ၊ user က error မြင်ရရင် ဘယ်သူ့ ပြဿနာလဲ?' — ownership ကို စမ်းတာပါ၊ user ဘက်က ပျက်လည်း ကိုယ့် ပြဿနာပဲ။",
+        "'ရက် ၉၀ cert က အန္တရာယ်များလား ရှည်တဲ့ cert က ကောင်းလား?' — automation ရှိရင် တိုတဲ့ cert က လုံခြုံရေး ပိုကောင်းတယ်၊ မရှိရင် ရှည်တာက သက်သာတယ်။",
+        "'Firewall မှာ 443 ပဲ ဖွင့်ထားရင် လုံလောက်ပြီလား?' — port ဖွင့်တာနဲ့ service လုံခြုံတာ မတူဘူး။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ VPN user တွေထဲမှာ phone အဟောင်းသုံးတဲ့သူတွေ ရှိနိုင်တယ် — Android version အဟောင်းတွေမှာ certificate ပြဿနာ တက်နိုင်တယ်။ App က TLS error ပြရင် server cert ပဲ မစစ်ဘဲ client version ကိုပါ မေးပါ။",
+        "ကိုယ့် domain တွေမှာ Let's Encrypt သုံးနေရင် renewal auto ဖြစ်လား၊ expiry alert ရှိလား စစ်ပါ။ Cloudflare ကနေတစ်ဆင့် သွားတဲ့ service တွေမှာ Cloudflare က cert ကို ကိုင်ထားပေမယ့် origin server cert က သီးသန့် ကုန်နိုင်သေးတယ် — အလွှာနှစ်ခုလုံးကို သိထားပါ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Chain of Trust",
+      "question": "Leaf cert က သက်တမ်းကျန်သေးတယ်၊ ဒါပေမယ့် client က 'expired' ပြောတယ်။ Chain မှာ ဘယ်အလွှာကို သံသယရှိရမလဲ?",
+      "options": [
+        "Leaf ရဲ့ private key က အလိုအလျောက် သက်တမ်းကုန်သွားတာ",
+        "Domain နာမည်က DNS ကနေ ပျောက်သွားတာ",
+        "Intermediate/root သက်တမ်းကုန် ဒါမှမဟုတ် expired လမ်းရွေးမိတာ",
+        "Server port 443 က firewall မှာ ပိတ်သွားတာ"
+      ],
+      "answer": 2,
+      "explain": "Certificate က ဖိုင်တစ်ခုမဟုတ်ဘဲ chain တစ်ခုပါ — အလွှာတိုင်း သက်တမ်းရှိတယ်။",
+      "optionExplains": [
+        "Private key မှာ expiry မရှိဘူး၊ cert မှာပဲ ရှိတယ်။ Key mismatch case မှာတော့ handshake error သီးခြား ပြတယ်။",
+        "DNS ပျောက်ရင် resolve error ပြပြီး cert error မပြဘူး။ Domain ပျောက်တဲ့ case မှာ DNS က အဓိက ဖြစ်တယ်။",
+        "DST root ကုန်သွားတာက leaf ကောင်းနေပေမယ့် chain ကို ပျက်စေခဲ့တယ်။",
+        "443 ပိတ်ရင် timeout/refused ပြပြီး expired မပြဘူး။ Firewall case မှာ port ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Cross-Sign Purpose",
+      "question": "Let's Encrypt အစောပိုင်းမှာ DST cross-sign ဘာကြောင့် လိုခဲ့တာလဲ၊ ISRG root ရှိပြီးသားပဲ မဟုတ်လား?",
+      "options": [
+        "ISRG ကို မယုံသေးလို့ DST cross-sign လိုခဲ့တာ",
+        "ISRG root က encryption လုပ်လို့ မရသေးလို့",
+        "DST က server speed ကို မြန်စေလို့",
+        "Cross-sign က leaf သက်တမ်းကို ရှည်စေလို့"
+      ],
+      "answer": 0,
+      "explain": "Root အသစ် trust store ထဲ ဝင်ဖို့ နှစ်ချီကြာလို့ cross-sign က တံတားလုပ်ပေးတယ်။",
+      "optionExplains": [
+        "Device အဟောင်းတွေက DST ကို ယုံပြီးသားမို့ အဲဒီလမ်းကြောင်းကနေ LE cert ကို လက်ခံတယ်။",
+        "Encryption က leaf key/TLS က လုပ်ပြီး root က identity ကိုပဲ အာမခံတယ်။ Cipher ပြဿနာ case မှာ TLS config ကို စစ်ရတယ်။",
+        "Cross-sign က speed နဲ့ မဆိုင်ဘူး။ CDN/performance case မှာတော့ speed ကို သီးခြား စဉ်းစားရတယ်။",
+        "Leaf သက်တမ်းက CA policy အတိုင်း 90 ရက်ပဲ ဖြစ်ပြီး cross-sign က မရှည်စေဘူး။ Cert lifetime case မှာ policy ကို ကြည့်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Expiry Diagnosis",
+      "question": "2021 Sep 30 နောက်ပိုင်း browser အသစ်မှာ site ရပြီး API client အဟောင်းမှာ cert error ပြတယ်။ ပြဿနာ ဘယ်ဘက်မှာ ရှိဖို့များလဲ?",
+      "options": [
+        "Server leaf က အဲဒီနေ့မှာပဲ ကုန်သွားတာ",
+        "DNS record က client အဟောင်းအတွက် သီးခြား ဖြစ်နေတာ",
+        "Firewall က API client ကိုပဲ ရွေးပိတ်ထားတာ",
+        "Client trust store/library အဟောင်း ဖြစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "ဘယ် client က ပျက်လဲ မေးတာက diagnosis ရဲ့ တစ်ဝက်ပါ။",
+      "optionExplains": [
+        "Leaf ကုန်ရင် browser အသစ်မှာပါ error ပြမယ်။ Leaf တကယ်ကုန်တဲ့ case မှာ အားလုံး ပျက်တယ်။",
+        "DNS က client version အလိုက် မကွဲဘူး။ Split DNS setup မှာတော့ အဖြေ ကွဲနိုင်တယ်။",
+        "Firewall ပိတ်ရင် cert error မဟုတ်ဘဲ timeout ပြမယ်။ IP allowlist case မှာတော့ firewall က ဖြစ်နိုင်တယ်။",
+        "Modern client ရနေတာက server ကောင်းကြောင်း ပြပြီး အဟောင်း client ရဲ့ trust/chain-building က ပြဿနာ ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "OpenSSL Chain Building",
+      "question": "OpenSSL 1.0.2 က ISRG ကို ယုံရဲ့သားနဲ့ expired ပြောတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "ISRG root ကို trust store ကနေ ဖျက်ပစ်လိုက်လို့",
+        "Expired လမ်းကြောင်းမှာ ရပ်ပြီး alternate မစမ်းလို့",
+        "Server က leaf ကို မပို့တော့လို့",
+        "Client နာရီက အမြဲ မှားနေလို့"
+      ],
+      "answer": 1,
+      "explain": "Software version က chain ရွေးချယ်ပုံကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "Trust store မှာ ISRG ရှိရင်တောင် ရွေးချယ်ပုံ မှားရင် ပျက်တယ်။ Root မရှိတဲ့ device case မှာတော့ trust store က အကြောင်း ဖြစ်တယ်။",
+        "Alternate chain ရှိပေမယ့် အဟောင်း library က ပထမလမ်းကြောင်းမှာပဲ ရပ်တယ်။",
+        "Leaf မပို့ရင် browser အသစ်မှာပါ ပျက်မယ်။ Server config မှာ chain မပြည့်တဲ့ case မှာတော့ အဲဒါ ဖြစ်တယ်။",
+        "နာရီမှားရင် အားလုံး cert မှာ error ပြမယ်။ NTP drift case မှာတော့ နာရီက အဓိက ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Android Exception",
+      "question": "Android အဟောင်းတွေက DST ကုန်ပြီးနောက်လည်း ဆက်ရနေတယ်။ ဒါက Android က cert မစစ်လို့လား?",
+      "options": [
+        "ဟုတ်တယ် — Android က certificate ကို လုံးဝ မစစ်ဘူး",
+        "မဟုတ်ဘူး — Android က root expiry ကို enforce မလုပ်လို့",
+        "မဟုတ်ဘူး — Google က server ဘက်က ပြင်ပေးလိုက်တာ",
+        "ဟုတ်တယ် — Android က HTTP ကိုပဲ သုံးလို့"
+      ],
+      "answer": 1,
+      "explain": "Android ရဲ့ root expiry behavior ကို Let's Encrypt က အသုံးချပြီး cross-sign အသစ် ထုတ်ခဲ့တယ်။",
+      "optionExplains": [
+        "Cert လုံးဝ မစစ်ရင် MITM ကို ဖွင့်ပေးသလို ဖြစ်မယ်။ Insecure app config case မှာတော့ verification ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
+        "Leaf/intermediate ကို စစ်ပေမယ့် root expiry ကို မစစ်လို့ အဟောင်း Android တွေ ဆက်အလုပ်လုပ်တယ်။",
+        "Fix က Let's Encrypt cross-sign ဖြစ်ပြီး Google server ပြင်တာ မဟုတ်ဘူး။ Play Services update case မှာတော့ Google က ပြင်ပေးနိုင်တယ်။",
+        "Android app တွေက HTTPS သုံးပြီး cert စစ်တယ်။ Cleartext traffic ခွင့်ပြုထားတဲ့ app case မှာတော့ HTTP ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Certificate Purpose",
+      "question": "Certificate က encryption ကို သက်သေပြတာလား identity ကိုလား — Harry ရဲ့ မေးခွန်းကို ဘယ်လို ဖြေမလဲ?",
+      "options": [
+        "Encryption ပဲ — identity က DNS က သက်သေပြတာ",
+        "Identity ပဲ — encryption က password က လုပ်တာ",
+        "Speed ကို သက်သေပြပြီး server မြန်ကြောင်း အာမခံတာ",
+        "နှစ်ခုလုံး — identity နဲ့ public key ပါတာ"
+      ],
+      "answer": 3,
+      "explain": "Cert က 'ဒီ public key က ဒီ domain ပိုင်ရှင်ရဲ့' လို့ CA က အာမခံတာပါ။",
+      "optionExplains": [
+        "DNS က နာမည်ကို IP ပြောင်းရုံပဲ၊ ပိုင်ရှင်မှန်ကြောင်း မအာမခံဘူး။ DNSSEC case မှာတော့ DNS integrity က သက်ဆိုင်တယ်။",
+        "Encryption က TLS protocol/key exchange က လုပ်ပြီး password နဲ့ မဆိုင်ဘူး။ Login security case မှာ password က သက်ဆိုင်တယ်။",
+        "Cert က performance အာမခံချက် မပေးဘူး။ CDN case မှာတော့ speed ကို သီးခြား တိုင်းရတယ်။",
+        "Chain က identity ကို ချိတ်ပေးပြီး TLS handshake က အဲဒီ key နဲ့ encryption စတယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Short-Lived Certs",
+      "question": "Leaf က ရက် 90 ပဲ ခံတယ်။ Auto-renewal ရှိရင် ဒါက အားနည်းချက်လား အားသာချက်လား?",
+      "options": [
+        "အားသာချက် — key သက်တမ်းတိုပြီး automation လိုလို့",
+        "အားနည်းချက် အမြဲပဲ — ရှည်တဲ့ cert က အမြဲ ပိုလုံခြုံတာ",
+        "ဘာမှ မကွာဘူး — သက်တမ်းက security နဲ့ မဆိုင်ဘူး",
+        "အားသာချက် — renewal မလိုတော့လို့"
+      ],
+      "answer": 0,
+      "explain": "Automation ရှိရင် တိုတဲ့ cert က လုံခြုံရေး ပိုကောင်းတယ်။",
+      "optionExplains": [
+        "Key ပေါက်ရင်တောင် အသုံးချနိုင်တဲ့ window တိုပြီး renewal ကို စမ်းပြီးသား ဖြစ်နေတယ်။",
+        "ရှည်တဲ့ cert က key ပေါက်ရင် ကြာကြာ အန္တရာယ်ရှိတယ်။ Automation မရှိတဲ့ manual setup မှာတော့ ရှည်တာက သက်သာနိုင်တယ်။",
+        "သက်တမ်းက revocation/key compromise window ကို ထိတယ်။ Internal cert case မှာလည်း ဒီ trade-off ရှိတယ်။",
+        "တိုလို့ renewal ပိုလိုပြီး automation မရှိရင် site ကျမယ်။ Manual cert case မှာ ဒါက အန္တရာယ် ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Renewal Verification",
+      "question": "Certbot auto-renewal ထားထားတယ်၊ ဒါပေမယ့် တစ်ခါမှ မစမ်းဖူးဘူး။ အန္တရာယ်က ဘာလဲ၊ ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Auto-renewal က အမြဲ အောင်လို့ ဘာမှ မလုပ်သင့်ဘူး",
+        "Cert ကို လက်နဲ့ နေ့တိုင်း renew လုပ်သင့်တယ်",
+        "Dry-run စမ်းပြီး expiry alert ထားသင့်တယ်",
+        "TTL ကို တိုးထားရင် cert သက်တမ်း ရှည်သွားမယ်"
+      ],
+      "answer": 2,
+      "explain": "မစမ်းထားတဲ့ automation က backup လိုပဲ အာမခံချက် မရှိဘူး။",
+      "optionExplains": [
+        "DNS challenge/API token ပျက်ရင် auto-renewal က silent fail ဖြစ်နိုင်တယ်။ Managed cert (Cloudflare) case မှာတော့ provider က ကိုင်တွယ်တယ်။",
+        "နေ့တိုင်း လက်နဲ့ လုပ်တာက အမှားများပြီး မလိုဘူး။ Automation မရတဲ့ အထူး case မှာပဲ manual လုပ်ရတယ်။",
+        "Dry-run က တကယ်မပြောင်းဘဲ renewal လမ်းကြောင်း အလုပ်လုပ်လား သက်သေပြတယ်။",
+        "DNS TTL က cert သက်တမ်းနဲ့ မဆိုင်ဘူး။ IP migration case မှာတော့ TTL က အရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Chain Inspection",
+      "question": "Server က ပို့တဲ့ chain အပြည့်အစုံကို မြင်ပြီး အလွှာတိုင်း expiry စစ်ဖို့ ဘယ် tool က သင့်တော်လဲ?",
+      "options": [
+        "openssl s_client -showcerts နဲ့ ကြည့်တာ",
+        "dig host နဲ့ A record ကို ကြည့်တာ",
+        "ss -tlnp နဲ့ listening port ကို ကြည့်တာ",
+        "curl -I နဲ့ HTTP status ကိုပဲ ကြည့်တာ"
+      ],
+      "answer": 0,
+      "explain": "Chain ပြဿနာကို chain ကိုယ်တိုင် ကြည့်မှ မြင်ရတယ်။",
+      "optionExplains": [
+        "s_client က leaf/intermediate/root အလွှာတွေနဲ့ expiry ကို ပြတယ်။",
+        "Dig က DNS အဖြေပဲ ပြပြီး cert chain မပြဘူး။ Resolve ပြဿနာ case မှာ dig က မှန်တယ်။",
+        "ss က port/process ပဲ ပြတယ်။ App port လွဲတဲ့ case မှာ ss က မှန်တယ်။",
+        "Curl status က HTTP အလွှာပဲ ပြပြီး chain အသေးစိတ် မပါဘူး။ 502 diagnosis မှာ curl က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Trust Store Freeze",
+      "question": "IoT printer အဟောင်းက update မရတော့ဘူး။ Root expiry ဖြစ်ရင် ဘာကြောင့် အရင် ပျက်မှာလဲ?",
+      "options": [
+        "Printer က HTTPS ကို အမြဲ ပိတ်ထားလို့",
+        "IoT device က DNS မသုံးလို့",
+        "Trust store အေးခဲပြီး root အသစ် မဝင်လို့",
+        "Root အသစ်က printer ကို နှေးစေလို့"
+      ],
+      "answer": 2,
+      "explain": "Update မရတဲ့ device ရဲ့ trust store က အချိန်မှာ ရပ်နေတယ်။",
+      "optionExplains": [
+        "Printer တချို့က HTTPS သုံးပြီး cert စစ်တယ်။ HTTP-only device case မှာတော့ cert ပြဿနာ မရှိဘူး။",
+        "IoT device တွေလည်း DNS သုံးတတ်တယ်။ IP တိုက်ရိုက်သုံးတဲ့ case မှာတော့ DNS မသက်ဆိုင်ဘူး။",
+        "Root အဟောင်း ကုန်သွားရင် အသစ်ကို မသိတဲ့ device က chain ကို ယုံလို့ မရတော့ဘူး။",
+        "Root အသစ်က speed ကို မထိဘူး။ Firmware update case မှာတော့ performance ပြောင်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Firewall vs TLS",
+      "question": "User က connection timeout ရတယ်၊ cert error မဟုတ်ဘူး။ ဘယ်အလွှာကို အရင် သံသယရှိမလဲ?",
+      "options": [
+        "Certificate chain — root expiry ကို အရင် စစ်တာ",
+        "Network/firewall — 443 ရောက်မရောက် အရင် စစ်တာ",
+        "Private key permission — 600 ဖြစ်လား စစ်တာ",
+        "Leaf renewal — certbot dry-run အရင် လုပ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Error အမျိုးအစားက အလွှာကို ပြောပြတယ်။",
+      "optionExplains": [
+        "Chain ပြဿနာဆိုရင် cert error အတိအကျ ပြမယ်။ Expired error case မှာ chain က အရင် ဖြစ်တယ်။",
+        "Timeout က packet မရောက်တာဖြစ်ပြီး TLS handshake တောင် မစရသေးဘူး။",
+        "Key permission မှားရင် server က cert load မရဘဲ service ကျမယ်။ Server startup failure case မှာ key ကို စစ်ရတယ်။",
+        "Renewal ပြဿနာက expiry error အဖြစ် ပြမယ်။ သက်တမ်းနီးတဲ့ case မှာ dry-run က လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Least Privilege Firewall",
+      "question": "VPS မှာ 22, 80, 443 ပဲ လိုတယ်။ UFW design အမှန်က ဘာလဲ၊ ဘာကြောင့်လဲ?",
+      "options": [
+        "Default allow ထားပြီး သိတဲ့ ဆိုးတဲ့ port တွေပဲ ပိတ်တာ",
+        "Port အားလုံး ဖွင့်ထားပြီး app ကိုယ်တိုင် စစ်ခိုင်းတာ",
+        "443 ပဲ ဖွင့်ပြီး SSH ကို လုံးဝ ပိတ်ထားတာ အမြဲပဲ",
+        "Default deny ပြီး 22/80/443 ပဲ allow တာ"
+      ],
+      "answer": 3,
+      "explain": "Least privilege က လိုတာပဲ ဖွင့်ပြီး ကျန်တာ ပိတ်ထားတာပါ။",
+      "optionExplains": [
+        "Blocklist က မသိတဲ့ port/service ကို လွတ်သွားနိုင်တယ်။ Outbound filtering case မှာတော့ blocklist သုံးတတ်တယ်။",
+        "App က စစ်တာက network အလွှာ ကာကွယ်မှုကို မအစားထိုးဘူး။ Internal trusted network မှာတော့ ပိုဖွင့်ထားနိုင်တယ်။",
+        "SSH လိုရင် 22 ပိတ်ထားလို့ မရဘူး၊ console ပဲ ရှိရင် ဖြစ်နိုင်တယ်။ Immutable server case မှာတော့ SSH မလိုနိုင်ဘူး။",
+        "DB/admin port တွေ မပွင့်လို့ တိုက်ခိုက်စရာ မျက်နှာစာ နည်းတယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Private Key Handling",
+      "question": "Private key ကို backup အတွက် Git private repo ထဲ တင်ထားချင်တယ်။ ဘာကြောင့် မကောင်းလဲ၊ အစားထိုး ဘာလုပ်မလဲ?",
+      "options": [
+        "Private repo ဆိုရင် လုံးဝ လုံခြုံလို့ တင်လို့ ရတာ",
+        "Key ကို website မှာ ပြထားရင် user က စစ်နိုင်လို့ ကောင်းတာ",
+        "Key ကို team အားလုံးဆီ email ပို့ထားတာ အကောင်းဆုံး",
+        "Server ပေါ် 600 ထားပြီး encrypted backup သီးခြား သိမ်းတာ"
+      ],
+      "answer": 3,
+      "explain": "Private key ပေါက်ရင် identity ကိုယ်တိုင် ပေါက်တာပါ။",
+      "optionExplains": [
+        "Private repo လည်း account ပေါက်ရင် ပါသွားနိုင်တယ်။ Public key ကိုတော့ repo ထဲ တင်လို့ ရတယ်။",
+        "Public key ကို ပြလို့ ရပေမယ့် private key ကို ဘယ်တော့မှ မပြရဘူး။ Cert transparency case မှာ public အချက်အလက် ပြတယ်။",
+        "Email က key ကို နေရာများစွာ ပျံ့စေတယ်။ Secret manager case မှာတော့ ထိန်းချုပ်ပြီး မျှဝေနိုင်တယ်။",
+        "Server ပေါ်မှာပဲ ကန့်သတ်ပြီး encrypted backup က လိုအပ်ချိန်မှာ ပြန်ရနိုင်အောင် လုပ်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Alternate Chain Trade-off",
+      "question": "Server က short (ISRG တိုက်ရိုက်) chain ပို့ရင် OpenSSL အဟောင်း ပြန်ရမယ်။ ဘာကို စွန့်ရမလဲ?",
+      "options": [
+        "Browser အသစ်တွေ အားလုံး ပျက်သွားတာ",
+        "Android အဟောင်းတွေ ပျက်သွားနိုင်တာ",
+        "Leaf သက်တမ်း ရက် 90 ကနေ တိုသွားတာ",
+        "HTTPS encryption အားနည်းသွားတာ"
+      ],
+      "answer": 1,
+      "explain": "တစ်ဖက်ကို ကယ်ရင် တစ်ဖက် ပျက်တဲ့ trade-off ပါ။",
+      "optionExplains": [
+        "Browser အသစ်က ISRG ကို ယုံပြီးသားမို့ မပျက်ဘူး။ Root အသစ်မသိတဲ့ browser case မှာတော့ ပျက်နိုင်တယ်။",
+        "User အမျိုးအစား နှစ်မျိုးလုံးရှိရင် chain ရွေးချယ်မှုက တစ်ဖက်ကို ထိတယ်။",
+        "Chain ရွေးတာက leaf သက်တမ်းကို မပြောင်းဘူး။ CA policy ပြောင်းတဲ့ case မှာပဲ သက်တမ်း ပြောင်းတယ်။",
+        "Encryption strength က cipher/key က ဆုံးဖြတ်ပြီး chain လမ်းကြောင်းနဲ့ မဆိုင်ဘူး။ Weak cipher case မှာတော့ TLS config ကို ပြင်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Impact Numbers",
+      "question": "Android အဟောင်း user က သုံးပုံတစ်ပုံ ရှိပြီး service user ၃၀၀၀ ရှိတယ်။ Short chain ကို ပြောင်းရင် ဘယ်လောက် ထိနိုင်လဲ၊ ဆုံးဖြတ်ချက် ဘာဖြစ်သင့်လဲ?",
+      "options": [
+        "၁၀၀ လောက်ပဲ ထိလို့ ချက်ချင်း ပြောင်းသင့်တယ်",
+        "၃၀၀၀ လုံး ထိလို့ HTTPS ကို ပိတ်သင့်တယ်",
+        "၁၀၀၀ လောက် ထိနိုင်လို့ cross-sign ထိန်းသင့်တယ်",
+        "တစ်ယောက်မှ မထိလို့ ဘာမှ စဉ်းစားစရာ မလိုဘူး"
+      ],
+      "answer": 2,
+      "explain": "3000 ÷ 3 = 1000 — ကိန်းဂဏန်းက trade-off ကို ရှင်းစေတယ်။",
+      "optionExplains": [
+        "100 က တွက်ချက်မှု မှားပြီး ထိခိုက်မှုကို လျှော့တွက်တာပါ။ User 300 ပဲ ရှိတဲ့ case မှာတော့ 100 က မှန်တယ်။",
+        "Modern user တွေ မထိလို့ အားလုံး မထိဘူး။ Root အားလုံး ကုန်တဲ့ case မှာတော့ အားလုံး ထိနိုင်တယ်။",
+        "User သုံးပုံတစ်ပုံ ဆုံးရှုံးတာက OpenSSL အဟောင်း ပြဿနာထက် ကြီးနိုင်လို့ ချိန်ဆရတယ်။",
+        "Android အဟောင်း ရှိနေသရွေ့ ထိခိုက်မှု ရှိတယ်။ User အားလုံး modern ဖြစ်တဲ့ case မှာတော့ short chain က အဆင်ပြေတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Synthetic Monitoring",
+      "question": "Server monitor က 'up' ပြနေပေမယ့် user တချို့ cert error မြင်ရတယ်။ Monitor က ဘာကို လွတ်နေတာလဲ?",
+      "options": [
+        "Client TLS ပြဿနာကို server check က မမြင်ရလို့",
+        "Server CPU ကို မတိုင်းမိတာ",
+        "Disk space ကို မစစ်မိတာ",
+        "DNS TTL ကို မဖတ်မိတာ"
+      ],
+      "answer": 0,
+      "explain": "'Server up' နဲ့ 'user ဝင်လို့ရတယ်' ကြားမှာ TLS chain အလွှာ ရှိတယ်။",
+      "optionExplains": [
+        "ပြင်ပ network ကနေ HTTPS ချိတ်ကြည့်တဲ့ synthetic check မှ client အတွေ့အကြုံကို မြင်ရတယ်။",
+        "CPU က ဒီ symptom ကို မရှင်းဘူး။ Slow response case မှာ CPU က အဓိက ဖြစ်တယ်။",
+        "Disk ပြည့်ရင် service ကျပြီး monitor က ဖမ်းနိုင်တယ်။ Backup failure case မှာ disk က အဓိက ဖြစ်တယ်။",
+        "TTL က cache ပျံ့နှုန်းပဲ ထိပြီး cert error မဖြစ်စေဘူး။ IP migration case မှာ TTL က အရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Root Expiry Planning",
+      "question": "Root expiry ရက်စွဲက နှစ်ပေါင်းများစွာ ကြိုသိရတယ်။ ဒါပေမယ့် ဘာကြောင့် ပြင်ဆင်ရ ခက်ခဲ့တာလဲ?",
+      "options": [
+        "ရက်စွဲကို certificate ထဲမှာ မရေးထားလို့",
+        "Client trust store က ကိုယ့် ထိန်းချုပ်မှုအောက် မရှိလို့",
+        "Root က သက်တမ်း မကုန်ဘူးလို့ အားလုံး ထင်ခဲ့လို့ အမြဲပဲ",
+        "Server တွေကို update လုပ်လို့ မရလို့"
+      ],
+      "answer": 1,
+      "explain": "'ကြိုသိတယ်' နဲ့ 'အဆင်သင့်ဖြစ်တယ်' က မတူဘူး — distributed client က ပြဿနာပါ။",
+      "optionExplains": [
+        "Expiry က cert ထဲမှာ notAfter အဖြစ် ရေးထားပြီးသား။ မသိတဲ့ internal cert case မှာတော့ inventory လိုတယ်။",
+        "ကိုယ့် server ကို ပြင်လို့ရပေမယ့် user device အဟောင်းတွေကို အတင်း update လုပ်လို့ မရဘူး။",
+        "Root expiry ကို industry က သိထားပေမယ့် client ပြင်ဆင်မှုက နှေးခဲ့တာ။ မသိခဲ့တဲ့ အဖွဲ့အစည်းတချို့အတွက်တော့ ဒါက အကြောင်း ဖြစ်နိုင်တယ်။",
+        "Server ကို update လုပ်လို့ရပြီး ပြဿနာက client ဘက်မှာပါ။ Server library အဟောင်း case မှာတော့ update က fix ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Expiry Alert Timing",
+      "question": "ရက် 90 cert အတွက် expiry alert ကို ဘယ်လောက် ကြိုထားသင့်လဲ၊ ဘာကြောင့်လဲ?",
+      "options": [
+        "ကုန်တဲ့နေ့မှ — အဲဒီနေ့မှ renew လုပ်ရင် ရလို့",
+        "၁ နှစ် ကြိုပြီး — စောစော သိတာ အမြဲ ကောင်းလို့",
+        "Alert မလိုဘူး — auto-renewal က အမြဲ အောင်လို့",
+        "၃၀ ရက် လောက် ကြိုပြီး သတိပေးတာ"
+      ],
+      "answer": 3,
+      "explain": "Alert က ပြင်ချိန်ရအောင် ကြိုသတိပေးရပြီး အလွန်စောရင် လျစ်လျူရှုခံရတယ်။",
+      "optionExplains": [
+        "ကုန်တဲ့နေ့မှ သိရင် site ကျပြီးမှ ပြင်ရမယ်။ Managed cert case မှာတော့ provider က ကိုင်တွယ်လို့ alert နည်းနိုင်တယ်။",
+        "1 နှစ်ကြိုတာက ရက် 90 cert အတွက် အဓိပ္ပာယ် မရှိဘူး။ Root expiry case မှာတော့ နှစ်ချီ ကြိုစီစဉ်ရတယ်။",
+        "Auto-renewal silent fail ဖြစ်နိုင်လို့ alert လိုတယ်။ Provider-managed renewal အာမခံရှိတဲ့ case မှာတော့ alert က backup ပဲ ဖြစ်တယ်။",
+        "30 ရက်က DNS/API ပြဿနာ ပြင်ဖို့ လုံလောက်ပြီး noise မများဘူး။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "SSH Key-Only",
+      "question": "SSH password login ပိတ်ပြီး key-only ထားတာက cert case နဲ့ ဘယ်လို ဆက်စပ်လဲ?",
+      "options": [
+        "နှစ်ခုလုံး key-based identity principle ပဲ",
+        "SSH key က TLS certificate ကို အစားထိုးပေးတာ",
+        "Key-only က firewall port 443 ကို ဖွင့်ပေးတာ",
+        "Password ပိတ်ရင် cert သက်တမ်း ရှည်သွားတာ"
+      ],
+      "answer": 0,
+      "explain": "Key-based identity က brute force ကို ဖယ်ရှားတဲ့ တူညီ principle ပါ။",
+      "optionExplains": [
+        "SSH မှာလည်း private key က identity ကို သက်သေပြပြီး password guessing ကို ပိတ်တယ်။",
+        "SSH key နဲ့ TLS cert က သီးခြား စနစ်တွေပါ။ mTLS case မှာတော့ client cert က identity ဖြစ်တယ်။",
+        "Port ဖွင့်တာက firewall အလုပ်ဖြစ်ပြီး auth နဲ့ မဆိုင်ဘူး။ Firewall hardening case မှာ port ကို စစ်ရတယ်။",
+        "Cert သက်တမ်းက CA policy ဖြစ်ပြီး SSH နဲ့ မဆိုင်ဘူး။ Renewal case မှာ သက်တမ်းကို စီစဉ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Cloudflare Origin Cert",
+      "question": "Cloudflare ကနေတစ်ဆင့် သွားတဲ့ site မှာ Cloudflare cert က ကောင်းပေမယ့် origin cert က ကုန်သွားတယ်။ User ဘာမြင်ရနိုင်လဲ?",
+      "options": [
+        "ဘာမှ မဖြစ် — Cloudflare cert က origin ကိုပါ အစားထိုးပေးတာ",
+        "DNS resolve မရတော့တာ",
+        "Origin ချိတ်မရလို့ Cloudflare error ပြနိုင်တယ်",
+        "Browser က origin cert ကို တိုက်ရိုက် မြင်ရတာ အမြဲပဲ"
+      ],
+      "answer": 2,
+      "explain": "အလွှာနှစ်ခုလုံးမှာ cert သီးခြားရှိပြီး နှစ်ခုလုံး ကောင်းရမယ်။",
+      "optionExplains": [
+        "Origin cert ကို Cloudflare က အလိုအလျောက် မအစားထိုးဘူး (origin CA သီးခြား ထုတ်ရတယ်)။ Flexible mode case မှာတော့ origin HTTP ပဲ ဖြစ်နိုင်တယ်။",
+        "DNS က ဆက်အလုပ်လုပ်ပြီး error က TLS အလွှာမှာ ဖြစ်တယ်။ Domain ပျောက်တဲ့ case မှာ DNS က အဓိက ဖြစ်တယ်။",
+        "User က Cloudflare ကို မြင်ပေမယ့် Cloudflare က origin cert ကို စစ်လို့ ကုန်ရင် chain ပျက်တယ်။",
+        "Proxy mode မှာ browser က Cloudflare cert ကိုပဲ မြင်တယ်။ DNS-only mode မှာတော့ origin cert ကို တိုက်ရိုက် မြင်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "VPN Client Versions",
+      "question": "VPN user တချို့က TLS error ပြပြီး တချို့က ရနေတယ်။ Server cert ကောင်းကြောင်း စစ်ပြီးပြီ။ နောက် ဘာမေးမလဲ?",
+      "options": [
+        "User password ကို အရင် တောင်းကြည့်တာ",
+        "Server ကို reboot လုပ်ပြီး ပြန်စမ်းခိုင်းတာ",
+        "Android/app version အဟောင်း ဖြစ်လား မေးတာ",
+        "DNS record ကို ပြောင်းပြီး စောင့်ခိုင်းတာ"
+      ],
+      "answer": 2,
+      "explain": "Client အလိုက် ကွဲတဲ့ ပြဿနာက client version/trust store ကို ညွှန်းတယ်။",
+      "optionExplains": [
+        "Password က TLS handshake မတိုင်ခင် မပါဘူး။ Login failure case မှာတော့ password ကို စစ်ရတယ်။",
+        "Reboot က client trust store ကို မပြင်ဘူး။ Server hang case မှာတော့ reboot က လိုနိုင်တယ်။",
+        "Phone အဟောင်းတွေက root အသစ်ကို မသိလို့ server ကောင်းနေပေမယ့် ပျက်နိုင်တယ်။",
+        "DNS ပြောင်းတာက cert trust ကို မပြင်ဘူး။ IP migration case မှာတော့ DNS ပြောင်းရတယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Defense Layers",
+      "question": "Root expiry လို ပြဿနာကို ကာကွယ်ဖို့ အလွှာတွေ ဘယ်လို စီသင့်လဲ?",
+      "options": [
+        "Chain + client + expiry monitor + alternate plan",
+        "Leaf renewal auto ထားရုံနဲ့ လုံလောက်တာ အမြဲပဲ",
+        "Cert ကို ရှည်ရှည် ဝယ်ထားရုံနဲ့ ပြီးတာ",
+        "User အဟောင်းတွေကို စွန့်ပစ်ဖို့ ကြေညာထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Leaf ပဲ မဟုတ်ဘဲ chain တစ်ခုလုံးနဲ့ client ဘက်ကိုပါ စီမံရတယ်။",
+      "optionExplains": [
+        "အလွှာများစွာ ရှိမှ root/intermediate/client ပြဿနာတစ်ခုခုကို စောစော မြင်ပြီး တုံ့ပြန်နိုင်တယ်။",
+        "Leaf renewal က root expiry ကို မကာကွယ်ဘူး။ သာမန် leaf expiry case မှာတော့ auto-renewal က လုံလောက်တယ်။",
+        "ရှည်တဲ့ leaf က root ပြဿနာကို မဖြေရှင်းဘူး။ Manual setup မှာတော့ ရှည်တာက သက်သာနိုင်တယ်။",
+        "User စွန့်ပစ်တာက business ဆုံးဖြတ်ချက်ဖြစ်ပြီး technical fix မဟုတ်ဘူး။ User အလွန်နည်းတဲ့ legacy case မှာတော့ ရွေးချယ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Scenario Synthesis",
+      "question": "Site က browser အသစ်မှာ ရတယ်၊ OpenSSL 1.0.2 API client မှာ expired ပြတယ်၊ Android အဟောင်းမှာ ရတယ်။ အကောင်းဆုံး လုပ်ဆောင်ချက်က?",
+      "options": [
+        "Server ကို short chain ပြောင်းပြီး Android အဟောင်းကို စွန့်တာ",
+        "Leaf cert ကို ချက်ချင်း renew လုပ်ပြီး ပြီးပြီလို့ ပြောတာ",
+        "HTTPS ကို ပိတ်ပြီး HTTP နဲ့ ဆက်သုံးခိုင်းတာ",
+        "API client ကို OpenSSL upgrade လုပ်ခိုင်းတာ"
+      ],
+      "answer": 3,
+      "explain": "ဘယ် client က ပျက်လဲ သိရင် အဲဒီ client ကို ပြင်တာက အထိခိုက်အနည်းဆုံးပါ။",
+      "optionExplains": [
+        "Short chain က Android user အများကြီးကို ထိမယ်။ Android user မရှိတဲ့ API-only service မှာတော့ short chain က အဆင်ပြေတယ်။",
+        "Leaf က ကောင်းနေလို့ renew က root/chain ပြဿနာကို မပြင်ဘူး။ Leaf တကယ်ကုန်တဲ့ case မှာ renew က fix ဖြစ်တယ်။",
+        "HTTP က encryption/identity ကို ဖယ်ရှားပြီး အန္တရာယ်များတယ်။ Internal lab test မှာပဲ HTTP သုံးသင့်တယ်။",
+        "OpenSSL upgrade က chain-building ကို ပြင်ပြီး Android cross-sign လမ်းကို မထိဘူး။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Intermediate Expiry",
+      "question": "Leaf နဲ့ root က ကောင်းပေမယ့် server က intermediate cert ကို မပို့ဘူး။ Browser တချို့က ရပြီး တချို့က မရတာ ဘာကြောင့်လဲ?",
+      "options": [
+        "Root က browser အလိုက် ပြောင်းနေလို့",
+        "Cache intermediate မရှိတဲ့ client က chain မဆောက်နိုင်လို့",
+        "Leaf က client အလိုက် သက်တမ်း ကွဲနေလို့",
+        "DNS က intermediate ကို ဖျက်ပစ်လို့"
+      ],
+      "answer": 1,
+      "explain": "Chain မပြည့်ရင် client အလိုက် အဖြေ ကွဲတတ်တယ်။",
+      "optionExplains": [
+        "Root က trust store မှာ ရှိပြီး browser အလိုက် မပြောင်းဘူး။ Trust store ကွဲတဲ့ case မှာတော့ အဖြေ ကွဲနိုင်တယ်။",
+        "Server က leaf+intermediate အပြည့်ပို့မှ client အားလုံး chain ဆောက်နိုင်တယ်။",
+        "Leaf သက်တမ်းက တစ်ခုတည်းဖြစ်ပြီး client အလိုက် မကွဲဘူး။ နာရီမှားတဲ့ client case မှာတော့ အဖြေ ကွဲနိုင်တယ်။",
+        "DNS က cert chain နဲ့ မဆိုင်ဘူး။ Resolve ပြဿနာ case မှာ DNS က အဓိက ဖြစ်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် domain ရဲ့ certificate chain ကို ဘယ်လို စစ်မလဲ — command နဲ့ ကြည့်ရမယ့် အချက်တွေ ရေးပြပါ။",
+      "prompt": "Case Week 10 Q1: Inspecting a certificate chain — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "User တချို့က 'site ဝင်မရဘူး' လို့ ပြောပြီး ကိုယ့်ဆီမှာ ရနေရင် ဘယ်လို investigate လုပ်မလဲ?",
+      "prompt": "Case Week 10 Q2: Works for me debugging — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

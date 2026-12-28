@@ -1,477 +1,626 @@
 {
- "week": 31,
- "title": "Blue-Green Rollback That Couldn't Roll Back",
- "subtitle": "Code ကို ပြန်လှည့်လို့ရပေမယ့် data ကို ပြန်လှည့်လို့ မရဘူး",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "https://harryyan.uk/article42.html",
- "complexity": "Medium",
- "summary": "Blue-green deployment မှာ database migration ကြောင့် rollback မရတော့တဲ့ realistic scenario ပါ။ Canary နဲ့ expand-contract pattern ကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "What Happened",
-    [
-     "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုက app version အသစ် တင်ဖို့ blue-green deployment သုံးတယ် — green (အသစ်) ကို blue (အဟောင်း) ဘေးမှာ ဆောက်ပြီး traffic ကို လွှဲလိုက်တယ်။ ပြဿနာရှိရင် blue ကို ပြန်လွှဲရုံပဲလို့ ထင်ထားတယ်။ ဒါပေမယ့် version အသစ်နဲ့အတူ database migration လည်း ပါတယ် — column တစ်ခု ဖျက်ပြီး data format ပြောင်းလိုက်တဲ့ migration ပါ။",
-     "Traffic လွှဲပြီး ၁၀ မိနစ်အကြာမှာ error rate တက်လာတယ်။ Blue ကို ပြန်လွှဲဖို့ လုပ်တော့ blue code အဟောင်းက database format အသစ်ကို မဖတ်နိုင်တော့ဘူး — column က ပျောက်သွားပြီ။ Rollback က မဖြစ်နိုင်တော့ဘူး။ Fix forward (အရှေ့ကို ပြင်သွားတာ) ပဲ လုပ်ရတော့ပြီး user တွေက error ကို နာရီချီ ခံနေရတယ်။",
-     "အဓိက သင်ခန်းစာက deployment strategy က code အတွက်ပဲ မဟုတ်ဘဲ data အတွက်ပါ စဉ်းစားရမယ်ဆိုတာပါ။ Code ကို rollback လုပ်လို့ရပေမယ့် data migration ကို rollback လုပ်လို့ မရတာများတယ်။ ဒါကြောင့် database change ကို backward compatible ဖြစ်အောင် အဆင့်ခွဲပြီး လုပ်ရတယ် — expand-contract pattern ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Timeline",
-    [
-     "14:00 — Green environment ဆောက်ပြီး database migration run တယ် (column ဖျက်၊ format ပြောင်း)",
-     "14:10 — Traffic ကို green ကို 100% လွှဲလိုက်တယ်၊ blue ကို standby ထားတယ်",
-     "14:20 — Error rate 0.1% ကနေ 8% တက်လာတယ်၊ user complaint စလာတယ်",
-     "14:25 — Blue ကို rollback လုပ်ဖို့ ကြိုးစားတယ်၊ blue code က DB format အသစ်ကို မဖတ်နိုင်လို့ fail ဖြစ်တယ်",
-     "14:30 — Fix forward ဆုံးဖြတ်တယ်၊ bug ကို ရှာပြီး hotfix ရေးတယ်",
-     "16:30 — Hotfix deploy ပြီးမှ error rate ပုံမှန် ပြန်ဖြစ်တယ်၊ user ၂ နာရီကျော် ထိခိုက်ခဲ့တယ်",
-     "နောက်ရက် — Postmortem မှာ expand-contract migration စနစ် ချမှတ်တယ်"
-    ]
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "How to Approach",
-    [
-     "Deployment strategy ရွေးတဲ့အခါ ပထမဆုံး မေးရမှာက 'ပြဿနာရှိရင် ဘယ်လို ပြန်လှည့်မလဲ' ဆိုတာပါ။ Code rollback၊ traffic rollback၊ data rollback သုံးခုလုံးကို စဉ်းစားရမယ်။ တစ်ခုခု ပြန်လှည့်လို့ မရရင် အဲဒါက အန္တရာယ် အကြီးဆုံး အပိုင်းပါ။",
-     "ဒုတိယ၊ database change ကို code change နဲ့ ခွဲပါ။ Migration ကို အဆင့်ခွဲပြီး version အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တဲ့ အခြေအနေကို အမြဲ ထိန်းထားရမယ်။ ဒါမှ canary/blue-green က အဓိပ္ပာယ် ရှိမယ်။",
-     "တတိယ၊ traffic ကို တစ်ခါတည်း 100% မလွှဲပါနဲ့။ Canary အနေနဲ့ 5% → 25% → 50% → 100% အဆင့်ဆင့် သွားပြီး metric (error rate၊ latency) ကြည့်ပြီး ဆုံးဖြတ်ပါ။ ပြဿနာကို user 5% မှာပဲ ဖမ်းမိတာက 100% မှာ ဖမ်းမိတာထက် အများကြီး ကောင်းတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Study and Investigate",
-    [
-     "Rolling update mechanism — server တစ်လုံးချင်း အစားထိုးတာပါ။ Capacity က deploy လုပ်နေတုန်း နည်းနည်း လျော့တယ် (server တစ်လုံး ခဏ ပျောက်နေလို့)။ Version အဟောင်းနဲ့ အသစ် တစ်ချိန်တည်း run နေတဲ့ ကာလ ရှိလို့ backward compatibility လိုတယ်။ ကုန်ကျစရိတ် အနည်းဆုံး strategy ပါ။",
-     "Blue-green mechanism — environment နှစ်ခု အပြည့်အစုံ ထားပြီး traffic ကို switch လုပ်တာပါ။ Rollback က switch ပြန်လုပ်ရုံမို့ အမြန်ဆုံး၊ ဒါပေမယ့် resource နှစ်ဆ ကုန်တယ်။ Database က တစ်ခုတည်း မျှသုံးနေရင် migration ပြဿနာ ကျန်နေတယ် — blue-green က code ကိုပဲ ခွဲပေးတာပါ။",
-     "Canary mechanism — user အနည်းငယ်ကို အရင် ပေးပြီး metric ကြည့်တာပါ။ Harry Yan ရဲ့ rollout အတွေးအခေါ်အရ environment တွေ ဘယ်တော့မှ အတူတူ မဖြစ်လို့ production မှာပဲ တကယ် စမ်းရတယ်၊ ဒါကြောင့် blast radius ကို သေးအောင် လုပ်ပြီး SLO/error budget ကြည့်ပြီး အဆင့်တိုးရတယ်။ Canary အတွက် metric နဲ့ alert ကောင်းကောင်း ရှိဖို့ လိုတယ် (Week 32)။",
-     "Expand-contract (parallel change) pattern — (၁) Expand: column အသစ် ထည့်တယ်၊ code အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တယ်။ (၂) Migrate: data ကို တဖြည်းဖြည်း ရွှေ့တယ်၊ code အသစ်က နှစ်ခုလုံး ဖတ်/ရေး လုပ်တယ် (dual write)။ (၃) Contract: အားလုံး အသစ်ကို ရောက်မှ column အဟောင်း ဖျက်တယ်။ အဆင့်တိုင်းမှာ rollback လုပ်လို့ရတယ်။ အချိန် ပိုကြာပေမယ့် လုံခြုံတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Evaluate the Options",
-    [
-     "Option A — Rolling update။ Resource အပို မလိုဘူး၊ ဒါပေမယ့် rollback က တစ်လုံးချင်း ပြန်လုပ်ရလို့ နှေးတယ်၊ version နှစ်ခု ရောနေတဲ့ ကာလ ရှည်တယ်။ Database migration ပြဿနာကိုလည်း မဖြေရှင်းဘူး။",
-     "Option B — Blue-green။ Rollback အမြန်ဆုံး၊ ဒါပေမယ့် resource နှစ်ဆ ကုန်တယ် (server ကုန်ကျစရိတ် နှစ်ဆ)။ Database ကို မခွဲရင် migration က rollback ကို ဖျက်ဆီးနိုင်တယ် — ဒီ case မှာ ဖြစ်ခဲ့တာပါ။",
-     "Option C — Canary + expand-contract migration။ ပြဿနာကို user အနည်းငယ်မှာပဲ ဖမ်းမိတယ်၊ database change က အဆင့်တိုင်းမှာ rollback ရတယ်။ အလုပ်အများဆုံး၊ metric စနစ် လိုတယ်။ User များပြီး အရေးကြီးတဲ့ system အတွက် C က တန်တယ်။ အသေးစား system အတွက်တော့ rolling + expand-contract က balance ကောင်းနိုင်တယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "The Solution",
-    [
-     "Database migration ကို expand-contract အဖြစ် ပြန်စီစဉ်တယ် — ပထမ deploy မှာ column အသစ် ထည့်ရုံပဲ (code အဟောင်းက မထိခိုက်)၊ ဒုတိယ deploy မှာ code အသစ်က dual write လုပ်ပြီး data ရွှေ့တယ်၊ တတိယ deploy မှ column အဟောင်း ဖျက်တယ်။ Deploy သုံးကြိမ် ဖြစ်သွားပေမယ့် အကြိမ်တိုင်းမှာ rollback ရတယ်။",
-     "Traffic လွှဲတာကို canary အဆင့်ခွဲတယ် — 5% မှာ ၁၅ မိနစ် metric ကြည့်တယ်၊ error rate ပုံမှန်ဆိုမှ 25%၊ 50%၊ 100% တိုးတယ်။ Error rate က threshold ကျော်ရင် အလိုအလျောက် ရပ်ပြီး rollback လုပ်တဲ့ စနစ် ထားတယ်။",
-     "Rollback plan ကို deploy မလုပ်ခင် စမ်းတယ် — staging မှာ migration + rollback ကို အမှန်တကယ် လုပ်ကြည့်တယ်။ 'Rollback ရတယ်' လို့ ထင်တာနဲ့ တကယ် စမ်းထားတာက မတူဘူး။ Knight case မှာလည်း rollback က ပိုဆိုးစေခဲ့တာကို သတိရပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Why This Solution",
-    [
-     "နံပါတ်နဲ့ ကြည့်ရင် — user ၁၀၀,၀၀၀ ရှိရင် canary 5% က user ၅,၀၀၀ ပဲ ထိခိုက်မယ်၊ 100% လွှဲရင် ၁၀၀,၀၀၀ လုံး ထိခိုက်မယ်။ Error ကို 5% မှာ ဖမ်းမိတာက ထိခိုက်မှုကို ၂၀ ဆ လျှော့ပေးတယ်။ Expand-contract က deploy ၃ ကြိမ် လုပ်ရလို့ အချိန် ပိုကုန်ပေမယ့် နာရီချီ outage နဲ့ ယှဉ်ရင် တန်တယ်။",
-     "Blue-green ရဲ့ resource နှစ်ဆ ကုန်ကျစရိတ်ကိုလည်း တွက်ရမယ် — server လစဉ် $500 ဆိုရင် blue-green က $1,000 ဖြစ်မယ်။ Canary/rolling က resource အပို နည်းတယ်။ Strategy ရွေးတာက risk နဲ့ cost ရဲ့ trade-off ပါ — system အရေးကြီးမှုပေါ် မူတည်ပြီး ရွေးရတယ်။",
-     "Failure mode — canary metric က မမှန်ရင် (user အနည်းငယ်က ကိုယ်စားမပြုရင်) ပြဿနာကို လွတ်သွားနိုင်တယ်။ Dual write က code ကို ရှုပ်ထွေးစေပြီး bug ဝင်နိုင်တယ်။ ဒါတွေက trade-off တွေဖြစ်ပြီး 'အကောင်းဆုံး strategy' ဆိုတာ မရှိဘူး၊ အခြေအနေနဲ့ ကိုက်တဲ့ strategy ပဲ ရှိတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root Cause and Lessons",
-    [
-     "Root cause က deployment strategy ကို code အတွက်ပဲ စဉ်းစားပြီး data ကို မေ့သွားတာပါ။ Blue-green က rollback မြန်တယ်ဆိုတဲ့ ယုံကြည်မှုက database migration ကြောင့် အတု ဖြစ်သွားတယ်။ Rollback plan ကို စမ်းမထားတာကလည်း အဓိက အမှားပါ။",
-     "သင်ခန်းစာများ — database change ကို backward compatible ဖြစ်အောင် အဆင့်ခွဲပါ (expand-contract)။ Traffic ကို အဆင့်ဆင့် လွှဲပါ (canary)။ Metric ကြည့်ပြီး ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဆုံးဖြတ်ပါနဲ့။ Rollback ကို ကြိုစမ်းပါ။ ပြီးတော့ strategy တိုင်းမှာ trade-off ရှိတာကို နားလည်ပြီး ကိုယ့် system အရွယ်အစားနဲ့ ကိုက်တာ ရွေးပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "What Would Harry Ask?",
-    [
-     "Blue-green rollback က ဘာကြောင့် အလုပ်မလုပ်တော့တာလဲ၊ code နဲ့ data ရဲ့ ကွာခြားချက်နဲ့ ရှင်းပြပါ — အဓိက mechanism ကို စစ်တာပါ။",
-     "Canary 5% မှာ error rate ကို ဘယ်လို တိုင်းမလဲ၊ ဘယ် threshold မှာ ရပ်မလဲ — SLO/metric အခြေခံ ဆုံးဖြတ်ချက်ကို မေးတာပါ။",
-     "Expand-contract က deploy ၃ ကြိမ် လုပ်ရတာ တန်လား၊ ဘယ်အခြေအနေမှာ မတန်ဘူးလဲ — trade-off ကို နံပါတ်နဲ့ တွေးခိုင်းတာပါ။",
-     "Staging မှာ စမ်းပြီးတာတောင် production မှာ ဘာကြောင့် ပြဿနာ ဖြစ်နိုင်သေးလဲ — environment parity အတုဖြစ်တာကို မေးတာပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "In Your World",
-    [
-     "William ရဲ့ VPN service မှာ server တစ်လုံးပဲ ရှိရင် blue-green အပြည့်အစုံက စျေးကြီးနိုင်တယ်။ ဒါပေမယ့် canary အတွေးအခေါ်ကို အသေးစား သုံးနိုင်တယ် — user အနည်းငယ်ကို server အသစ်/ config အသစ် အရင် ပေးပြီး metric ကြည့်ပြီးမှ အားလုံးကို ပေးတာပါ။ Subscription database migration လုပ်ရင် expand-contract ကို သတိရပါ — user key တွေ ပျောက်သွားရင် ပြန်ရဖို့ ခက်တယ်။",
-     "ကျောင်း system မှာ exam ကာလအတွင်း ကြီးမားတဲ့ update မတင်ပါနဲ့။ တင်ရမယ်ဆိုရင် အရင် class တစ်ခု/ user အနည်းငယ်နဲ့ စမ်းပါ — canary ရဲ့ အတွေးအခေါ်ကို လူမှုအဆင့်မှာ သုံးတာပါ။"
-    ]
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Blue-green mechanism",
-   "question": "Blue-green deployment ဆိုတာ?",
-   "options": [
-    "User အနည်းငယ် အရင် ပေးတာ",
-    "Server တစ်လုံးချင်း အစားထိုးတာ",
-    "Deploy မလုပ်တာ",
-    "Environment နှစ်ခု ထားပြီး traffic switch လုပ်တာ"
-   ],
-   "answer": 3,
-   "explain": "Rollback က switch ပြန်လုပ်ရုံမို့ မြန်ပါတယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Rolling update",
-   "question": "Rolling update ရဲ့ လက္ခဏာက?",
-   "options": [
-    "User ခွဲတာ",
-    "Resource နှစ်ဆ လိုတာ",
-    "Server တစ်လုံးချင်း အစားထိုးပြီး capacity နည်းနည်း လျော့တဲ့ ကာလ ရှိတာ",
-    "Traffic switch လုပ်တာ"
-   ],
-   "answer": 2,
-   "explain": "ကုန်ကျစရိတ် အနည်းဆုံး strategy ပါ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Canary",
-   "question": "Canary deployment ဆိုတာ?",
-   "options": [
-    "User အနည်းငယ်ကို အရင် ပေးပြီး metric ကြည့်ပြီးမှ တိုးတာ",
-    "Test မလုပ်တာ",
-    "ငှက်မွေးတာ",
-    "Server အားလုံး တစ်ပြိုင်နက်"
-   ],
-   "answer": 0,
-   "explain": "Blast radius ကို သေးအောင် လုပ်တာပါ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "DB migration risk",
-   "question": "Database migration က rollback ကို ဘာကြောင့် ဖျက်ဆီးနိုင်လဲ?",
-   "options": [
-    "Speed နှေးလို့",
-    "Code အဟောင်းက format အသစ်ကို မဖတ်နိုင်တော့လို့",
-    "Database ကြီးလို့",
-    "Bill ကြောင့်"
-   ],
-   "answer": 1,
-   "explain": "Code rollback ရပေမယ့် data rollback မရတာပါ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Expand-contract",
-   "question": "Expand-contract pattern ရဲ့ အဆင့်တွေက?",
-   "options": [
-    "ဖျက် → ထည့် → ရွှေ့",
-    "အကုန် တစ်ခါတည်း",
-    "Column အသစ် ထည့် → data ရွှေ့/dual write → column အဟောင်း ဖျက်",
-    "Backup → ဖျက်"
-   ],
-   "answer": 2,
-   "explain": "အဆင့်တိုင်းမှာ backward compatible ဖြစ်ပါတယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Backward compatible",
-   "question": "Backward compatible migration ဆိုတာ?",
-   "options": [
-    "Size သေးတာ",
-    "Speed မြန်တာ",
-    "Code အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တဲ့ migration",
-    "အဟောင်းကို ပြန်သွားတာ"
-   ],
-   "answer": 2,
-   "explain": "Version နှစ်ခု ရောနေတဲ့ ကာလမှာ မဖြစ်မနေ လိုပါတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Dual write",
-   "question": "Dual write ဆိုတာ?",
-   "options": [
-    "Log ရေးတာ",
-    "Data ကို format အဟောင်းရော အသစ်ပါ နှစ်ခုလုံး ရေးတာ",
-    "Backup ရေးတာ",
-    "နှစ်ခါ ရေးတာ သက်သက်"
-   ],
-   "answer": 1,
-   "explain": "Migration ကာလမှာ သုံးပါတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Canary metrics",
-   "question": "Canary အဆင့်တိုးဖို့ ဘာကြည့်ရမလဲ?",
-   "options": [
-    "User complaint သက်သက်",
-    "ခံစားချက်",
-    "Error rate, latency စတဲ့ metric ကို SLO နဲ့ နှိုင်းပြီး",
-    "အချိန် သက်သက်"
-   ],
-   "answer": 2,
-   "explain": "Metric အခြေခံ ဆုံးဖြတ်ချက်ပါ။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Number estimate",
-   "question": "User 100,000 မှာ canary 5% ဆိုရင် ထိခိုက်နိုင်သူ ဘယ်လောက်လဲ?",
-   "options": [
-    "500",
-    "5,000",
-    "100,000",
-    "50,000"
-   ],
-   "answer": 1,
-   "explain": "100% နဲ့ ယှဉ်ရင် ထိခိုက်မှု ၂၀ ဆ လျော့ပါတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Blue-green cost",
-   "question": "Blue-green ရဲ့ အဓိက ကုန်ကျစရိတ်က?",
-   "options": [
-    "Resource နှစ်ဆ လိုတာ",
-    "အချိန် ကြာတာ",
-    "Code များတာ",
-    "User နည်းတာ"
-   ],
-   "answer": 0,
-   "explain": "Environment နှစ်ခု အပြည့် ထားရပါတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Rollback testing",
-   "question": "Rollback plan ကို ဘာကြောင့် ကြိုစမ်းရလဲ?",
-   "options": [
-    "ထင်တာနဲ့ တကယ် အလုပ်လုပ်တာ မတူနိုင်လို့",
-    "Speed အတွက်",
-    "Bill အတွက်",
-    "အကျင့်မို့"
-   ],
-   "answer": 0,
-   "explain": "Knight case မှာလည်း rollback က ပိုဆိုးစေခဲ့ပါတယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Environment parity",
-   "question": "Staging မှာ pass ဖြစ်တိုင်း prod မှာ အာမခံချက် မရှိတဲ့ အကြောင်းက?",
-   "options": [
-    "Data ပမာဏ၊ traffic၊ config တွေ မတူလို့",
-    "User မရှိလို့ သက်သက်",
-    "Code မတူလို့ သက်သက်",
-    "Staging နှေးလို့"
-   ],
-   "answer": 0,
-   "explain": "Harry ရဲ့ အတွေးအခေါ်အရ production ကသာ တကယ့် test ပါ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Fix forward",
-   "question": "Fix forward ဆိုတာ?",
-   "options": [
-    "Server ပိတ်တာ",
-    "Rollback မလုပ်ဘဲ bug ကို ပြင်ပြီး version အသစ် တင်တာ",
-    "အရင် version ပြန်ချတာ",
-    "User တောင်းပန်တာ"
-   ],
-   "answer": 1,
-   "explain": "Rollback မရရင် fix forward ပဲ ကျန်ပါတယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Capacity during rolling",
-   "question": "Rolling update လုပ်နေတုန်း capacity က ဘာဖြစ်လဲ?",
-   "options": [
-    "နှစ်ဆ ဖြစ်တယ်",
-    "မပြောင်းဘူး",
-    "Server တစ်လုံး ခဏ ပျောက်နေလို့ နည်းနည်း လျော့တယ်",
-    "သုည ဖြစ်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Peak traffic မှာ သတိထားရပါတယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Feature flag",
-   "question": "Feature flag က deployment မှာ ဘယ်လို ကူညီလဲ?",
-   "options": [
-    "Code deploy လုပ်ပြီး feature ကို သီးခြား ဖွင့်/ပိတ် လုပ်နိုင်တာ",
-    "Bill လျော့တာ",
-    "Speed တိုးတာ",
-    "Size လျော့တာ"
-   ],
-   "answer": 0,
-   "explain": "Deploy နဲ့ release ကို ခွဲပေးပါတယ်။ Flag ပြန်သုံးတာတော့ သတိထားရပါတယ် (Knight)။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "SLO and rollout",
-   "question": "Error budget က rollout မှာ ဘယ်လို သုံးလဲ?",
-   "options": [
-    "Budget ကုန်ခါနီးရင် rollout ရပ်ပြီး တည်ငြိမ်မှုကို ဦးစားပေးတာ",
-    "မဆိုင်ဘူး",
-    "Bill တွက်တာ",
-    "Budget ကုန်ရင် ပိုမြန်မြန် deploy လုပ်တာ"
-   ],
-   "answer": 0,
-   "explain": "Harry ရဲ့ SLO အတွေးအခေါ်ပါ။"
-  },
-  {
-   "id": "q17",
-   "type": "tf",
-   "topic": "True/False blue-green DB",
-   "question": "Blue-green သုံးရင် database migration ပြဿနာ အလိုအလျောက် ပြေလည်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "Blue-green က code ကိုပဲ ခွဲပေးတာပါ၊ DB က မျှသုံးနေရင် migration risk ကျန်ပါတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "tf",
-   "topic": "True/False canary",
-   "question": "Canary က ပြဿနာကို user အနည်းငယ်မှာပဲ ဖမ်းမိနိုင်အောင် လုပ်ပေးတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "Blast radius လျှော့တာပါ။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Rollback လုပ်တော့ code အဟောင်းက DB ကို မဖတ်နိုင်ရင် အကြောင်းရင်းက?",
-   "options": [
-    "Server ပျက်တာ",
-    "Network",
-    "User အမှား",
-    "Migration က backward compatible မဖြစ်တာ"
-   ],
-   "answer": 3,
-   "explain": "Expand-contract မသုံးခဲ့တဲ့ အကျိုးဆက်ပါ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Strategy choice",
-   "question": "User သန်းချီ site မှာ ကြီးမားတဲ့ update အတွက် အသင့်တော်ဆုံးက?",
-   "options": [
-    "Canary + expand-contract + metric စနစ်",
-    "တစ်ခါတည်း 100% လွှဲတာ",
-    "လက်နဲ့ deploy",
-    "Test မလုပ်တာ"
-   ],
-   "answer": 0,
-   "explain": "ဒီအပတ် exam case နဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Small system choice",
-   "question": "Server တစ်လုံးတည်း ရှိတဲ့ အသေးစား system အတွက် လက်တွေ့ကျတဲ့ နည်းက?",
-   "options": [
-    "ဘာမှ မလုပ်တာ",
-    "Canary အတွေးအခေါ်ကို အသေးစား သုံးပြီး backup + rollback plan ထားတာ",
-    "Blue-green အပြည့် ဝယ်တာ သက်သက်",
-    "Deploy မလုပ်တော့တာ"
-   ],
-   "answer": 1,
-   "explain": "အရွယ်အစားနဲ့ ကိုက်တာ ရွေးရပါတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Traffic shifting",
-   "question": "Traffic ကို 5% လွှဲဖို့ ဘာလိုလဲ?",
-   "options": [
-    "DNS ဖျက်တာ",
-    "User ကို ပြောတာ",
-    "Load balancer / routing မှာ weight သတ်မှတ်နိုင်တဲ့ စနစ်",
-    "Server အသစ် သက်သက်"
-   ],
-   "answer": 2,
-   "explain": "Routing control က canary ရဲ့ အခြေခံပါ။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Migration timing",
-   "question": "Column အဟောင်း ဖျက်တာကို ဘယ်တော့ လုပ်ရမလဲ?",
-   "options": [
-    "Code အားလုံး အသစ်ကို ရောက်ပြီး တည်ငြိမ်မှ",
-    "အရင်ဆုံး",
-    "ဘယ်တော့မှ မဖျက်ရဘူး",
-    "Deploy နဲ့ တစ်ပြိုင်နက်"
-   ],
-   "answer": 0,
-   "explain": "Contract အဆင့်က နောက်ဆုံးပါ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Observability link",
-   "question": "Canary အတွက် မဖြစ်မနေ လိုတာက?",
-   "options": [
-    "Metric/alert စနစ် (Week 32)",
-    "Bill အများ",
-    "Server အများ",
-    "User အများ"
-   ],
-   "answer": 0,
-   "explain": "Metric မရှိရင် canary က မျက်စိမှိတ် လုပ်တာပါ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "သင့် subscription database ကို migrate လုပ်ရမယ်ဆိုရင် expand-contract အဆင့်တွေကို အသေးစိတ် ရေးပါ။",
-   "prompt": "Case Week 31 Q1: Expand-contract migration plan — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Server တစ်လုံးတည်း ရှိတဲ့ အခြေအနေမှာ canary အတွေးအခေါ်ကို ဘယ်လို အသုံးချမလဲ?",
-   "prompt": "Case Week 31 Q2: Canary on single server — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Blue-green ရဲ့ resource နှစ်ဆ ကုန်ကျစရိတ်က သင့်အတွက် တန်လား၊ နံပါတ်နဲ့ ဆွေးနွေးပါ။",
-   "prompt": "Case Week 31 Q3: Blue-green cost trade-off — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 31,
+  "title": "Blue-Green Rollback That Couldn't Roll Back",
+  "subtitle": "Code ကို ပြန်လှည့်လို့ရပေမယ့် data ကို ပြန်လှည့်လို့ မရဘူး",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "https://harryyan.uk/article42.html",
+  "complexity": "Medium",
+  "summary": "Blue-green deployment မှာ database migration ကြောင့် rollback မရတော့တဲ့ realistic scenario ပါ။ Canary နဲ့ expand-contract pattern ကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "What Happened",
+        [
+          "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုက app version အသစ် တင်ဖို့ blue-green deployment သုံးတယ် — green (အသစ်) ကို blue (အဟောင်း) ဘေးမှာ ဆောက်ပြီး traffic ကို လွှဲလိုက်တယ်။ ပြဿနာရှိရင် blue ကို ပြန်လွှဲရုံပဲလို့ ထင်ထားတယ်။ ဒါပေမယ့် version အသစ်နဲ့အတူ database migration လည်း ပါတယ် — column တစ်ခု ဖျက်ပြီး data format ပြောင်းလိုက်တဲ့ migration ပါ။",
+          "Traffic လွှဲပြီး ၁၀ မိနစ်အကြာမှာ error rate တက်လာတယ်။ Blue ကို ပြန်လွှဲဖို့ လုပ်တော့ blue code အဟောင်းက database format အသစ်ကို မဖတ်နိုင်တော့ဘူး — column က ပျောက်သွားပြီ။ Rollback က မဖြစ်နိုင်တော့ဘူး။ Fix forward (အရှေ့ကို ပြင်သွားတာ) ပဲ လုပ်ရတော့ပြီး user တွေက error ကို နာရီချီ ခံနေရတယ်။",
+          "အဓိက သင်ခန်းစာက deployment strategy က code အတွက်ပဲ မဟုတ်ဘဲ data အတွက်ပါ စဉ်းစားရမယ်ဆိုတာပါ။ Code ကို rollback လုပ်လို့ရပေမယ့် data migration ကို rollback လုပ်လို့ မရတာများတယ်။ ဒါကြောင့် database change ကို backward compatible ဖြစ်အောင် အဆင့်ခွဲပြီး လုပ်ရတယ် — expand-contract pattern ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Timeline",
+        [
+          "14:00 — Green environment ဆောက်ပြီး database migration run တယ် (column ဖျက်၊ format ပြောင်း)",
+          "14:10 — Traffic ကို green ကို 100% လွှဲလိုက်တယ်၊ blue ကို standby ထားတယ်",
+          "14:20 — Error rate 0.1% ကနေ 8% တက်လာတယ်၊ user complaint စလာတယ်",
+          "14:25 — Blue ကို rollback လုပ်ဖို့ ကြိုးစားတယ်၊ blue code က DB format အသစ်ကို မဖတ်နိုင်လို့ fail ဖြစ်တယ်",
+          "14:30 — Fix forward ဆုံးဖြတ်တယ်၊ bug ကို ရှာပြီး hotfix ရေးတယ်",
+          "16:30 — Hotfix deploy ပြီးမှ error rate ပုံမှန် ပြန်ဖြစ်တယ်၊ user ၂ နာရီကျော် ထိခိုက်ခဲ့တယ်",
+          "နောက်ရက် — Postmortem မှာ expand-contract migration စနစ် ချမှတ်တယ်"
+        ]
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "How to Approach",
+        [
+          "Deployment strategy ရွေးတဲ့အခါ ပထမဆုံး မေးရမှာက 'ပြဿနာရှိရင် ဘယ်လို ပြန်လှည့်မလဲ' ဆိုတာပါ။ Code rollback၊ traffic rollback၊ data rollback သုံးခုလုံးကို စဉ်းစားရမယ်။ တစ်ခုခု ပြန်လှည့်လို့ မရရင် အဲဒါက အန္တရာယ် အကြီးဆုံး အပိုင်းပါ။",
+          "ဒုတိယ၊ database change ကို code change နဲ့ ခွဲပါ။ Migration ကို အဆင့်ခွဲပြီး version အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တဲ့ အခြေအနေကို အမြဲ ထိန်းထားရမယ်။ ဒါမှ canary/blue-green က အဓိပ္ပာယ် ရှိမယ်။",
+          "တတိယ၊ traffic ကို တစ်ခါတည်း 100% မလွှဲပါနဲ့။ Canary အနေနဲ့ 5% → 25% → 50% → 100% အဆင့်ဆင့် သွားပြီး metric (error rate၊ latency) ကြည့်ပြီး ဆုံးဖြတ်ပါ။ ပြဿနာကို user 5% မှာပဲ ဖမ်းမိတာက 100% မှာ ဖမ်းမိတာထက် အများကြီး ကောင်းတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Study and Investigate",
+        [
+          "Rolling update mechanism — server တစ်လုံးချင်း အစားထိုးတာပါ။ Capacity က deploy လုပ်နေတုန်း နည်းနည်း လျော့တယ် (server တစ်လုံး ခဏ ပျောက်နေလို့)။ Version အဟောင်းနဲ့ အသစ် တစ်ချိန်တည်း run နေတဲ့ ကာလ ရှိလို့ backward compatibility လိုတယ်။ ကုန်ကျစရိတ် အနည်းဆုံး strategy ပါ။",
+          "Blue-green mechanism — environment နှစ်ခု အပြည့်အစုံ ထားပြီး traffic ကို switch လုပ်တာပါ။ Rollback က switch ပြန်လုပ်ရုံမို့ အမြန်ဆုံး၊ ဒါပေမယ့် resource နှစ်ဆ ကုန်တယ်။ Database က တစ်ခုတည်း မျှသုံးနေရင် migration ပြဿနာ ကျန်နေတယ် — blue-green က code ကိုပဲ ခွဲပေးတာပါ။",
+          "Canary mechanism — user အနည်းငယ်ကို အရင် ပေးပြီး metric ကြည့်တာပါ။ Harry Yan ရဲ့ rollout အတွေးအခေါ်အရ environment တွေ ဘယ်တော့မှ အတူတူ မဖြစ်လို့ production မှာပဲ တကယ် စမ်းရတယ်၊ ဒါကြောင့် blast radius ကို သေးအောင် လုပ်ပြီး SLO/error budget ကြည့်ပြီး အဆင့်တိုးရတယ်။ Canary အတွက် metric နဲ့ alert ကောင်းကောင်း ရှိဖို့ လိုတယ် (Week 32)။",
+          "Expand-contract (parallel change) pattern — (၁) Expand: column အသစ် ထည့်တယ်၊ code အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တယ်။ (၂) Migrate: data ကို တဖြည်းဖြည်း ရွှေ့တယ်၊ code အသစ်က နှစ်ခုလုံး ဖတ်/ရေး လုပ်တယ် (dual write)။ (၃) Contract: အားလုံး အသစ်ကို ရောက်မှ column အဟောင်း ဖျက်တယ်။ အဆင့်တိုင်းမှာ rollback လုပ်လို့ရတယ်။ အချိန် ပိုကြာပေမယ့် လုံခြုံတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Evaluate the Options",
+        [
+          "Option A — Rolling update။ Resource အပို မလိုဘူး၊ ဒါပေမယ့် rollback က တစ်လုံးချင်း ပြန်လုပ်ရလို့ နှေးတယ်၊ version နှစ်ခု ရောနေတဲ့ ကာလ ရှည်တယ်။ Database migration ပြဿနာကိုလည်း မဖြေရှင်းဘူး။",
+          "Option B — Blue-green။ Rollback အမြန်ဆုံး၊ ဒါပေမယ့် resource နှစ်ဆ ကုန်တယ် (server ကုန်ကျစရိတ် နှစ်ဆ)။ Database ကို မခွဲရင် migration က rollback ကို ဖျက်ဆီးနိုင်တယ် — ဒီ case မှာ ဖြစ်ခဲ့တာပါ။",
+          "Option C — Canary + expand-contract migration။ ပြဿနာကို user အနည်းငယ်မှာပဲ ဖမ်းမိတယ်၊ database change က အဆင့်တိုင်းမှာ rollback ရတယ်။ အလုပ်အများဆုံး၊ metric စနစ် လိုတယ်။ User များပြီး အရေးကြီးတဲ့ system အတွက် C က တန်တယ်။ အသေးစား system အတွက်တော့ rolling + expand-contract က balance ကောင်းနိုင်တယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "The Solution",
+        [
+          "Database migration ကို expand-contract အဖြစ် ပြန်စီစဉ်တယ် — ပထမ deploy မှာ column အသစ် ထည့်ရုံပဲ (code အဟောင်းက မထိခိုက်)၊ ဒုတိယ deploy မှာ code အသစ်က dual write လုပ်ပြီး data ရွှေ့တယ်၊ တတိယ deploy မှ column အဟောင်း ဖျက်တယ်။ Deploy သုံးကြိမ် ဖြစ်သွားပေမယ့် အကြိမ်တိုင်းမှာ rollback ရတယ်။",
+          "Traffic လွှဲတာကို canary အဆင့်ခွဲတယ် — 5% မှာ ၁၅ မိနစ် metric ကြည့်တယ်၊ error rate ပုံမှန်ဆိုမှ 25%၊ 50%၊ 100% တိုးတယ်။ Error rate က threshold ကျော်ရင် အလိုအလျောက် ရပ်ပြီး rollback လုပ်တဲ့ စနစ် ထားတယ်။",
+          "Rollback plan ကို deploy မလုပ်ခင် စမ်းတယ် — staging မှာ migration + rollback ကို အမှန်တကယ် လုပ်ကြည့်တယ်။ 'Rollback ရတယ်' လို့ ထင်တာနဲ့ တကယ် စမ်းထားတာက မတူဘူး။ Knight case မှာလည်း rollback က ပိုဆိုးစေခဲ့တာကို သတိရပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Why This Solution",
+        [
+          "နံပါတ်နဲ့ ကြည့်ရင် — user ၁၀၀,၀၀၀ ရှိရင် canary 5% က user ၅,၀၀၀ ပဲ ထိခိုက်မယ်၊ 100% လွှဲရင် ၁၀၀,၀၀၀ လုံး ထိခိုက်မယ်။ Error ကို 5% မှာ ဖမ်းမိတာက ထိခိုက်မှုကို ၂၀ ဆ လျှော့ပေးတယ်။ Expand-contract က deploy ၃ ကြိမ် လုပ်ရလို့ အချိန် ပိုကုန်ပေမယ့် နာရီချီ outage နဲ့ ယှဉ်ရင် တန်တယ်။",
+          "Blue-green ရဲ့ resource နှစ်ဆ ကုန်ကျစရိတ်ကိုလည်း တွက်ရမယ် — server လစဉ် $500 ဆိုရင် blue-green က $1,000 ဖြစ်မယ်။ Canary/rolling က resource အပို နည်းတယ်။ Strategy ရွေးတာက risk နဲ့ cost ရဲ့ trade-off ပါ — system အရေးကြီးမှုပေါ် မူတည်ပြီး ရွေးရတယ်။",
+          "Failure mode — canary metric က မမှန်ရင် (user အနည်းငယ်က ကိုယ်စားမပြုရင်) ပြဿနာကို လွတ်သွားနိုင်တယ်။ Dual write က code ကို ရှုပ်ထွေးစေပြီး bug ဝင်နိုင်တယ်။ ဒါတွေက trade-off တွေဖြစ်ပြီး 'အကောင်းဆုံး strategy' ဆိုတာ မရှိဘူး၊ အခြေအနေနဲ့ ကိုက်တဲ့ strategy ပဲ ရှိတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root Cause and Lessons",
+        [
+          "Root cause က deployment strategy ကို code အတွက်ပဲ စဉ်းစားပြီး data ကို မေ့သွားတာပါ။ Blue-green က rollback မြန်တယ်ဆိုတဲ့ ယုံကြည်မှုက database migration ကြောင့် အတု ဖြစ်သွားတယ်။ Rollback plan ကို စမ်းမထားတာကလည်း အဓိက အမှားပါ။",
+          "သင်ခန်းစာများ — database change ကို backward compatible ဖြစ်အောင် အဆင့်ခွဲပါ (expand-contract)။ Traffic ကို အဆင့်ဆင့် လွှဲပါ (canary)။ Metric ကြည့်ပြီး ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဆုံးဖြတ်ပါနဲ့။ Rollback ကို ကြိုစမ်းပါ။ ပြီးတော့ strategy တိုင်းမှာ trade-off ရှိတာကို နားလည်ပြီး ကိုယ့် system အရွယ်အစားနဲ့ ကိုက်တာ ရွေးပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "What Would Harry Ask?",
+        [
+          "Blue-green rollback က ဘာကြောင့် အလုပ်မလုပ်တော့တာလဲ၊ code နဲ့ data ရဲ့ ကွာခြားချက်နဲ့ ရှင်းပြပါ — အဓိက mechanism ကို စစ်တာပါ။",
+          "Canary 5% မှာ error rate ကို ဘယ်လို တိုင်းမလဲ၊ ဘယ် threshold မှာ ရပ်မလဲ — SLO/metric အခြေခံ ဆုံးဖြတ်ချက်ကို မေးတာပါ။",
+          "Expand-contract က deploy ၃ ကြိမ် လုပ်ရတာ တန်လား၊ ဘယ်အခြေအနေမှာ မတန်ဘူးလဲ — trade-off ကို နံပါတ်နဲ့ တွေးခိုင်းတာပါ။",
+          "Staging မှာ စမ်းပြီးတာတောင် production မှာ ဘာကြောင့် ပြဿနာ ဖြစ်နိုင်သေးလဲ — environment parity အတုဖြစ်တာကို မေးတာပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "In Your World",
+        [
+          "William ရဲ့ VPN service မှာ server တစ်လုံးပဲ ရှိရင် blue-green အပြည့်အစုံက စျေးကြီးနိုင်တယ်။ ဒါပေမယ့် canary အတွေးအခေါ်ကို အသေးစား သုံးနိုင်တယ် — user အနည်းငယ်ကို server အသစ်/ config အသစ် အရင် ပေးပြီး metric ကြည့်ပြီးမှ အားလုံးကို ပေးတာပါ။ Subscription database migration လုပ်ရင် expand-contract ကို သတိရပါ — user key တွေ ပျောက်သွားရင် ပြန်ရဖို့ ခက်တယ်။",
+          "ကျောင်း system မှာ exam ကာလအတွင်း ကြီးမားတဲ့ update မတင်ပါနဲ့။ တင်ရမယ်ဆိုရင် အရင် class တစ်ခု/ user အနည်းငယ်နဲ့ စမ်းပါ — canary ရဲ့ အတွေးအခေါ်ကို လူမှုအဆင့်မှာ သုံးတာပါ။"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Blue-green mechanism",
+      "question": "Blue-green မှာ green ကို 100% လွှဲပြီး ၁၀ မိနစ်အကြာ error 8% တက်လာတယ်၊ DB migration က column ဖျက်ထားပြီးပြီ။ Blue ကို ပြန်လွှဲတာက ဘာကြောင့် အလုပ်မလုပ်တော့တာလဲ?",
+      "options": [
+        "Blue code အဟောင်းက column မရှိတော့တဲ့ DB format အသစ်ကို မဖတ်နိုင်လို့— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Load balancer က cache ကျန်နေလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Traffic switch က နှေးလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Blue environment က ပိတ်သွားလို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 0,
+      "explain": "Blue-green က code ကိုပဲ ခွဲတယ်၊ DB က မျှသုံးနေရင် migration က rollback ကို ဖျက်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — code rollback ရပေမယ့် data rollback မရတော့ဘူး။ ဒီ case ရဲ့ အဓိက သင်ခန်းစာပဲ။",
+        "LB cache က ခဏတာ ပြဿနာပဲ ပေးနိုင်တယ်၊ blue code ရဲ့ DB incompatibility က အဓိကပဲ။ Connection draining က switch ချိန်မှာ သတိထားရမယ့် အချက်တစ်ခုပဲ။",
+        "Switch က စက္ကန့်ပိုင်းပဲ ကြာတယ်၊ ပြဿနာက blue code က DB ကို မဖတ်နိုင်တာပဲ။ DNS TTL ကြောင့် switch နှေးတဲ့ case ကတော့ တခြားကိစ္စပဲ။",
+        "Blue က standby ထားထားတယ်၊ ပိတ်မသွားဘူး။ Blue ကို စောစော ဖျက်လိုက်ရင်တော့ rollback လမ်း ပိတ်သွားတာ တခြား failure mode ပဲ။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Rolling update",
+      "question": "Replica ၄ ခု၊ traffic က capacity ရဲ့ 85% သုံးနေတယ်။ Rolling update မှာ တစ်လုံးချင်း လဲနေချိန် အန္တရာယ်က ဘာလဲ?",
+      "options": [
+        "Pod အသစ်က traffic အကုန် ယူသွားမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Capacity က 75% ကို ကျသွားပြီး traffic 85% ကို မနိုင်တော့ဘဲ latency/error တက်နိုင်တယ်ဆိုတဲ့ အချက်ပဲ",
+        "Version နှစ်ခု ရောနေတာပဲ ရှိပြီး capacity မထိဘူး — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Rolling က blue-green ထက် resource နှစ်ဆ ကုန်တယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
+      ],
+      "answer": 1,
+      "explain": "Rolling မှာ capacity ကျတဲ့ ကာလ ရှိပြီး peak နဲ့ နီးရင် အန္တရာယ်ရှိတယ်။",
+      "optionExplains": [
+        "Traffic က ready pod တွေဆီ မျှသွားတယ်၊ အသစ်တစ်ခုတည်း မယူဘူး။ Session affinity ရှိရင်တော့ ဖြန့်ဝေပုံ ကွဲနိုင်တယ်။",
+        "မှန်တယ် — ၄ ခုမှာ ၁ ခု ပျောက်ရင် capacity 75% ပဲ ကျန်ပြီး 85% traffic ကို မနိုင်ဘူး။ maxSurge နဲ့ အပို pod ဆောက်တာက ဖြေရှင်းနည်းပဲ (Week 34)။",
+        "Version ရောတာက တကယ့် အချက်ပေမယ့် capacity ကျတာကိုပါ မေ့ထားတယ်။ Traffic နည်းချိန်မှာတော့ ဒီအန္တရာယ် သေးတယ်။",
+        "Rolling က resource အပို အနည်းဆုံးပဲ၊ နှစ်ဆ ကုန်တာက blue-green ပဲ။ ဒါက rolling ရွေးရတဲ့ အကြောင်းရင်းတစ်ခုပဲ။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Canary",
+      "question": "Canary 5% မှာ error rate က ပုံမှန်ဖြစ်နေပေမယ့် အဲဒီ 5% က internal user တွေပဲ ဖြစ်နေတယ်။ ဒီ canary ရဲ့ အားနည်းချက်က?",
+      "options": [
+        "5% က နည်းလွန်းလို့ metric မရတာ သက်သက် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Canary က အချိန် ကြာလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Internal user က error ကို report မလုပ်လို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု",
+        "Canary user တွေက တကယ့် user တွေကို ကိုယ်စားမပြုလို့ ပြဿနာကို လွတ်သွားနိုင်တာဆိုတဲ့ အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Canary sample က ကိုယ်စားပြုမှု ရှိမှ metric က အဓိပ္ပာယ်ရှိတယ်။",
+      "optionExplains": [
+        "5% က user ၁၀၀,၀၀၀ မှာ ၅,၀၀၀ မို့ metric အတွက် လုံလောက်တယ်၊ ပြဿနာက ဘယ်သူတွေ ပါလဲ ဆိုတာပဲ။ User နည်းတဲ့ system မှာတော့ sample size က တကယ့် ပြဿနာ ဖြစ်တယ်။",
+        "အချိန်ကြာတာက ကုန်ကျစရိတ်မှန်ပေမယ့် ဒီအခြေအနေရဲ့ အဓိက အားနည်းချက် မဟုတ်ဘူး။ အဆင့်တိုင်းမှာ စောင့်ချိန် ညှိတာက trade-off ပဲ။",
+        "Report မလုပ်တာက အပိုပြဿနာပေမယ့် metric က အလိုအလျောက် တိုင်းနေတာမို့ အဓိက မဟုတ်ဘူး။ User complaint က metric ရဲ့ အစားထိုး မဟုတ်ဘူး။",
+        "မှန်တယ် — internal user ရဲ့ usage pattern က တကယ့် user နဲ့ မတူလို့ bug က 100% ရောက်မှ ပေါ်နိုင်တယ်။ ဒါက canary ရဲ့ failure mode တစ်ခုပဲ။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "DB migration risk",
+      "question": "Migration က column တစ်ခု ဖျက်ပြီး format ပြောင်းတယ်။ Deploy အစီအစဉ်အရ ဘယ်အချိန်မှာ rollback က မဖြစ်နိုင်တော့တာလဲ?",
+      "options": [
+        "Green environment ဆောက်ပြီးတာနဲ့လို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ",
+        "Migration run ပြီးပြီး data format ပြောင်းသွားတာနဲ့လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Error rate တက်လာမှ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Traffic 100% လွှဲပြီးမှဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ"
+      ],
+      "answer": 1,
+      "explain": "Data format ပြောင်းတဲ့ အခိုက်အတန့်က point of no return ပဲ။",
+      "optionExplains": [
+        "Green ဆောက်တာက code အသစ် ပြင်ဆင်ရုံပဲ၊ DB မထိသေးလို့ rollback ရသေးတယ်။ Environment ဆောက်တာနဲ့ data ပြောင်းတာကို ခွဲသိရမယ်။",
+        "မှန်တယ် — 14:00 migration run ပြီးကတည်းက blue rollback က ပျက်နေပြီ၊ 14:25 မှ သိရတာပဲ။ Expand-contract က ဒီ point ကို နောက်ဆုံး အဆင့်အထိ ရွှေ့ပေးတယ်။",
+        "Error တက်တာက symptom ပဲ၊ အကြောင်းရင်းက migration ပဲ။ Symptom ပေါ်မှ သိရတာက detection နောက်ကျတာကို ပြတယ်။",
+        "Traffic လွှဲတာက ပြဿနာကို ပေါ်စေတာပဲ၊ rollback ပျက်တာက migration ကတည်းကပဲ။ Traffic မလွှဲသေးရင်တောင် blue က DB အသစ်ကို မဖတ်နိုင်တော့ဘူး။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Expand-contract",
+      "question": "Column အဟောင်း name ကို first_name/last_name ခွဲချင်တယ်။ Expand-contract အဆင့် မှန်တဲ့ အစဉ်က?",
+      "options": [
+        "Data ရွှေ့ → column ထည့် → code ပြင် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "first/last ထည့် → name ချက်ချင်း ဖျက် → code ပြင်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "first/last ထည့် → dual write နဲ့ data ရွှေ့ → code အားလုံး အသစ်ရောက်မှ name ဖျက်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "name ဖျက် → first/last ထည့် → data ရွှေ့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 2,
+      "explain": "Expand → migrate → contract အစဉ်က အဆင့်တိုင်းမှာ rollback ရစေတယ်။",
+      "optionExplains": [
+        "Column မရှိသေးဘဲ data ရွှေ့စရာ နေရာ မရှိဘူး။ အစဉ်က mechanism အရ သတ်မှတ်ထားတာပဲ။",
+        "ထည့်ပြီးချက်ချင်း ဖျက်တာက expand-contract မဟုတ်တော့ဘူး၊ တစ်ဆင့်တည်း migration ပဲ။ Code အဟောင်း run နေသေးရင် ပျက်မယ်။",
+        "မှန်တယ် — အဆင့်တိုင်းမှာ code အဟောင်းရော အသစ်ပါ အလုပ်လုပ်နိုင်တယ်။ Deploy ၃ ကြိမ် ကြာပေမယ့် outage နာရီချီနဲ့ ယှဉ်ရင် တန်တယ်။",
+        "ဖျက်တာက အရင်လာရင် code အဟောင်း ချက်ချင်း ပျက်ပြီး ဒီ case အတိုင်း ဖြစ်မယ်။ Contract က အမြဲ နောက်ဆုံးပဲ။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Backward compatible",
+      "question": "Code အဟောင်းနဲ့ အသစ် တစ်ချိန်တည်း run နေတဲ့ rolling/canary ကာလမှာ migration တစ်ခုက backward compatible ဖြစ်မဖြစ် ဘယ်လို စစ်မလဲ?",
+      "options": [
+        "Migration က မြန်မြန် ပြီးမပြီး ကြည့်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Backup ရှိမရှိ ကြည့်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Code အဟောင်းက migration ပြီးသား DB နဲ့ ဆက်အလုပ်လုပ်နိုင်မလား စမ်းတာဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "Column အရေအတွက် မပြောင်းဘူးလား ကြည့်တာဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ"
+      ],
+      "answer": 2,
+      "explain": "Backward compatible ဆိုတာ code အဟောင်းက DB အသစ်နဲ့ အလုပ်လုပ်နိုင်တာပဲ။",
+      "optionExplains": [
+        "မြန်တာက lock အချိန်ကို လျှော့ပေးပေမယ့် compatibility နဲ့ မဆိုင်ဘူး။ Lock ကြာတာကလည်း သီးခြား အန္တရာယ် တစ်ခုပဲ။",
+        "Backup က disaster recovery အတွက်ပဲ၊ compatibility ကို မပေးဘူး။ Backup restore က နာရီချီ ကြာနိုင်လို့ rollback အစားထိုး မဟုတ်ဘူး။",
+        "မှန်တယ် — ဒါက စမ်းကြည့်မှ သိရတဲ့ အရာပဲ၊ staging မှာ code အဟောင်း + DB အသစ် တွဲစမ်းရမယ်။ Rollback testing ရဲ့ အစိတ်အပိုင်းပဲ။",
+        "Column ထည့်တာက compatible ဖြစ်ပြီး ဖျက်တာက မဖြစ်တတ်ဘူး၊ အရေအတွက်သက်သက်က မပြောနိုင်ဘူး။ Type ပြောင်းတာကလည်း compatibility ကို ဖျက်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Dual write",
+      "question": "Dual write ကာလမှာ code အသစ်က format နှစ်ခုလုံး ရေးနေတယ်။ ဒီ pattern ရဲ့ အဓိက အန္တရာယ်က ဘာလဲ?",
+      "options": [
+        "နှစ်နေရာက data မကိုက်ညီဘဲ ကွဲသွားနိုင်ပြီး ဘယ်ဟာ အမှန်လဲ မသိတော့တာလို့ သတ်မှတ်တာ",
+        "Write က နှေးသွားတာ သက်သက် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Code အဟောင်းက dual write ကို မြင်ရတာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Disk နေရာ နှစ်ဆ ကုန်တာ သက်သက်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
+      ],
+      "answer": 0,
+      "explain": "Dual write က consistency ကို ထိန်းရတဲ့ ဝန်ကို ယူလာတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — တစ်နေရာမှာ fail ဖြစ်ရင် data ကွဲသွားပြီး contract အဆင့်မှာ ပြဿနာ ဖြစ်မယ်။ ဒါကြောင့် dual write ကို တိုတိုထားပြီး verify လုပ်ရတယ်။",
+        "နှေးတာက အပို ကုန်ကျစရိတ်ပေမယ့် correctness ပြဿနာက ပိုကြီးတယ်။ Performance က တိုင်းပြီး ညှိလို့ရတယ်။",
+        "Code အဟောင်းက format အဟောင်းကို ဖတ်နိုင်နေတာက ရည်ရွယ်ချက်ကိုယ်တိုင်ပဲ။ အဲဒါကြောင့်ပဲ rollback ရနေတာ။",
+        "နေရာ ပိုကုန်တာမှန်ပေမယ့် ယာယီ ကာလအတွက်မို့ အဓိက မဟုတ်ဘူး။ Disk ကုန်ကျစရိတ်က data ဆုံးရှုံးမှုထက် နည်းတယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Canary metrics",
+      "question": "Canary 5% မှာ ၁၅ မိနစ် ကြည့်တယ် — error rate ပုံမှန်၊ ဒါပေမယ့် p99 latency က ၂ ဆ တက်နေတယ်။ အမှန်ဆုံး ဆုံးဖြတ်ချက်က?",
+      "options": [
+        "Latency က metric အရေးမကြီးလို့ လျစ်လျူရှုတာလို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ",
+        "100% လွှဲပြီး ပိုတိကျတဲ့ data ယူတာဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Latency တက်တာက user ထိခိုက်မှုမို့ ရပ်ပြီး အကြောင်းရင်း စစ်တာလို့ သတ်မှတ်တာ",
+        "Error မရှိလို့ 25% ကို တိုးတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 2,
+      "explain": "Error rate တစ်ခုတည်းက canary ဆုံးဖြတ်ချက်အတွက် မလုံလောက်ဘူး။",
+      "optionExplains": [
+        "p99 latency က user အတွေ့အကြုံကို တိုက်ရိုက် ပြတယ်၊ လျစ်လျူရှုလို့ မရဘူး။ Mean latency ကတော့ လှည့်စားတတ်လို့ သတိထားရတယ်။",
+        "100% လွှဲတာက ပြဿနာကို user အားလုံးဆီ ပို့လိုက်တာပဲ၊ data ပိုရတာနဲ့ မတန်ဘူး။ Canary ရဲ့ ရည်ရွယ်ချက်က ဆန့်ကျင်ဘက်ပဲ။",
+        "မှန်တယ် — metric အစုံကို ကြည့်ပြီး threshold ကျော်ရင် ရပ်ရမယ်။ ဒါက Week 32 percentile သင်ခန်းစာနဲ့ ဆက်တယ်။",
+        "Error ပုံမှန်ဖြစ်တာက ကောင်းပေမယ့် latency ၂ ဆက user တွေ နှေးတာ ခံစားရပြီ။ SLO မှာ latency ပါရင် ဒါက budget စားနေတာပဲ။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Number estimate",
+      "question": "User ၁၀၀,၀၀၀ မှာ canary 5% က ၁၅ မိနစ်၊ ပြီးမှ 25% ကို တိုးတယ်။ Error ကို 5% အဆင့်မှာ ဖမ်းမိရင် 100% တစ်ခါတည်း လွှဲတာနဲ့ ယှဉ်ရင် ထိခိုက်မှု ဘယ်လောက် လျော့လဲ?",
+      "options": [
+        "၂၀ ဆ လျော့တယ်",
+        "၂ ဆ လျော့တယ်",
+        "မလျော့ဘူး၊ အချိန်ပဲ ကြာတယ်",
+        "၅ ဆ လျော့တယ်"
+      ],
+      "answer": 0,
+      "explain": "5,000 vs 100,000 မို့ ၂၀ ဆ လျော့တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ထိခိုက်သူ ၅,၀၀၀ ပဲ ရှိပြီး ကျန် ၉၅,၀၀၀ က မထိဘူး။ ဒါက canary ရဲ့ ကိန်းတန်ဖိုးပဲ။",
+        "၂ ဆက 50% canary နဲ့ ကိုက်တဲ့ ကိန်းပဲ။ Percentage ကို user အရေအတွက်အဖြစ် ပြောင်းတွက်ရမယ်။",
+        "အချိန်ကြာတာက ကုန်ကျစရိတ်မှန်ပေမယ့် ထိခိုက်မှု လျော့တာက အကျိုးပဲ။ Trade-off ကို နှစ်ဖက်လုံး မြင်ရမယ်။",
+        "၅ ဆက 20% canary အတွက် မှန်တဲ့ ကိန်းပဲ။ 100/5 = 20 ဆိုတဲ့ တွက်ပုံကို သုံးရမယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Blue-green cost",
+      "question": "Server လစဉ် $500 ကုန်တဲ့ system မှာ blue-green သုံးရင် ကုန်ကျစရိတ်နဲ့ ရလာတဲ့ အကျိုးက ဘာလဲ?",
+      "options": [
+        "$250 ကုန်ပြီး capacity နှစ်ဆ ရတယ်",
+        "$1,000 ကုန်ပြီး DB ပြဿနာပါ အလိုအလျောက် ပြေလည်တယ်",
+        "$500 ပဲ ကုန်ပြီး rollback မြန်တယ်",
+        "$1,000 ခန့် ကုန်ပြီး rollback က switch တစ်ချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Blue-green က resource နှစ်ဆနဲ့ code rollback မြန်မှုကို လဲယူတာပဲ။",
+      "optionExplains": [
+        "Capacity နှစ်ဆ ရတာ မဟုတ်ဘူး၊ တစ်ချိန်မှာ တစ်ခုပဲ traffic ယူတယ်။ ကုန်ကျစရိတ်က လျော့တာ မဟုတ်ဘဲ တိုးတာပဲ။",
+        "DB ကို ခွဲမထားရင် migration ပြဿနာ မပြေလည်ဘူး။ DB ပါ နှစ်ခု ခွဲရင်တော့ data sync ပြဿနာ အသစ် ဝင်လာတယ်။",
+        "Environment နှစ်ခု အပြည့် ထားရလို့ ကုန်ကျစရိတ် နှစ်ဆ နီးပါး ဖြစ်တယ်။ Blue ကို deploy ချိန်မှာပဲ ဆောက်ရင်တော့ ကုန်ကျစရိတ် လျော့နိုင်တယ်။",
+        "မှန်တယ် — rollback မြန်တာက အကျိုးပေမယ့် DB က မျှသုံးနေရင် migration risk က ကျန်နေတယ်။ ဒီ case က အဲဒါကို ပြခဲ့တာပဲ။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Rollback testing",
+      "question": "'Rollback ရတယ်' လို့ team က ယုံနေပေမယ့် စမ်းမထားဘူး။ Staging မှာ ဘာကို တကယ် စမ်းရမလဲ?",
+      "options": [
+        "Backup file ရှိမရှိ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Code အဟောင်း deploy လုပ်လို့ရမရ သက်သက်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Traffic switch မြန်မမြန် သက်သက် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Migration run ပြီးနောက် code အဟောင်းက DB အသစ်နဲ့ အလုပ်လုပ်နိုင်မလား အပါအဝင် rollback အစဉ်တစ်ခုလုံး— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Rollback အစဉ်တစ်ခုလုံးကို စမ်းမှ point of no return ကို မြင်ရတယ်။",
+      "optionExplains": [
+        "Backup ရှိတာက restore ရတာနဲ့ မတူဘူး (Week 35)။ Restore စမ်းတာက သီးခြား လိုအပ်ချက်ပဲ။",
+        "Code deploy ရတာက အစိတ်အပိုင်းတစ်ခုပဲ၊ DB compatibility က ပျက်နေတဲ့ အပိုင်းပဲ။ Knight မှာလည်း အစဉ်တစ်ခုလုံး မစမ်းခဲ့ဘူး။",
+        "Switch မြန်တာက အကျိုးမရှိဘူး blue code က DB မဖတ်နိုင်ရင်။ Speed ထက် correctness က အရင်ပဲ။",
+        "မှန်တယ် — ဒီစမ်းသပ်မှုက column ဖျက်တဲ့ migration ရဲ့ အန္တရာယ်ကို deploy မလုပ်ခင် ပြပေးမယ်။ 'ထင်တာ' နဲ့ 'စမ်းထားတာ' က မတူဘူး။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Environment parity",
+      "question": "Staging မှာ migration + rollback pass ဖြစ်ပေမယ့် prod မှာ fail ဖြစ်နိုင်သေးတဲ့ အကြောင်းရင်းက?",
+      "options": [
+        "Staging က အမြဲ မှားနေလို့",
+        "Code က staging နဲ့ prod မတူလို့ သက်သက်",
+        "Data ပမာဏ၊ traffic၊ config တွေ မတူလို့",
+        "Staging မှာ user မရှိလို့ သက်သက်"
+      ],
+      "answer": 2,
+      "explain": "Environment တွေ ဘယ်တော့မှ အတူတူ မဖြစ်လို့ canary က လိုတာ။",
+      "optionExplains": [
+        "Staging က တန်ဖိုးရှိတယ်၊ အခြေခံ ပြဿနာတွေကို ဖမ်းပေးတယ်။ ဒါပေမယ့် အာမခံချက် မဟုတ်ဘူးဆိုတာပဲ အချက်ပဲ။",
+        "Code တူအောင် ထားတာက အခြေခံပဲ၊ ကွာတာက data နဲ့ traffic ပဲ။ Artifact တူတာက Knight သင်ခန်းစာပဲ။",
+        "မှန်တယ် — Harry ရဲ့ အတွေးအခေါ်အတိုင်း production ကသာ တကယ့် test ပဲ၊ ဒါကြောင့် blast radius ကို သေးအောင် လုပ်ရတယ်။ Data အရွယ်အစားက migration ကြာချိန်ကိုပါ ထိတယ်။",
+        "User မရှိတာက အစိတ်အပိုင်းတစ်ခုပေမယ့် data/config ကွာခြားချက်တွေလည်း ပါတယ်။ Synthetic traffic က တစ်စိတ်တစ်ပိုင်း ဖြည့်ပေးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Fix forward",
+      "question": "14:30 မှာ fix forward ဆုံးဖြတ်ပြီး 16:30 မှ ပြီးတယ်။ ဒီရွေးချယ်မှုက ဘာကြောင့် တစ်ခုတည်းသော လမ်း ဖြစ်ခဲ့တာလဲ?",
+      "options": [
+        "Blue environment က ဖျက်ပြီးသားမို့",
+        "Rollback က DB migration ကြောင့် မဖြစ်နိုင်တော့လို့",
+        "Team က rollback လုပ်နည်း မသိလို့",
+        "Fix forward က အမြဲ အမြန်ဆုံးမို့"
+      ],
+      "answer": 1,
+      "explain": "Data format ပြောင်းပြီးရင် fix forward ပဲ ကျန်တယ်။",
+      "optionExplains": [
+        "Blue က standby ရှိနေသေးတယ်၊ ပြဿနာက DB ပဲ။ Blue ကို စောဖျက်တာကတော့ တခြား အမှားတစ်ခု ဖြစ်နိုင်တယ်။",
+        "မှန်တယ် — column ပျောက်သွားပြီမို့ အဟောင်း code က ပြန်သွားလို့ မရတော့ဘူး။ Expand-contract က ဒီအခြေအနေကို ရှောင်ပေးတယ်။",
+        "Team က rollback ကြိုးစားခဲ့တယ်၊ မရလို့ fix forward သွားရတာ။ Skill ပြဿနာ မဟုတ်ဘူး၊ mechanism ပြဿနာပဲ။",
+        "Fix forward က ၂ နာရီ ကြာခဲ့ပြီး user တွေ အဲဒီအချိန်လုံး ထိခိုက်ခဲ့တယ်။ Rollback ရခဲ့ရင် မိနစ်ပိုင်းပဲ ကြာမယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Capacity during rolling",
+      "question": "Replica ၃ ခု၊ တစ်ခုချင်း 100 req/s၊ traffic 180 req/s။ Rolling မှာ တစ်လုံး လဲနေချိန် capacity က ဘယ်လောက်လဲ၊ လုံလောက်လား?",
+      "options": [
+        "400 req/s၊ ပိုလျှံတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "200 req/s၊ traffic 180 ကို နိုင်ပေမယ့် margin နည်းတယ်ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "100 req/s၊ မနိုင်ဘူးလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "300 req/s၊ လုံလောက်တယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 1,
+      "explain": "၂ လုံး ကျန်ရင် 200 req/s မို့ margin က 20 ပဲ ရှိတယ်။",
+      "optionExplains": [
+        "400 က surge pod အပို ရှိတဲ့ အခြေအနေပဲ။ အဲဒါက maxUnavailable 0 + maxSurge 1 ရဲ့ ရလဒ်ပဲ။",
+        "မှန်တယ် — နိုင်ပေမယ့် spike တစ်ခုလာရင် ပြည့်သွားမယ်။ maxSurge နဲ့ အပို ဆောက်တာက margin ကို ထိန်းပေးတယ်။",
+        "100 က နှစ်လုံး ပျောက်တဲ့ အခြေအနေ (maxUnavailable 50% case) ပဲ။ Week 34 မှာ အဲဒါက တကယ် ဖြစ်ခဲ့တယ်။",
+        "300 က ပုံမှန် capacity ပဲ၊ လဲနေချိန်မှာ တစ်လုံး ပျောက်နေတယ်။ ဒီကွာခြားချက်ကို မေ့တာက capacity ပြဿနာ ဖြစ်စေတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Feature flag",
+      "question": "Feature flag နဲ့ canary ကို တွဲသုံးရင် ဘာအကျိုး ရလဲ၊ ဘာသတိထားရမလဲ?",
+      "options": [
+        "Flag က DB migration ကို လုံခြုံစေတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Flag ရှိရင် metric မလိုတော့ဘူး — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ကိန်းဂဏန်းနဲ့ အခြေအနေကို ယှဉ်ပြီးမှ ရွေးချယ်တဲ့ နည်းလမ်း၊ ဆိုတဲ့ အချက်ပဲ",
+        "Flag က canary ကို အစားထိုးလို့ တစ်ခုပဲ လိုတယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ၊ ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Deploy နဲ့ release ကို ခွဲပြီး user အနည်းငယ်ကို feature ဖွင့်ပေးနိုင်ပေမယ့် flag အဟောင်း ပြန်သုံးတာ / မဖျက်တာက Knight အန္တရာယ် ဖြစ်တယ်လို့ ယူဆပြီး ဆုံးဖြတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Flag က release ထိန်းချုပ်မှု ပေးပေမယ့် သက်တမ်းနဲ့ သန့်ရှင်းရေး လိုတယ်။",
+      "optionExplains": [
+        "Flag က code path ကိုပဲ ထိန်းတာ၊ DB format ပြောင်းတာကို မကာကွယ်ဘူး။ Migration အတွက် expand-contract က သီးခြား လိုတယ်။",
+        "Flag ဖွင့်ထားတဲ့ user တွေရဲ့ metric ကို ကြည့်မှ ဆုံးဖြတ်နိုင်တယ်။ Metric မရှိရင် flag က မျက်စိမှိတ် ဖွင့်တာပဲ။",
+        "Flag နဲ့ canary က အလွှာမတူဘူး — flag က feature အဆင့်၊ canary က version/traffic အဆင့်ပဲ။ တွဲသုံးတာက ပိုခိုင်တယ်။",
+        "မှန်တယ် — ပြဿနာရှိရင် flag ပိတ်ရုံနဲ့ feature ကို ရပ်နိုင်တယ်။ ဒါပေမယ့် flag တွေ စုလာပြီး dead code ဖြစ်လာရင် Knight pattern ပြန်ဖြစ်မယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "SLO and rollout",
+      "question": "Error budget က ဒီလအတွက် 90% ကုန်နေပြီ။ ကြီးမားတဲ့ update ကို canary နဲ့ တင်ဖို့ စီစဉ်ထားတယ်။ အမှန်ဆုံး ဆုံးဖြတ်ချက်က?",
+      "options": [
+        "Rollout ကို ရွှေ့ပြီး တည်ငြိမ်မှုကို ဦးစားပေးတာ",
+        "Budget ကုန်ခါနီးမို့ ပိုမြန်မြန် deploy လုပ်တာ",
+        "Canary ကို 50% ကနေ စပြီး မြန်မြန် ပြီးအောင် လုပ်တာ",
+        "SLO ကို လျှော့ချပြီး budget တိုးတာ"
+      ],
+      "answer": 0,
+      "explain": "Error budget က rollout အန္တရာယ် ယူနိုင်တဲ့ ပမာဏကို သတ်မှတ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — Harry ရဲ့ SLO အတွေးအခေါ်အတိုင်း budget က ဆုံးဖြတ်ချက် ကိရိယာပဲ။ အရေးပေါ် security fix ကတော့ ခြွင်းချက် ဖြစ်နိုင်တယ်။",
+        "Budget ကုန်ခါနီးမှာ ပိုအန္တရာယ်ယူတာက SLO ကို ကျော်သွားစေမယ်။ Budget အပြည့်ရှိချိန်မှာတော့ အပြောင်းကို ပိုရဲရဲ လုပ်နိုင်တယ်။",
+        "Canary အဆင့် ကြီးကြီး စတာက blast radius ကြီးစေပြီး budget ကို ပိုစားမယ်။ အဆင့်သေးသေးက ပိုလုံခြုံတယ်။",
+        "SLO လျှော့တာက စံကို ပြောင်းတာပဲ၊ user အတွေ့အကြုံ မကောင်းလာဘူး။ SLO ကို ပြန်ညှိတာက business ဆုံးဖြတ်ချက်အနေနဲ့ သီးခြား လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Blue-green DB scope",
+      "question": "'Blue-green သုံးထားလို့ rollback က အမြဲ လုံခြုံတယ်' ဆိုတဲ့ အပြောကို ဒီ case အရ ဘယ်လို ပြင်မလဲ?",
+      "options": [
+        "Blue-green က code/environment ကိုပဲ ခွဲတယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "မှန်တယ်၊ blue-green က အကုန် ခွဲပေးတယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Rollback လုံခြုံမှုက traffic switch အမြန်နှုန်းပေါ်ပဲ မူတည်တယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Blue-green က DB ကိုပါ အလိုအလျောက် နှစ်ခု ခွဲပေးတယ်ဆိုတဲ့ အချက်ကို အဓိက ထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Deployment strategy က data ကိုပါ စဉ်းစားမှ ပြည့်စုံတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — strategy တိုင်းမှာ data အလွှာကို သီးခြား စဉ်းစားရတယ်။ ဒါက ဒီအပတ်ရဲ့ အဓိက သင်ခန်းစာပဲ။",
+        "ဒီ case ကိုယ်တိုင်က ဆန့်ကျင်ဘက် သက်သေပဲ — blue ရှိရက်နဲ့ rollback မရခဲ့ဘူး။ Code သက်သက် ပြောင်းတဲ့ deploy မှာတော့ blue-green rollback က တကယ် လုံခြုံတယ်။",
+        "Switch မြန်တာက အကျိုးမရှိဘူး blue code က DB မဖတ်နိုင်ရင်။ Correctness က speed ထက် အရင်ပဲ။",
+        "DB နှစ်ခု ခွဲတာက ကိုယ်တိုင် စီစဉ်ရပြီး data sync ဆိုတဲ့ ပြဿနာအသစ် ဝင်လာတယ်။ အလိုအလျောက် ဖြစ်တာ မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Canary blast radius",
+      "question": "Canary 5% မှာ error 8% ပေါ်လာတယ်။ 100% လွှဲထားတဲ့ အခြေအနေနဲ့ ယှဉ်ရင် user ထိခိုက်မှုက ဘယ်လို ကွာလဲ?",
+      "options": [
+        "5% user က error အကုန် ခံရလို့ ပိုဆိုးတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "အတူတူပဲ၊ error rate က 8% ပဲလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Error rate တူပေမယ့် ထိခိုက်တဲ့ user အရေအတွက်က 5% အတွင်းမှာပဲ ရှိလို့ စုစုပေါင်း ထိခိုက်မှု အများကြီး နည်းတယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Canary မှာ error rate က ပိုမြင့်တတ်တယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
+      ],
+      "answer": 2,
+      "explain": "Rate နဲ့ စုစုပေါင်း ထိခိုက်မှုကို ခွဲမြင်ရမယ်။",
+      "optionExplains": [
+        "5% အတွင်းက user တွေတောင် 8% ပဲ ထိတာပါ၊ အကုန် မဟုတ်ဘူး။ ထိခိုက်မှုကို ချဲ့ကားမြင်တာက ဆုံးဖြတ်ချက်ကို လွဲစေတယ်။",
+        "Rate တူတာမှန်ပေမယ့် အဲဒီ rate က သက်ရောက်တဲ့ user အရေအတွက်က ကွာတယ်။ ဒီကွာခြားချက်က canary ရဲ့ တန်ဖိုးပဲ။",
+        "မှန်တယ် — ၁၀၀,၀၀၀ မှာ ၅,၀၀၀ အတွင်းက 8% ပဲ ထိပြီး ကျန်သူတွေ မထိဘူး။ ရပ်လိုက်ရင် ထိခိုက်မှုက အဲဒီမှာပဲ ရပ်တယ်။",
+        "Error rate က code bug အပေါ် မူတည်တယ်၊ canary က သူ့ကို မမြှင့်ဘူး။ Sample သေးရင် rate က တုန်ခါနိုင်တာတော့ ရှိတယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "Rollback လုပ်တော့ code အဟောင်းက DB ကို မဖတ်နိုင်ဘူး၊ error က column မရှိဘူးလို့ ပြတယ်။ အကြောင်းရင်းနဲ့ နောက်တစ်ခါ ကာကွယ်နည်းက?",
+      "options": [
+        "Network ပြတ်တာ၊ DNS ပြင်ရမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Server ပျက်တာ၊ server အသစ် ဝယ်ရမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "User တွေ data ဖျက်လိုက်တာ၊ permission ပိတ်ရမယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Migration က backward compatible မဖြစ်တာ၊ expand-contract နဲ့ အဆင့်ခွဲရမယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Column ပျောက်တာက destructive migration ရဲ့ လက္ခဏာပဲ။",
+      "optionExplains": [
+        "Network error က connection timeout ပုံစံ ထွက်တယ်၊ column error မဟုတ်ဘူး။ Error စာသားကို ဖတ်တာက diagnosis ရဲ့ အစပဲ။",
+        "Server က အလုပ်လုပ်နေတယ်၊ error က DB schema အကြောင်း ပြောနေတာ။ Hardware symptom ဆိုရင်တော့ server စစ်ရမယ်။",
+        "User က schema ကို မဖျက်နိုင်ဘူး၊ migration က ဖျက်ခဲ့တာပဲ။ Permission က သီးခြား လုံခြုံရေး အလွှာပဲ။",
+        "မှန်တယ် — contract အဆင့်ကို စောလုပ်မိတာပဲ။ နောက်တစ်ခါ column ဖျက်တာကို နောက်ဆုံး deploy အထိ ရွှေ့ရမယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Strategy choice",
+      "question": "User သန်းချီ၊ DB migration ပါတဲ့ ကြီးမားတဲ့ update အတွက် အသင့်တော်ဆုံး ပေါင်းစပ်မှုက?",
+      "options": [
+        "Rolling update + backup ယူထားတာ သက်သက် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Blue-green + တစ်ဆင့်တည်း migrationလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Canary အဆင့်ခွဲ + expand-contract migration + metric threshold နဲ့ အလိုအလျောက် ရပ်တဲ့ စနစ်ဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "Feature flag သက်သက် သုံးပြီး migration ကို တစ်ခါတည်း လုပ်တာဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ"
+      ],
+      "answer": 2,
+      "explain": "Traffic အဆင့်ခွဲမှုနဲ့ data အဆင့်ခွဲမှု နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "Backup က restore ကြာပြီး data ဆုံးရှုံးမှု ရှိနိုင်လို့ rollback အစားထိုး မဟုတ်ဘူး။ Backup က disaster အတွက် သီးခြား လိုအပ်ချက်ပဲ။",
+        "Blue-green က code rollback မြန်ပေမယ့် တစ်ဆင့်တည်း migration က အဲဒါကို ဖျက်ပစ်တယ်။ ဒီ case က သက်သေပဲ။",
+        "မှန်တယ် — canary က blast radius လျှော့ပြီး expand-contract က rollback ကို ထိန်းထားတယ်။ Metric threshold က လူ့ဆုံးဖြတ်ချက်ကို စနစ်ထဲ ထည့်ပေးတယ်။",
+        "Flag က feature ကို ထိန်းနိုင်ပေမယ့် DB format ပြောင်းပြီးရင် ပြန်လှည့်လို့ မရဘူး။ Flag + expand-contract တွဲရင်တော့ ပိုခိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Small system choice",
+      "question": "Server တစ်လုံး၊ user ထောင်ဂဏန်း ရှိတဲ့ VPN service မှာ update တင်ဖို့ လက်တွေ့ကျဆုံး နည်းက?",
+      "options": [
+        "User အနည်းငယ်ကို အရင် ပေးတဲ့ canary အတွေးအခေါ် အသေးစား + backup + rollback plan စမ်းထားတာဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Blue-green environment နှစ်ခု အပြည့် ဆောက်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "ဘာမှ မစမ်းဘဲ 100% တင်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Update မလုပ်တော့ဘဲ အဟောင်းပဲ ဆက်သုံးတာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 0,
+      "explain": "Scale နဲ့ ကိုက်တဲ့ strategy ကို ရွေးရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — principle ကို အသေးစား သုံးတာက တန်ဖိုးရပြီး ကုန်ကျစရိတ် မကြီးဘူး။ Subscription DB migration မှာ expand-contract ကိုလည်း သတိရရမယ်။",
+        "Blue-green အပြည့်က ကုန်ကျစရိတ် နှစ်ဆ ဖြစ်ပြီး user ထောင်ဂဏန်းအတွက် မတန်ဘူး။ User ကြီးလာရင်တော့ ပြန်စဉ်းစားရမယ်။",
+        "100% တင်တာက ပြဿနာကို user အားလုံးဆီ ပို့တာပဲ။ အသေးစား system မှာတောင် အဆင့်ခွဲမှုက စျေးမကြီးဘူး။",
+        "Update မလုပ်တာက security patch တွေ လွတ်ပြီး အန္တရာယ် စုလာမယ်။ Freeze က အရေးကြီးတဲ့ ကာလအတွက်ပဲ ဖြစ်ရမယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Traffic shifting",
+      "question": "Traffic ကို 5% ပဲ green ကို လွှဲဖို့ ဘာအခြေခံ စနစ် လိုလဲ၊ DNS နဲ့ လုပ်ရင် ဘာပြဿနာ ရှိလဲ?",
+      "options": [
+        "DNS weight နဲ့ လုပ်တာ အတိအကျဆုံးပဲလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Load balancer/routing မှာ weight သတ်မှတ်နိုင်တဲ့ စနစ် လိုတယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Server အသစ် ထပ်ဝယ်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "User တွေကို လက်နဲ့ ရွေးတာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 1,
+      "explain": "Routing control က canary ရဲ့ အခြေခံပဲ။",
+      "optionExplains": [
+        "DNS က client cache ကြောင့် အချိုးက မတိကျဘဲ rollback ကလည်း TTL စောင့်ရတယ်။ Blue-green switch အကြမ်းအတွက်တော့ DNS က သုံးလို့ရတယ်။",
+        "မှန်တယ် — LB weight က အချိုးကို တိတိကျကျ ထိန်းပြီး ချက်ချင်း ပြန်လှည့်နိုင်တယ်။ Feature flag က user အလိုက် ခွဲတဲ့ နောက်တစ်နည်းပဲ။",
+        "Server ထပ်ဝယ်တာက capacity အတွက်ပဲ၊ traffic အချိုးခွဲတာနဲ့ မဆိုင်ဘူး။ Green environment အတွက်တော့ resource လိုနိုင်တယ်။",
+        "လက်နဲ့ ရွေးတာက scale မဖြစ်ဘဲ ကိုယ်စားပြုမှုလည်း မရှိဘူး။ Internal user ကို အရင် ပေးတာကတော့ canary အဆင့်တစ်ခုအဖြစ် အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Migration timing",
+      "question": "Expand-contract မှာ column အဟောင်း ဖျက်တဲ့ contract အဆင့်ကို ဘယ်တော့ လုပ်ရမလဲ၊ စောလုပ်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Code အသစ် deploy ပြီးတာနဲ့ ချက်ချင်းဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "Migration စစချင်းဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ",
+        "ဘယ်တော့မှ မဖျက်ရဘူး — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Code အားလုံး အသစ်ကို ရောက်ပြီး တည်ငြိမ်မှလို့ ယူဆပြီး ဆုံးဖြတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Contract က နောက်ဆုံး အဆင့်ဖြစ်ပြီး rollback လမ်း ပိတ်တဲ့ အခိုက်အတန့်ပဲ။",
+      "optionExplains": [
+        "Deploy ပြီးရုံနဲ့ တည်ငြိမ်ပြီလို့ မဆိုနိုင်ဘူး၊ metric ကြည့်ပြီး စောင့်ရမယ်။ ဒီ case မှာ ၁၀ မိနစ်အကြာမှ error ပေါ်ခဲ့တာ။",
+        "အရင်ဆုံး ဖျက်တာက ဒီ case ရဲ့ အမှားကိုယ်တိုင်ပဲ။ Expand က အမြဲ အရင်ပဲ။",
+        "မဖျက်ဘဲ ထားရင် dead column တွေ စုလာပြီး Knight dead code ပြဿနာ ဖြစ်လာမယ်။ သင့်တော်တဲ့ အချိန်မှာ ဖျက်တာက သန့်ရှင်းရေးပဲ။",
+        "မှန်တယ် — contract ပြီးရင် အဟောင်းကို ပြန်သွားလို့ မရတော့လို့ သေချာမှ လုပ်ရတယ်။ စောင့်ချိန်က ကုန်ကျစရိတ်ပေမယ့် လုံခြုံမှုနဲ့ လဲရတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Observability link",
+      "question": "Canary အဆင့်တိုးဖို့ metric စနစ် မရှိဘဲ user complaint ကိုပဲ စောင့်နေတယ်။ ဒီချဉ်းကပ်မှုရဲ့ ပြဿနာက?",
+      "options": [
+        "Complaint က metric ထက် တိကျလို့ ပြဿနာ မရှိဘူး",
+        "Complaint က နောက်ကျပြီး ကိုယ်စားမပြုဘူး",
+        "Metric က စျေးကြီးလို့ complaint က ပိုတန်တယ်",
+        "Canary က metric မလိုဘူး၊ အချိန်စောင့်ရုံနဲ့ ရတယ်"
+      ],
+      "answer": 1,
+      "explain": "Metric မရှိတဲ့ canary က မျက်စိမှိတ် လုပ်တာပဲ။",
+      "optionExplains": [
+        "Complaint က ထိခိုက်ပြီးမှ ရောက်လာပြီး အသံကျယ်တဲ့ user တွေပဲ ပါတယ်။ User အတွေ့အကြုံ signal အနေနဲ့တော့ အပို တန်ဖိုးရှိတယ်။",
+        "မှန်တယ် — Week 32 monitoring က canary ရဲ့ ကြိုတင် လိုအပ်ချက်ပဲ။ Threshold နဲ့ အလိုအလျောက် ရပ်တဲ့ စနစ်ပါ ထားနိုင်တယ်။",
+        "Prometheus/Grafana self-hosted က စျေးပေါတယ်၊ complaint စောင့်တာရဲ့ ဆုံးရှုံးမှုက ပိုကြီးတယ်။ Cost ကို ကိန်းနဲ့ ယှဉ်ရမယ်။",
+        "အချိန်စောင့်တာက metric ကြည့်တာနဲ့ တွဲမှ အဓိပ္ပာယ်ရှိတယ်။ စောင့်နေချိန်မှာ ဘာမှ မကြည့်ရင် ပြဿနာကို လွတ်သွားမယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "သင့် subscription database ကို migrate လုပ်ရမယ်ဆိုရင် expand-contract အဆင့်တွေကို အသေးစိတ် ရေးပါ။",
+      "prompt": "Case Week 31 Q1: Expand-contract migration plan — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Server တစ်လုံးတည်း ရှိတဲ့ အခြေအနေမှာ canary အတွေးအခေါ်ကို ဘယ်လို အသုံးချမလဲ?",
+      "prompt": "Case Week 31 Q2: Canary on single server — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Blue-green ရဲ့ resource နှစ်ဆ ကုန်ကျစရိတ်က သင့်အတွက် တန်လား၊ နံပါတ်နဲ့ ဆွေးနွေးပါ။",
+      "prompt": "Case Week 31 Q3: Blue-green cost trade-off — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

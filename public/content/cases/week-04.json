@@ -95,389 +95,561 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Permissions",
-      "question": "-rw-r--r-- မှာ others က ဘာလုပ်လို့ရလဲ?",
+      "question": "Secret ပါတဲ့ config file က -rw-r--r-- ဖြစ်နေတယ်။ Server ပေါ်က တခြား user တစ်ယောက် ဒီ file ကို ဘာလုပ်လို့ရလဲ?",
       "options": [
-        "ဖတ်+ရေး",
-        "ဘာမှ မရဘူး",
-        "Run လို့ရတယ်",
-        "ဖတ်ရုံပဲ"
+        "ဖတ်လို့လည်း ရတယ်၊ ပြင်လို့လည်း ရတယ်",
+        "ဖတ်ရုံပဲ ရတယ် — secret ကို မြင်နိုင်တယ်",
+        "Run လို့ရတယ်၊ ဒါပေမယ့် ဖတ်လို့ မရဘူး",
+        "ဘာမှ လုပ်လို့ မရဘူး၊ owner ပဲ ရတယ်"
       ],
-      "answer": 3,
-      "explain": "နောက်ဆုံး သုံးလုံး r-- က others အတွက် read ပဲ ရှိတယ်။"
+      "answer": 1,
+      "explain": "-rw-r--r-- မှာ others က ဖတ်လို့ ရတယ် — secret အတွက် အန္တရာယ်ရှိတယ်။",
+      "optionExplains": [
+        "ပြင်ဖို့ write permission လိုတယ်။ Others အတွက် w မပါဘူး။ Owner အတွက်သာ rw ရှိတယ်။",
+        "မှန်တယ်။ နောက်ဆုံး r-- က others ကို read ပေးထားတယ်။ Secret file ဆိုရင် 600 ဖြစ်ရမယ်။",
+        "Execute bit (x) မပါဘူး။ Script run ဖို့ x လိုတဲ့ case မှာ 755 သုံးတယ်။",
+        "ဒါက 600 ရဲ့ အပြုအမူပါ။ -rw-r--r-- မှာ others က ဖတ်လို့ ရနေတယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "chmod Numbers",
-      "question": "Secret config အတွက် မှန်တဲ့ permission က?",
+      "question": "API key ပါတဲ့ config ကို service user ပဲ ဖတ်ဖို့ လိုတယ်။ ဘယ် permission ထားမလဲ?",
       "options": [
-        "644",
-        "755",
-        "600",
-        "777"
+        "644 — အားလုံး ဖတ်လို့ရပြီး owner ပဲ ရေးလို့ရတယ်",
+        "755 — အားလုံး ဖတ်/run လို့ရတယ်",
+        "777 — အားလုံး အကုန် လုပ်လို့ရတယ်",
+        "600 — owner ပဲ ဖတ်/ရေးလို့ရတယ်"
       ],
-      "answer": 2,
-      "explain": "600 က owner ပဲ ဖတ်/ရေးလို့ရတယ်။ 644 က အားလုံး ဖတ်နိုင်လို့ secret အတွက် အန္တရာယ်များတယ်။"
+      "answer": 3,
+      "explain": "Secret config = 600။ 644/755 က secret ကို အားလုံးဆီ ဖွင့်ပေးတယ်။",
+      "optionExplains": [
+        "Public web file case မှာ 644 က ပုံမှန်ပါ။ ဒါပေမယ့် secret ကို server ပေါ်က user တိုင်း ဖတ်နိုင်သွားမယ်။",
+        "Program/script case မှာ 755 သုံးတယ်။ Secret config ကို run ဖို့ မလိုဘူး၊ ဖတ်ခွင့် ဖွင့်ပေးတာက အန္တရာယ်ပါ။",
+        "Debug လုပ်ရင်း ခဏ ဖွင့်တဲ့ case မှာတောင် အန္တရာယ်များတယ်။ Secret file မှာ လုံးဝ မထားရဘူး။",
+        "မှန်တယ်။ Secret ကို owner တစ်ယောက်ပဲ မြင်ရတယ်။ Service က တခြား user နဲ့ run တဲ့ case မှာတော့ owner ကို အဲဒီ user ထားရတယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "chmod Numbers",
-      "question": "755 ဆိုတာ ဘာလဲ?",
+      "question": "Script တစ်ခုကို chmod 755 ထားတယ်။ တခြား user တစ်ယောက် ဒီ script ကို ဘာလုပ်လို့ရလဲ?",
       "options": [
-        "ဖတ်ရုံပဲ",
-        "အားလုံး rwx",
-        "Owner rwx, group/others r-x",
-        "Owner ပဲ"
+        "ဖတ်ရုံပဲ ရတယ်၊ run လို့ မရဘူး",
+        "ဘာမှ မရဘူး၊ owner ပဲ သုံးလို့ရတယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "ဖတ်/ရေး/run အကုန် ရတယ်",
+        "ဖတ်/run လို့ရတယ်၊ ဒါပေမယ့် ပြင်လို့ မရဘူး"
       ],
-      "answer": 2,
-      "explain": "7=rwx, 5=r-x။ Program/script အတွက် သုံးတယ်။"
+      "answer": 3,
+      "explain": "755 = owner rwx, ကျန်သူ r-x။ Program အတွက် ပုံမှန်ပါ။",
+      "optionExplains": [
+        "5 = r-x ဖြစ်လို့ run လို့ရတယ်။ 644 case မှာသာ ဖတ်ရုံပဲ ရတယ်။",
+        "ဒါက 700 ပါ။ Private script case မှာ 700 က ပိုလုံခြုံတယ်။",
+        "ဒါက 777 ပါ။ Others ကို write ပေးတာက script ကို တခြားသူ ပြင်နိုင်စေလို့ အန္တရာယ်ရှိတယ်။",
+        "မှန်တယ်။ 7=rwx (owner), 5=r-x (group/others)။ Program တွေအတွက် ပုံမှန် permission ပါ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Sudo",
-      "question": "sudo သုံးတာက root တိုက်ရိုက် login ထက် ဘာကြောင့် ကောင်းလဲ?",
+      "question": "GitLab engineer က database ပြင်ဖို့ access လိုခဲ့တယ်။ Root တိုက်ရိုက် login အစား sudo သုံးတာက ဘာကြောင့် ပိုကောင်းတာလဲ?",
       "options": [
-        "Terminal လှတယ်",
-        "ပိုမြန်တယ်",
-        "Password မလိုဘူး",
-        "Command log ရှိတယ်၊ လိုမှသာ အစွမ်းရတယ်၊ စဉ်းစားချိန် ရတယ်"
+        "sudo က password မလိုလို့ ပိုမြန်တယ်",
+        "sudo နဲ့ ရိုက်ရင် command က အလိုအလျောက် ဘေးကင်းသွားတယ်",
+        "Command တစ်ခုချင်း log ရှိတယ်၊ လိုမှသာ အစွမ်းရတယ်၊ password မေးတာက စဉ်းစားချိန် ပေးတယ်",
+        "Terminal က ပိုလှပြီး prompt က ထင်ရှားတယ်"
       ],
-      "answer": 3,
-      "explain": "Sudo က အစွမ်းကို လိုတဲ့အချိန်ပဲ ပေးပြီး မှတ်တမ်း ထားတယ်။"
+      "answer": 2,
+      "explain": "Sudo က အစွမ်းကို လိုတဲ့အချိန်ပဲ ပေးပြီး မှတ်တမ်း ထားတယ်။",
+      "optionExplains": [
+        "sudo က ပုံမှန်အားဖြင့် password မေးတယ်။ Password မမေးအောင် setting လုပ်တဲ့ case မှာတော့ ဒီအကာအကွယ် ပျောက်တယ်။",
+        "sudo က အစွမ်း ပေးရုံပဲ၊ command ကို မစစ်ဘူး။ sudo rm -rf က root rm -rf လိုပဲ အန္တရာယ်ရှိတယ်။",
+        "မှန်တယ်။ နေ့တိုင်း သာမန် user နဲ့ နေရင် မှားရိုက်တဲ့ command က permission မှာ ရပ်သွားနိုင်တယ်။",
+        "Prompt အလှက hostname safety case မှာ အရေးပါတယ်။ ဒါပေမယ့် sudo ရဲ့ အကျိုးက log နဲ့ အစွမ်း ကန့်သတ်မှုပါ။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "Root Power",
-      "question": "Root အဖြစ် rm -rf ရိုက်ရင် file permission က တားနိုင်လား?",
+      "question": "Database directory ကို permission တင်းတင်း ထားထားတယ်။ ဒါပေမယ့် root အဖြစ် rm -rf ရိုက်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Folder ပဲ တားတယ်",
-        "တားနိုင်တယ်",
-        "တစ်ဝက် တားတယ်",
-        "မတားနိုင်ဘူး — root က permission ကျော်နိုင်တယ်"
+        "Permission က တားပြီး error ပြမယ်",
+        "မတားနိုင်ဘူး — root က permission ကျော်ပြီး အားလုံး ဖျက်နိုင်တယ်",
+        "တစ်ဝက် တားပြီး အရေးကြီး file တွေ ကျန်မယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Folder တွေကိုပဲ တားပြီး file တွေ ပျောက်မယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)"
       ],
-      "answer": 3,
-      "explain": "ဒါကြောင့် root နဲ့ မနေဘဲ sudo ကို လိုမှသာ သုံးရတာပါ။"
+      "answer": 1,
+      "explain": "Root ကို permission က မတားဘူး။ ကာကွယ်မှုက root မနေခြင်း + hostname စစ်ခြင်းပါ။",
+      "optionExplains": [
+        "သာမန် user case မှာ permission က တားတယ်။ Root က permission အားလုံးကို ကျော်နိုင်တယ်။",
+        "မှန်တယ်။ GitLab မှာ ဒါပဲ ဖြစ်ခဲ့တယ်။ ဒါကြောင့် root နဲ့ မနေဘဲ sudo ကို လိုမှသာ သုံးရတယ်။",
+        "Permission က root ကို တစ်ဝက်တောင် မတားဘူး။ Immutable attribute ထားတဲ့ case မှာသာ root တောင် ရပ်တယ်။",
+        "Root အတွက် folder/file ခွဲခြားမှု မရှိဘူး။ အားလုံး ဖျက်နိုင်တယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "GitLab data ဘယ်လောက် ပျောက်ခဲ့လဲ?",
+      "topic": "RPO",
+      "question": "နောက်ဆုံး ကောင်းတဲ့ copy က 17:20 snapshot ဖြစ်ပြီး delete က 23:30 မှာ ဖြစ်ခဲ့တယ်။ Data ဆုံးရှုံးမှု (RPO) က ဘယ်လောက်လဲ?",
       "options": [
-        "၂၄ နာရီစာ",
-        "၆ နာရီစာ",
-        "တစ်ပတ်စာ",
-        "၁ နာရီစာ"
+        "၁၈ နာရီစာ data ပျောက်တယ်",
+        "၂၄ နာရီစာ ပျောက်တယ်",
+        "ဘာမှ မပျောက်ဘူး၊ snapshot ရှိလို့",
+        "၆ နာရီစာ data ပျောက်တယ်"
       ],
-      "answer": 1,
-      "explain": "17:20 snapshot နောက်ပိုင်း ၆ နာရီစာ ပျောက်ခဲ့တယ်။"
+      "answer": 3,
+      "explain": "RPO = နောက်ဆုံး copy ရဲ့ အသက်။ ဒီမှာ ၆ နာရီပါ။",
+      "optionExplains": [
+        "၁၈ နာရီက ပြန်ကူးဖို့ ကြာချိန် (RTO) ပါ။ Data ဆုံးရှုံးမှုက snapshot နောက်ပိုင်း ကာလပါ။",
+        "Daily backup ပဲ ရှိတဲ့ case မှာ ဒါဖြစ်နိုင်တယ်။ ဒီမှာ snapshot က ၆ နာရီပဲ ဟောင်းခဲ့တယ်။",
+        "Snapshot က 17:20 အခြေအနေပဲ ရှိတယ်။ အဲဒီနောက်ပိုင်း data က ပျောက်တယ်။ Continuous replication အလုပ်လုပ်တဲ့ case မှာသာ ဆုံးရှုံးမှု နည်းတယ်။",
+        "မှန်တယ်။ 17:20 ကနေ 23:30 အထိ ၆ နာရီစာ အပြောင်းအလဲတွေက snapshot ထဲ မပါဘူး။ Project ၅,၀၀၀ ခန့် ပျောက်ခဲ့တယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Site က ဘယ်လောက် ကြာ ကျခဲ့လဲ?",
+      "topic": "RTO",
+      "question": "Snapshot ရှိပေမယ့် site က ၁၈ နာရီ ကျခဲ့တယ်။ Copy ရှိရက်နဲ့ ဘာကြောင့် ဒီလောက် ကြာခဲ့တာလဲ?",
       "options": [
-        "၁၈ နာရီခန့်",
-        "၂၇ မိနစ်",
-        "၂ နာရီ",
-        "၃ ရက်"
+        "300 GB ကို နှေးတဲ့ disk/network ကနေ ပြန်ကူးရလို့ RTO ကြီးခဲ့တယ်",
+        "Snapshot ကို ရှာမတွေ့လို့ အချိန် ကုန်ခဲ့တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Engineer တွေ အနားယူနေလို့ နောက်ကျခဲ့တယ်",
+        "Git repository တွေပါ ပြန်ဆောက်ရလို့ ကြာခဲ့တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)"
       ],
       "answer": 0,
-      "explain": "ပြန်ကူးတာ နှေးလို့ ၁၈ နာရီခန့် ကြာခဲ့တယ်။"
+      "explain": "RTO က restore speed အပေါ် မူတည်တယ် — copy ရှိရုံနဲ့ မြန်မြန် ပြန်မရဘူး။",
+      "optionExplains": [
+        "မှန်တယ်။ 60 Mbps နဲ့ဆို ၁၁ နာရီကျော် ကြာတယ်။ Copy ရှိရုံနဲ့ မပြီးဘူး၊ restore speed ကလည်း RTO ကို ဆုံးဖြတ်တယ်။",
+        "Snapshot ကို တွေ့ခဲ့တယ်။ ကြာတာက ပြန်ကူးတဲ့ speed ကြောင့်ပါ။",
+        "ညလုံးပေါက် အလုပ်လုပ်ခဲ့တယ်။ ပြဿနာက လူ မဟုတ်ဘဲ ကူးတဲ့ speed ပါ။",
+        "Repository တွေ မပျောက်ခဲ့ဘူး။ Database ပြန်ကူးတာကပဲ ကြာခဲ့တာပါ။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "ဘာကြောင့် pg_dump backup က empty ဖြစ်နေခဲ့လဲ?",
+      "topic": "Backup Failure",
+      "question": "နေ့တိုင်း pg_dump backup က empty file တွေ ဖြစ်နေခဲ့ပြီး ဘယ်သူမှ မသိခဲ့ဘူး။ အကြောင်းရင်း နှစ်ခု ပေါင်းသွားတာက ဘာလဲ?",
       "options": [
-        "Disk ပြည့်လို့",
-        "Internet မရှိလို့",
-        "PostgreSQL version မကိုက်လို့ (9.2 tool vs 9.6 database)",
-        "Password မှားလို့"
+        "Disk ပြည့်လို့ dump မရေးနိုင်တာနဲ့ internet ပြတ်တာ",
+        "Backup tool က အခမဲ့ ဖြစ်လို့ feature မပြည့်တာနဲ့ storage နည်းတာ (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "Password မှားလို့ dump မရတာနဲ့ schedule ပျက်တာ",
+        "PostgreSQL version မကိုက်လို့ dump fail ဖြစ်တာနဲ့ failure email မရောက်တာ"
       ],
-      "answer": 2,
-      "explain": "Version မကိုက်လို့ dump fail ဖြစ်ပြီး empty file တွေ ဖြစ်နေခဲ့တယ်၊ alert ကလည်း မရောက်ခဲ့ဘူး။"
+      "answer": 3,
+      "explain": "Backup ပျက်တာနဲ့ alert မရောက်တာ ပေါင်းသွားရင် တိတ်တိတ် ပျက်နေတာ ဖြစ်တယ်။",
+      "optionExplains": [
+        "Disk ပြည့်ရင် error ပေါ်တတ်တယ်။ ဒီ case မှာ version မကိုက်တာက အကြောင်းရင်းပါ။",
+        "Tool စျေးက မဆိုင်ဘူး။ Version upgrade နောက် backup စစ်ဖို့ ပျက်ကွက်တာက သင်ခန်းစာပါ။",
+        "Password ပြဿနာ case မှာလည်း empty ဖြစ်နိုင်တယ်။ ဒါပေမယ့် ဒီ case မှာ version mismatch က မှတ်တမ်းတင်ထားတဲ့ အကြောင်းပါ။",
+        "မှန်တယ်။ 9.2 tool က 9.6 database ကို dump မရဘဲ empty file ရေးတယ်၊ alert ကလည်း မရောက်ခဲ့ဘူး။ နှစ်ခု ပေါင်းမှ တိတ်တိတ် ပျက်နေတာ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Replication",
-      "question": "Replication က backup မဟုတ်တဲ့ အကြောင်းက?",
+      "question": "Primary မှာ data ဖျက်မိတယ်၊ secondary replication က အလုပ်လုပ်နေတယ်။ Secondary က ကယ်နိုင်မလား?",
       "options": [
-        "Primary မှာ ဖျက်ရင် အဖျက်က secondary ဆီ ကူးသွားလို့",
-        "စျေးကြီးလို့",
-        "Setup ခက်လို့",
-        "နှေးလို့"
+        "ကယ်နိုင်တယ်၊ secondary မှာ copy အပြည့် ရှိတယ်",
+        "မကယ်နိုင်ဘူး၊ အဖျက်က secondary ဆီ ကူးသွားမယ်",
+        "ကယ်နိုင်တယ်၊ replication က delete ကို လက်မခံဘူး",
+        "မကယ်နိုင်ဘူး၊ secondary က အမြဲ နောက်ကျနေလို့"
       ],
-      "answer": 0,
-      "explain": "Replication က လက်ရှိ အခြေအနေကို ကူးတာ၊ အချိန်အလိုက် version မသိမ်းဘူး။"
+      "answer": 1,
+      "explain": "Replication က backup မဟုတ်ဘူး — အမှားကိုပါ ကူးပေးတယ်။",
+      "optionExplains": [
+        "Hardware ပျက်တဲ့ case မှာ secondary က ကယ်တယ်။ ဒါပေမယ့် delete က replication နဲ့ ကူးသွားမယ်။",
+        "မှန်တယ်။ Replication က လက်ရှိ အခြေအနေကို ကူးတာ၊ အချိန်အလိုက် version မသိမ်းဘူး။ Backup က version သိမ်းလို့ ကွာတယ်။",
+        "Replication က delete ကို တရားဝင် change အဖြစ် ကူးပေးတယ်။ Delayed replication case မှာတော့ ရပ်ဖို့ အချိန် ရနိုင်တယ်။",
+        "နောက်ကျတာက ဒီ case ရဲ့ စတင်မှု ဖြစ်ခဲ့ပေမယ့် အဓိက အချက်က delete ကူးသွားတာပါ။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Git Branch",
-      "question": "Git branch က ဘာကို ကာကွယ်ပေးလဲ?",
+      "question": "GitLab repository တွေ မပျောက်ခဲ့ပေမယ့် project/comment/user data ပျောက်ခဲ့တယ်။ ဘာကြောင့် ကွာတာလဲ?",
       "options": [
-        "Code အပြောင်းအလဲကို သီးခြား စမ်းပြီး merge လုပ်တာ",
-        "Production database data",
-        "Server disk",
-        "User password"
+        "Database data က Git ထဲမှာ ရှိပေမယ့် restore မလုပ်တတ်လို့ (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "Repository က ပိုအရေးကြီးလို့ အရင် ကယ်ခဲ့လို့",
+        "Repository က Git မှာ ရှိပြီး database data က Git မှာ မရှိလို့",
+        "User data က တမင် ဖျက်ခဲ့လို့"
       ],
-      "answer": 0,
-      "explain": "Branch က code အတွက်ပါ။ Database data က Git မှာ မရှိရင် မကာကွယ်ဘူး။"
+      "answer": 2,
+      "explain": "Git branch က code ကို ကာကွယ်တယ်၊ database data ကို မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Database data က Git ထဲ မဝင်ဘူး။ Code နဲ့ data က သီးခြား သိမ်းရတယ်။",
+        "အရေးကြီးမှု အစဉ်ကြောင့် မဟုတ်ဘူး။ သိမ်းထားတဲ့ နေရာ ကွာလို့ပါ။",
+        "မှန်တယ်။ Branch က code ကို ကာကွယ်တယ်၊ production database data ကို မကာကွယ်ဘူး။ ဘယ် data က ဘယ်မှာ ရှိလဲ ခွဲသိရမယ်။",
+        "တမင် ဖျက်တာ မဟုတ်ဘူး။ Snapshot နောက်ပိုင်း data က copy မရှိလို့ ပျောက်ခဲ့တာပါ။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Hostname Safety",
-      "question": "Production နဲ့ staging terminal ခွဲခြားဖို့ ကောင်းတဲ့ နည်းက?",
+      "question": "Lab နဲ့ production terminal နှစ်ခု ဖွင့်ထားတယ်။ မှားဝင်မိတဲ့ အန္တရာယ် လျှော့ဖို့ အကောင်းဆုံး အလေ့အကျင့်က?",
       "options": [
-        "Prompt မှာ hostname + အရောင် ကွဲအောင် လုပ်",
-        "အတူတူ ထား",
-        "Password တူအောင် ထား",
-        "Terminal ပိတ်ထား"
+        "Password နှစ်ခုလုံး တူအောင် ထားပြီး မှတ်ရလွယ်အောင် လုပ်တယ်",
+        "Terminal နှစ်ခုလုံး အတူတူ ပုံစံ ထားပြီး ရှုပ်ထွေးမှု လျှော့တယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "Prompt မှာ hostname ထည့်ပြီး production ကို အရောင် ကွဲအောင် လုပ်တယ်",
+        "Production terminal ကို အမြဲ ပိတ်ထားပြီး လိုမှ ဖွင့်တယ်"
       ],
-      "answer": 0,
-      "explain": "မျက်စိနဲ့ ချက်ချင်း ခွဲခြားနိုင်ရင် မှားဝင်နိုင်ခြေ နည်းတယ်။"
+      "answer": 2,
+      "explain": "Hostname + အရောင် ကွဲတဲ့ prompt က မှားဝင်မိတာကို လျှော့ပေးတယ်။",
+      "optionExplains": [
+        "Password တူတာက လုံခြုံရေး အားနည်းပြီး မှားဝင်တာကိုလည်း မတားဘူး။",
+        "အတူတူ ထားတာက မှားဝင်နိုင်ခြေ ပိုများစေတယ်။ ခွဲခြားနိုင်တာက ရည်ရွယ်ချက်ပါ။",
+        "မှန်တယ်။ မျက်စိနဲ့ ချက်ချင်း ခွဲခြားနိုင်ရင် GitLab လို အမှား နည်းတယ်။ ဒါပေမယ့် အလွှာတစ်ခုပဲ ဖြစ်လို့ hostname စစ်တဲ့ အလေ့အကျင့်ပါ လိုတယ်။",
+        "မလိုအပ်ဘဲ ဖွင့်မထားတာက ကောင်းပေမယ့် အလုပ်လုပ်ချိန်မှာ ခွဲခြားနိုင်ဖို့က အဓိကပါ။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "300 GB ကို 60 Mbps နဲ့ ကူးရင် အနည်းဆုံး ဘယ်လောက် ကြာမလဲ?",
+      "question": "300 GB database ကို 60 Mbps link နဲ့ ပြန်ကူးရမယ်။ အနည်းဆုံး ဘယ်လောက် ကြာမလဲ?",
       "options": [
+        "၁ နာရီခန့် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "၅ နာရီခန့်",
         "၁၁ နာရီကျော်",
-        "၁ နာရီ",
-        "၅ နာရီ",
-        "၃ ရက်"
+        "၃ ရက်ခန့်"
       ],
-      "answer": 0,
-      "explain": "300 GB = 2,400 Gb ÷ 0.06 Gbps = 40,000 စက္ကန့် = ၁၁ နာရီကျော်။"
+      "answer": 2,
+      "explain": "Restore အချိန်ကို ကိန်းနဲ့ တွက်နိုင်မှ RTO ကို သိတယ်။",
+      "optionExplains": [
+        "60 Mbps က တစ်စက္ကန့်ကို 7.5 MB ပဲ ရတယ်။ 300 GB အတွက် အများကြီး ပိုကြာတယ်။",
+        "တွက်ချက်မှု နည်းနေတယ်။ GB ကို Gb ပြောင်းရင် 2,400 Gb ဖြစ်တယ်။",
+        "မှန်တယ်။ 300×8÷0.06 = 40,000 စက္ကန့် ≈ ၁၁ နာရီ။ ဒါကြောင့် RTO က ၁၈ နာရီ ဖြစ်ခဲ့တယ်။",
+        "ဒီထက် မြန်တယ်။ ဒါပေမယ့် ၁၁ နာရီကျော်ဆိုတာ RTO စီစဉ်ရာမှာ အရေးကြီးတဲ့ ကိန်းပါ။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Backup Check",
-      "question": "Backup ကို စစ်တဲ့ နည်းတွေထဲက အရေးကြီးဆုံးက?",
+      "question": "Backup ငါးခုလုံး အလုပ်မလုပ်ခဲ့ဘူး။ Backup ကို စစ်တဲ့ နည်းတွေထဲက အရေးကြီးဆုံး ပေါင်းစပ်မှုက ဘာလဲ?",
       "options": [
-        "Schedule စစ်",
-        "File size စစ် + restore တကယ် စမ်း",
-        "Folder ရှိလား ကြည့်",
-        "Tool နာမည် စစ်"
+        "Schedule ရှိမရှိနဲ့ folder ရှိမရှိ စစ်တယ်",
+        "File size စစ်တာနဲ့ restore တကယ် စမ်းတာ",
+        "Tool နာမည်ကြီးမကြီးနဲ့ version အသစ်ဆုံး ဖြစ်မဖြစ် စစ်တယ်",
+        "Backup ကို နေ့တိုင်း လက်နဲ့ run ပြီး log ကြည့်တယ်"
       ],
       "answer": 1,
-      "explain": "Size သုညနဲ့ restore မရတဲ့ backup က backup မဟုတ်ဘူး။"
+      "explain": "Size စစ် + restore စမ်း က backup ပျက်နေတာကို ဖမ်းပေးတယ်။",
+      "optionExplains": [
+        "Schedule/folder ရှိရုံနဲ့ data ပါမပါ မသိနိုင်ဘူး။ GitLab မှာ job တွေ run နေခဲ့တာပဲ။",
+        "မှန်တယ်။ 0 byte file ကို size စစ်ရင် ချက်ချင်း တွေ့မယ်။ Restore စမ်းရင် version mismatch ကိုပါ တွေ့မယ်။",
+        "Version စစ်တာက အထောက်အကူ ဖြစ်ပေမယ့် restore မစမ်းရင် တကယ် အလုပ်ဖြစ်မဖြစ် မသိနိုင်ဘူး။",
+        "လက်နဲ့ လုပ်တာက မေ့နိုင်ပြီး log က success ပြရုံနဲ့ data မှန်မမှန် မသိရဘူး။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Users",
-      "question": "id command က ဘာပြလဲ?",
+      "question": "Production server မှာ ကိုယ် ဘယ် user/group အဖြစ် run နေလဲ သိချင်တယ်။ ဘယ် command သုံးမလဲ?",
       "options": [
-        "CPU",
-        "ကိုယ့် user/group အချက်အလက်",
-        "IP address",
-        "Disk size"
+        "ip addr — network လိပ်စာ ပြတယ်",
+        "uptime — server run နေတဲ့ အချိန် ပြတယ်",
+        "df -h — disk အသုံး ပြတယ်",
+        "id — uid, gid, group တွေ ပြတယ် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)"
       ],
-      "answer": 1,
-      "explain": "id က uid, gid, group တွေကို ပြတယ် — ကိုယ် ဘယ်သူလဲ စစ်ဖို့ပါ။"
+      "answer": 3,
+      "explain": "id/whoami က ကိုယ့် user/group နဲ့ အစွမ်းကို ပြတယ်။",
+      "optionExplains": [
+        "Network diagnosis case မှာ သုံးတယ်။ ကိုယ် ဘယ်သူလဲ မပြောဘူး။",
+        "Uptime က reboot ပြီးချိန် သိဖို့ အသုံးဝင်တယ်။ User အချက်အလက် မပါဘူး။",
+        "Disk ပြဿနာ case မှာ df က မှန်တယ်။ User စစ်တာနဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ်။ Destructive command မရိုက်ခင် whoami/id နဲ့ ကိုယ့်အစွမ်းကို သိရတယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Groups",
-      "question": "usermod -aG sudo william မှာ -a က ဘာကြောင့် အရေးကြီးလဲ?",
+      "question": "usermod -aG sudo william မှာ -a ကို မေ့ပြီး usermod -G sudo william လို့ run ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Password အတွက်",
-        "-a မပါရင် တခြား group တွေကနေ ထွက်သွားနိုင်လို့ (append)",
-        "Folder အတွက်",
-        "အမြန်ဖြစ်အောင်"
+        "ဘာမှ မကွာဘူး၊ -a က အလှဆင်ရုံပဲ",
+        "Password က reset ဖြစ်သွားမယ်",
+        "တခြား group တွေကနေ ထွက်သွားပြီး access တချို့ ပျောက်နိုင်တယ်",
+        "User account က ပျောက်သွားမယ်"
       ],
-      "answer": 1,
-      "explain": "-a က append ပါ။ မပါရင် group list ကို အစားထိုးပစ်ပြီး တခြား access ပျောက်နိုင်တယ်။"
+      "answer": 2,
+      "explain": "-a (append) မေ့ရင် group list အစားထိုးခံရပြီး access ပျောက်နိုင်တယ်။",
+      "optionExplains": [
+        "-a က append ဆိုတဲ့ အဓိပ္ပာယ် ရှိတယ်။ မပါရင် အပြုအမူ ကွာတယ်။",
+        "Group ပြောင်းတာက password ကို မထိဘူး။ Password ပြဿနာ case မှာ passwd သုံးရတယ်။",
+        "မှန်တယ်။ -a မပါရင် group list ကို အစားထိုးပစ်တယ်။ ဒါက destructive အမှား အသေးစား ဥပမာပါ။",
+        "Account မပျောက်ဘူး၊ group membership ပဲ ပြောင်းတယ်။ ဒါပေမယ့် access ပျောက်တာက အလုပ်ကို ရပ်စေနိုင်တယ်။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Git Basics",
-      "question": "git diff က ဘာပြလဲ?",
+      "question": "Code ပြင်ထားတယ်၊ commit မလုပ်ခင် ဘာတွေ ပြောင်းထားလဲ စစ်ချင်တယ်။ ဘယ် command သုံးမလဲ?",
       "options": [
-        "မပြင်ရသေးတဲ့ အပြောင်းအလဲတွေ",
-        "Remote URL",
-        "Commit history",
-        "Branch list"
+        "git diff — မပြင်ရသေးတဲ့ အပြောင်းအလဲတွေ ပြတယ်",
+        "git log — commit history ကြည့်တယ်",
+        "git branch — branch list ကြည့်တယ်",
+        "git remote -v — remote URL ကြည့်တယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)"
       ],
       "answer": 0,
-      "explain": "Diff က ဘာတွေ ပြောင်းထားလဲ ပြတယ်။ History က git log ပါ။"
+      "explain": "git diff က commit မလုပ်ခင် အပြောင်းအလဲတွေကို စစ်ပေးတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Commit မလုပ်ခင် diff ကြည့်တာက မတော်တဆ ပါသွားတဲ့ secret ကိုပါ ဖမ်းပေးနိုင်တယ်။",
+        "History ကြည့်တဲ့ case မှာ git log က မှန်တယ်။ မပြင်ရသေးတဲ့ အပြောင်းအလဲကို မပြဘူး။",
+        "Branch စစ်တဲ့ case မှာ သုံးတယ်။ အပြောင်းအလဲ အကြောင်းအရာ မပါဘူး။",
+        "Remote စစ်တဲ့ case မှာ သုံးတယ်။ Diff နဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Blast Radius",
-      "question": "Least privilege က blast radius ကို ဘယ်လို လျှော့ပေးလဲ?",
+      "question": "Database directory ကို ဖျက်နိုင်တဲ့ access ကို လူ ၂၀ အစား လူ ၃ ယောက်ပဲ ပေးလိုက်တယ်။ Blast radius ဘယ်လို ပြောင်းမလဲ?",
       "options": [
-        "Disk သက်သာတယ်",
-        "Access နည်းတော့ အမှားတစ်ခုက ထိခိုက်နိုင်တာ နည်းတယ်",
-        "Server မြန်စေတယ်",
-        "Log နည်းတယ်"
+        "အမှားတစ်ခု ဖြစ်နိုင်ခြေနဲ့ ထိခိုက်နိုင်တဲ့ ပမာဏ နည်းသွားမယ်",
+        "Disk သက်သာပြီး server မြန်လာမယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Log နည်းသွားပြီး ရှာရလွယ်မယ်",
+        "Backup မလိုတော့ဘူး၊ လူနည်းလို့ ဘေးကင်းပြီ"
       ],
-      "answer": 1,
-      "explain": "ဖျက်နိုင်တဲ့ access နည်းလေ ပျက်စီးနိုင်တာ နည်းလေပဲ။"
+      "answer": 0,
+      "explain": "Least privilege က အမှားရဲ့ blast radius ကို သေးစေတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Least privilege က blast radius ကို သေးစေတယ်။ Trade-off က access တောင်းရတဲ့ အဆင့် ထပ်လာပြီး အလုပ် နှေးနိုင်တယ်။",
+        "Access အရေအတွက်က performance ကို မပြောင်းဘူး။",
+        "Log ပမာဏက access နဲ့ တိုက်ရိုက် မဆိုင်ဘူး။ Audit log case မှာ လူနည်းရင် ခြေရာခံရ လွယ်တာတော့ ရှိတယ်။",
+        "လူ ၃ ယောက်ထဲက တစ်ယောက် မှားရင်လည်း ပျောက်နိုင်တယ်။ Backup က သီးခြား အလွှာပါ။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Alert Failure",
-      "question": "Backup fail alert email မရောက်ရင် ဘာဖြစ်နိုင်လဲ?",
+      "question": "Backup fail alert email က spam filter မှာ ပိတ်မိနေတယ်။ ဘာဖြစ်နိုင်လဲ?",
       "options": [
-        "Server မြန်လာတယ်",
-        "Backup ပိုကောင်းလာတယ်",
-        "Backup ပျက်နေတာ လနဲ့ချီ မသိဘဲ နေနိုင်တယ်",
-        "ဘာမှ မဖြစ်ဘူး"
+        "Backup က ပိုကောင်းလာပြီး အလိုအလျောက် ပြင်သွားမယ်",
+        "Server က မြန်လာပြီး email နည်းသွားမယ်",
+        "Backup ပျက်နေတာ လနဲ့ချီ မသိဘဲ နေနိုင်တယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "ဘာမှ မဖြစ်ဘူး၊ backup က အရေးမကြီးဘူး"
       ],
       "answer": 2,
-      "explain": "GitLab မှာ ဒါပဲ ဖြစ်ခဲ့တာ — alert လမ်းကိုယ်တိုင်ကိုပါ စစ်ရမယ်။"
+      "explain": "Alert လမ်း ပျက်ရင် backup ပျက်နေတာ မသိဘဲ နေရတယ်။",
+      "optionExplains": [
+        "Alert မရောက်တာက backup ကို မပြင်ဘူး။ ပျက်နေတာ ဆက်ပျက်နေမယ်။",
+        "Email ပိတ်မိတာက server speed နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ်။ GitLab မှာ ဒါပဲ ဖြစ်ခဲ့တယ်။ Alert လမ်းကိုယ်တိုင်ကိုပါ စစ်ပြီး တခြား လမ်းက အတည်ပြုရမယ်။",
+        "Restore လိုတဲ့နေ့မှာ အရေးကြီးဆုံး ဖြစ်လာမယ်။ Pixar နဲ့ GitLab နှစ်ခုလုံးမှာ ဒါပဲ သင်ခန်းစာပါ။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Git repository တွေ မပျောက်ခဲ့တာက database data လည်း မပျောက်ဘူးလို့ ဆိုလိုတယ်။",
+      "type": "mcq",
+      "topic": "Git Branch",
+      "question": "Git repository တွေ မပျောက်ခဲ့ဘူး။ ဒါဆို database data လည်း ဘေးကင်းတယ်လို့ ယူဆလို့ ရလား?",
       "options": [
-        "True",
-        "False"
+        "မရဘူး၊ repository နဲ့ database က သီးခြား သိမ်းထားလို့ တစ်ခုပျောက်ရင် နောက်တစ်ခု ကျန်နိုင်တယ်",
+        "ရတယ်၊ data အားလုံး Git ထဲမှာ ရှိတယ်",
+        "ရတယ်၊ Git က database ကို အလိုအလျောက် backup လုပ်ပေးတယ်",
+        "မရဘူး၊ repository တွေပါ တကယ် ပျောက်ခဲ့လို့"
       ],
-      "answer": 1,
-      "explain": "Repository နဲ့ database က သီးခြား သိမ်းထားတာ။ Database data က ပျောက်ခဲ့တယ်။"
+      "answer": 0,
+      "explain": "Code နဲ့ data က သီးခြား သိမ်းထားတယ် — တစ်ခုရဲ့ ဘေးကင်းမှုက နောက်တစ်ခုကို မဆိုလိုဘူး။",
+      "optionExplains": [
+        "မှန်တယ်။ ဘယ် data က ဘယ်မှာ ရှိလဲ ခွဲသိမှ ကာကွယ်လို့ ရတယ်။",
+        "Database data က Git ထဲ မဝင်ဘူး။ Project/comment/user data က database မှာပဲ ရှိခဲ့တယ်။",
+        "Git က code version ပဲ ထိန်းတယ်။ Database backup က သီးခြား စနစ် လိုတယ်။",
+        "Repository တွေ မပျောက်ခဲ့ဘူး။ ပျောက်ခဲ့တာ database data ပါ။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Delete command က လူ့တုံ့ပြန်မှုထက် မြန်လို့ ကာကွယ်မှုက မရိုက်ခင် ဖြစ်ရမယ်။",
+      "type": "mcq",
+      "topic": "Root Power",
+      "question": "Delete command က စက္ကန့် ၁-၂ ခုအတွင်း 295 GB ဖျက်သွားခဲ့တယ်။ ဒါက ကာကွယ်မှု ဒီဇိုင်းအတွက် ဘာကို ဆိုလိုလဲ?",
       "options": [
-        "True",
-        "False"
+        "Ctrl+C မြန်မြန် နှိပ်တတ်အောင် လေ့ကျင့်ရမယ်",
+        "ကာကွယ်မှုက command မရိုက်ခင် ဖြစ်ရမယ် — hostname စစ်၊ ls ကြည့်၊ permission ကန့်သတ်",
+        "Delete command ကို နှေးအောင် setting ပြောင်းရမယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Disk ပိုမြန်တာ သုံးရင် ပြန်ရမြန်မယ်"
       ],
-      "answer": 0,
-      "explain": "စက္ကန့် ၁-၂ ခုအတွင်း 295 GB ပျောက်ခဲ့တယ် — Ctrl+C က နောက်ကျတယ်။"
+      "answer": 1,
+      "explain": "Delete က လူ့တုံ့ပြန်မှုထက် မြန်လို့ ကာကွယ်မှုက မရိုက်ခင် ဖြစ်ရမယ်။",
+      "optionExplains": [
+        "လူ့တုံ့ပြန်မှုက command ထက် နှေးတယ်။ လေ့ကျင့်ရုံနဲ့ မလုံလောက်ဘူး။",
+        "မှန်တယ်။ ရိုက်ပြီးမှ ရပ်ဖို့ အချိန် မရဘူး။ အတည်ပြုမှု အဆင့်တွေက မရိုက်ခင် ရှိရမယ်။",
+        "rm ကို နှေးစေတဲ့ setting မရှိဘူး။ Trash folder သုံးတဲ့ အလေ့အကျင့်ကတော့ တခြား နည်းပါ။",
+        "Disk မြန်ရင် ဖျက်တာလည်း ပိုမြန်မယ်။ ပြန်ရဖို့က backup speed အပေါ် မူတည်တယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "RPO Trade-off",
-      "question": "Hourly backup vs daily backup trade-off က?",
+      "question": "Hourly backup နဲ့ daily backup ကြား ရွေးရမယ်။ Trade-off က ဘာလဲ?",
       "options": [
-        "အတူတူပဲ",
-        "Daily က RPO နည်းတယ်",
+        "Daily က RPO နည်းပြီး storage လည်း နည်းတယ်",
         "Hourly က RPO နည်းပေမယ့် storage/compute စျေး ပိုကြီးတယ်",
-        "Hourly က အမြဲ ကောင်းတယ်"
+        "Hourly က အမြဲ ပိုကောင်းပြီး trade-off မရှိဘူး (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "နှစ်ခုလုံး အတူတူပဲ၊ RPO က backup အကြိမ်နဲ့ မဆိုင်ဘူး (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)"
       ],
-      "answer": 2,
-      "explain": "အကြိမ်များလေ ဆုံးရှုံးမှု နည်းလေ၊ စျေး ကြီးလေပဲ။"
+      "answer": 1,
+      "explain": "Backup အကြိမ်များလေ RPO နည်းလေ၊ စျေး ကြီးလေပဲ။",
+      "optionExplains": [
+        "Daily က RPO ကြီးတယ် (၂၄ နာရီအထိ ပျောက်နိုင်တယ်)။ Storage နည်းတာတော့ မှန်တယ်။",
+        "မှန်တယ်။ အကြိမ်များလေ ဆုံးရှုံးမှု နည်းလေ၊ စျေး ကြီးလေပဲ။ ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲက business ဆုံးဖြတ်ချက်ပါ။",
+        "Storage/compute စျေး ရှိတယ်။ Data နည်းတဲ့ case မှာတော့ hourly က စျေးသက်သာနိုင်တယ်။",
+        "RPO က နောက်ဆုံး copy အသက်နဲ့ တိုက်ရိုက် ဆိုင်တယ်။ အကြိမ်များရင် copy က ပိုနုတယ်။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "Secondary replication ပျက်ပြီး ပြန်ဆောက်ရမယ်။ ပထမ စစ်ရမှာက?",
+      "question": "Secondary replication ပျက်ပြီး data directory ရှင်းပြီး ပြန်ဆောက်ရမယ်။ Delete မလုပ်ခင် ပထမ စစ်ရမှာက?",
       "options": [
-        "Server reboot",
-        "ချက်ချင်း rm -rf",
-        "ကိုယ် ဘယ် server ပေါ်မှာလဲ hostname စစ်၊ primary မဟုတ်တာ အတည်ပြု",
-        "Config ဖျက်"
+        "ကိုယ် ဘယ် server ပေါ်မှာလဲ hostname စစ်ပြီး primary မဟုတ်တာ အတည်ပြုတယ်",
+        "Server ကို reboot လုပ်ပြီး အခြေအနေ ရှင်းအောင် လုပ်တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Config file တွေ အရင် ဖျက်ပြီး အသစ် စတယ်",
+        "ချက်ချင်း rm -rf လုပ်ပြီး မြန်မြန် ပြီးအောင် လုပ်တယ်"
       ],
-      "answer": 2,
-      "explain": "Hostname အတည်ပြုတာက GitLab အမှားကို ကာကွယ်မယ့် ပထမ ခြေလှမ်းပါ။"
+      "answer": 0,
+      "explain": "Hostname အတည်ပြုမှုက primary/secondary မှားတာကို ကာကွယ်တဲ့ ပထမ ခြေလှမ်းပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ GitLab အမှားက db2 အစား db1 ပေါ် ရိုက်မိတာပါ။ Hostname အတည်ပြုမှုက ဒါကို ကာကွယ်တယ်။",
+        "Reboot က ဘယ် server ပေါ်မှာလဲ ဆိုတာကို မဖြေဘူး။ Kernel ပြဿနာ case မှာသာ reboot လိုတယ်။",
+        "Config ဖျက်တာက ပြဿနာကို ပိုဆိုးစေတယ်။ ပြန်ဆောက်တဲ့ case မှာတောင် အရင် အတည်ပြုရတယ်။",
+        "အမြန်လုပ်တာက GitLab အမှားရဲ့ အကြောင်းရင်းပါ။ အတည်ပြုမှု အဆင့်တွေက အချိန် အနည်းငယ် ယူပေမယ့် ကယ်တယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Ownership",
-      "question": "chown က ဘာလုပ်တာလဲ?",
+      "question": "Service က config file ကို ဖတ်မရဘူး၊ owner က root ဖြစ်ပြီး permission က 600 ဖြစ်နေတယ်။ ဘယ်လို ပြင်မလဲ?",
       "options": [
-        "File owner ပြောင်း",
-        "Permission ပြောင်း",
-        "File ဖျက်",
-        "Folder ဆောက်"
+        "chown နဲ့ owner ကို service user ပြောင်းပြီး 600 ပဲ ထားတယ်",
+        "chmod 777 နဲ့ အားလုံး ဖွင့်ပေးတယ်",
+        "File ကို ဖျက်ပြီး အသစ် ဆောက်တယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "Service ကို root နဲ့ run ခိုင်းတယ်"
       ],
       "answer": 0,
-      "explain": "chown က owner/group ပြောင်းတယ်။ Permission က chmod ပါ။"
+      "explain": "chown နဲ့ owner မှန်အောင် လုပ်တာက permission ဖွင့်တာထက် လုံခြုံတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Owner မှန်ရင် 600 နဲ့ပဲ service က ဖတ်နိုင်ပြီး secret က လုံခြုံနေတယ်။",
+        "အလုပ်ဖြစ်ပေမယ့် secret ကို အားလုံးဆီ ဖွင့်ပေးတယ်။ Debug case မှာ ခဏတောင် အန္တရာယ်ရှိတယ်။",
+        "အသစ် ဆောက်ရင် owner က ဆောက်တဲ့သူ ဖြစ်ပြီး ပြဿနာ ထပ်ဖြစ်နိုင်တယ်။ အကြောင်းရင်းကို ပြင်တာက ပိုကောင်းတယ်။",
+        "Root နဲ့ run ရင် ဖတ်နိုင်ပေမယ့် blast radius ကြီးသွားတယ်။ Least privilege နဲ့ ဆန့်ကျင်တယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Secret Handling",
-      "question": "API key ပါတဲ့ file ကို Git ထဲ တင်မိရင် ဘာလုပ်ရမလဲ?",
+      "question": "API key ပါတဲ့ file ကို public Git repo ထဲ commit တင်မိပြီး နောက် commit မှာ ဖျက်လိုက်တယ်။ ပြီးပြီလား?",
       "options": [
-        "Repo ကို private လုပ်ရုံနဲ့ ပြီးတယ်",
-        "Key ကို rotate (အသစ် လဲ) လုပ်ရမယ် — history မှာ ကျန်နေသေးလို့",
-        "ဘာမှ မလုပ်နဲ့",
-        "ဖျက်လိုက်ရုံနဲ့ ပြီးတယ်"
+        "ပြီးပြီ၊ file က repo မှာ မရှိတော့ဘူး",
+        "ဘာမှ မလုပ်နဲ့၊ key က အရေးမကြီးဘူး",
+        "Repo ကို private ပြောင်းလိုက်ရင် ပြီးပြီ (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "မပြီးသေးဘူး၊ key ကို rotate လုပ်ပြီး အဟောင်းကို ပျက်ပြယ်အောင် လုပ်ရမယ်"
       ],
-      "answer": 1,
-      "explain": "Git history မှာ ကျန်နေတယ် — key ကို ပျက်ပြယ်အောင် လုပ်ပြီး အသစ် ထုတ်ရမယ်။"
+      "answer": 3,
+      "explain": "Git history မှာ ကျန်နေလို့ secret ကို rotate လုပ်ရမယ်။",
+      "optionExplains": [
+        "Git history မှာ ကျန်နေသေးတယ်။ History ကြည့်တဲ့သူက key ကို မြင်နိုင်တယ်။",
+        "Key က service access ပေးနိုင်တယ်။ အရေးမကြီးတဲ့ test key case မှာတောင် rotate လုပ်တာ အလေ့အကျင့် ကောင်းပါ။",
+        "Private ပြောင်းတာက နောက်လူတွေ မမြင်အောင် တားပေမယ့် မြင်ပြီးသားသူ ရှိနိုင်တယ်။ Rotate က လိုသေးတယ်။",
+        "မှန်တယ်။ History ရှင်းတာက ခက်ပြီး copy တွေ ရှိနိုင်တယ်။ Key အသစ် လဲတာက သေချာတဲ့ နည်းပါ။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "300 GB ထဲက 4.5 GB ပဲ ကျန်တယ် ဆိုရင် ပျောက်သွားတာ ရာခိုင်နှုန်း ဘယ်လောက်လဲ?",
+      "question": "300 GB ထဲက 4.5 GB ပဲ ကျန်တယ်။ ပျောက်သွားတာ ရာခိုင်နှုန်း ဘယ်လောက်လဲ၊ စက္ကန့် ၂ ခုအတွင်း ဖြစ်ခဲ့ရင် နှုန်းက ဘယ်လောက်လဲ?",
       "options": [
-        "၅၀%",
-        "၁၀%",
-        "၈၀%",
-        "၉၈.၅% ခန့်"
+        "၅၀% ပျောက်ပြီး တစ်စက္ကန့်ကို 75 GB နှုန်း",
+        "၈၀% ပျောက်ပြီး တစ်စက္ကန့်ကို 120 GB နှုန်း (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "၉၈.၅% ပျောက်ပြီး တစ်စက္ကန့်ကို 150 GB ခန့် နှုန်း",
+        "၁၀% ပဲ ပျောက်ပြီး နှုန်း နှေးတယ်"
       ],
-      "answer": 3,
-      "explain": "295.5 ÷ 300 = 98.5%။ စက္ကန့်ပိုင်းအတွင်း ပျောက်ခဲ့တာပါ။"
+      "answer": 2,
+      "explain": "၉၈.၅% က စက္ကန့်ပိုင်းအတွင်း ပျောက်ခဲ့တယ် — လူ့တုံ့ပြန်မှုက မမှီဘူး။",
+      "optionExplains": [
+        "တွက်ချက်မှု နည်းနေတယ်။ 295.5 GB ပျောက်ခဲ့တာပါ။",
+        "နီးစပ်ပေမယ့် ကိန်းလွဲနေတယ်။ 295.5 ÷ 300 = 98.5% ပါ။",
+        "မှန်တယ်။ ဒီနှုန်းကြောင့် လူက ရပ်ဖို့ အချိန် မရခဲ့ဘူး။ ကာကွယ်မှုက မရိုက်ခင် ဖြစ်ရမယ်။",
+        "4.5 GB ကျန်တာက ၁.၅% ပဲ ကျန်တာပါ။ ပျောက်တာက ၉၈.၅% ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
       "topic": "Procedure",
-      "question": "Destructive operation အတွက် procedure ရေးထားရင် အကျိုးက?",
+      "question": "ညသန်းခေါင် ပင်ပန်းနေချိန် destructive operation လုပ်ရမယ်။ Procedure/checklist ရေးထားတာက ဘာအကျိုး ရှိလဲ?",
       "options": [
-        "အလုပ်နှေးတယ်",
-        "စာရွက် ကုန်တယ်",
-        "ဘာမှ မရှိဘူး",
-        "အဆင့်တွေ စစ်ဆေးပြီး မှားနိုင်ခြေ နည်းတယ်၊ လူသစ်လည်း လိုက်လုပ်နိုင်တယ်"
+        "အလုပ်ကို နှေးစေပြီး စာရွက် ကုန်တယ်",
+        "အဆင့်တွေ စစ်ဆေးပြီး မှားနိုင်ခြေ နည်းတယ်၊ လူသစ်လည်း လိုက်လုပ်နိုင်တယ်",
+        "Checklist ရှိရင် backup မလိုတော့ဘူး (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "Procedure က manager အတွက်ပဲ ဖြစ်ပြီး engineer မလိုဘူး (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)"
       ],
-      "answer": 3,
-      "explain": "Checklist က လူ့မှတ်ဉာဏ်ထက် ယုံကြည်ရတယ် — အထူးသဖြင့် ပင်ပန်းနေတဲ့ ညမှာ။"
+      "answer": 1,
+      "explain": "Checklist က ပင်ပန်းနေချိန်မှာ မှတ်ဉာဏ်ထက် ယုံကြည်ရတယ်။",
+      "optionExplains": [
+        "အဆင့် အနည်းငယ် နှေးတာက ၁၈ နာရီ outage ထက် တန်တယ်။",
+        "မှန်တယ်။ Checklist က လူ့မှတ်ဉာဏ်ထက် ယုံကြည်ရတယ် — အထူးသဖြင့် ပင်ပန်းနေတဲ့ ညမှာ။",
+        "Checklist က အမှား လျှော့ပေးတယ်၊ ဒါပေမယ့် အမှား ဖြစ်ရင် backup က ကယ်ရမယ်။ အလွှာ နှစ်ခု လိုတယ်။",
+        "Engineer ကိုယ်တိုင် လိုက်လုပ်ရတာပါ။ GitLab လို ညမျိုးမှာ checklist က ကယ်နိုင်တယ်။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
       "topic": "Postmortem",
-      "question": "GitLab က recovery ကို live stream လုပ်ပြီး postmortem ထုတ်ခဲ့တဲ့ အကျိုးက?",
+      "question": "GitLab က recovery ကို live stream လုပ်ပြီး postmortem အသေးစိတ် ထုတ်ခဲ့တယ်။ ဒီပွင့်လင်းမှုရဲ့ အကျိုးက ဘာလဲ?",
       "options": [
-        "ဘာမှ မရှိဘူး",
-        "အရှက်ရတယ်",
-        "Server နှေးတယ်",
+        "အရှက်ရပြီး user တွေ ထွက်သွားတယ်",
+        "ဘာအကျိုးမှ မရှိဘူး၊ data က ပြန်မရဘူး",
+        "Server က ပိုနှေးသွားပြီး recovery ကြာခဲ့တယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
         "User ယုံကြည်မှု ထိန်းနိုင်ပြီး industry က သင်ယူနိုင်ခဲ့တယ်"
       ],
       "answer": 3,
-      "explain": "ပွင့်လင်းမှုက ယုံကြည်မှုကို ပြန်ဆောက်ပေးတယ်။"
+      "explain": "ပွင့်လင်းတဲ့ postmortem က ယုံကြည်မှုကို ပြန်ဆောက်ပေးတယ်။",
+      "optionExplains": [
+        "တကယ်တမ်းမှာ ပွင့်လင်းမှုက ယုံကြည်မှုကို ထိန်းပေးခဲ့တယ်။ ဖုံးကွယ်တဲ့ case မှာ user တွေ ပိုစိတ်ပျက်တယ်။",
+        "Data တချို့ ပြန်မရပေမယ့် ယုံကြည်မှုနဲ့ သင်ခန်းစာက ရခဲ့တယ်။",
+        "Live stream က recovery speed ကို မထိခိုက်ဘူး။ ကြာတာက disk speed ကြောင့်ပါ။",
+        "မှန်တယ်။ အမှားကို ဖုံးကွယ်မယ့်အစား အသေးစိတ် ထုတ်ပြခဲ့လို့ အားလုံး သင်ယူနိုင်ခဲ့တယ်။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
       "topic": "Decision",
-      "question": "Production database directory ရှင်းရမယ်။ အကောင်းဆုံး အစဉ်က?",
+      "question": "Production database directory ကို ရှင်းရမယ်။ အကောင်းဆုံး အစဉ်က ဘာလဲ?",
       "options": [
-        "rm -rf ချက်ချင်း",
         "Hostname စစ် → ls နဲ့ အတည်ပြု → backup ရှိ/မရှိ စစ် → မှ ရှင်း",
-        "sudo rm -rf",
-        "Reboot"
+        "sudo rm -rf ချက်ချင်း run ပြီး မြန်မြန် ပြီးအောင် လုပ်တယ် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "Server reboot လုပ်ပြီး ရှင်းတယ်",
+        "Backup အသစ် ယူပြီး hostname မစစ်ဘဲ ရှင်းတယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)"
       ],
-      "answer": 1,
-      "explain": "အတည်ပြုမှု အဆင့်တွေက အမှားကို ကြိုဖမ်းတယ်။"
+      "answer": 0,
+      "explain": "Hostname စစ် → ls အတည်ပြု → backup စစ် → ရှင်း ဆိုတဲ့ အစဉ်က အန္တရာယ် အနည်းဆုံးပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ အတည်ပြုမှု အဆင့်တိုင်းက အမှားကို ကြိုဖမ်းတယ်။ စက္ကန့်ပိုင်း ကြာပေမယ့် ၁၈ နာရီ outage ကို ကာကွယ်တယ်။",
+        "GitLab အမှားက ဒီလိုပဲ ဖြစ်ခဲ့တယ်။ အတည်ပြုမှု မရှိတဲ့ destructive command က အန္တရာယ် အများဆုံးပါ။",
+        "Reboot က နေရာမှားတာကို မကာကွယ်ဘူး။ Service ကိုပါ ကျစေတယ်။",
+        "Backup ယူတာ ကောင်းပေမယ့် primary ပေါ်မှာ ရှိနေရင် backup ကိုပါ ဖျက်မိနိုင်တယ်။ Hostname စစ်တာက အရင် လာရတယ်။"
+      ]
     }
   ],
   "openQuestions": [
@@ -496,5 +668,6 @@
       "question": "Least privilege ကို ကိုယ့် server မှာ ဘယ်လို ကျင့်သုံးမလဲ — user၊ group၊ sudo၊ file permission 600/644/755 ဥပမာတွေနဲ့ ရှင်းပြပါ။",
       "prompt": "Case Week 04 Q3: Least privilege in practice — I will answer in chat, please grade with explanation."
     }
-  ]
+  ],
+  "testsVersion": 2
 }

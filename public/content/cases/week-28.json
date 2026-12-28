@@ -1,533 +1,706 @@
 {
- "week": 28,
- "title": "Codecov: One Line That Stole CI Secrets",
- "subtitle": "CI ထဲက script တစ်ကြောင်းက secret အားလုံးကို ခိုးသွားတယ်",
- "sourceType": "famous",
- "sourceName": "Codecov disclosure (April 2021)",
- "sourceUrl": "https://about.codecov.io/security-update/",
- "complexity": "Long",
- "summary": "၂၀၂၁ မှာ Codecov Bash Uploader ကို ပြင်ပြီး customer CI secret တွေ ၂ လကြာ ခိုးခဲ့တဲ့ တကယ့် supply-chain breach ပါ။ Secrets management၊ least privilege နဲ့ verification ရဲ့ အရေးပါပုံကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "What Happened",
-    [
-     "၂၀၂၁ ခုနှစ်မှာ Codecov ဆိုတဲ့ code coverage service က တကယ် ဖြစ်ခဲ့တဲ့ supply-chain breach တစ်ခုပါ။ Developer တွေက CI pipeline ထဲမှာ Codecov ရဲ့ Bash Uploader script ကို download လုပ်ပြီး run ကြတယ် — coverage report ပို့ဖို့ပါ။ Script ကို curl နဲ့ ဆွဲပြီး bash နဲ့ တန်းမောင်းတဲ့ ပုံစံ (curl | bash) ဖြစ်ပြီး version pin လည်း မလုပ်၊ checksum စစ်တာလည်း မဖြစ်မနေ မဟုတ်ခဲ့ဘူး။",
-     "Attacker က Codecov ရဲ့ public Docker image ထဲက intermediate layer တစ်ခုမှာ ကျန်နေတဲ့ Google Cloud Storage (GCS) credential (HMAC key) ကို ထုတ်ယူပြီး အဲဒီ key နဲ့ Bash Uploader script ကို ပြင်လိုက်တယ်။ ထည့်လိုက်တာက တစ်ကြောင်းတည်းပါ — CI environment ရဲ့ environment variable အားလုံးနဲ့ git remote URL ကို attacker server ဆီ ပို့တဲ့ curl command တစ်ကြောင်း။ CI ထဲမှာ cloud key၊ token၊ password တွေ environment variable အနေနဲ့ ရှိနေတတ်တော့ ဒီတစ်ကြောင်းက secret အားလုံးကို ခိုးသွားနိုင်တယ်။",
-     "ဒီပြင်ဆင်မှုက ၂၀၂၁ ဇန်နဝါရီ ၃၁ ကနေ ဧပြီ ၁ အထိ အကြိမ်ကြိမ် (Codecov ပြောတဲ့ 108 windows) ဖြစ်ခဲ့တယ်။ ဧပြီ ၁ ရက်မှာ customer တစ်ယောက်က download လုပ်ထားတဲ့ script ရဲ့ SHA256 checksum က GitHub မှာ ကြေညာထားတာနဲ့ မကိုက်တာကို သတိထားမိပြီး report လုပ်မှ သိရတယ်။ Codecov က ဧပြီ ၁၅ မှာ public disclosure လုပ်ပြီး affected user တွေကို secret အားလုံး rotate လုပ်ဖို့ ပြောခဲ့တယ်။ HashiCorp လို company တွေက သူတို့ရဲ့ GPG signing key အထိ ထိခိုက်လို့ rotate လုပ်ခဲ့ရတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Timeline",
-    [
-     "2021-01-31 မတိုင်ခင် — Codecov Docker image build အမှားကြောင့် GCS credential က public image layer ထဲ ပါသွားတယ်",
-     "2021-01-31 — Attacker က Bash Uploader ကို ပထမဆုံး ပြင်ပြီး CI secret တွေ စတင် ခိုးတယ်",
-     "2021-01-31 မှ 04-01 — 108 windows အတွင်း ပြင်ထားတဲ့ script က customer CI တွေမှာ run ပြီး env variable တွေ ပို့နေတယ်",
-     "2021-04-01 — Customer တစ်ယောက် SHA256 checksum မကိုက်တာကို တွေ့ပြီး report လုပ်တယ်၊ Codecov က script ကို ပြင်ပြီး key revoke လုပ်တယ်",
-     "2021-04-15 — Codecov public disclosure လုပ်တယ်၊ affected user တွေကို email ပို့ပြီး secret rotate လုပ်ဖို့ ပြောတယ်",
-     "2021-04-29 — ဘယ် environment variable တွေ ထိခိုက်နိုင်လဲ အသေးစိတ် update ထပ်ထုတ်တယ်",
-     "နောက်ပိုင်း — Codecov က Bash Uploader ကို စွန့်ပြီး signed binary uploader အသစ် ထုတ်တယ်"
-    ]
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "How to Approach",
-    [
-     "ကိုယ့် CI မှာ ဒီလို third-party script run နေရင် ပထမဆုံး မေးရမှာက 'ဒီ script က ငါ့ secret အားလုံးကို မြင်ရလား' ဆိုတာပါ။ CI job ထဲမှာ run တဲ့ code တိုင်းက အဲဒီ job ရဲ့ environment variable အားလုံးကို ဖတ်နိုင်တယ်။ Coverage uploader လို အသေးစား tool က deploy key အထိ မြင်နေရတာ least privilege ချိုးဖောက်မှုပါ။",
-     "ဒုတိယ၊ ထိခိုက်နိုင်တဲ့ secret စာရင်း လုပ်ပါ — CI ထဲမှာ ဘာ credential တွေ ရှိလဲ၊ တစ်ခုချင်းစီက ဘာကို access ရလဲ။ ပြီးရင် အားလုံးကို rotate လုပ်ပါ။ 'ခိုးခံရတာ သေချာမှ rotate မယ်' ဆိုတာ မှားတယ် — ခိုးခံရနိုင်ခြေ ရှိရင် rotate ရမယ်၊ ဘာလို့လဲဆိုတော့ attacker က သုံးပြီးမှ သိရမှာ ဖြစ်လို့ပါ။",
-     "တတိယ၊ supply chain ကို စစ်ပါ — CI မှာ run တဲ့ third-party code တိုင်းကို စာရင်းလုပ်ပြီး version pin လုပ်ထားလား၊ checksum/signature စစ်လား၊ ဘယ် secret တွေ မြင်ရလဲ ကြည့်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Study and Investigate",
-    [
-     "Supply-chain attack mechanism — attacker က သင့်ကို တိုက်ရိုက် မတိုက်ဘဲ သင်ယုံကြည်တဲ့ tool ကို ပြင်ပြီး သင့် system ထဲ ဝင်တာပါ။ တစ်နေရာ ပြင်လိုက်တာနဲ့ customer ထောင်ချီ ထိခိုက်လို့ attacker အတွက် အလွန် ထိရောက်တယ်။ ဒါကြောင့် CI/CD pipeline က အခုခေတ်မှာ အဓိက ပစ်မှတ် ဖြစ်လာတာပါ။",
-     "curl | bash ပြဿနာ — internet က code ကို စစ်ဆေးမှု မရှိဘဲ တန်းမောင်းတာပါ။ Server က ပြင်ထားရင်၊ ဒါမှမဟုတ် လမ်းမှာ အစားထိုးခံရရင် သင် မသိဘဲ malicious code run မိမယ်။ Checksum စစ်တာက ဒါကို ကာကွယ်တယ် — Codecov case မှာလည်း checksum စစ်တဲ့ customer တစ်ယောက်ကပဲ ဖမ်းမိခဲ့တာပါ။ ဒါပေမယ့် checksum ကို script ရှိတဲ့ နေရာတည်းက ယူရင် အဓိပ္ပာယ် မရှိဘူး၊ သီးခြား channel (GitHub repo) က ယူရတယ်။",
-     "Secret management principle တွေ — (၁) Least privilege: tool တစ်ခုချင်းစီကို သူလိုတာပဲ ပေးပါ၊ coverage uploader က deploy key မလိုဘူး။ (၂) Short-lived credential: အချိန်တို သက်တမ်းရှိတဲ့ token ဆိုရင် ခိုးခံရရင်တောင် အသုံးမဝင်တော့ဘူး။ (၃) Rotation: ပုံမှန် လဲပေးရင် ခိုးခံရတဲ့ secret ရဲ့ သက်တမ်း တိုတယ်။ (၄) Secret ကို code/Git ထဲ မထည့်ပါနဲ့၊ vault/secret manager သုံးပါ။",
-     "Docker image layer ပြဿနာ — image build တုန်းက ထည့်လိုက်တဲ့ file/secret က နောက် layer မှာ ဖျက်လိုက်ရင်တောင် အရင် layer ထဲမှာ ကျန်နေပြီး ထုတ်ယူလို့ ရတယ်။ ဒါက Week 29 Docker မှာ အသေးစိတ် လာမယ့် အကြောင်းပါ။ Secret ကို image ထဲ ဘယ်တော့မှ မထည့်ရဘူး။"
-    ]
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Evaluate the Options",
-    [
-     "Option A — Third-party tool တွေ လုံးဝ မသုံးတာ။ Supply-chain risk သုည ဖြစ်သွားပေမယ့် လက်တွေ့မှာ မဖြစ်နိုင်ဘူး — library၊ action၊ tool တွေ မသုံးဘဲ software ဆောက်လို့ မရဘူး။ Risk ကို ရှောင်တာထက် စီမံရမယ်။",
-     "Option B — Tool တွေ သုံးပေမယ့် pin + verify + least privilege လုပ်တာ။ Version အတိအကျ ချိတ်တယ်၊ checksum/signature စစ်တယ်၊ CI job ကို ခွဲပြီး tool ကို သူလိုတဲ့ secret ပဲ မြင်ရအောင် လုပ်တယ်။ အလုပ်နည်းနည်း ပိုများပေမယ့် risk ကို အများကြီး လျှော့ပေးတယ်။",
-     "Option C — အရင်အတိုင်း ဆက်သုံးပြီး ကံကောင်းဖို့ ဆုတောင်းတာ။ Codecov case က ပြတာက ဒါက ၂ လကြာ secret ခိုးခံရနိုင်တယ် ဆိုတာပဲ။ B က မှန်တဲ့ ရွေးချယ်မှုပါ — ယုံကြည်မှုကို စစ်ဆေးမှုနဲ့ အစားထိုးတာပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "The Solution",
-    [
-     "Codecov ဘက်က — ခိုးခံရတဲ့ key ကို revoke လုပ်တယ်၊ production key အားလုံး audit လုပ်ပြီး rotate လုပ်တယ်၊ Bash Uploader ကို စွန့်ပြီး PGP signed၊ checksum verifiable binary uploader အသစ် ထုတ်တယ်။ Customer ဘက်က — CI secret အားလုံး rotate လုပ်တယ်၊ HashiCorp က GPG signing key အထိ လဲခဲ့တယ်။",
-     "ရေရှည် စနစ်အနေနဲ့ — CI မှာ third-party code တိုင်းကို version pin လုပ်ပါ (GitHub Action ဆိုရင် commit SHA နဲ့ pin လုပ်တာ အကောင်းဆုံး)။ Script download လုပ်ရင် checksum စစ်ပါ။ CI job တွေကို ခွဲပြီး secret ကို လိုတဲ့ job ကိုပဲ ပေးပါ။ Short-lived token (OIDC လို) သုံးနိုင်ရင် သုံးပါ — long-lived cloud key ကို CI ထဲ မထားပါနဲ့။",
-     "Policy guardrail တွေ ထည့်ပါ — secret scanning (Git ထဲ secret ပါရင် alert), dependency scanning, CI မှာ run တဲ့ code စာရင်းကို ပုံမှန် review လုပ်တာ။ ဒါတွေက Week 28 ရဲ့ policy အပိုင်းနဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Why This Solution",
-    [
-     "နံပါတ်နဲ့ ကြည့်ရင် — checksum စစ်တာက စက္ကန့်ပိုင်း အလုပ်ပါ၊ ဒါပေမယ့် မစစ်လို့ ၂ လကြာ (108 windows) secret ခိုးခံရပြီး company ထောင်ချီက secret အားလုံး rotate လုပ်ရတဲ့ အလုပ် ဖြစ်သွားတယ်။ ကာကွယ်မှုက စျေးပေါပြီး incident က စျေးကြီးတယ် — ဒီပုံစံက security မှာ အမြဲ တွေ့ရတယ်။",
-     "Least privilege ရဲ့ တန်ဖိုးက blast radius ပါ။ Coverage uploader က coverage token ပဲ မြင်ရရင် ခိုးခံရတာက အဲဒီ token တစ်ခုပဲ ဖြစ်မယ်။ Deploy key၊ cloud key အားလုံး မြင်ရလို့ disaster ဖြစ်သွားတာပါ။ Secret တစ်ခုချင်းစီကို 'ဒါ ခိုးခံရရင် ဘာဖြစ်မလဲ' မေးပြီး အဖြေကို သေးအောင် လုပ်ပါ။",
-     "Failure mode — pin လုပ်ထားရင် security update ကို တမင် upgrade လုပ်ရလို့ နောက်ကျနိုင်တယ်။ ဒါက trade-off ပါ — အလိုအလျောက် အသစ်ရတာရဲ့ အန္တရာယ်နဲ့ တမင် upgrade လုပ်ရတဲ့ အလုပ်ပိုတာ။ Dependabot လို tool က PR တင်ပေးပြီး review လုပ်ရင် နှစ်ခုလုံး ရနိုင်တယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root Cause and Lessons",
-    [
-     "Root cause အလွှာများစွာ ရှိတယ် — (၁) Codecov Docker image ထဲ secret ပါသွားတာ၊ (၂) အဲဒီ key က uploader script ကို ပြင်ခွင့် ရှိတာ (least privilege မရှိတာ)၊ (၃) customer တွေက script ကို verify မလုပ်ဘဲ run တာ၊ (၄) CI job ထဲမှာ secret အားလုံး စုနေတာ။ အလွှာတစ်ခုခု ရှိခဲ့ရင် ထိခိုက်မှု လျော့သွားမယ် — defense in depth ဆိုတာ ဒါပါ။",
-     "သင်ခန်းစာများ — CI pipeline သည် production လို ကာကွယ်ရမယ့် နေရာပါ။ Third-party code ကို pin + verify လုပ်ပါ။ Secret ကို least privilege + short-lived + rotation နဲ့ စီမံပါ။ Docker image ထဲ secret မထည့်ပါနဲ့။ ပြီးတော့ checksum စစ်တဲ့ customer တစ်ယောက်က company ထောင်ချီကို ကယ်ခဲ့တာကို သတိရပါ — စစ်ဆေးမှု အကျင့်က တကယ် အလုပ်လုပ်တယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "What Would Harry Ask?",
-    [
-     "Coverage uploader က ဘာကြောင့် deploy key ကို မြင်ရတာလဲ၊ least privilege ကို ဘယ်လို ပြင်မလဲ — blast radius ကို မေးတာပါ။",
-     "curl | bash က ဘာကြောင့် အန္တရာယ်များလဲ၊ checksum ကို ဘယ်က ယူမှ အဓိပ္ပာယ် ရှိလဲ — verification mechanism ကို စစ်တာပါ။",
-     "Secret ခိုးခံရနိုင်ခြေ ရှိရင် ဘာကြောင့် သေချာမှ rotate မလုပ်ဘဲ တန်းလုပ်ရလဲ — incident response ဆုံးဖြတ်ချက်ကို မေးတာပါ။",
-     "Docker image layer ထဲက secret ကို ဖျက်လိုက်ရင် ဘာကြောင့် လုံခြုံမသွားလဲ — layer mechanism နားလည်မှု စစ်တာပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "In Your World",
-    [
-     "William ရဲ့ GitHub Actions pipeline တွေမှာ third-party action တွေ သုံးရင် version pin လုပ်ပါ၊ secret တွေကို လိုတဲ့ job ကိုပဲ ပေးပါ။ Safe Route VPN ရဲ့ signing key / keystore password တွေက အထူး အရေးကြီးတယ် — အဲဒါတွေ ခိုးခံရရင် attacker က သင့် app နာမည်နဲ့ အတု ထုတ်နိုင်တယ်။ Secret ကို AI ကို မပြဘဲ mask လုပ်တဲ့ သင့် အကျင့်က မှန်ပါတယ်၊ ဆက်ထိန်းပါ။",
-     "ကျောင်း system တွေမှာလည်း student data access ရှိတဲ့ credential တွေကို least privilege နဲ့ ထားပါ — report ထုတ်တဲ့ script က database write access မလိုဘူး။ ဝန်ထမ်း ထွက်သွားရင် သူသိတဲ့ password အားလုံး rotate လုပ်ပါ — ဒါက ဒီအပတ် exam case နဲ့လည်း တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
-    ]
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Supply chain attack",
-   "question": "Supply-chain attack ဆိုတာ ဘာလဲ?",
-   "options": [
-    "ယုံကြည်တဲ့ third-party tool ကို ပြင်ပြီး customer တွေဆီ ဝင်တာ",
-    "Server ကို တိုက်ရိုက် hack တာ",
-    "Password ခန့်မှန်းတာ",
-    "DDoS တိုက်တာ"
-   ],
-   "answer": 0,
-   "explain": "တစ်နေရာ ပြင်လိုက်တာနဲ့ customer အများကြီး ထိခိုက်ပါတယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Codecov vector",
-   "question": "Codecov breach မှာ attacker က ဘယ်လို ဝင်ခဲ့လဲ?",
-   "options": [
-    "Phishing email",
-    "Password ခန့်မှန်းတာ",
-    "Docker image layer ထဲက GCS credential ကို ထုတ်ပြီး uploader script ပြင်တာ",
-    "SQL injection"
-   ],
-   "answer": 2,
-   "explain": "Image ထဲ secret ကျန်တာက အစပါ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Payload",
-   "question": "ပြင်လိုက်တဲ့ script က ဘာလုပ်လဲ?",
-   "options": [
-    "CI environment variable အားလုံးကို attacker server ဆီ ပို့တယ်",
-    "Server ဖျက်တယ်",
-    "Bill တက်စေတယ်",
-    "Code ပြောင်းတယ်"
-   ],
-   "answer": 0,
-   "explain": "တစ်ကြောင်းတည်းနဲ့ secret အားလုံး ခိုးတာပါ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Detection",
-   "question": "Breach ကို ဘယ်လို ဖမ်းမိခဲ့လဲ?",
-   "options": [
-    "Police ဖမ်းတာ",
-    "Attacker ကိုယ်တိုင် ပြောတာ",
-    "Customer တစ်ယောက် SHA256 checksum မကိုက်တာကို သတိထားမိတာ",
-    "Codecov monitoring"
-   ],
-   "answer": 2,
-   "explain": "Checksum စစ်တဲ့ အကျင့်က ကယ်ခဲ့တာပါ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Timeline facts",
-   "question": "Breach ကာလက ဘယ်လောက်ကြာလဲ?",
-   "options": [
-    "တစ်ရက်",
-    "2020 တစ်နှစ်လုံး",
-    "တစ်နှစ်",
-    "2021 Jan 31 မှ Apr 1 အထိ၊ 108 windows"
-   ],
-   "answer": 3,
-   "explain": "၂ လကျော် ကြာခဲ့ပါတယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Disclosure",
-   "question": "Codecov က public disclosure ဘယ်တော့ လုပ်လဲ?",
-   "options": [
-    "2022",
-    "2021 Apr 15",
-    "2021 Apr 1 ချက်ချင်း",
-    "2021 Jan 31"
-   ],
-   "answer": 1,
-   "explain": "ဖမ်းမိပြီး ၂ ပတ်အကြာမှ disclosure လုပ်ခဲ့ပါတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "curl bash risk",
-   "question": "curl | bash ရဲ့ အန္တရာယ်က?",
-   "options": [
-    "Speed နှေးတာ",
-    "English လိုမို့",
-    "File ကြီးတာ",
-    "စစ်ဆေးမှု မရှိဘဲ internet code ကို တန်းမောင်းတာ"
-   ],
-   "answer": 3,
-   "explain": "Server ပြင်ထားရင် မသိဘဲ malicious code run မိပါမယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Checksum source",
-   "question": "Checksum ကို ဘယ်က ယူမှ အဓိပ္ပာယ် ရှိလဲ?",
-   "options": [
-    "Script ရှိတဲ့ server တည်းက",
-    "မလိုဘူး",
-    "Script ရှိတဲ့ နေရာနဲ့ သီးခြား channel က",
-    "Attacker ဆီက"
-   ],
-   "answer": 2,
-   "explain": "နေရာတူက ယူရင် attacker က နှစ်ခုလုံး ပြင်နိုင်ပါတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Least privilege",
-   "question": "Least privilege ဆိုတာ?",
-   "options": [
-    "လိုအပ်တဲ့ permission ပဲ ပေးတာ",
-    "Permission အားလုံး ပေးတာ",
-    "Admin အမြဲ ပေးတာ",
-    "Permission မပေးတာ"
-   ],
-   "answer": 0,
-   "explain": "Coverage uploader က deploy key မလိုပါ။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Blast radius secrets",
-   "question": "CI job ထဲ secret အားလုံး စုနေရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "Bill လျော့တယ်",
-    "Tool တစ်ခု ထိခိုက်ရင် secret အားလုံး ခိုးခံရတယ်",
-    "လုံခြုံတယ်",
-    "Speed မြန်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Job ခွဲပြီး secret ခွဲပေးရပါမယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Rotation on suspicion",
-   "question": "Secret ခိုးခံရနိုင်ခြေ ရှိရင် ဘာလုပ်ရမလဲ?",
-   "options": [
-    "Password အဟောင်း ပြန်သုံးရမယ်",
-    "သေချာမှ လုပ်ရမယ်",
-    "သေချာအောင် မစောင့်ဘဲ တန်း rotate လုပ်ရမယ်",
-    "ဘာမှ မလုပ်ရဘူး"
-   ],
-   "answer": 2,
-   "explain": "Attacker သုံးပြီးမှ သိရမှာ ဖြစ်လို့ပါ။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Short-lived tokens",
-   "question": "Short-lived credential ရဲ့ အားသာချက်က?",
-   "options": [
-    "ပိုမြန်တာ",
-    "ခိုးခံရရင်တောင် သက်တမ်းကုန်ပြီး အသုံးမဝင်တော့တာ",
-    "အခမဲ့",
-    "မှတ်ရလွယ်တာ"
-   ],
-   "answer": 1,
-   "explain": "OIDC လို နည်းက long-lived key အစား သုံးပါတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Docker layer secret",
-   "question": "Docker image မှာ secret ကို နောက် layer မှာ ဖျက်လိုက်ရင် လုံခြုံလား?",
-   "options": [
-    "Layer မရှိဘူး",
-    "မလုံခြုံဘူး — အရင် layer ထဲမှာ ကျန်နေပြီး ထုတ်ယူလို့ ရတယ်",
-    "Encrypt ဖြစ်သွားတယ်",
-    "လုံခြုံတယ်"
-   ],
-   "answer": 1,
-   "explain": "Codecov case ရဲ့ အရင်းခံပါ။ Week 29 မှာ အသေးစိတ် လာပါမယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Pinning actions",
-   "question": "GitHub Action ကို pin လုပ်တဲ့ အကောင်းဆုံး နည်းက?",
-   "options": [
-    "main branch သုံးတာ",
-    "Commit SHA အတိအကျ ချိတ်တာ",
-    "အသစ်ဆုံး အမြဲ ယူတာ",
-    "Version မချိတ်တာ"
-   ],
-   "answer": 1,
-   "explain": "SHA က မပြောင်းနိုင်လို့ အလုံခြုံဆုံးပါ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "HashiCorp impact",
-   "question": "HashiCorp က ဘာ rotate လုပ်ခဲ့ရလဲ?",
-   "options": [
-    "Office WiFi",
-    "Website password",
-    "GPG signing key",
-    "Logo"
-   ],
-   "answer": 2,
-   "explain": "Signing key ထိခိုက်တာက supply chain ကို ထပ်ထိခိုက်စေနိုင်ပါတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Defense in depth",
-   "question": "Defense in depth ဆိုတာ?",
-   "options": [
-    "Password ရှည်တာ",
-    "အကာအကွယ် အလွှာများစွာ ထားတာ",
-    "Firewall တစ်ခုတည်း",
-    "Server အများကြီး ထားတာ"
-   ],
-   "answer": 1,
-   "explain": "အလွှာတစ်ခု ကျရင် နောက်တစ်ခု ကာကွယ်ပါတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Secret in Git",
-   "question": "Secret ကို Git ထဲ ထည့်မိရင် ဘာလုပ်ရမလဲ?",
-   "options": [
-    "Commit message ပြောင်းရုံ ရတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "File ဖျက်လိုက်ရုံ ရတယ်",
-    "Rotate လုပ်ရမယ် — history ထဲမှာ ကျန်နေလို့ ဖျက်ရုံနဲ့ မလုံလောက်ဘူး"
-   ],
-   "answer": 3,
-   "explain": "Git history ကို clone လုပ်ထားသူတိုင်း မြင်နိုင်ပါတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Vault concept",
-   "question": "Secret manager/vault ရဲ့ အလုပ်က?",
-   "options": [
-    "Code သိမ်းတာ",
-    "Log သိမ်းတာ",
-    "Secret ကို လုံခြုံစွာ သိမ်းပြီး access control + audit ပေးတာ",
-    "Server ဆောက်တာ"
-   ],
-   "answer": 2,
-   "explain": "Code ထဲ မထည့်ဘဲ runtime မှာ ယူသုံးတာပါ။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "IAM policy",
-   "question": "IAM policy ရေးတဲ့အခါ အခြေခံ principle က?",
-   "options": [
-    "Policy မလိုဘူး",
-    "အကုန် ခွင့်ပြုပြီး နောက်မှ ပိတ်တာ",
-    "Admin ပေးတာ",
-    "Least privilege — လိုတာပဲ ခွင့်ပြုတာ"
-   ],
-   "answer": 3,
-   "explain": "မလိုတဲ့ permission က အန္တရာယ်ပါ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Employee leaves",
-   "question": "ဝန်ထမ်း ထွက်သွားရင် ဘာလုပ်ရမလဲ?",
-   "options": [
-    "Password အဟောင်း ဆက်သုံးရမယ်",
-    "Account ကို မျှသုံးရမယ်",
-    "သူသိတဲ့/သုံးတဲ့ credential အားလုံး rotate/revoke လုပ်ရမယ်",
-    "ဘာမှ မလုပ်ရဘူး"
-   ],
-   "answer": 2,
-   "explain": "ဒီအပတ် exam case နဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "tf",
-   "topic": "True/False CI security",
-   "question": "CI pipeline က production လို ကာကွယ်စရာ မလိုဘူး၊ build ပဲ လုပ်တာမို့။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "CI ထဲမှာ deploy credential တွေ ရှိလို့ production လို ကာကွယ်ရပါတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "tf",
-   "topic": "True/False checksum",
-   "question": "Checksum စစ်တာက supply-chain attack ကို ဖမ်းမိနိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "Codecov case မှာ တကယ် ဖမ်းမိခဲ့ပါတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Number thinking",
-   "question": "Checksum စစ်တာ စက္ကန့်ပိုင်းပဲ ကြာပြီး မစစ်လို့ ၂ လ secret ခိုးခံရတာက ဘာကို ပြလဲ?",
-   "options": [
-    "အချိန် မရှိဘူး",
-    "ကာကွယ်မှုက စျေးပေါပြီး incident က စျေးကြီးတယ်",
-    "Checksum မလိုဘူး",
-    "Security က အမြဲ စျေးကြီးတယ်"
-   ],
-   "answer": 1,
-   "explain": "ဒီပုံစံက security ဆုံးဖြတ်ချက်တွေရဲ့ အခြေခံပါ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Secret scanning",
-   "question": "Secret scanning tool က ဘာလုပ်လဲ?",
-   "options": [
-    "Server scan လုပ်တာ",
-    "Virus ရှာတာ",
-    "Bill စစ်တာ",
-    "Git/code ထဲ secret ပါလာရင် alert ပေးတာ"
-   ],
-   "answer": 3,
-   "explain": "Guardrail တစ်ခုပါ။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "OIDC benefit",
-   "question": "OIDC နဲ့ short-lived token သုံးရင် CI ထဲ ဘာမထားရတော့ဘူးလဲ?",
-   "options": [
-    "Code",
-    "Test",
-    "Long-lived cloud access key",
-    "Docker image"
-   ],
-   "answer": 2,
-   "explain": "Key မရှိရင် ခိုးစရာလည်း မရှိပါ။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Audit log",
-   "question": "Secret access ကို audit log ထားရတဲ့ အကြောင်းက?",
-   "options": [
-    "အလှအပ",
-    "Speed အတွက်",
-    "ဘယ်သူ ဘယ်တော့ သုံးလဲ သိပြီး incident မှာ စစ်နိုင်အောင်",
-    "နေရာ ဖြည့်ဖို့"
-   ],
-   "answer": 2,
-   "explain": "Incident investigation အတွက် မဖြစ်မနေ လိုပါတယ်။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "CI မှာ third-party script run နေပြီး secret အားလုံး မြင်ရနေရင် ပထမ ပြင်ရမှာက?",
-   "options": [
-    "Job ခွဲပြီး tool ကို လိုတဲ့ secret ပဲ ပေးတာ + pin/verify",
-    "Password ရှည်တာ",
-    "Server ပိတ်တာ",
-    "Script ဖျက်တာ သက်သက်"
-   ],
-   "answer": 0,
-   "explain": "Least privilege + verification က အဖြေပါ။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Policy guardrail",
-   "question": "Policy check (ဥပမာ IaC scanning) က ဘာအတွက် သုံးလဲ?",
-   "options": [
-    "Bill လျှော့ဖို့",
-    "Code အလှပြင်ဖို့",
-    "Speed တိုးဖို့",
-    "အန္တရာယ်ရှိတဲ့ config ကို deploy မလုပ်ခင် ဖမ်းဖို့"
-   ],
-   "answer": 3,
-   "explain": "Guardrail က အမှားကို စောစော ဖမ်းပါတယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "သင့် GitHub Actions pipeline မှာ run တဲ့ third-party code စာရင်းကို စဉ်းစားပြီး တစ်ခုချင်းစီကို pin/verify/least-privilege ဘယ်လို လုပ်မလဲ ရေးပါ။",
-   "prompt": "Case Week 28 Q1: CI supply-chain audit — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Safe Route VPN signing key ခိုးခံရရင် ဘာဖြစ်မလဲ၊ အဲဒီ risk ကို ဘယ်လို လျှော့ထားလဲ/လျှော့မလဲ?",
-   "prompt": "Case Week 28 Q2: Signing key protection — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Secret rotation ကို ပုံမှန် လုပ်တဲ့ စနစ်တစ်ခု ဒီဇိုင်းလုပ်ပါ — ဘယ် secret၊ ဘယ်လောက် အကြိမ်ရေ၊ ဘယ်လို automate လုပ်မလဲ?",
-   "prompt": "Case Week 28 Q3: Secret rotation system — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 28,
+  "title": "Codecov: One Line That Stole CI Secrets",
+  "subtitle": "CI ထဲက script တစ်ကြောင်းက secret အားလုံးကို ခိုးသွားတယ်",
+  "sourceType": "famous",
+  "sourceName": "Codecov disclosure (April 2021)",
+  "sourceUrl": "https://about.codecov.io/security-update/",
+  "complexity": "Long",
+  "summary": "၂၀၂၁ မှာ Codecov Bash Uploader ကို ပြင်ပြီး customer CI secret တွေ ၂ လကြာ ခိုးခဲ့တဲ့ တကယ့် supply-chain breach ပါ။ Secrets management၊ least privilege နဲ့ verification ရဲ့ အရေးပါပုံကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "What Happened",
+        [
+          "၂၀၂၁ ခုနှစ်မှာ Codecov ဆိုတဲ့ code coverage service က တကယ် ဖြစ်ခဲ့တဲ့ supply-chain breach တစ်ခုပါ။ Developer တွေက CI pipeline ထဲမှာ Codecov ရဲ့ Bash Uploader script ကို download လုပ်ပြီး run ကြတယ် — coverage report ပို့ဖို့ပါ။ Script ကို curl နဲ့ ဆွဲပြီး bash နဲ့ တန်းမောင်းတဲ့ ပုံစံ (curl | bash) ဖြစ်ပြီး version pin လည်း မလုပ်၊ checksum စစ်တာလည်း မဖြစ်မနေ မဟုတ်ခဲ့ဘူး။",
+          "Attacker က Codecov ရဲ့ public Docker image ထဲက intermediate layer တစ်ခုမှာ ကျန်နေတဲ့ Google Cloud Storage (GCS) credential (HMAC key) ကို ထုတ်ယူပြီး အဲဒီ key နဲ့ Bash Uploader script ကို ပြင်လိုက်တယ်။ ထည့်လိုက်တာက တစ်ကြောင်းတည်းပါ — CI environment ရဲ့ environment variable အားလုံးနဲ့ git remote URL ကို attacker server ဆီ ပို့တဲ့ curl command တစ်ကြောင်း။ CI ထဲမှာ cloud key၊ token၊ password တွေ environment variable အနေနဲ့ ရှိနေတတ်တော့ ဒီတစ်ကြောင်းက secret အားလုံးကို ခိုးသွားနိုင်တယ်။",
+          "ဒီပြင်ဆင်မှုက ၂၀၂၁ ဇန်နဝါရီ ၃၁ ကနေ ဧပြီ ၁ အထိ အကြိမ်ကြိမ် (Codecov ပြောတဲ့ 108 windows) ဖြစ်ခဲ့တယ်။ ဧပြီ ၁ ရက်မှာ customer တစ်ယောက်က download လုပ်ထားတဲ့ script ရဲ့ SHA256 checksum က GitHub မှာ ကြေညာထားတာနဲ့ မကိုက်တာကို သတိထားမိပြီး report လုပ်မှ သိရတယ်။ Codecov က ဧပြီ ၁၅ မှာ public disclosure လုပ်ပြီး affected user တွေကို secret အားလုံး rotate လုပ်ဖို့ ပြောခဲ့တယ်။ HashiCorp လို company တွေက သူတို့ရဲ့ GPG signing key အထိ ထိခိုက်လို့ rotate လုပ်ခဲ့ရတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Timeline",
+        [
+          "2021-01-31 မတိုင်ခင် — Codecov Docker image build အမှားကြောင့် GCS credential က public image layer ထဲ ပါသွားတယ်",
+          "2021-01-31 — Attacker က Bash Uploader ကို ပထမဆုံး ပြင်ပြီး CI secret တွေ စတင် ခိုးတယ်",
+          "2021-01-31 မှ 04-01 — 108 windows အတွင်း ပြင်ထားတဲ့ script က customer CI တွေမှာ run ပြီး env variable တွေ ပို့နေတယ်",
+          "2021-04-01 — Customer တစ်ယောက် SHA256 checksum မကိုက်တာကို တွေ့ပြီး report လုပ်တယ်၊ Codecov က script ကို ပြင်ပြီး key revoke လုပ်တယ်",
+          "2021-04-15 — Codecov public disclosure လုပ်တယ်၊ affected user တွေကို email ပို့ပြီး secret rotate လုပ်ဖို့ ပြောတယ်",
+          "2021-04-29 — ဘယ် environment variable တွေ ထိခိုက်နိုင်လဲ အသေးစိတ် update ထပ်ထုတ်တယ်",
+          "နောက်ပိုင်း — Codecov က Bash Uploader ကို စွန့်ပြီး signed binary uploader အသစ် ထုတ်တယ်"
+        ]
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "How to Approach",
+        [
+          "ကိုယ့် CI မှာ ဒီလို third-party script run နေရင် ပထမဆုံး မေးရမှာက 'ဒီ script က ငါ့ secret အားလုံးကို မြင်ရလား' ဆိုတာပါ။ CI job ထဲမှာ run တဲ့ code တိုင်းက အဲဒီ job ရဲ့ environment variable အားလုံးကို ဖတ်နိုင်တယ်။ Coverage uploader လို အသေးစား tool က deploy key အထိ မြင်နေရတာ least privilege ချိုးဖောက်မှုပါ။",
+          "ဒုတိယ၊ ထိခိုက်နိုင်တဲ့ secret စာရင်း လုပ်ပါ — CI ထဲမှာ ဘာ credential တွေ ရှိလဲ၊ တစ်ခုချင်းစီက ဘာကို access ရလဲ။ ပြီးရင် အားလုံးကို rotate လုပ်ပါ။ 'ခိုးခံရတာ သေချာမှ rotate မယ်' ဆိုတာ မှားတယ် — ခိုးခံရနိုင်ခြေ ရှိရင် rotate ရမယ်၊ ဘာလို့လဲဆိုတော့ attacker က သုံးပြီးမှ သိရမှာ ဖြစ်လို့ပါ။",
+          "တတိယ၊ supply chain ကို စစ်ပါ — CI မှာ run တဲ့ third-party code တိုင်းကို စာရင်းလုပ်ပြီး version pin လုပ်ထားလား၊ checksum/signature စစ်လား၊ ဘယ် secret တွေ မြင်ရလဲ ကြည့်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Study and Investigate",
+        [
+          "Supply-chain attack mechanism — attacker က သင့်ကို တိုက်ရိုက် မတိုက်ဘဲ သင်ယုံကြည်တဲ့ tool ကို ပြင်ပြီး သင့် system ထဲ ဝင်တာပါ။ တစ်နေရာ ပြင်လိုက်တာနဲ့ customer ထောင်ချီ ထိခိုက်လို့ attacker အတွက် အလွန် ထိရောက်တယ်။ ဒါကြောင့် CI/CD pipeline က အခုခေတ်မှာ အဓိက ပစ်မှတ် ဖြစ်လာတာပါ။",
+          "curl | bash ပြဿနာ — internet က code ကို စစ်ဆေးမှု မရှိဘဲ တန်းမောင်းတာပါ။ Server က ပြင်ထားရင်၊ ဒါမှမဟုတ် လမ်းမှာ အစားထိုးခံရရင် သင် မသိဘဲ malicious code run မိမယ်။ Checksum စစ်တာက ဒါကို ကာကွယ်တယ် — Codecov case မှာလည်း checksum စစ်တဲ့ customer တစ်ယောက်ကပဲ ဖမ်းမိခဲ့တာပါ။ ဒါပေမယ့် checksum ကို script ရှိတဲ့ နေရာတည်းက ယူရင် အဓိပ္ပာယ် မရှိဘူး၊ သီးခြား channel (GitHub repo) က ယူရတယ်။",
+          "Secret management principle တွေ — (၁) Least privilege: tool တစ်ခုချင်းစီကို သူလိုတာပဲ ပေးပါ၊ coverage uploader က deploy key မလိုဘူး။ (၂) Short-lived credential: အချိန်တို သက်တမ်းရှိတဲ့ token ဆိုရင် ခိုးခံရရင်တောင် အသုံးမဝင်တော့ဘူး။ (၃) Rotation: ပုံမှန် လဲပေးရင် ခိုးခံရတဲ့ secret ရဲ့ သက်တမ်း တိုတယ်။ (၄) Secret ကို code/Git ထဲ မထည့်ပါနဲ့၊ vault/secret manager သုံးပါ။",
+          "Docker image layer ပြဿနာ — image build တုန်းက ထည့်လိုက်တဲ့ file/secret က နောက် layer မှာ ဖျက်လိုက်ရင်တောင် အရင် layer ထဲမှာ ကျန်နေပြီး ထုတ်ယူလို့ ရတယ်။ ဒါက Week 29 Docker မှာ အသေးစိတ် လာမယ့် အကြောင်းပါ။ Secret ကို image ထဲ ဘယ်တော့မှ မထည့်ရဘူး။"
+        ]
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Evaluate the Options",
+        [
+          "Option A — Third-party tool တွေ လုံးဝ မသုံးတာ။ Supply-chain risk သုည ဖြစ်သွားပေမယ့် လက်တွေ့မှာ မဖြစ်နိုင်ဘူး — library၊ action၊ tool တွေ မသုံးဘဲ software ဆောက်လို့ မရဘူး။ Risk ကို ရှောင်တာထက် စီမံရမယ်။",
+          "Option B — Tool တွေ သုံးပေမယ့် pin + verify + least privilege လုပ်တာ။ Version အတိအကျ ချိတ်တယ်၊ checksum/signature စစ်တယ်၊ CI job ကို ခွဲပြီး tool ကို သူလိုတဲ့ secret ပဲ မြင်ရအောင် လုပ်တယ်။ အလုပ်နည်းနည်း ပိုများပေမယ့် risk ကို အများကြီး လျှော့ပေးတယ်။",
+          "Option C — အရင်အတိုင်း ဆက်သုံးပြီး ကံကောင်းဖို့ ဆုတောင်းတာ။ Codecov case က ပြတာက ဒါက ၂ လကြာ secret ခိုးခံရနိုင်တယ် ဆိုတာပဲ။ B က မှန်တဲ့ ရွေးချယ်မှုပါ — ယုံကြည်မှုကို စစ်ဆေးမှုနဲ့ အစားထိုးတာပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "The Solution",
+        [
+          "Codecov ဘက်က — ခိုးခံရတဲ့ key ကို revoke လုပ်တယ်၊ production key အားလုံး audit လုပ်ပြီး rotate လုပ်တယ်၊ Bash Uploader ကို စွန့်ပြီး PGP signed၊ checksum verifiable binary uploader အသစ် ထုတ်တယ်။ Customer ဘက်က — CI secret အားလုံး rotate လုပ်တယ်၊ HashiCorp က GPG signing key အထိ လဲခဲ့တယ်။",
+          "ရေရှည် စနစ်အနေနဲ့ — CI မှာ third-party code တိုင်းကို version pin လုပ်ပါ (GitHub Action ဆိုရင် commit SHA နဲ့ pin လုပ်တာ အကောင်းဆုံး)။ Script download လုပ်ရင် checksum စစ်ပါ။ CI job တွေကို ခွဲပြီး secret ကို လိုတဲ့ job ကိုပဲ ပေးပါ။ Short-lived token (OIDC လို) သုံးနိုင်ရင် သုံးပါ — long-lived cloud key ကို CI ထဲ မထားပါနဲ့။",
+          "Policy guardrail တွေ ထည့်ပါ — secret scanning (Git ထဲ secret ပါရင် alert), dependency scanning, CI မှာ run တဲ့ code စာရင်းကို ပုံမှန် review လုပ်တာ။ ဒါတွေက Week 28 ရဲ့ policy အပိုင်းနဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Why This Solution",
+        [
+          "နံပါတ်နဲ့ ကြည့်ရင် — checksum စစ်တာက စက္ကန့်ပိုင်း အလုပ်ပါ၊ ဒါပေမယ့် မစစ်လို့ ၂ လကြာ (108 windows) secret ခိုးခံရပြီး company ထောင်ချီက secret အားလုံး rotate လုပ်ရတဲ့ အလုပ် ဖြစ်သွားတယ်။ ကာကွယ်မှုက စျေးပေါပြီး incident က စျေးကြီးတယ် — ဒီပုံစံက security မှာ အမြဲ တွေ့ရတယ်။",
+          "Least privilege ရဲ့ တန်ဖိုးက blast radius ပါ။ Coverage uploader က coverage token ပဲ မြင်ရရင် ခိုးခံရတာက အဲဒီ token တစ်ခုပဲ ဖြစ်မယ်။ Deploy key၊ cloud key အားလုံး မြင်ရလို့ disaster ဖြစ်သွားတာပါ။ Secret တစ်ခုချင်းစီကို 'ဒါ ခိုးခံရရင် ဘာဖြစ်မလဲ' မေးပြီး အဖြေကို သေးအောင် လုပ်ပါ။",
+          "Failure mode — pin လုပ်ထားရင် security update ကို တမင် upgrade လုပ်ရလို့ နောက်ကျနိုင်တယ်။ ဒါက trade-off ပါ — အလိုအလျောက် အသစ်ရတာရဲ့ အန္တရာယ်နဲ့ တမင် upgrade လုပ်ရတဲ့ အလုပ်ပိုတာ။ Dependabot လို tool က PR တင်ပေးပြီး review လုပ်ရင် နှစ်ခုလုံး ရနိုင်တယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root Cause and Lessons",
+        [
+          "Root cause အလွှာများစွာ ရှိတယ် — (၁) Codecov Docker image ထဲ secret ပါသွားတာ၊ (၂) အဲဒီ key က uploader script ကို ပြင်ခွင့် ရှိတာ (least privilege မရှိတာ)၊ (၃) customer တွေက script ကို verify မလုပ်ဘဲ run တာ၊ (၄) CI job ထဲမှာ secret အားလုံး စုနေတာ။ အလွှာတစ်ခုခု ရှိခဲ့ရင် ထိခိုက်မှု လျော့သွားမယ် — defense in depth ဆိုတာ ဒါပါ။",
+          "သင်ခန်းစာများ — CI pipeline သည် production လို ကာကွယ်ရမယ့် နေရာပါ။ Third-party code ကို pin + verify လုပ်ပါ။ Secret ကို least privilege + short-lived + rotation နဲ့ စီမံပါ။ Docker image ထဲ secret မထည့်ပါနဲ့။ ပြီးတော့ checksum စစ်တဲ့ customer တစ်ယောက်က company ထောင်ချီကို ကယ်ခဲ့တာကို သတိရပါ — စစ်ဆေးမှု အကျင့်က တကယ် အလုပ်လုပ်တယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "What Would Harry Ask?",
+        [
+          "Coverage uploader က ဘာကြောင့် deploy key ကို မြင်ရတာလဲ၊ least privilege ကို ဘယ်လို ပြင်မလဲ — blast radius ကို မေးတာပါ။",
+          "curl | bash က ဘာကြောင့် အန္တရာယ်များလဲ၊ checksum ကို ဘယ်က ယူမှ အဓိပ္ပာယ် ရှိလဲ — verification mechanism ကို စစ်တာပါ။",
+          "Secret ခိုးခံရနိုင်ခြေ ရှိရင် ဘာကြောင့် သေချာမှ rotate မလုပ်ဘဲ တန်းလုပ်ရလဲ — incident response ဆုံးဖြတ်ချက်ကို မေးတာပါ။",
+          "Docker image layer ထဲက secret ကို ဖျက်လိုက်ရင် ဘာကြောင့် လုံခြုံမသွားလဲ — layer mechanism နားလည်မှု စစ်တာပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "In Your World",
+        [
+          "William ရဲ့ GitHub Actions pipeline တွေမှာ third-party action တွေ သုံးရင် version pin လုပ်ပါ၊ secret တွေကို လိုတဲ့ job ကိုပဲ ပေးပါ။ Safe Route VPN ရဲ့ signing key / keystore password တွေက အထူး အရေးကြီးတယ် — အဲဒါတွေ ခိုးခံရရင် attacker က သင့် app နာမည်နဲ့ အတု ထုတ်နိုင်တယ်။ Secret ကို AI ကို မပြဘဲ mask လုပ်တဲ့ သင့် အကျင့်က မှန်ပါတယ်၊ ဆက်ထိန်းပါ။",
+          "ကျောင်း system တွေမှာလည်း student data access ရှိတဲ့ credential တွေကို least privilege နဲ့ ထားပါ — report ထုတ်တဲ့ script က database write access မလိုဘူး။ ဝန်ထမ်း ထွက်သွားရင် သူသိတဲ့ password အားလုံး rotate လုပ်ပါ — ဒါက ဒီအပတ် exam case နဲ့လည်း တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Supply chain attack",
+      "question": "Coverage uploader လို အသေးစား tool က CI ထဲမှာ deploy key အထိ မြင်နေရတယ်။ Attacker က tool ကို ပြင်လိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Coverage report ပဲ ပျက်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "CI က အလိုအလျောက် ရပ်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Job ရဲ့ env variable အားလုံး ခိုးခံရပြီး deploy/cloud key တွေ ပေါက်မယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Code က ပြောင်းသွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "CI job ထဲက code တိုင်းက env အားလုံး ဖတ်နိုင်တယ်။",
+      "optionExplains": [
+        "Tool က job အတွင်း run လို့ secret အားလုံး မြင်ရတယ်။ Coverage ပဲ ထိတာက least privilege ရှိတဲ့ case မှာ ဖြစ်မယ်။",
+        "CI က ဆက် run ပြီး secret ပို့နေမယ်။ CI ရပ်တာက fail case မှာ ဖြစ်တယ်။",
+        "မှန်တယ် — Codecov မှာ တစ်ကြောင်းတည်းနဲ့ ဒါပဲ ဖြစ်ခဲ့တာ၊ least privilege မရှိတာက အကြောင်းရင်းပဲ။",
+        "Code မပြောင်းဘူး၊ secret ပဲ ခိုးတယ်။ Code ပြောင်းတာက repo compromise case မှာ ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Codecov vector",
+      "question": "Attacker က GCS credential ကို Docker image layer ကနေ ရတယ်။ အဲဒီ key က uploader script ကို ပြင်ခွင့် ရှိတယ်။ Root cause အလွှာ ဘယ်နှခု ပါလဲ?",
+      "options": [
+        "သုံးခု — customer တွေ verify မလုပ်တာပါ ပါတယ် — ဒီ case ရဲ့ constraint တွေနဲ့ ကိုက်ညီပြီး ပြဿနာကို ဖြေရှင်းနိုင်တယ်",
+        "အနည်းဆုံး နှစ်ခု — secret က image ထဲ ပါတာနဲ့ key က ပြင်ခွင့် ရှိတာ (least privilege မရှိတာ) — case ရဲ့ အခြေအနေနဲ့ ကိုက်ညီတဲ့ အဖြေပဲ",
+        "တစ်ခု — Docker image မှားတာပဲ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "တစ်ခုမှ မဟုတ်ဘူး — ကံဆိုးတာပဲ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Defense in depth က အလွှာများစွာ ပျက်မှ disaster ဖြစ်တာကို ပြတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — အလွှာတစ်ခုခု ရှိခဲ့ရင် ထိခိုက်မှု လျော့သွားမယ်၊ ဒါက defense in depth သင်ခန်းစာပဲ။",
+        "နှစ်ခုက Codecov ဘက်ကပါ၊ customer verify မလုပ်တာက တတိယအလွှာပါ။ Least privilege က blast radius case မှာ အသုံးဝင်တယ်။",
+        "Image တစ်ခုတည်း မဟုတ်ဘူး။ Docker layer က secret ပေါက်တဲ့ case မှာ အသုံးဝင်တယ်။",
+        "System design ပြဿနာပါ။ Incident review က root cause case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Payload",
+      "question": "ပြင်လိုက်တဲ့ script က env variable အားလုံးနဲ့ git remote URL ကို ပို့တယ်။ Git remote URL က ဘာကြောင့် အရေးကြီးတာလဲ?",
+      "options": [
+        "URL က လှလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "URL က CI ကို ရပ်စေလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "URL က secret ကို encrypt လုပ်လို့ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "ဘယ် repo/company ကို တိုက်ခိုက်ရမလဲ သိပြီး token ပါရင် repo access ရနိုင်လို့ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Remote URL က ပစ်မှတ်ကို ဖော်ပြတယ်။",
+      "optionExplains": [
+        "အလှနဲ့ မဆိုင်ဘူး။ Naming က စီမံတဲ့ case မှာ အသုံးဝင်တယ်။",
+        "CI က ဆက် run တယ်။ CI fail က test case မှာ ဖြစ်တယ်။",
+        "URL က encrypt မလုပ်ဘူး။ Encryption က data case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — env နဲ့ တွဲရင် attacker က ဘယ်သူ့ secret လဲ သိပြီး နောက် တိုက်ခိုက်မှု စီစဉ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Detection",
+      "question": "Customer က checksum မကိုက်တာ တွေ့ပြီး report လုပ်တယ်။ Codecov ရဲ့ ကိုယ်ပိုင် monitoring က ဘာကြောင့် မဖမ်းမိတာလဲ ဖြစ်နိုင်ခြေ အရှိဆုံးက?",
+      "options": [
+        "Checksum က monitoring ထက် အမြဲ ကောင်းလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Script ကို ပြင်တာက တရားဝင် key နဲ့ လုပ်တာမို့ ပုံမှန် upload လို မြင်ရပြီး content verify မလုပ်ထားလို့ — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Customer က hacker မို့လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Monitoring က ညဘက် ပိတ်ထားလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "တရားဝင် credential နဲ့ လုပ်တဲ့ ပြောင်းလဲမှုက ပုံမှန်လို မြင်ရတယ်။",
+      "optionExplains": [
+        "Checksum က အချက်တစ်ခု ပဲ။ Checksum က verification case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် သီးခြား channel က checksum နဲ့ verify လုပ်တဲ့ အကျင့်က ဖမ်းမိခဲ့တာပဲ။",
+        "Customer က သတိထားမိတဲ့ သူပါ။ Report က disclosure case မှာ အသုံးဝင်တယ်။",
+        "အချိန်နဲ့ မဆိုင်ဘူး။ Monitoring က alert case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Timeline facts",
+      "question": "Breach က Jan 31 ကနေ Apr 1 အထိ 108 windows ဖြစ်ခဲ့တယ်။ ဒီ နံပါတ်က rotation ဆုံးဖြတ်ချက်မှာ ဘာကို ပြောလဲ?",
+      "options": [
+        "နောက်ဆုံး window က secret ပဲ rotate ရမယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "108 ကြိမ် rotate ရမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ကာလအတွင်း CI မှာ ရှိခဲ့တဲ့ secret အားလုံး ခိုးခံရနိုင်လို့ အားလုံး rotate ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Window က တိုလို့ အန္တရာယ် မရှိဘူး — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 2,
+      "explain": "ကြာတဲ့ ကာလက ထိခိုက်မှု အတိုင်းအတာကို ကြီးစေတယ်။",
+      "optionExplains": [
+        "ဘယ် window မှာ ခိုးလဲ မသိနိုင်ဘူး။ Rotation က suspicion case မှာ အသုံးဝင်တယ်။",
+        "အကြိမ်ရေက window အရေအတွက် မဟုတ်ဘူး။ Rotation schedule က policy case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ၂ လကြာ ဖြစ်ခဲ့လို့ အဲဒီ ကာလအတွင်း ရှိတဲ့ secret အားလုံး သံသယ ရှိတယ်။",
+        "ကာလ ရှည်တာက ပိုဆိုးတယ်။ Short window က ထိခိုက်မှု နည်းတဲ့ case မှာ ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Disclosure",
+      "question": "Codecov က Apr 1 မှာ သိပြီး Apr 15 မှာ public disclosure လုပ်တယ်။ Customer အနေနဲ့ Apr 1-15 ကြားမှာ ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "ကိုယ့် secret ခိုးခံထားရတာ မသိဘဲ ဆက်သုံးနေနိုင်လို့ rotation နောက်ကျမယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "ဘာမှ မဖြစ်ဘူး — script ပြင်ပြီးပြီ — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "CI က အလိုအလျောက် လုံခြုံသွားမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Checksum က အလိုအလျောက် ပြင်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 0,
+      "explain": "Disclosure နောက်ကျရင် customer က ကာကွယ်မှု နောက်ကျတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် disclosure timing က incident response ရဲ့ အစိတ်အပိုင်းပဲ။",
+        "Script ပြင်ပေမယ့် ခိုးထားတဲ့ secret က အလုပ်လုပ်နေသေးတယ်။ Revoke က key case မှာ အသုံးဝင်တယ်။",
+        "Secret rotate မလုပ်မချင်း မလုံခြုံဘူး။ Rotation က breach case မှာ အသုံးဝင်တယ်။",
+        "Checksum က ဖမ်းတာပဲ၊ မပြင်ဘူး။ Verification က download case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "curl bash risk",
+      "question": "curl | bash နဲ့ script run တယ်၊ ဒါပေမယ့် HTTPS သုံးထားတယ်။ လုံခြုံလား?",
+      "options": [
+        "လုံခြုံတယ် — HTTPS က encrypt လုပ်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မလုံခြုံဘူး — HTTPS က နှေးလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "လုံခြုံတယ် — bash က စစ်ပေးတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မလုံခြုံဘူး — server ကိုယ်တိုင် ပြင်ထားရင် HTTPS က ပြင်ထားတဲ့ script ကို လုံခြုံစွာ ပို့ပေးရုံပဲ၊ verify လိုတယ် — ဆိုတဲ့ အချက်က အဓိကပဲ"
+      ],
+      "answer": 3,
+      "explain": "HTTPS က လမ်းမှာ ပြင်တာကို ကာတယ်၊ source ကို မကာဘူး။",
+      "optionExplains": [
+        "Encryption နဲ့ integrity/trust က မတူဘူး။ HTTPS က MITM case မှာ အသုံးဝင်တယ်။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Performance က network case မှာ အသုံးဝင်တယ်။",
+        "Bash က ဘာလာလာ run တယ်။ Shell က automation case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — Codecov case မှာ server ဘက်က ပြင်ထားတာမို့ checksum/signature verify က လိုတာပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Checksum source",
+      "question": "Checksum ကို script ရှိတဲ့ server တည်းက download လုပ်ပြီး စစ်တယ်။ Attacker က script ကို ပြင်ထားရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Checksum က မကိုက်လို့ ဖမ်းမိမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Attacker က checksum ကိုပါ ပြင်ထားနိုင်လို့ ကိုက်နေပြီး မဖမ်းမိဘူး၊ သီးခြား channel က ယူရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Checksum က အလိုအလျောက် မှန်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Server က checksum ကို ကာပေးတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Checksum က သီးခြား channel က လာမှ အဓိပ္ပာယ် ရှိတယ်။",
+      "optionExplains": [
+        "တစ်နေရာတည်းက ယူရင် နှစ်ခုလုံး ပြင်နိုင်တယ်။ Checksum က သီးခြား source case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — Codecov ကို ဖမ်းမိတဲ့ customer က GitHub က checksum နဲ့ တိုက်စစ်ခဲ့တာပဲ။",
+        "Checksum က တွက်ချက်မှုပဲ။ Hash က integrity case မှာ အသုံးဝင်တယ်။",
+        "Server ကိုယ်တိုင် ထိခိုက်နေနိုင်တယ်။ Signature က verification case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Least privilege",
+      "question": "Coverage uploader ကို coverage token ပဲ ပေးပြီး deploy key ကို သီးခြား job မှာ ထားတယ်။ Uploader ထိခိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Secret အားလုံး ခိုးခံရမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "CI တစ်ခုလုံး ကျမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Coverage token ပဲ ပေါက်ပြီး deploy key က လုံခြုံတယ် — blast radius သေးသွားတယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Code က ပျက်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Least privilege က blast radius ကို သေးစေတယ်။",
+      "optionExplains": [
+        "Job ခွဲထားလို့ အားလုံး မပေါက်ဘူး။ Secret စုထားတာက disaster case မှာ ဖြစ်တယ်။",
+        "CI က ဆက် run နိုင်တယ်။ CI fail က test case မှာ ဖြစ်တယ်။",
+        "မှန်တယ် — ဒါက case ရဲ့ အဓိက သင်ခန်းစာပဲ၊ tool ကို လိုတာပဲ ပေးရတယ်။",
+        "Code က မပျက်ဘူး။ Code review က quality case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Blast radius secrets",
+      "question": "CI job တစ်ခုတည်းမှာ cloud key၊ deploy key၊ signing key အားလုံး ရှိတယ်။ Tool တစ်ခု ထိခိုက်ရင် အဆိုးဆုံး ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Attacker က cloud ဝင်နိုင်၊ deploy လုပ်နိုင်၊ အတု app ကို sign လုပ်နိုင်တဲ့ အထိ ဖြစ်နိုင်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Coverage report ပဲ ပျက်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Bill တက်မယ် သက်သက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "CI နှေးသွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Secret စုနေတာက disaster ကို ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — HashiCorp က GPG signing key အထိ rotate လုပ်ခဲ့ရတာ ဒီ အတိုင်းအတာပဲ။",
+        "Tool က env အားလုံး မြင်ရတယ်။ Coverage ပဲ ထိတာက least privilege case မှာ ဖြစ်မယ်။",
+        "Bill က အဓိက မဟုတ်ဘူး။ Cost က budget case မှာ အသုံးဝင်တယ်။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Performance က CI case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Rotation on suspicion",
+      "question": "Secret ခိုးခံရနိုင်ခြေ ရှိပေမယ့် သေချာ မသိသေးဘူး။ Rotation ကို စောင့်သင့်လား?",
+      "options": [
+        "စောင့်သင့်တယ် — သေချာမှ လုပ်ရမယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "CI ကို ပိတ်ထားသင့်တယ် သက်သက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Password အဟောင်း ပြန်သုံးသင့်တယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "မစောင့်သင့်ဘူး — attacker က သုံးပြီးမှ သိရမှာမို့ သံသယ ရှိရင် တန်း rotate ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ"
+      ],
+      "answer": 3,
+      "explain": "သံသယ ရှိရင် rotate လုပ်ရတယ်။",
+      "optionExplains": [
+        "စောင့်ရင် attacker က အချိန် ရတယ်။ စောင့်တာက အန္တရာယ် မရှိတာ သေချာတဲ့ case မှာ ရတယ်။",
+        "CI ပိတ်တာက အလုပ် ရပ်တယ်။ Incident response က rotation case မှာ အသုံးဝင်တယ်။",
+        "အဟောင်း ပြန်သုံးတာက အန္တရာယ် ရှိတယ်။ Password policy က login case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — case ရဲ့ How to Approach က ဒါကို အတိအကျ ပြောထားတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Short-lived tokens",
+      "question": "Short-lived token က ၁ နာရီ သက်တမ်း ရှိတယ်။ ခိုးခံရပြီး ၂ နာရီ ကြာမှ သိရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Token က ဆက် အလုပ်လုပ်နေမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Token က သက်တမ်းကုန်ပြီး အသုံးမဝင်တော့ဘူး — long-lived key ထက် အန္တရာယ် နည်းတယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Token က အလိုအလျောက် အသစ် ဖြစ်မယ် attacker အတွက် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "CI က ကျမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Short-lived က ခိုးခံရတဲ့ secret ရဲ့ သက်တမ်းကို တိုစေတယ်။",
+      "optionExplains": [
+        "သက်တမ်းကုန်ရင် မရတော့ဘူး။ Long-lived က အမြဲ အလုပ်လုပ်တဲ့ case မှာ အန္တရာယ် ရှိတယ်။",
+        "မှန်တယ် — OIDC လို နည်းက CI ထဲ long-lived key မထားရတဲ့ အကြောင်းရင်းပဲ။",
+        "အသစ် ထုတ်တာက တရားဝင် job ပဲ ရတယ်။ OIDC က cloud access case မှာ အသုံးဝင်တယ်။",
+        "CI က token အသစ်နဲ့ ဆက် run တယ်။ CI fail က test case မှာ ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Docker layer secret",
+      "question": "Docker image မှာ secret ကို layer တစ်ခုမှာ ထည့်ပြီး နောက် layer မှာ ဖျက်လိုက်တယ်။ Image ကို public တင်တယ်။ လုံခြုံလား?",
+      "options": [
+        "လုံခြုံတယ် — ဖျက်ပြီးပြီ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Encrypt ဖြစ်သွားတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မလုံခြုံဘူး — အရင် layer ထဲမှာ ကျန်နေပြီး ထုတ်ယူလို့ ရတယ်၊ Codecov က ဒီလိုပဲ ပေါက်ခဲ့တာ — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Layer က အလိုအလျောက် ပျောက်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Layer history မှာ secret ကျန်နေတယ်။",
+      "optionExplains": [
+        "ဖျက်တာက နောက် layer မှာပဲ မြင်ရတယ်။ ဖျက်တာက file system case မှာ အသုံးဝင်တယ်။",
+        "Encryption အလိုအလျောက် မဖြစ်ဘူး။ Encryption က data case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — secret ကို image ထဲ ဘယ်တော့မှ မထည့်ရဘူး၊ build secret သုံးရတယ်။",
+        "Layer က image ထဲမှာ ကျန်တယ်။ Layer က cache case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Pinning actions",
+      "question": "GitHub Action ကို @v3 လို့ pin လုပ်ထားတယ်။ @a1b2c3 commit SHA နဲ့ pin လုပ်တာနဲ့ ဘာကွာလဲ?",
+      "options": [
+        "v3 tag က ရွှေ့လို့ ရပြီး SHA က ပုံသေ ဖြစ်လို့ SHA က ပိုလုံခြုံတယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "အတူတူပဲ — နှစ်ခုလုံး pin ပဲ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "v3 က ပိုလုံခြုံတယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "SHA က အလိုအလျောက် update ဖြစ်တယ် — ဒီ case ရဲ့ constraint တွေနဲ့ ကိုက်ညီပြီး ပြဿနာကို ဖြေရှင်းနိုင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Tag က ရွှေ့နိုင်ပြီး SHA က မရွှေ့နိုင်ဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် commit SHA pin က အကောင်းဆုံးလို့ case က ပြောတာပဲ၊ Dependabot က update PR တင်ပေးနိုင်တယ်။",
+        "Tag က mutable ဖြစ်နိုင်တယ်။ Tag က version case မှာ အသုံးဝင်တယ်။",
+        "v3 က လွယ်ပေမယ့် ပိုမလုံခြုံဘူး။ Major version က convenience case မှာ အသုံးဝင်တယ်။",
+        "SHA က ပုံသေပါ။ Update က တမင် လုပ်တဲ့ case မှာ ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "HashiCorp impact",
+      "question": "HashiCorp က GPG signing key ကို rotate လုပ်ခဲ့ရတယ်။ Signing key ပေါက်ရင် ဘာကြောင့် အထူး အန္တရာယ် ရှိလဲ?",
+      "options": [
+        "Website password ပေါက်တာနဲ့ အတူတူပဲ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Email ပို့နိုင်လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Logo ပြောင်းနိုင်လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Attacker က အတု software ကို တရားဝင် sign လုပ်ပြီး user တွေကို ယုံကြည်စေနိုင်လို့ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Signing key က ယုံကြည်မှုရဲ့ အရင်းပါ။",
+      "optionExplains": [
+        "Signing key က ပိုအရေးကြီးတယ်။ Password က login case မှာ အသုံးဝင်တယ်။",
+        "Email က နောက်ဆက်တွဲပဲ။ Phishing က social engineering case မှာ အသုံးဝင်တယ်။",
+        "Logo က အဓိက မဟုတ်ဘူး။ Branding က marketing case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — William ရဲ့ keystore/signing key လည်း ဒီလိုပဲ၊ ပေါက်ရင် အတု app ထုတ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Defense in depth",
+      "question": "Pin + verify + least privilege + short-lived token အားလုံး လုပ်ထားတယ်။ တစ်ခုခု ပျက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "အားလုံး ပျက်သွားမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "ကျန်တဲ့ အလွှာတွေက ထိခိုက်မှုကို လျှော့ပေးမယ် — defense in depth — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "CI က run မရတော့ဘူး — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Secret က အလိုအလျောက် ပေါက်မယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ"
+      ],
+      "answer": 1,
+      "explain": "အလွှာများစွာက တစ်ခုပျက်လည်း ကာပေးတယ်။",
+      "optionExplains": [
+        "အလွှာတွေက သီးခြား အလုပ်လုပ်တယ်။ Single layer က အားနည်းတဲ့ case မှာ ဖြစ်တယ်။",
+        "မှန်တယ် — Codecov မှာ အလွှာတွေ မရှိခဲ့လို့ disaster ဖြစ်ခဲ့တာပဲ။",
+        "CI က ဆက် run တယ်။ CI config က pipeline case မှာ အသုံးဝင်တယ်။",
+        "ပေါက်တာက အလွှာ အားလုံး ပျက်မှ ဖြစ်တယ်။ Secret scanning က detection case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Secret in Git",
+      "question": "Secret ကို Git ထဲ ထည့်မိပြီး နောက် commit မှာ ဖျက်လိုက်တယ်။ လုံခြုံပြီလား?",
+      "options": [
+        "လုံခြုံပြီ — file မရှိတော့ဘူး — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Commit message ပြောင်းရင် ရတယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "မလုံခြုံဘူး — history ထဲမှာ ကျန်နေလို့ rotate လုပ်ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Repo ကို private လုပ်ရင် ရတယ် သက်သက် — ဒီ အခြေအနေမှာ ဒါက အသင့်တော်ဆုံး ရွေးချယ်မှုပဲ"
+      ],
+      "answer": 2,
+      "explain": "Git history မှာ secret ကျန်နေတယ်။",
+      "optionExplains": [
+        "History က ကျန်တယ်။ ဖျက်တာက working tree case မှာ အသုံးဝင်တယ်။",
+        "Message က content ကို မဖျောက်ဘူး။ Commit message က မှတ်တမ်း case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဖျက်ရုံနဲ့ မလုံလောက်ဘူး၊ rotate က မဖြစ်မနေ လိုတယ်။",
+        "Private လုပ်တာက ထပ်ကာတဲ့ အလွှာပဲ၊ ပေါက်ပြီးသားကို မပြင်ဘူး။ Private repo က access case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Vault concept",
+      "question": "Secret manager/vault သုံးပေမယ့် CI job က secret အားလုံးကို ဖတ်ခွင့် ရှိတယ်။ ပြဿနာ ကျန်သေးလား?",
+      "options": [
+        "ကျန်တယ် — vault က သိမ်းတာကို ကာပေမယ့် job က အားလုံး ဖတ်နိုင်ရင် least privilege မရှိသေးဘူး — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "မကျန်ဘူး — vault က လုံခြုံတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မကျန်ဘူး — audit log ရှိလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ကျန်တယ် — vault က နှေးလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "သိမ်းတဲ့ နေရာနဲ့ access အတိုင်းအတာက သီးခြားပါ။",
+      "optionExplains": [
+        "မှန်တယ် — job အလိုက် လိုတဲ့ secret ပဲ ပေးမှ blast radius သေးမယ်။",
+        "Vault က access control ကို ကိုယ် သတ်မှတ်ရတယ်။ Vault က storage case မှာ အသုံးဝင်တယ်။",
+        "Audit က တွေ့ရှိဖို့ပဲ၊ မတားဘူး။ Audit က incident case မှာ အသုံးဝင်တယ်။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Performance က vault case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "IAM policy",
+      "question": "IAM policy မှာ Action: * Resource: * ပေးထားတယ်။ CI tool ထိခိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Tool က လိုတာပဲ လုပ်နိုင်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Bill ပဲ တက်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Policy က အလိုအလျောက် ကျဉ်းသွားမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Attacker က cloud resource အားလုံးကို လုပ်နိုင်မယ် — least privilege ချိုးဖောက်မှု — ဆိုတဲ့ အချက်က အဓိကပဲ"
+      ],
+      "answer": 3,
+      "explain": "Wildcard policy က blast radius အကြီးဆုံးပါ။",
+      "optionExplains": [
+        "* က အားလုံး ခွင့်ပြုတယ်။ Least privilege က policy case မှာ အသုံးဝင်တယ်။",
+        "Bill က နောက်ဆက်တွဲပဲ။ Cost က budget case မှာ အသုံးဝင်တယ်။",
+        "Policy က ကိုယ် ရေးတဲ့အတိုင်းပဲ။ Policy review က security case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — လိုတဲ့ action/resource ပဲ ခွင့်ပြုရတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Employee leaves",
+      "question": "ဝန်ထမ်း ထွက်သွားပြီး သူက shared admin password ကို သိတယ်။ ဘာလုပ်ရမလဲ?",
+      "options": [
+        "Password ကို ဆက်သုံးမယ် — သူက ယုံကြည်ရတယ် — case ထဲက အချက်အလက်တွေအရ ဒါက အဓိက အကြောင်းရင်းပဲ",
+        "သူ သိတဲ့/သုံးတဲ့ credential အားလုံး rotate/revoke လုပ်ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Account ကို မျှသုံးမယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "CI ကို ပိတ်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 1,
+      "explain": "ထွက်သွားသူ သိတဲ့ secret က rotate ရတယ်။",
+      "optionExplains": [
+        "ယုံကြည်မှုနဲ့ မဆိုင်ဘူး၊ principle ပဲ။ Shared password ကိုယ်တိုင်က ပြဿနာပါ။",
+        "မှန်တယ် — ကျောင်း system မှာလည်း student data credential တွေကို ဒီလိုပဲ လုပ်ရတယ်။",
+        "မျှသုံးတာက audit ကို ပျက်စေတယ်။ Individual account က access case မှာ အသုံးဝင်တယ်။",
+        "CI ပိတ်တာက အလုပ် ရပ်တယ်။ Rotation က offboarding case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "True/False CI security",
+      "question": "CI pipeline က build ပဲ လုပ်တယ်ဆိုပြီး production လို မကာဘူး။ Codecov က ဘာကို ပြလဲ?",
+      "options": [
+        "CI က လုံခြုံတယ် — build ပဲ မို့လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Build က secret မလိုဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "CI ထဲမှာ secret တွေ ရှိလို့ production လို ကာရမယ်၊ မဟုတ်ရင် supply-chain ကနေ ပေါက်နိုင်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "CI က internet မသုံးဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "CI က secret ရှိတဲ့ နေရာမို့ ပစ်မှတ်ပါ။",
+      "optionExplains": [
+        "Build job မှာ deploy key ရှိတတ်တယ်။ CI က pipeline case မှာ အသုံးဝင်တယ်။",
+        "Deploy/signing အတွက် secret လိုတယ်။ Secret က vault case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် CI/CD က အခုခေတ် အဓိက ပစ်မှတ် ဖြစ်လာတာပဲ။",
+        "CI က third-party code download လုပ်တယ်။ Network က download case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "True/False checksum",
+      "question": "Checksum စစ်တာက supply-chain attack ကို ဘယ်အခြေအနေမှာ ဖမ်းမိနိုင်ပြီး ဘယ်အခြေအနေမှာ မဖမ်းမိနိုင်ဘူးလဲ?",
+      "options": [
+        "သီးခြား channel က checksum နဲ့ တိုက်စစ်ရင် ဖမ်းမိတယ်၊ တစ်နေရာတည်းက ယူရင် မဖမ်းမိဘူး — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "အမြဲ ဖမ်းမိတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ဘယ်တော့မှ မဖမ်းမိဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "HTTPS ရှိရင် မလိုဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Verification ရဲ့ အရင်းအမြစ်က အရေးကြီးတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — Codecov ကို ဖမ်းမိတာက GitHub checksum နဲ့ တိုက်စစ်ခဲ့လို့ပဲ။",
+        "အခြေအနေပေါ် မူတည်တယ်။ Checksum က integrity case မှာ အသုံးဝင်တယ်။",
+        "တကယ် ဖမ်းမိခဲ့တယ်။ Signature က verification case မှာ အသုံးဝင်တယ်။",
+        "HTTPS က source ကို မကာဘူး။ HTTPS က MITM case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Number thinking",
+      "question": "Checksum စစ်တာ စက္ကန့်ပိုင်း ကြာပြီး မစစ်လို့ ၂ လ ခိုးခံရတယ်။ ဒီ ယှဉ်ချက်က ဘာကို ပြလဲ?",
+      "options": [
+        "Security က အမြဲ ဈေးကြီးတယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Incident က ဈေးပေါတယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Checksum က အချိန် ကုန်တယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "ကာကွယ်မှုက ဈေးပေါပြီး incident က ဈေးကြီးလို့ verify အကျင့်က တန်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "ကာကွယ်မှု ဈေးပေါပြီး incident ဈေးကြီးတဲ့ ပုံစံပါ။",
+      "optionExplains": [
+        "ဒီ case မှာ ပြောင်းပြန်ပါ။ Security cost က budget case မှာ အသုံးဝင်တယ်။",
+        "Incident က အများကြီး ကုန်တယ်။ Incident cost က risk case မှာ အသုံးဝင်တယ်။",
+        "စက္ကန့်ပိုင်းပဲ ကြာတယ်။ Automation က CI case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — company ထောင်ချီ secret rotate လုပ်ရတဲ့ အလုပ်နဲ့ စက္ကန့်ပိုင်း စစ်တာကို ယှဉ်ရင် ရှင်းတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Secret scanning",
+      "question": "Secret scanning က Git ထဲ secret ပါလာရင် alert ပေးတယ်။ ဒါက ဘယ် အလွှာ ဖြစ်ပြီး ဘာကို မလုပ်ပေးဘူးလဲ?",
+      "options": [
+        "ကာကွယ်မှု အလွှာ၊ secret ကို အလိုအလျောက် rotate လုပ်ပေးတယ် — case ရဲ့ အခြေအနေနဲ့ ကိုက်ညီတဲ့ အဖြေပဲ",
+        "တွေ့ရှိမှု အလွှာ၊ alert ပဲ ပေးပြီး rotate က ကိုယ် လုပ်ရတယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Storage အလွှာ၊ secret သိမ်းပေးတယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Network အလွှာ၊ traffic ပိတ်တယ် — ဒီ case ရဲ့ constraint တွေနဲ့ ကိုက်ညီပြီး ပြဿနာကို ဖြေရှင်းနိုင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Scanning က တွေ့ရှိတာပဲ၊ ပြင်တာက လူ့အလုပ်ပါ။",
+      "optionExplains": [
+        "Rotate က ကိုယ် လုပ်ရတယ်။ Scanning က detection case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — defense in depth ရဲ့ အလွှာတစ်ခုဖြစ်ပြီး ကျန်တာတွေနဲ့ တွဲရတယ်။",
+        "Storage က vault ရဲ့ အလုပ်ပါ။ Vault က secret case မှာ အသုံးဝင်တယ်။",
+        "Network က firewall ရဲ့ အလုပ်ပါ။ Firewall က traffic case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "OIDC benefit",
+      "question": "OIDC နဲ့ short-lived token သုံးတယ်။ CI ထဲမှာ ဘာ မထားရတော့ဘဲ ဘာက ကျန်သေးလဲ?",
+      "options": [
+        "Code မထားရတော့ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Test မထားရတော့ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Long-lived cloud key မထားရတော့ဘူး၊ ဒါပေမယ့် token ရဲ့ permission ကို least privilege ထားရသေးတယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Docker image မထားရတော့ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "OIDC က long-lived key ကို ဖယ်ပေမယ့် permission က ကျန်တယ်။",
+      "optionExplains": [
+        "Code က CI မှာ လိုတယ်။ Code က repo case မှာ အသုံးဝင်တယ်။",
+        "Test က လိုတယ်။ Test က quality case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — token သက်တမ်း တိုပေမယ့် permission ကြီးရင် အဲဒီ အချိန်အတွင်း ပျက်စီးနိုင်တယ်။",
+        "Image က လိုနိုင်တယ်။ Docker က build case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Audit log",
+      "question": "Secret access audit log ရှိတယ်။ Incident ဖြစ်ရင် log က ဘာကို ပြောနိုင်ပြီး ဘာကို မပြောနိုင်ဘူးလဲ?",
+      "options": [
+        "ဘယ်သူ ဘယ်တော့ သုံးလဲ ပြောနိုင်တယ်၊ ဒါပေမယ့် ခိုးထားတဲ့ secret ကို အသုံးမဝင်အောင် မလုပ်ပေးဘူး — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "အကုန် ပြောနိုင်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ဘာမှ မပြောနိုင်ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Secret ကို အလိုအလျောက် rotate လုပ်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Audit က စုံစမ်းဖို့ပဲ၊ ကာကွယ်ဖို့ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် audit ကို least privilege/rotation နဲ့ တွဲရတာပဲ။",
+        "Log က အချက်အလက် တစ်စိတ်တစ်ပိုင်းပဲ။ Audit က incident case မှာ အသုံးဝင်တယ်။",
+        "Access မှတ်တမ်း ရတယ်။ Log က debug case မှာ အသုံးဝင်တယ်။",
+        "Rotate က ကိုယ် လုပ်ရတယ်။ Rotation က breach case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "CI မှာ third-party script run နေပြီး secret အားလုံး မြင်ရနေတယ်။ ပထမ ပြင်ရမှာက ဘာလဲ?",
+      "options": [
+        "Password ရှည်အောင် လုပ်တာ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Script ဖျက်တာ သက်သက် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Server ပိတ်တာ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Job ခွဲပြီး tool ကို လိုတဲ့ secret ပဲ ပေးတာ + pin/verify လုပ်တာ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Blast radius လျှော့တာနဲ့ verification က အရင်ပါ။",
+      "optionExplains": [
+        "Password က ဒီ ပြဿနာနဲ့ မဆိုင်ဘူး။ Password က login case မှာ အသုံးဝင်တယ်။",
+        "ဖျက်တာက လုပ်ငန်း ရပ်တယ်။ Tool ဖယ်တာက မလိုတဲ့ tool case မှာ ရတယ်။",
+        "Server ပိတ်တာက အလုပ် ရပ်တယ်။ Incident response က containment case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — Option B ရဲ့ အနှစ်သာရပဲ၊ tool သုံးပေမယ့် pin+verify+least privilege လုပ်တာ။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Policy guardrail",
+      "question": "IaC scanning/policy check က deploy မလုပ်ခင် အန္တရာယ်ရှိတဲ့ config (ဥပမာ public bucket) ကို ဖမ်းတယ်။ ဒါက ဘယ် principle လဲ?",
+      "options": [
+        "အလှပြင်တာ — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Guardrail — အမှားကို production မရောက်ခင် system က ဖမ်းတာ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Speed တိုးတာ — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Bill လျှော့တာ — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 1,
+      "explain": "Policy guardrail က အမှားကို စောစော ဖမ်းတယ်။",
+      "optionExplains": [
+        "အလှနဲ့ မဆိုင်ဘူး။ Formatting က code case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — လူကို သတိထားခိုင်းတာထက် system က ဖမ်းတာက Week 25-28 ရဲ့ ဘုံ သင်ခန်းစာပဲ။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Performance က CI case မှာ အသုံးဝင်တယ်။",
+        "Bill က နောက်ဆက်တွဲပဲ။ Cost က budget case မှာ အသုံးဝင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "သင့် GitHub Actions pipeline မှာ run တဲ့ third-party code စာရင်းကို စဉ်းစားပြီး တစ်ခုချင်းစီကို pin/verify/least-privilege ဘယ်လို လုပ်မလဲ ရေးပါ။",
+      "prompt": "Case Week 28 Q1: CI supply-chain audit — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Safe Route VPN signing key ခိုးခံရရင် ဘာဖြစ်မလဲ၊ အဲဒီ risk ကို ဘယ်လို လျှော့ထားလဲ/လျှော့မလဲ?",
+      "prompt": "Case Week 28 Q2: Signing key protection — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Secret rotation ကို ပုံမှန် လုပ်တဲ့ စနစ်တစ်ခု ဒီဇိုင်းလုပ်ပါ — ဘယ် secret၊ ဘယ်လောက် အကြိမ်ရေ၊ ဘယ်လို automate လုပ်မလဲ?",
+      "prompt": "Case Week 28 Q3: Secret rotation system — I will answer in chat, please grade with explanation."
+    }
+  ],
+  "testsVersion": 2
 }

@@ -1,497 +1,668 @@
 {
- "week": 14,
- "title": "One Request That Opened 700 Buckets",
- "subtitle": "SSRF တစ်ခုကနေ credential ပေါက်ပြီး လူ ၁၀၆ သန်း data ထွက်သွားတယ်",
- "sourceType": "famous",
- "sourceName": "Capital One 2019 breach reports",
- "sourceUrl": "https://www.cloudskope.com/breaches/capital-one-breach-2019",
- "complexity": "Long",
- "summary": "2019 မှာ Capital One ရဲ့ cloud စနစ်ထဲက misconfigured WAF ကို SSRF နဲ့ တိုက်ခိုက်ပြီး EC2 metadata service ကနေ IAM credential တွေ ယူသွားတယ်။ အဲဒီ credential က S3 bucket ၇၀၀ ကျော်ကို ဖတ်လို့ရနေလို့ လူ ၁၀၆ သန်းလောက်ရဲ့ credit application data ထွက်သွားတယ်။ Least privilege နဲ့ secrets ကို ဘယ်လို ကိုင်တွယ်ရမလဲ ဒီ case က သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "Capital One က credit card application တွေကို AWS ပေါ်မှာ process လုပ်တယ်။ 2019 March 22 လောက်မှာ တိုက်ခိုက်သူ Paige Thompson (AWS ဝန်ထမ်းဟောင်း) က misconfigured web application firewall (WAF) ကို server-side request forgery (SSRF) နဲ့ လှည့်စားခဲ့တယ် — server ကိုယ်တိုင်က တိုက်ခိုက်သူ ကိုယ်စား internal address ဆီ request ပို့ပေးမိတာပါ။",
-    "Target က EC2 instance metadata service (IMDS) — 169.254.169.254 ဆိုတဲ့ link-local address ပါ။ အဲဒီအချိန်က IMDSv1 က authentication မလိုဘဲ GET request တစ်ခုနဲ့ instance ရဲ့ IAM role credential တွေကို ပြန်ပေးတယ်။ ရလာတဲ့ credential က WAF instance ရဲ့ role ဖြစ်ပြီး S3 bucket အများကြီးကို list/read လုပ်ခွင့် ရှိနေတယ်။ ရလဒ်က bucket ၇၀၀ ကျော်ကနေ လူ ၁၀၆ သန်းလောက် (US ၁၀၀ သန်း, Canada ၆ သန်း) ရဲ့ application data — နာမည်, လိပ်စာ, မွေးနေ့, credit score, SSN ၁၄၀,၀၀၀ လောက်, bank account ၈၀,၀၀၀ လောက် ပါဝင်တယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2019 Mar 22–23 — SSRF ကနေ credential ယူပြီး S3 data download လုပ်တယ်။ 2019 Mar–Jul — Breach ကို ဘယ်သူမှ မသိဘူး (၄ လ လောက်)။",
-    "2019 Jul 17 — GitHub ပေါ်မှာ ပေါက်ကြားထားတာ တွေ့တဲ့ လူတစ်ယောက်က Capital One ကို အသိပေးတယ်။ 2019 Jul 19 — FBI ကို အကြောင်းကြားတယ်။",
-    "2019 Jul 29 — Capital One က public disclosure လုပ်တယ်။ 2019 Nov 19 — AWS က IMDSv2 ထုတ်တယ် — token လိုတဲ့ metadata service။",
-    "2020 Aug — OCC က $80 million ဒဏ်ငွေ ချတယ်၊ နောက်ပိုင်း class-action settlement $190 million လောက် ရှိခဲ့တယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "Attack chain ကို အဆင့်လိုက် ခွဲပါ — ၁) SSRF (အဝင်ပေါက်), ၂) IMDS credential theft (secret ပေါက်တာ), ၃) over-privileged IAM role (blast radius), ၄) S3 exfiltration (data ထွက်တာ)။ အဆင့်တိုင်းမှာ ကာကွယ်လို့ ရခဲ့တယ် — တစ်ခုတည်း ပျက်တာ မဟုတ်ဘူး။",
-    "အရေးကြီးဆုံး မေးခွန်းက 'WAF က ဘာကြောင့် S3 bucket ၇၀၀ ကို ဖတ်ခွင့် ရှိတာလဲ' ပါ။ WAF ရဲ့ အလုပ်က traffic စစ်တာပါ၊ customer data ဖတ်ဖို့ မဟုတ်ဘူး။ Least privilege ပျက်တာက breach ကို ကြီးစေခဲ့တဲ့ အဓိက အကြောင်းရင်းပါ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "SSRF mechanism — app က user ပေးတဲ့ URL ကို server ဘက်ကနေ fetch လုပ်ပေးရင် တိုက်ခိုက်သူက internal address (localhost, metadata IP) ကို ညွှန်းနိုင်တယ်။ Server က internal network ထဲမှာ ရှိလို့ သူ့ request ကို ယုံကြည်ခံရတယ်။ 'အတွင်းက လာတဲ့ request က လုံခြုံတယ်' ဆိုတဲ့ ယူဆချက်က အန္တရာယ်ပါ။",
-    "IMDS က ဘာကြောင့် ရှိတာလဲ — instance က ကိုယ့် role credential ကို အလိုအလျောက် ရဖို့ပါ၊ password ကို code ထဲ ထည့်စရာ မလိုအောင်။ ဒါက ကောင်းတဲ့ design ပါ ဒါပေမယ့် IMDSv1 က 'instance ထဲက လာရင် ယုံတယ်' ဆိုတဲ့ model ဖြစ်လို့ SSRF နဲ့ ပေါင်းမိရင် ပျက်တယ်။ IMDSv2 က PUT request နဲ့ token အရင် တောင်းရတယ် — သာမန် SSRF က GET ပဲ လုပ်နိုင်လို့ တားဆီးနိုင်တယ်။",
-    "Secrets ကိစ္စနဲ့ ချိတ်ရင် — credential က ဘယ်မှာ ရှိလဲ ဆိုတာထက် 'ပေါက်သွားရင် ဘာလုပ်လို့ရလဲ' က ပိုအရေးကြီးတယ်။ Database password ကို env variable ထဲ ထားတာ ကောင်းတယ် ဒါပေမယ့် အဲဒီ user က database အားလုံးရဲ့ admin ဖြစ်နေရင် ပေါက်တာနဲ့ အကုန် ပါသွားမယ်။ Scope ကို ကျဉ်းထားတာက တကယ့် ကာကွယ်မှုပါ။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "ကာကွယ်မှု အလွှာတွေ — Option A: SSRF ကို ပြင်တာ (URL allowlist, internal IP block) — အဝင်ပေါက် ပိတ်တယ် ဒါပေမယ့် နောက် SSRF ထပ်ရှိနိုင်တယ်။ Option B: IMDSv2 ကို enforce လုပ်တာ — credential theft လမ်းကြောင်း ပိတ်တယ်။ Option C: IAM role ကို least privilege ပြင်တာ — ပေါက်ရင်တောင် ထိခိုက်မှု နည်းတယ်။ Option D: Egress monitoring / anomaly detection — data အများကြီး ထွက်သွားရင် alert။",
-    "မှန်တဲ့ အဖြေက တစ်ခုတည်း မဟုတ်ဘူး — အလွှာအားလုံး (defense in depth) ပါ။ ဘယ်အလွှာက အတန်ဆုံး ဆိုရင် least privilege ပါ — config ပြောင်းရုံပဲ၊ code ပြင်စရာ မလိုဘူး၊ blast radius ကို တိုက်ရိုက် လျှော့တယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "Capital One က WAF config ပြင်တယ်၊ IAM permission တွေ ကျဉ်းတယ်၊ monitoring တိုးတယ်။ AWS က IMDSv2 ထုတ်ပြီး industry တစ်ခုလုံး metadata protection ကို အလေးထားလာတယ်။",
-    "ကိုယ့် စနစ်အတွက် လက်တွေ့ — app user ကို database တစ်ခုတည်းပဲ ခွင့်ပေးပါ၊ admin user နဲ့ app မချိတ်ပါနဲ့၊ secret ကို Git ထဲ မထည့်ပါနဲ့၊ env file permission 600 ထားပါ၊ database port ကို internet ဘက် မဖွင့်ပါနဲ့။ ဒါတွေက Week 14 ရဲ့ အခြေခံတွေပဲ ဖြစ်ပြီး Capital One lesson နဲ့ တိုက်ရိုက် ကိုက်တယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "ကုန်ကျစရိတ် numbers — OCC ဒဏ်ငွေ $80M, settlement $190M, response cost တွေပါ ပေါင်းရင် $400M ကျော်တယ်လို့ ခန့်မှန်းကြတယ်။ IAM policy ကို ကျဉ်းတာက အင်ဂျင်နီယာ အချိန် နာရီပိုင်းပဲ ကုန်မယ်။ Prevention ရဲ့ ဈေးနဲ့ incident ရဲ့ ဈေး ကွာခြားချက်က အဆပေါင်း ထောင်ချီ ရှိတယ်။",
-    "Detection failure ကိုလည်း ကြည့်ပါ — ၄ လ ကြာမှ ပြင်ပလူက အသိပေးလို့ သိရတယ်။ S3 ကနေ data အများကြီး download လုပ်တာကို monitor လုပ်ထားရင် ရက်ပိုင်းအတွင်း သိနိုင်တယ်။ Monitoring မရှိတဲ့ security က မျက်စိပိတ်ထားတာနဲ့ တူတယ် — Week 13 နဲ့ ဆက်စပ်တယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က chain တစ်ခုလုံးပါ — SSRF + IMDSv1 + over-privileged role + detection မရှိတာ။ Lesson ၁ — least privilege က blast radius ကို ဆုံးဖြတ်တယ်။ Lesson ၂ — internal network ကို အလိုအလျောက် မယုံပါနဲ့။ Lesson ၃ — secret ပေါက်ရင် ဘာဖြစ်မလဲ ကြိုစဉ်းစားပြီး scope ကျဉ်းထားပါ။ Lesson ၄ — anomaly monitoring ထားပါ။",
-    "နောက်ထပ် lesson — cloud က လုံခြုံရေး ကိရိယာတွေ ပေးတယ် ဒါပေမယ့် config က ကိုယ့်တာဝန်ပါ (shared responsibility)။ AWS က IMDS ပေးတယ်၊ role permission သတ်မှတ်တာက customer ပါ။ 'Cloud ပေါ်မှာ ရှိလို့ လုံခြုံတယ်' ဆိုတာ magic ယုံကြည်မှုပါ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'WAF က ဘာကြောင့် customer data ဖတ်ခွင့် ရှိတာလဲ?' — least privilege ကို တိုက်ရိုက် စမ်းတဲ့ မေးခွန်း။",
-    "'Secret ကို env ထဲ ထားရင် လုံလောက်ပြီလား?' — နေရာထက် scope က အရေးကြီးကြောင်း။",
-    "'Internal request ကို ယုံလို့ ရလား?' — SSRF ရဲ့ အခြေခံ ယူဆချက်ကို ဖြိုတာ။",
-    "'Breach ကို ၄ လ ကြာမှ သိတာက ဘာကို ပြတာလဲ?' — detection/monitoring gap။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ စနစ်မှာ — Cloudflare Worker secret တွေ, 3x-ui panel credential တွေ, subscription service token တွေရဲ့ scope ကို စစ်ပါ။ Token တစ်ခု ပေါက်ရင် ဘာတွေ လုပ်လို့ရမလဲ စာရင်းချပါ။ Panel ကို internet ဘက် တိုက်ရိုက် မဖွင့်ဘဲ Cloudflare Access နောက်မှာ ထားတာက ဒီ lesson ရဲ့ လက်တွေ့ အသုံးချမှုပါ။",
-    "School system မှာ student data က sensitive ပါ — Apps Script / Sheet permission ကို လိုတဲ့သူပဲ ပေးပါ၊ 'anyone with link' ကို သတိထားပါ။ Database user ခွဲတဲ့ principle က Sheet sharing မှာလည်း အတူတူပါပဲ — least privilege က tool မရွေးဘူး။",
-    "GitHub public repo ထဲ secret တင်မိရင် — ချက်ချင်း rotate လုပ်ပါ (password/token အသစ် ပြောင်း), history ကနေ ဖျက်ရုံနဲ့ မလုံလောက်ဘူး၊ တစ်ယောက်ယောက် ကူးပြီးသား ဖြစ်နိုင်တယ်။ Rotate က တကယ့် fix ပါ။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "Capital One breach ကို public disclosure လုပ်တဲ့ ရက်က?",
-   "options": [
-    "2019 July 29",
-    "2021 September 30",
-    "2024 July 19",
-    "2020 November 2"
-   ],
-   "answer": 0,
-   "explain": "March မှာ ဖြစ်ပြီး July 29 မှ ကြေညာတယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Scale",
-   "question": "ထိခိုက်တဲ့ လူ အရေအတွက်က?",
-   "options": [
-    "၁.၀၆ သန်း",
-    "၁၀၆ သန်း လောက်",
-    "၁၀.၆ သန်း",
-    "၁၀၆၀"
-   ],
-   "answer": 1,
-   "explain": "US 100M + Canada 6M။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "SSRF",
-   "question": "SSRF ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Disk ပြည့်တာ",
-    "DNS လှည့်တာ",
-    "Server က တိုက်ခိုက်သူ ကိုယ်စား internal address ဆီ request ပို့မိတာ",
-    "Password ခန့်မှန်းတာ"
-   ],
-   "answer": 2,
-   "explain": "Server-side request forgery — server ရဲ့ ယုံကြည်မှုကို အသုံးချတာ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "IMDS",
-   "question": "EC2 metadata service ရဲ့ address က?",
-   "options": [
-    "127.0.0.1",
-    "192.168.1.1",
-    "8.8.8.8",
-    "169.254.169.254"
-   ],
-   "answer": 3,
-   "explain": "Link-local address — instance အတွင်းကပဲ ရောက်တယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "IMDS",
-   "question": "IMDSv1 ရဲ့ အားနည်းချက်က?",
-   "options": [
-    "Authentication မလိုဘဲ GET နဲ့ credential ပြန်ပေးတာ",
-    "နှေးတာ",
-    "ဈေးကြီးတာ",
-    "Windows ပဲ ရတာ"
-   ],
-   "answer": 0,
-   "explain": "SSRF နဲ့ ပေါင်းမိရင် credential ပေါက်တယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "IMDSv2",
-   "question": "IMDSv2 က ဘယ်လို ကာကွယ်လဲ?",
-   "options": [
-    "IP ပြောင်းတယ်",
-    "PUT နဲ့ token အရင် တောင်းရတယ် — သာမန် SSRF က မလုပ်နိုင်ဘူး",
-    "Password ရှည်တယ်",
-    "Encryption ပိုကောင်းတယ်"
-   ],
-   "answer": 1,
-   "explain": "Token handshake က SSRF လမ်းကြောင်းကို ပိတ်တယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Least Privilege",
-   "question": "Least privilege ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Password မထားတာ",
-    "User မရှိတာ",
-    "လိုအပ်တဲ့ permission အနည်းဆုံးပဲ ပေးတာ",
-    "Admin အကုန် ပေးတာ"
-   ],
-   "answer": 2,
-   "explain": "Blast radius ကို ကျဉ်းစေတဲ့ အဓိက principle။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Blast Radius",
-   "question": "WAF role က bucket ၇၀၀ ဖတ်ခွင့် ရှိတာက ဘာပြဿနာလဲ?",
-   "options": [
-    "WAF နှေးတယ်",
-    "Disk ကုန်တယ်",
-    "User များတယ်",
-    "Over-privileged — WAF အလုပ်နဲ့ မဆိုင်တဲ့ permission"
-   ],
-   "answer": 3,
-   "explain": "ဒါက breach ကို ကြီးစေတဲ့ အဓိက အကြောင်းရင်း။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Secrets",
-   "question": "Secret ကို Git public repo ထဲ တင်မိရင် ပထမဆုံး လုပ်ရမှာက?",
-   "options": [
-    "Credential ကို rotate (အသစ် ပြောင်း) လုပ်",
-    "Repo နာမည် ပြောင်း",
-    "ဘာမှ မလုပ်",
-    "History ဖျက်"
-   ],
-   "answer": 0,
-   "explain": "ကူးပြီးသား ဖြစ်နိုင်လို့ rotate ကမှ တကယ့် fix။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Database",
-   "question": "App ကို database superuser နဲ့ ချိတ်သင့်လား?",
-   "options": [
-    "ချိတ်သင့်တယ် လွယ်လို့",
-    "မချိတ်သင့်ဘူး — app user သီးသန့်၊ သူ့ DB တစ်ခုတည်းပဲ",
-    "အမြဲ ချိတ်",
-    "Password မရှိရင် ချိတ်"
-   ],
-   "answer": 1,
-   "explain": "App ပျက်ရင် superuser က server တစ်ခုလုံး ပေးလိုက်သလို ဖြစ်တယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Database Port",
-   "question": "Database port (5432) ကို internet ဘက် ဖွင့်သင့်လား?",
-   "options": [
-    "အမြဲ ဖွင့်",
-    "ဖွင့်သင့်တယ်",
-    "မဖွင့်သင့်ဘူး — localhost/private network ပဲ",
-    "User များရင် ဖွင့်"
-   ],
-   "answer": 2,
-   "explain": "DB ကို public ဖွင့်တာက တိုက်ခိုက်မှု မျက်နှာစာ ကြီးစေတယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Env Secrets",
-   "question": "Env file permission က ဘယ်လောက် ဖြစ်သင့်လဲ?",
-   "options": [
-    "755",
-    "777",
-    "644",
-    "600"
-   ],
-   "answer": 3,
-   "explain": "600 = owner ပဲ ဖတ်/ရေးလို့ရ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Detection",
-   "question": "Breach ကို သိဖို့ ဘယ်လောက် ကြာခဲ့လဲ?",
-   "options": [
-    "၄ လ လောက် — ပြင်ပလူက အသိပေးမှ သိတယ်",
-    "၁ နာရီ",
-    "၁ နှစ်",
-    "၁ ရက်"
-   ],
-   "answer": 0,
-   "explain": "Detection gap က monitoring lesson ပါ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Defense in Depth",
-   "question": "Defense in depth ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Backup အများကြီး",
-    "ကာကွယ်မှု အလွှာများစွာ ထားတာ — တစ်လွှာ ပျက်ရင် နောက်တစ်လွှာ ရှိတယ်",
-    "Password ရှည်ရှည်",
-    "Server အများကြီး"
-   ],
-   "answer": 1,
-   "explain": "SSRF fix + IMDSv2 + least privilege + monitoring အားလုံး။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Shared Responsibility",
-   "question": "Cloud shared responsibility ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Customer က hardware တာဝန်ယူတယ်",
-    "ဘယ်သူမှ တာဝန် မရှိဘူး",
-    "Provider က infrastructure, customer က config/permission တာဝန်ယူတယ်",
-    "Provider က အကုန် တာဝန်ယူတယ်"
-   ],
-   "answer": 2,
-   "explain": "'Cloud ပေါ်မှာ ရှိလို့ လုံခြုံတယ်' က မှားတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "OCC ဒဏ်ငွေက ဘယ်လောက်လဲ?",
-   "options": [
-    "$8 million",
-    "$800",
-    "$80",
-    "$80 million"
-   ],
-   "answer": 3,
-   "explain": "2020 Aug မှာ $80M။ Settlement က $190M လောက် ထပ်ရှိတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "SQL Basics",
-   "question": "SELECT က ဘာလုပ်တာလဲ?",
-   "options": [
-    "Data ဖတ်တယ်",
-    "Data ဖျက်တယ်",
-    "Table ဆောက်တယ်",
-    "User ဆောက်တယ်"
-   ],
-   "answer": 0,
-   "explain": "SELECT = read, INSERT = add, UPDATE = change, DELETE = remove။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Attack Chain",
-   "question": "Attack chain မှာ blast radius ကို ဆုံးဖြတ်တဲ့ အဆင့်က?",
-   "options": [
-    "SSRF",
-    "Over-privileged IAM role",
-    "GitHub post",
-    "Disclosure"
-   ],
-   "answer": 1,
-   "explain": "အဝင်ပေါက်က SSRF, ဒါပေမယ့် အရွယ်အစားကို role က ဆုံးဖြတ်တယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "tf",
-   "topic": "True/False",
-   "question": "Internal network က လာတဲ့ request က အမြဲ လုံခြုံတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "SSRF က ဒီ ယူဆချက်ကို ဖြိုချခဲ့တာ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "S3 ကနေ data အများကြီး download လုပ်တာကို monitor လုပ်ရင်?",
-   "options": [
-    "Disk သက်သာတယ်",
-    "ဘာမှ မထူး",
-    "Breach ကို စောစော သိနိုင်တယ်",
-    "နှေးသွားတယ်"
-   ],
-   "answer": 2,
-   "explain": "Anomaly detection က detection time ကို တိုစေတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Token Scope",
-   "question": "API token တစ်ခု ပေါက်ရင် အရေးကြီးဆုံး မေးခွန်းက?",
-   "options": [
-    "Token အရောင်",
-    "Token အရှည်",
-    "Token နာမည် ဘာလဲ",
-    "အဲဒီ token နဲ့ ဘာတွေ လုပ်လို့ရမလဲ (scope)"
-   ],
-   "answer": 3,
-   "explain": "Scope က blast radius ပါ။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "WAF",
-   "question": "WAF ရဲ့ အလုပ်က ဘာလဲ?",
-   "options": [
-    "Web traffic ကို စစ်ပြီး တိုက်ခိုက်မှု တားတာ",
-    "Database သိမ်းတာ",
-    "Backup လုပ်တာ",
-    "Email ပို့တာ"
-   ],
-   "answer": 0,
-   "explain": "Customer data ဖတ်ဖို့ မဟုတ်ဘူး — ဒါကြောင့် S3 permission က မလိုအပ်ခဲ့တာ။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Rotate",
-   "question": "Secret rotation ဆိုတာ ဘာလဲ?",
-   "options": [
-    "User ပြောင်းတာ",
-    "Password/token ကို ပုံမှန် အသစ် ပြောင်းတာ",
-    "Server လှည့်တာ",
-    "Disk လဲတာ"
-   ],
-   "answer": 1,
-   "explain": "ပေါက်သွားတဲ့ secret ရဲ့ သက်တမ်းကို တိုစေတယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "App user က DB တစ်ခုတည်းပဲ ခွင့်ရှိပြီး app က SSRF ခံရရင်?",
-   "options": [
-    "ဘာမှ မဖြစ်",
-    "Server ပျက်တယ်",
-    "ထိခိုက်မှု ကန့်သတ်ခံရတယ် — least privilege က အလုပ်လုပ်တယ်",
-    "အကုန် ပါသွားတယ်"
-   ],
-   "answer": 2,
-   "explain": "အလွှာတစ်ခု ပျက်ပေမယ့် နောက်တစ်လွှာက ထိန်းထားတယ်။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "PostgreSQL",
-   "question": "PostgreSQL superuser နာမည်က ပုံမှန်အားဖြင့်?",
-   "options": [
-    "root",
-    "mysql",
-    "admin",
-    "postgres"
-   ],
-   "answer": 3,
-   "explain": "postgres user က admin — app ကို ဒါနဲ့ မချိတ်ရဘူး။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Principle",
-   "question": "ဒီ case ရဲ့ အဓိက principle က?",
-   "options": [
-    "Secret ဘယ်မှာ ရှိလဲ ဆိုတာထက် ပေါက်ရင် ဘာဖြစ်မလဲ က အရေးကြီးတယ်",
-    "Cloud က အမြဲ လုံခြုံတယ်",
-    "WAF ရှိရင် လုံလောက်ပြီ",
-    "Password ရှည်ရင် ပြီးပြီ"
-   ],
-   "answer": 0,
-   "explain": "Scope + blast radius စဉ်းစားနည်းပါ။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "Cost",
-   "question": "Prevention (IAM ကျဉ်းတာ) နဲ့ incident cost ကွာခြားချက်က?",
-   "options": [
-    "အတူတူပဲ",
-    "Incident က အဆပေါင်း ထောင်ချီ ပိုကုန်တယ်",
-    "Prevention ပိုကုန်တယ်",
-    "တွက်မရဘူး"
-   ],
-   "answer": 1,
-   "explain": "နာရီပိုင်း အလုပ် vs $400M ကျော်။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Allowlist",
-   "question": "SSRF ကာကွယ်ဖို့ URL allowlist ရဲ့ အကျိုးက?",
-   "options": [
-    "Disk သက်သာတယ်",
-    "User များတယ်",
-    "ခွင့်ပြုတဲ့ address တွေဆီပဲ fetch လုပ်ခွင့်ပေးတယ်",
-    "ပိုမြန်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Internal IP တွေကို block လုပ်တာနဲ့ တွဲသုံးရမယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် စနစ်ထဲက token/secret တွေရဲ့ scope ကို စာရင်းချပြီး ပေါက်ရင် ဘာဖြစ်မလဲ သုံးသပ်ပြပါ။",
-   "prompt": "Case Week 14 Q1: Secret scope audit — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Database user design တစ်ခု ရေးပြပါ — app user, admin user, permission တွေ ခွဲပြပါ။",
-   "prompt": "Case Week 14 Q2: Database user design — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "SSRF ကို ကိုယ့်စကားနဲ့ ရှင်းပြပြီး ကာကွယ်နည်း ၃ ခု ပေးပါ။",
-   "prompt": "Case Week 14 Q3: Explaining SSRF — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 14,
+  "title": "One Request That Opened 700 Buckets",
+  "subtitle": "SSRF တစ်ခုကနေ credential ပေါက်ပြီး လူ ၁၀၆ သန်း data ထွက်သွားတယ်",
+  "sourceType": "famous",
+  "sourceName": "Capital One 2019 breach reports",
+  "sourceUrl": "https://www.cloudskope.com/breaches/capital-one-breach-2019",
+  "complexity": "Long",
+  "summary": "2019 မှာ Capital One ရဲ့ cloud စနစ်ထဲက misconfigured WAF ကို SSRF နဲ့ တိုက်ခိုက်ပြီး EC2 metadata service ကနေ IAM credential တွေ ယူသွားတယ်။ အဲဒီ credential က S3 bucket ၇၀၀ ကျော်ကို ဖတ်လို့ရနေလို့ လူ ၁၀၆ သန်းလောက်ရဲ့ credit application data ထွက်သွားတယ်။ Least privilege နဲ့ secrets ကို ဘယ်လို ကိုင်တွယ်ရမလဲ ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Capital One က credit card application တွေကို AWS ပေါ်မှာ process လုပ်တယ်။ 2019 March 22 လောက်မှာ တိုက်ခိုက်သူ Paige Thompson (AWS ဝန်ထမ်းဟောင်း) က misconfigured web application firewall (WAF) ကို server-side request forgery (SSRF) နဲ့ လှည့်စားခဲ့တယ် — server ကိုယ်တိုင်က တိုက်ခိုက်သူ ကိုယ်စား internal address ဆီ request ပို့ပေးမိတာပါ။",
+        "Target က EC2 instance metadata service (IMDS) — 169.254.169.254 ဆိုတဲ့ link-local address ပါ။ အဲဒီအချိန်က IMDSv1 က authentication မလိုဘဲ GET request တစ်ခုနဲ့ instance ရဲ့ IAM role credential တွေကို ပြန်ပေးတယ်။ ရလာတဲ့ credential က WAF instance ရဲ့ role ဖြစ်ပြီး S3 bucket အများကြီးကို list/read လုပ်ခွင့် ရှိနေတယ်။ ရလဒ်က bucket ၇၀၀ ကျော်ကနေ လူ ၁၀၆ သန်းလောက် (US ၁၀၀ သန်း, Canada ၆ သန်း) ရဲ့ application data — နာမည်, လိပ်စာ, မွေးနေ့, credit score, SSN ၁၄၀,၀၀၀ လောက်, bank account ၈၀,၀၀၀ လောက် ပါဝင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2019 Mar 22–23 — SSRF ကနေ credential ယူပြီး S3 data download လုပ်တယ်။ 2019 Mar–Jul — Breach ကို ဘယ်သူမှ မသိဘူး (၄ လ လောက်)။",
+        "2019 Jul 17 — GitHub ပေါ်မှာ ပေါက်ကြားထားတာ တွေ့တဲ့ လူတစ်ယောက်က Capital One ကို အသိပေးတယ်။ 2019 Jul 19 — FBI ကို အကြောင်းကြားတယ်။",
+        "2019 Jul 29 — Capital One က public disclosure လုပ်တယ်။ 2019 Nov 19 — AWS က IMDSv2 ထုတ်တယ် — token လိုတဲ့ metadata service။",
+        "2020 Aug — OCC က $80 million ဒဏ်ငွေ ချတယ်၊ နောက်ပိုင်း class-action settlement $190 million လောက် ရှိခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Attack chain ကို အဆင့်လိုက် ခွဲပါ — ၁) SSRF (အဝင်ပေါက်), ၂) IMDS credential theft (secret ပေါက်တာ), ၃) over-privileged IAM role (blast radius), ၄) S3 exfiltration (data ထွက်တာ)။ အဆင့်တိုင်းမှာ ကာကွယ်လို့ ရခဲ့တယ် — တစ်ခုတည်း ပျက်တာ မဟုတ်ဘူး။",
+        "အရေးကြီးဆုံး မေးခွန်းက 'WAF က ဘာကြောင့် S3 bucket ၇၀၀ ကို ဖတ်ခွင့် ရှိတာလဲ' ပါ။ WAF ရဲ့ အလုပ်က traffic စစ်တာပါ၊ customer data ဖတ်ဖို့ မဟုတ်ဘူး။ Least privilege ပျက်တာက breach ကို ကြီးစေခဲ့တဲ့ အဓိက အကြောင်းရင်းပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "SSRF mechanism — app က user ပေးတဲ့ URL ကို server ဘက်ကနေ fetch လုပ်ပေးရင် တိုက်ခိုက်သူက internal address (localhost, metadata IP) ကို ညွှန်းနိုင်တယ်။ Server က internal network ထဲမှာ ရှိလို့ သူ့ request ကို ယုံကြည်ခံရတယ်။ 'အတွင်းက လာတဲ့ request က လုံခြုံတယ်' ဆိုတဲ့ ယူဆချက်က အန္တရာယ်ပါ။",
+        "IMDS က ဘာကြောင့် ရှိတာလဲ — instance က ကိုယ့် role credential ကို အလိုအလျောက် ရဖို့ပါ၊ password ကို code ထဲ ထည့်စရာ မလိုအောင်။ ဒါက ကောင်းတဲ့ design ပါ ဒါပေမယ့် IMDSv1 က 'instance ထဲက လာရင် ယုံတယ်' ဆိုတဲ့ model ဖြစ်လို့ SSRF နဲ့ ပေါင်းမိရင် ပျက်တယ်။ IMDSv2 က PUT request နဲ့ token အရင် တောင်းရတယ် — သာမန် SSRF က GET ပဲ လုပ်နိုင်လို့ တားဆီးနိုင်တယ်။",
+        "Secrets ကိစ္စနဲ့ ချိတ်ရင် — credential က ဘယ်မှာ ရှိလဲ ဆိုတာထက် 'ပေါက်သွားရင် ဘာလုပ်လို့ရလဲ' က ပိုအရေးကြီးတယ်။ Database password ကို env variable ထဲ ထားတာ ကောင်းတယ် ဒါပေမယ့် အဲဒီ user က database အားလုံးရဲ့ admin ဖြစ်နေရင် ပေါက်တာနဲ့ အကုန် ပါသွားမယ်။ Scope ကို ကျဉ်းထားတာက တကယ့် ကာကွယ်မှုပါ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "ကာကွယ်မှု အလွှာတွေ — Option A: SSRF ကို ပြင်တာ (URL allowlist, internal IP block) — အဝင်ပေါက် ပိတ်တယ် ဒါပေမယ့် နောက် SSRF ထပ်ရှိနိုင်တယ်။ Option B: IMDSv2 ကို enforce လုပ်တာ — credential theft လမ်းကြောင်း ပိတ်တယ်။ Option C: IAM role ကို least privilege ပြင်တာ — ပေါက်ရင်တောင် ထိခိုက်မှု နည်းတယ်။ Option D: Egress monitoring / anomaly detection — data အများကြီး ထွက်သွားရင် alert။",
+        "မှန်တဲ့ အဖြေက တစ်ခုတည်း မဟုတ်ဘူး — အလွှာအားလုံး (defense in depth) ပါ။ ဘယ်အလွှာက အတန်ဆုံး ဆိုရင် least privilege ပါ — config ပြောင်းရုံပဲ၊ code ပြင်စရာ မလိုဘူး၊ blast radius ကို တိုက်ရိုက် လျှော့တယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Capital One က WAF config ပြင်တယ်၊ IAM permission တွေ ကျဉ်းတယ်၊ monitoring တိုးတယ်။ AWS က IMDSv2 ထုတ်ပြီး industry တစ်ခုလုံး metadata protection ကို အလေးထားလာတယ်။",
+        "ကိုယ့် စနစ်အတွက် လက်တွေ့ — app user ကို database တစ်ခုတည်းပဲ ခွင့်ပေးပါ၊ admin user နဲ့ app မချိတ်ပါနဲ့၊ secret ကို Git ထဲ မထည့်ပါနဲ့၊ env file permission 600 ထားပါ၊ database port ကို internet ဘက် မဖွင့်ပါနဲ့။ ဒါတွေက Week 14 ရဲ့ အခြေခံတွေပဲ ဖြစ်ပြီး Capital One lesson နဲ့ တိုက်ရိုက် ကိုက်တယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကုန်ကျစရိတ် numbers — OCC ဒဏ်ငွေ $80M, settlement $190M, response cost တွေပါ ပေါင်းရင် $400M ကျော်တယ်လို့ ခန့်မှန်းကြတယ်။ IAM policy ကို ကျဉ်းတာက အင်ဂျင်နီယာ အချိန် နာရီပိုင်းပဲ ကုန်မယ်။ Prevention ရဲ့ ဈေးနဲ့ incident ရဲ့ ဈေး ကွာခြားချက်က အဆပေါင်း ထောင်ချီ ရှိတယ်။",
+        "Detection failure ကိုလည်း ကြည့်ပါ — ၄ လ ကြာမှ ပြင်ပလူက အသိပေးလို့ သိရတယ်။ S3 ကနေ data အများကြီး download လုပ်တာကို monitor လုပ်ထားရင် ရက်ပိုင်းအတွင်း သိနိုင်တယ်။ Monitoring မရှိတဲ့ security က မျက်စိပိတ်ထားတာနဲ့ တူတယ် — Week 13 နဲ့ ဆက်စပ်တယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က chain တစ်ခုလုံးပါ — SSRF + IMDSv1 + over-privileged role + detection မရှိတာ။ Lesson ၁ — least privilege က blast radius ကို ဆုံးဖြတ်တယ်။ Lesson ၂ — internal network ကို အလိုအလျောက် မယုံပါနဲ့။ Lesson ၃ — secret ပေါက်ရင် ဘာဖြစ်မလဲ ကြိုစဉ်းစားပြီး scope ကျဉ်းထားပါ။ Lesson ၄ — anomaly monitoring ထားပါ။",
+        "နောက်ထပ် lesson — cloud က လုံခြုံရေး ကိရိယာတွေ ပေးတယ် ဒါပေမယ့် config က ကိုယ့်တာဝန်ပါ (shared responsibility)။ AWS က IMDS ပေးတယ်၊ role permission သတ်မှတ်တာက customer ပါ။ 'Cloud ပေါ်မှာ ရှိလို့ လုံခြုံတယ်' ဆိုတာ magic ယုံကြည်မှုပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'WAF က ဘာကြောင့် customer data ဖတ်ခွင့် ရှိတာလဲ?' — least privilege ကို တိုက်ရိုက် စမ်းတဲ့ မေးခွန်း။",
+        "'Secret ကို env ထဲ ထားရင် လုံလောက်ပြီလား?' — နေရာထက် scope က အရေးကြီးကြောင်း။",
+        "'Internal request ကို ယုံလို့ ရလား?' — SSRF ရဲ့ အခြေခံ ယူဆချက်ကို ဖြိုတာ။",
+        "'Breach ကို ၄ လ ကြာမှ သိတာက ဘာကို ပြတာလဲ?' — detection/monitoring gap။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ စနစ်မှာ — Cloudflare Worker secret တွေ, 3x-ui panel credential တွေ, subscription service token တွေရဲ့ scope ကို စစ်ပါ။ Token တစ်ခု ပေါက်ရင် ဘာတွေ လုပ်လို့ရမလဲ စာရင်းချပါ။ Panel ကို internet ဘက် တိုက်ရိုက် မဖွင့်ဘဲ Cloudflare Access နောက်မှာ ထားတာက ဒီ lesson ရဲ့ လက်တွေ့ အသုံးချမှုပါ။",
+        "School system မှာ student data က sensitive ပါ — Apps Script / Sheet permission ကို လိုတဲ့သူပဲ ပေးပါ၊ 'anyone with link' ကို သတိထားပါ။ Database user ခွဲတဲ့ principle က Sheet sharing မှာလည်း အတူတူပါပဲ — least privilege က tool မရွေးဘူး။",
+        "GitHub public repo ထဲ secret တင်မိရင် — ချက်ချင်း rotate လုပ်ပါ (password/token အသစ် ပြောင်း), history ကနေ ဖျက်ရုံနဲ့ မလုံလောက်ဘူး၊ တစ်ယောက်ယောက် ကူးပြီးသား ဖြစ်နိုင်တယ်။ Rotate က တကယ့် fix ပါ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Attack Chain",
+      "question": "SSRF → IMDS credential → S3 bucket ၇၀၀ ဖတ် — ဒီ chain မှာ blast radius ကို ဆုံးဖြတ်တဲ့ အဆင့်က ဘယ်ဟာလဲ?",
+      "options": [
+        "SSRF အဝင်ပေါက် — အစဖြစ်လို့ အရွယ်အစားကိုပါ ဆုံးဖြတ်တာ",
+        "Over-privileged IAM role ကြောင့်",
+        "GitHub post — လူသိသွားလို့ ကြီးသွားတာ",
+        "Disclosure — ကြေညာလိုက်လို့ ထိခိုက်မှု ကြီးသွားတာ"
+      ],
+      "answer": 1,
+      "explain": "အဝင်ပေါက်က SSRF ဖြစ်ပေမယ့် အရွယ်အစားကို role permission က ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "SSRF က ဝင်ပေါက်ပေးပေမယ့် permission ကျဉ်းရင် ထိခိုက်မှု နည်းမယ်။ SSRF ကိုယ်တိုင် data ပြန်ပေးတဲ့ case မှာတော့ အဝင်ပေါက်က အရွယ်ကို ဆုံးဖြတ်နိုင်တယ်။",
+        "WAF အလုပ်က traffic စစ်တာဖြစ်ပြီး customer data ဖတ်ဖို့ မလိုဘူး။",
+        "GitHub post က detection ကို ကူညီခဲ့ပြီး breach ကို မကြီးစေဘူး။ Leak post က data ပျံ့စေတဲ့ case မှာတော့ ထိခိုက်မှု တိုးနိုင်တယ်။",
+        "Disclosure က အသိပေးတာဖြစ်ပြီး data ထွက်တာက အရင် ဖြစ်ပြီးသားပါ။ Reputation impact case မှာတော့ disclosure က သက်ရောက်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "SSRF Mechanism",
+      "question": "App က user ပေးတဲ့ URL ကို server ဘက်က fetch လုပ်ပေးတယ်။ တိုက်ခိုက်သူက ဘာကို အသုံးချတာလဲ?",
+      "options": [
+        "User browser က internal IP ကို တိုက်ရိုက် ရောက်နိုင်တာကို",
+        "DNS က internal address ကို public လုပ်ပေးတာကို",
+        "Password က URL ထဲမှာ အမြဲ ပါတာကို",
+        "Server ရဲ့ internal တည်နေရာကို ယုံကြည်ခံရတာကို"
+      ],
+      "answer": 3,
+      "explain": "SSRF က server ရဲ့ ယုံကြည်ခံရတဲ့ တည်နေရာကို အသုံးချတာပါ။",
+      "optionExplains": [
+        "Browser က internal network ကို တိုက်ရိုက် မရောက်နိုင်ဘူး။ VPN ချိတ်ထားတဲ့ client case မှာတော့ ရောက်နိုင်တယ်။",
+        "DNS က နာမည်ဖြေရှင်းရုံပဲ၊ internal ကို public မလုပ်ဘူး။ DNS rebinding case မှာတော့ DNS က အခန်းကဏ္ဍ ရှိတယ်။",
+        "Password က URL မှာ ပါတာ ပုံမှန် မဟုတ်ဘူး။ Credential in URL case မှာတော့ အဲဒါက သီးခြား ပြဿနာ ဖြစ်တယ်။",
+        "Internal address ကို server ကိုယ်စား တောင်းခိုင်းလို့ metadata service ကို ရောက်သွားတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "IMDS Purpose",
+      "question": "IMDS က ဘာကြောင့် ရှိတာလဲ — credential ကို GET နဲ့ ပေးတာက design အမှားသက်သက်ပဲလား?",
+      "options": [
+        "Role credential ကို code ထဲ မထည့်ဘဲ ရဖို့",
+        "Credential ကို public မျှဝေဖို့ ရှိတာ",
+        "Metadata က website content သိမ်းဖို့ ရှိတာ",
+        "IMDS က firewall ကို အစားထိုးဖို့ ရှိတာ"
+      ],
+      "answer": 0,
+      "explain": "IMDS က ကောင်းတဲ့ ရည်ရွယ်ချက်ရှိပေမယ့် v1 က 'အတွင်းက လာရင် ယုံတယ်' ဆိုတဲ့ model ပါ။",
+      "optionExplains": [
+        "Password ကို code ထဲ မထည့်ရတာက ကောင်းပေမယ့် SSRF ရှိရင် credential ပေါက်တယ်။",
+        "Credential က instance အတွက်ပဲ ဖြစ်ပြီး public မဟုတ်ဘူး။ Public data endpoint case မှာတော့ မျှဝေတာ မှန်တယ်။",
+        "Metadata က instance အချက်အလက်ဖြစ်ပြီး website content မဟုတ်ဘူး။ S3 static hosting case မှာ content သိမ်းတယ်။",
+        "Firewall က network အလွှာဖြစ်ပြီး IMDS က credential အလွှာပါ။ Network segmentation case မှာ firewall က လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "IMDSv2 Defense",
+      "question": "IMDSv2 က PUT နဲ့ token အရင် တောင်းခိုင်းတာက SSRF ကို ဘာကြောင့် တားနိုင်တာလဲ?",
+      "options": [
+        "Token က password ထက် ရှည်လို့ အမြဲပဲ",
+        "PUT က encryption ပိုကောင်းလို့",
+        "SSRF က token handshake မလုပ်နိုင်လို့",
+        "Metadata IP က ပြောင်းသွားလို့"
+      ],
+      "answer": 2,
+      "explain": "Token handshake က SSRF လမ်းကြောင်းကို ပိတ်တယ်။",
+      "optionExplains": [
+        "အရှည်က အဓိက မဟုတ်ဘဲ handshake ပုံစံက အဓိကပါ။ Password strength case မှာတော့ အရှည်က အရေးကြီးတယ်။",
+        "PUT က method တစ်ခုဖြစ်ပြီး encryption နဲ့ မဆိုင်ဘူး။ TLS case မှာ encryption ကို စီစဉ်ရတယ်။",
+        "Header ပါတဲ့ PUT ကို SSRF က ပုံမှန် မလုပ်နိုင်လို့ credential မရတော့ဘူး။",
+        "IP က 169.254.169.254 အတိုင်းပဲ ရှိတယ်။ IP ပြောင်းတဲ့ defense case မှာတော့ address ကို ဖုံးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Least Privilege in Practice",
+      "question": "WAF role ကို ပြင်မယ်ဆိုရင် ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Password ကို ပိုရှည်အောင် ပြောင်းပြီး permission ကို ထားတာ",
+        "Bucket တွေကို နာမည်ပြောင်းပြီး permission ကို ထားတာ",
+        "S3 read permission ကို ဖယ်ပြီး WAF အလုပ်အတွက် လိုတာပဲ ထားတာ",
+        "WAF ကို ပိတ်ပြီး traffic ကို တိုက်ရိုက် လွှတ်တာ"
+      ],
+      "answer": 2,
+      "explain": "Least privilege က blast radius ကို တိုက်ရိုက် လျှော့တယ်။",
+      "optionExplains": [
+        "Password ရှည်တာက credential ပေါက်ပြီးရင် permission ကို မလျှော့ဘူး။ Brute force case မှာတော့ password strength က အရေးကြီးတယ်။",
+        "နာမည်ပြောင်းတာက list permission ရှိရင် ရှာတွေ့နိုင်တယ်။ Obscurity ကို အလွှာတစ်ခုအဖြစ် သုံးတဲ့ case မှာတော့ အနည်းငယ် ကူညီနိုင်တယ်။",
+        "Permission ကျဉ်းတာက config ပြောင်းရုံပဲ ဖြစ်ပြီး code ပြင်စရာ မလိုဘူး။",
+        "WAF ပိတ်တာက traffic စစ်ဆေးမှုကို ဖယ်ရှားတယ်။ WAF ကိုယ်တိုင် ပျက်နေတဲ့ emergency case မှာတော့ bypass လုပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Secret Scope",
+      "question": "Database password ကို env variable ထဲ ထားတယ်၊ ဒါပေမယ့် အဲဒီ user က DB အားလုံးရဲ့ admin ဖြစ်နေတယ်။ လုံခြုံလား?",
+      "options": [
+        "မလုံခြုံဘူး — scope ကြီးလို့ အကုန် ပါသွားမယ်",
+        "လုံခြုံတယ် — env ထဲ ထားရင် scope က အရေးမကြီးဘူး",
+        "လုံခြုံတယ် — admin က app ကို မြန်စေလို့",
+        "မလုံခြုံဘူး — env variable က အမြဲ public ဖြစ်လို့"
+      ],
+      "answer": 0,
+      "explain": "Secret ဘယ်မှာ ရှိလဲ ဆိုတာထက် ပေါက်ရင် ဘာလုပ်လို့ရလဲ က အရေးကြီးတယ်။",
+      "optionExplains": [
+        "App user ကို သူ့ DB တစ်ခုတည်းပဲ ခွင့်ပေးမှ blast radius ကျဉ်းမယ်။",
+        "Env က နေရာပဲ ဖြစ်ပြီး permission ကို မလျှော့ဘူး။ Secret storage case မှာတော့ နေရာက အရေးကြီးတယ်။",
+        "Admin က speed ကို မတိုးဘဲ risk ကိုပဲ တိုးတယ်။ Migration/admin task case မှာတော့ admin ခဏ လိုနိုင်တယ်။",
+        "Env file က permission မှန်ရင် public မဟုတ်ဘူး။ Env ကို Git ထဲ တင်တဲ့ case မှာတော့ public ဖြစ်သွားတယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Git Secret Leak",
+      "question": "API token ကို public GitHub repo ထဲ တင်မိတာ ၅ မိနစ် ရှိပြီ။ ပထမဆုံး ဘာလုပ်မလဲ?",
+      "options": [
+        "Commit history ကို ဖျက်ပြီး ပြီးပြီလို့ မှတ်တာ",
+        "Repo ကို private ပြောင်းပြီး စောင့်တာ",
+        "Token နာမည်ကို ပြောင်းပြီး ဆက်သုံးတာ",
+        "Token ကို ချက်ချင်း rotate လုပ်ပြီး အဟောင်းကို ပယ်ဖျက်တာ"
+      ],
+      "answer": 3,
+      "explain": "ကူးပြီးသား ဖြစ်နိုင်လို့ rotate ကမှ တကယ့် fix ပါ။",
+      "optionExplains": [
+        "History ရှင်းတာက နောက်အဆင့်ဖြစ်ပြီး rotate အရင် လုပ်ရတယ်။ Secret မဟုတ်တဲ့ file case မှာတော့ history ဖျက်တာ လုံလောက်တယ်။",
+        "Private ပြောင်းတာက နောက်ထပ် မြင်ရမှုကို တားပေမယ့် ပေါက်ပြီးသား token က ဆက်အလုပ်လုပ်တယ်။ Repo visibility case မှာတော့ private က ကာကွယ်မှု ဖြစ်တယ်။",
+        "နာမည်ပြောင်းတာက token value ကို မပြောင်းဘူး။ Token label စီမံတဲ့ case မှာတော့ နာမည်က အသုံးဝင်တယ်။",
+        "History ဖျက်တာက ကူးထားသူ လက်ထဲက token ကို မပယ်ဖျက်ဘူး။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Database User Separation",
+      "question": "App ကို postgres superuser နဲ့ ချိတ်ထားတယ်။ App မှာ SQL injection ရှိရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "App DB တစ်ခုတည်းပဲ ထိပြီး ကျန်တာ လုံခြုံမယ်",
+        "Superuser မို့ DB အားလုံး လုပ်နိုင်မယ်",
+        "Injection က superuser ကို မထိနိုင်ဘူး",
+        "DB က အလိုအလျောက် read-only ဖြစ်သွားမယ်"
+      ],
+      "answer": 1,
+      "explain": "App user သီးခြားခွဲတာက least privilege ရဲ့ လက်တွေ့ပါ။",
+      "optionExplains": [
+        "App user ကို DB တစ်ခုတည်းပဲ ခွင့်ပေးထားတဲ့ case မှာတော့ အဲဒီလို ကန့်သတ်ခံရတယ်။",
+        "Superuser က server တစ်ခုလုံးကို ပေးလိုက်သလို ဖြစ်တယ်။",
+        "Injection က app ရဲ့ DB permission ကို အသုံးချတာပါ။ Parameterized query case မှာတော့ injection ကို တားနိုင်တယ်။",
+        "Read-only က သီးခြား config ဖြစ်ပြီး superuser က အလိုအလျောက် မဖြစ်ဘူး။ Reporting user case မှာတော့ read-only က သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Database Port Exposure",
+      "question": "PostgreSQL port 5432 ကို internet ဘက် ဖွင့်ထားပြီး password ရှည်ရှည် ထားတယ်။ လုံလောက်လား?",
+      "options": [
+        "လုံလောက်တယ် — password ရှည်ရင် port ဖွင့်ထားလို့ ရတယ်",
+        "လုံလောက်တယ် — 5432 ကို attacker တွေ မသိဘူး",
+        "မလုံလောက်ဘူး — port ကို 5433 ပြောင်းရုံနဲ့ လုံခြုံသွားမယ်",
+        "မလုံလောက်ဘူး — DB ကို private ပဲ ထားသင့်တယ်"
+      ],
+      "answer": 3,
+      "explain": "DB ကို public ဖွင့်တာက တိုက်ခိုက်မှု မျက်နှာစာ ကြီးစေတယ်။",
+      "optionExplains": [
+        "Password က brute force ကို နှေးစေပေမယ့် DB vulnerability ကို မကာကွယ်ဘူး။ VPN နောက်က DB case မှာတော့ password က အလွှာတစ်ခု ဖြစ်တယ်။",
+        "Port scan က 5432 ကို အလွယ်တကူ တွေ့တယ်။ Obscurity ကို အလွှာအဖြစ် သုံးတဲ့ case မှာတော့ အနည်းငယ် ကူညီနိုင်တယ်။",
+        "Port ပြောင်းတာက scan ကို နည်းနည်း နှေးစေရုံပဲ။ SSH port ပြောင်းတဲ့ case မှာတော့ noise လျှော့နိုင်တယ်။",
+        "Password က အလွှာတစ်ခုပဲ ဖြစ်ပြီး network ကန့်သတ်မှုက အလွှာနောက်တစ်ခု ထပ်ပေးတယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Env File Permission",
+      "question": "Env file ကို 644 ထားပြီး server မှာ user အများကြီး ရှိတယ်။ ပြဿနာက ဘာလဲ၊ fix က ဘာလဲ?",
+      "options": [
+        "644 က အကောင်းဆုံးဖြစ်ပြီး ဘာမှ မပြင်သင့်ဘူး",
+        "တခြား user ဖတ်နိုင်လို့ 600 ထားတာ",
+        "777 ထားပြီး အားလုံး ဖတ်နိုင်အောင် လုပ်တာ",
+        "File ကို ဖျက်ပြီး secret ကို code ထဲ ထည့်တာ"
+      ],
+      "answer": 1,
+      "explain": "600 = owner ပဲ ဖတ်/ရေးလို့ရတယ်။",
+      "optionExplains": [
+        "Public config file case မှာတော့ 644 က အဆင်ပြေတယ်။ Secret ပါရင်တော့ မသင့်တော်ဘူး။",
+        "Secret file ကို လိုတဲ့ process owner ပဲ ဖတ်နိုင်အောင် ကန့်သတ်ရတယ်။",
+        "777 က အားလုံးကို ရေးခွင့်ပါ ပေးပြီး အန္တရာယ် အကြီးဆုံးပါ။ Shared temp folder case မှာတော့ sticky bit နဲ့ သုံးတတ်တယ်။",
+        "Code ထဲ ထည့်ရင် Git ထဲ ပါသွားနိုင်တယ်။ Non-secret config case မှာတော့ code ထဲ ထားနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Detection Gap",
+      "question": "Breach ကို ၄ လ ကြာမှ ပြင်ပလူက အသိပေးလို့ သိရတယ်။ ဘယ် monitoring က ဒါကို စောစော ဖမ်းနိုင်မလဲ?",
+      "options": [
+        "Server CPU ကိုပဲ ကြည့်တဲ့ monitor",
+        "Homepage uptime ကိုပဲ စစ်တဲ့ monitor",
+        "Download အများကြီးကို anomaly alert လုပ်တာ",
+        "Disk space ကိုပဲ ကြည့်တဲ့ monitor"
+      ],
+      "answer": 2,
+      "explain": "Monitoring မရှိတဲ့ security က မျက်စိပိတ်ထားတာနဲ့ တူတယ်။",
+      "optionExplains": [
+        "CPU က data download ကို မပြနိုင်ဘူး။ Performance case မှာတော့ CPU monitor က လိုတယ်။",
+        "Uptime က service တက်နေတာပဲ ပြပြီး data ထွက်တာကို မပြဘူး။ Availability case မှာ uptime က အဓိက ဖြစ်တယ်။",
+        "Egress volume anomaly က exfiltration ကို ရက်ပိုင်းအတွင်း ပြနိုင်တယ်။",
+        "Disk က storage ပြည့်တာကို ပြပြီး download ကို မပြဘူး။ Backup failure case မှာ disk monitor က လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Defense in Depth",
+      "question": "SSRF fix တစ်ခုတည်း လုပ်ပြီး ပြီးပြီလို့ ပြောလို့ ရလား?",
+      "options": [
+        "မရဘူး — အလွှာအားလုံး လိုတယ်",
+        "ရတယ် — အဝင်ပေါက် ပိတ်ရင် ကျန်တာ မလိုဘူး",
+        "ရတယ် — WAF ရှိရင် အလွှာအားလုံး ပြည့်စုံပြီ",
+        "မရဘူး — SSRF ကို ပြင်လို့ လုံးဝ မရလို့"
+      ],
+      "answer": 0,
+      "explain": "တစ်လွှာ ပျက်ရင် နောက်တစ်လွှာ ရှိမှ defense in depth ဖြစ်တယ်။",
+      "optionExplains": [
+        "နောက် SSRF ထပ်ရှိရင်တောင် IMDSv2 နဲ့ least privilege က ထိခိုက်မှုကို ကန့်သတ်တယ်။",
+        "အဝင်ပေါက် အသစ် ပေါ်လာနိုင်တယ်။ SSRF တစ်ခုတည်းပဲ ရှိတဲ့ simple app case မှာတော့ fix က လုံလောက်နိုင်တယ်။",
+        "WAF ကိုယ်တိုင် misconfigure ဖြစ်ခဲ့တာပါ။ WAF rule case မှာတော့ WAF က အလွှာတစ်ခု ဖြစ်တယ်။",
+        "SSRF ကို allowlist/internal block နဲ့ ပြင်နိုင်တယ်။ URL fetch မလိုတဲ့ app case မှာတော့ feature ကို ဖယ်ရှားနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Shared Responsibility",
+      "question": "'AWS ပေါ်မှာ ရှိလို့ လုံခြုံတယ်' ဆိုတဲ့ ယူဆချက် ဘာကြောင့် မှားလဲ?",
+      "options": [
+        "Config/permission က customer တာဝန် ဖြစ်လို့",
+        "AWS က ဘာမှ မပေးဘဲ customer က hardware ပါ တာဝန်ယူရလို့",
+        "Cloud က အမြဲ မလုံခြုံလို့ သုံးလို့ မရဘူး",
+        "Permission ကို AWS က အလိုအလျောက် ကျဉ်းပေးလို့"
+      ],
+      "answer": 0,
+      "explain": "Shared responsibility ကို နားလည်မှ ကိုယ့်အပိုင်းကို ပြင်နိုင်တယ်။",
+      "optionExplains": [
+        "IMDS ကို AWS က ပေးပေမယ့် role permission သတ်မှတ်တာက Capital One ပါ။",
+        "Hardware က provider တာဝန်ဖြစ်ပြီး customer က မကိုင်ရဘူး။ On-premise case မှာတော့ hardware က ကိုယ့်တာဝန် ဖြစ်တယ်။",
+        "Cloud က လုံခြုံရေး ကိရိယာတွေ ပေးပြီး မှန်မှန်သုံးရင် လုံခြုံတယ်။ Compliance case မှာတော့ cloud က ကူညီနိုင်တယ်။",
+        "Default permission က ကျယ်နိုင်ပြီး customer က ကျဉ်းရတယ်။ Managed policy case မှာတော့ provider က template ပေးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Cost of Prevention",
+      "question": "IAM policy ကျဉ်းတာက နာရီပိုင်း အလုပ်၊ incident က $400M ကျော် ကုန်တယ်။ ဒီ ကိန်းက ဘာကို သင်ပေးလဲ?",
+      "options": [
+        "Security ကို ပိုက်ဆံ အများကြီး သုံးမှ ရတာ",
+        "Incident က အမြဲ $400M ကုန်တာ",
+        "Prevention က incident ထက် အဆထောင်ချီ သက်သာလို့",
+        "IAM ကို ကျဉ်းရင် incident လုံးဝ မဖြစ်တော့တာ"
+      ],
+      "answer": 2,
+      "explain": "ကိန်းဂဏန်းနဲ့ ချိန်ဆရင် prevention က ဈေးပေါတယ်။",
+      "optionExplains": [
+        "ဈေးကြီးတဲ့ tool ထက် config မှန်တာက အရင် ဖြစ်တယ်။ Enterprise compliance case မှာတော့ tool လိုနိုင်တယ်။",
+        "Incident cost က အရွယ်အစားအလိုက် ကွဲတယ်။ Small breach case မှာတော့ ကုန်ကျစရိတ် နည်းနိုင်တယ်။",
+        "Config ပြောင်းရုံနဲ့ blast radius ကို လျှော့နိုင်တာက ROI အမြင့်ဆုံး ဖြစ်တယ်။",
+        "Least privilege က ထိခိုက်မှုကို လျှော့ပြီး incident ကို လုံးဝ မတားဘူး။ Defense in depth case မှာ အလွှာများစွာ လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "SQL Basics in Context",
+      "question": "App user က SELECT ပဲ ခွင့်ရှိပြီး INSERT/DELETE မရှိဘူး။ SQL injection ဖြစ်ရင် ဘာကွာမလဲ?",
+      "options": [
+        "ဘာမှ မဖြစ်ဘူး — SELECT က data ကို မပြနိုင်ဘူး",
+        "ဖတ်လို့ရပေမယ့် ဖျက်/ပြောင်း လုပ်မရတာ",
+        "DB အားလုံးကို ဖျက်နိုင်တယ် — permission က အရေးမကြီးဘူး",
+        "App က အလိုအလျောက် ပိတ်သွားမယ်"
+      ],
+      "answer": 1,
+      "explain": "Permission scope က injection ရဲ့ blast radius ကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "SELECT က data ကို ဖတ်ပြနိုင်လို့ leak ဖြစ်နိုင်တယ်။ Public data case မှာတော့ SELECT leak က ပြဿနာ မဟုတ်နိုင်ဘူး။",
+        "SELECT = read, INSERT = add, UPDATE = change, DELETE = remove — ခွင့်ပြုချက်အလိုက် ထိခိုက်မှု ကွဲတယ်။",
+        "Permission က DB က enforce လုပ်ပြီး injection က ကျော်လို့ မရဘူး။ Superuser case မှာတော့ အားလုံး လုပ်နိုင်တယ်။",
+        "App က ဆက်အလုပ်လုပ်ပြီး injection က query အလိုက် ဖြစ်တယ်။ WAF block case မှာတော့ request ကို ရပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Token Scope Audit",
+      "question": "Cloudflare Worker token, panel credential, subscription token တွေ ရှိတယ်။ Audit ကို ဘယ်က စမလဲ?",
+      "options": [
+        "Token အရှည်ဆုံးကို အရင် ပြောင်းတာ",
+        "Token နာမည်တွေ လှအောင် ပြင်တာ",
+        "Token အားလုံးကို တစ်ခုတည်း ပေါင်းပြီး စီမံရလွယ်စေတာ",
+        "Scope အကြီးဆုံးကို အရင် ကျဉ်းတာ"
+      ],
+      "answer": 3,
+      "explain": "Scope က blast radius ပါ — အကြီးဆုံးကနေ စပြင်ရတယ်။",
+      "optionExplains": [
+        "အရှည်က strength ကို ပြနိုင်ပေမယ့် scope က ထိခိုက်မှုကို ဆုံးဖြတ်တယ်။ Weak token case မှာတော့ အရှည်ကို စစ်ရတယ်။",
+        "နာမည်က စီမံမှုကို ကူညီပေမယ့် risk ကို မလျှော့ဘူး။ Inventory case မှာတော့ နာမည်က အသုံးဝင်တယ်။",
+        "ပေါင်းလိုက်ရင် တစ်ခုပေါက်တာနဲ့ အကုန် ပါသွားမယ်။ Single-purpose token case မှာတော့ ခွဲထားတာ ကောင်းတယ်။",
+        "Panel credential လို အကုန်လုပ်နိုင်တဲ့ token က အန္တရာယ် အကြီးဆုံးပါ။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "WAF Role Clarity",
+      "question": "WAF ရဲ့ အလုပ်က ဘာလဲ၊ ဒါကြောင့် ဘယ် permission က မလိုအပ်ခဲ့တာလဲ?",
+      "options": [
+        "Database သိမ်းတာ — S3 write permission လိုအပ်ခဲ့တာ",
+        "Traffic စစ်တာမို့ S3 read မလိုခဲ့တာ",
+        "Backup လုပ်တာ — bucket အားလုံး ဖတ်ခွင့် လိုအပ်ခဲ့တာ",
+        "Email ပို့တာ — mail permission လိုအပ်ခဲ့တာ"
+      ],
+      "answer": 1,
+      "explain": "အလုပ်နဲ့ permission ကိုက်မကိုက် စစ်တာက least privilege audit ပါ။",
+      "optionExplains": [
+        "WAF က DB မဟုတ်ဘူး။ Database service case မှာတော့ write permission လိုတယ်။",
+        "Traffic စစ်ဖို့ customer data ကို ဖတ်စရာ မလိုဘူး။",
+        "Backup service က bucket ဖတ်ခွင့် လိုနိုင်ပေမယ့် WAF က backup မဟုတ်ဘူး။ Backup role case မှာ read permission က သင့်တော်တယ်။",
+        "WAF က mail မပို့ဘူး။ Mail service case မှာ mail permission က လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Secret Rotation",
+      "question": "Secret rotation ကို ပုံမှန် လုပ်တာရဲ့ အကျိုးက ဘာလဲ၊ ဘာကို မလုပ်ပေးဘူးလဲ?",
+      "options": [
+        "Secret သက်တမ်းတိုစေတယ်၊ scope မပြင်ဘူး",
+        "Scope ကို အလိုအလျောက် ကျဉ်းစေတယ်",
+        "Secret ကို ဘယ်တော့မှ မပေါက်အောင် တားတယ်",
+        "Password ကို မှတ်ရလွယ်စေတယ်"
+      ],
+      "answer": 0,
+      "explain": "Rotation က window ကို တိုစေပြီး least privilege က blast radius ကို ကျဉ်းစေတယ် — နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "Rotate လုပ်ထားရင် အဟောင်း token က အလုပ်မလုပ်တော့ဘူး။",
+        "Scope က policy မှာ သတ်မှတ်ရတာဖြစ်ပြီး rotation က မပြောင်းဘူး။ Policy audit case မှာ scope ကို ပြင်ရတယ်။",
+        "Rotation က ပေါက်တာကို မတားဘဲ ပေါက်ပြီးသား အကျိုးကို လျှော့တယ်။ Secret storage case မှာ ပေါက်နှုန်းကို လျှော့ရတယ်။",
+        "Rotation က မှတ်ရခက်စေပြီး automation လိုတယ်။ Password manager case မှာတော့ မှတ်စရာ မလိုဘူး။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Internal Trust",
+      "question": "'Internal network က လာတဲ့ request က လုံခြုံတယ်' ဆိုတဲ့ ယူဆချက်ကို SSRF က ဘယ်လို ဖြိုချခဲ့လဲ?",
+      "options": [
+        "Internal network က အမြဲ public ဖြစ်နေလို့",
+        "Firewall က internal request ကို အမြဲ ပိတ်ထားလို့",
+        "Metadata service က internet က တိုက်ရိုက် ရနေလို့",
+        "Server ကိုယ်စား internal request ပို့ခိုင်းတာ"
+      ],
+      "answer": 3,
+      "explain": "Internal တည်နေရာက identity သက်သေ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Internal network က private ဖြစ်ပေမယ့် SSRF က တံတားလုပ်ပေးတယ်။ Misconfigured VPC case မှာတော့ public ဖြစ်နိုင်တယ်။",
+        "Firewall က internal traffic ကို ခွင့်ပြုထားတတ်တယ်။ Zero-trust case မှာတော့ internal ကိုပါ စစ်တယ်။",
+        "IMDS က link-local ဖြစ်ပြီး internet က တိုက်ရိုက် မရဘူး။ Public metadata case မှာတော့ တိုက်ရိုက် ရနိုင်တယ်။",
+        "Server ကို လှည့်စားလိုက်တာနဲ့ internal trust ကို အသုံးချနိုင်သွားတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Allowlist Design",
+      "question": "URL fetch feature အတွက် SSRF ကာကွယ်မှုအဖြစ် allowlist သုံးမယ်။ ဘာနဲ့ တွဲရမလဲ?",
+      "options": [
+        "Allowlist ရှိရင် internal IP block မလိုတော့ဘူး အမြဲပဲ",
+        "URL အရှည်ကို ကန့်သတ်ရုံနဲ့ လုံလောက်တာ",
+        "Allowlist + internal IP block တွဲသုံးတာ",
+        "User ကို URL မထည့်ခိုင်းဘဲ feature ကို ဖယ်ရှားတာ အမြဲပဲ"
+      ],
+      "answer": 2,
+      "explain": "Allowlist + internal block က အလွှာနှစ်ခု ဖြစ်တယ်။",
+      "optionExplains": [
+        "Redirect/DNS rebinding က allowlist ကို ကျော်နိုင်တယ်။ Redirect ပိတ်ထားတဲ့ case မှာတော့ allowlist က ပိုခိုင်မာတယ်။",
+        "အရှည်က internal address ကို မတားဘူး။ Input validation case မှာတော့ အရှည်က အလွှာတစ်ခု ဖြစ်နိုင်တယ်။",
+        "Allowlist domain က redirect နဲ့ internal ကို သွားနိုင်လို့ IP block က ထပ်ဆင့် ကာကွယ်တယ်။",
+        "Feature ဖယ်ရှားတာက အလုံခြုံဆုံးဖြစ်ပေမယ့် business လိုအပ်ရင် မရဘူး။ Feature မလိုတဲ့ case မှာတော့ ဖယ်ရှားတာ အကောင်းဆုံး ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Panel Exposure",
+      "question": "3x-ui panel ကို internet ဘက် တိုက်ရိုက် ဖွင့်ထားပြီး password ရှည်ရှည် ထားတယ်။ ပိုကောင်းတဲ့ design က?",
+      "options": [
+        "Port ကို ပြောင်းပြီး password ကို ထားတာ အမြဲလုံလောက်တာ",
+        "Panel URL ကို လျှို့ဝှက်ထားပြီး ဘယ်သူ့ကိုမှ မပြောတာ",
+        "Auth အလွှာနောက်မှာ ထားပြီး တိုက်ရိုက် မဖွင့်တာ",
+        "Password ကို နေ့တိုင်း ပြောင်းပြီး public ထားတာ"
+      ],
+      "answer": 2,
+      "explain": "Admin panel ကို auth အလွှာနောက်မှာ ထားတာက attack surface ကို လျှော့တယ်။",
+      "optionExplains": [
+        "Port ပြောင်းတာက scan noise လျှော့ရုံပဲ။ Internal-only panel case မှာတော့ port ပြောင်းတာ အလွှာတစ်ခု ဖြစ်နိုင်တယ်။",
+        "URL လျှို့ဝှက်တာက obscurity ဖြစ်ပြီး scan က တွေ့နိုင်တယ်။ Unlisted link case မှာတော့ အနည်းငယ် ကူညီနိုင်တယ်။",
+        "Access က identity ကို စစ်ပြီးမှ panel ကို ရောက်စေလို့ password တစ်ခုတည်း အားမကိုးရဘူး။",
+        "နေ့တိုင်း ပြောင်းတာက လက်တွေ့ မကျပြီး automation လိုတယ်။ Token rotation case မှာတော့ အလိုအလျောက် ပြောင်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Sheet Sharing",
+      "question": "School student data Sheet ကို 'anyone with link' ထားထားတယ်။ Least privilege အရ ဘာပြင်ရမလဲ?",
+      "options": [
+        "Link ကို ပိုရှည်အောင် လုပ်ပြီး ဆက်ထားတာ",
+        "Sheet နာမည်ကို ပြောင်းပြီး ဆက်ထားတာ",
+        "Data ကို public လုပ်ပြီး အားလုံး မြင်စေတာ",
+        "လိုတဲ့သူကိုပဲ အမည်တပ် ခွင့်ပေးပြီး link sharing ကို ပိတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Least privilege က tool မရွေးဘူး — Sheet sharing မှာလည်း အတူတူပဲ။",
+      "optionExplains": [
+        "Link ရှည်တာက ခန့်မှန်းရခက်စေပေမယ့် မျှဝေခံရရင် အကုန် ပါသွားတယ်။ Public announcement case မှာတော့ link sharing က အဆင်ပြေတယ်။",
+        "နာမည်ပြောင်းတာက access ကို မပြောင်းဘူး။ File organization case မှာတော့ နာမည်က အသုံးဝင်တယ်။",
+        "Student data က sensitive ဖြစ်ပြီး public မလုပ်သင့်ဘူး။ Public timetable case မှာတော့ ဖွင့်ထားနိုင်တယ်။",
+        "Link ပေါက်ရင် student data အားလုံး ထွက်သွားနိုင်လို့ အမည်တပ် access က blast radius ကျဉ်းတယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Egress Monitoring",
+      "question": "S3 ကနေ ပုံမှန် 10MB/day ထွက်ပြီး တစ်ရက်မှာ 5GB ထွက်သွားတယ်။ ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Anomaly alert လုပ်ပြီး credential စစ်တာ",
+        "ပုံမှန်ပဲလို့ မှတ်ပြီး လျစ်လျူရှုတာ",
+        "Bucket ကို ချက်ချင်း ဖျက်ပစ်တာ",
+        "Bandwidth ကို တိုးပြီး မြန်မြန် ထွက်စေတာ"
+      ],
+      "answer": 0,
+      "explain": "Egress anomaly က exfiltration ရဲ့ သဲလွန်စပါ။",
+      "optionExplains": [
+        "Baseline နဲ့ ယှဉ်ရင် 500 ဆ တိုးတာက ပုံမှန်မဟုတ်ဘဲ credential scope ကို စစ်ရမယ်။",
+        "Baseline ထက် အဆများစွာ တိုးတာက ပုံမှန် မဟုတ်ဘူး။ Marketing campaign case မှာတော့ traffic တိုးတာ ပုံမှန် ဖြစ်နိုင်တယ်။",
+        "ဖျက်တာက data ဆုံးရှုံးစေပြီး evidence ပျောက်စေတယ်။ Compromised bucket quarantine case မှာတော့ access ပိတ်တာ သင့်တော်တယ်။",
+        "Bandwidth တိုးတာက exfiltration ကို ကူညီသလို ဖြစ်မယ်။ Legitimate backup case မှာတော့ bandwidth လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Credential Lifetime",
+      "question": "IMDS က ပေးတဲ့ temporary credential က သက်တမ်းတိုတယ်။ ဒါပေမယ့် ဘာကြောင့် အန္တရာယ်ရှိသေးလဲ?",
+      "options": [
+        "Temporary credential က အမြဲ အလုပ်လုပ်နေလို့",
+        "Window အတွင်း bucket ၇၀၀ download လုပ်နိုင်လို့",
+        "သက်တမ်းတိုရင် permission က အလိုအလျောက် ကျဉ်းသွားလို့",
+        "Download က သက်တမ်းကုန်ပြီးမှ စလို့ ရလို့"
+      ],
+      "answer": 1,
+      "explain": "သက်တမ်းတိုတာက window ကို လျှော့ပေမယ့် scope ကျယ်ရင် window အတွင်းမှာ အကုန် ပါသွားနိုင်တယ်။",
+      "optionExplains": [
+        "Temporary က သက်တမ်းကုန်ရင် အလုပ်မလုပ်တော့ဘူး။ Long-lived key case မှာတော့ အမြဲ အန္တရာယ်ရှိတယ်။",
+        "နာရီပိုင်း window မှာ data အများကြီး ထွက်နိုင်လို့ least privilege က အဓိက ဖြစ်တယ်။",
+        "Permission က role policy အတိုင်း ဖြစ်ပြီး သက်တမ်းနဲ့ မဆိုင်ဘူး။ Session policy case မှာတော့ scope ကို ထပ်ကျဉ်းနိုင်တယ်။",
+        "Download က credential ရတာနဲ့ ချက်ချင်း စလို့ ရတယ်။ Delayed job case မှာတော့ နောက်မှ စတယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Fix Prioritization",
+      "question": "အလွှာအားလုံး ပြင်ဖို့ အချိန်မရှိဘူး၊ တစ်ခုပဲ အရင် ပြင်ရမယ်ဆိုရင် ဘယ်ဟာက အတန်ဆုံးလဲ?",
+      "options": [
+        "SSRF code ပြင်တာ — အချိန်အကြာဆုံး ကြာလို့ အရင် စရတာ",
+        "Monitoring အသစ် ဆောက်တာ — detection က prevention ထက် အရင် ဖြစ်လို့",
+        "WAF အသစ် ဝယ်တာ — ဈေးကြီးလေ လုံခြုံလေ မို့",
+        "IAM least privilege ကို အရင် ပြင်တာ"
+      ],
+      "answer": 3,
+      "explain": "အတန်ဆုံး အလွှာက least privilege ပါ — ဈေးနည်းပြီး ထိခိုက်မှုကို တိုက်ရိုက် လျှော့တယ်။",
+      "optionExplains": [
+        "SSRF fix က လိုပေမယ့် code ပြင်ရပြီး အချိန်ကြာတယ်။ SSRF က data တိုက်ရိုက် ပြန်ပေးတဲ့ case မှာတော့ code fix က အရင် ဖြစ်တယ်။",
+        "Monitoring က သိစေပေမယ့် မတားဘူး။ Detection မရှိတဲ့ case မှာတော့ monitoring က အရေးကြီးတယ်။",
+        "ဈေးကြီးတာက လုံခြုံရေး အာမခံချက် မဟုတ်ဘူး။ WAF capability မရှိတဲ့ case မှာတော့ ဝယ်တာ လိုနိုင်တယ်။",
+        "SSRF ထပ်ရှိရင်တောင် permission ကျဉ်းရင် data အများကြီး မထွက်ဘူး။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Scenario Synthesis",
+      "question": "WAF misconfig + SSRF + IMDSv1 + bucket ၇၀၀ read permission + ၄ လ detection မရှိ — root cause ကို ဘယ်လို ချုပ်မလဲ?",
+      "options": [
+        "AWS က လုံခြုံရေး မပေးလို့ ဖြစ်တာ",
+        "တိုက်ခိုက်သူက အရမ်းတော်လို့ တားလို့ မရတာ",
+        "Chain တစ်ခုလုံး ပျက်တာ",
+        "S3 ကိုယ်တိုင်က မလုံခြုံတဲ့ storage ဖြစ်လို့"
+      ],
+      "answer": 2,
+      "explain": "အဆင့်တိုင်းမှာ ကာကွယ်လို့ ရခဲ့ပြီး တစ်ခုတည်း ပျက်တာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "AWS က IMDSv2 လို ကိရိယာ ပေးပေမယ့် config က customer တာဝန်ပါ။ Provider vulnerability case မှာတော့ AWS တာဝန် ဖြစ်နိုင်တယ်။",
+        "ကာကွယ်မှု အလွှာတွေက တားနိုင်ခဲ့တယ်။ Zero-day case မှာတော့ တားရ ခက်နိုင်တယ်။",
+        "အလွှာတစ်ခုခု အလုပ်လုပ်ခဲ့ရင် breach က ဒီလောက် မကြီးဘူး။",
+        "S3 က permission မှန်ရင် လုံခြုံတယ်။ Public bucket misconfig case မှာတော့ config က အကြောင်း ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Bucket Policy Audit",
+      "question": "Bucket ၇၀၀ လုံးကို ဖတ်ခွင့်ရှိတဲ့ role ကို audit လုပ်ရင် ပထမဆုံး မေးခွန်းက ဘာဖြစ်သင့်လဲ?",
+      "options": [
+        "Bucket နာမည်တွေ လှလား ဆိုတာ",
+        "Role အလုပ်အတွက် bucket ဘယ်နှစ်ခု လိုလဲ",
+        "Role နာမည်က ရှည်လား ဆိုတာ",
+        "Bucket တွေက ဘယ် region မှာ ရှိလဲ ဆိုတာ တစ်ခုတည်း"
+      ],
+      "answer": 1,
+      "explain": "Permission ကို အလုပ်နဲ့ တိုက်စစ်တာက least privilege audit ရဲ့ အစပါ။",
+      "optionExplains": [
+        "နာမည်က risk ကို မပြောဘူး။ Naming convention audit case မှာတော့ နာမည်က အသုံးဝင်တယ်။",
+        "WAF အလုပ်အတွက် bucket တစ်ခုမှ မလိုရင် read permission အားလုံး ဖယ်ရမယ်။",
+        "နာမည်အရှည်က permission scope နဲ့ မဆိုင်ဘူး။ Inventory case မှာတော့ နာမည်က ရှာဖို့ ကူညီတယ်။",
+        "Region က data residency အတွက် အရေးကြီးပေမယ့် permission scope က အရင် ဖြစ်တယ်။ Compliance case မှာတော့ region က အဓိက ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Credential Exfiltration Path",
+      "question": "SSRF က metadata ကို ရောက်ပေမယ့် role က S3 permission မရှိဘူး။ Breach က ဘယ်လို ဖြစ်မလဲ?",
+      "options": [
+        "Bucket ဖတ်မရလို့ ထိခိုက်မှု ကန့်သတ်ခံရမယ်",
+        "Bucket အားလုံး အလိုအလျောက် ပွင့်သွားမယ်",
+        "SSRF က permission ကို အလိုအလျောက် တိုးပေးမယ်",
+        "Metadata က data ကိုယ်တိုင်ကို ပြန်ပေးမယ်"
+      ],
+      "answer": 0,
+      "explain": "အလွှာတစ်ခုပျက်ပေမယ့် နောက်တစ်လွှာက ထိန်းထားတာက defense in depth ပါ။",
+      "optionExplains": [
+        "Least privilege က credential ပေါက်တာကို data breach အဖြစ် မပြောင်းစေဘူး။",
+        "Permission မရှိရင် S3 က ငြင်းပယ်မယ်။ Public bucket case မှာတော့ permission မလိုဘဲ ဖတ်နိုင်တယ်။",
+        "SSRF က request ပို့တာပဲ ဖြစ်ပြီး policy ကို မပြောင်းဘူး။ IAM write permission ရှိတဲ့ case မှာတော့ policy ပြောင်းနိုင်တယ်။",
+        "Metadata က credential/အချက်အလက်ပဲ ပေးပြီး customer data မပေးဘူး။ Instance user-data ထဲ secret ထည့်ထားတဲ့ case မှာတော့ ပေါက်နိုင်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် စနစ်ထဲက token/secret တွေရဲ့ scope ကို စာရင်းချပြီး ပေါက်ရင် ဘာဖြစ်မလဲ သုံးသပ်ပြပါ။",
+      "prompt": "Case Week 14 Q1: Secret scope audit — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Database user design တစ်ခု ရေးပြပါ — app user, admin user, permission တွေ ခွဲပြပါ။",
+      "prompt": "Case Week 14 Q2: Database user design — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "SSRF ကို ကိုယ့်စကားနဲ့ ရှင်းပြပြီး ကာကွယ်နည်း ၃ ခု ပေးပါ။",
+      "prompt": "Case Week 14 Q3: Explaining SSRF — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

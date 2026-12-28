@@ -95,391 +95,564 @@
       "id": "q1",
       "type": "mcq",
       "topic": "PVC and PV",
-      "question": "PVC နဲ့ PV ကွာခြားချက်က?",
+      "question": "PVC ကို ဖျက်လိုက်တယ်၊ PV က Released state နဲ့ ကျန်နေတယ်။ ဒါက ဘယ် reclaimPolicy ကြောင့်လဲ၊ data က ဘာဖြစ်နေလဲ?",
       "options": [
-        "PVC က storage တောင်းဆိုချက် (claim)၊ PV က တကယ့် volume",
-        "အတူတူပဲ",
-        "PVC က disk၊ PV က တောင်းဆိုချက်",
-        "နှစ်ခုလုံး pod ပဲ"
+        "StorageClass မရှိလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Retain policy ကြောင့်၊ data က disk ပေါ်မှာ ကျန်နေပြီး လက်နဲ့ ပြန်ရှင်း/ပြန်ချိတ်ရမယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Delete policy ကြောင့်၊ data ပျောက်ပြီလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "PVC က PV ကို အလိုအလျောက် ပြန်ဆောက်လို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ"
       ],
-      "answer": 0,
-      "explain": "PVC က '10 GB လိုတယ်' ဆိုတဲ့ တောင်းဆိုချက်၊ PV က အဲဒါကို ဖြည့်ပေးတဲ့ တကယ့် disk/volume ပဲ။"
+      "answer": 1,
+      "explain": "Retain က data ကို ကာကွယ်ပေးပေမယ့် manual cleanup လိုတယ်။",
+      "optionExplains": [
+        "StorageClass က provision လုပ်ချိန်မှာ လိုတယ်၊ Released state က reclaim policy ရဲ့ ရလဒ်ပဲ။",
+        "မှန်တယ် — production DB အတွက် Retain က အသက်ကယ်တဲ့ setting ပဲ။ Orphan disk ကုန်ကျစရိတ်က data ဆုံးရှုံးမှုထက် နည်းတယ်။",
+        "Delete ဆိုရင် PV ရော disk ပါ ပျောက်သွားမယ်၊ Released ကျန်မှာ မဟုတ်ဘူး။ Monday မှာ ဖြစ်ခဲ့တာက Delete ပဲ။",
+        "PVC ဖျက်တာက PV ကို ပြန်မဆောက်ဘူး။ အသစ် claim လုပ်ရင် PV အသစ် ရနိုင်ပေမယ့် data အဟောင်း မပါဘူး။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "StorageClass",
-      "question": "StorageClass က ဘာသတ်မှတ်တာလဲ?",
+      "question": "Production DB အတွက် StorageClass ကို ရွေးရာမှာ အရေးအကြီးဆုံး setting နှစ်ခုက?",
       "options": [
-        "Network speed",
-        "Pod အရေအတွက်",
-        "User permission",
-        "ဘယ်လို disk ဆောက်မလဲ၊ reclaim policy ဘာလဲ ဆိုတဲ့ policy"
+        "Pod အရေအတွက်နဲ့ labelဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Ingress class နဲ့ TLSဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "Reclaim policy (Retain) နဲ့ provisioner/disk typeဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Disk speed နဲ့ နာမည်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ"
       ],
-      "answer": 3,
-      "explain": "Provisioner, disk type, reclaimPolicy (Delete/Retain) တွေကို StorageClass က သတ်မှတ်တယ်။"
+      "answer": 2,
+      "explain": "StorageClass က 'ဘယ်လို disk ဆောက်မလဲ၊ ဖျက်ရင် ဘာလုပ်မလဲ' ကို သတ်မှတ်တယ်။",
+      "optionExplains": [
+        "Pod အရေအတွက်က Deployment ရဲ့ အလုပ်ပဲ။ Label က စီမံခန့်ခွဲမှုအတွက်ပဲ။",
+        "Ingress/TLS က network အလွှာပဲ၊ storage နဲ့ မဆိုင်ဘူး။ အလွှာခွဲပြီး စဉ်းစားရမယ်။",
+        "မှန်တယ် — Monday အမှားက ဒီ setting ကို မသိလို့ ဖြစ်ခဲ့တာ။ ဖျက်ခင် mechanism ကို စစ်ရမယ်။",
+        "Speed က အရေးကြီးပေမယ့် data ပျောက်တာနဲ့ ယှဉ်ရင် reclaim policy က အရင်ပဲ။ နာမည်က အဓိပ္ပာယ် မရှိဘူး။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Reclaim Policy",
-      "question": "reclaimPolicy: Delete ဖြစ်တဲ့ PVC ကို ဖျက်ရင် ဘာဖြစ်လဲ?",
+      "question": "Developer က 'မသုံးတော့ဘူး' ထင်ပြီး PVC ဖျက်တော့မယ်။ ဖျက်ခင် အရင်ဆုံး စစ်ရမယ့် အချက်တွေက?",
       "options": [
-        "Pod ပဲ ဖျက်တယ်",
-        "ဘာမှ မဖြစ်ဘူး",
-        "Disk ကျန်နေတယ်",
-        "PV နဲ့အတူ cloud disk ကိုပါ ဖျက်ပစ်တယ်၊ data ပျောက်တယ်"
+        "ဒီ PVC ကို ဘယ် pod သုံးနေလဲ၊ reclaimPolicy က ဘာလဲ၊ backup နောက်ဆုံး ဘယ်တော့လဲဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "PVC နာမည်လှမလှ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Namespace နာမည်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Disk size ကြီးမကြီး သက်သက် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ"
       ],
-      "answer": 3,
-      "explain": "Delete က သန့်ရှင်းပေမယ့် မှားဖျက်ရင် data အပြီးပျောက်တယ်။ Production DB အတွက် Retain က ပိုလုံခြုံတယ်။"
+      "answer": 0,
+      "explain": "Destructive action တိုင်းမှာ 'ဖျက်ရင် ဘာပျောက်မလဲ' ကို အရင် မေးရမယ်။",
+      "optionExplains": [
+        "မှန်တယ် — Monday မှာ ဒါတွေ မစစ်ခဲ့လို့ production data ပျောက်လုနီးပါး ဖြစ်ခဲ့တာ။ RBAC နဲ့ delete permission ကန့်သတ်တာကလည်း တွဲထားရမယ်။",
+        "နာမည်က အထောက်အကူ ဖြစ်နိုင်ပေမယ့် တကယ့် အသုံးပြုမှုကို မပြဘူး။ 'do-not-delete' label က အပို ကာကွယ်မှုပဲ။",
+        "Namespace က နေရာကိုပဲ ပြတယ်၊ data အရေးကြီးမှုကို မပြဘူး။ Production namespace ဆိုရင်တော့ သတိပိုထားရမယ်။",
+        "Size ကြီးတာက disk ပြည့်တဲ့ အကြောင်းရင်း ဖြစ်နိုင်ပေမယ့် ဖျက်သင့်/မဖျက်သင့်ကို မဆုံးဖြတ်ဘူး။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Reclaim Policy",
-      "question": "reclaimPolicy: Retain ရဲ့ အားနည်းချက်က?",
+      "question": "Retain policy ထားပြီး တစ်နှစ်ကြာတော့ orphan disk ၂၀ ကျန်နေတယ်။ အမှန်ဆုံး တုံ့ပြန်မှုက?",
       "options": [
-        "နှေးတယ်",
-        "Pod မတက်ဘူး",
-        "မသုံးတဲ့ disk တွေ ကျန်နေပြီး ကုန်ကျစရိတ် တက်နိုင်တယ်၊ လက်နဲ့ ရှင်းရတယ်",
-        "Data ပျောက်တယ်"
+        "Delete policy ကို ပြန်ပြောင်းပစ်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "PVC အားလုံး ဖျက်ပစ်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Orphan disk တွေကို စစ်ဆေးပြီး မလိုတာကို လက်နဲ့ ရှင်းတဲ့ process ထားတာဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Disk တွေကို လျစ်လျူရှုထားတာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
       "answer": 2,
-      "explain": "Retain က data ကို ကာကွယ်ပေးပေမယ့် orphan disk တွေ စုလာနိုင်တယ်။ ဒါပေမယ့် disk ဖိုးက data ဆုံးရှုံးမှုထက် အများကြီး နည်းတယ်။"
+      "explain": "Retain ရဲ့ ကုန်ကျစရိတ်က စီမံခန့်ခွဲရတဲ့ အရာပဲ၊ ရှောင်ရမယ့် အရာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Delete ပြန်ပြောင်းတာက Monday အန္တရာယ်ကို ပြန်ခေါ်လာတာပဲ။ Test environment မှာတော့ Delete က သင့်တော်တယ်။",
+        "PVC ဖျက်တာက ပြဿနာကို ပိုဆိုးစေမယ်။ Destructive action ကို အမြဲ သတိထားရမယ်။",
+        "မှန်တယ် — disk တစ်လုံး တစ်လ $5–10 က data ဆုံးရှုံးမှု ထောင်ချီနဲ့ ယှဉ်ရင် မပြောပလောက်ဘူး။ ပုံမှန် ရှင်းလင်းရေး process က အဖြေပဲ။",
+        "လျစ်လျူရှုရင် ကုန်ကျစရိတ် စုလာပြီး ဘယ် disk က အရေးကြီးလဲ မသိတော့ဘူး။ စာရင်းထားပြီး စစ်ရမယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "ConfigMap Env",
-      "question": "ConfigMap ကို env variable အဖြစ် ထည့်ထားပြီး ConfigMap ပြင်လိုက်ရင် pod က ဘာဖြစ်လဲ?",
+      "question": "Rate limit ကို ConfigMap မှာ ပြင်လိုက်ပေမယ့် user တွေ ဆက် ထိနေတယ်၊ config က env အဖြစ် ထည့်ထားတယ်။ ဘာကြောင့်လဲ၊ ဘာလုပ်ရမလဲ?",
       "options": [
-        "အလိုအလျောက် config အသစ် ရတယ်",
-        "Pod က crash ဖြစ်တယ်",
-        "Pod restart မဖြစ်မချင်း config အဟောင်းနဲ့ ဆက် run နေတယ်",
-        "Node က restart ဖြစ်တယ်"
+        "Env က pod start ချိန် snapshot ပဲ၊ pod restart/rollout မဖြစ်မချင်း config အဟောင်းပဲဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "User တွေ cache ကျန်နေလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "ConfigMap က ပျက်နေလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Rate limit က အလုပ်မလုပ်လို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ"
       ],
-      "answer": 2,
-      "explain": "Env က pod start ချိန် snapshot ပဲ။ Config ပြောင်းရင် rollout restart လိုတယ် — ဒါကို မေ့တာ အဖြစ်များဆုံး အမှားပဲ။"
+      "answer": 0,
+      "explain": "Config ရောက်ပုံ mechanism ကို သိမှ 'ပြင်ပြီးပြီ' လို့ ပြောနိုင်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — Wednesday မှာ ဖြစ်ခဲ့တာပဲ။ Checksum annotation က ဒီအဆင့်ကို အလိုအလျောက် ဖြစ်စေတယ်။",
+        "User cache က rate limit နဲ့ မဆိုင်ဘူး၊ server ဘက်က config ပဲ အဓိကပဲ။ Client ပြဿနာနဲ့ server ပြဿနာကို ခွဲရမယ်။",
+        "ConfigMap က ပြင်ပြီးသား ဖြစ်နေတယ်၊ ပြဿနာက pod ထဲ မရောက်တာပဲ။ Source ကို ကြည့်တာက verify မဟုတ်ဘူး။",
+        "Rate limit က အလုပ်လုပ်နေတယ်၊ တန်ဖိုးအဟောင်းနဲ့ လုပ်နေတာပဲ။ Symptom ကို သေချာ ဖတ်ရမယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "ConfigMap Volume",
-      "question": "ConfigMap ကို volume mount လုပ်ထားရင် update က ဘယ်လို ရောက်လဲ?",
+      "question": "ConfigMap ကို volume mount လုပ်ထားတယ်၊ ဒါပေမယ့် subPath သုံးထားတယ်။ Config ပြင်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "ဘယ်တော့မှ မရောက်ဘူး",
-        "Kubelet က file ကို အချိန်နဲ့အမျှ sync လုပ်ပေးတယ်၊ ဒါပေမယ့် app က ပြန်ဖတ်မှ အကျိုးရှိတယ်",
-        "Pod အသစ် ဆောက်မှ ရောက်တယ်",
-        "ချက်ချင်း ရောက်တယ်"
+        "subPath သုံးထားရင် update မရောက်ဘူး၊ pod restart လိုတယ်လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "File က အလိုအလျောက် update ဖြစ်မယ်ဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "App က ချက်ချင်း reload လုပ်မယ် — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Kubelet က error ပြမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု"
       ],
-      "answer": 1,
-      "explain": "Mount file က update ဖြစ်တယ် (မိနစ်ပိုင်း ကြာနိုင်)၊ ဒါပေမယ့် app က reload မလုပ်ရင် အလကားပဲ။ subPath သုံးရင် update လုံးဝ မရောက်ဘူး။"
+      "answer": 0,
+      "explain": "subPath က mount update ကို ပိတ်ထားတဲ့ ထောင်ချောက်ပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် config mount မှာ subPath ကို သတိထားရတာ။ App က file ကို ပြန်ဖတ်ဖို့လည်း လိုသေးတယ်။",
+        "ပုံမှန် mount ဆိုရင် kubelet က sync လုပ်ပေးတယ်၊ subPath က ခြွင်းချက်ပဲ။ ဒီကွာခြားချက်ကို မသိရင် Wednesday အမှား ပြန်ဖြစ်မယ်။",
+        "App reload က mount update ရောက်မှ အဓိပ္ပာယ်ရှိတယ်။ နှစ်ဆင့်လုံး လိုတယ်။",
+        "Kubelet က error မပြဘူး၊ တိတ်တဆိတ် update မလုပ်တာပဲ။ ဒါကြောင့် verify လုပ်ဖို့ လိုတာ။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Checksum Pattern",
-      "question": "Pod template မှာ config checksum annotation ထည့်တာရဲ့ ရည်ရွယ်ချက်က?",
+      "question": "Pod template မှာ checksum/config annotation ထည့်ထားတယ်။ ConfigMap ပြင်လိုက်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Log လျှော့ဖို့",
-        "အလှဆင်ဖို့",
-        "Config ပြောင်းရင် template hash ပြောင်းပြီး Deployment က အလိုအလျောက် rolling update လုပ်ဖို့",
-        "Disk သက်သာဖို့"
+        "ConfigMap က lock ဖြစ်သွားမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "ဘာမှ မဖြစ်ဘူး၊ annotation က အလှဆင်တာပဲလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Pod တွေ အကုန် တစ်ပြိုင်နက် သေမယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Template hash ပြောင်းပြီး Deployment က rolling update အလိုအလျောက် လုပ်မယ်လို့ သတ်မှတ်တာ"
       ],
-      "answer": 2,
-      "explain": "လူမေ့တတ်တဲ့ restart အဆင့်ကို mechanism ထဲ ထည့်လိုက်တာ။ Helm chart တွေမှာ standard pattern ပဲ။"
+      "answer": 3,
+      "explain": "လူမေ့တတ်တဲ့ restart အဆင့်ကို mechanism ထဲ ထည့်လိုက်တာပဲ။",
+      "optionExplains": [
+        "ConfigMap က ပြင်လို့ရနေတုန်းပဲ၊ annotation က သူ့ hash ကိုပဲ မှတ်ထားတာ။",
+        "Annotation ကိုယ်တိုင်က မလုပ်ဘူး၊ template ပြောင်းသွားလို့ Deployment က တုံ့ပြန်တာပဲ။ Mechanism ကို နားလည်ရမယ်။",
+        "Rolling update က တစ်လုံးချင်း လဲတာပဲ၊ အကုန် တစ်ပြိုင်နက် မသေဘူး။ Strategy setting က ဒါကို ထိန်းတယ်။",
+        "မှန်တယ် — Helm chart တွေမှာ standard pattern ပဲ။ maxUnavailable 0 နဲ့ တွဲရင် user မထိဘူး။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Secrets",
-      "question": "Kubernetes Secret ထဲက base64 က ဘာလဲ?",
+      "question": "Secret YAML ကို base64 encode လုပ်ပြီး private Git repo ထဲ commit လုပ်လိုက်တယ်။ ဘာအန္တရာယ် ရှိနေသေးလဲ?",
       "options": [
-        "Compression",
-        "Hashing",
-        "Encoding သက်သက်ပဲ — ဘယ်သူမဆို decode လုပ်နိုင်တယ်",
-        "Encryption"
+        "Base64 က encryption တစ်မျိုး ဖြစ်လို့ လုံခြုံတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Git က secret ကို အလိုအလျောက် ဖျက်ပေးတယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Private မို့ လုံခြုံတယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Base64 က encoding ပဲ၊ repo ဖတ်နိုင်သူ ဘယ်သူမဆို decode လုပ်နိုင်ပြီး clone copy တွေ ပျံ့နေတယ်လို့ သတ်မှတ်တာ"
       ],
-      "answer": 2,
-      "explain": "Base64 က လုံခြုံမှု လုံးဝ မပေးဘူး။ Git ထဲ ထည့်ရင် Sealed Secrets/SOPS လို encryption လိုတယ်။"
+      "answer": 3,
+      "explain": "Base64 က လုံခြုံမှု လုံးဝ မပေးဘူး။",
+      "optionExplains": [
+        "Base64 က key မလိုဘဲ ပြောင်းပြန် လုပ်လို့ရတယ်၊ encryption မဟုတ်ဘူး။ ဒါက အဖြစ်များဆုံး နားလည်မှု အမှားပဲ။",
+        "Git က secret scanning သတိပေးနိုင်ပေမယ့် အလိုအလျောက် မဖျက်ဘူး။ History ထဲ ရောက်ပြီးရင် rotate လုပ်ရမယ်။",
+        "Private က access ကို ကန့်သတ်ပေမယ့် ဖတ်နိုင်သူတိုင်းက secret ကို ရတယ်။ Friday မှာ ဖြစ်ခဲ့တာပဲ။",
+        "မှန်တယ် — Sealed Secrets/SOPS နဲ့ encrypt လုပ်ပြီးမှ Git ထဲ ထည့်ရတယ်။ Pre-commit hook က တားဆီးမှု အလွှာပဲ။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Secret Leak",
-      "question": "Secret ကို Git ထဲ commit မိသွားရင် မှန်တဲ့ တုံ့ပြန်မှုက?",
+      "question": "Secret က Git history ထဲ ရောက်သွားပြီ။ Commit ကို ဖျက်ပြီး force push လုပ်လိုက်ရင် လုံလောက်လား?",
       "options": [
-        "Repo ကို private လုပ်တာ",
-        "Secret ကို compromised လို့ သတ်မှတ်ပြီး ချက်ချင်း rotate လုပ်တာ",
-        "ဘာမှ မလုပ်တာ",
-        "Commit ကို ဖျက်လိုက်ရုံပဲ"
+        "လုံလောက်တယ်၊ history က သန့်သွားပြီ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "မလုံလောက်ဘူး — clone လုပ်ထားတဲ့ copy တွေကို ပြန်ယူလို့ မရလို့ secret ကို rotate လုပ်ရမယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Password ကို ရှည်အောင် လုပ်ရင် လုံလောက်တယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Repo ကို private လုပ်ရင် လုံလောက်တယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ"
       ],
       "answer": 1,
-      "explain": "Clone လုပ်ထားတဲ့ copy တွေကို ပြန်ယူလို့ မရဘူး။ History ဖျက်တာက မလုံလောက်ဘူး၊ rotate လုပ်မှ အသစ် ဖြစ်တယ်။"
+      "explain": "Leaked secret = compromised secret ပဲ။",
+      "optionExplains": [
+        "History ရှင်းတာက နောင် clone တွေအတွက်ပဲ ကောင်းတယ်၊ ရောက်သွားပြီးသား copy က ကျန်နေတယ်။ Week 29 image secret သင်ခန်းစာနဲ့ အတူတူပဲ။",
+        "မှန်တယ် — rotate လုပ်မှ အဟောင်း secret က သုံးမရ ဖြစ်သွားမယ်။ History ရှင်းတာက အပို အဆင့်ပဲ။",
+        "Password အသစ် ရှည်တာက ကောင်းပေမယ့် အဟောင်းကို invalid မလုပ်ရင် အန္တရာယ် ကျန်နေတယ်။ Rotate ဆိုတာ အဟောင်းကို ပယ်ဖျက်တာပါ ပါတယ်။",
+        "Private လုပ်တာက အနာဂတ် access ကိုပဲ ကန့်သတ်တယ်၊ ရသွားပြီးသားကို မထိဘူး။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Secret Storage",
-      "question": "etcd ထဲမှာ Secret က default အနေနဲ့ ဘယ်လို သိမ်းထားလဲ?",
+      "question": "etcd ထဲမှာ Secret က default အနေနဲ့ ဘယ်လို သိမ်းထားလဲ၊ ဘာလုပ်ရမလဲ?",
       "options": [
-        "Encryption at rest မဖွင့်ထားရင် base64 plain အတိုင်းပဲ",
-        "အမြဲ encrypted",
-        "Hash လုပ်ထားတယ်",
-        "မသိမ်းဘူး"
+        "Hash လုပ်ထားတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Encryption at rest မဖွင့်ထားရင် base64 plain အတိုင်းပဲဆိုတဲ့ အချက်ပဲ",
+        "အမြဲ encrypted ဖြစ်နေတယ် — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Secret က etcd မှာ မသိမ်းဘူးလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
       ],
-      "answer": 0,
-      "explain": "Encryption at rest ကို သီးခြား ဖွင့်ရတယ်။ Managed cluster တွေမှာ provider က စီမံပေးတတ်ပေမယ့် စစ်ကြည့်ပါ။"
+      "answer": 1,
+      "explain": "Secret လုံခြုံမှုက encryption + RBAC နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "Hash လုပ်ရင် app က မူရင်း password ကို ပြန်မရတော့ဘူး၊ Secret က ပြန်ဖတ်လို့ရတဲ့ ပုံစံပဲ။ Password hashing က app အဆင့်ကိစ္စပဲ။",
+        "မှန်တယ် — 'ဘယ်သူတွေ ဖတ်နိုင်လဲ' ဆိုတဲ့ မေးခွန်းက Git, etcd, namespace exec သုံးနေရာလုံးကို ကြည့်ရတယ်။",
+        "Managed cluster တချို့မှာ provider က စီမံပေးတတ်ပေမယ့် စစ်ကြည့်ရမယ်၊ အာမခံချက် မဟုတ်ဘူး။ Default ကို မယုံရဘူး။",
+        "Secret က etcd ထဲမှာ သိမ်းထားတာပဲ၊ ဒါကြောင့် etcd backup ကလည်း secret လို ကာကွယ်ရတယ်။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Resource Requests",
-      "question": "CPU request က ဘာအတွက် သုံးလဲ?",
+      "question": "Pod က Pending ဖြစ်နေတယ်၊ node မှာ CPU အမှန်တကယ် သုံးစွဲမှုက နည်းနေတယ်။ ဖြစ်နိုင်တဲ့ အကြောင်းရင်းက?",
       "options": [
-        "အမြင့်ဆုံး ကန့်သတ်ချက်",
-        "Scheduler က node ရွေးတဲ့အခါ အာမခံပေးတဲ့ ပမာဏ",
-        "Bill တွက်ဖို့",
-        "Log အတွက်"
+        "CPU သုံးစွဲမှု နည်းလို့ pod မတက်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Pod ရဲ့ CPU request ပေါင်းလဒ်က node allocatable ကို ပြည့်နေလို့ scheduler က မချပေးနိုင်တာဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Image က ကြီးလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Service မရှိလို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
       "answer": 1,
-      "explain": "Request က scheduling guarantee ပဲ။ Node မှာ request တွေ ပေါင်းလို့ ပြည့်ရင် pod အသစ် တင်လို့ မရဘူး (Pending)။"
+      "explain": "Scheduler က အမှန်တကယ် သုံးစွဲမှုကို မကြည့်ဘူး၊ request ကို ကြည့်တယ်။",
+      "optionExplains": [
+        "သုံးစွဲမှုနည်းတာက pod တက်ဖို့ အကြောင်းရင်း ဖြစ်သင့်တယ်၊ မတက်တာက request စာရင်းကြောင့်ပဲ။ ဒီကွာခြားချက်က အရေးကြီးတယ်။",
+        "မှန်တယ် — request က scheduling guarantee ပဲ။ Request ကို အလွန်အကျွံ ထားရင် resource ဖြုန်းတီးမှု ဖြစ်တယ်။",
+        "Image size က pull အချိန်ကိုပဲ ထိတယ်၊ scheduling ကို မထိဘူး။ ImagePullBackOff က သီးခြား symptom ပဲ။",
+        "Service က traffic အတွက်ပဲ၊ pod တက်တာနဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Resource Limits",
-      "question": "Memory limit ကျော်သွားရင် ဘာဖြစ်လဲ?",
+      "question": "Memory limit ကို 512Mi ထားထားတယ်၊ app က 600Mi သုံးဖို့ ကြိုးစားတယ်။ ဘာဖြစ်မလဲ?",
       "options": [
-        "Pod က နှေးသွားတယ်",
-        "CPU throttling",
-        "Container က OOMKilled ဖြစ်တယ် (exit 137)",
-        "ဘာမှ မဖြစ်ဘူး"
+        "Container က OOMKilled ဖြစ်မယ် (exit 137)ဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "Node က RAM ထပ်ပေးမယ်ဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ",
+        "CPU throttling ဖြစ်မယ်ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "App က နှေးသွားမယ်ဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ"
       ],
-      "answer": 2,
-      "explain": "Memory က compressible မဟုတ်လို့ ကျော်ရင် သတ်ပစ်တယ်။ CPU limit ကျော်ရင်တော့ throttling နဲ့ နှေးသွားရုံပဲ။"
+      "answer": 0,
+      "explain": "Memory က compressible မဟုတ်လို့ ကျော်ရင် သတ်ပစ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် memory limit ကို တကယ် သုံးတာထက် အနည်းငယ် ပိုထားရတာ။ Leak ရှိရင်တော့ limit တိုးတာက အချိန်ဆွဲတာပဲ။",
+        "Limit က မျက်နှာကျက်ပဲ၊ node က ကျော်ခွင့် မပေးဘူး။ Request က အာမခံချက်ဖြစ်ပြီး limit က ကန့်သတ်ချက်ပဲ။",
+        "Throttling က CPU limit ကျော်ရင် ဖြစ်တာပဲ။ Resource နှစ်မျိုးရဲ့ behavior က မတူဘူး။",
+        "နှေးတာက CPU throttling ရဲ့ ရလဒ်ပဲ၊ memory က သတ်ပစ်တယ်။ ဒီကွာခြားချက်က Week 34 exit code နဲ့ ဆက်တယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "CPU Limits",
-      "question": "CPU limit ကျော်ရင် ဘာဖြစ်လဲ?",
+      "question": "CPU limit ကို အရမ်းနိမ့်အောင် ထားလိုက်တယ်။ App က ဘာဖြစ်မလဲ?",
       "options": [
-        "Node crash ဖြစ်တယ်",
-        "Throttling — CPU အချိန် လျှော့ချခံရပြီး နှေးသွားတယ်",
-        "Pod ဖျက်ခံရတယ်",
-        "OOMKilled"
+        "Node crash ဖြစ်မယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "OOMKilled ဖြစ်မယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Throttling ကြောင့် နှေးသွားပြီး latency တက်မယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Pod က ဖျက်ခံရမယ်ဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ"
       ],
-      "answer": 1,
-      "explain": "CPU က မျှဝေသုံးလို့ ရတဲ့ resource မို့ throttling ပဲ ဖြစ်တယ်။ ဒါကြောင့် CPU limit ကို သတိထားပြီး ထားရတယ် — မလိုဘဲ ထားရင် latency တက်တယ်။"
+      "answer": 2,
+      "explain": "CPU က မျှဝေသုံးလို့ရတဲ့ resource မို့ throttling ပဲ ဖြစ်တယ်။",
+      "optionExplains": [
+        "Node က crash မဖြစ်ဘူး၊ throttling က container အဆင့်မှာပဲ အလုပ်လုပ်တယ်။",
+        "OOMKilled က memory limit ကျော်ရင် ဖြစ်တာပဲ။ CPU နဲ့ memory ကို ရောမသွားရဘူး။",
+        "မှန်တယ် — ဒါကြောင့် CPU limit ကို သတိထားပြီး ထားရတာ၊ မလိုဘဲ ထားရင် latency တက်တယ်။ Request ကို မှန်မှန်ထားတာက ပိုအရေးကြီးတတ်တယ်။",
+        "Pod က ဆက် run နေတယ်၊ နှေးသွားရုံပဲ။ Liveness probe က timeout ဖြစ်ရင်တော့ restart ဖြစ်နိုင်တယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "OOMKilled",
-      "question": "Pod တွေ OOMKilled ခဏခဏ ဖြစ်နေရင် စစ်ရမယ့် အရာက?",
+      "question": "Pod တွေ OOMKilled ခဏခဏ ဖြစ်နေတယ်၊ memory limit က 512Mi၊ kubectl top က 500Mi နီးပါး ပြနေတယ်။ အမှန်ဆုံး နောက်အဆင့်က?",
       "options": [
-        "Node အရောင်",
-        "Ingress",
-        "DNS",
-        "Memory limit က app တကယ် သုံးတာထက် နည်းနေလား၊ memory leak ရှိလား"
+        "Pod ကို ဖျက်ပစ်တာ",
+        "Limit ကို 4Gi ကို ချက်ချင်း တိုးပစ်တာ",
+        "CPU limit တိုးတာ",
+        "App ရဲ့ memory သုံးစွဲပုံကို စစ်တာ"
       ],
       "answer": 3,
-      "explain": "kubectl top pod နဲ့ တကယ် သုံးတာ တိုင်းပြီး limit ကို ညှိပါ။ Leak ရှိရင် limit တိုးတာက အချိန်ဆွဲတာပဲ။"
+      "explain": "Limit တိုးတာက leak ကို ဖုံးထားတာပဲ ဖြစ်နိုင်တယ်။",
+      "optionExplains": [
+        "ဖျက်လိုက်ရင် pod အသစ် ပြန်တက်ပြီး တူညီတဲ့ ပြဿနာ ပြန်ဖြစ်မယ်။ အကြောင်းရင်းကို မပြင်ရသေးဘူး။",
+        "ချက်ချင်း တိုးတာက node resource ကို ဖြုန်းပြီး leak ကို ဖျောက်ထားမယ်။ အရေးပေါ် အခြေအနေမှာ ယာယီ တိုးတာကတော့ လက်တွေ့ကျတယ်။",
+        "CPU limit က memory ပြဿနာကို မဖြေရှင်းဘူး။ Resource အမျိုးအစားကို မှန်အောင် ရွေးရမယ်။",
+        "မှန်တယ် — တိုင်းပြီး ညှိတာက အမှန်ဆုံး လမ်းပဲ။ Week 29 docker history သင်ခန်းစာလို တိုင်းပြီးမှ ပြင်ရတယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Backup",
-      "question": "Backup ရှိတယ်ဆိုတာ ဘယ်အချိန်မှာ ယုံကြည်လို့ ရလဲ?",
+      "question": "Backup job က နေ့တိုင်း success ပြနေတယ်၊ ဒါပေမယ့် restore ကို တစ်ခါမှ မစမ်းဖူးဘူး။ Monday လို incident ဖြစ်ရင် ဘာအန္တရာယ် ရှိလဲ?",
       "options": [
-        "Backup job က success ပြရင်",
-        "Disk ကြီးရင်",
-        "Provider က ပြောရင်",
-        "Restore ကို တကယ် စမ်းပြီး data ပြန်ရတာ မြင်ရရင်"
+        "Backup က အလိုအလျောက် restore ဖြစ်မယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Backup က ပျက်နေတာ / မပြည့်စုံတာ / restore မရတာကို incident ဖြစ်မှ သိရမယ်ဆိုတဲ့ အချက်ပဲ",
+        "Job success က data အကုန် ပါတယ်လို့ အာမခံတယ်ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "ဘာအန္တရာယ်မှ မရှိဘူး၊ success ဆိုတာ ရပြီဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ"
       ],
-      "answer": 3,
-      "explain": "Restore မစမ်းတဲ့ backup က မျှော်လင့်ချက်ပဲ။ ဒီ case မှာ backup က ၇ ရက် ဟောင်းနေတာ incident ဖြစ်မှ သိရတယ်။"
+      "answer": 1,
+      "explain": "Restore မစမ်းတဲ့ backup က မျှော်လင့်ချက်ပဲ။",
+      "optionExplains": [
+        "Restore က ကိုယ်တိုင် လုပ်ရတဲ့ အလုပ်ပဲ၊ အလိုအလျောက် မဖြစ်ဘူး။ Procedure ကို စာရွက်ပေါ် ရေးပြီး စမ်းထားရမယ်။",
+        "မှန်တယ် — တစ်ပတ် နာရီဝက် restore စမ်းတာက incident တစ်ခါ ရှောင်နိုင်ရင် အဆရာချီ ပြန်ရတယ်။ ဒါက ဒီအပတ်ရဲ့ အဓိက သင်ခန်းစာတစ်ခုပဲ။",
+        "Job က ဘာတွေ ပါလဲ ဆိုတာ config အပေါ် မူတည်တယ်။ Table တစ်ခု ကျန်နေတာကို restore စမ်းမှ သိရမယ်။",
+        "Success က job ပြီးတယ်လို့ပဲ ပြောတယ်၊ data ပြန်ရမယ်လို့ မပြောဘူး။ Monday မှာ backup က ၇ ရက် ဟောင်းနေတာ incident မှ သိရတယ်။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Stateful Data",
-      "question": "Database pod ကို Deployment အစား StatefulSet သုံးရတဲ့ အကြောင်းက?",
+      "question": "Database ကို Deployment နဲ့ run ထားတယ်၊ replica ၂ ခု ထားလိုက်တယ်။ ဘာပြဿနာ ဖြစ်နိုင်လဲ?",
       "options": [
-        "Pod တစ်ခုချင်းကို တည်ငြိမ်တဲ့ နာမည်/identity နဲ့ ကိုယ်ပိုင် volume ပေးလို့",
-        "Replica ပိုရလို့",
-        "မြန်လို့",
-        "YAML တိုလို့"
+        "ဘာမှ မဖြစ်ဘူး၊ replica များလေ ကောင်းလေဆိုတဲ့ ချဉ်းကပ်မှုက ဒီနေရာမှာ အသင့်တော်ဆုံးလို့ ယူဆတာ",
+        "Service က ခွဲပေးမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Database က မြန်လာမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Pod နှစ်ခုက တူညီတဲ့ volume ကို ရေးဖို့ ကြိုးစားပြီး data ပျက်နိုင်တယ်လို့ ယူဆပြီး ဆုံးဖြတ်တာ"
       ],
-      "answer": 0,
-      "explain": "Stateful workload က identity နဲ့ storage တည်ငြိမ်ဖို့ လိုတယ်။ Deployment pod တွေက အစားထိုးလို့ ရတဲ့ အရာတွေ အတွက်ပဲ။"
+      "answer": 3,
+      "explain": "Stateful workload က identity နဲ့ storage တည်ငြိမ်ဖို့ လိုတယ်။",
+      "optionExplains": [
+        "Stateless app အတွက်တော့ replica များတာက ကောင်းတယ်၊ database အတွက် မဟုတ်ဘူး။ Workload အမျိုးအစားကို ခွဲရမယ်။",
+        "Service က traffic ကိုပဲ ဖြန့်တယ်၊ data consistency ကို မထိန်းဘူး။",
+        "မြန်လာဖို့က read replica စီစဉ်မှုလိုတယ်၊ pod ထပ်ထားရုံနဲ့ မရဘူး။",
+        "မှန်တယ် — Deployment pod တွေက အစားထိုးလို့ရတဲ့ အရာတွေအတွက်ပဲ။ DB replication က သီးခြား စီစဉ်ရတဲ့ ကိစ္စပဲ။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Access Modes",
-      "question": "ReadWriteOnce (RWO) ဆိုတာ ဘာလဲ?",
+      "question": "RWO volume သုံးတဲ့ pod က node အသစ်ကို ရွှေ့ရမယ်။ ဘာဖြစ်နိုင်လဲ?",
       "options": [
-        "Node တစ်ခုတည်းက mount လုပ်ပြီး ဖတ်/ရေး လုပ်နိုင်တယ်",
-        "ဖတ်ပဲ ရတယ်",
-        "တစ်ခါပဲ ရေးနိုင်တယ်",
-        "Node အကုန် ရေးနိုင်တယ်"
+        "Volume က node တစ်ခုတည်းမှာပဲ mount လို့ရလို့ အဟောင်း node ကနေ ခွာပြီး အသစ်မှာ ပြန်ချိတ်ရတာ အချိန်ကြာနိုင်တယ်လို့ သတ်မှတ်တာ",
+        "ချက်ချင်း ရွှေ့သွားမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Data က အလိုအလျောက် copy ဖြစ်မယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Volume က နှစ်နေရာလုံးမှာ တစ်ပြိုင်နက် mount ဖြစ်မယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
       ],
       "answer": 0,
-      "explain": "Cloud disk အများစုက RWO ပဲ။ Pod က တခြား node ကို ရွှေ့ရင် volume က လိုက်ရွှေ့ရလို့ အချိန် ကြာတတ်တယ်။"
+      "explain": "RWO က node တစ်ခုတည်းက mount လုပ်နိုင်တာပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် database pod ကို မကြာခဏ မရွှေ့အောင် စီစဉ်ရတာ။ RWX လိုရင် NFS လို storage လိုတယ်။",
+        "Cloud disk ခွာ/ချိတ်က မိနစ်ပိုင်း ကြာနိုင်တယ်။ ဒါက stateful pod ရွှေ့ရတဲ့ ကုန်ကျစရိတ်ပဲ။",
+        "Data copy က backup/restore process ပဲ၊ volume ရွှေ့တာနဲ့ မတူဘူး။",
+        "RWO က နှစ်နေရာ တစ်ပြိုင်နက် မရဘူး၊ အဲဒါ RWX ရဲ့ အလုပ်ပဲ။ Access mode တွေကို ခွဲသိရမယ်။"
+      ]
     },
     {
       "id": "q18",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "ConfigMap ပြင်လိုက်ရင် Kubernetes က pod တွေကို အလိုအလျောက် restart လုပ်ပေးတယ်။",
+      "type": "mcq",
+      "topic": "Config rollout scope",
+      "question": "'ConfigMap ပြင်လိုက်ရင် Kubernetes က pod တွေကို အလိုအလျောက် restart လုပ်ပေးတယ်' ဆိုတဲ့ အပြောကို ပြင်ပါ။",
       "options": [
-        "True",
-        "False"
+        "မှန်တယ် — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Env config ဆိုရင် အလိုအလျောက် ရောက်တယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "မှားတယ် — default အနေနဲ့ မလုပ်ပေးဘူးဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "ConfigMap ပြင်ရင် node restart ဖြစ်တယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ"
       ],
-      "answer": 1,
-      "explain": "False။ Default အနေနဲ့ မလုပ်ပေးဘူး။ Checksum annotation ဒါမှမဟုတ် rollout restart ကိုယ်တိုင် စီစဉ်ရတယ်။"
+      "answer": 2,
+      "explain": "There is no magic — config ရောက်ပုံက mechanism အပေါ် မူတည်တယ်။",
+      "optionExplains": [
+        "Wednesday မှာ ဒီယုံကြည်မှုကြောင့် rate limit မပြောင်းခဲ့တာပဲ။ Volume mount ဆိုရင်တော့ file က update ဖြစ်တယ်။",
+        "Env က snapshot ပဲ၊ အလိုအလျောက် မရောက်ဘူး။ Mount file ကမှ sync ဖြစ်တာ။",
+        "မှန်တယ် — ဒါက အမှား သုံးခုရဲ့ ဘုံ root cause ပဲ၊ mechanism ကို မသိဘဲ အလိုအလျောက် ဖြစ်မယ်လို့ ထင်တာ။",
+        "Node restart က config ပြင်တာနဲ့ မဆိုင်ဘူး။ Pod အဆင့်မှာပဲ ကိစ္စ ပြီးတယ်။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Private Git repo ထဲမှာ plain secret ထည့်တာ လုံခြုံတယ်။",
+      "type": "mcq",
+      "topic": "Secret in private repo",
+      "question": "'Private repo ထဲမှာ plain secret ထည့်တာ လုံခြုံတယ်' ဆိုတဲ့ အပြောကို ပြင်ပါ။",
       "options": [
-        "True",
-        "False"
+        "GitHub က ကာကွယ်ပေးတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "မှားတယ် — repo ဖတ်နိုင်သူ အကုန် secret ရပြီး clone copy တွေ ပျံ့နေလို့ encrypt လုပ်ပြီးမှ ထည့်ရတယ်လို့ သတ်မှတ်တာ",
+        "Secret က base64 မို့ လုံခြုံတယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "မှန်တယ်၊ private က လုံခြုံတယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ"
       ],
       "answer": 1,
-      "explain": "False။ Repo ဖတ်နိုင်သူ အကုန် secret ရတယ်၊ clone copy တွေလည်း ပျံ့နေတယ်။ Encrypt လုပ်ပြီးမှ ထည့်ပါ။"
+      "explain": "Private က access ကန့်သတ်မှုပဲ၊ encryption မဟုတ်ဘူး။",
+      "optionExplains": [
+        "GitHub secret scanning က သတိပေးနိုင်ပေမယ့် ကာကွယ်မှု အပြည့်အဝ မဟုတ်ဘူး။ ကိုယ့် process က အဓိကပဲ။",
+        "မှန်တယ် — Sealed Secrets/SOPS/External Secrets က မှန်တဲ့ လမ်းတွေပဲ။ တစ်ခုချင်းမှာ trade-off ရှိတယ်။",
+        "Base64 က encoding ပဲ၊ ဘယ်သူမဆို decode လုပ်နိုင်တယ်။ ဒါကို မမေ့ရဘူး။",
+        "Friday အမှားက ဒီယုံကြည်မှုကြောင့်ပဲ။ ဖတ်နိုင်သူ စာရင်းကို ချပြနိုင်မှ လုံခြုံတယ်လို့ ပြောနိုင်တယ်။"
+      ]
     },
     {
       "id": "q20",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "Config အသစ် ရောက်မရောက် verify လုပ်ဖို့ အကောင်းဆုံးနည်းက?",
+      "question": "Config အသစ် ရောက်မရောက် verify လုပ်ဖို့ အကောင်းဆုံးနည်းက ဘာလဲ၊ ဘာကြောင့်လဲ?",
       "options": [
-        "Deploy log ကြည့်တာ",
-        "Pod ထဲ exec ဝင်ပြီး env/file ကို တကယ် ကြည့်တာ",
-        "စောင့်ကြည့်တာ",
-        "ConfigMap ကို ကြည့်တာ"
+        "ConfigMap ကို ကြည့်တာ — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "စောင့်ကြည့်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Deploy log ကြည့်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Pod ထဲ exec ဝင်ပြီး env/file တန်ဖိုးကို တကယ် ကြည့်တာ— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
-      "answer": 1,
-      "explain": "Source ကို ကြည့်တာက ရောက်ပြီလို့ မဆိုလိုဘူး။ Pod ထဲက တကယ့် တန်ဖိုးကို ကြည့်မှ verify ဖြစ်တယ်။"
+      "answer": 3,
+      "explain": "Verify မလုပ်တဲ့ change က change မဟုတ်ဘူး၊ မျှော်လင့်ချက်ပဲ။",
+      "optionExplains": [
+        "ConfigMap က source ပဲ၊ pod ထဲ ရောက်မရောက် မပြဘူး။ Wednesday မှာ ဒီလိုပဲ ထင်ခဲ့တာ။",
+        "စောင့်ကြည့်တာက user complaint ကို စောင့်တာနဲ့ အတူတူပဲ။ Active verify က ပိုမြန်ပြီး သေချာတယ်။",
+        "Log က deploy ဖြစ်တယ်လို့ ပြနိုင်ပေမယ့် config တန်ဖိုးကို မပြဘူး။ အထောက်အထားက တိုက်ရိုက် ကြည့်တာပဲ။",
+        "မှန်တယ် — Harry ရဲ့ မေးခွန်းက ဒါပဲ။ Pod အသစ်တွေ တက်လာတာ မြင်ရမှ ပြီးတယ်လို့ team စည်းမျဉ်း ချခဲ့တယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "RBAC",
-      "question": "Production PVC delete permission ကို admin ပဲ ပေးတာရဲ့ အကြောင်းက?",
+      "question": "Production PVC delete permission ကို admin ပဲ ပေးထားတယ်။ ဒါက ဘာကို လျှော့ပေးပြီး ဘာကုန်ကျစရိတ် ရှိလဲ?",
       "options": [
-        "Destructive action ကို လူနည်းနည်းပဲ လုပ်နိုင်အောင် ကန့်သတ်ပြီး မှားဖျက်တာ လျှော့ဖို့",
-        "အလုပ်ရှုပ်စေဖို့",
-        "Speed အတွက်",
-        "Kubernetes က တောင်းဆိုလို့"
+        "မှားဖျက်နိုင်ခြေကို လျှော့ပေးတယ်",
+        "Kubernetes က တောင်းဆိုလို့ လုပ်ရတယ်",
+        "အလုပ်ရှုပ်စေရုံပဲ",
+        "Speed ကို လျှော့ပေးတယ်"
       ],
       "answer": 0,
-      "explain": "Blast radius လျှော့ချတာပဲ။ ဖျက်နိုင်သူ နည်းလေ၊ မှားဖျက်နိုင်ခြေ နည်းလေပဲ။"
+      "explain": "Blast radius လျှော့ချတာနဲ့ လုပ်ငန်း နှေးတာကြား trade-off ပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ဖျက်နိုင်သူ နည်းလေ မှားဖျက်နိုင်ခြေ နည်းလေပဲ။ 'do-not-delete' label နဲ့ တွဲရင် ပိုခိုင်တယ်။",
+        "Kubernetes က RBAC ကိရိယာပဲ ပေးတယ်၊ policy က ကိုယ်တိုင် သတ်မှတ်ရတယ်။ Default ကို မယုံရဘူး။",
+        "အလုပ်ရှုပ်တာက ကုန်ကျစရိတ်မှန်ပေမယ့် data ဆုံးရှုံးမှုနဲ့ ယှဉ်ရင် မပြောပလောက်ဘူး။ ကိန်းနဲ့ ယှဉ်ရမယ်။",
+        "Speed လျှော့တာက ရည်ရွယ်ချက် မဟုတ်ဘူး၊ ဘေးထွက် အကျိုးပဲ။ အဓိကက destructive action ကို ကန့်သတ်တာပဲ။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "External Secrets",
-      "question": "External Secrets Operator က ဘာလုပ်ပေးလဲ?",
+      "question": "External Secrets Operator သုံးရင် secret ရဲ့ source of truth က ဘယ်မှာလဲ၊ trade-off က ဘာလဲ?",
       "options": [
-        "Git history ရှင်းပေးတယ်",
-        "Secret တွေ ဖျက်ပေးတယ်",
-        "Cloud secret manager ကနေ secret ဆွဲပြီး Kubernetes Secret အဖြစ် sync လုပ်ပေးတယ်",
-        "Password တွေ ခန့်မှန်းပေးတယ်"
+        "Developer laptop မှာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Git ထဲမှာ၊ trade-off မရှိဘူးလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "etcd ထဲမှာပဲ၊ ဘာမှ မပြောင်းဘူး — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Cloud secret manager မှာ ရှိပြီး operator က Kubernetes Secret အဖြစ် sync လုပ်ပေးတယ်လို့ သတ်မှတ်တာ"
       ],
-      "answer": 2,
-      "explain": "Secret ရဲ့ source of truth ကို cluster အပြင်မှာ ထားပြီး sync လုပ်ပေးတယ်။ Component အပို ထိန်းသိမ်းရတဲ့ trade-off ရှိတယ်။"
+      "answer": 3,
+      "explain": "Secret ကို cluster အပြင်မှာ ထားတာက လုံခြုံမှု အကောင်းဆုံးပဲ။",
+      "optionExplains": [
+        "Laptop မှာ ထားတာက မှတ်တမ်းမရှိ၊ မျှဝေရခက်တဲ့ နည်းပဲ။ GitOps နဲ့လည်း မကိုက်ဘူး။",
+        "Git ထဲ ထည့်တာက Sealed Secrets/SOPS ရဲ့ လမ်းပဲ၊ External Secrets က မဟုတ်ဘူး။ နည်းလမ်းတွေကို ခွဲသိရမယ်။",
+        "Sync ပြီးရင် Kubernetes Secret အဖြစ် etcd ထဲ ရောက်တာမှန်ပေမယ့် source က အပြင်မှာပဲ။ Encryption at rest က ထပ်လိုသေးတယ်။",
+        "မှန်တယ် — rotation/audit က cloud manager မှာ ရပြီး Git ထဲ secret မပါတော့ဘူး။ Component အပိုက ကုန်ကျစရိတ်ပဲ။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Volume Types",
-      "question": "emptyDir volume ရဲ့ သဘောက?",
+      "question": "Database data ကို emptyDir volume မှာ ထားမိတယ်။ Pod restart ဖြစ်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Cloud disk ပဲ",
-        "Backup အတွက်",
-        "အမြဲတမ်း သိမ်းတယ်",
-        "Pod နဲ့အတူ မွေးပြီး pod သေရင် data ပျောက်တယ် — scratch space အတွက်ပဲ"
+        "Data က ဆက်ရှိနေမယ်",
+        "Backup က ပြန်ဖြည့်ပေးမယ်",
+        "Pod နဲ့အတူ data ပျောက်သွားမယ်",
+        "Data က PVC ကို အလိုအလျောက် ရွှေ့သွားမယ်"
       ],
-      "answer": 3,
-      "explain": "emptyDir က ယာယီ နေရာပဲ။ Database data ကို emptyDir မှာ ထားမိရင် pod restart တိုင်း data ပျောက်မယ်။"
+      "answer": 2,
+      "explain": "emptyDir က pod သက်တမ်းနဲ့ပဲ တည်ရှိတယ်။",
+      "optionExplains": [
+        "emptyDir က node ပေါ်က ယာယီ နေရာပဲ၊ pod သေရင် ပျောက်တယ်။ Container restart မှာတော့ ကျန်နိုင်ပေမယ့် pod အသစ်မှာ မကျန်ဘူး။",
+        "Backup က စီစဉ်ထားမှ ရှိပြီး restore က ကိုယ်တိုင် လုပ်ရတယ်။ emptyDir data က backup ထဲ ပါချင်မှ ပါမယ်။",
+        "မှန်တယ် — stateful data အတွက် PVC က လိုအပ်တယ်။ Volume type ရွေးချယ်မှုက data သက်တမ်းကို ဆုံးဖြတ်တယ်။",
+        "အလိုအလျောက် ရွှေ့တဲ့ mechanism မရှိဘူး။ Magic မရှိဘူးဆိုတာ ဒီအပတ်ရဲ့ အနှစ်ပဲ။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Cost Trade-off",
-      "question": "Retain policy ကြောင့် ကျန်တဲ့ disk က တစ်လ $8 ကုန်ပြီး data ဆုံးရှုံးမှုက $2,000 တန်ရင် ဆုံးဖြတ်ချက်က?",
+      "question": "Retain disk က တစ်လ $8 ကုန်ပြီး data ဆုံးရှုံးမှုက $2,000 တန်တယ်။ ဆုံးဖြတ်ချက်နဲ့ အကြောင်းရင်းက?",
       "options": [
-        "Backup မယူနဲ့",
-        "Disk မသုံးနဲ့",
-        "Retain က တန်တယ် — ကာကွယ်မှု ကုန်ကျစရိတ်က ဆုံးရှုံးမှုထက် အများကြီး နည်းတယ်",
-        "Delete ပဲ သုံး"
+        "Backup မယူတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Delete သုံးတာ၊ $8 သက်သာလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Retain သုံးတာ — ကာကွယ်မှု ကုန်ကျစရိတ်က ဆုံးရှုံးမှုထက် အများကြီး နည်းလို့လို့ သတ်မှတ်တာ",
+        "Disk မသုံးတာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ကို အဓိက ထားတာ"
       ],
       "answer": 2,
-      "explain": "ကိန်းနဲ့ ယှဉ်ရင် ရှင်းတယ်။ ဈေးပေါတဲ့ ကာကွယ်မှုကို ဈေးကြီးတဲ့ ဆုံးရှုံးမှုနဲ့ မလဲနဲ့။"
+      "explain": "ဈေးပေါတဲ့ ကာကွယ်မှုကို ဈေးကြီးတဲ့ ဆုံးရှုံးမှုနဲ့ မလဲရဘူး။",
+      "optionExplains": [
+        "Backup မယူတာက အန္တရာယ်ကို ပိုကြီးစေတယ်။ Retain နဲ့ backup က အလွှာမတူတဲ့ ကာကွယ်မှုတွေပဲ။",
+        "$8 သက်သာဖို့ $2,000 အန္တရာယ် ယူတာက ကိန်းအရ မတန်ဘူး။ Test environment မှာတော့ Delete က သင့်တော်တယ်။",
+        "မှန်တယ် — ဒါက ကိန်းနဲ့ ဆုံးဖြတ်ရမယ့် ကိစ္စပဲ။ Orphan disk ရှင်းလင်းရေး process နဲ့ တွဲထားရမယ်။",
+        "Disk မသုံးရင် database က run လို့ မရဘူး။ Stateful data က နေရာ လိုတယ်။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
       "topic": "Secret Rotation",
-      "question": "Secret rotate လုပ်တဲ့အခါ မမေ့ရမယ့် အဆင့်က?",
+      "question": "Secret ကို rotate လုပ်ပြီးပြီ၊ ဒါပေမယ့် app က password အဟောင်းနဲ့ ဆက် ချိတ်နေတယ်။ ဘာကျန်နေတာလဲ?",
       "options": [
-        "Git commit လုပ်တာ",
-        "User တွေကို အသိပေးတာ",
-        "App pod တွေကို restart/rollout လုပ်ပြီး အသစ် ရောက်တာ verify လုပ်တာ",
-        "Password အသစ် ဆောက်တာ"
+        "User တွေကို အသိပေးဖို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Git commit လုပ်ဖို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "App pod တွေကို restart/rollout လုပ်ပြီး အသစ် ရောက်တာ verify လုပ်ဖို့— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Password အသစ် ဆောက်ဖို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
       "answer": 2,
-      "explain": "Secret ပြောင်းရုံနဲ့ env အဖြစ် ထည့်ထားတဲ့ pod တွေက အဟောင်းနဲ့ ဆက် run နေမယ်။ Config သင်ခန်းစာက secret မှာလည်း အတူတူပဲ။"
+      "explain": "Config သင်ခန်းစာက secret မှာလည်း အတူတူပဲ။",
+      "optionExplains": [
+        "အသိပေးတာက အပိုအလုပ်ပဲ၊ technical ပြဿနာကို မဖြေရှင်းဘူး။ Maintenance window အသိပေးတာကတော့ ကောင်းတဲ့ အကျင့်ပဲ။",
+        "Commit က secret ကို Git ထဲ ထည့်တာပဲ ဖြစ်ပြီး အန္တရာယ် ထပ်ဖြစ်မယ်။ Sealed/encrypted ဆိုရင်တော့ တခြားကိစ္စပဲ။",
+        "မှန်တယ် — rotate က အဆင့်တွေ အစုံပါမှ ပြီးတယ်။ အဟောင်း password ကို ပယ်ဖျက်တာကလည်း နောက်ဆုံး အဆင့်ပဲ။",
+        "Password အသစ် ဆောက်ပြီးသားမို့ rotate လုပ်နိုင်ခဲ့တာပဲ။ ကျန်တာက pod တွေဆီ ရောက်ဖို့ပဲ။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
       "topic": "Pending Pod",
-      "question": "PVC က Pending ဖြစ်နေပြီး pod မတက်ရင် အကြောင်းရင်း ဖြစ်နိုင်တာက?",
+      "question": "PVC က Pending ဖြစ်နေပြီး pod မတက်ဘူး။ အရင်ဆုံး စစ်ရမယ့်အရာက?",
       "options": [
-        "Ingress မှားတာ",
-        "Label မှားတာ",
-        "CPU များနေတာ",
-        "StorageClass မရှိတာ ဒါမှမဟုတ် provisioner က disk ဆောက်မရတာ"
+        "Ingress ကို စစ်တာဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ",
+        "Label ပြင်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "CPU တိုးတာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "kubectl describe pvc နဲ့ events ကြည့်တာဆိုတဲ့ ချဉ်းကပ်မှုပဲ"
       ],
       "answer": 3,
-      "explain": "kubectl describe pvc က events မှာ အကြောင်းရင်း ပြတယ်။ StorageClass နာမည် မှားတာက အဖြစ်များတယ်။"
+      "explain": "Events က အကြောင်းရင်းကို တိုက်ရိုက် ပြတယ်။",
+      "optionExplains": [
+        "Ingress က traffic အလွှာပဲ၊ storage ပြဿနာနဲ့ မဆိုင်ဘူး။ အလွှာခွဲပြီး စစ်ရမယ်။",
+        "Label က Service selector အတွက်ပဲ အဓိက ဖြစ်တယ်။ PVC binding က label နဲ့ မဆိုင်ဘူး။",
+        "CPU က pod scheduling ကို ထိနိုင်ပေမယ့် PVC Pending က storage ပြဿနာပဲ။ Symptom ကို ခွဲသိရမယ်။",
+        "မှန်တယ် — StorageClass နာမည် မှားတာက အဖြစ်အများဆုံးပဲ။ Week 34 describe အကျင့်နဲ့ အတူတူပဲ။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
       "topic": "Principle",
-      "question": "အမှား သုံးခုလုံးရဲ့ ဘုံ root cause က?",
+      "question": "အမှား သုံးခုလုံး (PVC ဖျက်တာ၊ config မရောက်တာ၊ secret Git ထဲ ထည့်တာ) ရဲ့ ဘုံ root cause က?",
       "options": [
-        "Mechanism ကို မသိဘဲ 'အလိုအလျောက် ဖြစ်မှာပဲ' လို့ ထင်ခဲ့တာ",
-        "VPS က နှေးလို့",
-        "Team က ပျင်းလို့",
-        "Kubernetes က ခက်လို့"
+        "VPS က နှေးလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Mechanism ကို မသိဘဲ 'အလိုအလျောက် ဖြစ်မှာပဲ' လို့ ထင်ခဲ့တာဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Team က ပျင်းလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Kubernetes က ခက်လို့ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
-      "answer": 0,
-      "explain": "There is no magic။ အရာတိုင်းရဲ့ mechanism ကို မေးတဲ့ အကျင့်က ဒီအမှားတွေ အကုန်လုံးကို ကာကွယ်ပေးတယ်။"
+      "answer": 1,
+      "explain": "There is no magic — mechanism ကို မေးတဲ့ အကျင့်က အမှားတွေကို ကာကွယ်တယ်။",
+      "optionExplains": [
+        "VPS အမြန်နှုန်းက ဒီအမှားတွေနဲ့ မဆိုင်ဘူး။ အကြောင်းရင်းက နားလည်မှုပဲ။",
+        "မှန်တယ် — သုံးခုလုံးက ထင်မြင်ချက်နဲ့ တကယ့် mechanism ကွာခြားမှုပဲ။ ဒါက ဒီအပတ်ရဲ့ အနှစ်ပဲ။",
+        "လူကို အပြစ်တင်တာက Knight သင်ခန်းစာအတိုင်း မလုံလောက်ဘူး။ System/process ကို ပြင်ရမယ်။",
+        "Kubernetes က ရှုပ်ထွေးတာမှန်ပေမယ့် mechanism ကို မေးရင် ရှောင်နိုင်တဲ့ အမှားတွေပဲ။ Tool ကို အပြစ်တင်တာက မဖြေရှင်းဘူး။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
       "topic": "In Your World",
-      "question": "VPN panel database backup အတွက် အမှန်ဆုံး အလေ့အထက?",
+      "question": "VPN panel database backup အတွက် အမှန်ဆုံး အလေ့အထက ဘာလဲ၊ provider snapshot တစ်ခုတည်းက ဘာကြောင့် မလုံလောက်တာလဲ?",
       "options": [
-        "Provider snapshot တစ်ခုတည်း အားကိုး",
-        "Backup ကို cluster/VPS အပြင်မှာ ထားပြီး restore ကို စမ်းကြည့်တာ",
-        "Screenshot ရိုက်ထားတာ",
-        "Backup မလိုဘူး"
+        "Backup ကို VPS/provider အပြင်မှာ ထားပြီး restore ကို စမ်းကြည့်တာလို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Backup မလိုဘူး၊ data က ပြန်ဆောက်လို့ရတယ်ဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ",
+        "Screenshot ရိုက်ထားတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Provider snapshot တစ်ခုတည်း အားကိုးတာဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ"
       ],
-      "answer": 1,
-      "explain": "Provider account ပျောက်ရင် snapshot လည်း ပျောက်တယ်။ Off-site backup + restore test က အမှန်ပဲ။"
+      "answer": 0,
+      "explain": "Off-site backup + restore test က အမှန်ပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — user subscription data ပျောက်ရင် user အားလုံး ထိမယ်။ Restore စမ်းတာအထိ လုပ်မှ backup က အမှန် ဖြစ်တယ်။",
+        "User key တွေက ပြန်ဆောက်လို့ မရတဲ့ data ပဲ။ Stateful data ရဲ့ သဘောကို နားလည်ရမယ်။",
+        "Screenshot က data ကို ပြန်မရစေဘူး။ မှတ်တမ်းအနေနဲ့ပဲ တန်ဖိုးရှိတယ်။",
+        "Snapshot က အထောက်အကူ ဖြစ်ပေမယ့် provider တစ်ခုတည်းအပေါ် မှီခိုနေတယ်။ အလွှာတစ်ခုတည်းက ကာကွယ်မှု မဟုတ်ဘူး။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",

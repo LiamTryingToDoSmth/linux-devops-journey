@@ -95,207 +95,301 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Version Skew",
-      "question": "Kubernetes upgrade မှာ minor version ကျော်တင်လို့ ရလား?",
+      "question": "Cluster က 1.28 မှာ ရှိနေပြီး 1.31 ကို တန်းတင်ဖို့ စီစဉ်ထားတယ်။ Case အရ မှန်တဲ့ လမ်းကြောင်းက?",
       "options": [
-        "Patch ပဲ ကျော်လို့ ရတယ်",
-        "Node ပဲ ကျော်လို့ ရတယ်",
-        "ရတယ်",
-        "မရဘူး — minor တစ်ခုချင်း အစဉ်လိုက် တင်ရတယ်"
+        "1.28 → 1.31 ကို control plane အရင် တင်ပြီး node တွေကို နောက်မှ လိုက်တင်တာ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "Cluster အသစ် 1.31 ဆောက်ပြီး workload ကို တစ်ပြိုင်နက် ရွှေ့တာ",
+        "Node တွေကို 1.31 အရင် တင်ပြီး control plane ကို နောက်မှ တင်တာ",
+        "Minor တစ်ခုချင်း အစဉ်လိုက် (1.29 → 1.30 → 1.31) တင်ပြီး အဆင့်တိုင်းမှာ add-on compatibility စစ်တာ"
       ],
       "answer": 3,
-      "explain": "1.28 ကနေ 1.31 ကို တန်းတင်လို့ မရဘူး။ တစ်ခုချင်း တက်ရပြီး add-on compatibility ကိုလည်း စစ်ရတယ်။"
+      "explain": "Kubernetes က minor ကျော်တင်လို့ မရဘူး၊ တစ်ခုချင်း အစဉ်လိုက် တင်ရတယ်။",
+      "optionExplains": [
+        "ကျော်တင်တာက case ရဲ့ incident အကြောင်းရင်းပဲ — deprecated API တွေ ပျက်သွားတယ်။",
+        "Blue-green cluster က အလုံခြုံဆုံး ဖြစ်နိုင်ပေမယ့် ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်ပြီး migration အလုပ် ကြီးတယ်။",
+        "Kubelet က API server ထက် ရှေ့ရောက်နေလို့ မရဘူး။ အစဉ်က control plane အရင်ပဲ။",
+        "မှန်တယ် — ဖြည်းပေမယ့် weekend မစားဘူး။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Deprecated APIs",
-      "question": "Upgrade မလုပ်ခင် deprecated API သုံးနေလား စစ်ဖို့ နည်းက?",
+      "question": "Upgrade မလုပ်ခင် ingress controller နဲ့ cert-manager က deprecated API သုံးနေလား သိချင်တယ်။ နည်းလမ်းက?",
       "options": [
-        "မှန်းတာ",
-        "DNS စစ်တာ",
-        "Pod restart လုပ်တာ",
-        "pluto/kubent လို tool နဲ့ scan လုပ်တာ"
+        "Kubernetes release note ကို ဖတ်ပြီး ကိုယ့် cluster နဲ့ တိုက်စစ်တာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "Pod log တွေမှာ deprecation warning ရှာပြီး ခန့်မှန်းတာ",
+        "pluto/kubent လို tool နဲ့ cluster ကို scan လုပ်ပြီး ဖယ်ရှားခံရမယ့် API သုံးနေတဲ့ resource စာရင်း ထုတ်တာ",
+        "Add-on တွေကို အသစ်ဆုံး version တင်လိုက်ပြီး ပြဿနာ ပျောက်မလား စောင့်ကြည့်တာ (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)"
       ],
-      "answer": 3,
-      "explain": "API ဖယ်ရှားခံရတဲ့ release ကို ကျော်သွားရင် add-on တွေ ပျက်တယ်။ ကြိုပြီး scan လုပ်ပါ။"
+      "answer": 2,
+      "explain": "Scan tool က ကိုယ့် cluster မှာ တကယ် သုံးနေတဲ့ deprecated API ကို ပြတယ်။",
+      "optionExplains": [
+        "Release note ဖတ်တာက လိုအပ်ပေမယ့် ကိုယ့် resource တွေထဲက ဘယ်ဟာ ထိမလဲ ဆိုတာကို scan ကပဲ ပြောနိုင်တယ်။",
+        "Log warning က တစ်စိတ်တစ်ပိုင်းပဲ ပြတယ်၊ စာရင်း အပြည့် မရဘူး။",
+        "မှန်တယ် — CI မှာ scan ထည့်ထားရင် နောက် upgrade တိုင်းမှာ ကြိုသိရမယ်။",
+        "Add-on အသစ် တင်တာက လိုအပ်နိုင်ပေမယ့် လက်ရှိ cluster version နဲ့ ကိုက်မကိုက် အရင် စစ်ရမယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Node Drain",
-      "question": "Node drain လုပ်တဲ့အခါ PDB မရှိရင် ဘာဖြစ်နိုင်လဲ?",
+      "question": "Node drain လုပ်တော့ service တစ်ခုရဲ့ pod အကုန် တစ်ပြိုင်နက် ကျသွားတယ်။ Replica ၃ ခု ရှိခဲ့တယ်။ ပျောက်နေတဲ့ ကာကွယ်မှုက?",
       "options": [
-        "ဘာမှ မဖြစ်ဘူး",
-        "Disk သက်သာတယ်",
-        "Service ရဲ့ pod အကုန် တစ်ပြိုင်နက် ကျသွားနိုင်တယ်",
-        "Pod မြန်လာတယ်"
+        "HPA — replica ကို အလိုအလျောက် တိုးပေးမယ့် စနစ်",
+        "PodDisruptionBudget — voluntary disruption အချိန်မှာ အနည်းဆုံး replica ကို ကာကွယ်မယ့် သတ်မှတ်ချက် (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "Readiness probe — pod အဆင်သင့် ဖြစ်မဖြစ် စစ်မယ့် probe",
+        "ResourceQuota — namespace ရဲ့ resource ကို ကန့်သတ်မယ့် စနစ် (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)"
       ],
-      "answer": 2,
-      "explain": "PDB က အနည်းဆုံး ရနေရမယ့် replica ကို ကာကွယ်ပေးတယ်။ မရှိရင် drain က outage ဖြစ်သွားနိုင်တယ်။"
+      "answer": 1,
+      "explain": "PDB မရှိရင် drain က pod အကုန်လုံးကို တစ်ပြိုင်နက် ဖယ်နိုင်တယ်။",
+      "optionExplains": [
+        "HPA က replica တိုးပေးနိုင်ပေမယ့် drain အချိန်မှာ ချက်ချင်း မမှီဘူး။",
+        "မှန်တယ် — PDB ကို service တိုင်းမှာ မဖြစ်မနေ ထားရမယ့် စည်းမျဉ်း ချခဲ့တယ်။",
+        "Readiness က endpoint ပါမပါ ဆုံးဖြတ်ပေမယ့် drain ကို မတားဘူး။",
+        "Quota က resource ကန့်သတ်ချက်ပဲ၊ disruption နဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Managed Scope",
-      "question": "EKS/GKE managed က ဘာကို စီမံပေးပြီး ဘာကို မပေးဘူးလဲ?",
+      "question": "EKS ကို ရွှေ့ပြီးရင် team က 'upgrade အကြောင်း စဉ်းစားစရာ မလိုတော့ဘူး' လို့ ထင်နေတယ်။ ပြင်ပေးရမယ့် အချက်က?",
       "options": [
-        "ဘာမှ မစီမံပေးဘူး",
-        "Control plane ကို စီမံပေးတယ်၊ node pool/add-on/workload က ကိုယ့်တာဝန် ဆက်ဖြစ်တယ်",
-        "အကုန် စီမံပေးတယ်",
-        "Node ပဲ စီမံပေးတယ်"
+        "Control plane ကို EKS က စီမံပေးပေမယ့် node pool upgrade, add-on compatibility, PDB တွေက ကိုယ့်တာဝန် ဆက်ဖြစ်နေတယ်",
+        "EKS က control plane ကိုတောင် မစီမံပေးဘူး၊ ကိုယ်တိုင် လုပ်ရတယ်",
+        "မှန်တယ် — EKS က node pool, add-on, workload အကုန် စီမံပေးတယ်",
+        "Upgrade က အလိုအလျောက် ဖြစ်သွားပြီး version က အမြဲ အသစ်ဆုံး ဖြစ်နေမယ်"
       ],
-      "answer": 1,
-      "explain": "Managed က တာဝန် လျှော့ပေးတယ်၊ ပျောက်သွားစေတာ မဟုတ်ဘူး။ ဒါကို မသိရင် နောက် incident လာမယ်။"
+      "answer": 0,
+      "explain": "Managed က upgrade တာဝန်ကို ပျောက်သွားစေတာ မဟုတ်ဘူး၊ လွယ်သွားစေတာပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — managed ရဲ့ နယ်နိမိတ်ကို သိမှ plan မှန်မယ်။",
+        "Control plane စီမံပေးတာက managed ရဲ့ အဓိက တန်ဖိုးပဲ။",
+        "Node pool နဲ့ workload က ကိုယ့်တာဝန်ပဲ။ ဒါကို မသိရင် နောက် incident က အဲဒီက လာမယ်။",
+        "Version ကို ကိုယ်တိုင် ရွေးပြီး upgrade window သတ်မှတ်ရတယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "EKS Cost",
-      "question": "EKS control plane က တစ်နာရီ $0.10 ဆိုရင် တစ်လ ဘယ်လောက်လဲ?",
+      "question": "EKS control plane က $0.10/hr ဖြစ်ပြီး node $150/လ၊ LB $18/လ ကုန်တယ်။ တစ်လ စုစုပေါင်း ခန့်မှန်းက?",
       "options": [
-        "~$73",
-        "$7.30",
-        "$730",
-        "$10"
+        "~$241 — control plane ~$73 + node $150 + LB $18 (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)",
+        "~$178 — control plane က အလကား နီးပါး ဖြစ်လို့",
+        "~$73 — node နဲ့ LB က control plane ဖိုးထဲ ပါပြီးသား ဖြစ်လို့",
+        "~$898 — control plane က $730 ဖြစ်လို့"
       ],
       "answer": 0,
-      "explain": "0.10 × 730 = $73။ Node, load balancer, storage ဖိုး မပါသေးဘူး။"
+      "explain": "$0.10 × 730 နာရီ ≈ $73/လ ဖြစ်ပြီး node/LB က သီးခြား ကုန်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒီကိန်းကို engineer အချိန်နဲ့ ယှဉ်ရမယ်။",
+        "Control plane က $73 လောက် ရှိတယ်၊ အလကား မဟုတ်ဘူး။",
+        "Node နဲ့ LB က သီးခြား bill လာတယ်။",
+        "$0.10 × 730 = $73 ပဲ၊ $730 မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Extended Support",
-      "question": "EKS version က standard support ကျော်သွားရင် ဘာဖြစ်လဲ?",
+      "question": "EKS cluster ကို upgrade မလုပ်ဘဲ standard support ကျော်သွားအောင် ထားလိုက်တယ်။ ဘာဖြစ်မလဲ?",
       "options": [
-        "အလိုအလျောက် upgrade ဖြစ်တယ်",
-        "အလကား ဖြစ်သွားတယ်",
-        "Cluster ပိတ်သွားတယ်",
-        "Control plane ဖိုး $0.60/hr (~$438/လ) အထိ ၆ ဆ တက်သွားတယ်"
+        "Cluster က ပိတ်သွားပြီး workload တွေ ရပ်သွားမယ်",
+        "Control plane ဖိုး $0.10/hr ကနေ $0.60/hr (~$438/လ) အထိ ၆ ဆ တက်သွားမယ်",
+        "Cluster က အလိုအလျောက် upgrade ဖြစ်သွားပြီး ပြဿနာ မရှိဘူး (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "Control plane က အလကား ဖြစ်သွားပြီး ငွေ သက်သာမယ်"
       ],
-      "answer": 3,
-      "explain": "Upgrade မလုပ်ဘဲ ထားတာကလည်း ဈေးကြီးတယ်။ ပုံမှန် upgrade အကျင့် လိုတယ်။"
+      "answer": 1,
+      "explain": "Extended support ထောင်ချောက်က upgrade မလုပ်ဘဲ ထားတာကိုလည်း ဈေးကြီးစေတယ်။",
+      "optionExplains": [
+        "Cluster မပိတ်ဘူး၊ ဈေးပဲ တက်တာ။",
+        "မှန်တယ် — ဒါကြောင့် ၃ လ တစ်ခါ upgrade window သတ်မှတ်ရတာပဲ။",
+        "အလိုအလျောက် upgrade မဖြစ်ဘူး၊ ကိုယ်တိုင် လုပ်ရတယ်။",
+        "အလကား မဖြစ်ဘူး၊ ၆ ဆ တက်တာ။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "True Cost",
-      "question": "Self-hosted cluster ရဲ့ တကယ့် ကုန်ကျစရိတ်မှာ ပါဝင်ရမှာက?",
+      "question": "Self-hosted cluster က VPS $60/လ ပဲ ကုန်တယ်လို့ manager က ပြောတယ်။ Engineer အချိန် တစ်လ ၁၀ နာရီ၊ နာရီနှုန်း $25 ဆိုရင် တကယ့် ကုန်ကျစရိတ်က?",
       "options": [
-        "သုည",
-        "VPS ဖိုး + engineer အချိန် + incident ကုန်ကျစရိတ်",
-        "လျှပ်စစ်ဖိုးပဲ",
-        "VPS ဖိုးပဲ"
+        "$85 — VPS နဲ့ engineer တစ်နာရီ စာပဲ ပေါင်းရတယ်",
+        "$310 — VPS $60 + engineer အချိန် $250 ဖြစ်ပြီး incident ကုန်ကျစရိတ် မပါသေးဘူး",
+        "$60 — engineer အချိန်က လစာ ထဲမှာ ပါပြီးသားမို့ ထပ်တွက်စရာ မလိုဘူး (ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ စမ်းနိုင်မယ့် ရွေးချယ်မှု)",
+        "$250 — VPS က အလကား ဖြစ်ပြီး အချိန်ဖိုးပဲ ရှိတယ် (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)"
       ],
       "answer": 1,
-      "explain": "လူအချိန်ကို သုညလို့ သတ်မှတ်ရင် ဆုံးဖြတ်ချက် မှားမယ်။ 'အလကား' ဆိုတာ အထင်ပဲ။"
+      "explain": "'အလကား' ဆိုတာ လူအချိန်ကို သုညလို့ သတ်မှတ်ထားလို့ပဲ။",
+      "optionExplains": [
+        "၁၀ နာရီ × $25 = $250 ဖြစ်တယ်။",
+        "မှန်တယ် — ဒီကိန်းနဲ့ EKS $291/လ နဲ့ ယှဉ်မှ ဆုံးဖြတ်ချက် မှန်တယ်။",
+        "လစာ ပေးထားရတဲ့ အချိန်ကလည်း product အလုပ်ကနေ ယူသုံးနေတာမို့ opportunity cost ရှိတယ်။",
+        "VPS ဖိုး $60 က တကယ် ကုန်နေတာပဲ။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Velero",
-      "question": "Velero က ဘာလုပ်ပေးလဲ?",
+      "question": "Cluster အသစ်ကို ရွှေ့ခါနီး Velero backup ယူပြီး restore စမ်းဖို့ စီစဉ်တယ်။ Velero က ဘာလုပ်ပေးပြီး ဘာမလုပ်ပေးဘူးလဲ?",
       "options": [
-        "DNS စီမံတယ်",
-        "Pod scale လုပ်တယ်",
-        "Certificate ပေးတယ်",
-        "Cluster resource နဲ့ volume ကို backup/restore လုပ်ပေးတယ်"
+        "Node တွေရဲ့ OS patch ကို လုပ်ပေးပြီး security update တွေ တင်ပေးတယ်",
+        "DNS နဲ့ certificate ကို စီမံပေးပြီး domain ရွှေ့တာကို အလိုအလျောက် လုပ်ပေးတယ် (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "Cluster ကို အလိုအလျောက် upgrade လုပ်ပေးပြီး deprecated API တွေကို ပြင်ပေးတယ်",
+        "Resource YAML နဲ့ volume snapshot ကို backup/restore လုပ်ပေးတယ်၊ ဒါပေမယ့် restore စမ်းမထားရင် backup က ယုံကြည်လို့ မရဘူး"
       ],
       "answer": 3,
-      "explain": "Disaster recovery နဲ့ cluster migration အတွက် သုံးတယ်။ Upgrade မလုပ်ခင် backup ယူထားပါ။"
+      "explain": "Backup က restore စမ်းပြီးမှ တကယ် backup ဖြစ်တယ်။",
+      "optionExplains": [
+        "OS patch က node စီမံမှုပဲ။",
+        "DNS/certificate က သီးခြား စီမံရတယ်။",
+        "Upgrade က Velero ရဲ့ အလုပ် မဟုတ်ဘူး။",
+        "မှန်တယ် — disaster recovery ရော migration အတွက်ပါ သုံးလို့ ရတယ်။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Upgrade Order",
-      "question": "Cluster upgrade အစဉ်က ဘယ်လိုလဲ?",
+      "question": "HA cluster ကို upgrade လုပ်မယ်။ Control plane node ၃ လုံး၊ worker node ၅ လုံး ရှိတယ်။ အစဉ်က?",
       "options": [
-        "Pod အရင်",
-        "Node အရင်၊ control plane နောက်",
-        "Control plane အရင်၊ ပြီးမှ node တွေ တစ်ခုချင်း drain + upgrade",
-        "အကုန် တစ်ပြိုင်နက်"
+        "Node အားလုံးကို တစ်ပြိုင်နက် တင်ပြီး downtime ကို တစ်ခါတည်း ခံတာ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "Worker node တွေကို အရင် တင်ပြီး control plane ကို နောက်ဆုံး တင်တာ (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)",
+        "Control plane node တွေကို တစ်ခုချင်း တင်ပြီး ပြီးမှ worker တွေကို drain + upgrade + uncordon တစ်ခုချင်း လုပ်တာ",
+        "Pod တွေကို အရင် တင်ပြီး node တွေကို နောက်မှ တင်တာ"
       ],
       "answer": 2,
-      "explain": "Version skew policy အရ API server က အမြင့်ဆုံး ဖြစ်ရမယ်။ Node တွေက နောက်က လိုက်တက်တယ်။"
+      "explain": "API server က အမြင့်ဆုံး ဖြစ်ရပြီး node တွေကို တစ်ခုချင်း လုပ်မှ service မကျဘူး။",
+      "optionExplains": [
+        "တစ်ပြိုင်နက် တင်ရင် အကုန် ကျမယ်။",
+        "Kubelet က API server ထက် ရှေ့ရောက်လို့ မရဘူး။",
+        "မှန်တယ် — PDB နဲ့ တွဲမှ drain အချိန် service ဆက်ရမယ်။",
+        "Pod က node ပေါ်မှာ run တာမို့ pod အရင် တင်လို့ မရဘူး။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Blue-Green Cluster",
-      "question": "Blue-green cluster upgrade ရဲ့ trade-off က?",
+      "question": "Upgrade အန္တရာယ် အနည်းဆုံး ဖြစ်ချင်ပေမယ့် budget က တင်းကျပ်တယ်။ Blue-green cluster ရဲ့ trade-off က?",
       "options": [
-        "DNS လိုတယ်",
-        "နှေးတယ်",
-        "ဈေးပေါပြီး အန္တရာယ် များတယ်",
-        "အလုံခြုံဆုံး ဒါပေမယ့် cluster နှစ်ခု ခဏ run ရလို့ ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်တယ်"
+        "DNS ပြင်စရာ မလိုဘဲ traffic က အလိုအလျောက် ရွှေ့သွားတယ် (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "အလုံခြုံဆုံး ဖြစ်ပြီး ကုန်ကျစရိတ်လည်း အနည်းဆုံး ဖြစ်တယ် (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "ဈေးပေါပေမယ့် အန္တရာယ် အများဆုံး ဖြစ်တယ်",
+        "အလုံခြုံဆုံး ဖြစ်ပေမယ့် cluster နှစ်ခု ခဏ run ရလို့ ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်တယ်"
       ],
       "answer": 3,
-      "explain": "Cluster အသစ် ဆောက်ပြီး traffic ရွှေ့တာက ပြန်လှည့်ဖို့ လွယ်တယ်။ အစားထိုး ကုန်ကျစရိတ် ပေးရတယ်။"
+      "explain": "Blue-green က လုံခြုံမှုကို ငွေနဲ့ ဝယ်တာပဲ။",
+      "optionExplains": [
+        "Traffic ရွှေ့ဖို့ DNS/LB ပြင်ရတယ်။",
+        "ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်တာက အဓိက trade-off ပဲ။",
+        "အန္တရာယ် အနည်းဆုံး ဖြစ်လို့ ရွေးတာပဲ။",
+        "မှန်တယ် — managed မှာ node pool အသစ် ဆောက်ပြီး ရွှေ့တာက ဒီပုံစံရဲ့ အငယ်စားပဲ။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Right-sizing",
-      "question": "Right-sizing က cost ကို ဘယ်လို လျှော့ပေးလဲ?",
+      "question": "Request တွေ ကြီးလွန်းလို့ node တွေ အလဟဿ ကုန်နေတယ်။ Usage data ကြည့်ပြီး request ကို 30% လျှော့လိုက်ရင် ဘာဖြစ်နိုင်လဲ?",
       "options": [
-        "Disk ဖျက်တာ",
-        "Replica လျှော့တာ",
-        "Request တွေကို တကယ် သုံးတာနဲ့ ကိုက်အောင် ညှိပြီး node အလဟဿ ကုန်တာ လျှော့တာ",
-        "DNS ပြောင်းတာ"
+        "HPA က အလုပ်မလုပ်တော့ဘဲ replica က ပုံသေ ဖြစ်သွားမယ်။ ဒီချဉ်းကပ်ပုံက ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်ပြီး risk နည်းတယ်လို့ မြင်တယ်",
+        "Pod တွေ OOMKill ဖြစ်ပြီး service ကျသွားမယ်",
+        "Cluster က အလိုအလျောက် managed ဖြစ်သွားမယ်",
+        "Node တစ်လုံး လျှော့နိုင်ပြီး တစ်လ $50 လောက် သက်သာနိုင်တယ် — ဒါပေမယ့် တကယ် သုံးတာနဲ့ ကိုက်အောင် တိုင်းပြီးမှ လျှော့ရမယ်"
       ],
-      "answer": 2,
-      "explain": "Request ကြီးလွန်းရင် node တွေ ပြည့်နေတယ်လို့ ထင်ရပေမယ့် တကယ် မသုံးဘူး။ Usage data ကြည့်ပြီး ညှိပါ။"
+      "answer": 3,
+      "explain": "Right-sizing က cluster ရွေးချယ်မှုထက် တစ်ခါတလေ ပိုတန်တဲ့ cost optimization ပဲ။",
+      "optionExplains": [
+        "HPA က request % ကို ကြည့်တာမို့ request ပြောင်းရင် scaling အပြုအမူလည်း ပြောင်းတယ်၊ ရပ်သွားတာ မဟုတ်ဘူး။",
+        "Limit ကို တကယ် သုံးတာအောက် လျှော့ရင် OOMKill ဖြစ်နိုင်ပေမယ့် usage data နဲ့ ညှိတာက အဲဒါကို ရှောင်တယ်။",
+        "Right-sizing က managed ပြောင်းတာ မဟုတ်ဘူး။",
+        "မှန်တယ် — request က scheduling နဲ့ HPA နှစ်ခုလုံးကို ထိလို့ သတိထားရတယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Technical Debt",
-      "question": "Upgrade ကို နှစ်နှစ် ရွှေ့ထားတာရဲ့ အကျိုးဆက်က?",
+      "question": "Upgrade ကို နှစ်နှစ် ရွှေ့ထားပြီး တစ်ခါတည်း လုပ်လိုက်တော့ weekend တစ်ခုလုံး ကုန်သွားတယ်။ ဒီ ပုံစံရဲ့ သင်ခန်းစာက?",
       "options": [
-        "Version ကွာဟချက် ကြီးလာပြီး တစ်ခါတည်း လုပ်ရင် weekend စားတဲ့ project ဖြစ်သွားတယ်",
-        "အလကား ဖြစ်သွားတယ်",
-        "ပိုလွယ်လာတယ်",
-        "Security တိုးလာတယ်"
+        "Junior တွေကို upgrade လုပ်ခိုင်းရင် သင်ယူမှု ရပြီး အချိန် မကုန်ဘူး (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)။ ဒါက အချိန်တိုအတွင်း တည်ငြိမ်မှု ပြန်ရစေပြီး နောက်အဆင့်ကို အေးအေးဆေးဆေး စဉ်းစားနိုင်မယ်",
+        "Upgrade ကို နှစ်နှစ် တစ်ခါ ကြီးကြီး လုပ်တာက အချိန် သက်သာတယ်",
+        "Upgrade ကို လုံးဝ မလုပ်ဘဲ ထားတာက အကောင်းဆုံး ဖြစ်တယ်",
+        "နည်းနည်းချင်း ပုံမှန် လုပ်ရင် လွယ်တဲ့ အလုပ်က စုထားရင် weekend စားတဲ့ project ဖြစ်သွားတယ် — technical debt ရဲ့ အတိုးပဲ (team ရင်းနှီးပြီးသား လုပ်ထုံး)"
       ],
-      "answer": 0,
-      "explain": "နည်းနည်းချင်း ပုံမှန် လုပ်တာက စုပြီး လုပ်တာထက် အမြဲ ဈေးပေါတယ်။ Debt ရဲ့ အတိုးပဲ။"
+      "answer": 3,
+      "explain": "ရွှေ့တိုင်းမှာ အတိုး တက်လာတယ် — ပုံမှန် နည်းနည်းချင်းက အမြဲ ဈေးပေါတယ်။",
+      "optionExplains": [
+        "သင်ယူမှုက lab မှာ လုပ်ရတယ်၊ production weekend incident မှာ မဟုတ်ဘူး။",
+        "ကြီးကြီး လုပ်တာက အန္တရာယ် စုပုံသွားစေတယ်။",
+        "မလုပ်ဘဲ ထားရင် security patch လွတ်ပြီး extended support ဈေးလည်း တက်မယ်။",
+        "မှန်တယ် — engineer နာရီ ၃၀ ကျော် ကုန်ခဲ့တယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Team Size",
-      "question": "Managed vs self-hosted ဆုံးဖြတ်ချက်မှာ အဓိက အချက်က?",
+      "question": "Engineer ၃ ယောက်ပဲ ရှိတဲ့ team မှာ တစ်ယောက်ရဲ့ အချိန် 25% က cluster ထိန်းသိမ်းမှုမှာ ကုန်နေတယ်။ Managed ရွှေ့ဖို့ အကြောင်းပြချက် အခိုင်ဆုံးက?",
       "options": [
-        "Team အရွယ်အစားနဲ့ engineer အချိန် ကုန်ကျစရိတ် vs managed ဖိုး",
-        "Conference talk",
-        "ခေတ်စားမှု",
-        "Logo"
+        "Kubernetes ကို မသုံးတော့ဘဲ serverless ပြောင်းချင်လို့။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "Product က နှေးသွားပြီး engineer အချိန် ကုန်ကျစရိတ်က managed ဖိုးထက် များနေလို့ (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)",
+        "Self-hosted က လုံခြုံမှု မရှိလို့",
+        "Managed က ခေတ်မီပြီး conference တွေမှာ ပြောကြလို့"
       ],
-      "answer": 0,
-      "explain": "Engineer နည်းရင် managed က တန်တတ်တယ်၊ platform team ကြီးရင် self-hosted က တန်နိုင်တယ်။"
+      "answer": 1,
+      "explain": "Team အရွယ်အစားက ဆုံးဖြတ်ချက်ရဲ့ အဓိက အချက်ပဲ — scale နဲ့ team ကို ကိုက်အောင် ရွေးရတယ်။",
+      "optionExplains": [
+        "Serverless က သီးခြား ဆုံးဖြတ်ချက်ပဲ။",
+        "မှန်တယ် — engineer ၅၀ ရှိတဲ့ platform team ဆိုရင် self-hosted က တန်နိုင်တယ်။",
+        "Self-hosted ကို လုံခြုံအောင် လုပ်လို့ ရတယ်၊ ပြဿနာက အချိန်ပဲ။",
+        "ခေတ်စားမှုက ဆုံးဖြတ်ချက် အခြေခံ မဖြစ်သင့်ဘူး။"
+      ]
     },
     {
       "id": "q14",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Managed Kubernetes သုံးရင် upgrade အကြောင်း စဉ်းစားစရာ မလိုတော့ဘူး။",
+      "type": "mcq",
+      "topic": "Managed Responsibility",
+      "question": "EKS ကို ရွှေ့ပြီးနောက် ပထမ upgrade window မှာ team က ဘာတွေ လုပ်ရဦးမလဲ?",
       "options": [
-        "True",
-        "False"
+        "Node pool upgrade, add-on compatibility စစ်, PDB စစ်, deprecated API scan လုပ်ရဦးမယ်",
+        "Control plane node တွေကို လက်နဲ့ တင်ရဦးမယ် (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)",
+        "ဘာမှ မလုပ်ရဘူး — AWS က အကုန် လုပ်ပေးမယ် (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "etcd backup ကို ကိုယ်တိုင် ယူရဦးမယ်"
       ],
-      "answer": 1,
-      "explain": "False။ Node pool upgrade, add-on compatibility က ကိုယ့်တာဝန်ပဲ၊ version နောက်ကျရင် extended support ဖိုး တက်တယ်။"
+      "answer": 0,
+      "explain": "Managed က တာဝန် အချို့ကို လွှဲပေးတာပဲ၊ အကုန် မဟုတ်ဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် upgrade စည်းမျဉ်းကို ဆက်ထားရတာပဲ။",
+        "Control plane က AWS တာဝန်ပဲ။",
+        "အဲဒီလို ထင်တာက နောက် incident ရဲ့ အကြောင်းရင်း ဖြစ်မယ်။",
+        "etcd က AWS စီမံပေးတယ်၊ workload backup ကတော့ ကိုယ့်တာဝန် ကျန်နိုင်တယ်။"
+      ]
     },
     {
       "id": "q15",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Lab cluster ကို self-hosted ထားပြီး production ကို managed ထားတာက မှန်တဲ့ ခွဲခြားမှု ဖြစ်နိုင်တယ်။",
+      "type": "mcq",
+      "topic": "Lab vs Production",
+      "question": "Production ကို EKS ရွှေ့ပြီး lab ကို self-hosted k3s ဆက်ထားဖို့ ဆုံးဖြတ်တယ်။ ဒီ ခွဲခြားမှုရဲ့ logic က?",
       "options": [
-        "True",
-        "False"
+        "Lab က production ထက် အရေးကြီးလို့ ပိုဂရုစိုက်ရတာ",
+        "k3s က EKS ထက် ပိုကောင်းလို့ production ကိုပါ နောက်မှ ရွှေ့မှာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "Lab ကို ပိတ်ဖို့ အချိန် မရသေးလို့ ခဏ ထားထားတာ",
+        "Production က တည်ငြိမ်မှုကို ဝယ်ပြီး lab က သင်ယူမှုကို ပေးတယ် — နှစ်ခု ရည်ရွယ်ချက် မတူဘူး (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)"
       ],
-      "answer": 0,
-      "explain": "True။ Lab က သင်ယူမှု၊ production က တည်ငြိမ်မှု။ ရည်ရွယ်ချက် မတူရင် ရွေးချယ်မှု မတူနိုင်တယ်။"
+      "answer": 3,
+      "explain": "ဘယ်အရာကို ကိုယ်တိုင် လုပ်ပြီး ဘယ်အရာကို ဝယ်မလဲ ဆိုတာ engineer ရဲ့ အဓိက ဆုံးဖြတ်ချက်ပဲ။",
+      "optionExplains": [
+        "Lab က သင်ယူဖို့ပဲ၊ production က user အတွက်ပဲ။",
+        "k3s က ပေါ့ပြီး လွယ်ပေမယ့် HA လိုရင် etcd စီမံမှု ပြန်လာမယ်။",
+        "တမင် ထားထားတဲ့ ဆုံးဖြတ်ချက်ပဲ၊ အချိန် မရတာ မဟုတ်ဘူး။",
+        "မှန်တယ် — junior တွေ upgrade စမ်းဖို့ lab က တန်ဖိုး ရှိတယ်။"
+      ]
     },
     {
       "id": "q16",
@@ -303,13 +397,19 @@
       "topic": "etcd Backup",
       "question": "Self-hosted cluster upgrade မလုပ်ခင် အရေးအကြီးဆုံး ပြင်ဆင်မှုက?",
       "options": [
-        "Replica တိုးတာ",
-        "DNS ပြောင်းတာ",
-        "Logo ပြောင်းတာ",
-        "etcd snapshot/backup ယူပြီး restore စမ်းတာ"
+        "etcd snapshot/backup ယူပြီး restore စမ်းထားတာ — အဆိုးဆုံး အခြေအနေမှာ ပြန်ဆောက်လို့ ရအောင်",
+        "Replica တိုးပြီး capacity ကို မြှင့်ထားတာ",
+        "DNS TTL ကို လျှော့ပြီး traffic ရွှေ့ရ လွယ်အောင် လုပ်တာ (လက်ရှိ အခြေအနေကို အရင် တည်ငြိမ်အောင် လုပ်မယ့် နည်း)",
+        "Image တွေကို အသစ်ဆုံး tag ကို ပြောင်းထားတာ"
       ],
-      "answer": 3,
-      "explain": "Upgrade ပျက်ရင် ပြန်လှည့်ဖို့ လမ်း ရှိရမယ်။ Backup မရှိတဲ့ upgrade က လောင်းကစားပဲ။"
+      "answer": 0,
+      "explain": "Backup + restore test က upgrade မလုပ်ခင် မဖြစ်မနေပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — restore မစမ်းထားတဲ့ backup က မျှော်လင့်ချက်ပဲ။",
+        "Capacity က upgrade အန္တရာယ်ကို မလျှော့ဘူး။",
+        "TTL က traffic ရွှေ့တဲ့ case မှာ အသုံးဝင်ပေမယ့် cluster ပျက်ရင် မကယ်နိုင်ဘူး။",
+        "Image tag ပြောင်းတာက upgrade နဲ့ ရောပြီး ပြဿနာ ခွဲရ ခက်စေမယ်။"
+      ]
     },
     {
       "id": "q17",
@@ -317,113 +417,162 @@
       "topic": "Node Pool Rotation",
       "question": "Managed cluster မှာ node pool upgrade လုပ်တဲ့ မှန်တဲ့ နည်းက?",
       "options": [
-        "DNS ပြောင်း",
-        "Node pool အသစ် ဆောက်ပြီး workload ကို PDB နဲ့ ဖြည်းဖြည်း ရွှေ့၊ အဟောင်းကို ဖျက်",
-        "Node အကုန် တစ်ပြိုင်နက် ပိတ်",
-        "Pod အကုန် ဖျက်"
+        "DNS ကို ပြောင်းပြီး traffic ကို cluster အသစ်ကို ပို့တာ။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "Pod အကုန်လုံးကို ဖျက်ပြီး node တွေကို အသစ် ပြန်တင်တာ",
+        "Node pool အသစ် ဆောက်ပြီး workload ကို PDB နဲ့ ဖြည်းဖြည်း ရွှေ့ကာ အဟောင်းကို ဖျက်တာ",
+        "Node အကုန်လုံးကို တစ်ပြိုင်နက် ပိတ်ပြီး အသစ် ဆောက်တာ"
       ],
-      "answer": 1,
-      "explain": "Blue-green ရဲ့ ပုံစံငယ်ပဲ။ PDB က service မကျအောင် ကာပေးတယ်။"
+      "answer": 2,
+      "explain": "Node pool rotation က blue-green ရဲ့ ပုံစံငယ်ပဲ။",
+      "optionExplains": [
+        "Cluster အသစ် ရွှေ့တာက ပိုကြီးတဲ့ migration ပဲ၊ node pool upgrade အတွက် မလိုဘူး။",
+        "Pod ဖျက်တာက downtime ဖြစ်စေမယ်။",
+        "မှန်တယ် — PDB က ရွှေ့နေချိန် service ဆက်ရအောင် ကာကွယ်တယ်။",
+        "တစ်ပြိုင်နက် ပိတ်ရင် service ကျမယ်။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
-      "topic": "Cost Math",
-      "question": "Self-hosted: VPS $60 + engineer ၁၀ နာရီ ($25/hr) = တစ်လ ဘယ်လောက်လဲ?",
+      "topic": "Add-on Compatibility",
+      "question": "Control plane တင်ပြီးတော့ ingress controller က crash ဖြစ်သွားတယ်။ အကြောင်းရင်း အဖြစ်နိုင်ဆုံးက?",
       "options": [
-        "$250",
-        "$85",
-        "$310",
-        "$60"
+        "Node CPU မလောက်လို့ controller က OOMKill ဖြစ်တာ",
+        "Controller အဟောင်းက deprecated API သုံးနေပြီး version အသစ်မှာ အဲဒီ API ဖယ်ရှားခံရတာ (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)",
+        "Certificate သက်တမ်း ကုန်သွားလို့ controller က ရပ်သွားတာ။ ဒါက အချိန်တိုအတွင်း တည်ငြိမ်မှု ပြန်ရစေပြီး နောက်အဆင့်ကို အေးအေးဆေးဆေး စဉ်းစားနိုင်မယ်",
+        "DNS က controller service ကို မတွေ့တော့တာ"
       ],
-      "answer": 2,
-      "explain": "60 + 250 = $310။ EKS $241 + engineer ၂ နာရီ $50 = $291 နဲ့ ယှဉ်ရင် managed က ဈေးတောင် ပေါသေးတယ်။"
+      "answer": 1,
+      "explain": "Add-on compatibility matrix ကို upgrade မလုပ်ခင် စစ်ရတယ်။",
+      "optionExplains": [
+        "OOMKill ဆိုရင် pod အခြေအနေမှာ မြင်ရမယ်၊ upgrade နဲ့ တိုက်ဆိုင်တာ သံသယ ရှိတယ်။",
+        "မှန်တယ် — version ကျော်တင်လိုက်လို့ API ဖယ်ရှားတဲ့ release ကို ကျော်သွားတာပဲ။",
+        "Certificate ကုန်ရင် TLS error ဖြစ်မယ်၊ controller crash မဟုတ်ဘူး။",
+        "DNS ပြဿနာက traffic မရောက်တာကို ဖြစ်စေပြီး crash ကို မဖြစ်စေဘူး။"
+      ]
     },
     {
       "id": "q19",
       "type": "mcq",
-      "topic": "Add-on Compatibility",
-      "question": "Ingress controller/cert-manager လို add-on တွေက upgrade မှာ ဘာကြောင့် ပျက်တတ်လဲ?",
+      "topic": "Stateful Drain",
+      "question": "StatefulSet pod ကို drain လုပ်တော့ ၁၀ မိနစ် ကြာတယ်။ Stateless pod တွေက စက္ကန့်ပိုင်းပဲ ကြာတယ်။ ကွာခြားချက်က?",
       "options": [
-        "CPU မလောက်လို့",
-        "Deprecated API သုံးနေပြီး version အသစ်မှာ အဲဒီ API ဖယ်ရှားခံရလို့",
-        "Disk ပြည့်လို့",
-        "DNS ကြောင့်"
+        "DNS update ကြာလို့ pod အသစ်ကို ရှာမတွေ့တာ",
+        "StatefulSet pod က image ကြီးလို့ ပြန်ဆွဲရတာ ကြာတာ။ ဒါက ယခင် အခြေအနေတွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်းဖြစ်ပြီး team က ရင်းနှီးပြီးသားပဲ",
+        "Volume detach/attach စောင့်ရလို့ — data ပါတဲ့ pod က ရွှေ့ရ နှေးတယ် (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "CPU request ကြီးလို့ schedule ဖြစ်ဖို့ စောင့်ရတာ"
       ],
-      "answer": 1,
-      "explain": "Add-on version ကို cluster version နဲ့ ကိုက်အောင် အတူ upgrade လုပ်ရတယ်။ Compatibility matrix စစ်ပါ။"
+      "answer": 2,
+      "explain": "State ပါတဲ့ workload က ရွှေ့ရ နှေးပြီး upgrade plan မှာ အချိန် ထည့်တွက်ရတယ်။",
+      "optionExplains": [
+        "DNS က pod ရွှေ့တာနဲ့ တိုက်ရိုက် မဆိုင်ဘူး။",
+        "Image က node မှာ cache ရှိနိုင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် stateful service အတွက် upgrade window ပိုရှည်ရတယ်။",
+        "Schedule စောင့်တာက capacity ပြဿနာပဲ။"
+      ]
     },
     {
       "id": "q20",
       "type": "mcq",
-      "topic": "Stateful Drain",
-      "question": "StatefulSet pod ကို node drain လုပ်ရင် ဘာကြောင့် ကြာတတ်လဲ?",
+      "topic": "Lock-in",
+      "question": "EKS ရွေးတဲ့ ဆုံးဖြတ်ချက်မှာ လက်ခံလိုက်ရတဲ့ အားနည်းချက်က?",
       "options": [
-        "CPU ကြောင့်",
-        "Volume detach/attach စောင့်ရလို့",
-        "DNS ကြောင့်",
-        "Image ကြီးလို့"
+        "Cloud lock-in အချို့ ရှိပြီး ကုန်ကျစရိတ် ပုံမှန် ပေးရမှာ",
+        "Pod run လို့ မရတော့ဘဲ serverless ပဲ သုံးရမှာ။ ဒီချဉ်းကပ်ပုံက ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်ပြီး risk နည်းတယ်လို့ မြင်တယ်",
+        "Kubernetes API က AWS သီးသန့် ဖြစ်သွားမှာ",
+        "YAML manifest တွေ သုံးလို့ မရတော့မှာ"
       ],
-      "answer": 1,
-      "explain": "Cloud disk က node တစ်ခုကနေ ခွာပြီး နောက်တစ်ခုမှာ တပ်ဖို့ မိနစ်ပိုင်း ကြာတယ်။ ဒါကို upgrade plan ထဲ ထည့်တွက်ပါ။"
+      "answer": 0,
+      "explain": "Trade-off ကို သိပြီး လက်ခံတာက ဆုံးဖြတ်ချက်ရဲ့ အစိတ်အပိုင်းပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါပေမယ့် engineer အချိန် သက်သာမှုက ဒါကို ကာမိတယ်လို့ ကိန်းက ပြတယ်။",
+        "EKS က Kubernetes ပဲ၊ pod ပုံမှန် run လို့ ရတယ်။",
+        "API က စံ Kubernetes API ပဲ၊ AWS-specific add-on တွေမှာတော့ lock-in ရှိတယ်။",
+        "Manifest တွေ ပုံမှန် သုံးလို့ ရတယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
-      "topic": "Lock-in",
-      "question": "Managed Kubernetes ရဲ့ အားနည်းချက်က?",
+      "topic": "Upgrade Cadence",
+      "question": "ကျန်းမာတဲ့ upgrade အကျင့်အဖြစ် team က သတ်မှတ်လိုက်တာက?",
       "options": [
-        "Pod မရဘူး",
-        "နှေးတယ်",
-        "YAML မရဘူး",
-        "Cloud lock-in အချို့ ရှိပြီး ကုန်ကျစရိတ် ပုံမှန် ပေးရတယ်"
+        "နှစ်နှစ် တစ်ခါ ကြီးကြီး လုပ်ပြီး အချိန် သက်သာတာ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "Support ကုန်ခါနီးမှ အလောတကြီး တင်တာ",
+        "၃–၄ လ တစ်ခါ minor တစ်ခု ပုံမှန် တင်ပြီး standard support အတွင်း အမြဲ ထားတာ",
+        "Version အသစ် ထွက်တိုင်း ချက်ချင်း တင်တာ"
       ],
-      "answer": 3,
-      "explain": "Trade-off ပဲ — တည်ငြိမ်မှုနဲ့ အချိန် သက်သာတာကို ငွေနဲ့ lock-in နဲ့ လဲတာ။"
+      "answer": 2,
+      "explain": "ပုံမှန် နည်းနည်းချင်း လုပ်တာက စုပြီး လုပ်တာထက် အမြဲ ဈေးပေါတယ်။",
+      "optionExplains": [
+        "ကြီးကြီး လုပ်တာက weekend incident ကို ပြန်ဖြစ်စေမယ်။",
+        "အလောတကြီး တင်တာက အမှား များစေတယ်။",
+        "မှန်တယ် — extended support ဈေးကိုပါ ရှောင်နိုင်တယ်။",
+        "ချက်ချင်း တင်တာက add-on compatibility မစစ်ရသေးဘဲ အန္တရာယ် ရှိတယ်။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
-      "topic": "Upgrade Cadence",
-      "question": "ကျန်းမာတဲ့ upgrade အကျင့်က?",
+      "topic": "Buy vs Build",
+      "question": "William ရဲ့ learning website က Cloudflare Workers Builds နဲ့ managed ပုံစံ ဖြစ်နေတာ မှန်တဲ့ ရွေးချယ်မှုလို့ ဘာကြောင့် ပြောလဲ?",
       "options": [
-        "ဘယ်တော့မှ မတင်တာ",
-        "နေ့တိုင်း တင်တာ",
-        "၃–၄ လ တစ်ခါ minor တစ်ခု ပုံမှန် တင်တာ",
-        "နှစ်နှစ် တစ်ခါ ကြီးကြီး လုပ်တာ"
+        "William ရဲ့ အချိန်ကို lesson content မှာ သုံးရမှာ ဖြစ်ပြီး server ထိန်းသိမ်းမှုမှာ မဖြုန်းသင့်လို့",
+        "Managed က အမြဲ ပိုမြန်လို့",
+        "Self-hosted က လုံခြုံမှု လုံးဝ မရှိလို့ (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)",
+        "Cloudflare က အလကား ဖြစ်လို့ ငွေ လုံးဝ မကုန်လို့ (ယခင် incident တွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်း)။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ"
       ],
-      "answer": 2,
-      "explain": "နည်းနည်းချင်း ပုံမှန် လုပ်တာက အန္တရာယ် နည်းပြီး standard support အတွင်း နေနိုင်တယ်။"
+      "answer": 0,
+      "explain": "Engineer အချိန်က အရှားဆုံး resource မို့ product မှာ သုံးရမယ့် အချိန်ကို infrastructure မှာ မဖြုန်းရဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — VPN server ကိုတော့ ကိုယ်တိုင် ထိန်းရတာ product ကိုယ်တိုင်မို့ပဲ။",
+        "အမြန်နှုန်းက အခြေအနေပေါ် မူတည်တယ်။",
+        "Self-hosted ကို လုံခြုံအောင် လုပ်လို့ ရတယ်။",
+        "အလကား ဖြစ်တာ အဓိက မဟုတ်ဘူး၊ အချိန် တန်ဖိုးက အဓိကပဲ။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
-      "topic": "Buy vs Build",
-      "question": "'ဘယ်အရာကို ကိုယ်တိုင် လုပ်ပြီး ဘယ်အရာကို ဝယ်မလဲ' ဆိုတာ ဘာကြောင့် အရေးကြီးလဲ?",
+      "topic": "In Your World",
+      "question": "Safe Route VPN ရဲ့ Singapore VPS မှာ Xray/3x-ui upgrade ကို ပုံမှန် လုပ်တာရဲ့ အကျိုးက?",
       "options": [
-        "Engineer အချိန်က အရှားဆုံး resource မို့ product မှာ သုံးရမယ့် အချိန်ကို infrastructure မှာ မဖြုန်းဖို့",
-        "ငွေ သက်သာဖို့ပဲ",
-        "Manager ကြိုက်လို့",
-        "ခေတ်စားလို့"
+        "Certificate က အလိုအလျောက် renew ဖြစ်သွားမှာ။ ဒီနည်းက အခြား အလွှာတွေကို မထိဘဲ ပြဿနာရဲ့ အရင်းကို တိုက်ရိုက် ကိုင်တွယ်နိုင်မယ်",
+        "User အရေအတွက် အလိုအလျောက် တိုးလာမှာ",
+        "Security patch ရပြီး version ကွာဟချက် မကြီးလို့ upgrade တစ်ခုချင်း လွယ်ပြီး ပျက်နိုင်ခြေ နည်းမှာ",
+        "Bandwidth က အလိုအလျောက် တိုးလာမှာ"
       ],
-      "answer": 0,
-      "explain": "အချိန်ကို ဘယ်မှာ သုံးမလဲ ဆိုတာ architecture decision ရဲ့ အနှစ်ပဲ။"
+      "answer": 2,
+      "explain": "Version အဟောင်းမှာ ကြာကြာ နေရင် security patch လွတ်ပြီး တစ်ခါတည်း upgrade က ပျက်နိုင်ခြေ ကြီးတယ်။",
+      "optionExplains": [
+        "Certificate renew က သီးခြား automation ပဲ။",
+        "User တိုးတာက product/marketing အလုပ်ပဲ။",
+        "မှန်တယ် — backup ယူပြီးမှ upgrade လုပ်တဲ့ အကျင့်နဲ့ တွဲရမယ်။",
+        "Bandwidth က provider plan နဲ့ ဆိုင်တယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
-      "topic": "In Your World",
-      "question": "VPN server upgrade ကို ပုံမှန် လုပ်တာရဲ့ အကျိုးက?",
+      "topic": "k3s Option",
+      "question": "Team က k3s ကို ပြောင်းဖို့ စဉ်းစားတယ်။ k3s ရဲ့ အားသာချက်နဲ့ ကန့်သတ်ချက်က?",
       "options": [
-        "Speed တက်တယ်",
-        "Security patch ရပြီး version ကွာဟချက် မကြီးလို့ upgrade တစ်ခုချင်း လွယ်တယ်",
-        "Disk သက်သာတယ်",
-        "User တိုးတယ်"
+        "k3s က managed service ဖြစ်ပြီး control plane ကို provider က စီမံပေးတယ်",
+        "Upgrade က binary လဲရုံပဲ လွယ်ပြီး overhead နည်းတယ်၊ ဒါပေမယ့် HA လိုရင် etcd စီမံမှု ပြန်လာမယ်",
+        "k3s က node တစ်လုံးတည်းမှာပဲ run လို့ ရတယ်",
+        "k3s က Kubernetes API ကို မသုံးဘဲ သီးခြား API သုံးတယ်"
       ],
       "answer": 1,
-      "explain": "ဒီ case ရဲ့ သင်ခန်းစာ အတိုင်းပဲ — ရွှေ့ထားရင် အတိုး တက်လာတယ်။"
+      "explain": "k3s က ပေါ့တဲ့ distribution ပဲ၊ ဒါပေမယ့် HA လိုအပ်ချက်က ဆုံးဖြတ်ချက်ကို ပြောင်းနိုင်တယ်။",
+      "optionExplains": [
+        "k3s က self-hosted ပဲ၊ provider မရှိဘူး။",
+        "မှန်တယ် — lab အတွက် အထူးသင့်တော်တယ်။",
+        "Multi-node cluster ဆောက်လို့ ရတယ်။",
+        "k3s က စံ Kubernetes API ကိုပဲ သုံးတယ်။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",

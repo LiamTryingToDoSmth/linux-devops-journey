@@ -638,6 +638,8 @@
   //   case:week<nn>:score        { correct, total, answered }
   //   case:week<nn>:complete     1 when every test is answered
   //   case:week<nn>:open:<id>    1 when open question discussed in chat
+  //   case:week<nn>:ver          testsVersion the saved answers belong to;
+  //                              a version bump clears old answers once
   let caseIndex = null;
   const caseCache = {};
 
@@ -682,8 +684,10 @@
 
   function caseCard(entry) {
     const n = entry.week;
-    const saved = Store.get(`case:week${pad(n)}:score`);
-    const complete = Boolean(Store.get(`case:week${pad(n)}:complete`));
+    const stale = entry.testsVersion &&
+      Store.get(`case:week${pad(n)}:ver`) !== entry.testsVersion;
+    const saved = stale ? null : Store.get(`case:week${pad(n)}:score`);
+    const complete = !stale && Boolean(Store.get(`case:week${pad(n)}:complete`));
     const scoreText = saved && saved.answered
       ? `Score ${saved.correct}/${saved.total} · answered ${saved.answered}/${saved.total}`
       : `${entry.tests} tests`;
@@ -732,6 +736,46 @@
       }).join("")}`;
   }
 
+
+  // Per-option explanations: why the chosen option fits (or not) THIS
+  // case, plus an expandable "why the other options don't fit here"
+  // (each wrong option is useful in some other case — the explanation
+  // says which). Falls back to the overall explain for older data.
+  function caseFeedbackHtml(t, chosen) {
+    const right = chosen === t.answer;
+    const per = Array.isArray(t.optionExplains) ? t.optionExplains : [];
+    const chosenWhy = per[chosen] || "";
+    let html = `<p>${right ? "✅ မှန်တယ်။" : "❌ မမှန်သေးဘူး။"} ${esc(chosenWhy)}</p>`;
+    if (t.explain && t.explain !== chosenWhy) {
+      html += `<p>${esc(t.explain)}</p>`;
+    }
+    const others = t.options
+      .map((opt, oi) => ({ opt, oi }))
+      .filter(({ oi }) => oi !== chosen && per[oi]);
+    if (others.length) {
+      html += `<details class="case-why-others">
+        <summary>Why the other options don't fit here — တခြား option တွေ ဘာကြောင့် ဒီ case မှာ မသင့်တော်လဲ</summary>
+        ${others.map(({ opt, oi }) => `
+          <p><strong>${oi === t.answer ? "✓ " : ""}${esc(opt)}</strong><br>${esc(per[oi])}</p>`).join("")}
+      </details>`;
+    }
+    return html;
+  }
+
+  // When a case's testsVersion changes, saved answers belong to the old
+  // questions — clear them once so scores stay honest.
+  function syncCaseVersion(n, data) {
+    const ver = data.testsVersion || 1;
+    if (Store.get(`case:week${pad(n)}:ver`) === ver) return;
+    for (const t of data.tests || []) {
+      Store.delete(`case:week${pad(n)}:q${t.id}`);
+    }
+    Store.set(`case:week${pad(n)}:score`,
+      { correct: 0, answered: 0, total: (data.tests || []).length });
+    Store.set(`case:week${pad(n)}:complete`, 0);
+    Store.set(`case:week${pad(n)}:ver`, ver);
+  }
+
   function caseTestHtml(n, t, i) {
     const chosen = Store.get(`case:week${pad(n)}:q${t.id}`);
     return `
@@ -752,7 +796,7 @@
           }).join("")}
         </div>
         <div class="quiz-feedback ${chosen !== undefined ? "show " + (chosen === t.answer ? "ok" : "no") : ""}">
-          ${chosen !== undefined ? (chosen === t.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + esc(t.explain) : ""}
+          ${chosen !== undefined ? caseFeedbackHtml(t, chosen) : ""}
         </div>
       </div>`;
   }
@@ -763,6 +807,7 @@
       app.innerHTML = `<div class="card"><h2>Case Study</h2><p class="muted">ဒီ case ကို မတွေ့ဘူး။ <a href="#/cases">Case Studies</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
       return;
     }
+    syncCaseVersion(n, data);
     const w = roadmap.weeks.find((x) => x.week === n);
     const score = caseScore(n, data.tests);
     const pct = score.total ? Math.round((score.answered / score.total) * 100) : 0;
@@ -862,7 +907,7 @@
           });
           const fb = box.querySelector(".quiz-feedback");
           fb.className = "quiz-feedback show " + (chosen === t.answer ? "ok" : "no");
-          fb.textContent = (chosen === t.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + t.explain;
+          fb.innerHTML = caseFeedbackHtml(t, chosen);
           updateScore();
         });
       });

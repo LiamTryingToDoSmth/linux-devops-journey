@@ -1,491 +1,668 @@
 {
- "week": 43,
- "title": "When the Monitoring Died Too: AWS us-east-1, December 2021",
- "subtitle": "AWS ကိုယ်တိုင် မျက်စိကန်းခဲ့တဲ့နေ့ — monitoring က ပျက်တဲ့ network ပေါ်မှာ ရှိနေခဲ့တယ်",
- "sourceType": "famous",
- "sourceName": "AWS post-event summary",
- "sourceUrl": "https://aws.amazon.com/message/12721/",
- "complexity": "Long",
- "summary": "၂၀၂၁ ဒီဇင်ဘာ ၇ ရက် AWS us-east-1 outage — automated scaling တစ်ခုက connection surge ဖြစ်စေပြီး retry storm ကြောင့် congestion က ကိုယ့်ကိုယ် ထိန်းထားခဲ့တယ်။ Monitoring, dashboard, support အားလုံး ပျက်တဲ့ network နဲ့ shared fate ဖြစ်နေခဲ့လို့ recovery က ၇ နာရီနီးပါး ကြာခဲ့ပြီး backlog က ၁၈:၄၀ အထိ ရှင်းခဲ့ရတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "၂၀၂၁ ခုနှစ် ဒီဇင်ဘာ ၇ ရက်၊ အင်္ဂါနေ့ — AWS ရဲ့ အကြီးဆုံး region ဖြစ်တဲ့ Northern Virginia (us-east-1) မှာ နာရီပေါင်းများစွာ ကြာတဲ့ outage တစ်ခု ဖြစ်ခဲ့တယ်။ ထူးဆန်းတာက customer တွေရဲ့ running EC2 instance တွေ၊ existing load balancer တွေ၊ DNS query အဖြေတွေက အလုပ်လုပ်နေဆဲပဲ — ဒါပေမယ့် အသစ် ဆောက်တာ၊ ပြင်တာ၊ console ဝင်တာ၊ support case ဖွင့်တာတွေ မရတော့ဘူး။ Control plane ကျပြီး data plane က ဆက်လည်နေတဲ့ ပုံစံပဲ။",
-    "AWS ရဲ့ တရားဝင် post-event summary (ဒီဇင်ဘာ ၁၀ ရက်မှာ ထုတ်ပြန်) အရ အကြောင်းရင်းက ဒီလိုပဲ — AWS မှာ network နှစ်ခု ရှိတယ်။ Main network မှာ customer application တွေနဲ့ service အများစု လည်တယ်။ Internal network မှာ monitoring, internal DNS, authorization, EC2 control plane ရဲ့ အစိတ်အပိုင်းတွေ လို foundational service တွေ ရှိတယ်။ Network နှစ်ခုကို routing နဲ့ NAT လုပ်ပေးတဲ့ networking device တွေနဲ့ ဆက်ထားတယ်။",
-    "Pacific time မနက် ၇:၃၀ မှာ main network ပေါ်က service တစ်ခုရဲ့ capacity ကို တိုးတဲ့ automated activity တစ်ခုက internal network ထဲက client အများကြီးကို မမျှော်လင့်တဲ့ အပြုအမူ ဖြစ်စေပြီး connection အများကြီး တစ်ပြိုင်နက် ဖွင့်လာတယ်။ Device တွေ ပိတ်ဆို့သွားတယ်၊ delay ဖြစ်တယ်၊ error တက်တယ်၊ client တွေက retry လုပ်တယ်၊ congestion က ပိုဆိုးလာတယ် — ကိုယ့်ကိုယ် ထိန်းထားတဲ့ cascading failure ပဲ။ နောက်မှ သိရတာက client တွေရဲ့ back-off logic မှာ latent bug တစ်ခု ရှိနေပြီး congestion ဖြစ်တဲ့အခါ နှေးသွားရမယ့်အစား မနှေးခဲ့ဘူး။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "07:30 PST — Automated capacity scaling စတယ်၊ connection surge ဖြစ်တယ်၊ Route 53 API တွေ ထိခိုက်စ  ·  07:33 PST — EC2 API error rate နဲ့ latency တက်တယ်၊ support case အသစ် ဖွင့်လို့ မရတော့ဘူး",
-    "08:22 PST — Service Health Dashboard ကို ပြန်ပြီး update လုပ်နိုင်တယ် (standby region ကို failover မအောင်မြင်ခဲ့လို့ နောက်ကျခဲ့တာ)  ·  09:28 PST — Internal DNS traffic ကို ပိတ်ဆို့နေတဲ့ လမ်းကြောင်းကနေ ရွှေ့ပြီးတယ်၊ DNS error တွေ ပြန်ကောင်းတယ် — ဒါပေမယ့် congestion က ဆက်ရှိနေဆဲ၊ monitoring ကလည်း မမြင်ရသေး",
-    "12:35 PST — Load လျှော့ဖို့ EventBridge event delivery ကို ပိတ်တယ် (14:35 မှာ ပြန်ဖွင့်တယ်)  ·  13:34 PST — Congestion သိသိသာသာ ကောင်းလာတယ်",
-    "14:22 PST — Network device အားလုံး ပြန်ကောင်းတယ်၊ console ပြန်ဝင်လို့ရတယ် (စပြီး ၇ နာရီနီးပါး)  ·  14:40 PST — EC2 instance launch အသစ်တွေ ပြန်ရတယ်",
-    "16:28 PST — STS အပြည့်အဝ ပြန်ကောင်းတယ်၊ 16:37 API Gateway, 16:41 Amazon Connect  ·  18:40 PST — EventBridge backlog ကုန်ပြီး latency ပုံမှန် ပြန်ဖြစ်တယ် — နောက်ဆုံး ပြန်ကောင်းတဲ့ service"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "Incident response ရဲ့ ပထမ ၁၅ မိနစ် principle နဲ့ ကြည့်ပါ — သိ၊ အကဲဖြတ်၊ ဆက်သွယ်။ AWS အတွက် ပြဿနာက 'သိ' အဆင့်မှာတင် ခက်ခဲ့တာ — real-time monitoring data က ပိတ်ဆို့နေတဲ့ internal network ပေါ်မှာပဲ ရှိနေလို့ operator တွေ မျက်စိကန်းသလို ဖြစ်ခဲ့တယ်။ Log တွေကို အားကိုးပြီး internal DNS error မြင့်နေတာကို အရင် တွေ့ခဲ့တယ်။ သင်ခန်းစာက ရှင်းတယ် — monitoring က ကြည့်နေတဲ့ စနစ်နဲ့ အတူ ကျသွားရင် monitoring မရှိတာနဲ့ အတူတူပဲ။",
-    "အကဲဖြတ်တဲ့အခါ control plane နဲ့ data plane ကို ခွဲမြင်ပါ — running instance တွေ အလုပ်လုပ်နေတာက သတင်းကောင်း၊ ဒါပေမယ့် အသစ် launch မရတာ၊ auto-scaling မရတာက အချိန်ကြာလာရင် ပြဿနာ ကြီးလာမယ် (instance တစ်ခု ကျရင် အစားထိုး မရဘူး)။ Severity က အချိန်နဲ့အမျှ တက်လာတဲ့ ပုံစံပဲ။",
-    "ဆက်သွယ်မှုမှာ AWS ကိုယ်တိုင် ဝန်ခံခဲ့တယ် — dashboard tooling က standby region ကို failover မအောင်မြင်လို့ update နောက်ကျခဲ့တယ်၊ global banner သုံးတာက customer တွေ ရှာရခက်စေခဲ့တယ်၊ support system ကိုယ်တိုင်က internal network ကို အားကိုးနေလို့ case ဖွင့်လို့ မရခဲ့ဘူး။ Incident ကြေညာတဲ့ စနစ်က incident ဖြစ်တဲ့ စနစ်ပေါ်မှာ ရှိနေရင် ကြေညာလို့ မရဘူး။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Retry storm ရဲ့ mechanism ကို နားလည်ပါ — congestion ဖြစ်ရင် request တွေ နှေးတယ်၊ timeout ဖြစ်တယ်၊ client က retry လုပ်တယ်။ Retry က load ကို ထပ်တိုးတယ်၊ congestion ပိုဆိုးတယ်၊ retry ပိုများလာတယ်။ Positive feedback loop ပဲ။ ကာကွယ်နည်းက exponential back-off + jitter (retry ကြား အချိန်ကို တဖြည်းဖြည်း တိုးပြီး ကျပန်း ဖြန့်တာ)၊ retry quota/budget (retry အရေအတွက်ကို ကန့်သတ်တာ)၊ circuit breaker (ခဏ ရပ်ပြီး ပြန်စမ်းတာ)။ AWS client တွေမှာ back-off ရှိပြီးသား၊ ဒါပေမယ့် latent bug ကြောင့် ဒီ code path မှာ အလုပ်မလုပ်ခဲ့ဘူး — နှစ်ပေါင်းများစွာ production မှာ ရှိနေတဲ့ code က မတွေ့ဖူးတဲ့ အခြေအနေမှာမှ ပေါ်လာတာ။",
-    "Blast radius ကို မြေပုံဆွဲပါ — internal network ကို အားကိုးတဲ့ service အားလုံး ထိခိုက်တယ်: EC2 API, ELB API, Route 53 API, console, STS, CloudWatch, API Gateway, EventBridge, Fargate/ECS/EKS, Connect။ ဒါပေမယ့် S3 နဲ့ DynamoDB ကို တိုက်ရိုက် သုံးတာက မထိခိုက်ဘူး (VPC endpoint ကနေဆိုရင်တော့ ထိခိုက်တယ်)။ Dependency map ရှိမှ 'ဘာတွေ ကျမလဲ' ကို ကြိုပြောနိုင်တယ်။",
-    "Recovery က ဘာကြောင့် နှေးခဲ့လဲ လေ့လာပါ — (၁) monitoring မမြင်ရလို့ ပြဿနာ ရှာရခက်တယ်၊ (၂) deployment system ကိုယ်တိုင်က internal network ပေါ်မှာ ရှိလို့ ပြင်ဆင်မှုတွေ နှေးတယ်၊ (၃) အလုပ်လုပ်နေတဲ့ workload တွေကို မထိခိုက်အောင် သတိကြီးကြီး ထားပြီး ပြောင်းရတယ်။ ဒါက incident မှာ 'မြန်မြန် ပြင်' နဲ့ 'ပိုမပျက်အောင် ပြင်' ကြားက trade-off ပဲ။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Congestion ဖြစ်စေတဲ့ traffic ကို ဖြတ်တာ: AWS က လုပ်ခဲ့တာပဲ — internal DNS traffic ကို ရွှေ့တယ်၊ top traffic source တွေကို dedicated device တွေဆီ ခွဲတယ်၊ heavy traffic service တချို့ကို ပိတ်တယ် (EventBridge delivery ကို ၁၂:၃၅ မှာ ပိတ်ခဲ့တာ)၊ capacity အသစ် ထည့်တယ်။ အားသာချက် — root cause ကို တိုက်ရိုက် ကိုင်တွယ်တယ်။ အားနည်းချက် — monitoring မရှိဘဲ ဘယ် traffic က အများဆုံးလဲ ရှာရတာ နှေးတယ်၊ service ပိတ်တာက customer ကို ထိခိုက်တယ် (EventBridge event တွေ နောက်ကျတယ်)။",
-    "Option B — အကုန် restart လုပ်တာ: device တွေကို restart လုပ်ရင် connection တွေ အကုန် ပြတ်ပြီး client တွေက တစ်ပြိုင်နက် ပြန်ဆက်လာမယ် — thundering herd ပိုဆိုးမယ်။ အလုပ်လုပ်နေတဲ့ workload တွေကိုပါ ထိခိုက်နိုင်တယ်။ ဒါကြောင့် မလုပ်ခဲ့ဘူး။",
-    "Option C — စောင့်ကြည့်တာ: congestion က ကိုယ့်ကိုယ် ထိန်းထားတဲ့ loop ဖြစ်လို့ စောင့်ရုံနဲ့ မကောင်းလာဘူး — retry တွေက ဆက်တိုးနေတယ်။ Intervention လိုတယ်။ ဒါပေမယ့် intervention ကို အဆင့်ဆင့်၊ တိုင်းတာပြီး လုပ်ရတယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "AWS ရဲ့ ဖြေရှင်းချက်က အဆင့်ဆင့် load လျှော့တာပဲ — အရင် DNS traffic ရွှေ့ (၀၉:၂၈), ပြီးရင် top source တွေ ခွဲ၊ heavy service တွေ ပိတ်၊ capacity ထည့်။ Congestion က ၁၃:၃၄ မှာ ကောင်းလာပြီး device အားလုံး ၁၄:၂၂ မှာ ပြန်ကောင်းတယ်။ ပြီးရင် backlog တွေ ရှင်းရတယ် — API Gateway server တွေ recycle လုပ်ရတယ်၊ EventBridge backlog က ၁၈:၄၀ အထိ ကြာတယ်။ Recovery ဆိုတာ switch ဖွင့်တာ မဟုတ်ဘူး — backlog ရှင်းတဲ့ အဆင့်ပါ ပါတယ်။",
-    "နောက်ပိုင်း ကာကွယ်မှုတွေ — trigger ဖြစ်တဲ့ scaling activity ကို ပိတ်ထားတယ်၊ back-off bug ကို ပြင်တယ် (နှစ်ပတ်အတွင်း deploy လုပ်မယ်လို့ ပြောခဲ့တယ်)၊ device တွေကို ကာကွယ်တဲ့ network configuration အသစ် ထည့်တယ်၊ dashboard အသစ်နဲ့ multi-region support system ဆောက်မယ်လို့ ကတိပေးခဲ့တယ်။ Postmortem ကောင်းတစ်ခုရဲ့ ပုံစံပဲ — ဘာဖြစ်ခဲ့လဲ၊ ဘာကြောင့်လဲ၊ ဘာပြင်မလဲ၊ ဘယ်တော့လဲ။",
-    "သတိထားစရာ — AWS က 'customer workload တွေ တိုက်ရိုက် မထိခိုက်ဘူး' လို့ ပြောခဲ့ပေမယ့် control plane ကျတာက customer ကို တကယ် ထိခိုက်ခဲ့တယ် — launch မရ၊ scale မရ၊ login မရ။ စကားလုံး ရွေးတာက postmortem ရဲ့ ယုံကြည်မှုကို ထိခိုက်စေနိုင်တယ်။ ကိုယ့် postmortem မှာလည်း user အမြင်နဲ့ ရေးပါ။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေ — trigger ကနေ device recovery အထိ ၆ နာရီ ၅၂ မိနစ် (၀၇:၃၀–၁၄:၂၂), နောက်ဆုံး service (EventBridge) အထိ ၁၁ နာရီ ၁၀ မိနစ်။ DNS ပြင်ပြီးတာ ၁ နာရီ ၅၈ မိနစ်မှာ၊ ဒါပေမယ့် အဲဒါက ပြဿနာရဲ့ အစိတ်အပိုင်းပဲ ဖြေရှင်းခဲ့တာ။ Dashboard update ပြန်ရတာ ၅၂ မိနစ် နောက်ကျခဲ့တယ်။ ဒီနံပါတ်တွေက 'monitoring မရှိရင် incident က ဘယ်လောက် ရှည်သွားလဲ' ကို ပြတယ်။",
-    "Trade-off တွေ — EventBridge delivery ပိတ်တာက load လျှော့ပေးပေမယ့် event တွေ နောက်ကျစေတယ် (backlog က နာရီပေါင်းများစွာ ကြာတယ်)။ သတိကြီးကြီး ပြောင်းတာက နှေးပေမယ့် အလုပ်လုပ်နေတဲ့ workload ကို ကာကွယ်တယ်။ မြန်မြန် ပြင်ပြီး ပိုပျက်တာထက် နှေးနှေး ပြင်ပြီး သေချာတာက ကောင်းတယ် — ဒါပေမယ့် user တွေကတော့ စောင့်နေရတယ်။",
-    "Failure mode အထွေထွေ — (၁) Monitoring က စနစ်နဲ့ အတူ ကျတာ (shared fate), (၂) Retry က ပြဿနာကို ကြီးစေတာ, (၃) Latent bug က ရှားပါး အခြေအနေမှာမှ ပေါ်တာ, (၄) Control plane က single point of failure ဖြစ်နေတာ, (၅) ဆက်သွယ်ရေး စနစ်က incident စနစ်ပေါ် မှီခိုနေတာ။ ဒါတွေက AWS အတွက်တင် မဟုတ်ဘူး — ဘယ် စနစ်မှာမဆို ဖြစ်နိုင်တယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က automated scaling တစ်ခု မဟုတ်ဘူး — အဲဒါက trigger ပဲ။ Root cause က သုံးခု ပေါင်းတာ — (၁) back-off latent bug, (၂) monitoring/deployment/support က internal network နဲ့ shared fate ဖြစ်နေတာ, (၃) connection surge ကို ခံနိုင်တဲ့ capacity/protection မလုံလောက်တာ။ Trigger ကို ပိတ်ရုံနဲ့ မလုံလောက်ဘူး — စနစ်ကို ပြင်ရတယ်။",
-    "သင်ခန်းစာ — (၁) Monitoring ကို စနစ်နဲ့ သီးခြား လမ်းကြောင်းမှာ ထားပါ (out-of-band), (၂) Retry တိုင်းမှာ back-off + jitter + quota ပါရမယ်, (၃) Control plane နဲ့ data plane ကို ခွဲမြင်ပြီး နှစ်ခုလုံးရဲ့ failure ကို စဉ်းစားပါ, (၄) Status page နဲ့ support ကို incident စနစ်နဲ့ မမှီခိုအောင် ထားပါ, (၅) Postmortem ကို အပြစ်မတင်ဘဲ စနစ်ကို ပြင်ဖို့ ရေးပါ — AWS ရဲ့ summary က ဒီပုံစံကို ပြတယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'မင်း monitoring က မင်း စနစ်နဲ့ အတူ ကျသွားရင် ဘာနဲ့ ကြည့်မလဲ?' — shared fate က incident ကို ရှည်စေတဲ့ အဓိက အကြောင်းရင်းပဲ။",
-    "'Retry တွေမှာ back-off, jitter, quota ပါလား?' — မပါရင် မင်း client တွေက နောက် outage ကို ကြီးစေလိမ့်မယ်။",
-    "'Control plane ကျရင် data plane က ဘယ်လောက် ကြာကြာ ဆက်လည်နိုင်လဲ?' — အဖြေက မင်း severity အချိန်ဇယားပဲ။",
-    "'Status page က incident ဖြစ်တဲ့ စနစ်ပေါ်မှာ ရှိနေလား?' — ရှိနေရင် ကြေညာလို့ မရဘူး။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ VPN မှာ ဒီသင်ခန်းစာတွေ တိုက်ရိုက် အသုံးဝင်တယ် — uptime monitoring က Singapore VPS ပေါ်မှာပဲ ရှိနေရင် VPS ကျတဲ့အခါ alert မရဘူး။ External monitoring (UptimeRobot လို) က သီးခြား လမ်းကြောင်းပဲ။ Subscription service, app, server — ဘယ်ဟာ ကျရင် ဘာတွေ ဆက်အလုပ်လုပ်လဲ dependency map ဆွဲထားပါ။",
-    "User တွေကို ဆက်သွယ်တဲ့ လမ်းကြောင်းလည်း သီးခြား ရှိရမယ် — server ကျတဲ့အခါ ကြေညာဖို့ channel က အဲဒီ server ပေါ်မှာ မရှိရဘူး။ Runbook ရေးတဲ့အခါ 'monitoring မရရင် log နဲ့ ဘယ်လို ကြည့်မလဲ' ဆိုတဲ့ အဆင့်ပါ ထည့်ပါ — AWS operator တွေ လုပ်ခဲ့ရတာပဲ။ ကျောင်း system မှာလည်း အတူတူပဲ — Sheets ကျရင် အစားထိုး လမ်းကြောင်း ရှိလား။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "AWS us-east-1 outage ဖြစ်တဲ့ ရက်နဲ့ trigger အချိန်က?",
-   "options": [
-    "၂၀၂၁ ဒီဇင်ဘာ ၇၊ ၀၇:၃၀ PST",
-    "၂၀၂၀ နိုဝင်ဘာ ၂၅၊ ၀၂:၄၄ PST",
-    "၂၀၁၇ ဖေဖော်ဝါရီ ၂၈",
-    "၂၀၂၃ ဇွန် ၁၃"
-   ],
-   "answer": 0,
-   "explain": "ဒီဇင်ဘာ ၇ ၂၀၂၁၊ ၀၇:၃၀ PST မှာ automated scaling က trigger ဖြစ်ခဲ့တယ်။ တခြားရက်တွေက တခြား AWS incident တွေ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Architecture",
-   "question": "AWS internal network မှာ ဘာတွေ ရှိလဲ?",
-   "options": [
-    "Customer app တွေ",
-    "Monitoring, internal DNS, authorization, EC2 control plane အစိတ်အပိုင်း",
-    "S3 data",
-    "အင်တာနက် traffic"
-   ],
-   "answer": 1,
-   "explain": "Foundational service တွေက internal network မှာ — ဒါကြောင့် ကျတဲ့အခါ control plane အကုန် ထိခိုက်တယ်။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Control vs Data Plane",
-   "question": "Outage အတွင်း ဘာတွေ ဆက်အလုပ်လုပ်နေခဲ့လဲ?",
-   "options": [
-    "EC2 launch အသစ်",
-    "Console login",
-    "Running EC2 instance တွေ၊ existing load balancer၊ DNS query အဖြေ",
-    "Support case ဖွင့်တာ"
-   ],
-   "answer": 2,
-   "explain": "Data plane က ဆက်လည်တယ်၊ control plane က ကျတယ် — ဒါက ဒီ incident ရဲ့ အဓိက ပုံစံပဲ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Retry Storm",
-   "question": "Retry storm ရဲ့ mechanism က?",
-   "options": [
-    "Retry က load လျှော့တယ်",
-    "Retry က server ကို မြန်စေတယ်",
-    "Retry က DNS ကို ပြင်တယ်",
-    "Congestion → timeout → retry → load တိုး → congestion ပိုဆိုး (positive feedback loop)"
-   ],
-   "answer": 3,
-   "explain": "ကိုယ့်ကိုယ် ထိန်းထားတဲ့ loop ပဲ — intervention မရှိရင် မကောင်းလာဘူး။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Retry Storm",
-   "question": "Retry ကို လုံခြုံအောင် လုပ်တဲ့ နည်းတွေက?",
-   "options": [
-    "Exponential back-off + jitter + retry quota",
-    "ချက်ချင်း အကြိမ်များများ retry",
-    "Timeout တိုတို ထား",
-    "Client အကုန် တစ်ပြိုင်နက် retry"
-   ],
-   "answer": 0,
-   "explain": "Back-off က အချိန်ခြားတယ်၊ jitter က ဖြန့်တယ်၊ quota က ကန့်သတ်တယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "tf",
-   "topic": "Monitoring",
-   "question": "AWS operator တွေက monitoring မမြင်ရလို့ log တွေကို အားကိုးခဲ့ရတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — real-time monitoring data က ပိတ်ဆို့နေတဲ့ network ပေါ်မှာပဲ ရှိနေခဲ့တယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Incident Response",
-   "question": "Internal DNS traffic ကို ရွှေ့ပြီးတဲ့ အချိန်နဲ့ ရလဒ်က?",
-   "options": [
-    "၀၈:၂၂ — အကုန် ပြန်ကောင်း",
-    "၀၉:၂၈ — DNS error ပြန်ကောင်း၊ ဒါပေမယ့် congestion ဆက်ရှိ",
-    "၁၄:၂၂ — DNS ပြန်ကောင်း",
-    "၁၈:၄၀ — DNS ပြန်ကောင်း"
-   ],
-   "answer": 1,
-   "explain": "DNS က အစိတ်အပိုင်းပဲ — root congestion က ဆက်ရှိနေခဲ့တယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "Network device အားလုံး ပြန်ကောင်းတဲ့ အချိန်က?",
-   "options": [
-    "၀၉:၂၈ PST",
-    "၁၃:၃၄ PST",
-    "၁၄:၂၂ PST",
-    "၁၈:၄၀ PST"
-   ],
-   "answer": 2,
-   "explain": "၁၄:၂၂ — trigger ကနေ ၆ နာရီ ၅၂ မိနစ်။ ၁၃:၃၄ က congestion ကောင်းလာတာ၊ ၁၈:၄၀ က EventBridge backlog ကုန်တာ။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "နောက်ဆုံး ပြန်ကောင်းတဲ့ service နဲ့ အချိန်က?",
-   "options": [
-    "EC2 launch ၁၄:၄၀",
-    "STS ၁၆:၂၈",
-    "Console ၁၄:၂၂",
-    "EventBridge latency ၁၈:၄၀"
-   ],
-   "answer": 3,
-   "explain": "Backlog ရှင်းရတာ အကြာဆုံးပဲ — recovery က switch ဖွင့်တာ မဟုတ်ဘူး။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Communication",
-   "question": "Service Health Dashboard update နောက်ကျတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Dashboard tooling က standby region ကို failover မအောင်မြင်လို့",
-    "AWS က မပြောချင်လို့",
-    "အင်တာနက် ပြတ်လို့",
-    "Customer တွေ မကြည့်လို့"
-   ],
-   "answer": 0,
-   "explain": "ကြေညာတဲ့ စနစ်က incident စနစ်နဲ့ shared fate ဖြစ်နေခဲ့တယ်။ ၀၈:၂၂ မှ update ပြန်ရတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "tf",
-   "topic": "Communication",
-   "question": "Support case ဖွင့်လို့ မရခဲ့တာက support system က internal network ကို အားကိုးနေလို့ပဲ။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — ၀၇:၃၃ ကနေ ၁၄:၂၅ အထိ case အသစ် ဖွင့်လို့ မရခဲ့ဘူး။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Root Cause",
-   "question": "Trigger နဲ့ root cause ကွာခြားချက်က ဒီ case မှာ?",
-   "options": [
-    "နှစ်ခု အတူတူပဲ",
-    "Automated scaling က trigger၊ back-off latent bug + shared fate က root cause",
-    "Scaling က root cause",
-    "ဘာမှ မကွာဘူး"
-   ],
-   "answer": 1,
-   "explain": "Trigger ကို ပိတ်ရုံနဲ့ မလုံလောက်ဘူး — စနစ်ကို ပြင်ရတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Latent Bug",
-   "question": "Latent bug ဆိုတာ ဘာလဲ?",
-   "options": [
-    "အသစ် ရေးတဲ့ bug",
-    "User ကြောင့် ဖြစ်တဲ့ bug",
-    "နှစ်ပေါင်းများစွာ ရှိနေပြီး ရှားပါး အခြေအနေမှာမှ ပေါ်တဲ့ bug",
-    "Hardware bug"
-   ],
-   "answer": 2,
-   "explain": "Back-off code path က နှစ်ပေါင်းများစွာ production မှာ ရှိခဲ့ပြီး ဒီ scaling အခြေအနေမှာမှ ပေါ်လာတာ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Blast Radius",
-   "question": "ဘယ် service တွေက တိုက်ရိုက် သုံးရင် မထိခိုက်ခဲ့ဘူးလဲ?",
-   "options": [
-    "EC2 API",
-    "Route 53 API",
-    "Console",
-    "S3 နဲ့ DynamoDB (VPC endpoint ကနေဆိုရင်တော့ ထိခိုက်)"
-   ],
-   "answer": 3,
-   "explain": "Dependency map က blast radius ကို ဆုံးဖြတ်တယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "EventBridge delivery ကို ၁၂:၃၅ မှာ ပိတ်တဲ့ trade-off က?",
-   "options": [
-    "Load လျော့တယ်၊ ဒါပေမယ့် event backlog ဖြစ်ပြီး ၁၈:၄၀ အထိ နောက်ကျတယ်",
-    "အကုန် ကောင်းသွားတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "Event တွေ ပျောက်သွားတယ်"
-   ],
-   "answer": 0,
-   "explain": "Load လျှော့တာနဲ့ user impact ကြား ချိန်ဆရတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Recovery",
-   "question": "အကုန် restart မလုပ်ခဲ့တဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "ပျင်းလို့",
-    "Client တွေ တစ်ပြိုင်နက် ပြန်ဆက်ပြီး thundering herd ပိုဆိုးမယ်၊ အလုပ်လုပ်နေတဲ့ workload ထိခိုက်မယ်",
-    "Restart မရလို့",
-    "အချိန် မရှိလို့"
-   ],
-   "answer": 1,
-   "explain": "အဆင့်ဆင့် load လျှော့တာက ပိုစိတ်ချရတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "tf",
-   "topic": "Incident Response",
-   "question": "Congestion က ကိုယ့်ကိုယ် ထိန်းထားတဲ့ loop ဖြစ်လို့ စောင့်ရုံနဲ့ ပြန်ကောင်းလာမယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "False — retry တွေက ဆက်တိုးနေတယ်၊ intervention လိုတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "Shared fate ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Server နှစ်ခု မျှသုံးတာ",
-    "Team နှစ်ခု အတူ လုပ်တာ",
-    "Monitoring က စနစ်နဲ့ အတူ ကျသွားတာ",
-    "Data မျှတာ"
-   ],
-   "answer": 2,
-   "explain": "Monitoring, deployment, support အားလုံး internal network နဲ့ အတူ ကျခဲ့တယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Postmortem",
-   "question": "Postmortem ကောင်းတစ်ခုမှာ ဘာတွေ ပါရမလဲ?",
-   "options": [
-    "အပြစ်တင်တာ",
-    "တောင်းပန်တာပဲ",
-    "နည်းပညာ အသေးစိတ်ပဲ",
-    "ဘာဖြစ်ခဲ့လဲ၊ ဘာကြောင့်လဲ၊ ဘာပြင်မလဲ၊ ဘယ်တော့လဲ"
-   ],
-   "answer": 3,
-   "explain": "အပြစ်မတင်၊ စနစ်ကို ပြင် — AWS summary က ဒီပုံစံပဲ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Estimation",
-   "question": "Trigger ကနေ device recovery အထိ ကြာချိန်က?",
-   "options": [
-    "၆ နာရီ ၅၂ မိနစ် နီးပါး",
-    "၂ နာရီ",
-    "၁၂ နာရီ",
-    "၂၄ နာရီ"
-   ],
-   "answer": 0,
-   "explain": "၀၇:၃၀ ကနေ ၁၄:၂၂ — ၆ နာရီ ၅၂ မိနစ်။ နောက်ဆုံး service အထိ ၁၁ နာရီကျော်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Control vs Data Plane",
-   "question": "Control plane ကျပြီး data plane ဆက်လည်ရင် severity က အချိန်နဲ့အမျှ ဘာဖြစ်လဲ?",
-   "options": [
-    "လျော့သွားတယ်",
-    "တက်လာတယ် — instance ကျရင် အစားထိုး မရ၊ scale မရ",
-    "မပြောင်းဘူး",
-    "ချက်ချင်း ပြန်ကောင်းတယ်"
-   ],
-   "answer": 1,
-   "explain": "အချိန်ကြာလာရင် failure တွေကို အစားထိုး မရတော့ဘူး။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Incident Response",
-   "question": "Recovery နှေးခဲ့တဲ့ အကြောင်းရင်း သုံးခုထဲက တစ်ခုက?",
-   "options": [
-    "Operator တွေ ပျင်းလို့",
-    "ပိုက်ဆံ မရှိလို့",
-    "Deployment system ကိုယ်တိုင်က internal network ပေါ်မှာ ရှိလို့ ပြင်ဆင်မှု နှေးတာ",
-    "Customer တွေ တားလို့"
-   ],
-   "answer": 2,
-   "explain": "ပြင်တဲ့ ကိရိယာကိုယ်တိုင်က ပျက်နေတဲ့ စနစ်ထဲမှာ ရှိနေခဲ့တယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "tf",
-   "topic": "Architecture",
-   "question": "Route 53 DNS query အဖြေတွေက outage အတွင်း ဆက်အလုပ်လုပ်ခဲ့တယ်၊ API နဲ့ ပြင်တာပဲ မရခဲ့တာ။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — existing DNS entry တွေက မထိခိုက်ဘူး၊ change လုပ်တာပဲ ၀၇:၃၀–၁၄:၃၀ မရခဲ့တာ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "In Your World",
-   "question": "William ရဲ့ VPN အတွက် ဒီ case ရဲ့ တိုက်ရိုက် သင်ခန်းစာက?",
-   "options": [
-    "Monitoring ကို VPS ပေါ်မှာပဲ ထား",
-    "Server ပိုကြီး ဝယ်",
-    "User တွေကို မပြောနဲ့",
-    "External monitoring သုံးပြီး status ကြေညာတဲ့ channel ကို server နဲ့ သီးခြား ထား"
-   ],
-   "answer": 3,
-   "explain": "Out-of-band monitoring နဲ့ communication — shared fate ကို ရှောင်ပါ။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "Retry Storm",
-   "question": "Jitter ရဲ့ အလုပ်က?",
-   "options": [
-    "Retry အချိန်တွေကို ကျပန်း ဖြန့်ပြီး တစ်ပြိုင်နက် မဖြစ်အောင် လုပ်တယ်",
-    "Retry ကို မြန်စေတယ်",
-    "Error ကို ဖုံးတယ်",
-    "Log ရေးတယ်"
-   ],
-   "answer": 0,
-   "explain": "Client အားလုံး တစ်ချိန်တည်း retry လုပ်ရင် herd ဖြစ်တယ် — jitter က ဖြန့်ပေးတယ်။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Postmortem",
-   "question": "'Customer workload တိုက်ရိုက် မထိခိုက်ဘူး' ဆိုတဲ့ စကားရဲ့ ပြဿနာက?",
-   "options": [
-    "မှားတယ်",
-    "နည်းပညာအရ မှန်နိုင်ပေမယ့် user အမြင်မှာ launch/login မရတာက ထိခိုက်တာပဲ — ယုံကြည်မှု ကျတယ်",
-    "ရှည်တယ်",
-    "အင်္ဂလိပ်လို ဖြစ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Postmortem ကို user အမြင်နဲ့ ရေးပါ။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "Incident Response",
-   "question": "ပထမ ၁၅ မိနစ် အစဉ်က?",
-   "options": [
-    "ပြင်၊ ပြီးမှ ပြော",
-    "Root cause အရင် ရှာ",
-    "သိ (confirm)၊ အကဲဖြတ် (severity)၊ ဆက်သွယ် (communicate)",
-    "Restart လုပ်"
-   ],
-   "answer": 2,
-   "explain": "အဖြေ မသိသေးရင်တောင် 'သိပါတယ်၊ စစ်နေပါတယ်' လို့ အရင် ပြောပါ။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Architecture",
-   "question": "Network device တွေက ဘာလုပ်ပေးလဲ?",
-   "options": [
-    "Data သိမ်းတယ်",
-    "Website host လုပ်တယ်",
-    "Email ပို့တယ်",
-    "Internal နဲ့ main network ကြား routing နဲ့ NAT လုပ်ပေးတယ်"
-   ],
-   "answer": 3,
-   "explain": "Device တွေ ပိတ်ဆို့သွားတာက network နှစ်ခုကြား ဆက်သွယ်မှု ပြတ်သွားတာပဲ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "မင်း VPN စနစ်မှာ shared fate ဖြစ်နေတဲ့ နေရာတွေ စာရင်းချပါ — monitoring, ကြေညာတဲ့ channel, deployment — တစ်ခုချင်းအတွက် out-of-band အစားထိုး ပြောပါ။",
-   "prompt": "Case Week 43 Q1: Shared fate in your system — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Retry storm ကို ကာကွယ်ဖို့ client ဘက်မှာ ဘာတွေ ထည့်ရမလဲ၊ တစ်ခုချင်းရဲ့ mechanism ကို ရှင်းပြပါ။",
-   "prompt": "Case Week 43 Q2: Retry storm prevention — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 43,
+  "title": "When the Monitoring Died Too: AWS us-east-1, December 2021",
+  "subtitle": "AWS ကိုယ်တိုင် မျက်စိကန်းခဲ့တဲ့နေ့ — monitoring က ပျက်တဲ့ network ပေါ်မှာ ရှိနေခဲ့တယ်",
+  "sourceType": "famous",
+  "sourceName": "AWS post-event summary",
+  "sourceUrl": "https://aws.amazon.com/message/12721/",
+  "complexity": "Long",
+  "summary": "၂၀၂၁ ဒီဇင်ဘာ ၇ ရက် AWS us-east-1 outage — automated scaling တစ်ခုက connection surge ဖြစ်စေပြီး retry storm ကြောင့် congestion က ကိုယ့်ကိုယ် ထိန်းထားခဲ့တယ်။ Monitoring, dashboard, support အားလုံး ပျက်တဲ့ network နဲ့ shared fate ဖြစ်နေခဲ့လို့ recovery က ၇ နာရီနီးပါး ကြာခဲ့ပြီး backlog က ၁၈:၄၀ အထိ ရှင်းခဲ့ရတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "၂၀၂၁ ခုနှစ် ဒီဇင်ဘာ ၇ ရက်၊ အင်္ဂါနေ့ — AWS ရဲ့ အကြီးဆုံး region ဖြစ်တဲ့ Northern Virginia (us-east-1) မှာ နာရီပေါင်းများစွာ ကြာတဲ့ outage တစ်ခု ဖြစ်ခဲ့တယ်။ ထူးဆန်းတာက customer တွေရဲ့ running EC2 instance တွေ၊ existing load balancer တွေ၊ DNS query အဖြေတွေက အလုပ်လုပ်နေဆဲပဲ — ဒါပေမယ့် အသစ် ဆောက်တာ၊ ပြင်တာ၊ console ဝင်တာ၊ support case ဖွင့်တာတွေ မရတော့ဘူး။ Control plane ကျပြီး data plane က ဆက်လည်နေတဲ့ ပုံစံပဲ။",
+        "AWS ရဲ့ တရားဝင် post-event summary (ဒီဇင်ဘာ ၁၀ ရက်မှာ ထုတ်ပြန်) အရ အကြောင်းရင်းက ဒီလိုပဲ — AWS မှာ network နှစ်ခု ရှိတယ်။ Main network မှာ customer application တွေနဲ့ service အများစု လည်တယ်။ Internal network မှာ monitoring, internal DNS, authorization, EC2 control plane ရဲ့ အစိတ်အပိုင်းတွေ လို foundational service တွေ ရှိတယ်။ Network နှစ်ခုကို routing နဲ့ NAT လုပ်ပေးတဲ့ networking device တွေနဲ့ ဆက်ထားတယ်။",
+        "Pacific time မနက် ၇:၃၀ မှာ main network ပေါ်က service တစ်ခုရဲ့ capacity ကို တိုးတဲ့ automated activity တစ်ခုက internal network ထဲက client အများကြီးကို မမျှော်လင့်တဲ့ အပြုအမူ ဖြစ်စေပြီး connection အများကြီး တစ်ပြိုင်နက် ဖွင့်လာတယ်။ Device တွေ ပိတ်ဆို့သွားတယ်၊ delay ဖြစ်တယ်၊ error တက်တယ်၊ client တွေက retry လုပ်တယ်၊ congestion က ပိုဆိုးလာတယ် — ကိုယ့်ကိုယ် ထိန်းထားတဲ့ cascading failure ပဲ။ နောက်မှ သိရတာက client တွေရဲ့ back-off logic မှာ latent bug တစ်ခု ရှိနေပြီး congestion ဖြစ်တဲ့အခါ နှေးသွားရမယ့်အစား မနှေးခဲ့ဘူး။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "07:30 PST — Automated capacity scaling စတယ်၊ connection surge ဖြစ်တယ်၊ Route 53 API တွေ ထိခိုက်စ  ·  07:33 PST — EC2 API error rate နဲ့ latency တက်တယ်၊ support case အသစ် ဖွင့်လို့ မရတော့ဘူး",
+        "08:22 PST — Service Health Dashboard ကို ပြန်ပြီး update လုပ်နိုင်တယ် (standby region ကို failover မအောင်မြင်ခဲ့လို့ နောက်ကျခဲ့တာ)  ·  09:28 PST — Internal DNS traffic ကို ပိတ်ဆို့နေတဲ့ လမ်းကြောင်းကနေ ရွှေ့ပြီးတယ်၊ DNS error တွေ ပြန်ကောင်းတယ် — ဒါပေမယ့် congestion က ဆက်ရှိနေဆဲ၊ monitoring ကလည်း မမြင်ရသေး",
+        "12:35 PST — Load လျှော့ဖို့ EventBridge event delivery ကို ပိတ်တယ် (14:35 မှာ ပြန်ဖွင့်တယ်)  ·  13:34 PST — Congestion သိသိသာသာ ကောင်းလာတယ်",
+        "14:22 PST — Network device အားလုံး ပြန်ကောင်းတယ်၊ console ပြန်ဝင်လို့ရတယ် (စပြီး ၇ နာရီနီးပါး)  ·  14:40 PST — EC2 instance launch အသစ်တွေ ပြန်ရတယ်",
+        "16:28 PST — STS အပြည့်အဝ ပြန်ကောင်းတယ်၊ 16:37 API Gateway, 16:41 Amazon Connect  ·  18:40 PST — EventBridge backlog ကုန်ပြီး latency ပုံမှန် ပြန်ဖြစ်တယ် — နောက်ဆုံး ပြန်ကောင်းတဲ့ service"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Incident response ရဲ့ ပထမ ၁၅ မိနစ် principle နဲ့ ကြည့်ပါ — သိ၊ အကဲဖြတ်၊ ဆက်သွယ်။ AWS အတွက် ပြဿနာက 'သိ' အဆင့်မှာတင် ခက်ခဲ့တာ — real-time monitoring data က ပိတ်ဆို့နေတဲ့ internal network ပေါ်မှာပဲ ရှိနေလို့ operator တွေ မျက်စိကန်းသလို ဖြစ်ခဲ့တယ်။ Log တွေကို အားကိုးပြီး internal DNS error မြင့်နေတာကို အရင် တွေ့ခဲ့တယ်။ သင်ခန်းစာက ရှင်းတယ် — monitoring က ကြည့်နေတဲ့ စနစ်နဲ့ အတူ ကျသွားရင် monitoring မရှိတာနဲ့ အတူတူပဲ။",
+        "အကဲဖြတ်တဲ့အခါ control plane နဲ့ data plane ကို ခွဲမြင်ပါ — running instance တွေ အလုပ်လုပ်နေတာက သတင်းကောင်း၊ ဒါပေမယ့် အသစ် launch မရတာ၊ auto-scaling မရတာက အချိန်ကြာလာရင် ပြဿနာ ကြီးလာမယ် (instance တစ်ခု ကျရင် အစားထိုး မရဘူး)။ Severity က အချိန်နဲ့အမျှ တက်လာတဲ့ ပုံစံပဲ။",
+        "ဆက်သွယ်မှုမှာ AWS ကိုယ်တိုင် ဝန်ခံခဲ့တယ် — dashboard tooling က standby region ကို failover မအောင်မြင်လို့ update နောက်ကျခဲ့တယ်၊ global banner သုံးတာက customer တွေ ရှာရခက်စေခဲ့တယ်၊ support system ကိုယ်တိုင်က internal network ကို အားကိုးနေလို့ case ဖွင့်လို့ မရခဲ့ဘူး။ Incident ကြေညာတဲ့ စနစ်က incident ဖြစ်တဲ့ စနစ်ပေါ်မှာ ရှိနေရင် ကြေညာလို့ မရဘူး။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Retry storm ရဲ့ mechanism ကို နားလည်ပါ — congestion ဖြစ်ရင် request တွေ နှေးတယ်၊ timeout ဖြစ်တယ်၊ client က retry လုပ်တယ်။ Retry က load ကို ထပ်တိုးတယ်၊ congestion ပိုဆိုးတယ်၊ retry ပိုများလာတယ်။ Positive feedback loop ပဲ။ ကာကွယ်နည်းက exponential back-off + jitter (retry ကြား အချိန်ကို တဖြည်းဖြည်း တိုးပြီး ကျပန်း ဖြန့်တာ)၊ retry quota/budget (retry အရေအတွက်ကို ကန့်သတ်တာ)၊ circuit breaker (ခဏ ရပ်ပြီး ပြန်စမ်းတာ)။ AWS client တွေမှာ back-off ရှိပြီးသား၊ ဒါပေမယ့် latent bug ကြောင့် ဒီ code path မှာ အလုပ်မလုပ်ခဲ့ဘူး — နှစ်ပေါင်းများစွာ production မှာ ရှိနေတဲ့ code က မတွေ့ဖူးတဲ့ အခြေအနေမှာမှ ပေါ်လာတာ။",
+        "Blast radius ကို မြေပုံဆွဲပါ — internal network ကို အားကိုးတဲ့ service အားလုံး ထိခိုက်တယ်: EC2 API, ELB API, Route 53 API, console, STS, CloudWatch, API Gateway, EventBridge, Fargate/ECS/EKS, Connect။ ဒါပေမယ့် S3 နဲ့ DynamoDB ကို တိုက်ရိုက် သုံးတာက မထိခိုက်ဘူး (VPC endpoint ကနေဆိုရင်တော့ ထိခိုက်တယ်)။ Dependency map ရှိမှ 'ဘာတွေ ကျမလဲ' ကို ကြိုပြောနိုင်တယ်။",
+        "Recovery က ဘာကြောင့် နှေးခဲ့လဲ လေ့လာပါ — (၁) monitoring မမြင်ရလို့ ပြဿနာ ရှာရခက်တယ်၊ (၂) deployment system ကိုယ်တိုင်က internal network ပေါ်မှာ ရှိလို့ ပြင်ဆင်မှုတွေ နှေးတယ်၊ (၃) အလုပ်လုပ်နေတဲ့ workload တွေကို မထိခိုက်အောင် သတိကြီးကြီး ထားပြီး ပြောင်းရတယ်။ ဒါက incident မှာ 'မြန်မြန် ပြင်' နဲ့ 'ပိုမပျက်အောင် ပြင်' ကြားက trade-off ပဲ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Congestion ဖြစ်စေတဲ့ traffic ကို ဖြတ်တာ: AWS က လုပ်ခဲ့တာပဲ — internal DNS traffic ကို ရွှေ့တယ်၊ top traffic source တွေကို dedicated device တွေဆီ ခွဲတယ်၊ heavy traffic service တချို့ကို ပိတ်တယ် (EventBridge delivery ကို ၁၂:၃၅ မှာ ပိတ်ခဲ့တာ)၊ capacity အသစ် ထည့်တယ်။ အားသာချက် — root cause ကို တိုက်ရိုက် ကိုင်တွယ်တယ်။ အားနည်းချက် — monitoring မရှိဘဲ ဘယ် traffic က အများဆုံးလဲ ရှာရတာ နှေးတယ်၊ service ပိတ်တာက customer ကို ထိခိုက်တယ် (EventBridge event တွေ နောက်ကျတယ်)။",
+        "Option B — အကုန် restart လုပ်တာ: device တွေကို restart လုပ်ရင် connection တွေ အကုန် ပြတ်ပြီး client တွေက တစ်ပြိုင်နက် ပြန်ဆက်လာမယ် — thundering herd ပိုဆိုးမယ်။ အလုပ်လုပ်နေတဲ့ workload တွေကိုပါ ထိခိုက်နိုင်တယ်။ ဒါကြောင့် မလုပ်ခဲ့ဘူး။",
+        "Option C — စောင့်ကြည့်တာ: congestion က ကိုယ့်ကိုယ် ထိန်းထားတဲ့ loop ဖြစ်လို့ စောင့်ရုံနဲ့ မကောင်းလာဘူး — retry တွေက ဆက်တိုးနေတယ်။ Intervention လိုတယ်။ ဒါပေမယ့် intervention ကို အဆင့်ဆင့်၊ တိုင်းတာပြီး လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "AWS ရဲ့ ဖြေရှင်းချက်က အဆင့်ဆင့် load လျှော့တာပဲ — အရင် DNS traffic ရွှေ့ (၀၉:၂၈), ပြီးရင် top source တွေ ခွဲ၊ heavy service တွေ ပိတ်၊ capacity ထည့်။ Congestion က ၁၃:၃၄ မှာ ကောင်းလာပြီး device အားလုံး ၁၄:၂၂ မှာ ပြန်ကောင်းတယ်။ ပြီးရင် backlog တွေ ရှင်းရတယ် — API Gateway server တွေ recycle လုပ်ရတယ်၊ EventBridge backlog က ၁၈:၄၀ အထိ ကြာတယ်။ Recovery ဆိုတာ switch ဖွင့်တာ မဟုတ်ဘူး — backlog ရှင်းတဲ့ အဆင့်ပါ ပါတယ်။",
+        "နောက်ပိုင်း ကာကွယ်မှုတွေ — trigger ဖြစ်တဲ့ scaling activity ကို ပိတ်ထားတယ်၊ back-off bug ကို ပြင်တယ် (နှစ်ပတ်အတွင်း deploy လုပ်မယ်လို့ ပြောခဲ့တယ်)၊ device တွေကို ကာကွယ်တဲ့ network configuration အသစ် ထည့်တယ်၊ dashboard အသစ်နဲ့ multi-region support system ဆောက်မယ်လို့ ကတိပေးခဲ့တယ်။ Postmortem ကောင်းတစ်ခုရဲ့ ပုံစံပဲ — ဘာဖြစ်ခဲ့လဲ၊ ဘာကြောင့်လဲ၊ ဘာပြင်မလဲ၊ ဘယ်တော့လဲ။",
+        "သတိထားစရာ — AWS က 'customer workload တွေ တိုက်ရိုက် မထိခိုက်ဘူး' လို့ ပြောခဲ့ပေမယ့် control plane ကျတာက customer ကို တကယ် ထိခိုက်ခဲ့တယ် — launch မရ၊ scale မရ၊ login မရ။ စကားလုံး ရွေးတာက postmortem ရဲ့ ယုံကြည်မှုကို ထိခိုက်စေနိုင်တယ်။ ကိုယ့် postmortem မှာလည်း user အမြင်နဲ့ ရေးပါ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေ — trigger ကနေ device recovery အထိ ၆ နာရီ ၅၂ မိနစ် (၀၇:၃၀–၁၄:၂၂), နောက်ဆုံး service (EventBridge) အထိ ၁၁ နာရီ ၁၀ မိနစ်။ DNS ပြင်ပြီးတာ ၁ နာရီ ၅၈ မိနစ်မှာ၊ ဒါပေမယ့် အဲဒါက ပြဿနာရဲ့ အစိတ်အပိုင်းပဲ ဖြေရှင်းခဲ့တာ။ Dashboard update ပြန်ရတာ ၅၂ မိနစ် နောက်ကျခဲ့တယ်။ ဒီနံပါတ်တွေက 'monitoring မရှိရင် incident က ဘယ်လောက် ရှည်သွားလဲ' ကို ပြတယ်။",
+        "Trade-off တွေ — EventBridge delivery ပိတ်တာက load လျှော့ပေးပေမယ့် event တွေ နောက်ကျစေတယ် (backlog က နာရီပေါင်းများစွာ ကြာတယ်)။ သတိကြီးကြီး ပြောင်းတာက နှေးပေမယ့် အလုပ်လုပ်နေတဲ့ workload ကို ကာကွယ်တယ်။ မြန်မြန် ပြင်ပြီး ပိုပျက်တာထက် နှေးနှေး ပြင်ပြီး သေချာတာက ကောင်းတယ် — ဒါပေမယ့် user တွေကတော့ စောင့်နေရတယ်။",
+        "Failure mode အထွေထွေ — (၁) Monitoring က စနစ်နဲ့ အတူ ကျတာ (shared fate), (၂) Retry က ပြဿနာကို ကြီးစေတာ, (၃) Latent bug က ရှားပါး အခြေအနေမှာမှ ပေါ်တာ, (၄) Control plane က single point of failure ဖြစ်နေတာ, (၅) ဆက်သွယ်ရေး စနစ်က incident စနစ်ပေါ် မှီခိုနေတာ။ ဒါတွေက AWS အတွက်တင် မဟုတ်ဘူး — ဘယ် စနစ်မှာမဆို ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က automated scaling တစ်ခု မဟုတ်ဘူး — အဲဒါက trigger ပဲ။ Root cause က သုံးခု ပေါင်းတာ — (၁) back-off latent bug, (၂) monitoring/deployment/support က internal network နဲ့ shared fate ဖြစ်နေတာ, (၃) connection surge ကို ခံနိုင်တဲ့ capacity/protection မလုံလောက်တာ။ Trigger ကို ပိတ်ရုံနဲ့ မလုံလောက်ဘူး — စနစ်ကို ပြင်ရတယ်။",
+        "သင်ခန်းစာ — (၁) Monitoring ကို စနစ်နဲ့ သီးခြား လမ်းကြောင်းမှာ ထားပါ (out-of-band), (၂) Retry တိုင်းမှာ back-off + jitter + quota ပါရမယ်, (၃) Control plane နဲ့ data plane ကို ခွဲမြင်ပြီး နှစ်ခုလုံးရဲ့ failure ကို စဉ်းစားပါ, (၄) Status page နဲ့ support ကို incident စနစ်နဲ့ မမှီခိုအောင် ထားပါ, (၅) Postmortem ကို အပြစ်မတင်ဘဲ စနစ်ကို ပြင်ဖို့ ရေးပါ — AWS ရဲ့ summary က ဒီပုံစံကို ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း monitoring က မင်း စနစ်နဲ့ အတူ ကျသွားရင် ဘာနဲ့ ကြည့်မလဲ?' — shared fate က incident ကို ရှည်စေတဲ့ အဓိက အကြောင်းရင်းပဲ။",
+        "'Retry တွေမှာ back-off, jitter, quota ပါလား?' — မပါရင် မင်း client တွေက နောက် outage ကို ကြီးစေလိမ့်မယ်။",
+        "'Control plane ကျရင် data plane က ဘယ်လောက် ကြာကြာ ဆက်လည်နိုင်လဲ?' — အဖြေက မင်း severity အချိန်ဇယားပဲ။",
+        "'Status page က incident ဖြစ်တဲ့ စနစ်ပေါ်မှာ ရှိနေလား?' — ရှိနေရင် ကြေညာလို့ မရဘူး။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ VPN မှာ ဒီသင်ခန်းစာတွေ တိုက်ရိုက် အသုံးဝင်တယ် — uptime monitoring က Singapore VPS ပေါ်မှာပဲ ရှိနေရင် VPS ကျတဲ့အခါ alert မရဘူး။ External monitoring (UptimeRobot လို) က သီးခြား လမ်းကြောင်းပဲ။ Subscription service, app, server — ဘယ်ဟာ ကျရင် ဘာတွေ ဆက်အလုပ်လုပ်လဲ dependency map ဆွဲထားပါ။",
+        "User တွေကို ဆက်သွယ်တဲ့ လမ်းကြောင်းလည်း သီးခြား ရှိရမယ် — server ကျတဲ့အခါ ကြေညာဖို့ channel က အဲဒီ server ပေါ်မှာ မရှိရဘူး။ Runbook ရေးတဲ့အခါ 'monitoring မရရင် log နဲ့ ဘယ်လို ကြည့်မလဲ' ဆိုတဲ့ အဆင့်ပါ ထည့်ပါ — AWS operator တွေ လုပ်ခဲ့ရတာပဲ။ ကျောင်း system မှာလည်း အတူတူပဲ — Sheets ကျရင် အစားထိုး လမ်းကြောင်း ရှိလား။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Control vs Data Plane",
+      "question": "၀၇:၃၃ မှာ running EC2 နဲ့ existing load balancer အလုပ်လုပ်နေပေမယ့် launch အသစ်၊ console၊ support case မရတော့ဘူး။ Incident ကို ဘယ်လိုအမျိုးအစား သတ်မှတ်ပြီး severity ခန့်မှန်းမလဲ?",
+      "options": [
+        "Region တစ်ခုလုံး data plane ကျသွားပြီ; user traffic အကုန် ရပ်နေပြီလို့ ကြေညာရမယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Control plane ကျပြီး data plane ဆက်လည်နေတယ်; အချိန်ကြာလေ အစားထိုး/scale မရတဲ့ risk တက်လာမယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Authoritative DNS ကျသွားပြီ; DNS query အဖြေ မရတာက အဓိက ပြဿနာလို့ သတ်မှတ်ရမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "AZ တစ်ခုရဲ့ host hardware ပျက်တာပဲ; instance တွေကို တခြား AZ ရွှေ့ရင် ပြီးမယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ"
+      ],
+      "answer": 1,
+      "explain": "လည်နေတဲ့ workload ရှိပြီး စီမံခန့်ခွဲမှု လမ်းကြောင်းပဲ ကျတာက control-plane failure ပုံစံပါ။",
+      "optionExplains": [
+        "Running instance နဲ့ load balancer အလုပ်လုပ်နေသေးလို့ ဒီမှာ မှားတယ်။ Instance တွေပါ မရောက်နိုင်တော့တဲ့ total outage မှာ ဒီသတ်မှတ်ချက် မှန်တယ်။",
+        "Launch/console/support ပျက်ပြီး running workload ကျန်တာနဲ့ ကိုက်တယ်။ အချိန်ကြာရင် ကျတဲ့ instance အစားထိုးမရလို့ severity တက်လာမယ်။",
+        "DNS query အဖြေတွေ ဆက်ရနေလို့ ဒီမှာ မမှန်ဘူး။ Query resolution ကိုယ်တိုင် fail ဖြစ်တဲ့ case မှာ DNS ကို အရင် စစ်ရတယ်။",
+        "ပြဿနာက AZ တစ်ခုထက် ကျယ်ပြီး API အများကြီး ထိတယ်။ Host/AZ failure သက်သက်ဆိုရင် AZ ရွှေ့တာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Architecture",
+      "question": "EC2 API, ELB API, console, STS, CloudWatch တစ်ပြိုင်နက် နှေးသွားပေမယ့် S3 တိုက်ရိုက်သုံးတာ ရနေတယ်။ ဘုံ dependency က ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "S3 storage layer က traffic အကုန် စုပ်ယူထားလို့ တခြား API တွေ bandwidth မရတာ — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်",
+        "Customer VPC route table တွေ အကုန် မှားသွားလို့ management API တွေ မရောက်တော့တာ — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "EC2 host တွေရဲ့ CPU capacity ကုန်သွားလို့ API အားလုံး တစ်ပြိုင်နက် နှေးသွားတာ — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "Service တွေ အားကိုးတဲ့ internal network နဲ့ main network ကြား routing/NAT device တွေ ပိတ်ဆို့နေတာ — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "ထိခိုက်တဲ့ service တွေရဲ့ ဘုံလမ်းကြောင်းက internal network ပါ။",
+      "optionExplains": [
+        "S3 တိုက်ရိုက် ရနေတာက storage က အကြောင်းရင်း မဟုတ်ကြောင်း ပြတယ်။ Bandwidth hog ရှိတဲ့ case မှာတော့ traffic shaping အသုံးဝင်တယ်။",
+        "Customer route table က AWS console/STS ကို မထိခိုက်စေဘူး။ VPC routing မှားတဲ့ customer case မှာ ဒါကို စစ်ရတယ်။",
+        "Host CPU ကုန်ရင် running workload ပါ ထိမယ်၊ ဒီမှာ data plane ကျန်နေတယ်။ Compute saturation case မှာ capacity စစ်တာ မှန်တယ်။",
+        "Monitoring, DNS, authorization, control plane တို့ internal network ပေါ်မှာ စုနေပြီး device ပိတ်ဆို့မှုက အားလုံးကို တစ်ပြိုင်နက် ထိတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Retry Storm",
+      "question": "Congestion ဖြစ်နေတဲ့ downstream ကို client ထောင်ချီက timeout တိုင်း ချက်ချင်း retry လုပ်နေပြီး load က မူလထက် အဆများစွာ တက်နေတယ်။ Recovery ကို မပိတ်ဘဲ load လျှော့ဖို့ ဘာထည့်မလဲ?",
+      "options": [
+        "Exponential back-off + jitter + retry quota ထည့်ပြီး retry load ကို အချိန်ဖြန့်၊ အရေအတွက် ကန့်သတ်မယ် — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "Circuit breaker ကို နာရီချီ လုံးဝပိတ်ထားမယ်; downstream ကို လုံးဝ အနားပေးမှ ပြန်ကောင်းမယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "Timeout ကို တိုအောင်လုပ်ပြီး retry အကြိမ် တိုးမယ်; မြန်မြန် fail ဖြစ်ရင် မြန်မြန် ပြန်ကောင်းမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "Client connection pool ကို ကြီးအောင်လုပ်မယ်; connection ပိုဖွင့်နိုင်ရင် queue ရှင်းသွားမယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Retry ကို နှေး၊ ဖြန့်၊ ကန့်သတ်မှ positive feedback loop ပြတ်တယ်။",
+      "optionExplains": [
+        "Back-off က load လျှော့တယ်၊ jitter က တစ်ပြိုင်နက် ပြန်လာတာကို ဖြန့်တယ်၊ quota က retry က မူလ load ကို မကျော်အောင် ထိန်းတယ်။",
+        "Downstream ပြန်ကောင်းလာတာကို စမ်းခွင့် မရဘဲ recovery နောက်ကျမယ်။ Downstream လုံးဝကျပြီး ထိခိုက်မှုကြီးတဲ့ case မှာ long circuit-open သင့်တော်တယ်။",
+        "ဒီမှာ timeout တိုပြီး retry တိုးတာက congestion ကို ပိုဆိုးစေတယ်။ Healthy standby ကို failover လုပ်ရတဲ့ case မှာတော့ fast timeout အသုံးဝင်တယ်။",
+        "Pool ကြီးတာက ပိတ်ဆို့နေတဲ့ device ဆီ connection ပိုပို့ပြီး ပိုဆိုးစေတယ်။ Legit concurrency က pool ကြောင့် ပိတ်နေတဲ့ case မှာ pool တိုးရတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Retry Storm",
+      "question": "Client အားလုံးက back-off 1s, 2s, 4s အတိအကျ သုံးနေပြီး retry တွေ စက္ကန့်တိုင်းမှာ အစုလိုက် ရောက်နေတယ်။ ဘာထပ်ထည့်ရမလဲ?",
+      "options": [
+        "Back-off ကို 2s, 4s, 8s လို့ အတိအကျ နှစ်ဆတိုးမယ်; ကြာကြာစောင့်ရင် အစုလိုက် မဖြစ်တော့ဘူး — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Retry အားလုံးကို cron လို မိနစ်အစမှာ စုပို့မယ်; စီမံရလွယ်ပြီး တိုင်းရလွယ်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Back-off အချိန်တိုင်းမှာ random jitter ထည့်ပြီး retry တွေကို အချိန်အတွင်း ဖြန့်ပစ်မယ် — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Client တွေကို server တစ်ခုတည်းဆီ sticky ပို့မယ်; connection ပြန်သုံးရင် load လျော့မယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်"
+      ],
+      "answer": 2,
+      "explain": "အချိန်တူ retry က herd ဖြစ်စေတယ်၊ jitter က ဖြန့်ပေးတယ်။",
+      "optionExplains": [
+        "အချိန် ကြာသွားပေမယ့် အားလုံး တူညီနေသေးလို့ spike က ရွေ့သွားရုံပဲ။ Back-off တိုးတာက load ပျမ်းမျှ လျှော့ဖို့ အသုံးဝင်ပေမယ့် synchronization မဖြေရှင်းဘူး။",
+        "မိနစ်အစမှာ စုတာက herd ကို တမင် ဖန်တီးတာပဲ။ Batch job လို စုပို့ရတဲ့ အလုပ်မှာတော့ schedule စုတာ အသုံးဝင်တယ်။",
+        "Jitter က client တွေရဲ့ retry အချိန်ကို ကျပန်းခွဲပြီး device ပေါ် spike မဖြစ်အောင် လုပ်တယ်။",
+        "Sticky က load ကို တစ်နေရာတည်း စုစေနိုင်တယ်။ Session state ရှိတဲ့ app မှာတော့ sticky session လိုအပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Monitoring",
+      "question": "Real-time dashboard က stale ဖြစ်နေပြီး operator တွေက internal DNS error မြင့်တာကို log ကနေပဲ မြင်ရတယ်။ ပထမဆုံး ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Monitoring agent တွေကို server တိုင်းမှာ restart လုပ်မယ်; agent hang ဖြစ်တာက အဖြစ်များဆုံး အကြောင်းပဲ — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Monitoring cluster ကို scale out လုပ်မယ်; data မမြင်ရတာ capacity မလောက်လို့ ဖြစ်နိုင်တယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "Monitoring blind ဖြစ်နေကြောင်း ကြေညာပြီး log နဲ့ out-of-band signal တွေကို အဓိက အရင်းအမြစ်အဖြစ် သုံးမယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Dashboard ပြန်မှန်လာတဲ့အထိ စောင့်မယ်; stale data နဲ့ ဆုံးဖြတ်ရင် မှားနိုင်လို့ ဘာမှ မလုပ်သေးဘူး — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်"
+      ],
+      "answer": 2,
+      "explain": "Monitoring က ပျက်တဲ့ network နဲ့ shared fate ဖြစ်နေလို့ သီးခြား signal လိုတယ်။",
+      "optionExplains": [
+        "Agent restart က ပိတ်ဆို့နေတဲ့ လမ်းကြောင်းကို မပြင်ဘူး။ Agent process တကယ် hang ဖြစ်တဲ့ case မှာ restart အသုံးဝင်တယ်။",
+        "Capacity တိုးတာက shared-fate လမ်းကြောင်းကို မကျော်နိုင်ဘူး။ Monitoring ingestion တကယ် saturated ဖြစ်ရင် scale out လုပ်ရတယ်။",
+        "Log က အလုပ်လုပ်နေသေးတဲ့ signal ဖြစ်ပြီး blind ဖြစ်ကြောင်း သိထားမှ မှားတဲ့ dashboard ကို မယုံမိမှာ။",
+        "Congestion က ကိုယ့်ကိုယ် ထိန်းထားလို့ စောင့်ရုံနဲ့ dashboard ပြန်မလာဘူး။ ခဏ delay ပဲ ဖြစ်တဲ့ pipeline မှာတော့ စောင့်ကြည့်တာ သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "၀၉:၂၈ မှာ internal DNS traffic ရွှေ့ပြီးလို့ DNS error ပျောက်သွားပေမယ့် API latency နဲ့ congestion က ဆက်ရှိနေတယ်။ ဒါကို ဘယ်လို အဓိပ္ပာယ်ဖွင့်မလဲ?",
+      "options": [
+        "Partial mitigation အောင်မြင်ပေမယ့် root congestion ကျန်နေသေးတယ်; load လျှော့တဲ့ အဆင့် ဆက်လုပ်ရမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "Incident ပြီးပြီလို့ ကြေညာပြီး backlog ရှင်းတာကို နောက်နေ့မှ လုပ်ရမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်၊ လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "Root cause ပြီးသွားပြီ; latency ကျန်တာက client cache ကြောင့်ပဲ ဖြစ်ပြီး သူ့ဘာသာ ပျောက်မယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "DNS က root cause မဟုတ်ခဲ့ဘူး; DNS traffic ကို မူလနေရာ ပြန်ရွှေ့ပြီး တခြား အကြောင်း ရှာရမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်"
+      ],
+      "answer": 0,
+      "explain": "Symptom တစ်ခု ပျောက်တာနဲ့ congestion loop ပြတ်တာ မတူဘူး။",
+      "optionExplains": [
+        "DNS error ပျောက်တာက တိုးတက်မှုပေမယ့် device congestion ဆက်ရှိလို့ top talker ခွဲတာ၊ load shed ဆက်လိုတယ်။",
+        "Congestion ကျန်နေချိန် ပြီးပြီ ကြေညာရင် user ယုံကြည်မှု ကျတယ်။ Backlog သက်သက် ကျန်တဲ့ အဆင့်မှာတော့ partial recovery ကြေညာနိုင်တယ်။",
+        "Latency ဆက်မြင့်နေတာက cache သက်သက် မဟုတ်ဘူး။ Change ပြီးနောက် metric ပုံမှန် ပြန်ဖြစ်တဲ့ case မှာတော့ cache ရှင်းတာ စောင့်လို့ရတယ်။",
+        "DNS ရွှေ့တာက အကျိုးရှိခဲ့လို့ ပြန်ရွှေ့ရင် error ပြန်လာမယ်။ Mitigation က ထိခိုက်မှု ပိုဖြစ်စေတဲ့ case မှာတော့ rollback လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Trade-offs",
+      "question": "၁၂:၃၅ မှာ EventBridge delivery ပိတ်လိုက်ရင် load လျော့မယ်၊ ဒါပေမယ့် event တွေ နောက်ကျပြီး backlog ကြီးလာမယ်။ ဘယ်အခြေအနေမှာ ဒါကို ရွေးသင့်လဲ?",
+      "options": [
+        "EventBridge က အရေးမကြီးတဲ့ service ဖြစ်တဲ့အခါတိုင်း; ပိတ်လိုက်ရင် တခြား service အကုန် ပြန်ကောင်းမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Backlog ကို နောက်မှ replay လုပ်လို့ရတဲ့အခါတိုင်း; delay က ဘယ်လောက်ကြာကြာ ပြဿနာ မရှိဘူး — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "Dashboard မှာ latency မြင့်နေတာ မြင်ရတဲ့အခါတိုင်း; service ပိတ်တာက အမြန်ဆုံး ပြင်နည်းပဲ — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Congestion loop ကို ဖြတ်ဖို့ load လျှော့တာ မရှိမဖြစ်ဖြစ်ပြီး event delay ကို user ကို ကြိုပြောနိုင်တဲ့အခါ — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်"
+      ],
+      "answer": 3,
+      "explain": "Load shed က trade-off ရှိတယ် — congestion လျော့ပေမယ့် backlog ဖြစ်တယ်။",
+      "optionExplains": [
+        "EventBridge ကို အားကိုးတဲ့ customer တွေ ထိခိုက်လို့ အရေးမကြီးဘူးလို့ ပြောမရဘူး။ တကယ် optional ဖြစ်တဲ့ background job ပိတ်တာကတော့ ပုံမှန် load-shed နည်းပဲ။",
+        "Replay ရပေမယ့် နာရီချီ delay က user ကို ထိခိုက်တယ်။ Deadline မရှိတဲ့ batch event မှာတော့ delay လက်ခံနိုင်တယ်။",
+        "Latency မြင့်တိုင်းပိတ်ရင် မလိုအပ်ဘဲ user ထိခိုက်မယ်။ Root cause က အဲဒီ service ရဲ့ load ဖြစ်ကြောင်း data ရှိမှ ပိတ်သင့်တယ်။",
+        "Loop ဖြတ်ဖို့ လိုပြီး delay ကို ကြေညာနိုင်ရင် ဒီ trade-off က တန်တယ်၊ ၁၈:၄၀ အထိ backlog ရှင်းရတာက ကုန်ကျစရိတ်ပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Recovery",
+      "question": "Device တွေ ပိတ်ဆို့နေချိန် အကုန် restart လုပ်ရင် connection အကုန် ပြတ်ပြီး မြန်မြန် ရှင်းသွားမလားလို့ အကြံရတယ်။ ဘာကြောင့် မလုပ်သင့်လဲ?",
+      "options": [
+        "Restart က monitoring ကို ပြန်ရစေပေမယ့် DNS error တွေကို ပိုဆိုးစေလို့ မလုပ်သင့်ဘူး — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "Client တွေ တစ်ပြိုင်နက် ပြန်ဆက်ပြီး thundering herd ဖြစ်မယ်၊ လည်နေတဲ့ workload ပါ ထိခိုက်နိုင်တယ် — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Device restart က capacity ကို နှစ်ဆ တိုးစေလို့ နောက်ပိုင်း စီမံရခက်သွားမယ် — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်၊ ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Restart လုပ်ရင် configuration အကုန် ပျောက်သွားပြီး device တွေကို အစက ပြန် setup လုပ်ရမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 1,
+      "explain": "Restart က synchronized reconnect ကို ဖန်တီးပြီး congestion ပိုဆိုးစေတယ်။",
+      "optionExplains": [
+        "အဓိက ပြဿနာက DNS မဟုတ်ဘဲ reconnect surge ပဲ။ DNS cache ရှင်းချင်တဲ့ case မှာတော့ service restart အသုံးဝင်နိုင်တယ်။",
+        "အဆင့်ဆင့် load လျှော့တာက လည်နေတဲ့ workload ကို ကာကွယ်ပြီး herd မဖြစ်စေဘူး။",
+        "Restart က capacity မတိုးဘူး။ Capacity တိုးချင်ရင် device ထည့်တာ၊ load ခွဲတာက နည်းမှန်ပဲ။",
+        "Config ပျောက်တာက ဒီမှာ အဓိက risk မဟုတ်ဘူး။ Config မသိမ်းထားတဲ့ device မှာတော့ restart မလုပ်ခင် backup စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "Congestion က retry ကြောင့် ကိုယ့်ကိုယ် ထိန်းထားပြီး ၁ နာရီကြာလည်း မလျော့ဘူး။ 'စောင့်ကြည့်ရအောင်' ဆိုတဲ့ အကြံကို ဘယ်လို တုံ့ပြန်မလဲ?",
+      "options": [
+        "Positive feedback loop ဖြစ်လို့ intervention လိုတယ်; load ကို အဆင့်ဆင့် လျှော့ပြီး တိုင်းတာရင်း လုပ်မယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Traffic ကို လုံးဝပိတ်ပြီး region ကို offline ချမယ်; အစက ပြန်စတာက အသန့်ရှင်းဆုံးပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်၊ ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "စောင့်တာ မှန်တယ်; retry တွေက နောက်ဆုံးမှာ client timeout ကုန်ပြီး သူ့ဘာသာ ရပ်သွားမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "ချက်ချင်း အကုန်ပြောင်းပစ်မယ်; တိုင်းတာနေရင် အချိန်ကုန်ပြီး loop က ပိုကြီးလာမယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ၊ ဒါက ပြဿနာရဲ့ အရင်းကို ထိတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 0,
+      "explain": "ကိုယ့်ကိုယ် ထိန်းထားတဲ့ loop က စောင့်ရုံနဲ့ မပြတ်ဘူး။",
+      "optionExplains": [
+        "Load လျှော့တဲ့ intervention ကို အဆင့်ဆင့် တိုင်းပြီး လုပ်မှ လည်နေတဲ့ workload မထိဘဲ loop ပြတ်မယ်။",
+        "Region offline ချတာက လည်နေတဲ့ workload ကိုပါ ဖျက်ဆီးတယ်။ Data corruption လို အန္တရာယ်ကြီးတဲ့ case မှာတော့ shutdown ရွေးရနိုင်တယ်။",
+        "Client အသစ်တွေက ဆက်ဝင်နေပြီး retry ဆက်ဖြစ်နေလို့ သူ့ဘာသာ မရပ်ဘူး။ ခဏတာ spike ပဲ ဖြစ်တဲ့ case မှာတော့ စောင့်ကြည့်တာ သင့်တော်တယ်။",
+        "မတိုင်းဘဲ အကုန်ပြောင်းရင် ပိုပျက်နိုင်တယ်။ သေးပြီး ပြန်ပြင်လွယ်တဲ့ change မှာတော့ မြန်မြန်လုပ်တာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Communication",
+      "question": "Dashboard tooling က standby region ကို failover မအောင်မြင်လို့ update က ၅၂ မိနစ် နောက်ကျတယ်။ ကြိုပြင်ဆင်မှုအနေနဲ့ ဘာအရေးကြီးဆုံးလဲ?",
+      "options": [
+        "Dashboard ကို ပိုလှအောင် လုပ်ပြီး global banner ကို ပိုကြီးအောင် ပြရမယ်; user မြင်လွယ်ရင် လုံလောက်ပြီ — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "Update ကို ပိုမကြာခဏ ရေးရမယ်; tooling ပျက်နေလည်း ကြိုးစားရင် တစ်နည်းနည်း ရမှာပဲ — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Status page ကို incident ဖြစ်နိုင်တဲ့ စနစ်နဲ့ သီးခြား လမ်းကြောင်းမှာ ထားပြီး failover ကို ပုံမှန် စမ်းသပ်ထားရမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "Customer တွေကို email ပဲ ပို့ရမယ်; status page က ဘယ်သူမှ မကြည့်လို့ မလိုဘူး — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်၊ အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 2,
+      "explain": "ကြေညာတဲ့ စနစ်က incident စနစ်နဲ့ shared fate မဖြစ်ရဘူး။",
+      "optionExplains": [
+        "Banner ကြီးတာက tooling ကိုယ်တိုင် မရတာကို မဖြေရှင်းဘူး။ Page ရနေပြီး user ရှာမတွေ့တဲ့ case မှာတော့ UI ပြင်တာ အသုံးဝင်တယ်။",
+        "Tooling လမ်းကြောင်း ပြတ်နေရင် ကြိုးစားရုံနဲ့ မရဘူး။ လမ်းကြောင်း ရနေပြီး update နှေးတဲ့ case မှာတော့ cadence တိုးရတယ်။",
+        "Out-of-band status page နဲ့ စမ်းသပ်ထားတဲ့ failover ရှိမှ incident အတွင်း ကြေညာနိုင်မယ်။",
+        "Email က နှေးပြီး ရှာရခက်တယ်။ Targeted customer အနည်းငယ်ကို သတိပေးတဲ့ case မှာတော့ email အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Communication",
+      "question": "၀၇:၃၃ ကစပြီး support case အသစ် ဖွင့်မရဘူး၊ customer တွေက ဘာဖြစ်မှန်း မသိဘူး။ ဒီ shared fate ကို ဘယ်လို ကာကွယ်မလဲ?",
+      "options": [
+        "Customer တွေကို case မဖွင့်ဖို့ ကြိုပြောထားရမယ်; case နည်းရင် စနစ် မပိတ်ဆို့ဘူး — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ",
+        "Support/status လမ်းကြောင်းကို production network နဲ့ သီးခြားထားပြီး out-of-band ဆက်သွယ်နည်း ကြိုစီစဉ်ထားရမယ် — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "Support portal ကို ပိုမြန်အောင် cache လုပ်ရမယ်; page မြန်ရင် case ဖွင့်လို့ရမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ၊ အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Support team ကို လူပိုခန့်ရမယ်; case တွေ များလာရင် လူအင်အားနဲ့ ဖြေရှင်းနိုင်မယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ၊ ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်"
+      ],
+      "answer": 1,
+      "explain": "Support ကိုယ်တိုင်က ပျက်တဲ့ network ကို အားကိုးနေတာက ပြဿနာပါ။",
+      "optionExplains": [
+        "Case မဖွင့်ဖို့ ပြောတာက customer ကို အမှောင်ထဲ ထားတာပဲ။ Known issue တစ်ခုကို duplicate case လျှော့ဖို့တော့ ကြေညာချက် အသုံးဝင်တယ်။",
+        "သီးခြား လမ်းကြောင်းရှိမှ incident အတွင်း customer က ဆက်သွယ်နိုင်ပြီး အခြေအနေ သိနိုင်မယ်။",
+        "Cache က page ပြပေမယ့် case submit လမ်းကြောင်း ပြတ်နေတာကို မပြင်ဘူး။ Static content နှေးတဲ့ case မှာတော့ cache အသုံးဝင်တယ်။",
+        "လူပိုခန့်တာက portal ကိုယ်တိုင် မရတာကို မဖြေရှင်းဘူး။ Case volume ပဲ များတဲ့ case မှာတော့ staffing တိုးရတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Root Cause",
+      "question": "Automated scaling ကို ပိတ်လိုက်ပြီးရင် 'root cause ပြင်ပြီးပြီ' လို့ ပြောလို့ရလား?",
+      "options": [
+        "မရဘူး; root cause က customer workload တွေ များလွန်းတာဖြစ်လို့ customer တွေကို လျှော့ရမယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "ရတယ်; scaling မရှိရင် connection surge မဖြစ်တော့လို့ နောက်တစ်ခါ မဖြစ်နိုင်တော့ဘူး — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "ရတယ်; trigger ကို ပိတ်တာက postmortem ရဲ့ အဓိက action item ဖြစ်ပြီး ကျန်တာက အသေးစိတ်ပဲ — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "မရဘူး; scaling က trigger ပဲ၊ back-off latent bug နဲ့ shared fate နဲ့ capacity protection က root cause တွေ — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Trigger ပိတ်တာနဲ့ စနစ် ပြင်တာ မတူဘူး။",
+      "optionExplains": [
+        "Customer load က ပုံမှန် အလုပ်ပဲ၊ စနစ်က ခံနိုင်ရမယ်။ Abuse traffic ဖြစ်တဲ့ case မှာတော့ client ကို ကန့်သတ်ရတယ်။",
+        "Surge က တခြား အကြောင်းနဲ့လည်း ဖြစ်နိုင်ပြီး bug က ကျန်နေသေးတယ်။ Trigger ကိုယ်တိုင်က defect ဖြစ်တဲ့ case မှာတော့ ပိတ်တာက ပြင်တာပဲ။",
+        "Postmortem action က bug fix နဲ့ architecture ပြင်တာ ပါရမယ်။ သေးတဲ့ incident မှာတော့ trigger ပိတ်တာတစ်ခုတည်း လုံလောက်နိုင်တယ်။",
+        "တခြား trigger တစ်ခုက တူညီတဲ့ bug နဲ့ shared fate ကို ထပ်ဖော်နိုင်လို့ စနစ်ကို ပြင်ရမယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Latent Bug",
+      "question": "Back-off code က နှစ်ပေါင်းများစွာ production မှာ ရှိခဲ့ပြီး congestion အခြေအနေမှာမှ bug ပေါ်လာတယ်။ ဒီလို bug ကို ကြိုတွေ့ဖို့ ဘာစမ်းသပ်မလဲ?",
+      "options": [
+        "Unit test မှာ back-off function က 1s, 2s ပြန်ပေးလား စစ်မယ်; function မှန်ရင် စနစ်လည်း မှန်မယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Load test ကို ပုံမှန် scaling အခြေအနေမှာ လုပ်မယ်; throughput ကောင်းရင် retry လည်း ကောင်းမယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Code review ကို ပိုတင်းကျပ်မယ်; senior နှစ်ယောက် ဖတ်ရင် latent bug အကုန် တွေ့မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Congestion/packet loss အခြေအနေမှာ client retry အပြုအမူကို fault injection နဲ့ စမ်းပြီး load တိုင်းမယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 3,
+      "explain": "ရှားပါး အခြေအနေမှာ ပေါ်တဲ့ bug ကို အဲဒီ အခြေအနေ ဖန်တီးပြီး စမ်းရတယ်။",
+      "optionExplains": [
+        "Function မှန်ပေမယ့် ခေါ်တဲ့ code path က bug ရှိနိုင်တယ်။ Logic သက်သက် စစ်ဖို့တော့ unit test လိုအပ်တယ်။",
+        "ပုံမှန် အခြေအနေမှာ bug က မပေါ်ဘူး။ Capacity စစ်ဖို့တော့ load test အသုံးဝင်တယ်။",
+        "Review က အထောက်အကူဖြစ်ပေမယ့် runtime အပြုအမူကို မပြဘူး။ Design အမှား ရှာဖို့တော့ review အရေးကြီးတယ်။",
+        "Fault injection က congestion code path ကို တကယ် ဖြတ်စေပြီး retry load ကို တိုင်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Blast Radius",
+      "question": "S3 နဲ့ DynamoDB ကို တိုက်ရိုက်သုံးတာ ရနေပေမယ့် VPC endpoint ကနေ သုံးရင် မရဘူး။ ဒါက ဘာသင်ပေးလဲ?",
+      "options": [
+        "VPC endpoint က မသုံးသင့်တဲ့ နည်းပဲ; တိုက်ရိုက်သုံးတာက အမြဲ ပိုကောင်းတယ် — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်",
+        "Blast radius က service နာမည်နဲ့ မဟုတ်ဘဲ dependency လမ်းကြောင်းနဲ့ ဆုံးဖြတ်တယ်; လမ်းကြောင်းအလိုက် မြေပုံဆွဲရမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "DynamoDB က internal network ကို လုံးဝ မသုံးဘူး; ဒါကြောင့် ဘယ်တော့မှ မထိခိုက်ဘူး — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ၊ ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "S3 က အမြဲ လုံခြုံတယ်; ဘယ်လမ်းကြောင်းနဲ့ သုံးသုံး outage မှာ အားကိုးလို့ရတယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်"
+      ],
+      "answer": 1,
+      "explain": "တူညီတဲ့ service တောင် လမ်းကြောင်းမတူရင် ရလဒ် မတူဘူး။",
+      "optionExplains": [
+        "VPC endpoint က security အတွက် အသုံးဝင်တယ်။ Endpoint က SPOF ဖြစ်နေတဲ့ case မှာတော့ alternative path စဉ်းစားရတယ်။",
+        "Endpoint လမ်းကြောင်းက internal network ကို ဖြတ်လို့ ထိခိုက်တယ်၊ dependency map က လမ်းကြောင်းအဆင့် ရှိရမယ်။",
+        "ဒီ case မှာ တိုက်ရိုက်ပဲ မထိခိုက်ခဲ့တာ၊ အမြဲ အာမခံချက် မဟုတ်ဘူး။ Dependency နည်းတဲ့ service က blast radius သေးတတ်တာ မှန်တယ်။",
+        "လမ်းကြောင်းပေါ် မူတည်လို့ အမြဲ လုံခြုံတယ်လို့ ပြောမရဘူး။ တိုက်ရိုက် လမ်းကြောင်းက ရနေတဲ့ ဒီ case မှာတော့ အားကိုးလို့ရခဲ့တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Recovery",
+      "question": "Operator တွေက DNS ရွှေ့၊ top traffic source ခွဲ၊ heavy service ပိတ်၊ capacity ထည့် အဆင့်ဆင့် လုပ်ခဲ့တယ်။ ဒီအစဉ်ရဲ့ အခြေခံ principle က?",
+      "options": [
+        "Capacity ပဲ ထည့်ပြီး load ကို မလျှော့တာ; စက်ပိုကြီးရင် congestion က သူ့ဘာသာ ပျောက်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "အကြီးဆုံး change ကို အရင် လုပ်ပြီး ရလဒ်ကို နောက်မှ တိုင်းတာ; မြန်တာက အရေးအကြီးဆုံးပဲ — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "Load ကို တိုင်းတာရင်း အဆင့်ဆင့် လျှော့ပြီး လည်နေတဲ့ workload ကို ကာကွယ်ရင်း loop ကို ဖြတ်တာ — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "Service အကုန်လုံးကို တစ်ပြိုင်နက် ပိတ်ပြီး တစ်ခုချင်း ပြန်ဖွင့်တာ; သန့်ရှင်းတဲ့ အစက အကောင်းဆုံးပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်"
+      ],
+      "answer": 2,
+      "explain": "အဆင့်ဆင့် load လျှော့တာက မြန်တာနဲ့ လုံခြုံတာကို ချိန်ဆထားတာပါ။",
+      "optionExplains": [
+        "Capacity ထည့်ရုံနဲ့ retry loop က ဆက်ကြီးနိုင်တယ်။ Legit load တိုးလာတဲ့ case မှာတော့ capacity ထည့်တာ အဖြေမှန်ပဲ။",
+        "မတိုင်းဘဲ ကြီးတဲ့ change က ပိုပျက်စေနိုင်တယ်။ ရှင်းလင်းတဲ့ root cause ရှိတဲ့ case မှာတော့ တိုက်ရိုက် ပြင်တာ မြန်တယ်။",
+        "တစ်ခုချင်း တိုင်းပြီး လုပ်လို့ ဘာက အလုပ်လုပ်လဲ သိပြီး workload ကို မထိခိုက်စေဘူး။",
+        "အကုန်ပိတ်တာက လည်နေတဲ့ workload ကို ဖျက်ဆီးတယ်။ Contamination လို case မှာတော့ full shutdown လိုနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Recovery",
+      "question": "၁၄:၂၂ မှာ device အကုန် ပြန်ကောင်းပြီး console ရလာပေမယ့် EventBridge latency က ၁၈:၄၀ အထိ မြင့်နေတယ်။ Incident ပြီးပြီလို့ ဘယ်အချိန် ကြေညာမလဲ?",
+      "options": [
+        "Service အလိုက် backlog နဲ့ latency ပုံမှန် ပြန်ဖြစ်မှ ပြီးပြီလို့ ကြေညာမယ်; ကြားမှာ partial recovery ပြောမယ် — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Device ပြန်ကောင်းတဲ့ ၁၄:၂၂ မှာ ပြီးပြီလို့ ကြေညာမယ်; ကျန်တာက customer ရဲ့ ပြဿနာပဲ — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Console ရလာရင် ပြီးပြီ; operator တွေ ဝင်လို့ရတာက recovery ရဲ့ စံနှုန်းပဲ — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ၊ လက်ရှိ အချက်အလက်နဲ့ အကိုက်ဆုံးပဲ",
+        "Backlog ကုန်တဲ့အထိ ဘာမှ မပြောဘဲ စောင့်မယ်; မပြီးသေးဘဲ ပြောရင် မှားနိုင်တယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်၊ လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်"
+      ],
+      "answer": 0,
+      "explain": "Recovery က switch ဖွင့်တာ မဟုတ်ဘူး၊ backlog ရှင်းတဲ့ အဆင့်ပါတယ်။",
+      "optionExplains": [
+        "User အမြင်မှာ event နောက်ကျနေသေးလို့ partial recovery လို့ ပြောပြီး backlog ကုန်မှ ပိတ်ရမယ်။",
+        "Device ကောင်းပေမယ့် user impact ကျန်နေတယ်။ Infrastructure ပဲ ထိတဲ့ incident မှာတော့ device recovery က စံနှုန်း ဖြစ်နိုင်တယ်။",
+        "Console က operator အတွက်ပဲ၊ user service က စံနှုန်းပဲ။ Internal tool incident မှာတော့ console ပြန်ရတာ အဓိက ဖြစ်နိုင်တယ်။",
+        "ဘာမှ မပြောတာက user ကို အမှောင်ထဲ ထားတယ်။ အချက်အလက် မသေချာတဲ့ အချိန်မှာတော့ 'စစ်နေတယ်' လို့ ပြောရတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Control vs Data Plane",
+      "question": "Control plane ကျပြီး ၆ နာရီကြာလာပြီ၊ running instance တချို့ ကျသွားပေမယ့် အစားထိုး launch မရဘူး။ Severity က ဘာလို့ တက်လာတာလဲ?",
+      "options": [
+        "Instance ကျတာက ပုံမှန်ဖြစ်ပြီး user က သတိမထားမိလို့ severity မပြောင်းဘူး — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Severity က ပထမ ၁၅ မိနစ်မှာ ဆုံးဖြတ်ပြီးရင် မပြောင်းတော့လို့ မူလအတိုင်း ထားရမယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "Data plane က တဖြည်းဖြည်း လျော့လာပြီး scale/replace မရလို့ user impact က အချိန်နဲ့အမျှ ကြီးလာလို့ — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Control plane ကြာကြာ ကျရင် data plane က အလိုအလျောက် ပြန်ကောင်းလာလို့ severity ကျန်နေတာပဲ — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်"
+      ],
+      "answer": 2,
+      "explain": "အစားထိုး မရတဲ့ failure တွေ စုလာလို့ impact ကြီးလာတယ်။",
+      "optionExplains": [
+        "Capacity လျော့ရင် latency/error တက်ပြီး user သိတယ်။ Redundancy အများကြီး ရှိတဲ့ case မှာတော့ impact နည်းနိုင်တယ်။",
+        "Severity က အခြေအနေ ပြောင်းရင် ပြန်အကဲဖြတ်ရတယ်။ တိုတောင်းတဲ့ incident မှာတော့ မူလ severity ပဲ ထားလို့ရတယ်။",
+        "အချိန်ကြာလေ ကျတဲ့ instance များလေ၊ capacity လျော့လေ ဖြစ်ပြီး severity တက်လာတယ်။",
+        "Data plane က သူ့ဘာသာ မပြန်ကောင်းဘူး။ Self-healing ရှိတဲ့ စနစ်မှာတော့ severity ကျနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "ပြင်ဆင်မှု deploy လုပ်မယ့် စနစ်ကိုယ်တိုင်က internal network ပေါ်မှာ ရှိလို့ fix တွေ နှေးနေတယ်။ ကြိုပြင်ဆင်မှုအနေနဲ့ ဘာလိုလဲ?",
+      "options": [
+        "Incident ပြီးမှ deploy လုပ်ရမယ်; incident အတွင်း ဘာမှ မပြောင်းတာက အလုံခြုံဆုံးပဲ — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "Deployment ကို ပိုမြန်အောင် pipeline ကို optimize လုပ်ရမယ်; မြန်ရင် incident မှာလည်း ရမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "Fix တွေကို email နဲ့ ပို့ပြီး manual လုပ်ရမယ်; လူကိုယ်တိုင် လုပ်တာက အမြဲ စိတ်ချရတယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "Break-glass out-of-band deployment လမ်းကြောင်းကို ကြိုစီစဉ်ပြီး စမ်းသပ်ထားရမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "ပြင်တဲ့ ကိရိယာက ပျက်တဲ့ စနစ်ထဲမှာ ရှိရင် ပြင်လို့ မရဘူး။",
+      "optionExplains": [
+        "Fix မပို့ရင် incident ရှည်မယ်။ Change က risk ကြီးတဲ့ case မှာတော့ စောင့်တာ မှန်နိုင်တယ်။",
+        "Pipeline မြန်ပေမယ့် လမ်းကြောင်း ပြတ်နေရင် မရောက်ဘူး။ ပုံမှန် အချိန်မှာတော့ pipeline optimize က တန်ဖိုးရှိတယ်။",
+        "Manual က အမှားများပြီး audit ခက်တယ်။ သေးတဲ့ စနစ်မှာတော့ manual break-glass က လက်ခံနိုင်တယ်။",
+        "သီးခြား လမ်းကြောင်းရှိမှ monitoring/deployment ကျတဲ့ အချိန်မှာပါ fix ပို့နိုင်မယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Architecture",
+      "question": "Route 53 query အဖြေ ဆက်ရနေပေမယ့် DNS record ပြင်တဲ့ API က ၀၇:၃၀–၁၄:၃၀ မရဘူး။ Customer က failover အတွက် DNS ပြင်ချင်နေရင် ဘာပြောမလဲ?",
+      "options": [
+        "DNS က လုံးဝကျသွားပြီလို့ ပြောမယ်; query ရနေတာက cache ကြောင့်ပဲ ဖြစ်ပြီး မကြာခင် ရပ်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Existing record နဲ့ ဆက်လည်နိုင်ပေမယ့် record change က control plane ဖြစ်လို့ အခု မရကြောင်း၊ alternative ကို ကြိုစီစဉ်ထားရကြောင်း — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "API ကို retry အကြိမ်များများ လုပ်ခိုင်းမယ်; တစ်ခါတော့ ဝင်သွားပြီး record ပြောင်းသွားမယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်၊ အချက်အလက်အရ ဒါက မှန်ကန်တဲ့ အမြင်ပဲ",
+        "TTL ကို တိုအောင် အခု ပြင်ခိုင်းမယ်; TTL တိုရင် failover မြန်သွားမယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ၊ ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်"
+      ],
+      "answer": 1,
+      "explain": "DNS data plane နဲ့ control plane က သီးခြား ကျတတ်တယ်။",
+      "optionExplains": [
+        "Query ဆက်ရနေလို့ လုံးဝကျတယ်ပြောတာ မှားတယ်။ Authoritative server ကျတဲ့ case မှာတော့ cache ကုန်ရင် ရပ်မယ်။",
+        "Query ရနေတာက existing data ကြောင့်၊ change က API လမ်းကြောင်းကို လိုလို့ failover plan က ဒါကို ကြိုစဉ်းစားရမယ်။",
+        "Retry များတာက congestion ပိုဆိုးစေတယ်။ Transient error မှာတော့ back-off နဲ့ retry အသုံးဝင်တယ်။",
+        "TTL ပြင်တာကိုယ်တိုင်က API လိုလို့ အခု မရဘူး။ Incident မတိုင်ခင် TTL တိုထားတာကတော့ failover အတွက် ကောင်းတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Estimation",
+      "question": "Trigger ၀၇:၃၀ ကနေ device recovery ၁၄:၂၂၊ နောက်ဆုံး service ၁၈:၄၀ အထိ ကြာချိန်နဲ့ အဓိပ္ပာယ်က?",
+      "options": [
+        "Device အထိ ၆ နာရီ ၅၂ မိနစ်၊ နောက်ဆုံး service အထိ ၁၁ နာရီ ၁၀ မိနစ်; backlog အဆင့်က ၄ နာရီကျော် ထပ်ကြာတယ် — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Device အထိ ၁၁ နာရီ၊ နောက်ဆုံး service အထိ ၆ နာရီ; device က နောက်မှ ပြန်ကောင်းတယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ အချက်အလက်အရ ဒါက မှန်ကန်တဲ့ အမြင်ပဲ",
+        "နှစ်ခုလုံး ၇ နာရီ ဝန်းကျင်ပဲ; backlog ရှင်းတာက recovery နဲ့ တစ်ပြိုင်နက် ပြီးတယ် — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်၊ ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Device အထိ ၂ နာရီ၊ နောက်ဆုံး service အထိ ၄ နာရီ; backlog က အသေးအဖွဲ အဆင့်ပဲ — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ၊ အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်"
+      ],
+      "answer": 0,
+      "explain": "နံပါတ်တွေက backlog အဆင့် ဘယ်လောက် ရှည်လဲ ပြတယ်။",
+      "optionExplains": [
+        "၁၄:၂၂ ကနေ ၁၈:၄၀ အထိ ၄ နာရီ ၁၈ မိနစ်က backlog ရှင်းရတဲ့ အချိန်ပဲ။",
+        "အစဉ် ပြောင်းပြန်ဖြစ်နေတယ်။ Device နောက်မှ ကောင်းတဲ့ case လည်း ရှိနိုင်ပေမယ့် ဒီမှာမဟုတ်ဘူး။",
+        "Backlog က နာရီချီ ထပ်ကြာခဲ့တယ်။ Load နည်းတဲ့ case မှာတော့ တစ်ပြိုင်နက် ပြီးနိုင်တယ်။",
+        "Timeline နဲ့ မကိုက်ဘူး။ တိုတဲ့ incident မှာတော့ backlog က မိနစ်ပိုင်းပဲ ကြာတတ်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "ပထမ ၁၅ မိနစ်မှာ root cause မသိသေးဘူး၊ dashboard လည်း stale ဖြစ်နေတယ်။ Customer ကို ဘာပြောသင့်လဲ?",
+      "options": [
+        "ပြဿနာကို သိရှိကြောင်း၊ impact နဲ့ နောက် update အချိန်ကို ပြောပြီး root cause ကို မမှန်းဘဲ ဆက်စစ်နေကြောင်း ပြောမယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်",
+        "Customer တွေကို retry လုပ်ခိုင်းမယ်; သူတို့ retry က ပြဿနာကို ရှင်းပေးနိုင်တယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်၊ ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "Root cause ကို ခန့်မှန်းပြီး သေချာသလို ပြောမယ်; customer က အဖြေ မြန်မြန် လိုချင်တယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်၊ အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "Root cause သေချာမှ ပြောမယ်; မသေချာဘဲ ပြောရင် နောက်မှ ပြင်ရပြီး ယုံကြည်မှု ကျမယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ၊ ဒါက ပြဿနာရဲ့ အရင်းကို ထိတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 0,
+      "explain": "သိ၊ အကဲဖြတ်၊ ဆက်သွယ် — အဖြေ မသိသေးလည်း အခြေအနေ ပြောရတယ်။",
+      "optionExplains": [
+        "Impact နဲ့ update cadence ကို ပြောတာက ယုံကြည်မှု တည်ဆောက်ပြီး မှန်းဆချက် မပါဘူး။",
+        "Retry က congestion ပိုဆိုးစေတယ်။ Client-side transient error မှာတော့ retry အကြံပေးလို့ရတယ်။",
+        "မှန်းဆချက် မှားရင် ယုံကြည်မှု ပိုကျတယ်။ Root cause သေချာတဲ့ case မှာတော့ ချက်ချင်း ပြောရတယ်။",
+        "တိတ်နေတာက customer ကို အမှောင်ထဲ ထားတယ်။ Security incident လို case မှာတော့ အသေးစိတ် ထိန်းပြောရတယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Postmortem",
+      "question": "Postmortem မှာ 'customer workload တိုက်ရိုက် မထိခိုက်ဘူး' လို့ ရေးထားပေမယ့် user တွေက launch/login မရခဲ့ဘူး။ ဘယ်လို ပြင်ရေးမလဲ?",
+      "options": [
+        "နည်းပညာအရ မှန်တဲ့ စကားကို ဒီအတိုင်း ထားမယ်; postmortem က engineer တွေအတွက်ပဲ ဖြစ်တယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "User အမြင်နဲ့ impact ကို ရေးမယ် — ဘာတွေ မရခဲ့လဲ၊ ဘယ်လောက် ကြာလဲ၊ ဘာပြင်မလဲ ဆိုတာကို ရှင်းရှင်း ဖော်ပြမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "တောင်းပန်စာပဲ ရေးပြီး နည်းပညာ အသေးစိတ်ကို ဖယ်မယ်; user က စိတ်ခံစားမှုပဲ လိုချင်တယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Trigger ဖြစ်တဲ့ team ကို အမည်တပ် အပြစ်တင်မယ်; တာဝန်ယူမှု ရှင်းရင် ယုံကြည်မှု တက်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်၊ အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Postmortem ကို user impact အမြင်နဲ့ ရေးမှ ယုံကြည်မှု ရတယ်။",
+      "optionExplains": [
+        "နည်းပညာအရ မှန်ပေမယ့် user အတွေ့အကြုံနဲ့ လွဲတယ်။ Internal technical report မှာတော့ အဲဒီ ခွဲခြားမှု အသုံးဝင်တယ်။",
+        "Launch/login မရတာက user အတွက် ထိခိုက်မှုပဲ၊ အဲဒါကို ဝန်ခံပြီး action item ပြောရမယ်။",
+        "အသေးစိတ် မပါရင် သင်ခန်းစာ မရဘူး။ Executive summary မှာတော့ တိုတို ရေးတာ သင့်တော်တယ်။",
+        "အပြစ်တင်တာက သင်ယူမှုကို ပိတ်တယ်။ တာဝန်ယူမှုကို action item ပိုင်ရှင်နဲ့ ပြတာ ပိုကောင်းတယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "In Your World",
+      "question": "William ရဲ့ VPN မှာ uptime monitor က Singapore VPS ပေါ်မှာပဲ ရှိပြီး status ကြေညာတဲ့ channel ကလည်း အဲဒီ server ပေါ်မှာ ရှိတယ်။ VPS ကျရင် ဘာဖြစ်မလဲ၊ ဘာပြင်မလဲ?",
+      "options": [
+        "Monitor ကို VPS ပေါ်မှာ နှစ်ခု ထားရမယ်; တစ်ခုကျရင် နောက်တစ်ခု ကျန်မယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ",
+        "User တွေက ကိုယ်တိုင် သိပြီး ဆက်သွယ်လာမှာပဲ; monitoring က အပို ကုန်ကျစရိတ်ပဲ — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်",
+        "VPS ပြန်တက်လာရင် alert တွေ အကုန် တစ်ပြိုင်နက် ရမယ်; နောက်ကျပေမယ့် အချက်အလက် ပြည့်စုံမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Alert လည်း မရ၊ ကြေညာလို့လည်း မရဘူး; external monitoring နဲ့ သီးခြား status channel ထားရမယ် — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်"
+      ],
+      "answer": 3,
+      "explain": "Shared fate ကို ရှောင်ဖို့ out-of-band လမ်းကြောင်း လိုတယ်။",
+      "optionExplains": [
+        "နှစ်ခုလုံး တူညီတဲ့ VPS ပေါ်မှာဆို အတူကျမယ်။ Process တစ်ခုပဲ ကျတဲ့ case မှာတော့ redundancy အသုံးဝင်တယ်။",
+        "User report က နှေးပြီး မပြည့်စုံဘူး။ သေးတဲ့ hobby project မှာတော့ user report ပဲ အားကိုးတာ လက်ခံနိုင်တယ်။",
+        "နောက်ကျတဲ့ alert က incident response ကို နှေးစေတယ်။ Historical analysis အတွက်တော့ log ပြန်ရတာ အသုံးဝင်တယ်။",
+        "External monitor က VPS ကျတာကို သီးခြား လမ်းကြောင်းကနေ သိပြီး status channel က ကြေညာနိုင်မယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Retry Storm",
+      "question": "မူလ request 1,000 rps ရှိတဲ့ service ကို client တိုင်းက ၃ ကြိမ်အထိ retry လုပ်ရင် worst case load က ဘယ်လောက် ဖြစ်နိုင်ပြီး quota က ဘယ်လို ကာကွယ်လဲ?",
+      "options": [
+        "Load မပြောင်းဘူး; retry က fail ဖြစ်တဲ့ request ကို အစားထိုးတာပဲ ဖြစ်လို့ ထပ်မတိုးဘူး — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "1,300 rps ပဲ ဖြစ်မယ်; retry က မူလ load ရဲ့ 30% ပဲ ထပ်တိုးတယ်၊ quota မလိုဘူး — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "Retry အကုန် ဖြစ်ရင် 4,000 rps အထိ တက်နိုင်တယ်; retry quota 10% ဆိုရင် retry က 100 rps ထက် မကျော်ဘူး — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "3,000 rps ဖြစ်မယ်; quota 10% ဆိုရင် စုစုပေါင်း load က 300 rps အထိ လျော့သွားမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်"
+      ],
+      "answer": 2,
+      "explain": "Retry multiplier ကို တွက်ပြီး quota နဲ့ ကန့်သတ်ရတယ်။",
+      "optionExplains": [
+        "Fail ဖြစ်တဲ့ request က server အလုပ်ကို သုံးပြီးသားဖြစ်လို့ retry က ထပ်တိုးတယ်။ Client-side validation fail လို case မှာတော့ server load မတိုးဘူး။",
+        "၃ ကြိမ်ဆိုတာ ၃ ဆ ထပ်တိုးတာပဲ။ Retry ၁ ကြိမ်ပဲ ရှိတဲ့ case မှာတော့ ၂ ဆ အထိပဲ တက်တယ်။",
+        "မူလ 1,000 + retry 3,000 = 4,000 rps၊ quota က retry အပိုင်းကိုပဲ ကန့်သတ်လို့ စုစုပေါင်း ထိန်းနိုင်တယ်။",
+        "Quota က retry ကိုပဲ ကန့်သတ်တာ၊ မူလ load က ကျန်နေတယ်။ Rate limit တစ်ခုလုံးမှာတော့ စုစုပေါင်း ကန့်သတ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Architecture",
+      "question": "Connection surge က device တွေကို ပိတ်ဆို့စေခဲ့တယ်။ Device ပိုကြီး ဝယ်ရုံနဲ့ မလုံလောက်ဘဲ ဘာထပ်ထည့်သင့်လဲ?",
+      "options": [
+        "Device အားလုံးကို နှစ်ဆ ကြီးအောင် လုပ်မယ်; capacity လုံလောက်ရင် protection မလိုဘူး — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Connection timeout ကို ရှည်အောင် လုပ်မယ်; client တွေ စောင့်နိုင်ရင် surge က ရှင်းသွားမယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "NAT ကို ဖယ်ပြီး network နှစ်ခုကို တိုက်ရိုက် ဆက်မယ်; device နည်းရင် ပိတ်ဆို့မှု နည်းမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Per-client connection limit နဲ့ admission control ထည့်ပြီး client တစ်ခုရဲ့ surge က အားလုံးကို မဖျက်နိုင်အောင် ကာကွယ်မယ် — အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Capacity နဲ့ protection နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "ကြီးတဲ့ device ကိုလည်း retry storm က ပြည့်စေနိုင်တယ်။ Legit growth ကြောင့် capacity ကုန်တဲ့ case မှာတော့ device ကြီးတာ အဖြေပဲ။",
+        "Timeout ရှည်ရင် connection တွေ ပိုကြာ ကိုင်ထားပြီး ပိုပိတ်ဆို့တယ်။ နှေးတဲ့ network မှာတော့ timeout ရှည်တာ လိုနိုင်တယ်။",
+        "NAT ဖယ်တာက security/isolation ကို ထိခိုက်တယ်။ ရိုးရှင်းတဲ့ network မှာတော့ တိုက်ရိုက် routing က သင့်တော်နိုင်တယ်။",
+        "Limit ရှိရင် client တစ်ခုရဲ့ အပြုအမူဆိုးက ဘုံ device ကို မဖျက်နိုင်ဘဲ blast radius သေးသွားတယ်။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Root Cause",
+      "question": "Trigger scaling activity ကို ပိတ်ထားပြီး back-off bug fix ကို နှစ်ပတ်အတွင်း deploy လုပ်မယ်လို့ ပြောတယ်။ ဒီကြားကာလမှာ risk ကို ဘယ်လို လျှော့မလဲ?",
+      "options": [
+        "Scaling activity အားလုံးကို အမြဲ ပိတ်ထားမယ်; capacity တိုးစရာ မလိုတော့ဘူး — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်",
+        "Client တွေကို retry လုံးဝ မလုပ်ဖို့ ပြောမယ်; retry မရှိရင် storm မဖြစ်ဘူး — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Device protection config နဲ့ connection limit ကို အရင် ထည့်ပြီး monitoring ကို out-of-band ခွဲထားမယ် — ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "ဘာမှ မလုပ်ဘဲ fix ကို စောင့်မယ်; trigger ပိတ်ထားပြီဆိုရင် risk မရှိတော့ဘူး — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်"
+      ],
+      "answer": 2,
+      "explain": "Fix မရောက်ခင် ကာကွယ်မှုအလွှာတွေ ထည့်ရတယ်။",
+      "optionExplains": [
+        "Scaling ပိတ်ထားရင် capacity ပြဿနာ ဖြစ်လာမယ်။ အန္တရာယ်ရှိတဲ့ automation တစ်ခုကိုတော့ ယာယီ ပိတ်တာ မှန်တယ်။",
+        "Retry က transient error အတွက် လိုအပ်တယ်။ Idempotent မဟုတ်တဲ့ operation မှာတော့ retry မလုပ်သင့်ဘူး။",
+        "Protection က နောက် surge ကို ခံပြီး out-of-band monitoring က မြင်နိုင်စေတယ်။",
+        "တခြား trigger က bug ကို ထပ်ဖော်နိုင်တယ်။ Risk အလွန် နည်းတဲ့ case မှာတော့ စောင့်တာ လက်ခံနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "Log မှာ internal DNS error အရင် မြင့်လာတာကို တွေ့တယ်။ DNS က root cause လို့ တန်းဆုံးဖြတ်သင့်လား?",
+      "options": [
+        "မဆုံးဖြတ်သင့်ဘူး; DNS error က symptom ဖြစ်နိုင်လို့ traffic source နဲ့ device congestion ကို ဆက်စစ်ရမယ် — လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "DNS ကို ပိတ်ပြီး IP တိုက်ရိုက် သုံးခိုင်းရမယ်; DNS မရှိရင် error လည်း မရှိဘူး — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ၊ ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "ဆုံးဖြတ်သင့်တယ်; အရင် ပေါ်တဲ့ error က အမြဲ root cause ဖြစ်တယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "DNS server တွေကို restart လုပ်ရင် ပြီးမယ်; error မြင့်တဲ့ service ကို restart က အမြန်ဆုံး ပြင်နည်းပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်"
+      ],
+      "answer": 0,
+      "explain": "အရင် မြင်ရတဲ့ symptom က root cause မဟုတ်နိုင်ဘူး။",
+      "optionExplains": [
+        "DNS traffic ရွှေ့ပြီးတာတောင် congestion ကျန်ခဲ့တာက DNS က အစိတ်အပိုင်းပဲ ဖြစ်ကြောင်း ပြတယ်။",
+        "IP တိုက်ရိုက်က စီမံရခက်ပြီး ပြဿနာ မရှင်းဘူး။ DNS လုံးဝကျတဲ့ emergency မှာတော့ ယာယီ workaround ဖြစ်နိုင်တယ်။",
+        "အချိန်အစဉ်က အကြောင်းရင်း မဟုတ်ဘူး။ တကယ် DNS config မှားတဲ့ case မှာတော့ DNS က root cause ဖြစ်နိုင်တယ်။",
+        "Restart က ပိတ်ဆို့နေတဲ့ လမ်းကြောင်းကို မပြင်ဘူး။ DNS process hang ဖြစ်တဲ့ case မှာတော့ restart အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Architecture",
+      "question": "Device တွေမှာ throughput က မပြည့်သေးပေမယ့် connection အသစ် ဖွင့်တဲ့ rate က အလွန်မြင့်ပြီး delay/error တက်နေတယ်။ ဒါက ဘာပြဿနာလဲ?",
+      "options": [
+        "Bandwidth ပြည့်သွားတာပဲ; link ကို ပိုကြီးအောင် လုပ်ရင် connection ပြဿနာ ပျောက်မယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Bandwidth မဟုတ်ဘဲ connection rate/state table ပိတ်ဆို့မှု ဖြစ်နိုင်တယ်; connection churn ကို လျှော့ရမယ် — ဒါက အဓိက အချက်အလက်ကို အခြေခံထားတယ်",
+        "DNS ပြဿနာပဲ; connection နှေးတာက နာမည် ရှာမရလို့ ဖြစ်တယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ၊ လက်ရှိ အချက်အလက်နဲ့ အကိုက်ဆုံးပဲ",
+        "CPU ပြဿနာပဲ; server CPU တိုးရင် device delay ပျောက်မယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်၊ လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်"
+      ],
+      "answer": 1,
+      "explain": "Connection surge က throughput မဟုတ်ဘဲ connection handling ကို ထိတယ်။",
+      "optionExplains": [
+        "Throughput မပြည့်လို့ bandwidth က အဓိက မဟုတ်ဘူး။ Data transfer များတဲ့ case မှာတော့ link ကြီးတာ အဖြေပဲ။",
+        "Client တွေ connection အများကြီး တစ်ပြိုင်နက် ဖွင့်တာက device ရဲ့ connection processing ကို ပိတ်ဆို့စေတယ်။",
+        "DNS error က symptom ဖြစ်နိုင်ပေမယ့် connection rate က အဓိက signal ပဲ။ Resolution နှေးတဲ့ case မှာတော့ DNS စစ်ရတယ်။",
+        "Server CPU က device delay ကို မရှင်းဘူး။ App CPU saturated ဖြစ်တဲ့ case မှာတော့ CPU တိုးတာ အသုံးဝင်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "မင်း VPN စနစ်မှာ shared fate ဖြစ်နေတဲ့ နေရာတွေ စာရင်းချပါ — monitoring, ကြေညာတဲ့ channel, deployment — တစ်ခုချင်းအတွက် out-of-band အစားထိုး ပြောပါ။",
+      "prompt": "Case Week 43 Q1: Shared fate in your system — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Retry storm ကို ကာကွယ်ဖို့ client ဘက်မှာ ဘာတွေ ထည့်ရမလဲ၊ တစ်ခုချင်းရဲ့ mechanism ကို ရှင်းပြပါ။",
+      "prompt": "Case Week 43 Q2: Retry storm prevention — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

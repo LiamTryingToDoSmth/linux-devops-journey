@@ -95,291 +95,421 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Log Basics",
-      "question": "journalctl -u nginx -f မှာ -f က ဘာလဲ?",
+      "question": "xray service ကို restart လုပ်ပြီး error ပေါ်မပေါ် live ကြည့်ချင်တယ်။ ဘယ် command သုံးမလဲ?",
       "options": [
-        "Live follow — log အသစ်တွေ ဆက်တိုက် ပြတာ",
-        "Force",
-        "Fast",
-        "File"
+        "journalctl -u xray --since yesterday — မနေ့က log ကြည့်တယ်",
+        "journalctl -u xray -f — log အသစ်တွေ ဆက်တိုက် ပြတယ်",
+        "systemctl status xray — state ကြည့်တယ်",
+        "top — CPU စားနေတာ ကြည့်တယ်"
       ],
-      "answer": 0,
-      "explain": "-f က tail -f လိုမျိုး live ကြည့်တာပါ။"
+      "answer": 1,
+      "explain": "journalctl -f က live log ကြည့်တဲ့ နည်းပါ။",
+      "optionExplains": [
+        "သမိုင်း စစ်တဲ့ case မှာ --since က မှန်တယ်။ Live ကြည့်ချင်ရင် -f လိုတယ်။",
+        "မှန်တယ်။ -f က tail -f လိုမျိုး live follow ပါ။ Restart ချိန်မှာ error ကို ချက်ချင်း မြင်ရတယ်။",
+        "Status က ပထမ clue ပေးတယ်။ ဒါပေမယ့် log အသစ် ဆက်တိုက် မပြဘူး။",
+        "CPU case မှာ top က မှန်တယ်။ Error စာကြောင်းက journal မှာ ရှိတယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Log Basics",
-      "question": "Error အဆင့်ပဲ ထုတ်တဲ့ journalctl option က?",
+      "question": "Log စာကြောင်း ထောင်ချီထဲက error အဆင့်ပဲ ထုတ်ချင်တယ်။ ဘယ် option သုံးမလဲ?",
       "options": [
-        "-p err",
-        "-u err",
-        "-f err",
-        "--since err"
+        "journalctl -u err — err unit ကို ရွေးတယ်",
+        "journalctl --since err — err အချိန်ကနေ ကြည့်တယ်",
+        "journalctl -f err — err ကို live ကြည့်တယ်",
+        "journalctl -p err — error အဆင့်နဲ့ အထက်ပဲ ပြတယ်"
       ],
-      "answer": 0,
-      "explain": "-p က priority ပါ — err အဆင့်နဲ့ အထက် ပြတယ်။"
+      "answer": 3,
+      "explain": "-p err က error အဆင့်ပဲ ထုတ်ပေးတယ်။",
+      "optionExplains": [
+        "-u က unit နာမည် ရွေးတာပါ။ err ဆိုတဲ့ unit မရှိဘူး။",
+        "--since က အချိန် လက်ခံတယ်။ အဆင့် စစ်ဖို့ မဟုတ်ဘူး။",
+        "-f က follow ဖြစ်ပြီး err က အဓိပ္ပာယ် မရှိဘူး။ Priority စစ်ဖို့ -p လိုတယ်။",
+        "မှန်တယ်။ -p က priority ပါ။ အရေးကြီးတာကို အရင် မြင်ရလို့ diagnosis မြန်တယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Detection",
-      "question": "'Log မှာ error မရှိဘူး' ဆိုတာ ဘာကြောင့် စိတ်မချရတာလဲ?",
+      "question": "journalctl -p err မှာ ဘာမှ မတွေ့ဘူး၊ ဒါပေမယ့် user တွေ ပြဿနာ တိုင်နေတယ်။ ဘာကို သံသယဝင်ရမလဲ?",
       "options": [
-        "Log က နှေးလို့",
-        "Permission ကြောင့်",
-        "Log စနစ်ကိုယ်တိုင် ပျက်နေရင် error လည်း မပေါ်လို့",
-        "Error က ဖျက်ခံရလို့"
+        "Log စနစ်ကိုယ်တိုင် ပျက်နေလို့ error မပေါ်တာ ဖြစ်နိုင်တယ် — နောက်ဆုံး log အချိန် စစ်ရမယ်",
+        "User တွေ မှားနေတာ ဖြစ်ပြီး စနစ်က ကောင်းနေတယ်",
+        "Log က နှေးလို့ error က နောက်မှ ပေါ်လာမယ်",
+        "Permission ကြောင့် error ကို ဖျက်ထားတာ ဖြစ်တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)"
       ],
-      "answer": 2,
-      "explain": "တိတ်ဆိတ်မှုက စနစ် ကောင်းတာလည်း ဖြစ်နိုင်တယ်၊ ကန်းနေတာလည်း ဖြစ်နိုင်တယ်။"
+      "answer": 0,
+      "explain": "တိတ်ဆိတ်မှုက စနစ် ကောင်းတာလည်း ဖြစ်နိုင်တယ်၊ ကန်းနေတာလည်း ဖြစ်နိုင်တယ် — စစ်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ 'Error မရှိဘူး' က 'ပြဿနာ မရှိဘူး' လို့ မဆိုလိုဘူး။ တိတ်ဆိတ်မှုကိုယ်တိုင်က signal ပါ။",
+        "User တိုင်တာက signal တစ်ခုပါ။ Equifax မှာလည်း တိတ်ဆိတ်မှုက ကောင်းတဲ့ လက္ခဏာ မဟုတ်ခဲ့ဘူး။",
+        "Log နှေးတဲ့ case မှာ အနည်းငယ် နောက်ကျနိုင်တယ်။ ဒါပေမယ့် လုံးဝ တိတ်နေရင် စနစ်ကိုယ်တိုင် စစ်ရမယ်။",
+        "Attacker က log ဖျက်တဲ့ case မှာ ဒါဖြစ်နိုင်တယ်။ ပထမ စစ်ရမှာက log ရေးနေရဲ့လား ဆိုတာပါ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Fail Modes",
-      "question": "Fail-open ဆိုတာ ဘာလဲ?",
+      "question": "Monitoring device ရဲ့ certificate သက်တမ်းကုန်သွားတယ်၊ traffic က ဆက်သွားနေပေမယ့် မစစ်တော့ဘူး။ ဒါက ဘာ fail mode လဲ၊ trade-off က ဘာလဲ?",
       "options": [
-        "စနစ်ကျရင် ရပ်ပစ်တာ",
-        "စနစ်ကျရင် မစစ်ဘဲ လွှတ်ပေးတာ — service ဆက်ရပေမယ့် လုံခြုံရေး မရှိတော့ဘူး",
-        "Password မလိုတာ",
-        "အမြန် ဖွင့်တာ"
+        "Fail-closed — စနစ်ကျရင် ရပ်ပစ်လို့ လုံခြုံပေမယ့် service ကျတယ်",
+        "Fail-fast — အမြန် ဖွင့်ပေးလို့ user အဆင်ပြေတယ်",
+        "Fail-safe — password မလိုတော့လို့ မြန်သွားတယ်",
+        "Fail-open — service ဆက်ရပေမယ့် လုံခြုံရေး တိတ်တိတ် ပျောက်သွားတယ်"
       ],
-      "answer": 1,
-      "explain": "Equifax device က fail-open ဖြစ်ခဲ့တယ် — traffic ဆက်သွားပေမယ့် မစစ်တော့ဘူး။"
+      "answer": 3,
+      "explain": "Fail-open က service ကို ထိန်းပေမယ့် လုံခြုံရေးကို တိတ်တိတ် ဖယ်ရှားတယ်။",
+      "optionExplains": [
+        "Fail-closed က traffic ကို ရပ်ပစ်တာပါ။ ဒီ case မှာ traffic ဆက်သွားခဲ့လို့ fail-open ဖြစ်တယ်။",
+        "မြန်တာက အကျိုး မဟုတ်ဘူး။ မစစ်ဘဲ လွှတ်ပေးတာက အန္တရာယ်ပါ။",
+        "Password နဲ့ မဆိုင်ဘူး။ စစ်ဆေးမှု ပျောက်တာက ပြဿနာပါ။",
+        "မှန်တယ်။ Availability ကို ကာကွယ်ပေမယ့် စစ်ဆေးမှု မရှိတော့ဘူး။ ဘယ်စနစ်က ဘယ်လို fail ဖြစ်သင့်လဲ တမင် ရွေးရမယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Attacker တွေ ဘယ်လောက် ကြာ နေခဲ့လဲ?",
+      "topic": "Dwell Time",
+      "question": "Attacker က May 13 ဝင်ပြီး July 29 မှ တွေ့ခဲ့တယ်၊ ကြားမှာ query 9,000 run ခဲ့တယ်။ Dwell time ရှည်တာက ဘာကြောင့် ပျက်စီးမှုကို ကြီးစေတာလဲ?",
       "options": [
-        "၇၆ ရက်",
-        "၃၀ ရက်",
-        "၁ နှစ်",
-        "၇ ရက်"
+        "Server uptime ရှည်လေ performance ကျလေပဲ ဖြစ်တယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "Log သိမ်းရက် ရှည်လေ disk ပြည့်လေပဲ ဖြစ်တယ်",
+        "မသိဘဲ နေတဲ့ ကာလ ရှည်လေ data ပိုယူနိုင်လေပဲ — detection မြန်ရင် ဆုံးရှုံးမှု နည်းတယ်",
+        "Backup ကာလ ရှည်လေ restore နှေးလေပဲ ဖြစ်တယ်"
       ],
-      "answer": 0,
-      "explain": "May 13 ကနေ July 29 အထိ ၇၆ ရက်ပါ။"
+      "answer": 2,
+      "explain": "Dwell time ရှည်လေ data ပိုယူနိုင်လေပဲ — detection speed က အရေးကြီးတယ်။",
+      "optionExplains": [
+        "Uptime က dwell time မဟုတ်ဘူး။ Attacker နေတဲ့ ကာလက အချက်ပါ။",
+        "Log retention က သီးခြား trade-off ပါ။ Dwell time က attacker ကာလပါ။",
+        "မှန်တယ်။ ၇၆ ရက်မှာ query 9,000 ဆိုတာ တစ်ရက် ၁၁၈ ခုခန့် နှေးနှေးချင်း ယူသွားတာပါ။ ပထမရက်မှာ တွေ့ရင် ဆုံးရှုံးမှု ၇၆ ဆ နည်းနိုင်တယ်။",
+        "Backup က recovery အတွက်ပါ။ Detection နောက်ကျတာက ကာကွယ်မှုကို ပျက်စီးမှု လျှော့ချမှုအဖြစ် ပြောင်းပစ်တယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "တိုက်ခိုက်မှုကို ဘယ်လို တွေ့ခဲ့တာလဲ?",
+      "topic": "Detection",
+      "question": "Certificate ပြန်သက်တမ်းတိုးတဲ့နေ့မှာပဲ တိုက်ခိုက်မှုကို ချက်ချင်း မြင်ခဲ့ရတယ်။ ဒါက detection စနစ်အကြောင်း ဘာပြောနေတာလဲ?",
       "options": [
-        "Police က ပြောလို့",
-        "Certificate ပြန်သက်တမ်းတိုးလိုက်တော့ monitoring ပြန်အလုပ်လုပ်ပြီး ချက်ချင်း မြင်တာ",
-        "Log ဖတ်ရင်း",
-        "User တိုင်လို့"
+        "Detection စနစ်က ကောင်းပြီး အချိန်မီ တွေ့ခဲ့တယ်",
+        "User တိုင်လို့ တွေ့ခဲ့ပြီး log က အလုပ်ဖြစ်နေခဲ့တယ်",
+        "Police က ပြောလို့ တွေ့ခဲ့ပြီး စနစ်က အလုပ်ဖြစ်နေခဲ့တယ်",
+        "Detection က စနစ်တကျ မဟုတ်ဘဲ certificate ပြန်တိုးတဲ့ ကံကောင်းမှုနဲ့ ဖြစ်ခဲ့တယ်"
       ],
-      "answer": 1,
-      "explain": "Detection က စနစ်တကျ မဟုတ်ဘဲ ကံကောင်းမှုနဲ့ ဖြစ်ခဲ့တာပါ။"
+      "answer": 3,
+      "explain": "Detection က ကံကောင်းမှုနဲ့ မဖြစ်သင့်ဘူး — စနစ်တကျ ဖြစ်ရမယ်။",
+      "optionExplains": [
+        "၇၆ ရက် နောက်ကျတာက အချိန်မီ မဟုတ်ဘူး။ ကံကောင်းမှုနဲ့ တွေ့ခဲ့တာပါ။",
+        "User တိုင်တာ မဟုတ်ဘူး။ Monitoring ပြန်အလုပ်လုပ်တာက အကြောင်းပါ။",
+        "မှတ်တမ်းအရ certificate ပြန်တိုးတာက တွေ့ရှိမှုရဲ့ အကြောင်းပါ။",
+        "မှန်တယ်။ Monitoring device က လပေါင်းများစွာ ကန်းနေခဲ့ပြီး ပြန်အလုပ်လုပ်မှ မြင်ခဲ့ရတယ်။ Heartbeat/alert ရှိရင် စောစော သိခဲ့မယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Certificate",
-      "question": "Certificate expiry monitoring က ဘာကြောင့် လွယ်တဲ့ ကာကွယ်မှုလဲ?",
+      "question": "Certificate သက်တမ်းကုန်ရက်က ကြိုသိထားတဲ့ ရက်စွဲ ဖြစ်တယ်။ ဘာကြောင့် ဒါက လွယ်တဲ့ ကာကွယ်မှု ဖြစ်သင့်တာလဲ?",
       "options": [
-        "သက်တမ်းကုန်ရက်က ကြိုသိနိုင်တဲ့ failure မို့ alert ကြိုထားလို့ရလို့",
-        "Certificate က စျေးပေါလို့",
-        "Auto ဖြစ်လို့",
-        "မလိုလို့"
+        "Certificate က စျေးပေါလို့ အသစ် ဝယ်ရလွယ်တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "ကြိုသိနိုင်တဲ့ failure မို့ သက်တမ်းမကုန်ခင် ၃၀/၁၄/၇ ရက် alert ထားလို့ရတယ်",
+        "Auto-renewal ရှိလို့ စစ်စရာ မလိုဘူး",
+        "Certificate က အရေးမကြီးလို့ ကုန်လည်း ရတယ်"
       ],
-      "answer": 0,
-      "explain": "ကြိုသိနိုင်တဲ့ failure ကို ကြိုကာကွယ်ရမယ်။"
+      "answer": 1,
+      "explain": "ကြိုသိနိုင်တဲ့ failure ကို ကြိုကာကွယ်ရမယ် — expiry alert က အလွယ်ဆုံးပါ။",
+      "optionExplains": [
+        "စျေးက အချက်မဟုတ်ဘူး။ ကြိုသိနိုင်တာက အချက်ပါ။",
+        "မှန်တယ်။ Script တစ်ခုက နေ့တိုင်း စစ်ပြီး email ပို့တာက စျေးနည်းတယ်။ Equifax မှာ certificate ၃၀၀ ကျော် သက်တမ်းကုန်နေခဲ့တယ်။",
+        "Auto-renewal က တိတ်တိတ် fail ဖြစ်နိုင်တယ်။ စမ်းပြီး alert ထားရမယ်။",
+        "Certificate ကုန်ရင် monitoring ကန်းသွားတာ ဒီ case က သက်သေပြခဲ့တယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Dwell Time",
-      "question": "Dwell time ဆိုတာ ဘာလဲ?",
+      "question": "Monitoring ကောင်းတဲ့ စနစ်မှာ dwell time က ဘယ်အဆင့် ဖြစ်သင့်ပြီး Equifax မှာ ဘာဖြစ်ခဲ့လဲ?",
       "options": [
-        "Backup ကာလ",
-        "Log သိမ်းရက်",
-        "Server uptime",
-        "Attacker က မသိဘဲ နေခဲ့တဲ့ ကာလ"
+        "မိနစ်/နာရီ အဆင့် ဖြစ်သင့်ပေမယ့် Equifax မှာ ၇၆ ရက် ဖြစ်ခဲ့တယ်",
+        "ရက် ၃၀ အဆင့် ဖြစ်သင့်ပြီး Equifax က ပုံမှန်ပဲ ဖြစ်ခဲ့တယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "တစ်နှစ် အဆင့် ဖြစ်သင့်ပြီး Equifax က မြန်ခဲ့တယ်",
+        "Dwell time က backup ကာလ ဖြစ်ပြီး Equifax မှာ တိုခဲ့တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)"
       ],
-      "answer": 3,
-      "explain": "Dwell time ရှည်လေ data ပိုယူနိုင်လေပဲ။"
+      "answer": 0,
+      "explain": "Dwell time က မိနစ်/နာရီ အဆင့် ဖြစ်သင့်တယ် — ၇၆ ရက်က စနစ် ပျက်နေတာပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ Dwell time ရှည်လေ data ပိုယူနိုင်လေပဲ။ Detection က စနစ်တကျ မဟုတ်ခဲ့ဘူး။",
+        "၇၆ ရက်က ပုံမှန် မဟုတ်ဘူး။ လူ ၁၄၇ သန်း data ပျောက်ခဲ့တယ်။",
+        "တစ်နှစ် dwell time က အလွန် ဆိုးတယ်။ မြန်တာ မဟုတ်ဘူး။",
+        "Dwell time က attacker နေတဲ့ ကာလပါ။ Backup နဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "Query 9,000 ကို ၇၆ ရက်နဲ့ စားရင် တစ်ရက် ဘယ်လောက်လဲ?",
+      "question": "Query 9,000 ကို ၇၆ ရက်အတွင်း run ခဲ့တယ်။ တစ်ရက် ပျမ်းမျှ ဘယ်လောက်ဖြစ်ပြီး ဘာကြောင့် မသိသာခဲ့တာလဲ?",
       "options": [
-        "၁၂ ခု",
-        "၁၁၈ ခု ခန့်",
-        "၉,၀၀၀ ခု",
-        "၁,၀၀၀ ခု"
+        "တစ်ရက် ၁၁၈ ခု ခန့် ဖြစ်ပြီး နှေးနှေးချင်း ယူတာမို့ ပုံမှန် traffic နဲ့ ဆင်နေခဲ့တယ်",
+        "တစ်ရက် ၁,၀၀၀ ခန့် ဖြစ်ပြီး traffic အရမ်း များခဲ့တယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "တစ်ရက် ၉,၀၀၀ ခု ဖြစ်ပြီး တစ်ရက်တည်း ပြီးခဲ့တယ်",
+        "တစ်ရက် ၁၂ ခု ပဲ ဖြစ်ပြီး အရေးမကြီးဘူး"
       ],
-      "answer": 1,
-      "explain": "9,000 ÷ 76 ≈ 118။ နှေးနှေးချင်း ယူတာမို့ ပုံမှန် traffic နဲ့ ဆင်နေခဲ့တယ်။"
+      "answer": 0,
+      "explain": "တစ်ရက် ၁၁၈ query က နှေးနှေးချင်း ယူတဲ့ ပုံစံမို့ မသိသာခဲ့ဘူး။",
+      "optionExplains": [
+        "မှန်တယ်။ နှေးနှေးချင်း ထုတ်ယူတာက detection ကို ခက်စေတယ်။ Monitoring အလုပ်လုပ်ခဲ့ရင်တော့ pattern ကို မြင်ခဲ့မယ်။",
+        "9,000 ÷ 76 ≈ 118 ပါ။ ၁,၀၀၀ ဆိုရင် ပိုသိသာခဲ့မယ်။",
+        "Query အားလုံးက ၇၆ ရက်အတွင်း ပြန့်နေခဲ့တာပါ။",
+        "တွက်ချက်မှု နည်းနေတယ်။ ၁၁၈ ခုက data အများကြီး ယူနိုင်တဲ့ ပမာဏပါ။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Segmentation",
-      "question": "Network segmentation က ဘာကို ကာကွယ်ပေးလဲ?",
+      "question": "Portal တစ်ခုကနေ ဝင်ပြီး database 48 ခုလုံးဆီ ရောက်သွားခဲ့တယ်။ Network segmentation ရှိခဲ့ရင် ဘာကွာမလဲ?",
       "options": [
-        "Speed",
-        "Log",
-        "Portal တစ်ခု ကျရုံနဲ့ database အားလုံး မကျအောင် ခွဲထားတာ",
-        "Disk"
+        "Speed မြန်လာပြီး portal က ပိုအလုပ်ဖြစ်မယ် (ဒီနည်းက အဆင့် တစ်ခု ထပ်လိုတယ်)",
+        "Log ပိုကောင်းလာပြီး detection မြန်မယ်",
+        "Portal ကျရုံနဲ့ database အားလုံး မကျဘဲ ထိခိုက်မှု ကန့်သတ်ခံရမယ်",
+        "Disk နေရာ သက်သာပြီး backup မြန်မယ်"
       ],
       "answer": 2,
-      "explain": "Blast radius ကို ထိန်းတာပါ — ACIS က database 48 ခုဆီ ရောက်လို့ မရသင့်ခဲ့ဘူး။"
+      "explain": "Segmentation က blast radius ကို ထိန်းပေးတယ်။",
+      "optionExplains": [
+        "Segmentation က speed အတွက် မဟုတ်ဘူး။ Blast radius ထိန်းဖို့ပါ။",
+        "Log က သီးခြား အလွှာပါ။ Segmentation က ရောက်ခွင့်ကို ကန့်သတ်တယ်။",
+        "မှန်တယ်။ Portal က လိုအပ်တဲ့ database ဆီပဲ ရောက်ခွင့် ရှိသင့်တယ်။ Credential file တွေ့တာနဲ့ အားလုံး ပွင့်သွားတာ မဖြစ်သင့်ဘူး။",
+        "Disk နဲ့ မဆိုင်ဘူး။ Access ကန့်သတ်မှုပါ။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Patch Management",
-      "question": "'Patch လုပ်ဖို့ email ပို့ခဲ့တယ်' နဲ့ 'patch ပြီးကြောင်း အတည်ပြုခဲ့တယ်' ကွာခြားချက်က?",
+      "question": "Security အဖွဲ့က 48 နာရီအတွင်း patch လုပ်ဖို့ email ပို့ခဲ့ပေမယ့် portal က patch မရခဲ့ဘူး။ စနစ်ရဲ့ အားနည်းချက်က ဘာလဲ?",
       "options": [
-        "ညွှန်ကြားချက်နဲ့ အတည်ပြုမှုက မတူဘူး — scan နဲ့ ပြန်စစ်မှ သေချာတယ်",
-        "အတည်ပြုမှု မလိုဘူး",
-        "Email က ပိုကောင်းတယ်",
-        "အတူတူပဲ"
+        "Email က ပိုကောင်းတဲ့ နည်းဖြစ်ပြီး အတည်ပြုမှု မလိုဘူး",
+        "ညွှန်ကြားချက်နဲ့ အတည်ပြုမှုက မတူဘူး — scan နဲ့ ပြန်စစ်ပြီး ပြီးကြောင်း အတည်ပြုရမယ်",
+        "Patch က အရေးမကြီးလို့ မလုပ်လည်း ရတယ်",
+        "Email က spam ထဲ ရောက်သွားတာက တစ်ခုတည်း အကြောင်းပါ"
       ],
-      "answer": 0,
-      "explain": "Equifax မှာ လိုက်စစ်တာ မရှိခဲ့လို့ portal က ကျန်ခဲ့တာပါ။"
+      "answer": 1,
+      "explain": "ညွှန်ကြားရုံနဲ့ မပြီးဘူး — ပြီးကြောင်း အတည်ပြုရမယ်။",
+      "optionExplains": [
+        "Email ပို့ရုံနဲ့ ပြီးတာ မဟုတ်ဘူး။ လိုက်စစ်တာ မရှိခဲ့လို့ portal က ကျန်ခဲ့တာပါ။",
+        "မှန်တယ်။ Scan ကလည်း vulnerable portal ကို မတွေ့ခဲ့ဘူး။ 'ပြောခဲ့တယ်' နဲ့ 'ပြီးကြောင်း သေချာတယ်' က မတူဘူး။",
+        "Critical vulnerability patch က အရေးကြီးဆုံးပါ။ မလုပ်ခဲ့လို့ breach ဖြစ်ခဲ့တယ်။",
+        "အကြောင်းရင်း အများကြီး ပေါင်းသွားတာပါ။ Scan မတွေ့တာနဲ့ အတည်ပြုမှု မရှိတာက အဓိကပါ။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Heartbeat",
-      "question": "Heartbeat/canary log ရဲ့ အကျိုးက?",
+      "question": "Monitoring device က တစ်နာရီတစ်ခါ စစ်ဆေးတဲ့ traffic ပမာဏကို report လုပ်တယ်၊ report က သုည ဖြစ်နေတယ်။ ဒါက ဘာကို ဆိုလိုလဲ?",
       "options": [
-        "Log များစေတယ်",
-        "Disk သက်သာတယ်",
-        "CPU သက်သာတယ်",
-        "တိတ်ဆိတ်မှုကို signal အဖြစ် ပြောင်းတယ် — မျှော်လင့်ထားတဲ့ signal မရောက်ရင် alert"
+        "Device က အလုပ်မလုပ်ဘဲ ကန်းနေတာ ဖြစ်နိုင်လို့ သံသယဝင်ပြီး alert ဖြစ်ရမယ်",
+        "Traffic မရှိလို့ စနစ်က အေးဆေး ဖြစ်နေတယ်",
+        "Log များစေလို့ report ကို ပိတ်သင့်တယ်",
+        "CPU သက်သာနေလို့ ကောင်းတဲ့ လက္ခဏာ ဖြစ်တယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)"
       ],
-      "answer": 3,
-      "explain": "'Error မရှိဘူး' ထက် 'signal ရောက်နေတယ်' က ပိုခိုင်မာတယ်။"
+      "answer": 0,
+      "explain": "Heartbeat မရောက်တာ/သုည ဖြစ်တာက monitoring ကန်းနေတဲ့ signal ပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ Heartbeat က တိတ်ဆိတ်မှုကို signal အဖြစ် ပြောင်းတယ်။ 'Error မရှိဘူး' ထက် 'မျှော်လင့်ထားတဲ့ signal ရောက်နေတယ်' က ပိုခိုင်မာတယ်။",
+        "Traffic ရှိတဲ့ စနစ်မှာ report သုညက device ကန်းနေတဲ့ လက္ခဏာပါ။",
+        "Report က monitoring ရဲ့ အသက်ပါ။ ပိတ်ရင် ကန်းနေတာ မသိတော့ဘူး။",
+        "CPU သက်သာတာက အလုပ်မလုပ်တဲ့ လက္ခဏာ ဖြစ်နိုင်တယ်။ Context နဲ့ ကြည့်ရမယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Log Retention",
-      "question": "Log သိမ်းရက် တိုရင် incident မှာ ပြဿနာက?",
+      "question": "Dwell time က ၇၆ ရက် ဖြစ်ခဲ့တယ်၊ log က ၇ ရက်ပဲ သိမ်းထားတယ်။ Incident စုံစမ်းမှုမှာ ဘာပြဿနာ ဖြစ်မလဲ?",
       "options": [
-        "Log နှေးတယ်",
-        "Permission",
-        "Disk ပြည့်တယ်",
+        "Log နှေးလို့ ရှာရကြာမယ်",
+        "Permission ကြောင့် log ဖတ်မရဘူး (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "Disk ပြည့်ပြီး service ကျမယ်",
         "အစောပိုင်း သက်သေတွေ ပျောက်သွားပြီး timeline ဆောက်မရဘူး"
       ],
       "answer": 3,
-      "explain": "၇၆ ရက် dwell time ဆိုရင် ၇ ရက် log က မလုံလောက်ဘူး။"
+      "explain": "Log retention က dwell time ထက် တိုရင် အစောပိုင်း သက်သေ ပျောက်တယ်။",
+      "optionExplains": [
+        "Speed က ပြဿနာ မဟုတ်ဘူး။ သက်သေ ပျောက်တာက ပြဿနာပါ။",
+        "Permission က သီးခြား ပြဿနာပါ။ Retention တိုတာက သက်သေ ပျောက်စေတယ်။",
+        "Log သိမ်းရက် တိုတာက disk သက်သာစေတယ်။ Trade-off က သက်သေ ပျောက်တာပါ။",
+        "မှန်တယ်။ ဘယ်လို ဝင်ခဲ့လဲ ဆိုတဲ့ အစောပိုင်း log က မရှိတော့ဘူး။ Retention က dwell time ထက် ရှည်သင့်တယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Log Rotation",
-      "question": "Logrotate က ဘာကြောင့် လိုတာလဲ?",
+      "question": "Log သိမ်းရက် များများ ထားချင်ပေမယ့် disk ပြည့်မှာ စိုးရိမ်တယ်။ Logrotate က ဘယ်လို ကူညီလဲ?",
       "options": [
-        "Log ကြီးလာပြီး disk မပြည့်အောင် လှည့်/ချုံ့/ဖျက်ပေးဖို့",
-        "Log ပို့ဖို့",
-        "Log encrypt လုပ်ဖို့",
-        "Log လှအောင်"
+        "Log ကို encrypt လုပ်ပြီး လုံခြုံအောင် သိမ်းပေးတယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "Log ကို လှအောင် format ပြင်ပေးတယ်",
+        "Log ကို email ပို့ပြီး server ကနေ ဖျက်ပေးတယ်",
+        "Log ကို လှည့်၊ compress လုပ်၊ သက်တမ်းကုန်တာ ဖျက်ပေးလို့ retention နဲ့ disk ကို ချိန်ဆလို့ရတယ်"
       ],
-      "answer": 0,
-      "explain": "Week 2 သင်ခန်းစာနဲ့ ဆက်တယ် — log က disk ကို စားပစ်နိုင်တယ်။"
+      "answer": 3,
+      "explain": "Logrotate က retention နဲ့ disk trade-off ကို ချိန်ဆပေးတယ်။",
+      "optionExplains": [
+        "Encryption က sensitive log case မှာ လိုတယ်။ Disk ပြဿနာကို rotation/compress က ဖြေရှင်းတယ်။",
+        "Format က logrotate ရဲ့ အလုပ် မဟုတ်ဘူး။ Size ထိန်းတာက အလုပ်ပါ။",
+        "Log ကို သီးခြား server ပို့တာက attacker ဖျက်မရအောင် ကာကွယ်တဲ့ နည်းပါ။ Rotation က local disk ထိန်းတာပါ။",
+        "မှန်တယ်။ Week 2 သင်ခန်းစာနဲ့ ဆက်တယ်။ Compress ရင် log က ၁၀% ခန့် ကျန်လို့ ရက်များများ သိမ်းနိုင်တယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Time Sync",
-      "question": "NTP/clock မှန်ဖို့ log အတွက် ဘာကြောင့် အရေးကြီးလဲ?",
+      "question": "Server နှစ်လုံးရဲ့ clock က ၁၀ မိနစ် ကွာနေတယ်၊ incident timeline ဆောက်နေတယ်။ ဘာပြဿနာ ဖြစ်မလဲ?",
       "options": [
-        "Disk",
-        "အလှအပ",
-        "Timeline ကို ယုံကြည်နိုင်ဖို့ — အချိန် မှားရင် အစဉ် မှားမယ်",
-        "Speed"
+        "Disk နေရာ ကုန်ပြီး log ရေးမရဘူး",
+        "Server မြန်လာပြီး log ပိုများမယ်",
+        "အချိန် မှားနေလို့ အစဉ် မှားပြီး timeline ကို ယုံကြည်လို့ မရဘူး",
+        "အလှအပ ပျက်ပြီး report ကြည့်မကောင်းဘူး (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)"
       ],
       "answer": 2,
-      "explain": "Incident စုံစမ်းမှုက အချိန်အစဉ်ပေါ် မှီခိုတယ်။"
+      "explain": "Clock မှန်မှ log timeline ကို ယုံကြည်လို့ ရတယ်။",
+      "optionExplains": [
+        "Clock ကွာတာက disk နဲ့ မဆိုင်ဘူး။ Timeline ယုံကြည်မှုက ပြဿနာပါ။",
+        "Clock က speed ကို မပြောင်းဘူး။",
+        "မှန်တယ်။ NTP မှန်ဖို့ လိုတယ်။ ဘယ် event က အရင် ဖြစ်လဲ မသိရင် စုံစမ်းမှု လွဲသွားတယ်။",
+        "အလှအပ မဟုတ်ဘူး။ သက်သေ ယုံကြည်မှုပါ။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Alert Fatigue",
-      "question": "Alert များလွန်းရင် ဘာဖြစ်တတ်လဲ?",
+      "question": "Alert က တစ်နေ့ကို အကြိမ် ၁၀၀ လာနေတယ်၊ အများစုက အရေးမကြီးဘူး။ ဘာဖြစ်တတ်လဲ?",
       "options": [
-        "Log နည်းတယ်",
-        "ပိုလုံခြုံတယ်",
-        "လူက လျစ်လျူရှုလာပြီး အရေးကြီးတာပါ လွတ်သွားတယ်",
-        "Server မြန်တယ်"
+        "ပိုလုံခြုံလာပြီး ပြဿနာ အားလုံး မိမယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "Server မြန်လာပြီး performance တက်မယ်",
+        "Log နည်းသွားပြီး disk သက်သာမယ်",
+        "လူက လျစ်လျူရှုလာပြီး အရေးကြီးတဲ့ alert ပါ လွတ်သွားတယ်"
       ],
-      "answer": 2,
-      "explain": "Threshold ချိန်ဆပြီး အရေးကြီးတာပဲ alert လုပ်ရမယ်။"
+      "answer": 3,
+      "explain": "Alert fatigue က အရေးကြီးတဲ့ alert ကို လွတ်စေတယ်။",
+      "optionExplains": [
+        "Alert များတိုင်း လုံခြုံတာ မဟုတ်ဘူး။ လူက လျစ်လျူရှုလာတယ်။",
+        "Alert က performance ကို မပြောင်းဘူး။",
+        "Alert များတာက log နည်းစေတာ မဟုတ်ဘူး။",
+        "မှန်တယ်။ Threshold ချိန်ဆပြီး အရေးကြီးတာပဲ alert လုပ်ရမယ်။ Escalation လည်း လိုတယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Source Criticism",
-      "question": "GAO က ၁၀ လ၊ House က ၁၉ လ လို့ ကွဲတာက ဘာကို သင်ပေးလဲ?",
+      "question": "GAO report က certificate ၁၀ လ သက်တမ်းကုန်နေခဲ့တယ် ဆိုပြီး House report က device ၁၉ လ အလုပ်မလုပ်ခဲ့ဘူး ဆိုတယ်။ ဒီကွဲလွဲမှုကို ဘယ်လို ကိုင်တွယ်မလဲ?",
       "options": [
-        "ကိန်းဂဏန်း မရေးသင့်ဘူး",
-        "Report မဖတ်သင့်ဘူး",
-        "Source တွေကို နှိုင်းပြီး ကွဲလွဲမှုကို မှတ်ထားရမယ် — အနှစ်က လပေါင်းများစွာ ကန်းနေခဲ့တာပါ",
-        "တစ်ခုက လိမ်နေတယ်"
+        "တစ်ခုက လိမ်နေတာမို့ နှစ်ခုလုံး မယုံရဘူး",
+        "Source တွေကို နှိုင်းပြီး ကွဲလွဲမှုကို မှတ်ထားတယ် — အနှစ်က လပေါင်းများစွာ ကန်းနေခဲ့တာပါ",
+        "ကိန်းဂဏန်း မရေးသင့်ဘဲ report မဖတ်သင့်ဘူး",
+        "ကြီးတဲ့ ကိန်းကိုပဲ ရွေးပြီး သေးတာကို လျစ်လျူရှုတယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)"
       ],
-      "answer": 2,
-      "explain": "Accuracy အတွက် source ကွဲတာကို ပွင့်လင်းစွာ ပြောရမယ်။"
+      "answer": 1,
+      "explain": "Source ကွဲရင် ပွင့်လင်းစွာ မှတ်ထားရမယ် — အနှစ်က မပြောင်းဘူး။",
+      "optionExplains": [
+        "ကွဲလွဲမှုက တိုင်းတာပုံ ကွာတာကြောင့် ဖြစ်နိုင်တယ်။ နှစ်ခုလုံးက လပေါင်းများစွာ ကန်းနေခဲ့တာကို ပြောတယ်။",
+        "မှန်တယ်။ Accuracy အတွက် source ကွဲတာကို ပွင့်လင်းစွာ ပြောရမယ်။ ကိန်းအတိအကျထက် သင်ခန်းစာက အရေးကြီးတယ်။",
+        "Report ဖတ်မှ သင်ခန်းစာ ရတယ်။ ကွဲလွဲမှုကို မှတ်ထားပြီး ဖတ်ရမယ်။",
+        "ရွေးချယ်ပြီး ယူတာက accuracy ကို ပျက်စေတယ်။ နှစ်ခုလုံး ဖော်ပြရမယ်။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Credential Security",
-      "question": "Encrypt မလုပ်ထားတဲ့ password file က ဘာအန္တရာယ် ရှိလဲ?",
+      "question": "Attacker က encrypt မလုပ်ထားတဲ့ username/password file တွေ့ပြီး database 48 ခုဆီ ရောက်သွားတယ်။ ဒီ file ရဲ့ အန္တရာယ်က ဘာလဲ?",
       "options": [
-        "Speed နှေးတယ်",
-        "Log များတယ်",
+        "Speed နှေးပြီး login ကြာတယ်",
+        "Log များလာပြီး disk စားတယ်",
         "ဝင်လာသူက credential တွေ ရပြီး တခြား စနစ်တွေဆီ ဆက်သွားနိုင်တယ်",
-        "Disk စားတယ်"
+        "File size ကြီးပြီး backup ကြာတယ်"
       ],
       "answer": 2,
-      "explain": "Equifax မှာ ဒီ file က database 48 ခုဆီ လမ်းဖွင့်ပေးခဲ့တယ်။"
+      "explain": "Plaintext credential က ဝင်လာသူကို တခြား စနစ်တွေဆီ လမ်းဖွင့်ပေးတယ်။",
+      "optionExplains": [
+        "Speed က ပြဿနာ မဟုတ်ဘူး။ Credential ပေါက်တာက ပြဿနာပါ။",
+        "Log/disk က ဒီ အန္တရာယ်နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ်။ Portal တစ်ခု ကျရုံနဲ့ database အားလုံး ပွင့်သွားခဲ့တယ်။ Credential ကို encrypt လုပ်ပြီး access ကန့်သတ်ရမယ်။",
+        "Size က ပြဿနာ မဟုတ်ဘူး။ အထဲက secret က ပြဿနာပါ။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Monitoring device က အလုပ်မလုပ်ရင် traffic ရပ်သွားတာက အမြဲ ကောင်းတယ်။",
+      "type": "mcq",
+      "topic": "Fail Modes",
+      "question": "Monitoring device ကျရင် traffic ရပ်ပစ်တဲ့ fail-closed က အမြဲ အကောင်းဆုံးလား?",
       "options": [
-        "True",
-        "False"
+        "မဟုတ်ဘူး၊ လုံခြုံပေမယ့် availability ထိခိုက်လို့ စနစ်အလိုက် တမင် ရွေးရမယ်",
+        "ဟုတ်တယ်၊ လုံခြုံရေးက အမြဲ ပထမ ဖြစ်ရမယ်",
+        "ဟုတ်တယ်၊ fail-open က ဘယ်တော့မှ မသုံးသင့်ဘူး",
+        "မဟုတ်ဘူး၊ fail-open က အမြဲ ကောင်းတယ်"
       ],
-      "answer": 1,
-      "explain": "Fail-closed က လုံခြုံပေမယ့် availability ထိခိုက်တယ် — trade-off ကို တမင် ရွေးရမယ်။"
+      "answer": 0,
+      "explain": "Fail-open/closed က trade-off ပါ — စနစ်အလိုက် တမင် ရွေးရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Data အရေးကြီးမှုပေါ် မူတည်တယ်။ အရေးကြီးတာက မတော်တဆ မဟုတ်ဘဲ တမင် ရွေးထားဖို့ပါ။",
+        "ငွေကြေး/security စနစ်မှာ fail-closed က သင့်တော်တတ်တယ်။ ဒါပေမယ့် certificate တစ်ခု ကုန်ရုံနဲ့ service ကျတာက availability trade-off ပါ။",
+        "Availability အရေးကြီးတဲ့ စနစ်တချို့မှာ fail-open ကို တမင် ရွေးတယ်။ Alert တွဲထားရမယ်။",
+        "Equifax case က fail-open ရဲ့ အန္တရာယ်ကို ပြခဲ့တယ်။ အမြဲ ကောင်းတာ မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Certificate သက်တမ်းကုန်ရက်က ကြိုသိနိုင်တဲ့ failure ဖြစ်လို့ alert ထားသင့်တယ်။",
+      "type": "mcq",
+      "topic": "Certificate",
+      "question": "Certificate သက်တမ်းကုန်ရက်က ကြိုသိထားတယ်။ Alert threshold ကို ဘယ်လို ထားသင့်လဲ?",
       "options": [
-        "True",
-        "False"
+        "သက်တမ်းကုန်တဲ့နေ့မှ alert ပို့တယ်",
+        "Alert မထားဘဲ auto-renewal ကို ယုံတယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "သက်တမ်းမကုန်ခင် ၃၀/၁၄/၇ ရက်မှာ အဆင့်ဆင့် alert ပို့တယ်",
+        "တစ်နှစ် တစ်ခါ စစ်ပြီး မှတ်ထားတယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)"
       ],
-      "answer": 0,
-      "explain": "ကြိုသိနိုင်တာကို ကြိုကာကွယ်ရမယ် — ဒါက အလွယ်ဆုံး ကာကွယ်မှုပါ။"
+      "answer": 2,
+      "explain": "Expiry alert ကို ၃၀/၁၄/၇ ရက် ကြိုထားရမယ်။",
+      "optionExplains": [
+        "ကုန်တဲ့နေ့မှ သိရင် ပြင်ဖို့ အချိန် မရဘူး။ Equifax မှာ လပေါင်းများစွာ ကန်းနေခဲ့တယ်။",
+        "Auto-renewal က တိတ်တိတ် fail ဖြစ်နိုင်တယ်။ စမ်းပြီး alert ထားရမယ်။",
+        "မှန်တယ်။ ကြိုသိနိုင်တဲ့ failure ကို ကြိုကာကွယ်ရမယ်။ Escalation ပါရင် လျစ်လျူရှုတာ နည်းတယ်။",
+        "တစ်နှစ် တစ်ခါက ကုန်ရက်ကို လွတ်သွားနိုင်တယ်။ ပုံမှန် စစ်တဲ့ စနစ် လိုတယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "Service running ပြတယ်၊ user connect မရဘူး။ Log မှာ ဘာရှာမလဲ?",
+      "question": "Service က running ပြတယ်၊ ဒါပေမယ့် user တွေ connect မရဘူး။ Log မှာ ဘာရှာမလဲ?",
       "options": [
-        "ဘာမှ မရှာနဲ့",
-        "Error pattern, connection refused, permission, port ပြဿနာ — journalctl -u service -f နဲ့ live ကြည့်",
-        "User list",
-        "Disk size ပဲ"
+        "Error pattern, connection refused, permission, port ပြဿနာကို journalctl -u service -f နဲ့ live ကြည့်တယ်",
+        "ဘာမှ မရှာနဲ့၊ running ဆိုရင် အလုပ်ဖြစ်နေတယ်",
+        "User list ကြည့်ပြီး ဘယ်သူ connect လုပ်လဲ စစ်တယ်",
+        "Disk size ပဲ ကြည့်ပြီး ပြည့်မပြည့် စစ်တယ်"
       ],
-      "answer": 1,
-      "explain": "Running ဆိုတာ process ရှိတာပဲ — အလုပ်လုပ်နေတယ်လို့ မဆိုလိုဘူး။"
+      "answer": 0,
+      "explain": "Running ≠ အလုပ်ဖြစ်နေတာ။ Log မှာ error pattern ရှာရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Week 6/7 သင်ခန်းစာ ပေါင်းတာပါ။ Log က အဖြေ ပေးတတ်တယ်။",
+        "Running က process ရှိတာပဲ ဆိုလိုတယ်။ အလုပ်လုပ်နေတယ်လို့ မဆိုလိုဘူး။",
+        "User list က error အကြောင်းရင်းကို မပြောဘူး။ Log က ပြောတယ်။",
+        "Disk က ဖြစ်နိုင်တဲ့ အကြောင်းတစ်ခု ဖြစ်ပေမယ့် log ကို အရင် ဖတ်ရမယ်။"
+      ]
     },
     {
       "id": "q22",
@@ -387,97 +517,139 @@
       "topic": "Numbers",
       "question": "Detection က ပထမရက်မှာ ဖြစ်ခဲ့ရင် data ဆုံးရှုံးမှု ခန့်မှန်း ဘယ်လောက် နည်းသွားမလဲ?",
       "options": [
+        "၂ ဆ ခန့် နည်းသွားမယ်",
         "၇၆ ဆ ခန့် နည်းသွားနိုင်တယ်",
-        "၂ ဆ",
-        "ပိုများမယ်",
-        "အတူတူ"
+        "ပိုများသွားမယ်၊ စောစော သိရင် attacker က မြန်မြန် ယူမယ်",
+        "အတူတူပဲ၊ data က တစ်ခါတည်း ယူပြီးသား ဖြစ်တယ်"
       ],
-      "answer": 0,
-      "explain": "Dwell time တိုလေ ယူနိုင်တဲ့ data နည်းလေပဲ။"
+      "answer": 1,
+      "explain": "Dwell time ကို ၇၆ ရက်ကနေ ၁ ရက် လျှော့ရင် ဆုံးရှုံးမှု ၇၆ ဆ ခန့် နည်းသွားနိုင်တယ်။",
+      "optionExplains": [
+        "၇၆ ရက်အစား ၁ ရက်ဆိုရင် အချိုးက ၇၆ ဆ ခန့် ဖြစ်တယ်။",
+        "မှန်တယ်။ Dwell time တိုလေ ယူနိုင်တဲ့ data နည်းလေပဲ။ Monitoring ရဲ့ တန်ဖိုးက ဒီကိန်းမှာ ရှိတယ်။",
+        "စောစော သိရင် portal ပိတ်ပြီး တားနိုင်တယ်။ ဆုံးရှုံးမှု နည်းသွားမယ်။",
+        "Data က နည်းနည်းချင်း ၇၆ ရက် ယူခဲ့တာပါ။ စောစော တားရင် နည်းသွားမယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Watchdog",
-      "question": "'Monitoring ကိုယ်တိုင်ကို monitoring လုပ်ပါ' ဆိုတာ ဘာလဲ?",
+      "question": "'Monitoring ကိုယ်တိုင်ကို monitoring လုပ်ပါ' ဆိုတာ လက်တွေ့မှာ ဘာလုပ်တာလဲ?",
       "options": [
-        "Log ဖျက်",
-        "Camera တပ်",
-        "Server တိုး",
-        "Monitoring စနစ် ကျရင် သိအောင် heartbeat/alert ထားတာ"
+        "Camera တပ်ပြီး server room ကြည့်တယ်",
+        "Monitoring စနစ် ကျရင် သိအောင် heartbeat/alert ထားတယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)",
+        "Server တိုးပြီး monitoring ကို အားကောင်းအောင် လုပ်တယ်",
+        "Log ဖျက်ပြီး အသစ် စတယ်"
       ],
-      "answer": 3,
-      "explain": "Watchdog ကိုလည်း watchdog လိုတယ်။"
+      "answer": 1,
+      "explain": "Watchdog ကိုလည်း watchdog လိုတယ် — heartbeat က အဖြေတစ်ခုပါ။",
+      "optionExplains": [
+        "Camera က physical security အတွက်ပါ။ Monitoring စနစ် ကျတာ သိဖို့ heartbeat လိုတယ်။",
+        "မှန်တယ်။ Watchdog ကိုလည်း watchdog လိုတယ်။ Equifax device ကန်းနေတာ ဘယ်သူမှ မသိခဲ့ဘူး။",
+        "Server တိုးတာက ကန်းနေတာကို မသိစေဘူး။ Signal စစ်တာက လိုတာပါ။",
+        "Log ဖျက်တာက သက်သေ ပျောက်စေတယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Decision",
-      "question": "TLS certificate auto-renewal အတွက် ကောင်းတဲ့ အလေ့အကျင့်က?",
+      "question": "TLS certificate auto-renewal ထားထားတယ်။ ဘာထပ်လုပ်သင့်လဲ?",
       "options": [
-        "ထားလိုက်",
-        "Manual ပဲ လုပ်",
-        "Certificate မသုံး",
-        "Renewal ကို dry-run စမ်း + သက်တမ်း alert ထား"
+        "Renewal ကို dry-run စမ်းပြီး သက်တမ်း alert ထားတယ်",
+        "ထားလိုက်တယ်၊ auto ဆိုရင် စစ်စရာ မလိုဘူး",
+        "Manual ပဲ လုပ်ပြီး calendar မှာ မှတ်ထားတယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Certificate မသုံးဘဲ HTTP ပဲ သုံးတယ်"
       ],
-      "answer": 3,
-      "explain": "Auto-renewal က တိတ်တိတ် fail ဖြစ်နိုင်တယ် — စမ်းပြီး alert ထားရမယ်။"
+      "answer": 0,
+      "explain": "Auto-renewal ကို စမ်းပြီး expiry alert တွဲထားရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ စမ်းထားတဲ့ စနစ်နဲ့ alert တွဲမှ ယုံကြည်လို့ ရတယ်။",
+        "Auto-renewal က တိတ်တိတ် fail ဖြစ်နိုင်တယ်။ Equifax သင်ခန်းစာက ဒါပဲ။",
+        "Manual က မေ့နိုင်တယ်။ Auto + alert က ပိုယုံကြည်ရတယ်။",
+        "HTTP က data ကို encrypt မလုပ်ဘူး။ လုံခြုံရေး ပိုဆိုးသွားမယ်။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
       "topic": "Log Location",
-      "question": "System log တွေ ပုံမှန် ဘယ်မှာလဲ?",
+      "question": "Nginx log နဲ့ xray service log ကို ရှာချင်တယ်။ ဘယ်မှာ ကြည့်မလဲ?",
       "options": [
-        "/home",
-        "/var/log နဲ့ journald",
-        "/etc",
-        "/tmp ပဲ"
+        "/home မှာ user file တွေနဲ့ အတူ ရှိတယ်",
+        "/tmp မှာပဲ ရှိပြီး reboot ရင် ပျောက်တယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "/etc မှာ config တွေနဲ့ အတူ ရှိတယ်",
+        "/var/log မှာ file log နဲ့ journald မှာ systemd service log ရှိတယ်"
       ],
-      "answer": 1,
-      "explain": "File log က /var/log၊ systemd service log က journald မှာ ရှိတယ်။"
+      "answer": 3,
+      "explain": "File log က /var/log၊ service log က journald မှာ ရှိတယ်။",
+      "optionExplains": [
+        "User file နေရာပါ။ System log က /var/log မှာ ရှိတယ်။",
+        "Temp file က /tmp မှာ ရှိတယ်။ Log က ပုံမှန်အားဖြင့် /var/log နဲ့ journal မှာ ရှိတယ်။",
+        "/etc က config နေရာပါ။ Log မဟုတ်ဘူး။",
+        "မှန်တယ်။ File log က /var/log၊ systemd service log က journalctl နဲ့ ကြည့်ရတယ်။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
       "topic": "Grep Logs",
-      "question": "Log ထဲက error ပဲ ထုတ်တဲ့ နည်းက?",
+      "question": "Log file ကြီးထဲက error စာကြောင်းပဲ ထုတ်ချင်တယ်၊ service log လည်း စစ်ချင်တယ်။ ဘယ်နည်းတွေ သုံးမလဲ?",
       "options": [
-        "rm log",
-        "grep -i error log ဒါမှမဟုတ် journalctl -p err",
-        "ls log",
-        "cat log"
+        "cat log နဲ့ အကုန် ထုတ်ပြီး မျက်စိနဲ့ ရှာတယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "ls log နဲ့ file size ကြည့်တယ်",
+        "grep -i error log နဲ့ journalctl -p err ကို သုံးတယ်",
+        "rm log နဲ့ ရှင်းပြီး အသစ် စောင့်တယ်"
       ],
-      "answer": 1,
-      "explain": "Week 3 grep နဲ့ Week 7 journalctl ပေါင်းသုံးတာပါ။"
+      "answer": 2,
+      "explain": "grep -i error နဲ့ journalctl -p err က error ပဲ ထုတ်ပေးတယ်။",
+      "optionExplains": [
+        "File သေးတဲ့ case မှာ ရပေမယ့် ကြီးရင် မဖြစ်နိုင်ဘူး။ grep/journalctl က လိုတာပဲ ထုတ်ပေးတယ်။",
+        "Size က အကြောင်းအရာ မပြဘူး။ Error ရှာဖို့ grep လိုတယ်။",
+        "မှန်တယ်။ Week 3 grep နဲ့ Week 7 journalctl ပေါင်းသုံးတာပါ။",
+        "Log ဖျက်တာက သက်သေ ပျောက်စေတယ်။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
       "topic": "Root Cause",
-      "question": "Equifax root cause က တစ်ခုတည်းလား?",
+      "question": "Equifax breach ရဲ့ root cause က Struts vulnerability တစ်ခုတည်းလား?",
       "options": [
-        "Certificate ပဲ",
-        "Hacker တော်လို့",
-        "ဟုတ်တယ် — Struts ပဲ",
-        "မဟုတ်ဘူး — patch, scan, credential, segmentation, monitoring အားလုံး ပျက်သွားတာ"
+        "ဟုတ်တယ်၊ Struts patch မလုပ်တာပဲ အကြောင်းပါ",
+        "မဟုတ်ဘူး — patch, scan, credential, segmentation, monitoring အားလုံး ပျက်သွားတာပါ",
+        "Hacker တော်လွန်းလို့ ကာကွယ်လို့ မရခဲ့ဘူး",
+        "Certificate ပဲ အကြောင်းဖြစ်ပြီး ကျန်တာ ကောင်းခဲ့တယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)"
       ],
-      "answer": 3,
-      "explain": "အလွှာများစွာ ပျက်သွားတာပါ — တစ်ခုခု အလုပ်လုပ်ရင် ပျက်စီးမှု နည်းသွားမယ်။"
+      "answer": 1,
+      "explain": "Root cause က အလွှာများစွာ ပျက်သွားတာပါ။",
+      "optionExplains": [
+        "Patch မလုပ်တာက အစပဲ ဖြစ်တယ်။ Scan, credential, segmentation, monitoring အားလုံး ပျက်ခဲ့တယ်။",
+        "မှန်တယ်။ အလွှာတစ်ခုခု အလုပ်လုပ်ခဲ့ရင် ပျက်စီးမှု အများကြီး နည်းသွားမယ်။ House report က 'entirely preventable' လို့ ဆိုခဲ့တယ်။",
+        "ကာကွယ်လို့ရခဲ့တယ်။ Patch နဲ့ monitoring အလုပ်လုပ်ရင် တားနိုင်ခဲ့မယ်။",
+        "Certificate က detection ကို ကန်းစေခဲ့ပေမယ့် ဝင်ပေါက်က patch မလုပ်တာပါ။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
       "topic": "Prevention",
-      "question": "အစျေးအနည်းဆုံးနဲ့ အကျိုးအများဆုံး ကာကွယ်မှုက ဒီ case မှာ ဘာဖြစ်ခဲ့မလဲ?",
+      "question": "ဒီ case မှာ အစျေးအနည်းဆုံးနဲ့ အကျိုးအများဆုံး ကာကွယ်မှုက ဘာဖြစ်ခဲ့မလဲ?",
       "options": [
-        "Office အသစ်",
-        "Certificate expiry alert + patch အတည်ပြုမှု",
-        "User ပိတ်",
-        "Server အသစ်"
+        "Office အသစ် ဆောက်ပြီး team ကို ရွှေ့တယ်",
+        "User တွေကို ပိတ်ပြီး service ရပ်တယ်",
+        "Certificate expiry alert နဲ့ patch ပြီးကြောင်း အတည်ပြုမှု",
+        "Server အသစ် ဝယ်ပြီး အားကောင်းအောင် လုပ်တယ်"
       ],
-      "answer": 1,
-      "explain": "ရိုးရှင်းတဲ့ alert တစ်ခုက သန်းချီ data ကို ကာကွယ်နိုင်ခဲ့မယ်။"
+      "answer": 2,
+      "explain": "Expiry alert + patch အတည်ပြုမှုက အစျေးနည်းပြီး အကျိုးအများဆုံးပါ။",
+      "optionExplains": [
+        "နေရာ ပြောင်းတာက စနစ် ပြဿနာကို မပြင်ဘူး။",
+        "Service ရပ်တာက business ကို ကျစေတယ်။ Alert က စျေးနည်းပြီး ထိရောက်တယ်။",
+        "မှန်တယ်။ ရိုးရှင်းတဲ့ alert တစ်ခုက လူ သန်း ၁၄၇ ရဲ့ data ကို ကာကွယ်နိုင်ခဲ့မယ်။ ကာကွယ်မှုစျေးနဲ့ ပျက်စီးမှုစျေး ကွာခြားချက်က အကြီးဆုံးပါ။",
+        "Hardware က patch/monitoring ပြဿနာကို မပြင်ဘူး။"
+      ]
     }
   ],
   "openQuestions": [
@@ -496,5 +668,6 @@
       "question": "Certificate နဲ့ patch အတွက် monitoring checklist ရေးပါ — threshold ကိန်းဂဏန်းတွေနဲ့ ပါပါစေ။",
       "prompt": "Case Week 07 Q3: Certificate and patch monitoring — I will answer in chat, please grade with explanation."
     }
-  ]
+  ],
+  "testsVersion": 2
 }

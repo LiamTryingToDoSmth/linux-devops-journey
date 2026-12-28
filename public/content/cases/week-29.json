@@ -1,476 +1,625 @@
 {
- "week": 29,
- "title": "The 2GB Image That Slowed Every Deploy",
- "subtitle": "Image ကြီးလေ deploy နှေးလေ၊ package များလေ အန္တရာယ်များလေ",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "https://docs.docker.com/build/building/multi-stage/",
- "complexity": "Medium",
- "summary": "2GB image၊ root container နဲ့ secret ပါနေတဲ့ Dockerfile ကို multi-stage build နဲ့ ကယ်တင်တဲ့ realistic scenario ပါ။ Layer cache နဲ့ attack surface ကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "What Happened",
-    [
-     "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုရဲ့ Docker image က 2GB ကျော် ကြီးနေပြီး deploy လုပ်တိုင်း pull လုပ်ရတာ မိနစ်ဆယ်ချီ ကြာတယ်။ Dockerfile ကို ကြည့်တော့ base image က full OS image ဖြစ်နေတယ်၊ build tool တွေ (compiler၊ package manager cache) အားလုံး final image ထဲ ပါနေတယ်၊ COPY . . ကို အစောကြီး လုပ်ထားလို့ code တစ်ကြောင်း ပြောင်းတိုင်း layer အားလုံး ပြန် build လုပ်နေရတယ်။",
-     "Security scan လုပ်တော့ vulnerability ရာချီ တွေ့တယ် — မလိုအပ်တဲ့ package တွေ ပါနေလို့ attack surface ကြီးနေတာပါ။ Container က root user နဲ့ run နေပြီး တစ်ခါမှာ app မှာ bug ရှိလို့ attacker က container ထဲ ဝင်နိုင်ရင် root အနေနဲ့ ဘာမဆို လုပ်နိုင်မယ့် အခြေအနေပါ။ နောက်ပြီး .env file ကို image ထဲ COPY လုပ်ထားမိလို့ secret က image layer ထဲမှာ ကျန်နေတယ် — image ရတဲ့သူတိုင်း ထုတ်ယူလို့ ရတယ် (Codecov case မှာ မြင်ခဲ့တဲ့ ပြဿနာ အတူတူပဲ)။",
-     "အဓိက သင်ခန်းစာက image ဆိုတာ layer တွေရဲ့ စုစည်းမှုဖြစ်ပြီး ထည့်လိုက်သမျှ အကုန် ပါသွားတယ်ဆိုတာပါ။ Build လုပ်ဖို့ လိုတာနဲ့ run ဖို့ လိုတာ မတူဘူး — ဒီနှစ်ခုကို ခွဲတာက multi-stage build ရဲ့ အတွေးအခေါ်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Timeline",
-    [
-     "Day 1 — Deploy နှေးလို့ စစ်တော့ image 2.1GB ဖြစ်နေပြီး pull လုပ်ရတာ ၁၂ မိနစ် ကြာနေတယ်",
-     "Day 1 — Dockerfile စစ်တော့ COPY . . က အပေါ်ဆုံးမှာ ရှိနေလို့ cache လုံးဝ အလုပ်မလုပ်တာ တွေ့တယ်",
-     "Day 2 — Vulnerability scan မှာ CVE ၃၀၀ ကျော် တွေ့တယ်၊ အများစုက မလိုတဲ့ package တွေမှာ ဖြစ်နေတယ်",
-     "Day 2 — Container က root နဲ့ run နေတာနဲ့ .env က image ထဲ ပါနေတာကို တွေ့တယ်၊ secret rotate လုပ်ရတယ်",
-     "Day 3 — Multi-stage Dockerfile ပြန်ရေးတယ်၊ dependency layer ကို code layer နဲ့ ခွဲတယ်၊ non-root user ထည့်တယ်",
-     "Day 4 — Image 180MB ဖြစ်သွားတယ်၊ deploy pull အချိန် ၁ မိနစ်အောက် ကျသွားတယ်၊ CVE အနည်းငယ်ပဲ ကျန်တယ်"
-    ]
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "How to Approach",
-    [
-     "အရင်ဆုံး တိုင်းပါ — image size၊ layer တစ်ခုချင်းစီရဲ့ size (docker history)၊ build အချိန်၊ scan ရလဒ်။ ဘယ် layer က ကြီးနေလဲ သိမှ ဘာလျှော့ရမလဲ သိမယ်။ ခန့်မှန်းပြီး ပြင်တာထက် တိုင်းပြီး ပြင်တာ ပိုထိရောက်တယ်။",
-     "ဒုတိယ၊ build လိုအပ်ချက်နဲ့ runtime လိုအပ်ချက်ကို ခွဲပါ — compiler၊ dev library တွေက build မှာပဲ လိုပြီး runtime မှာ မလိုဘူး။ ဒီခွဲခြားမှုက multi-stage build ရဲ့ အခြေခံပါ။",
-     "တတိယ၊ security ကို စစ်ပါ — root နဲ့ run နေလား၊ secret ပါနေလား၊ base image က update ဖြစ်လား၊ မလိုတဲ့ package တွေ ပါနေလား။ Size လျှော့တာနဲ့ security တိုးတာက အများအားဖြင့် အတူတူ သွားတယ် — နည်းလေ၊ attack surface သေးလေပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Study and Investigate",
-    [
-     "Layer mechanism — Dockerfile instruction တစ်ခုချင်းစီက layer တစ်ခု ဖန်တီးတယ်။ Layer တွေက immutable ဖြစ်ပြီး cache လုပ်ထားတယ်။ Instruction တစ်ခု ပြောင်းရင် သူ့နောက်က layer အားလုံး ပြန် build လုပ်ရတယ်။ ဒါကြောင့် မပြောင်းလွယ်တာကို အပေါ်မှာ၊ ပြောင်းလွယ်တာကို အောက်မှာ ထားရတယ် — dependency install က code copy ရဲ့ အပေါ်မှာ ရှိရမယ့် အကြောင်းရင်းပါ။",
-     "Multi-stage build mechanism — stage တစ်ခုမှာ build လုပ်ပြီး နောက် stage (သေးတဲ့ base image) ထဲကို ရလဒ် (binary/artifact) ပဲ COPY လုပ်တာပါ။ Build tool တွေက final image ထဲ မပါတော့ဘူး။ Go app ဆိုရင် binary တစ်ခုတည်းကို alpine/scratch ထဲ ထည့်ပြီး image က MB ဆယ်ဂဏန်းပဲ ဖြစ်နိုင်တယ်။",
-     "Base image ရွေးချယ်မှု — full image (ubuntu) က ကြီးပြီး package များတယ်၊ slim/alpine က သေးတယ်၊ distroless က shell တောင် မပါလို့ အလုံခြုံဆုံးပေမယ့် debug လုပ်ရခက်တယ်။ Trade-off က size/security vs debug လွယ်ကူမှုပါ။ Alpine မှာ musl libc သုံးလို့ တချို့ binary တွေနဲ့ ပြဿနာ ရှိနိုင်တာကိုလည်း သိရမယ်။",
-     "Root container အန္တရာယ် — container ထဲက root က host ပေါ်မှာ အပြည့်အဝ root မဟုတ်ပေမယ့် (namespace ခွဲထားလို့) escape ဖြစ်ရင် အန္တရာယ် ကြီးတယ်။ Non-root user နဲ့ run တာက စက္ကန့်ပိုင်း အလုပ်ဖြစ်ပြီး အန္တရာယ်ကို အများကြီး လျှော့ပေးတယ်။ .dockerignore သုံးပြီး .env၊ .git စတာတွေ image ထဲ မပါအောင် တားရမယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Evaluate the Options",
-    [
-     "Option A — အရင် image အတိုင်း ဆက်သုံးတာ။ Deploy နှေးတာ၊ CVE များတာ၊ root risk — အားလုံး ဆက်ရှိနေမယ်။ တစ်ရက် deploy ၁၀ ကြိမ်နဲ့ pull ၁၂ မိနစ်ဆိုရင် တစ်နေ့ကို ၂ နာရီ စောင့်နေရတာပါ။",
-     "Option B — Dockerfile ကို အနည်းငယ် ပြင်တာ (cache order ပြင်၊ .dockerignore ထည့်)။ လွယ်ပြီး အကျိုး အတိုင်းအတာတစ်ခု ရတယ်၊ ဒါပေမယ့် build tool တွေ final image ထဲ ကျန်နေဦးမယ်။",
-     "Option C — Multi-stage build + slim base + non-root + scan ကို CI မှာ ထည့်တာ။ အလုပ်အများဆုံး၊ ဒါပေမယ့် size ၁၀ ဆ လျော့၊ CVE အများကြီး လျော့၊ deploy မြန်သွားတယ်။ B ကို အရင် လုပ်ပြီး C ကို ဆက်လုပ်တာက လက်တွေ့ကျတဲ့ အစဉ်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "The Solution",
-    [
-     "Dockerfile ကို ပြန်ရေးတယ် — ပထမ stage မှာ dependency install + build၊ ဒုတိယ stage မှာ slim base image + artifact ပဲ copy + non-root user။ Dependency file (package.json/requirements.txt) ကို code ထက် အရင် copy လုပ်ပြီး install လုပ်တော့ code ပြောင်းတိုင်း dependency layer က cache ကနေ ရတယ်။",
-     ".dockerignore ထည့်ပြီး .env၊ .git၊ node_modules စတာတွေ ဖယ်တယ်။ ပါနေတဲ့ secret ကို rotate လုပ်တယ် — image ကို ဖျက်လိုက်ရုံနဲ့ မလုံလောက်ဘူး၊ pull လုပ်ထားသူတွေ ရှိနိုင်လို့ပါ။",
-     "CI မှာ image scan (Trivy လို) ထည့်ပြီး critical CVE ရှိရင် build fail ဖြစ်အောင် လုပ်တယ်။ Tag ကို latest ပဲ မသုံးဘဲ version/commit SHA နဲ့ ချိတ်တယ် — ဘယ် image က ဘယ် code လဲ အတိအကျ သိအောင်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Why This Solution",
-    [
-     "နံပါတ်နဲ့ ကြည့်ရင် — image 2.1GB ကနေ 180MB ဖြစ်သွားတာ ၁၂ ဆ လျော့တာပါ။ Pull အချိန် ၁၂ မိနစ်ကနေ ၁ မိနစ်အောက်၊ deploy တစ်ရက် ၁၀ ကြိမ်ဆိုရင် တစ်နေ့ကို ၁၁၀ မိနစ် သက်သာတယ်။ Registry storage နဲ့ bandwidth ကုန်ကျစရိတ်လည်း လျော့တယ်။ Rollback လုပ်ရင်လည်း image သေးတော့ မြန်မြန် ပြန်ရတယ်။",
-     "Security ဘက်က — package နည်းလေ CVE နည်းလေ၊ patch လုပ်ရတာ နည်းလေပါ။ Non-root က container escape ရဲ့ ထိခိုက်မှုကို လျှော့ပေးတယ်။ Distroless/slim က shell မပါလို့ attacker ဝင်လာရင်တောင် tool မရှိလို့ ဆက်လုပ်ရခက်တယ်။",
-     "Failure mode/trade-off — alpine/distroless မှာ debug လုပ်ရခက်တယ် (shell မရှိ၊ tool မရှိ)။ ဒါကြောင့် log/metric ကောင်းကောင်း ရှိဖို့ လိုတယ်၊ ဒါမှမဟုတ် debug အတွက် သီးခြား image ထားရတယ်။ Size သေးတာကို အစွန်းရောက် လုပ်တာထက် team က ထိန်းနိုင်တဲ့ balance ကို ရွေးပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root Cause and Lessons",
-    [
-     "Root cause က Dockerfile ကို 'အလုပ်ဖြစ်ရင် ပြီးရော' လို့ ရေးခဲ့တာပါ။ Layer cache၊ build/runtime ခွဲခြားမှု၊ attack surface ဆိုတဲ့ concept တွေ မပါခဲ့ဘူး။ Image ကြီးတာက လက္ခဏာဖြစ်ပြီး အရင်းခံက mechanism ကို နားမလည်တာပါ။",
-     "သင်ခန်းစာများ — dependency layer ကို code layer နဲ့ ခွဲပါ။ Multi-stage build သုံးပါ။ Non-root user နဲ့ run ပါ။ .dockerignore ထားပါ၊ secret ကို image ထဲ မထည့်ပါနဲ့။ Scan ကို CI မှာ ထည့်ပါ။ Tag ကို pin လုပ်ပါ။ ပြီးတော့ image size ကို တိုင်းပြီး မှတ်တမ်းတင်ပါ — မတိုင်းရင် တဖြည်းဖြည်း ပြန်ကြီးလာမယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "What Would Harry Ask?",
-    [
-     "Code တစ်ကြောင်း ပြောင်းတိုင်း dependency အားလုံး ပြန် install လုပ်နေရတာ ဘာကြောင့်လဲ၊ layer cache mechanism နဲ့ ရှင်းပြပါ — mechanism နားလည်မှု စစ်တာပါ။",
-     "Build tool တွေက final image ထဲ ဘာကြောင့် မပါသင့်လဲ၊ size အပြင် ဘာအန္တရာယ် ရှိလဲ — attack surface ကို မေးတာပါ။",
-     "Container က root နဲ့ run နေတာ ဘယ်လောက် အန္တရာယ်များလဲ၊ host root နဲ့ ဘာကွာလဲ — namespace mechanism ကို စစ်တာပါ။",
-     "Image ထဲ secret ပါသွားရင် image ဖျက်လိုက်ရုံနဲ့ လုံလောက်လား၊ ဘာထပ် လုပ်ရမလဲ — rotation လိုအပ်ချက်ကို မေးတာပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "In Your World",
-    [
-     "William ရဲ့ VPN backend / subscription service ကို Docker နဲ့ run ရင် image သေးတာက VPS မှာ disk/bandwidth သက်သာပြီး update မြန်စေတယ်။ Singapore VPS က အရင်းအမြစ် အကန့်အသတ် ရှိလို့ image size က တကယ် အရေးကြီးတယ်။ Non-root user နဲ့ run တာကိုလည်း အကျင့် လုပ်ပါ။",
-     "Secret (Worker secret၊ API key) ကို image ထဲ မထည့်ဘဲ environment/runtime မှာ ပေးတဲ့ အကျင့်ကို ထိန်းပါ — သင်က secret ကို mask လုပ်တဲ့ အကျင့် ရှိပြီးသားမို့ ဒီ principle က သင့်အတွက် သဘာဝကျပါတယ်။"
-    ]
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Layer mechanism",
-   "question": "Dockerfile instruction တစ်ခုချင်းစီက ဘာဖန်တီးလဲ?",
-   "options": [
-    "Container တစ်ခု",
-    "Layer တစ်ခု",
-    "Network တစ်ခု",
-    "Volume တစ်ခု"
-   ],
-   "answer": 1,
-   "explain": "Layer တွေက immutable ဖြစ်ပြီး cache လုပ်ထားပါတယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Cache invalidation",
-   "question": "Layer တစ်ခု ပြောင်းရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "သူ့နောက်က layer အားလုံး ပြန် build လုပ်ရတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "အဲဒီ layer ပဲ ပြန် build လုပ်ရတယ်",
-    "Image ပျက်တယ်"
-   ],
-   "answer": 0,
-   "explain": "ဒါကြောင့် မပြောင်းလွယ်တာကို အပေါ်မှာ ထားရတာပါ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Cache order",
-   "question": "Dockerfile မှာ dependency install ကို code copy ရဲ့ ဘယ်မှာ ထားရမလဲ?",
-   "options": [
-    "မလိုဘူး",
-    "အောက်မှာ (နောက်မှ)",
-    "အပေါ်မှာ (အရင်)",
-    "အတူတူ"
-   ],
-   "answer": 2,
-   "explain": "Code ပြောင်းတိုင်း dependency ပြန် install မလုပ်ရအောင်ပါ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Multi-stage",
-   "question": "Multi-stage build ရဲ့ အဓိက အကျိုးက?",
-   "options": [
-    "Build tool တွေ final image ထဲ မပါဘဲ image သေးပြီး လုံခြုံတာ",
-    "အခမဲ့ ရတာ",
-    "Build မြန်တာ သက်သက်",
-    "Code တိုတာ"
-   ],
-   "answer": 0,
-   "explain": "Build နဲ့ runtime ကို ခွဲတာပါ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Attack surface",
-   "question": "Package များလေ ဘာဖြစ်လေလဲ?",
-   "options": [
-    "Attack surface ကြီးပြီး CVE များလေ",
-    "မြန်လေ",
-    "လုံခြုံလေ",
-    "စျေးပေါလေ"
-   ],
-   "answer": 0,
-   "explain": "နည်းလေ လုံခြုံလေပါ။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Root container",
-   "question": "Container ကို non-root user နဲ့ run ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Size လျော့အောင်",
-    "Log ကောင်းအောင်",
-    "Speed အတွက်",
-    "Escape ဖြစ်ရင် ထိခိုက်မှု လျော့အောင်"
-   ],
-   "answer": 3,
-   "explain": "Container root က host root အပြည့် မဟုတ်ပေမယ့် အန္တရာယ် ရှိပါတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "dockerignore",
-   "question": ".dockerignore ရဲ့ အလုပ်က?",
-   "options": [
-    "Network ပိတ်တာ",
-    "Image ဖျက်တာ",
-    "Container ရပ်တာ",
-    ".env/.git စတာတွေ image ထဲ မပါအောင် တားတာ"
-   ],
-   "answer": 3,
-   "explain": "Secret ပါသွားတာကို ကာကွယ်ပါတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Secret in image",
-   "question": "Image ထဲ secret ပါသွားရင် ဘာလုပ်ရမလဲ?",
-   "options": [
-    "Image ဖျက်ရုံ ရတယ်",
-    "Tag ပြောင်းရုံ ရတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "Secret ကို rotate လုပ်ရမယ်၊ image ဖျက်ရုံ မလုံလောက်ဘူး"
-   ],
-   "answer": 3,
-   "explain": "Pull လုပ်ထားသူတွေ ရှိနိုင်ပါတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Base image choice",
-   "question": "Alpine/slim base image ရဲ့ trade-off က?",
-   "options": [
-    "အမြဲ အကောင်းဆုံး",
-    "Size ကြီးတယ်",
-    "Size သေးပြီး လုံခြုံပေမယ့် debug/tool အကန့်အသတ် ရှိနိုင်တယ်",
-    "အမြဲ မကောင်းဘူး"
-   ],
-   "answer": 2,
-   "explain": "Balance ရွေးရပါတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Distroless",
-   "question": "Distroless image မှာ ဘာမပါလဲ?",
-   "options": [
-    "Shell နဲ့ package manager",
-    "Network",
-    "Runtime library",
-    "App binary"
-   ],
-   "answer": 0,
-   "explain": "Shell မပါလို့ လုံခြုံပေမယ့် debug ခက်ပါတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Image scanning",
-   "question": "CI မှာ image scan ထည့်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Size တိုင်းဖို့ သက်သက်",
-    "Bill စစ်ဖို့",
-    "Critical CVE ရှိရင် deploy မလုပ်ခင် ဖမ်းဖို့",
-    "အလှအပ"
-   ],
-   "answer": 2,
-   "explain": "Guardrail တစ်ခုပါ။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Tag pinning",
-   "question": "latest tag ပဲ သုံးတာရဲ့ ပြဿနာက?",
-   "options": [
-    "ဘယ် code က run နေလဲ အတိအကျ မသိဘဲ rollback ခက်တာ",
-    "အခမဲ့ မဟုတ်တာ",
-    "Speed နှေးတာ",
-    "Size ကြီးတာ"
-   ],
-   "answer": 0,
-   "explain": "Version/SHA tag ချိတ်ရပါမယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Number estimate",
-   "question": "Image 2.1GB ကနေ 180MB ဖြစ်သွားရင် ဘယ်နှစ်ဆ လျော့တာလဲ (ခန့်မှန်း)?",
-   "options": [
-    "မလျော့ဘူး",
-    "၁၀၀ ဆ",
-    "၂ ဆ",
-    "၁၂ ဆ ခန့်"
-   ],
-   "answer": 3,
-   "explain": "2100/180 ≈ 11.7 ဆ ပါ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "docker history",
-   "question": "Layer တစ်ခုချင်းစီ size ကို ဘယ်လို ကြည့်မလဲ?",
-   "options": [
-    "docker ps",
-    "docker stop",
-    "docker logs",
-    "docker history"
-   ],
-   "answer": 3,
-   "explain": "ဘယ် layer ကြီးလဲ တိုင်းမှ ပြင်နိုင်ပါတယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "COPY dot dot",
-   "question": "COPY . . ကို Dockerfile အပေါ်ဆုံးမှာ ထားတာရဲ့ ပြဿနာက?",
-   "options": [
-    "Size သေးတာ",
-    "ဘာပြဿနာမှ မရှိ",
-    "လုံခြုံတာ",
-    "File တစ်ခု ပြောင်းတိုင်း cache အားလုံး ပျက်တာ"
-   ],
-   "answer": 3,
-   "explain": "Dependency layer ပါ ပြန် build လုပ်ရပါတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Registry",
-   "question": "Registry ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Server အမျိုးအစား",
-    "DNS",
-    "Image တွေ သိမ်းပြီး ဖြန့်ဝေတဲ့ နေရာ",
-    "Database"
-   ],
-   "answer": 2,
-   "explain": "Docker Hub/GHCR စတာတွေပါ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Immutable layers",
-   "question": "Layer တွေ immutable ဖြစ်တာရဲ့ အကျိုးဆက်က?",
-   "options": [
-    "Size သေးတာ",
-    "Speed မြန်တာ သက်သက်",
-    "Secret လုံခြုံတာ",
-    "ဖျက်လိုက်တဲ့ file က အရင် layer ထဲ ကျန်နေနိုင်တာ"
-   ],
-   "answer": 3,
-   "explain": "Codecov case နဲ့ ဆက်စပ်ပါတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "tf",
-   "topic": "True/False root",
-   "question": "Container ထဲက root က host ပေါ်မှာ အပြည့်အဝ root ဖြစ်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "Namespace ခွဲထားလို့ အပြည့် မဟုတ်ပေမယ့် escape အန္တရာယ် ရှိပါတယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "tf",
-   "topic": "True/False multi-stage",
-   "question": "Multi-stage build က final image size ကို လျှော့ပေးနိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "Build tool တွေ မပါတော့လို့ပါ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Diagnosis slow deploy",
-   "question": "Deploy pull က ၁၂ မိနစ် ကြာနေရင် အရင် စစ်ရမှာက?",
-   "options": [
-    "Image size နဲ့ layer တွေ",
-    "Code အရှည်",
-    "User အရေအတွက်",
-    "Server CPU သက်သက်"
-   ],
-   "answer": 0,
-   "explain": "တိုင်းပြီးမှ ပြင်ရပါတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Build context",
-   "question": "Build context ကြီးရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "Build နှေးပြီး မလိုတဲ့ file တွေ ပါနိုင်တယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "လုံခြုံတယ်",
-    "မြန်တယ်"
-   ],
-   "answer": 0,
-   "explain": ".dockerignore က ဒါကို ကာကွယ်ပါတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "HEALTHCHECK intro",
-   "question": "HEALTHCHECK က ဘာအတွက် သုံးလဲ?",
-   "options": [
-    "Log ကြည့်ဖို့",
-    "User စစ်ဖို့",
-    "Container အတွင်းက app ကျန်းမာလား စစ်ဖို့",
-    "Size တိုင်းဖို့"
-   ],
-   "answer": 2,
-   "explain": "Orchestrator က ဒါကို ကြည့်ပြီး ဆုံးဖြတ်ပါတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Env vs build arg",
-   "question": "Secret ကို build arg နဲ့ ပေးတာရဲ့ ပြဿနာက?",
-   "options": [
-    "Size ကြီးတာ သက်သက်",
-    "ဘာပြဿနာမှ မရှိ",
-    "Image history/layer ထဲ ကျန်နိုင်တာ",
-    "Speed နှေးတာ"
-   ],
-   "answer": 2,
-   "explain": "Runtime environment မှာ ပေးရပါမယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Alpine musl",
-   "question": "Alpine image သုံးတဲ့အခါ သတိထားရမှာက?",
-   "options": [
-    "Network မရတာ",
-    "Size ကြီးတာ",
-    "အခမဲ့ မဟုတ်တာ",
-    "musl libc ကြောင့် တချို့ binary နဲ့ မကိုက်နိုင်တာ"
-   ],
-   "answer": 3,
-   "explain": "Trade-off တစ်ခုပါ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "သင့် service တစ်ခုအတွက် multi-stage Dockerfile ရဲ့ အစီအစဉ်ကို ရေးပါ — stage တွေ၊ base image ရွေးချယ်မှု၊ non-root ပါရမယ်။",
-   "prompt": "Case Week 29 Q1: Multi-stage Dockerfile plan — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Image size ကို ၁၀ ဆ လျှော့တာက သင့် VPS deploy မှာ ဘယ်လို အကျိုး ရှိမလဲ နံပါတ်နဲ့ ခန့်မှန်းပါ။",
-   "prompt": "Case Week 29 Q2: Image size impact estimate — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Slim/distroless သုံးရင် debug ခက်တဲ့ trade-off ကို ဘယ်လို ကိုင်တွယ်မလဲ?",
-   "prompt": "Case Week 29 Q3: Debug trade-off — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 29,
+  "title": "The 2GB Image That Slowed Every Deploy",
+  "subtitle": "Image ကြီးလေ deploy နှေးလေ၊ package များလေ အန္တရာယ်များလေ",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "https://docs.docker.com/build/building/multi-stage/",
+  "complexity": "Medium",
+  "summary": "2GB image၊ root container နဲ့ secret ပါနေတဲ့ Dockerfile ကို multi-stage build နဲ့ ကယ်တင်တဲ့ realistic scenario ပါ။ Layer cache နဲ့ attack surface ကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "What Happened",
+        [
+          "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုရဲ့ Docker image က 2GB ကျော် ကြီးနေပြီး deploy လုပ်တိုင်း pull လုပ်ရတာ မိနစ်ဆယ်ချီ ကြာတယ်။ Dockerfile ကို ကြည့်တော့ base image က full OS image ဖြစ်နေတယ်၊ build tool တွေ (compiler၊ package manager cache) အားလုံး final image ထဲ ပါနေတယ်၊ COPY . . ကို အစောကြီး လုပ်ထားလို့ code တစ်ကြောင်း ပြောင်းတိုင်း layer အားလုံး ပြန် build လုပ်နေရတယ်။",
+          "Security scan လုပ်တော့ vulnerability ရာချီ တွေ့တယ် — မလိုအပ်တဲ့ package တွေ ပါနေလို့ attack surface ကြီးနေတာပါ။ Container က root user နဲ့ run နေပြီး တစ်ခါမှာ app မှာ bug ရှိလို့ attacker က container ထဲ ဝင်နိုင်ရင် root အနေနဲ့ ဘာမဆို လုပ်နိုင်မယ့် အခြေအနေပါ။ နောက်ပြီး .env file ကို image ထဲ COPY လုပ်ထားမိလို့ secret က image layer ထဲမှာ ကျန်နေတယ် — image ရတဲ့သူတိုင်း ထုတ်ယူလို့ ရတယ် (Codecov case မှာ မြင်ခဲ့တဲ့ ပြဿနာ အတူတူပဲ)။",
+          "အဓိက သင်ခန်းစာက image ဆိုတာ layer တွေရဲ့ စုစည်းမှုဖြစ်ပြီး ထည့်လိုက်သမျှ အကုန် ပါသွားတယ်ဆိုတာပါ။ Build လုပ်ဖို့ လိုတာနဲ့ run ဖို့ လိုတာ မတူဘူး — ဒီနှစ်ခုကို ခွဲတာက multi-stage build ရဲ့ အတွေးအခေါ်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Timeline",
+        [
+          "Day 1 — Deploy နှေးလို့ စစ်တော့ image 2.1GB ဖြစ်နေပြီး pull လုပ်ရတာ ၁၂ မိနစ် ကြာနေတယ်",
+          "Day 1 — Dockerfile စစ်တော့ COPY . . က အပေါ်ဆုံးမှာ ရှိနေလို့ cache လုံးဝ အလုပ်မလုပ်တာ တွေ့တယ်",
+          "Day 2 — Vulnerability scan မှာ CVE ၃၀၀ ကျော် တွေ့တယ်၊ အများစုက မလိုတဲ့ package တွေမှာ ဖြစ်နေတယ်",
+          "Day 2 — Container က root နဲ့ run နေတာနဲ့ .env က image ထဲ ပါနေတာကို တွေ့တယ်၊ secret rotate လုပ်ရတယ်",
+          "Day 3 — Multi-stage Dockerfile ပြန်ရေးတယ်၊ dependency layer ကို code layer နဲ့ ခွဲတယ်၊ non-root user ထည့်တယ်",
+          "Day 4 — Image 180MB ဖြစ်သွားတယ်၊ deploy pull အချိန် ၁ မိနစ်အောက် ကျသွားတယ်၊ CVE အနည်းငယ်ပဲ ကျန်တယ်"
+        ]
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "How to Approach",
+        [
+          "အရင်ဆုံး တိုင်းပါ — image size၊ layer တစ်ခုချင်းစီရဲ့ size (docker history)၊ build အချိန်၊ scan ရလဒ်။ ဘယ် layer က ကြီးနေလဲ သိမှ ဘာလျှော့ရမလဲ သိမယ်။ ခန့်မှန်းပြီး ပြင်တာထက် တိုင်းပြီး ပြင်တာ ပိုထိရောက်တယ်။",
+          "ဒုတိယ၊ build လိုအပ်ချက်နဲ့ runtime လိုအပ်ချက်ကို ခွဲပါ — compiler၊ dev library တွေက build မှာပဲ လိုပြီး runtime မှာ မလိုဘူး။ ဒီခွဲခြားမှုက multi-stage build ရဲ့ အခြေခံပါ။",
+          "တတိယ၊ security ကို စစ်ပါ — root နဲ့ run နေလား၊ secret ပါနေလား၊ base image က update ဖြစ်လား၊ မလိုတဲ့ package တွေ ပါနေလား။ Size လျှော့တာနဲ့ security တိုးတာက အများအားဖြင့် အတူတူ သွားတယ် — နည်းလေ၊ attack surface သေးလေပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Study and Investigate",
+        [
+          "Layer mechanism — Dockerfile instruction တစ်ခုချင်းစီက layer တစ်ခု ဖန်တီးတယ်။ Layer တွေက immutable ဖြစ်ပြီး cache လုပ်ထားတယ်။ Instruction တစ်ခု ပြောင်းရင် သူ့နောက်က layer အားလုံး ပြန် build လုပ်ရတယ်။ ဒါကြောင့် မပြောင်းလွယ်တာကို အပေါ်မှာ၊ ပြောင်းလွယ်တာကို အောက်မှာ ထားရတယ် — dependency install က code copy ရဲ့ အပေါ်မှာ ရှိရမယ့် အကြောင်းရင်းပါ။",
+          "Multi-stage build mechanism — stage တစ်ခုမှာ build လုပ်ပြီး နောက် stage (သေးတဲ့ base image) ထဲကို ရလဒ် (binary/artifact) ပဲ COPY လုပ်တာပါ။ Build tool တွေက final image ထဲ မပါတော့ဘူး။ Go app ဆိုရင် binary တစ်ခုတည်းကို alpine/scratch ထဲ ထည့်ပြီး image က MB ဆယ်ဂဏန်းပဲ ဖြစ်နိုင်တယ်။",
+          "Base image ရွေးချယ်မှု — full image (ubuntu) က ကြီးပြီး package များတယ်၊ slim/alpine က သေးတယ်၊ distroless က shell တောင် မပါလို့ အလုံခြုံဆုံးပေမယ့် debug လုပ်ရခက်တယ်။ Trade-off က size/security vs debug လွယ်ကူမှုပါ။ Alpine မှာ musl libc သုံးလို့ တချို့ binary တွေနဲ့ ပြဿနာ ရှိနိုင်တာကိုလည်း သိရမယ်။",
+          "Root container အန္တရာယ် — container ထဲက root က host ပေါ်မှာ အပြည့်အဝ root မဟုတ်ပေမယ့် (namespace ခွဲထားလို့) escape ဖြစ်ရင် အန္တရာယ် ကြီးတယ်။ Non-root user နဲ့ run တာက စက္ကန့်ပိုင်း အလုပ်ဖြစ်ပြီး အန္တရာယ်ကို အများကြီး လျှော့ပေးတယ်။ .dockerignore သုံးပြီး .env၊ .git စတာတွေ image ထဲ မပါအောင် တားရမယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Evaluate the Options",
+        [
+          "Option A — အရင် image အတိုင်း ဆက်သုံးတာ။ Deploy နှေးတာ၊ CVE များတာ၊ root risk — အားလုံး ဆက်ရှိနေမယ်။ တစ်ရက် deploy ၁၀ ကြိမ်နဲ့ pull ၁၂ မိနစ်ဆိုရင် တစ်နေ့ကို ၂ နာရီ စောင့်နေရတာပါ။",
+          "Option B — Dockerfile ကို အနည်းငယ် ပြင်တာ (cache order ပြင်၊ .dockerignore ထည့်)။ လွယ်ပြီး အကျိုး အတိုင်းအတာတစ်ခု ရတယ်၊ ဒါပေမယ့် build tool တွေ final image ထဲ ကျန်နေဦးမယ်။",
+          "Option C — Multi-stage build + slim base + non-root + scan ကို CI မှာ ထည့်တာ။ အလုပ်အများဆုံး၊ ဒါပေမယ့် size ၁၀ ဆ လျော့၊ CVE အများကြီး လျော့၊ deploy မြန်သွားတယ်။ B ကို အရင် လုပ်ပြီး C ကို ဆက်လုပ်တာက လက်တွေ့ကျတဲ့ အစဉ်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "The Solution",
+        [
+          "Dockerfile ကို ပြန်ရေးတယ် — ပထမ stage မှာ dependency install + build၊ ဒုတိယ stage မှာ slim base image + artifact ပဲ copy + non-root user။ Dependency file (package.json/requirements.txt) ကို code ထက် အရင် copy လုပ်ပြီး install လုပ်တော့ code ပြောင်းတိုင်း dependency layer က cache ကနေ ရတယ်။",
+          ".dockerignore ထည့်ပြီး .env၊ .git၊ node_modules စတာတွေ ဖယ်တယ်။ ပါနေတဲ့ secret ကို rotate လုပ်တယ် — image ကို ဖျက်လိုက်ရုံနဲ့ မလုံလောက်ဘူး၊ pull လုပ်ထားသူတွေ ရှိနိုင်လို့ပါ။",
+          "CI မှာ image scan (Trivy လို) ထည့်ပြီး critical CVE ရှိရင် build fail ဖြစ်အောင် လုပ်တယ်။ Tag ကို latest ပဲ မသုံးဘဲ version/commit SHA နဲ့ ချိတ်တယ် — ဘယ် image က ဘယ် code လဲ အတိအကျ သိအောင်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Why This Solution",
+        [
+          "နံပါတ်နဲ့ ကြည့်ရင် — image 2.1GB ကနေ 180MB ဖြစ်သွားတာ ၁၂ ဆ လျော့တာပါ။ Pull အချိန် ၁၂ မိနစ်ကနေ ၁ မိနစ်အောက်၊ deploy တစ်ရက် ၁၀ ကြိမ်ဆိုရင် တစ်နေ့ကို ၁၁၀ မိနစ် သက်သာတယ်။ Registry storage နဲ့ bandwidth ကုန်ကျစရိတ်လည်း လျော့တယ်။ Rollback လုပ်ရင်လည်း image သေးတော့ မြန်မြန် ပြန်ရတယ်။",
+          "Security ဘက်က — package နည်းလေ CVE နည်းလေ၊ patch လုပ်ရတာ နည်းလေပါ။ Non-root က container escape ရဲ့ ထိခိုက်မှုကို လျှော့ပေးတယ်။ Distroless/slim က shell မပါလို့ attacker ဝင်လာရင်တောင် tool မရှိလို့ ဆက်လုပ်ရခက်တယ်။",
+          "Failure mode/trade-off — alpine/distroless မှာ debug လုပ်ရခက်တယ် (shell မရှိ၊ tool မရှိ)။ ဒါကြောင့် log/metric ကောင်းကောင်း ရှိဖို့ လိုတယ်၊ ဒါမှမဟုတ် debug အတွက် သီးခြား image ထားရတယ်။ Size သေးတာကို အစွန်းရောက် လုပ်တာထက် team က ထိန်းနိုင်တဲ့ balance ကို ရွေးပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root Cause and Lessons",
+        [
+          "Root cause က Dockerfile ကို 'အလုပ်ဖြစ်ရင် ပြီးရော' လို့ ရေးခဲ့တာပါ။ Layer cache၊ build/runtime ခွဲခြားမှု၊ attack surface ဆိုတဲ့ concept တွေ မပါခဲ့ဘူး။ Image ကြီးတာက လက္ခဏာဖြစ်ပြီး အရင်းခံက mechanism ကို နားမလည်တာပါ။",
+          "သင်ခန်းစာများ — dependency layer ကို code layer နဲ့ ခွဲပါ။ Multi-stage build သုံးပါ။ Non-root user နဲ့ run ပါ။ .dockerignore ထားပါ၊ secret ကို image ထဲ မထည့်ပါနဲ့။ Scan ကို CI မှာ ထည့်ပါ။ Tag ကို pin လုပ်ပါ။ ပြီးတော့ image size ကို တိုင်းပြီး မှတ်တမ်းတင်ပါ — မတိုင်းရင် တဖြည်းဖြည်း ပြန်ကြီးလာမယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "What Would Harry Ask?",
+        [
+          "Code တစ်ကြောင်း ပြောင်းတိုင်း dependency အားလုံး ပြန် install လုပ်နေရတာ ဘာကြောင့်လဲ၊ layer cache mechanism နဲ့ ရှင်းပြပါ — mechanism နားလည်မှု စစ်တာပါ။",
+          "Build tool တွေက final image ထဲ ဘာကြောင့် မပါသင့်လဲ၊ size အပြင် ဘာအန္တရာယ် ရှိလဲ — attack surface ကို မေးတာပါ။",
+          "Container က root နဲ့ run နေတာ ဘယ်လောက် အန္တရာယ်များလဲ၊ host root နဲ့ ဘာကွာလဲ — namespace mechanism ကို စစ်တာပါ။",
+          "Image ထဲ secret ပါသွားရင် image ဖျက်လိုက်ရုံနဲ့ လုံလောက်လား၊ ဘာထပ် လုပ်ရမလဲ — rotation လိုအပ်ချက်ကို မေးတာပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "In Your World",
+        [
+          "William ရဲ့ VPN backend / subscription service ကို Docker နဲ့ run ရင် image သေးတာက VPS မှာ disk/bandwidth သက်သာပြီး update မြန်စေတယ်။ Singapore VPS က အရင်းအမြစ် အကန့်အသတ် ရှိလို့ image size က တကယ် အရေးကြီးတယ်။ Non-root user နဲ့ run တာကိုလည်း အကျင့် လုပ်ပါ။",
+          "Secret (Worker secret၊ API key) ကို image ထဲ မထည့်ဘဲ environment/runtime မှာ ပေးတဲ့ အကျင့်ကို ထိန်းပါ — သင်က secret ကို mask လုပ်တဲ့ အကျင့် ရှိပြီးသားမို့ ဒီ principle က သင့်အတွက် သဘာဝကျပါတယ်။"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Layer mechanism",
+      "question": "2.1GB image မှာ နောက်ဆုံး layer ထဲက မလိုတဲ့ 800MB file ကို RUN rm နဲ့ ဖျက်တဲ့ instruction ထပ်ထည့်လိုက်ရင် pull size က ဘာဖြစ်မလဲ?",
+      "options": [
+        "Container run ချိန်မှာ ပဲ လျော့ပြီး image history မှာတော့ အရင် size ပြမယ်",
+        "Size မလျော့ဘဲ layer အသစ်ကြောင့် အနည်းငယ် တိုးနိုင်တယ်",
+        "800MB လျော့သွားမယ်၊ final filesystem မှာ file မရှိတော့လို့",
+        "Registry က ဖျက်ထားတဲ့ file ကို အလိုအလျောက် ချုံ့ပေးလို့ ထက်ဝက် လျော့မယ်"
+      ],
+      "answer": 1,
+      "explain": "Layer တွေ immutable မို့ ဖျက်တဲ့ layer က အပေါ်ကနေ ဖုံးရုံပဲ၊ အောက်က layer က ဆက် pull ရတယ်။",
+      "optionExplains": [
+        "Run ချိန်မှာလည်း အောက်ခံ layer က disk ပေါ် ရှိနေတုန်းပဲ၊ မြင်ရတဲ့ filesystem ကပဲ ဖုံးထားတာ။ History မှာမြင်ရတာက အဲဒီ အမှန်တရားကိုပဲ ပြတာပါ။",
+        "မှန်တယ် — အရင် layer က immutable မို့ 800MB က ဆက်ပါပြီး rm layer က သေးသေးလေး ထပ်တိုးတယ်။ ဒါကြောင့် multi-stage နဲ့ အစကတည်း မထည့်ဖို့ လိုတာပါ။",
+        "Final filesystem မှာပဲ ကြည့်ရင် မှန်သလိုရှိပေမယ့် pull က layer အားလုံးကို ဆွဲတာမို့ ဒီ case မှာ မလျော့ဘူး။ Runtime မှာ file မမြင်ရဖို့သက်သက်ဆိုရင် rm က အသုံးဝင်တယ်။",
+        "Registry compression က layer တစ်ခုချင်းကိုပဲ ချုံ့တာ၊ ဖျက်ထားတဲ့ file ကို layer ကနေ ထုတ်မပေးဘူး။ Text log လို ချုံ့လို့ရတဲ့ data မှာတော့ compression က အကျိုးရှိတယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Cache invalidation",
+      "question": "COPY . . က အပေါ်ဆုံးမှာရှိပြီး dependency install က အောက်မှာရှိတဲ့ ဒီ Dockerfile မှာ README တစ်ကြောင်း ပြင်လိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "COPY layer က စပြီး အောက်က instruction အားလုံး ပြန် run ရမယ်ဆိုတဲ့ အချက်ပဲ",
+        "BuildKit က ပြောင်းတဲ့ file ပဲ ပြန် copy လုပ်ပြီး install ကို ကျော်ပေးမယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Dependency layer ပဲ cache ပျက်ပြီး code layer က hit ဖြစ်မယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "README က code မဟုတ်လို့ cache အကုန် hit ဖြစ်မယ်ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Cache invalidation က ပြောင်းတဲ့ layer ကနေ အောက်ဘက်အကုန် ပြန့်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — COPY . . hash ပြောင်းတာနဲ့ သူ့အောက်က dependency install အပါအဝင် အကုန် ပြန် run ရတယ်။ ဒါက ဒီ case မှာ build နှေးရတဲ့ အကြောင်းရင်းပဲ။",
+        "BuildKit cache mount က package cache ကို သက်သာစေနိုင်ပေမယ့် layer invalidation စည်းမျဉ်းကို မကျော်ဘူး။ Cache mount က install ပြန် run ရင်တောင် download သက်သာတဲ့နေရာမှာ အသုံးဝင်တယ်။",
+        "အစဉ်ပြောင်းပြန်ဖြစ်နေတယ် — COPY က အပေါ်မှာမို့ သူကအရင် ပျက်ပြီး အောက်က install ပါ လိုက်ပျက်တယ်။ Install က အပေါ်မှာရှိတဲ့ Dockerfile မှာတော့ ဒီအဖြေ နီးစပ်တယ်။",
+        "Docker က file အမျိုးအစားကို မခွဲဘူး၊ context ထဲက ဖိုင်ပြောင်းရင် COPY layer hash ပြောင်းတယ်။ .dockerignore ထဲ README ထည့်ထားရင်တော့ ဒီအဖြေ မှန်လာမယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Cache order",
+      "question": "Dependency က တစ်လ တစ်ခါလောက်ပဲ ပြောင်းပြီး code က တစ်နေ့ ၁၀ ခါ ပြောင်းတဲ့ ဒီ app အတွက် cache အထိရောက်ဆုံး အစဉ်က ဘယ်ဟာလဲ?",
+      "options": [
+        "Code copy၊ dependency manifest copy၊ install ကို နောက်ဆုံးမှာ — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Dependency manifest ပဲ copy၊ install၊ ပြီးမှ code copyလို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "COPY . . အရင်၊ ပြီးမှ dependency install — code အသစ်ကို အရင် မြင်ရလို့ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Install ကို multi-stage ရဲ့ final stage မှာ လုပ်ပြီး code ကို build stage မှာ ထားတာဆိုတဲ့ ချဉ်းကပ်မှုပဲ"
+      ],
+      "answer": 1,
+      "explain": "မပြောင်းလွယ်တဲ့ dependency ကို အပေါ်၊ ပြောင်းလွယ်တဲ့ code ကို အောက် ထားရတယ်။",
+      "optionExplains": [
+        "Code က အပေါ်မှာရှိနေသေးလို့ code ပြောင်းတိုင်း အောက်က install ပျက်တုန်းပဲ။ Manifest ကို သီးခြားခွဲတာကောင်းပေမယ့် အစဉ်မှားနေသေးတယ်။",
+        "မှန်တယ် — manifest မပြောင်းသရွေ့ install layer က cache hit ဖြစ်ပြီး code layer ပဲ ပြန်ဆောက်ရတယ်။ တစ်နေ့ ၁၀ ခါ deploy မှာ ဒါက အချိန် အများကြီး သက်သာတယ်။",
+        "ဒါက လက်ရှိ ပြဿနာကိုယ်တိုင်ပဲ — code ပြောင်းတိုင်း install ပြန် run ရတယ်။ Dependency နဲ့ code အမြဲ အတူပြောင်းတဲ့ project သေးသေးမှာတော့ ကွာခြားချက် နည်းတယ်။",
+        "Final stage မှာ install လုပ်ရင် build tool တွေ final image ထဲ ပြန်ပါလာပြီး 2.1GB ပြဿနာ ပြန်ဖြစ်မယ်။ Runtime dependency ကို final မှာ သီးခြား install ရတဲ့ language တွေမှာတော့ ဒီနည်း သုံးရတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Multi-stage",
+      "question": "Go binary တစ်ခုတည်း ထွက်တဲ့ ဒီ app ကို 2.1GB ကနေ 180MB ဖြစ်အောင် လုပ်ရာမှာ multi-stage က ဘယ်အပိုင်းကို အဓိက ဖယ်ပေးတာလဲ?",
+      "options": [
+        "Compiler၊ dev library၊ package cache တွေကို final image ထဲ မပါစေတာ",
+        "Binary ကို compress လုပ်ပြီး size ၁၂ ဆ ချုံ့ပေးတာ",
+        "Layer အားလုံးကို တစ်ခုတည်း ပေါင်းပြီး metadata ဖယ်တာ",
+        "Base OS ရဲ့ kernel ကို ဖယ်ပြီး binary ကိုပဲ ထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Build လိုအပ်ချက်နဲ့ runtime လိုအပ်ချက်ကို ခွဲတာက multi-stage ရဲ့ အနှစ်ပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — build stage က tool တွေက final stage ကို မကူးလာလို့ size ရော CVE ပါ လျော့တယ်။ 300 ကျော် CVE အများစုက အဲဒီ မလိုတဲ့ package တွေမှာပဲ ရှိခဲ့တာ။",
+        "Binary compression (UPX လို) က size လျှော့နိုင်ပေမယ့် ၁၂ ဆ လျော့တာက tool တွေ မပါတော့လို့ပါ။ Binary ကြီးတဲ့ app မှာ compression က အပို နည်းလမ်း ဖြစ်နိုင်တယ်။",
+        "Layer ပေါင်းတာ (squash) က metadata လျှော့နိုင်ပေမယ့် build tool တွေက ပါနေတုန်းပဲ။ Layer များပြီး သေးတဲ့ image မှာ squash က အသုံးဝင်တဲ့ နေရာရှိတယ်။",
+        "Container image ထဲမှာ kernel မပါဘူး၊ host kernel ကို မျှသုံးတာပါ။ Kernel ဖယ်တာက VM ကနေ container ပြောင်းတဲ့ အကျိုးနဲ့ ရောနေတာပါ။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Attack surface",
+      "question": "CVE ၃၀၀ ကျော်ထဲက အများစုက app က မသုံးတဲ့ package တွေမှာဖြစ်နေရင် အထိရောက်ဆုံး တုံ့ပြန်မှုက ဘာလဲ?",
+      "options": [
+        "CVE တစ်ခုချင်းကို patch လိုက်လုပ်ပြီး package အားလုံး ဆက်ထားတာ",
+        "မလိုတဲ့ package တွေကို image ကနေ ဖယ်ပြီး ကျန်တာကိုပဲ patch လုပ်တာ",
+        "Scanner ကို critical CVE ပဲ ပြအောင် ပြင်ပြီး ကျန်တာ လျစ်လျူရှုတာ",
+        "Base image ကို အသစ်ဆုံး version တင်ပြီး package အစုံကို ဒီအတိုင်းထားတာ"
+      ],
+      "answer": 1,
+      "explain": "မလိုတဲ့ package ကို ဖယ်တာက CVE ကိုရော နောင် patch ဝန်ကိုပါ လျှော့တယ်။",
+      "optionExplains": [
+        "Patch လုပ်တာက လိုအပ်ပေမယ့် မသုံးတဲ့ package ၃၀၀ ကို ဆက်ထိန်းရင် နောက်လလည်း CVE အသစ်တွေ ပြန်လာမယ်။ တကယ်သုံးတဲ့ package တွေအတွက်တော့ patch က မဖြစ်မနေ လုပ်ရမယ့်အလုပ်ပဲ။",
+        "မှန်တယ် — attack surface ကိုယ်တိုင် သေးသွားလို့ CVE ရော patch ဝန်ပါ လျော့တယ်။ ဒါက slim base + multi-stage ရဲ့ security အကျိုးပဲ။",
+        "Scanner threshold ညှိတာက noise လျှော့ဖို့ အသုံးဝင်ပေမယ့် package တွေက ပါနေတုန်းမို့ အန္တရာယ် မလျော့ဘူး။ False positive များတဲ့ report ကို စီစစ်တဲ့နေရာမှာတော့ လိုအပ်တယ်။",
+        "Base update က ကောင်းတဲ့ အကျင့်ပေမယ့် full OS package အစုံ ပါနေသရွေ့ CVE ရာချီ ပြန်ပေါ်နေမယ်။ Slim base ကို update ပုံမှန်လုပ်တာနဲ့ တွဲမှ ထိရောက်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Root container",
+      "question": "Container က root နဲ့ run နေပြီး app မှာ RCE bug တစ်ခုရှိတဲ့ ဒီ case မှာ non-root user ပြောင်းတာက ဘာကို အဓိက လျှော့ပေးလဲ?",
+      "options": [
+        "Image size နဲ့ pull အချိန် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "App bug ကိုယ်တိုင် ပျောက်သွားပြီး RCE မဖြစ်တော့တာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Attacker ဝင်လာရင် container အတွင်း လုပ်နိုင်တဲ့ အခွင့်အာဏာနဲ့ escape ထိခိုက်မှုလို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Host kernel vulnerability တွေ အားလုံးလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
+      ],
+      "answer": 2,
+      "explain": "Non-root က bug ကို မပြင်ဘူး၊ ဝင်လာပြီးနောက် ထိခိုက်မှုကို ကန့်သတ်တယ်။",
+      "optionExplains": [
+        "User ပြောင်းတာနဲ့ layer size မဆိုင်ဘူး၊ pull အချိန်က 2.1GB ပြဿနာသီးခြားပါ။ Size အတွက်က multi-stage နဲ့ slim base က အဖြေပဲ။",
+        "User ပြောင်းတာက code bug ကို မပြင်ဘူး၊ RCE က ဆက်ဖြစ်နိုင်တယ်။ Bug ကိုယ်တိုင်အတွက် patch နဲ့ input validation က လိုအပ်တဲ့ နည်းလမ်းပဲ။",
+        "မှန်တယ် — namespace ခွဲထားပေမယ့် root ဆိုရင် file ပြင်တာ၊ capability သုံးတာ ပိုလွယ်ပြီး escape ဖြစ်ရင် ပိုဆိုးတယ်။ ဒါက defense in depth အလွှာတစ်ခုပဲ။",
+        "Kernel CVE က host အဆင့်ပြဿနာမို့ container user နဲ့ မပျောက်ဘူး။ Host patch ပုံမှန်လုပ်တာက အဲဒီအန္တရာယ်အတွက် သီးခြား လိုအပ်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "dockerignore",
+      "question": ".env ကို image ထဲ မပါစေဖို့ .dockerignore ထဲ ထည့်လိုက်ပြီ။ ဒါပေမယ့် Dockerfile မှာ COPY .env /app/ လို့ တိုက်ရိုက်ရေးထားရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        ".dockerignore က အနိုင်ရပြီး COPY က fail ဖြစ်မယ်",
+        ".env က layer ထဲမပါဘဲ container run ချိန်မှ ရောက်မယ်",
+        "BuildKit က secret လို့ သတိပေးပြီး အလိုအလျောက် ဖယ်ပေးမယ်",
+        "တိုက်ရိုက် COPY က .dockerignore ကို ကျော်ပြီး .env ပါနေဦးမယ်"
+      ],
+      "answer": 0,
+      "explain": ".dockerignore က build context ကနေ ဖယ်တာမို့ တိုက်ရိုက် COPY လည်း file မတွေ့ဘဲ fail ဖြစ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — context ထဲမှာ file မရှိတော့လို့ COPY က error တက်မယ်၊ ဒါက တိတ်တဆိတ် secret ပါသွားတာထက် ပိုကောင်းတဲ့ fail ပုံစံပဲ။ Dockerfile ကနေ အဲဒီ COPY ကိုပါ ဖယ်ရမယ်။",
+        "Run ချိန်မှာ env ပေးတာက မှန်တဲ့ နည်းလမ်းပေမယ့် COPY instruction ရှိနေသရွေ့ build ကပဲ fail ဒါမှမဟုတ် ပါနေမှာ။ Runtime secret injection က သီးခြား စီစဉ်ရမယ့် အဆင့်ပဲ။",
+        "BuildKit က secret leak သတိပေးချက် တချို့ ထုတ်နိုင်ပေမယ့် file ကို အလိုအလျောက် ဖယ်မပေးဘူး။ သတိပေးချက်ကို CI မှာ fail ဖြစ်အောင် လုပ်တာက အပို ကာကွယ်မှုအဖြစ် အသုံးဝင်တယ်။",
+        "ပြောင်းပြန်ပါ — .dockerignore က context အဆင့်မှာ ဖယ်တာမို့ တိုက်ရိုက် COPY လည်း မရဘူး။ .gitignore လိုပဲ ignore ကို ကျော်လို့ရတယ်လို့ ထင်တာက အဖြစ်များတဲ့ အမှားပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Secret in image",
+      "question": ".env ပါတဲ့ image ကို registry မှာ ၂ ပတ် တင်ထားပြီး pull လုပ်ထားသူ ရှိမရှိ မသေချာဘူး။ ပထမဆုံး လုပ်ရမှာက ဘာလဲ?",
+      "options": [
+        "Image ကို private ပြောင်းပြီး access log စစ်တာ",
+        "Secret ကို rotate လုပ်ပြီး အဟောင်းကို invalid ဖြစ်စေတာ",
+        "Registry က image ကို ဖျက်ပြီး tag အသစ်နဲ့ ပြန်တင်တာ",
+        "Git history ကနေ .env ကို ဖယ်ပြီး force push လုပ်တာ"
+      ],
+      "answer": 1,
+      "explain": "ပျံ့သွားနိုင်တဲ့ secret က compromised လို့ သတ်မှတ်ပြီး rotate က အရင်ပဲ။",
+      "optionExplains": [
+        "Private ပြောင်းတာနဲ့ log စစ်တာက အထောက်အကူဖြစ်ပေမယ့် ရသွားပြီးသား secret က ဆက် အလုပ်လုပ်နေတယ်။ Access ကို ကန့်သတ်တဲ့နေရာမှာ အသုံးဝင်တဲ့ အဆင့်တွေပဲ။",
+        "မှန်တယ် — ဘယ်သူရသွားလဲ မသေချာရင် အဟောင်း secret ကို သုံးမရအောင် လုပ်တာကပဲ အန္တရာယ်ကို ပိတ်တယ်။ ဒီ case မှာလည်း Day 2 မှာ rotate လုပ်ခဲ့ရတယ်။",
+        "Image ဖျက်တာက လုပ်ရမယ့်အလုပ်ပေမယ့် pull လုပ်ပြီးသား copy တွေက ကျန်နေတယ်။ Rotate ပြီးမှ cleanup လုပ်တာက မှန်တဲ့ အစဉ်ပဲ။",
+        "Git history ရှင်းတာက နောင် clone တွေအတွက်ပဲ ကောင်းတယ်၊ image layer ထဲက secret ကို မထိဘူး။ Repo ထဲ secret ပါတဲ့ case မှာတော့ ဒါက လိုအပ်တဲ့ အဆင့်ပဲ။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Base image choice",
+      "question": "Team က debug အတွက် shell နဲ့ tool တွေ မကြာခဏ သုံးနေရပြီး CVE လည်း လျှော့ချင်တယ်။ 180MB ရခဲ့တဲ့ ဒီ case အတွက် ဟန်ချက်အညီဆုံး ရွေးချယ်မှုက?",
+      "options": [
+        "Full ubuntu base ဆက်သုံးပြီး tool အစုံ ထားတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Distroless သုံးပြီး debug လိုတိုင်း image ပြန် build လုပ်တာလို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ",
+        "Alpine သုံးပြီး tool အားလုံး apk နဲ့ ပြန်ထည့်တာဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Slim base သုံးပြီး debug လိုရင် သီးခြား debug image / ephemeral container သုံးတာဆိုတဲ့ ချဉ်းကပ်မှုပဲ"
+      ],
+      "answer": 3,
+      "explain": "Slim က size/security နဲ့ debug လွယ်ကူမှုကြား ဟန်ချက်ညီတယ်။",
+      "optionExplains": [
+        "Tool အစုံရပေမယ့် 2.1GB နဲ့ CVE ၃၀၀ ပြဿနာ ပြန်လာမယ်။ Build stage ထဲမှာတော့ full base သုံးတာ အဆင်ပြေတယ်၊ final မှာပဲ မထားရတာ။",
+        "Distroless က အလုံခြုံဆုံးပေမယ့် debug တိုင်း rebuild က team ကို နှေးစေပြီး စည်းကမ်း ပျက်လာနိုင်တယ်။ Debug မလိုလောက်အောင် mature ဖြစ်တဲ့ service မှာတော့ distroless က အကောင်းဆုံးပဲ။",
+        "Alpine မှာ tool ပြန်ထည့်ရင် size နဲ့ CVE ပြန်တက်လာပြီး musl ပြဿနာပါ ထပ်လာနိုင်တယ်။ Alpine-native app နဲ့ tool နည်းနည်းပဲ လိုရင်တော့ ဒီနည်း အလုပ်ဖြစ်တယ်။",
+        "မှန်တယ် — production image သေးပြီး လုံခြုံတယ်၊ debug tool က လိုတဲ့အချိန်မှ သီးခြား ဝင်လာတယ်။ Log/metric ကောင်းရင် debug image တောင် မကြာခဏ မလိုဘူး။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Distroless",
+      "question": "Distroless image ကို ရွေးရင် attacker က RCE ရသွားတဲ့အခါ ဘာကြောင့် ဆက်လုပ်ရ ပိုခက်တာလဲ?",
+      "options": [
+        "Binary ကို encrypt လုပ်ထားလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Network ကို အလိုအလျောက် ပိတ်ပေးလို့ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Container ကို read-only အလိုအလျောက် ဖြစ်စေလို့ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Shell နဲ့ package manager မရှိလို့ tool download/run လုပ်ရ ခက်လို့လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
+      ],
+      "answer": 3,
+      "explain": "Tool မရှိတာက attacker ရဲ့ နောက်အဆင့်တွေကို ခက်စေတယ်။",
+      "optionExplains": [
+        "Distroless က binary ကို encrypt မလုပ်ဘူး၊ မလိုတာတွေ ဖယ်ထားရုံပဲ။ Code ကို ကာကွယ်ချင်ရင် registry access control က သီးခြား လိုတယ်။",
+        "Distroless က network policy မပေးဘူး၊ egress ကန့်သတ်တာက သီးခြား စီစဉ်ရတယ်။ NetworkPolicy က exfiltration ကာကွယ်ရာမှာ အသုံးဝင်တဲ့ အလွှာပဲ။",
+        "Read-only filesystem က ကောင်းတဲ့ setting ပေမယ့် distroless ရွေးရုံနဲ့ အလိုအလျောက် မဖြစ်ဘူး။ နှစ်ခုတွဲသုံးရင် ကာကွယ်မှု ပိုကောင်းတယ်။",
+        "မှန်တယ် — shell မရှိရင် command ရိုက်စရာ မရှိဘူး၊ package manager မရှိရင် tool ထပ်ထည့်ရ ခက်တယ်။ ဒါပေမယ့် app binary ကိုယ်တိုင်ကနေတော့ ဆက်လုပ်နိုင်သေးလို့ အပြည့်အဝ ကာကွယ်မှု မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Image scanning",
+      "question": "CI scan မှာ critical CVE ၃ ခု တွေ့တယ် — တစ်ခုက app သုံးတဲ့ library မှာ၊ နှစ်ခုက မသုံးတဲ့ package တွေမှာ။ Deploy မလုပ်ခင် အမှန်ဆုံး တုံ့ပြန်မှုက?",
+      "options": [
+        "CVE တွေကို accept လုပ်ပြီး နောက်လမှ ပြန်ကြည့်တာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Scanner threshold ကို မြှင့်ပြီး build pass ဖြစ်အောင် လုပ်တာ — အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "မသုံးတဲ့ package တွေ ဖယ်၊ သုံးတဲ့ library ကို patch/update လုပ်ပြီး ပြန် scan တာဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "၃ ခုလုံး patch ထွက်တဲ့အထိ deploy ရပ်ထားတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု"
+      ],
+      "answer": 2,
+      "explain": "ဖယ်လို့ရတာ ဖယ်၊ ပြင်လို့ရတာ ပြင် — နှစ်မျိုးလုံး လုပ်ရတယ်။",
+      "optionExplains": [
+        "Risk accept က ဆုံးဖြတ်ချက်အနေနဲ့ ရှိနိုင်ပေမယ့် ဖယ်လို့ရတဲ့ package ကိုပါ accept လုပ်တာက အဓိပ္ပာယ်မရှိဘူး။ Patch မရှိသေးတဲ့ CVE အတွက် သက်တမ်းနဲ့ exception ထားတာက လက်တွေ့ကျတယ်။",
+        "Threshold မြှင့်တာက report ကို လှအောင်လုပ်တာပဲ၊ အန္တရာယ် မလျော့ဘူး။ False positive အတည်ပြုပြီးသား CVE တွေအတွက်တော့ exception စာရင်း သီးခြား ထားရတယ်။",
+        "မှန်တယ် — မသုံးတာကို ဖယ်တာက ချက်ချင်း ပြေလည်ပြီး သုံးနေတာကိုတော့ update လုပ်ရတယ်။ ပြန် scan လုပ်မှ ရလဒ်ကို အတည်ပြုနိုင်တယ်။",
+        "Deploy ရပ်တာက တစ်ခါတလေ လိုပေမယ့် မသုံးတဲ့ package အတွက် စောင့်နေတာက အချိန်ဖြုန်းတာပဲ။ Exploit လွယ်ပြီး patch မရှိတဲ့ CVE မှာတော့ ရပ်တာက မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Tag pinning",
+      "question": "Production မှာ latest tag သုံးနေပြီး မနေ့က deploy က ဘယ် code လဲ မသိတော့ဘူး။ Rollback အတွက် အသေချာဆုံး ပြင်ဆင်မှုက?",
+      "options": [
+        "latest ကို ပိုမကြာခဏ push လုပ်တာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Registry မှာ tag တွေကို လက်နဲ့ နာမည်ပေးတာဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Version/commit SHA tag တပ်ပြီး deploy မှတ်တမ်းနဲ့ ချိတ်တာဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Image ကို နေ့တိုင်း backup ယူထားတာဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ"
+      ],
+      "answer": 2,
+      "explain": "SHA tag က image နဲ့ code ကို အတိအကျ ချိတ်ပေးတယ်။",
+      "optionExplains": [
+        "Push မကြာခဏလုပ်လေ latest က ဘာလဲ ပိုမသေချာလေပဲ။ Development မှာ အမြန်စမ်းဖို့တော့ latest က အဆင်ပြေတယ်။",
+        "လက်နဲ့ နာမည်ပေးတာက လူမှားနိုင်ပြီး မှတ်တမ်း မကျန်ဘူး။ CI က အလိုအလျောက် SHA tag တပ်တာက Knight သင်ခန်းစာနဲ့လည်း ကိုက်တယ်။",
+        "မှန်တယ် — SHA tag ဆိုရင် ဘယ် commit က run နေလဲ သိပြီး အရင် SHA ကို ပြန်ချနိုင်တယ်။ Digest pin လုပ်တာက ဒီထက်တောင် ပိုသေချာတယ်။",
+        "Backup က disaster recovery အတွက် အသုံးဝင်ပေမယ့် ဘယ် backup က ဘယ် code လဲ မသိရင် rollback က ခန့်မှန်းရတုန်းပဲ။ Tag စနစ်နဲ့ တွဲမှ တန်ဖိုးရှိတယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Number estimate",
+      "question": "Deploy တစ်ရက် ၁၀ ကြိမ်၊ pull အချိန် ၁၂ မိနစ်ကနေ ၁ မိနစ်အောက် ကျသွားရင် တစ်နေ့ သက်သာချိန် ခန့်မှန်းက?",
+      "options": [
+        "၅၅ မိနစ်ခန့်",
+        "၁၁၀ မိနစ်ခန့်",
+        "၁၂၀ မိနစ်တိတိ",
+        "၁၁ မိနစ်ခန့်"
+      ],
+      "answer": 1,
+      "explain": "(12−1) × 10 = 110 မိနစ် ခန့်ပဲ။",
+      "optionExplains": [
+        "ထက်ဝက်လောက် လျှော့တွက်ထားတာ — pull က ၁၂ ကနေ ၁ အောက် ကျတာမို့ တစ်ကြိမ်ကို ၁၁ မိနစ်ကျော် သက်သာတယ်။ Cache ကြောင့် တချို့ deploy မှာ pull မလိုရင်တော့ ပျမ်းမျှ လျော့နိုင်တယ်။",
+        "မှန်တယ် — တစ်ကြိမ် ၁၁ မိနစ်ခန့် × ၁၀ ကြိမ် = ၁၁၀ မိနစ်ခန့်။ ဒါက size လျှော့တာရဲ့ တန်ဖိုးကို ကိန်းနဲ့ ပြတာပဲ။",
+        "၁၂ × ၁၀ = ၁၂၀ က အရင်အချိန်စုစုပေါင်းပဲ၊ အသစ် ၁ မိနစ်ခန့် ကျန်နေသေးတာကို နုတ်ဖို့ လိုတယ်။ Pull လုံးဝ မလိုတော့တဲ့ အခြေအနေမှာမှ ၁၂၀ ဖြစ်မယ်။",
+        "ဒါက deploy တစ်ကြိမ်စာ သက်သာချိန်ပဲ၊ ၁၀ ကြိမ်နဲ့ မြှောက်ဖို့ ကျန်နေတယ်။ တစ်ကြိမ်တည်း deploy လုပ်တဲ့ team အတွက်တော့ ဒီကိန်းက မှန်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "docker history",
+      "question": "Image က 2.1GB ဖြစ်နေပြီး ဘယ် layer က ကြီးလဲ မသိဘူး။ ပထမဆုံး တိုင်းတာမှုအဖြစ် အသင့်တော်ဆုံးက?",
+      "options": [
+        "Registry မှာ tag တွေ နှိုင်းယှဉ်တာ",
+        "docker ps နဲ့ container size ကြည့်တာ",
+        "docker logs နဲ့ build log ပြန်ဖတ်တာ",
+        "docker history နဲ့ layer တစ်ခုချင်း size ကြည့်တာ"
+      ],
+      "answer": 3,
+      "explain": "ဘယ် layer ကြီးလဲ သိမှ ဘာလျှော့ရမလဲ သိမယ်။",
+      "optionExplains": [
+        "Tag နှိုင်းတာက version အလိုက် size ပြောင်းလဲမှုကို ပြနိုင်ပေမယ့် အထဲက ဘယ်အပိုင်းကြီးလဲ မပြဘူး။ Size တက်လာတဲ့ အချိန်မှတ်ရှာရာမှာတော့ အသုံးဝင်တယ်။",
+        "docker ps က run နေတဲ့ container ကို ပြတာပဲ၊ layer အလိုက် size မပြဘူး။ Container က disk ဘယ်လောက် သုံးနေလဲ စစ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။",
+        "Log က build အဆင့်တွေ ပြနိုင်ပေမယ့် size ကို တိုက်ရိုက် မပြဘူး။ Build fail တဲ့ case မှာတော့ log က ပထမဆုံး ကြည့်ရမယ့်အရာပဲ။",
+        "မှန်တယ် — layer size တွေမြင်ရင် compiler/cache လား၊ base လား၊ data လား ခွဲသိနိုင်တယ်။ တိုင်းပြီးမှ ပြင်တာက ဒီ case ရဲ့ ပထမ အဆင့်ပဲ။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "COPY dot dot",
+      "question": "COPY . . ကို အပေါ်ဆုံးထားတာက cache ပျက်စေတဲ့အပြင် ဒီ case မှာ နောက်ထပ် ဘာအန္တရာယ် ထပ်ဖြစ်စေခဲ့လဲ?",
+      "options": [
+        ".env နဲ့ .git လို မလိုတဲ့ file တွေ image ထဲ ပါနိုင်တာလို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Base image က အလိုအလျောက် ကြီးလာတာဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Container က root ဖြစ်သွားတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Registry က image ကို reject လုပ်တာလို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ"
+      ],
+      "answer": 0,
+      "explain": "Context အကုန် copy လုပ်ရင် secret ပါ ပါလာနိုင်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — .dockerignore မရှိရင် .env က COPY . . နဲ့ ပါသွားပြီး layer ထဲ ကျန်ခဲ့တာပဲ ဒီ case မှာ ဖြစ်ခဲ့တာ။ ဒါကြောင့် ignore နဲ့ ရွေးပြီး copy လုပ်တာကို တွဲရတယ်။",
+        "Base size က FROM မှာ ရွေးထားတဲ့ image အပေါ် မူတည်တယ်၊ COPY က သူ့အပေါ် ထပ်ပေါင်းတာပဲ။ Base ရွေးချယ်မှုက size ရဲ့ သီးခြား အပိုင်းပဲ။",
+        "Root ဖြစ်တာက USER instruction မရှိလို့ပဲ၊ COPY အစဉ်နဲ့ မဆိုင်ဘူး။ Non-root ပြောင်းတာက သီးခြား ပြင်ရမယ့် အချက်ပဲ။",
+        "Registry က secret ပါလို့ reject မလုပ်ဘူး၊ ဒါကြောင့်ပဲ scan နဲ့ ignore က ကိုယ်တိုင် စီစဉ်ရတာ။ တချို့ registry မှာ scanning ပါပေမယ့် တားဆီးမှုအထိ မရောက်တတ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Registry",
+      "question": "Image အသစ်ကို server ၅ လုံးမှာ deploy လုပ်ဖို့ registry ကနေ pull လုပ်ရတယ်။ 180MB image က server တစ်လုံးမှာ ရှိနေပြီးသားဆိုရင် ကျန် ၄ လုံးက ဘာဖြစ်မလဲ?",
+      "options": [
+        "Server အချင်းချင်း layer မျှဝေလို့ pull မလိုတော့ဘူး",
+        "Layer cache က network ပေါ်မှာ မျှဝေထားလို့ မြန်မြန် ရမယ်",
+        "တစ်လုံးချင်းစီ registry ကနေ ကိုယ့်ဘာသာ pull လုပ်ရမယ်",
+        "Registry က push တစ်ခါတည်းနဲ့ server အားလုံးကို ပို့ပေးမယ်"
+      ],
+      "answer": 2,
+      "explain": "Registry က သိမ်းပြီး ဖြန့်တဲ့နေရာပဲ၊ server တိုင်းက pull လုပ်ရတယ်။",
+      "optionExplains": [
+        "Server တွေက disk မမျှဝေဘူး၊ တစ်လုံးမှာရှိတာ ကျန်တဲ့လုံးကို မရောက်ဘူး။ တူညီတဲ့ host ပေါ်က container တွေကြားမှာတော့ layer မျှသုံးတယ်။",
+        "Network cache/mirror ထားရင် မြန်နိုင်ပေမယ့် default အနေနဲ့ မရှိဘူး။ Server များတဲ့နေရာမှာ pull-through cache က တကယ် အသုံးဝင်တဲ့ နည်းလမ်းပဲ။",
+        "မှန်တယ် — ဒါကြောင့် image size က server အရေအတွက်နဲ့ မြှောက်ပြီး bandwidth ကုန်တာ။ 2.1GB တုန်းက ဒီဝန်က အရမ်းကြီးခဲ့တယ်။",
+        "Registry က push လက်ခံပြီး pull စောင့်နေတဲ့ နေရာပဲ၊ server တွေဆီ တွန်းမပို့ဘူး။ Orchestrator က deploy အမိန့်ပေးတာနဲ့ ရောနေတာပါ။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Immutable layers",
+      "question": "Secret ပါတဲ့ layer ကို နောက် layer မှာ rm လုပ်ပြီး tag အသစ် တင်လိုက်တယ်။ Image ရတဲ့သူက secret ကို ထုတ်ယူနိုင်သေးလား?",
+      "options": [
+        "Secret က hash ဖြစ်သွားလို့ မရတော့ဘူး",
+        "မရတော့ဘူး၊ final filesystem မှာ မရှိတော့လို့",
+        "Registry က rm ကို မြင်ပြီး အရင် layer ကို ဖျက်ပေးလို့",
+        "ရသေးတယ်၊ အရင် layer ကို သီးခြား ထုတ်ကြည့်လို့ရလို့"
+      ],
+      "answer": 3,
+      "explain": "Layer immutable မို့ ဖျက်တာက ဖုံးရုံပဲ၊ ထုတ်ယူလို့ ရတုန်းပဲ။",
+      "optionExplains": [
+        "rm က file ကို hash မပြောင်းဘူး၊ whiteout marker ထည့်ရုံပဲ။ Secret ကို တကယ် ပျက်စေတာက rotate လုပ်တာပဲရှိတယ်။",
+        "Final filesystem မှာမမြင်ရတာနဲ့ image ထဲမှာ မရှိတာက မတူဘူး။ Container run ပြီး file ရှာတဲ့နေရာမှာတော့ ဒီအဖြေက မှန်သလိုရှိတယ်။",
+        "Registry က layer တွေရဲ့ အဓိပ္ပာယ်ကို မသိဘူး၊ blob တွေကို သိမ်းထားရုံပဲ။ Garbage collection က မသုံးတော့တဲ့ layer ကိုပဲ ရှင်းပေးတယ်။",
+        "မှန်တယ် — layer tar တစ်ခုချင်းကို ဖွင့်ကြည့်ရင် secret က ရှိနေတုန်းပဲ။ ဒါကြောင့် rotate က မဖြစ်မနေပဲ။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Root vs host root",
+      "question": "'Container root က host root မဟုတ်လို့ root နဲ့ run လည်း လုံခြုံတယ်' ဆိုတဲ့ အပြောကို ဒီ case အရ ဘယ်လို အကဲဖြတ်မလဲ?",
+      "options": [
+        "တစ်စိတ်တစ်ပိုင်းမှန်တယ် — namespace က ကာကွယ်ပေးပေမယ့် escape/capability အန္တရာယ် ကျန်ပြီး non-root က စျေးပေါတဲ့ ကာကွယ်မှုပဲဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Root နဲ့ run တာက size ကြီးစေလို့ပဲ မကောင်းတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "မှားတယ်၊ container root က host root အတိအကျပဲလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ လို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ",
+        "မှန်တယ်၊ namespace ခွဲထားလို့ ထိခိုက်မှု မရှိနိုင်ဘူး — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Namespace က အကာအကွယ်ရှိပေမယ့် အပြည့်အဝ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — အန္တရာယ်က host root အပြည့်မဟုတ်ပေမယ့် သုညလည်း မဟုတ်ဘူး။ Non-root ပြောင်းတာက မိနစ်ပိုင်းအလုပ်မို့ မလုပ်စရာ အကြောင်းမရှိဘူး။",
+        "User နဲ့ size က မဆိုင်ဘူး၊ ဒါက security ဆုံးဖြတ်ချက်သက်သက်ပဲ။ Size ပြဿနာက multi-stage ဘက်က ဖြေရှင်းရတာ။",
+        "ဒါက အလွန်အကျွံ ပြောတာပဲ — namespace နဲ့ cgroup က တကယ် ခွဲထားတယ်။ ဒါပေမယ့် privileged container မှာတော့ host root နဲ့ နီးစပ်သွားတယ်။",
+        "Namespace က ခွဲပေးတာမှန်ပေမယ့် kernel bug ဒါမှမဟုတ် capability အပိုရှိရင် escape ဖြစ်နိုင်တယ်။ လုံးဝ လုံခြုံတယ်ဆိုတာ အလွန်အကျွံ ပြောတာပဲ။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Multi-stage trade-off",
+      "question": "Multi-stage ပြောင်းပြီးနောက် build အချိန် နည်းနည်း ကြာလာပေမယ့် pull က ၁၂ မိနစ်ကနေ ၁ မိနစ်အောက် ကျသွားတယ်။ ဒီ trade-off ကို ဘယ်လို အကဲဖြတ်မလဲ?",
+      "options": [
+        "Deploy တစ်ရက် ၁၀ ကြိမ်မှာ pull သက်သာချိန်က build အပိုချိန်ထက် အများကြီး ပိုတန်တယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Build cache ရှိလို့ build အချိန်က အရေးမကြီးဘူး၊ အမြဲ လျစ်လျူရှုလို့ရတယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Pull မြန်တာက registry bill အတွက်ပဲ တန်ဖိုးရှိတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Build ကြာတာက deploy ကို နှေးစေလို့ ပြန်ဖြုတ်သင့်တယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
+      ],
+      "answer": 0,
+      "explain": "ကိန်းနဲ့ ယှဉ်ရင် pull သက်သာမှုက အများကြီး ပိုကြီးတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ၁၁၀ မိနစ်/နေ့ သက်သာမှုက build မိနစ်ပိုင်း အပိုထက် အများကြီး ပိုတယ်။ Rollback မြန်တာကလည်း အပို အကျိုးပဲ။",
+        "Build cache က ကူညီပေမယ့် cache miss ဖြစ်တဲ့နေ့မှာ build အချိန်က တကယ် ကုန်တယ်။ လျစ်လျူရှုလို့ရတယ်ဆိုတာ အလွန်အကျွံပဲ၊ တိုင်းပြီး ယှဉ်ရမယ်။",
+        "Bill သက်သာတာက အပိုအကျိုးပဲ၊ အဓိကက deploy/rollback အချိန်နဲ့ CVE လျော့တာပါ။ Bandwidth စျေးကြီးတဲ့နေရာမှာတော့ bill ကလည်း အရေးကြီးလာတယ်။",
+        "Build က တစ်ကြိမ်ပဲ လုပ်ရပြီး pull က deploy တိုင်း၊ server တိုင်းမှာ ဖြစ်တယ်။ Build က နာရီချီ ကြာတဲ့ monorepo မှာတော့ ဒီတွက်ချက်မှု ပြောင်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Diagnosis slow deploy",
+      "question": "Deploy pull ၁၂ မိနစ်ကြာနေတယ်၊ ဒါပေမယ့် build က ၃ မိနစ်ပဲ ကြာတယ်။ အရင်ဆုံး စစ်ရမယ့် ယူဆချက်က ဘာလဲ?",
+      "options": [
+        "Code file အရေအတွက် များနေတာဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Registry က server နဲ့ ဝေးနေတာ သက်သက်ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Image size ကြီးပြီး layer တွေထဲ မလိုတာတွေ ပါနေတာဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "CI runner က CPU နှေးနေတာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ"
+      ],
+      "answer": 2,
+      "explain": "Pull နှေးတာက image size နဲ့ တိုက်ရိုက်ဆိုင်တယ်။",
+      "optionExplains": [
+        "File အရေအတွက်က build context ကို ထိနိုင်ပေမယ့် pull size က layer စုစုပေါင်းပဲ။ File သေးသေးများများက context upload နှေးတဲ့ case မှာ အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+        "Registry အကွာအဝေးက latency ထိနိုင်ပေမယ့် 2.1GB ဆိုရင် နီးလည်း ကြာမှာပဲ။ Mirror/cache က အပို နည်းလမ်းအဖြစ် အသုံးဝင်တယ်။",
+        "မှန်တယ် — 2.1GB ကို docker history နဲ့ ကြည့်ရင် ဘယ် layer ကြီးလဲ ချက်ချင်း မြင်ရတယ်။ ဒီ case ရဲ့ အစပဲ။",
+        "CI CPU က build အချိန်ကို ထိတာပဲ၊ pull က ၁၂ မိနစ်ဆိုတာ network/size ပြဿနာပါ။ Build ပါ နှေးနေတဲ့ case မှာတော့ runner က စစ်ရမယ့်အရာပဲ။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Build context",
+      "question": "Build စတင်ချိန်မှာ context upload က ၅ မိနစ် ကြာနေပြီး repo ထဲမှာ node_modules နဲ့ .git က ကြီးနေတယ်။ အထိရောက်ဆုံး ပြင်ဆင်မှုက?",
+      "options": [
+        "Dockerfile မှာ COPY ကို နောက်ဆုံး ရွှေ့တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "BuildKit cache mount ထည့်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Base image ကို slim ပြောင်းတာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု",
+        ".dockerignore မှာ node_modules/.git ထည့်ပြီး context ကို သေးအောင်လုပ်တာလို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
+      ],
+      "answer": 3,
+      "explain": "Context upload နှေးတာက .dockerignore နဲ့ ဖြေရှင်းရတယ်။",
+      "optionExplains": [
+        "COPY အစဉ်က cache ကို ထိတာပဲ၊ context upload က Dockerfile မစခင်ကတည်းက ဖြစ်နေတာ။ Cache ပြဿနာအတွက်တော့ အစဉ်ပြောင်းတာက မှန်တဲ့ နည်းပဲ။",
+        "Cache mount က install ပြန် run ရင် download သက်သာစေပေမယ့် context upload ကို မလျှော့ဘူး။ Dependency download နှေးတဲ့ case မှာ အသုံးဝင်တယ်။",
+        "Slim base က final image ကို သေးစေပေမယ့် build context upload နဲ့ မဆိုင်ဘူး။ Pull နှေးတဲ့ ပြဿနာအတွက်တော့ slim က အဖြေရဲ့ အပိုင်းပဲ။",
+        "မှန်တယ် — context ထဲ မပါရင် upload လည်း မလုပ်ရဘူး၊ image ထဲလည်း မပါတော့ဘူး။ Secret ကာကွယ်မှုပါ တစ်ခါတည်း ရတယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "HEALTHCHECK",
+      "question": "Slim image ပြောင်းပြီးနောက် container က run နေပေမယ့် app က DB ချိတ်မရလို့ request fail ဖြစ်နေတာကို orchestrator က မသိဘူး။ ဘာထည့်ရမလဲ?",
+      "options": [
+        "Log level ကို မြှင့်ပြီး error ပိုထုတ်တာဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "Image မှာ shell ပြန်ထည့်ပြီး လက်နဲ့ စစ်တာဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "Container ကို root နဲ့ ပြန် run တာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "HEALTHCHECK/readiness check နဲ့ app အဆင်သင့်ဖြစ်မှ healthy ပြတာလို့ သတ်မှတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Run နေတာနဲ့ အဆင်သင့်ဖြစ်တာက မတူဘူး၊ health check က ခွဲပေးတယ်။",
+      "optionExplains": [
+        "Log မြှင့်တာက diagnose အတွက် ကောင်းပေမယ့် traffic ကို fail ဖြစ်တဲ့ pod ဆီ ဆက်ပို့နေဦးမယ်။ Health check နဲ့ တွဲမှ ပြည့်စုံတယ်။",
+        "Shell ထည့်တာက debug လွယ်စေပေမယ့် orchestrator က အလိုအလျောက် မသိနိုင်ဘူး။ Debug image သီးခြားထားတာက ပိုသန့်တဲ့ နည်းပဲ။",
+        "Root ပြောင်းတာက DB ချိတ်မရတဲ့ ပြဿနာနဲ့ မဆိုင်ဘဲ အန္တရာယ်ပဲ တိုးစေတယ်။ Permission ပြဿနာကြောင့် app မတက်တဲ့ case မှာတော့ user စစ်ရတယ်။",
+        "မှန်တယ် — healthcheck က app ကိုယ်တိုင် အလုပ်လုပ်နိုင်လား စစ်ပြီး traffic ပို့သင့်/မပို့သင့် ဆုံးဖြတ်ပေးတယ်။ Week 34 probe သင်ခန်းစာနဲ့ တိုက်ရိုက် ဆက်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Env vs build arg",
+      "question": "CI မှာ API key ကို build arg နဲ့ ပေးပြီး image ဆောက်လိုက်တယ်။ Key က ဘယ်မှာ ကျန်နိုင်လဲ?",
+      "options": [
+        "Registry log ထဲမှာပဲ ကျန်တယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Image history/config ထဲမှာ ကျန်နိုင်ပြီး image ရသူက ကြည့်နိုင်တယ်လို့ သတ်မှတ်တာ",
+        "Container run ချိန် env ထဲမှာပဲ ပေါ်တယ်ဆိုတဲ့ အချက်ကို ပထမဆုံး စစ်ဆေးပြီး ဆက်လုပ်တာ",
+        "ဘယ်မှာမှ မကျန်ဘူး၊ build ပြီးရင် ပျောက်သွားတယ်ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Build arg က image metadata ထဲ ကျန်နိုင်လို့ secret အတွက် မသုံးရဘူး။",
+      "optionExplains": [
+        "Registry log က အဓိက ပြဿနာ မဟုတ်ဘူး၊ image ကိုယ်တိုင်ထဲမှာ ကျန်တာက ပြဿနာပဲ။ Log ထဲ secret ပါတာကလည်း သီးခြား သတိထားရမယ့် အရာပဲ။",
+        "မှန်တယ် — docker history / inspect နဲ့ မြင်ရနိုင်လို့ secret ကို build arg မပေးရဘူး။ Runtime env ဒါမှမဟုတ် BuildKit secret mount က မှန်တဲ့ နည်းပဲ။",
+        "Runtime env က မှန်တဲ့ ပေးနည်းပေမယ့် build arg နဲ့ ပေးလိုက်တာက run ချိန်မှာ အလိုအလျောက် env ဖြစ်မလာဘူး။ နှစ်ခုကို ရောထွေးတာက အဖြစ်များတဲ့ အမှားပဲ။",
+        "Build arg က layer instruction တွေနဲ့ ဆက်စပ်ပြီး history မှာ မြင်ရနိုင်တယ်။ Secret မဟုတ်တဲ့ version number လို တန်ဖိုးအတွက်တော့ build arg က အဆင်ပြေတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Alpine musl",
+      "question": "Alpine base ပြောင်းလိုက်မှ app က 'no such file or directory' ဆိုပြီး binary ရှိနေရက်နဲ့ မတက်တော့ဘူး။ အဖြစ်နိုင်ဆုံး အကြောင်းရင်းက?",
+      "options": [
+        "Image size သေးလွန်းလို့ binary ပျက်သွားတာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Alpine မှာ network မရှိတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Binary က glibc နဲ့ build လုပ်ထားပြီး Alpine ရဲ့ musl libc နဲ့ မကိုက်တာဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "Non-root user က binary ကို မဖတ်နိုင်တာ သက်သက်ဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ"
+      ],
+      "answer": 2,
+      "explain": "musl vs glibc မကိုက်တာက ဒီ error ရဲ့ classic အကြောင်းရင်းပဲ။",
+      "optionExplains": [
+        "Size သေးတာက binary ကို မပျက်စေဘူး၊ multi-stage မှာ file ကျန်ခဲ့ရင်တော့ တခြား error ထွက်မယ်။ COPY လမ်းကြောင်း မှားတာက စစ်ရမယ့် နောက်တစ်ချက်ပဲ။",
+        "Network ပြဿနာဆိုရင် app တက်ပြီးမှ connection error ထွက်မှာပဲ၊ binary မတက်တာနဲ့ မဆိုင်ဘူး။ DNS/egress စစ်တာက တခြား symptom အတွက်ပဲ။",
+        "မှန်တယ် — dynamic linker မရှိလို့ binary ရှိနေရက်နဲ့ အဲဒီ error ထွက်တာ။ Static binary ဒါမှမဟုတ် slim (glibc) base က ဖြေရှင်းနည်းပဲ။",
+        "Permission ပြဿနာဆိုရင် 'permission denied' လို့ ထွက်တတ်တယ်၊ error စာသား မတူဘူး။ ဒါပေမယ့် user ပြောင်းပြီးခါစမှာ permission က စစ်သင့်တဲ့ အချက်တစ်ခုပဲ။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "သင့် service တစ်ခုအတွက် multi-stage Dockerfile ရဲ့ အစီအစဉ်ကို ရေးပါ — stage တွေ၊ base image ရွေးချယ်မှု၊ non-root ပါရမယ်။",
+      "prompt": "Case Week 29 Q1: Multi-stage Dockerfile plan — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Image size ကို ၁၀ ဆ လျှော့တာက သင့် VPS deploy မှာ ဘယ်လို အကျိုး ရှိမလဲ နံပါတ်နဲ့ ခန့်မှန်းပါ။",
+      "prompt": "Case Week 29 Q2: Image size impact estimate — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Slim/distroless သုံးရင် debug ခက်တဲ့ trade-off ကို ဘယ်လို ကိုင်တွယ်မလဲ?",
+      "prompt": "Case Week 29 Q3: Debug trade-off — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

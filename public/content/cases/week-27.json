@@ -1,476 +1,625 @@
 {
- "week": 27,
- "title": "One Bad Playbook, Twenty Servers Down",
- "subtitle": "Automation က အမှားကိုလည်း scale လုပ်ပေးတယ်",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html",
- "complexity": "Medium",
- "summary": "Server ၂၀ လုံး config drift ဖြစ်နေတာကို Ansible နဲ့ ပြင်ဖို့ ကြိုးစားရင်း idempotency မရှိတဲ့ playbook ကြောင့် အားလုံး ထိခိုက်သွားတဲ့ realistic scenario ပါ။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "What Happened",
-    [
-     "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုမှာ server ၂၀ လုံး ရှိပြီး တစ်ခုချင်းစီကို လက်နဲ့ SSH ဝင်ပြီး configure လုပ်နေတယ်။ အချိန်ကြာလာတော့ server တွေက တစ်ခုနဲ့တစ်ခု မတူတော့ဘူး — တချို့မှာ package version အသစ်၊ တချို့မှာ အဟောင်း၊ firewall rule တွေလည်း မတူ၊ တစ်လုံးမှာဆို SSH password login ဖွင့်ထားတာ ဘယ်သူမှ မမှတ်မိတော့ဘူး။ ဒါကို configuration drift လို့ ခေါ်ပြီး 'snowflake server' ပြဿနာပါ — server တစ်လုံးပျက်ရင် အတူတူ ပြန်ဆောက်ဖို့ မဖြစ်နိုင်တော့ဘူး။",
-     "Ansible playbook ရေးပြီး အားလုံးကို တစ်ပုံစံတည်း လုပ်ဖို့ ဆုံးဖြတ်တယ်။ ဒါပေမယ့် ပထမ playbook မှာ idempotency မရှိတဲ့ task တွေ ပါတယ် — shell command နဲ့ config file ကို append လုပ်နေတာမျိုး၊ run တိုင်း line အသစ် ထပ်တိုးနေတယ်။ နောက်ပြီး handler မသုံးဘဲ service ကို အမြဲ restart လုပ်နေတယ်။ Playbook ကို production server ၂၀ လုံးလုံးမှာ တစ်ပြိုင်နက် run လိုက်တော့ config မှားတဲ့ server တွေမှာ service ကျသွားပြီး အားလုံး တစ်ပြိုင်နက် ထိခိုက်သွားတယ်။",
-     "အဓိက သင်ခန်းစာက automation က အမှားကိုလည်း scale လုပ်ပေးတယ်ဆိုတာပါ။ လက်နဲ့ လုပ်ရင် server တစ်လုံး မှားမယ်၊ playbook မှားရင် server ၂၀ လုံး တစ်ပြိုင်နက် မှားမယ်။ ဒါကြောင့် automation မှာ စမ်းသပ်မှု၊ အဆင့်ခွဲမှု (canary) နဲ့ idempotency က မဖြစ်မနေ လိုတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Timeline",
-    [
-     "Month 1–6 — Server ၂၀ လုံးကို လက်နဲ့ configure လုပ်တယ်၊ တစ်ခုချင်းစီ တဖြည်းဖြည်း ကွဲလာတယ်",
-     "Day 1 — Security audit မှာ server တစ်လုံးမှာ password login ဖွင့်ထားတာ တွေ့တယ်၊ ဘယ်သူ ဖွင့်ခဲ့လဲ မသိဘူး",
-     "Day 2 — Ansible playbook ရေးတယ်၊ lab မှာ server တစ်လုံးနဲ့ပဲ စမ်းတယ်",
-     "Day 3 — Playbook ကို prod ၂၀ လုံးလုံးမှာ run တယ်၊ config template မှားလို့ ၆ လုံးမှာ service ကျသွားတယ်",
-     "Day 3 — Playbook ပြန်ပြင်ပြီး run တော့ append task ကြောင့် config file မှာ line တွေ ထပ်တိုးနေတာ တွေ့တယ်",
-     "Day 5 — Playbook ကို idempotent ဖြစ်အောင် ပြင်တယ်၊ --check mode နဲ့ အရင် စမ်းတဲ့ အကျင့် စတယ်၊ server အုပ်စုခွဲပြီး အဆင့်ဆင့် run တဲ့ စနစ် ထားတယ်"
-    ]
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "How to Approach",
-    [
-     "အရင်ဆုံး လက်ရှိ အခြေအနေကို စာရင်းလုပ်ပါ — server တစ်ခုချင်းစီမှာ ဘာတွေ ကွာနေလဲ။ Ansible ရဲ့ setup module / facts နဲ့ အချက်အလက် စုနိုင်တယ်။ ဘာရှိလဲ မသိဘဲ တစ်ပုံစံတည်း လုပ်ဖို့ ကြိုးစားရင် အရေးကြီးတဲ့ ကွာခြားချက်တွေကို ဖျက်မိမယ်။",
-     "ဒုတိယ၊ playbook ကို အန္တရာယ် အနည်းဆုံး နည်းနဲ့ စမ်းပါ — lab server၊ ပြီးရင် prod တစ်လုံး (canary)၊ ပြီးမှ အုပ်စုလိုက်။ --check --diff mode က တကယ် မပြောင်းဘဲ ဘာပြောင်းမလဲ ပြပေးတယ်။",
-     "တတိယ၊ idempotency ကို စစ်ပါ — playbook ကို နှစ်ခါ run ပြီး ဒုတိယအကြိမ်မှာ changed=0 ဖြစ်ရမယ်။ မဖြစ်ရင် task တစ်ခုခုက idempotent မဖြစ်ဘူးဆိုတဲ့ အဓိပ္ပာယ်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Study and Investigate",
-    [
-     "Ansible mechanism — control node ကနေ SSH နဲ့ managed node တွေကို ဆက်ပြီး module တွေကို ပို့ပြီး run တာပါ။ Agent မလိုဘူး၊ Python ရှိရင် ရတယ်။ Inventory က server စာရင်းနဲ့ အုပ်စုခွဲတာ၊ playbook က လုပ်ရမယ့် task စာရင်း၊ role က ပြန်သုံးနိုင်တဲ့ ထုပ်ပိုးမှုပါ။",
-     "Idempotency ဆိုတာ တစ်ခါ run တာနဲ့ ဆယ်ခါ run တာ ရလဒ် အတူတူ ဖြစ်တာပါ။ Declarative module တွေ (package state=present၊ lineinfile၊ template) က idempotent ဖြစ်တယ် — လိုချင်တဲ့ အခြေအနေကို ပြောပြီး Ansible က လိုမှ ပြောင်းတယ်။ Shell/command module က imperative ဖြစ်ပြီး Ansible က ရလဒ်ကို မသိလို့ အမြဲ changed လို့ ပြတယ်၊ append လုပ်ရင် ထပ်တိုးနေမယ်။",
-     "Handler mechanism — config ပြောင်းမှသာ service restart လုပ်ဖို့ notify သုံးတာပါ။ အမြဲ restart လုပ်ရင် မလိုအပ်တဲ့ downtime ဖြစ်ပြီး user ထိခိုက်တယ်။ Template module က file ကို တစ်ခုလုံး အစားထိုးတာမို့ append ပြဿနာ မရှိဘဲ diff ကိုလည်း မြင်ရတယ်။",
-     "Check mode နဲ့ diff — --check က dry run၊ --diff က ဘာပြောင်းမလဲ ပြတယ်။ ဒါပေမယ့် shell task တွေက check mode မှာ အလုပ်မလုပ်တာ များလို့ idempotent module သုံးမှ check mode က အဓိပ္ပာယ် ရှိတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Evaluate the Options",
-    [
-     "Option A — လက်နဲ့ ဆက်လုပ်တာ။ Server ၂၀ လုံးမှာ package တစ်ခု update လုပ်ရင် တစ်လုံးကို ၁၀ မိနစ်နဲ့ ၂၀၀ မိနစ် ကြာမယ်၊ အမှားလည်း ပါမယ်၊ မှတ်တမ်းလည်း မရှိဘူး။ Scale မဖြစ်ဘူး။",
-     "Option B — Ansible playbook ကို တစ်ပြိုင်နက် အားလုံးမှာ run တာ။ မြန်တယ်၊ ဒါပေမယ့် မှားရင် အားလုံး တစ်ပြိုင်နက် ကျမယ်။ Blast radius အကြီးဆုံးပါ။",
-     "Option C — Ansible + အဆင့်ခွဲမှု (lab → canary ၁ လုံး → အုပ်စုလိုက်) + check mode + idempotency စစ်ဆေးမှု။ အချိန် နည်းနည်း ပိုကြာပေမယ့် အမှားကို server တစ်လုံးမှာပဲ ဖမ်းမိတယ်။ Automation ရဲ့ အကျိုးကို အန္တရာယ် ထိန်းချုပ်ပြီး ရတာမို့ C က မှန်ပါတယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "The Solution",
-    [
-     "Playbook ကို ပြန်ရေးတယ် — shell append အစား template/lineinfile သုံးတယ်၊ package ကို state=present နဲ့ version pin လုပ်တယ်၊ service restart ကို handler ပြောင်းတယ်။ Hardening task တွေ (SSH key only၊ firewall၊ fail2ban) ကို role အဖြစ် ထုပ်ပြီး server အသစ်တိုင်းမှာ အတူတူ ရအောင် လုပ်တယ်။",
-     "Run တဲ့ စနစ်ကို ပြင်တယ် — အရင် --check --diff၊ ပြီးရင် lab၊ ပြီးရင် prod canary တစ်လုံး၊ metric/log ကြည့်ပြီးမှ ကျန်တာတွေ အုပ်စုလိုက် (serial: 5 လို ကန့်သတ်ချက်) run တယ်။ Playbook ကို Git ထဲ ထားပြီး ပြောင်းလဲမှုတိုင်းကို PR review လုပ်တယ်။",
-     "Drift ကာကွယ်ဖို့ playbook ကို ပုံမှန် (ဥပမာ အပတ်တိုင်း) check mode နဲ့ run ပြီး changed ပေါ်ရင် alert ပေးတယ်။ လက်နဲ့ ပြင်ထားတာရှိရင် မြင်ရမယ်။ ဒါက Terraform drift detection နဲ့ အတွေးအခေါ် အတူတူပဲ — code က အမှန်တရား ဖြစ်ရမယ်။"
-    ]
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Why This Solution",
-    [
-     "နံပါတ်နဲ့ ကြည့်ရင် — လက်နဲ့ server ၂၀ လုံး update လုပ်တာ ၃ နာရီခန့် ကြာပြီး အမှား ပါနိုင်ခြေ မြင့်တယ်။ Ansible နဲ့ ဆိုရင် playbook ရေးတာ ပထမအကြိမ် ၁ နာရီ၊ run တာ ၅ မိနစ်။ ဒုတိယအကြိမ်ကနေ အမြတ် ထွက်ပြီ။ ဒါပေမယ့် မှားတဲ့ playbook က server ၂၀ လုံး တစ်ပြိုင်နက် ချပစ်နိုင်လို့ canary အဆင့်က မဖြစ်မနေ လိုတယ် — ၅ မိနစ် ပိုကြာတာက နာရီချီ downtime နဲ့ လဲရတာ တန်တယ်။",
-     "Idempotency က ယုံကြည်မှုရဲ့ အခြေခံပါ။ နှစ်ခါ run လို့ changed=0 ဖြစ်မှ playbook ကို စိတ်ချလက်ချ ပုံမှန် run နိုင်မယ်။ Idempotent မဖြစ်ရင် run တိုင်း system က တဖြည်းဖြည်း ပျက်လာမယ် (config file မှာ line တွေ စုလာတာမျိုး)။",
-     "Failure mode — Ansible က SSH ကို မှီခိုလို့ network/SSH ပျက်ရင် playbook run မရဘူး။ ဒါကြောင့် SSH config ပြောင်းတဲ့ task တွေကို အထူး သတိထားရတယ် — မှားရင် ကိုယ့်ကိုယ်ကို lock out လုပ်မိမယ်။ အမြဲ session တစ်ခု ဖွင့်ထားပြီး အသစ် session နဲ့ စမ်းပြီးမှ ပိတ်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root Cause and Lessons",
-    [
-     "Root cause က နှစ်ခုပါ — (၁) လက်နဲ့ configure လုပ်တာကြောင့် drift စုလာတာ၊ (၂) automation ကို စမ်းသပ်မှု/အဆင့်ခွဲမှု မရှိဘဲ scale လုပ်လိုက်တာ။ Automation က ပြဿနာကို ဖြေရှင်းပေးပေမယ့် သူကိုယ်တိုင်လည်း အန္တရာယ် အသစ် ယူလာတယ်။",
-     "သင်ခန်းစာများ — declarative module သုံးပါ၊ shell ကို နောက်ဆုံးမှ သုံးပါ။ Idempotency ကို နှစ်ခါ run ပြီး စစ်ပါ။ Check mode + canary + အုပ်စုခွဲပြီး run ပါ။ Handler နဲ့ မလိုအပ်တဲ့ restart ရှောင်ပါ။ Playbook ကို code လို Git ထဲ ထားပြီး review လုပ်ပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "What Would Harry Ask?",
-    [
-     "Playbook ကို နှစ်ခါ run ရင် ဘာဖြစ်မလဲ၊ ဘာကြောင့် အဲဒါ အရေးကြီးလဲ — idempotency ကို mechanism အနေနဲ့ နားလည်မှု စစ်တာပါ။",
-     "Server ၂၀ လုံးလုံးမှာ တစ်ပြိုင်နက် run တာရဲ့ blast radius က ဘယ်လောက်လဲ၊ ဘယ်လို လျှော့မလဲ — automation အန္တရာယ်ကို နံပါတ်နဲ့ တွေးခိုင်းတာပါ။",
-     "Shell module သုံးတာနဲ့ declarative module သုံးတာ ဘာကွာလဲ၊ check mode မှာ ဘာဖြစ်လဲ — tool ရဲ့ mechanism ကို မေးတာပါ။",
-     "SSH config ပြောင်းတဲ့ playbook မှားရင် ဘာဖြစ်မလဲ၊ lock out မဖြစ်အောင် ဘယ်လိုလုပ်မလဲ — failure mode ကြိုတွေးခိုင်းတာပါ။"
-    ]
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "In Your World",
-    [
-     "William ရဲ့ VPN server တွေ တိုးလာရင် (Singapore အပြင် နောက်ထပ် region တွေ) Ansible က hardening ကို တစ်ပုံစံတည်း ထားပေးနိုင်တယ် — SSH key only၊ firewall၊ xray config template စတာတွေပါ။ Server အသစ် တစ်လုံး ထည့်ရင် playbook run လိုက်ရုံနဲ့ အသင့် ဖြစ်မယ်။",
-     "ကျောင်း system တွေမှာလည်း computer lab စက်တွေကို တစ်ပုံစံတည်း configure လုပ်ဖို့ Ansible အတွေးအခေါ် အသုံးဝင်တယ်။ အဓိကက 'လက်နဲ့ တစ်ခုချင်း' ကနေ 'code နဲ့ အားလုံး တစ်ပုံစံတည်း' ဆိုတဲ့ ပြောင်းလဲမှုပါ — ဒါပေမယ့် canary အဆင့်ကို မကျော်ပါနဲ့။"
-    ]
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Ansible mechanism",
-   "question": "Ansible က managed node တွေကို ဘယ်လို ဆက်သွယ်လဲ?",
-   "options": [
-    "Agent install လုပ်ရတယ်",
-    "HTTP API သက်သက်",
-    "USB နဲ့",
-    "SSH နဲ့၊ agent မလိုဘူး"
-   ],
-   "answer": 3,
-   "explain": "Agentless ဖြစ်တာက Ansible ရဲ့ အားသာချက်ပါ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Inventory",
-   "question": "Inventory ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Package စာရင်း",
-    "User စာရင်း",
-    "Server စာရင်းနဲ့ အုပ်စုခွဲထားတာ",
-    "Bill စာရင်း"
-   ],
-   "answer": 2,
-   "explain": "Inventory က ဘယ် server တွေမှာ run မလဲ သတ်မှတ်တာပါ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Idempotency",
-   "question": "Idempotency ဆိုတာ?",
-   "options": [
-    "မြန်မြန် run တာ",
-    "ဘယ်နှစ်ခါ run run ရလဒ် အတူတူ ဖြစ်တာ",
-    "တစ်ခါပဲ run လို့ရတာ",
-    "Error မဖြစ်တာ"
-   ],
-   "answer": 1,
-   "explain": "ဒုတိယအကြိမ် changed=0 ဖြစ်ရပါမယ်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Declarative vs imperative",
-   "question": "Declarative module ရဲ့ အားသာချက်က?",
-   "options": [
-    "အမြဲ changed ပြတယ်",
-    "Command အကုန် ကိုယ်တိုင် ရေးရတယ်",
-    "Check mode မရဘူး",
-    "လိုချင်တဲ့ အခြေအနေကို ပြောပြီး လိုမှ ပြောင်းတယ်၊ idempotent ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Shell က imperative မို့ idempotency အာမခံချက် မရှိပါ။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Shell append problem",
-   "question": "Shell နဲ့ config file ကို append လုပ်တဲ့ ပြဿနာက?",
-   "options": [
-    "Run တိုင်း line ထပ်တိုးပြီး file ပျက်လာတယ်",
-    "File သေးသွားတယ်",
-    "ဘာပြဿနာမှ မရှိ",
-    "Speed မြန်တယ်"
-   ],
-   "answer": 0,
-   "explain": "Idempotent မဖြစ်တဲ့ classic ဥပမာပါ။ lineinfile/template သုံးရပါတယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Handler",
-   "question": "Handler က ဘာအတွက် သုံးလဲ?",
-   "options": [
-    "Error handle လုပ်ဖို့",
-    "Config ပြောင်းမှသာ service restart လုပ်ဖို့",
-    "User handle လုပ်ဖို့",
-    "Log သိမ်းဖို့"
-   ],
-   "answer": 1,
-   "explain": "Notify နဲ့ တွဲသုံးပြီး မလိုအပ်တဲ့ restart ရှောင်ပါတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Check mode",
-   "question": "--check mode က ဘာလုပ်လဲ?",
-   "options": [
-    "Server ကို စစ်ဆေးတာ သက်သက်",
-    "တကယ် မပြောင်းဘဲ ဘာပြောင်းမလဲ ကြိုပြတာ",
-    "Playbook syntax စစ်တာ သက်သက်",
-    "Backup လုပ်တာ"
-   ],
-   "answer": 1,
-   "explain": "Dry run ပါ။ --diff နဲ့ တွဲရင် ပိုရှင်းပါတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Canary for Ansible",
-   "question": "Playbook ကို prod အားလုံးမှာ မ� run ခင် canary လုပ်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Speed အတွက်",
-    "အကျင့်မို့",
-    "Bill လျှော့ဖို့",
-    "အမှားကို server တစ်လုံးမှာပဲ ဖမ်းမိအောင် blast radius လျှော့ဖို့"
-   ],
-   "answer": 3,
-   "explain": "Automation က အမှားကိုလည်း scale လုပ်ပါတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Config drift",
-   "question": "Configuration drift ဆိုတာ?",
-   "options": [
-    "Server တွေက လက်နဲ့ ပြင်တာကြောင့် တစ်ခုနဲ့တစ်ခု ကွဲလာတာ",
-    "Server နှေးလာတာ",
-    "Network drift",
-    "Code ဟောင်းလာတာ"
-   ],
-   "answer": 0,
-   "explain": "Snowflake server ပြဿနာပါ။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Snowflake server",
-   "question": "Snowflake server ရဲ့ အန္တရာယ်က?",
-   "options": [
-    "အအေးခံရတာ",
-    "စျေးကြီးတာ",
-    "အရမ်းမြန်တာ",
-    "ပျက်ရင် အတူတူ ပြန်ဆောက်ဖို့ မဖြစ်နိုင်တာ"
-   ],
-   "answer": 3,
-   "explain": "ဘယ်သူမှ မမှတ်မိတဲ့ config တွေ စုနေတာပါ။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Role",
-   "question": "Ansible role ဆိုတာ?",
-   "options": [
-    "Server အမျိုးအစား",
-    "ပြန်သုံးနိုင်အောင် ထုပ်ပိုးထားတဲ့ task/variable/template စု",
-    "User permission",
-    "Git branch"
-   ],
-   "answer": 1,
-   "explain": "Hardening role ကို server အသစ်တိုင်း reuse လုပ်နိုင်ပါတယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Template module",
-   "question": "Template module က append ထက် ဘာကောင်းလဲ?",
-   "options": [
-    "File သေးတယ်",
-    "File တစ်ခုလုံးကို သတ်မှတ်ထားတဲ့ အတိုင်း ဖြစ်စေပြီး diff မြင်ရတယ်",
-    "ပိုမြန်တယ် သက်သက်",
-    "Secret ဖျောက်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Desired state ကို အတိအကျ သတ်မှတ်တာပါ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Serial",
-   "question": "serial: 5 ဆိုတာ ဘာကို ဆိုလိုလဲ?",
-   "options": [
-    "Server ၅ လုံး ဖျက်တာ",
-    "Version 5",
-    "၅ မိနစ် စောင့်တာ",
-    "တစ်ခါမှာ server ၅ လုံးပဲ တစ်ပြိုင်နက် လုပ်တာ"
-   ],
-   "answer": 3,
-   "explain": "Blast radius ကန့်သတ်တဲ့ နည်းပါ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "SSH lockout",
-   "question": "SSH config ပြောင်းတဲ့ playbook ရဲ့ အထူးအန္တရာယ်က?",
-   "options": [
-    "မှားရင် ကိုယ့်ကိုယ်ကို lock out လုပ်မိပြီး ဝင်မရတော့တာ",
-    "Log ပြည့်တာ",
-    "Bill တက်တာ",
-    "Speed ကျတာ"
-   ],
-   "answer": 0,
-   "explain": "Session ဖွင့်ထားပြီး အသစ်နဲ့ စမ်းပြီးမှ ပိတ်ရပါတယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Facts",
-   "question": "Ansible facts ဆိုတာ?",
-   "options": [
-    "အမှန်တရားတွေ",
-    "Server ကနေ စုထားတဲ့ အချက်အလက် (OS, IP, CPU စသည်)",
-    "User စာရင်း",
-    "Log တွေ"
-   ],
-   "answer": 1,
-   "explain": "Condition ရေးဖို့ facts သုံးပါတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Package pinning",
-   "question": "Package version pin လုပ်ရတဲ့ အကြောင်းက?",
-   "options": [
-    "Server အားလုံး version တူပြီး မမျှော်လင့်ဘဲ မပြောင်းအောင်",
-    "နေရာ သက်သာအောင်",
-    "အခမဲ့ ရအောင်",
-    "Download မြန်အောင်"
-   ],
-   "answer": 0,
-   "explain": "Module pinning နဲ့ principle အတူတူပါ။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Number estimate",
-   "question": "Server ၂၀ လုံး လက်နဲ့ တစ်လုံး ၁၀ မိနစ်နဲ့ update လုပ်ရင် စုစုပေါင်း ဘယ်လောက် ကြာမလဲ?",
-   "options": [
-    "၂၀၀ မိနစ် (၃ နာရီကျော်)",
-    "၁၀ မိနစ်",
-    "၂၀ မိနစ်",
-    "၂ ရက်"
-   ],
-   "answer": 0,
-   "explain": "20×10=200 မိနစ်ပါ။ Ansible ဆိုရင် မိနစ်ပိုင်းပဲ ကြာပါတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "tf",
-   "topic": "True/False agent",
-   "question": "Ansible သုံးဖို့ managed node တိုင်းမှာ agent install လုပ်ရတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "SSH + Python ရှိရင် ရပါတယ်၊ agent မလိုပါ။"
-  },
-  {
-   "id": "q19",
-   "type": "tf",
-   "topic": "True/False idempotent check",
-   "question": "Playbook ဒုတိယအကြိမ် run မှာ changed=0 ဖြစ်ရင် idempotent ဖြစ်တယ်လို့ ယူဆနိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "ဒါက idempotency စစ်တဲ့ လက်တွေ့နည်းပါ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Playbook run တိုင်း config file မှာ line ထပ်တိုးနေရင် အကြောင်းရင်းက?",
-   "options": [
-    "Server ပျက်တာ",
-    "Network ပြဿနာ",
-    "Ansible bug သက်သက်",
-    "Append လုပ်တဲ့ shell task က idempotent မဖြစ်တာ"
-   ],
-   "answer": 3,
-   "explain": "lineinfile/template ပြောင်းသုံးရပါမယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Git for playbooks",
-   "question": "Playbook ကို Git ထဲ ထားရတဲ့ အကြောင်းက?",
-   "options": [
-    "အခမဲ့ storage",
-    "Server မလိုအောင်",
-    "Speed အတွက်",
-    "ပြောင်းလဲမှု မှတ်တမ်း၊ review နဲ့ rollback ရအောင်"
-   ],
-   "answer": 3,
-   "explain": "Playbook က code ဖြစ်လို့ code လို စီမံရပါတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Drift check schedule",
-   "question": "Drift ကို ပုံမှန် စစ်ဖို့ နည်းလမ်းက?",
-   "options": [
-    "Log ဖျက်တာ",
-    "User မေးတာ",
-    "Check mode နဲ့ ပုံမှန် run ပြီး changed ပေါ်ရင် alert ပေးတာ",
-    "Server restart လုပ်တာ"
-   ],
-   "answer": 2,
-   "explain": "Terraform drift detection နဲ့ အတွေးတူပါတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Become/sudo",
-   "question": "become: true ဆိုတာ ဘာလဲ?",
-   "options": [
-    "User ဖြစ်လာတာ",
-    "Sudo နဲ့ privilege တိုးပြီး task run တာ",
-    "Server ဖြစ်လာတာ",
-    "Error ဖြစ်တာ"
-   ],
-   "answer": 1,
-   "explain": "Root လိုတဲ့ task တွေအတွက် သုံးပါတယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Variable precedence intro",
-   "question": "Ansible variable တွေ နေရာအမျိုးမျိုးမှာ သတ်မှတ်နိုင်တာရဲ့ အကျိုးက?",
-   "options": [
-    "ရှုပ်ထွေးတာ သက်သက်",
-    "Speed",
-    "Environment/group အလိုက် တန်ဖိုး ခွဲနိုင်တာ",
-    "Security သက်သက်"
-   ],
-   "answer": 2,
-   "explain": "Group vars နဲ့ host vars ခွဲနိုင်ပါတယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "သင့် VPN server hardening ကို Ansible role အဖြစ် ရေးမယ်ဆိုရင် ဘာ task တွေ ပါမလဲ၊ ဘယ်ဟာက idempotent ဖြစ်ဖို့ ခက်မလဲ?",
-   "prompt": "Case Week 27 Q1: Hardening role design — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Playbook မှားရင် server အားလုံး ကျသွားနိုင်တဲ့ အန္တရာယ်ကို သင့်အခြေအနေမှာ ဘယ်လို လျှော့မလဲ? အဆင့်တွေ ရေးပါ။",
-   "prompt": "Case Week 27 Q2: Blast radius control — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "လက်နဲ့ configure လုပ်တာကနေ Ansible ပြောင်းတာရဲ့ ကုန်ကျစရိတ်နဲ့ အကျိုးကို နံပါတ်နဲ့ ခန့်မှန်းပြပါ။",
-   "prompt": "Case Week 27 Q3: Automation cost-benefit — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 27,
+  "title": "One Bad Playbook, Twenty Servers Down",
+  "subtitle": "Automation က အမှားကိုလည်း scale လုပ်ပေးတယ်",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "https://docs.ansible.com/ansible/latest/playbook_guide/playbooks_intro.html",
+  "complexity": "Medium",
+  "summary": "Server ၂၀ လုံး config drift ဖြစ်နေတာကို Ansible နဲ့ ပြင်ဖို့ ကြိုးစားရင်း idempotency မရှိတဲ့ playbook ကြောင့် အားလုံး ထိခိုက်သွားတဲ့ realistic scenario ပါ။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "What Happened",
+        [
+          "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုမှာ server ၂၀ လုံး ရှိပြီး တစ်ခုချင်းစီကို လက်နဲ့ SSH ဝင်ပြီး configure လုပ်နေတယ်။ အချိန်ကြာလာတော့ server တွေက တစ်ခုနဲ့တစ်ခု မတူတော့ဘူး — တချို့မှာ package version အသစ်၊ တချို့မှာ အဟောင်း၊ firewall rule တွေလည်း မတူ၊ တစ်လုံးမှာဆို SSH password login ဖွင့်ထားတာ ဘယ်သူမှ မမှတ်မိတော့ဘူး။ ဒါကို configuration drift လို့ ခေါ်ပြီး 'snowflake server' ပြဿနာပါ — server တစ်လုံးပျက်ရင် အတူတူ ပြန်ဆောက်ဖို့ မဖြစ်နိုင်တော့ဘူး။",
+          "Ansible playbook ရေးပြီး အားလုံးကို တစ်ပုံစံတည်း လုပ်ဖို့ ဆုံးဖြတ်တယ်။ ဒါပေမယ့် ပထမ playbook မှာ idempotency မရှိတဲ့ task တွေ ပါတယ် — shell command နဲ့ config file ကို append လုပ်နေတာမျိုး၊ run တိုင်း line အသစ် ထပ်တိုးနေတယ်။ နောက်ပြီး handler မသုံးဘဲ service ကို အမြဲ restart လုပ်နေတယ်။ Playbook ကို production server ၂၀ လုံးလုံးမှာ တစ်ပြိုင်နက် run လိုက်တော့ config မှားတဲ့ server တွေမှာ service ကျသွားပြီး အားလုံး တစ်ပြိုင်နက် ထိခိုက်သွားတယ်။",
+          "အဓိက သင်ခန်းစာက automation က အမှားကိုလည်း scale လုပ်ပေးတယ်ဆိုတာပါ။ လက်နဲ့ လုပ်ရင် server တစ်လုံး မှားမယ်၊ playbook မှားရင် server ၂၀ လုံး တစ်ပြိုင်နက် မှားမယ်။ ဒါကြောင့် automation မှာ စမ်းသပ်မှု၊ အဆင့်ခွဲမှု (canary) နဲ့ idempotency က မဖြစ်မနေ လိုတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Timeline",
+        [
+          "Month 1–6 — Server ၂၀ လုံးကို လက်နဲ့ configure လုပ်တယ်၊ တစ်ခုချင်းစီ တဖြည်းဖြည်း ကွဲလာတယ်",
+          "Day 1 — Security audit မှာ server တစ်လုံးမှာ password login ဖွင့်ထားတာ တွေ့တယ်၊ ဘယ်သူ ဖွင့်ခဲ့လဲ မသိဘူး",
+          "Day 2 — Ansible playbook ရေးတယ်၊ lab မှာ server တစ်လုံးနဲ့ပဲ စမ်းတယ်",
+          "Day 3 — Playbook ကို prod ၂၀ လုံးလုံးမှာ run တယ်၊ config template မှားလို့ ၆ လုံးမှာ service ကျသွားတယ်",
+          "Day 3 — Playbook ပြန်ပြင်ပြီး run တော့ append task ကြောင့် config file မှာ line တွေ ထပ်တိုးနေတာ တွေ့တယ်",
+          "Day 5 — Playbook ကို idempotent ဖြစ်အောင် ပြင်တယ်၊ --check mode နဲ့ အရင် စမ်းတဲ့ အကျင့် စတယ်၊ server အုပ်စုခွဲပြီး အဆင့်ဆင့် run တဲ့ စနစ် ထားတယ်"
+        ]
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "How to Approach",
+        [
+          "အရင်ဆုံး လက်ရှိ အခြေအနေကို စာရင်းလုပ်ပါ — server တစ်ခုချင်းစီမှာ ဘာတွေ ကွာနေလဲ။ Ansible ရဲ့ setup module / facts နဲ့ အချက်အလက် စုနိုင်တယ်။ ဘာရှိလဲ မသိဘဲ တစ်ပုံစံတည်း လုပ်ဖို့ ကြိုးစားရင် အရေးကြီးတဲ့ ကွာခြားချက်တွေကို ဖျက်မိမယ်။",
+          "ဒုတိယ၊ playbook ကို အန္တရာယ် အနည်းဆုံး နည်းနဲ့ စမ်းပါ — lab server၊ ပြီးရင် prod တစ်လုံး (canary)၊ ပြီးမှ အုပ်စုလိုက်။ --check --diff mode က တကယ် မပြောင်းဘဲ ဘာပြောင်းမလဲ ပြပေးတယ်။",
+          "တတိယ၊ idempotency ကို စစ်ပါ — playbook ကို နှစ်ခါ run ပြီး ဒုတိယအကြိမ်မှာ changed=0 ဖြစ်ရမယ်။ မဖြစ်ရင် task တစ်ခုခုက idempotent မဖြစ်ဘူးဆိုတဲ့ အဓိပ္ပာယ်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Study and Investigate",
+        [
+          "Ansible mechanism — control node ကနေ SSH နဲ့ managed node တွေကို ဆက်ပြီး module တွေကို ပို့ပြီး run တာပါ။ Agent မလိုဘူး၊ Python ရှိရင် ရတယ်။ Inventory က server စာရင်းနဲ့ အုပ်စုခွဲတာ၊ playbook က လုပ်ရမယ့် task စာရင်း၊ role က ပြန်သုံးနိုင်တဲ့ ထုပ်ပိုးမှုပါ။",
+          "Idempotency ဆိုတာ တစ်ခါ run တာနဲ့ ဆယ်ခါ run တာ ရလဒ် အတူတူ ဖြစ်တာပါ။ Declarative module တွေ (package state=present၊ lineinfile၊ template) က idempotent ဖြစ်တယ် — လိုချင်တဲ့ အခြေအနေကို ပြောပြီး Ansible က လိုမှ ပြောင်းတယ်။ Shell/command module က imperative ဖြစ်ပြီး Ansible က ရလဒ်ကို မသိလို့ အမြဲ changed လို့ ပြတယ်၊ append လုပ်ရင် ထပ်တိုးနေမယ်။",
+          "Handler mechanism — config ပြောင်းမှသာ service restart လုပ်ဖို့ notify သုံးတာပါ။ အမြဲ restart လုပ်ရင် မလိုအပ်တဲ့ downtime ဖြစ်ပြီး user ထိခိုက်တယ်။ Template module က file ကို တစ်ခုလုံး အစားထိုးတာမို့ append ပြဿနာ မရှိဘဲ diff ကိုလည်း မြင်ရတယ်။",
+          "Check mode နဲ့ diff — --check က dry run၊ --diff က ဘာပြောင်းမလဲ ပြတယ်။ ဒါပေမယ့် shell task တွေက check mode မှာ အလုပ်မလုပ်တာ များလို့ idempotent module သုံးမှ check mode က အဓိပ္ပာယ် ရှိတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Evaluate the Options",
+        [
+          "Option A — လက်နဲ့ ဆက်လုပ်တာ။ Server ၂၀ လုံးမှာ package တစ်ခု update လုပ်ရင် တစ်လုံးကို ၁၀ မိနစ်နဲ့ ၂၀၀ မိနစ် ကြာမယ်၊ အမှားလည်း ပါမယ်၊ မှတ်တမ်းလည်း မရှိဘူး။ Scale မဖြစ်ဘူး။",
+          "Option B — Ansible playbook ကို တစ်ပြိုင်နက် အားလုံးမှာ run တာ။ မြန်တယ်၊ ဒါပေမယ့် မှားရင် အားလုံး တစ်ပြိုင်နက် ကျမယ်။ Blast radius အကြီးဆုံးပါ။",
+          "Option C — Ansible + အဆင့်ခွဲမှု (lab → canary ၁ လုံး → အုပ်စုလိုက်) + check mode + idempotency စစ်ဆေးမှု။ အချိန် နည်းနည်း ပိုကြာပေမယ့် အမှားကို server တစ်လုံးမှာပဲ ဖမ်းမိတယ်။ Automation ရဲ့ အကျိုးကို အန္တရာယ် ထိန်းချုပ်ပြီး ရတာမို့ C က မှန်ပါတယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "The Solution",
+        [
+          "Playbook ကို ပြန်ရေးတယ် — shell append အစား template/lineinfile သုံးတယ်၊ package ကို state=present နဲ့ version pin လုပ်တယ်၊ service restart ကို handler ပြောင်းတယ်။ Hardening task တွေ (SSH key only၊ firewall၊ fail2ban) ကို role အဖြစ် ထုပ်ပြီး server အသစ်တိုင်းမှာ အတူတူ ရအောင် လုပ်တယ်။",
+          "Run တဲ့ စနစ်ကို ပြင်တယ် — အရင် --check --diff၊ ပြီးရင် lab၊ ပြီးရင် prod canary တစ်လုံး၊ metric/log ကြည့်ပြီးမှ ကျန်တာတွေ အုပ်စုလိုက် (serial: 5 လို ကန့်သတ်ချက်) run တယ်။ Playbook ကို Git ထဲ ထားပြီး ပြောင်းလဲမှုတိုင်းကို PR review လုပ်တယ်။",
+          "Drift ကာကွယ်ဖို့ playbook ကို ပုံမှန် (ဥပမာ အပတ်တိုင်း) check mode နဲ့ run ပြီး changed ပေါ်ရင် alert ပေးတယ်။ လက်နဲ့ ပြင်ထားတာရှိရင် မြင်ရမယ်။ ဒါက Terraform drift detection နဲ့ အတွေးအခေါ် အတူတူပဲ — code က အမှန်တရား ဖြစ်ရမယ်။"
+        ]
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Why This Solution",
+        [
+          "နံပါတ်နဲ့ ကြည့်ရင် — လက်နဲ့ server ၂၀ လုံး update လုပ်တာ ၃ နာရီခန့် ကြာပြီး အမှား ပါနိုင်ခြေ မြင့်တယ်။ Ansible နဲ့ ဆိုရင် playbook ရေးတာ ပထမအကြိမ် ၁ နာရီ၊ run တာ ၅ မိနစ်။ ဒုတိယအကြိမ်ကနေ အမြတ် ထွက်ပြီ။ ဒါပေမယ့် မှားတဲ့ playbook က server ၂၀ လုံး တစ်ပြိုင်နက် ချပစ်နိုင်လို့ canary အဆင့်က မဖြစ်မနေ လိုတယ် — ၅ မိနစ် ပိုကြာတာက နာရီချီ downtime နဲ့ လဲရတာ တန်တယ်။",
+          "Idempotency က ယုံကြည်မှုရဲ့ အခြေခံပါ။ နှစ်ခါ run လို့ changed=0 ဖြစ်မှ playbook ကို စိတ်ချလက်ချ ပုံမှန် run နိုင်မယ်။ Idempotent မဖြစ်ရင် run တိုင်း system က တဖြည်းဖြည်း ပျက်လာမယ် (config file မှာ line တွေ စုလာတာမျိုး)။",
+          "Failure mode — Ansible က SSH ကို မှီခိုလို့ network/SSH ပျက်ရင် playbook run မရဘူး။ ဒါကြောင့် SSH config ပြောင်းတဲ့ task တွေကို အထူး သတိထားရတယ် — မှားရင် ကိုယ့်ကိုယ်ကို lock out လုပ်မိမယ်။ အမြဲ session တစ်ခု ဖွင့်ထားပြီး အသစ် session နဲ့ စမ်းပြီးမှ ပိတ်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root Cause and Lessons",
+        [
+          "Root cause က နှစ်ခုပါ — (၁) လက်နဲ့ configure လုပ်တာကြောင့် drift စုလာတာ၊ (၂) automation ကို စမ်းသပ်မှု/အဆင့်ခွဲမှု မရှိဘဲ scale လုပ်လိုက်တာ။ Automation က ပြဿနာကို ဖြေရှင်းပေးပေမယ့် သူကိုယ်တိုင်လည်း အန္တရာယ် အသစ် ယူလာတယ်။",
+          "သင်ခန်းစာများ — declarative module သုံးပါ၊ shell ကို နောက်ဆုံးမှ သုံးပါ။ Idempotency ကို နှစ်ခါ run ပြီး စစ်ပါ။ Check mode + canary + အုပ်စုခွဲပြီး run ပါ။ Handler နဲ့ မလိုအပ်တဲ့ restart ရှောင်ပါ။ Playbook ကို code လို Git ထဲ ထားပြီး review လုပ်ပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "What Would Harry Ask?",
+        [
+          "Playbook ကို နှစ်ခါ run ရင် ဘာဖြစ်မလဲ၊ ဘာကြောင့် အဲဒါ အရေးကြီးလဲ — idempotency ကို mechanism အနေနဲ့ နားလည်မှု စစ်တာပါ။",
+          "Server ၂၀ လုံးလုံးမှာ တစ်ပြိုင်နက် run တာရဲ့ blast radius က ဘယ်လောက်လဲ၊ ဘယ်လို လျှော့မလဲ — automation အန္တရာယ်ကို နံပါတ်နဲ့ တွေးခိုင်းတာပါ။",
+          "Shell module သုံးတာနဲ့ declarative module သုံးတာ ဘာကွာလဲ၊ check mode မှာ ဘာဖြစ်လဲ — tool ရဲ့ mechanism ကို မေးတာပါ။",
+          "SSH config ပြောင်းတဲ့ playbook မှားရင် ဘာဖြစ်မလဲ၊ lock out မဖြစ်အောင် ဘယ်လိုလုပ်မလဲ — failure mode ကြိုတွေးခိုင်းတာပါ။"
+        ]
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "In Your World",
+        [
+          "William ရဲ့ VPN server တွေ တိုးလာရင် (Singapore အပြင် နောက်ထပ် region တွေ) Ansible က hardening ကို တစ်ပုံစံတည်း ထားပေးနိုင်တယ် — SSH key only၊ firewall၊ xray config template စတာတွေပါ။ Server အသစ် တစ်လုံး ထည့်ရင် playbook run လိုက်ရုံနဲ့ အသင့် ဖြစ်မယ်။",
+          "ကျောင်း system တွေမှာလည်း computer lab စက်တွေကို တစ်ပုံစံတည်း configure လုပ်ဖို့ Ansible အတွေးအခေါ် အသုံးဝင်တယ်။ အဓိကက 'လက်နဲ့ တစ်ခုချင်း' ကနေ 'code နဲ့ အားလုံး တစ်ပုံစံတည်း' ဆိုတဲ့ ပြောင်းလဲမှုပါ — ဒါပေမယ့် canary အဆင့်ကို မကျော်ပါနဲ့။"
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Ansible mechanism",
+      "question": "Ansible က server ၂၀ လုံးကို SSH နဲ့ ဆက်တယ်။ SSH config ကို ပြောင်းတဲ့ playbook က မှားရင် ဘာကြောင့် အထူး အန္တရာယ် ရှိလဲ?",
+      "options": [
+        "Bill တက်လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Log ပြည့်လို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ကိုယ့်ကိုယ်ကို lock out လုပ်မိပြီး Ansible ကိုယ်တိုင် ပြန်ဝင်မရတော့လို့ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Speed ကျလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Ansible က SSH ကို မှီခိုလို့ SSH မှားရင် ပြင်လမ်း ပျောက်တယ်။",
+      "optionExplains": [
+        "Cost က အဓိက မဟုတ်ဘူး။ Cost က cloud case မှာ အသုံးဝင်တယ်။",
+        "Log က သီးခြား ပြဿနာပါ။ Log rotation က disk case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — session တစ်ခု ဖွင့်ထားပြီး အသစ် session နဲ့ စမ်းပြီးမှ ပိတ်ရတဲ့ အကြောင်းရင်းပဲ။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Parallelism က run time case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Inventory",
+      "question": "Inventory မှာ server တွေကို web/db အုပ်စု ခွဲထားတယ်။ Playbook က web အုပ်စုကိုပဲ run ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Web server တွေပဲ ထိပြီး DB server တွေ မထိဘူး — blast radius ကန့်သတ်နိုင်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Server အားလုံး ထိမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Inventory က အလိုအလျောက် ပြောင်းမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "DB က web ဖြစ်သွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Inventory အုပ်စုက ပစ်မှတ်ကို ကန့်သတ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — canary/serial နဲ့ ပေါင်းရင် အမှားကို အုပ်စု သေးသေးမှာပဲ ဖမ်းနိုင်တယ်။",
+        "အုပ်စု သတ်မှတ်ထားလို့ အားလုံး မထိဘူး။ All hosts က hardening case မှာ အသုံးဝင်တယ်။",
+        "Inventory က ကိုယ် ရေးတာပါ။ Dynamic inventory က cloud case မှာ အသုံးဝင်တယ်။",
+        "Role က မပြောင်းဘူး။ Role က reuse case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Idempotency",
+      "question": "Playbook ကို နှစ်ခါ run တယ်။ ပထမအကြိမ် changed=5၊ ဒုတိယအကြိမ် changed=0 ဖြစ်တယ်။ ဒါက ဘာကို ပြလဲ?",
+      "options": [
+        "Playbook ပျက်နေတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Check mode ဖြစ်နေတယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Server တွေ ကျသွားတယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Idempotent ဖြစ်တယ် — လိုချင်တဲ့ အခြေအနေ ရောက်ပြီးရင် ထပ်မပြောင်းဘူး — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "ဒုတိယအကြိမ် changed=0 က idempotency စစ်ဆေးမှုပါ။",
+      "optionExplains": [
+        "ပျက်တာ မဟုတ်ဘူး၊ ကောင်းတဲ့ လက္ခဏာပါ။ Error စစ်တာက failed task case မှာ အသုံးဝင်တယ်။",
+        "Check mode က တကယ် မပြောင်းဘူး။ Check mode က dry run case မှာ အသုံးဝင်တယ်။",
+        "Server က ကျန်းမာတယ်။ Health check က service case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် playbook ကို စိတ်ချ ပုံမှန် run နိုင်တာပဲ။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Declarative vs imperative",
+      "question": "Shell task က 'echo line >> config' လုပ်တယ်၊ lineinfile က line ရှိမရှိ စစ်ပြီး ထည့်တယ်။ Check mode မှာ ဘယ်ဟာ အဓိပ္ပာယ် ရှိလဲ?",
+      "options": [
+        "Shell — command ကို ပြတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Lineinfile — declarative မို့ ဘာပြောင်းမလဲ ကြိုပြနိုင်ပြီး idempotent ဖြစ်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "နှစ်ခုလုံး အတူတူ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ဘယ်ဟာမှ check mode မရဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Declarative module က check mode နဲ့ idempotency နှစ်ခုလုံး ပေးတယ်။",
+      "optionExplains": [
+        "Shell က check mode မှာ skip ဖြစ်တတ်တယ်။ Shell က declarative module မရှိတဲ့ case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — case ရဲ့ append ပြဿနာကို lineinfile/template က ဖြေရှင်းတာပဲ။",
+        "ကွာခြားချက် ကြီးတယ်။ Shell က နောက်ဆုံး ရွေးချယ်မှု case မှာ အသုံးဝင်တယ်။",
+        "Declarative module တွေ check mode ရတယ်။ Check mode က dry run case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Shell append problem",
+      "question": "Config file မှာ line တွေ ထပ်တိုးနေပြီး service က config မှားလို့ ကျတယ်။ အကြောင်းရင်း အဖြစ်နိုင်ဆုံးက?",
+      "options": [
+        "Server ပျက်တာ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Network ပြဿနာ — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Append လုပ်တဲ့ shell task က run တိုင်း line ထပ်ထည့်နေတာ — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Ansible bug သက်သက် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ"
+      ],
+      "answer": 2,
+      "explain": "Non-idempotent append က file ကို တဖြည်းဖြည်း ပျက်စေတယ်။",
+      "optionExplains": [
+        "Server က config ကြောင့် ကျတာပါ။ Hardware စစ်တာက disk error case မှာ အသုံးဝင်တယ်။",
+        "Network က line ထပ်တိုးတာနဲ့ မဆိုင်ဘူး။ Network စစ်တာက SSH fail case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — Day 3 မှာ တွေ့ခဲ့တဲ့ ပြဿနာက ဒါပဲ၊ template/lineinfile နဲ့ ပြင်ရတယ်။",
+        "Task design က အကြောင်းရင်းပါ။ Bug report က tool error case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Handler",
+      "question": "Config ပြောင်းတိုင်း service restart လုပ်ဖို့ handler သုံးတယ်။ Config မပြောင်းတဲ့ run မှာ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Restart မဖြစ်ဘူး — notify မရလို့ မလိုအပ်တဲ့ downtime မရှိဘူး — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Service က အမြဲ restart ဖြစ်မယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Service ကျသွားမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Playbook fail ဖြစ်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 0,
+      "explain": "Handler က ပြောင်းမှသာ restart လုပ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါက idempotency နဲ့ တွဲပြီး playbook ကို ဘေးကင်းစေတယ်။",
+        "အမြဲ restart က handler မသုံးတဲ့ case ပါ။ Always restart က အရေးပေါ် case မှာ ဖြစ်နိုင်တယ်။",
+        "Service က ဆက် run တယ်။ Health check က service case မှာ အသုံးဝင်တယ်။",
+        "Fail မဖြစ်ဘူး။ Error handling က task fail case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Check mode",
+      "question": "--check --diff နဲ့ run တော့ shell task က 'skipped' ပြတယ်။ ဒါက ဘာကို ပြောလဲ?",
+      "options": [
+        "Shell task က လုံခြုံတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Diff က အမြဲ ပြည့်စုံတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Server က ကျသွားတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Check mode က shell ရဲ့ ရလဒ်ကို မခန့်မှန်းနိုင်လို့ dry run က မပြည့်စုံဘူး၊ declarative module လိုတယ် — ဆိုတဲ့ အချက်က အဓိကပဲ"
+      ],
+      "answer": 3,
+      "explain": "Shell task က check mode ရဲ့ အားနည်းချက်ပါ။",
+      "optionExplains": [
+        "Skip ဖြစ်တာက လုံခြုံတာ မဟုတ်ဘူး။ Shell က နောက်ဆုံး case မှာ အသုံးဝင်တယ်။",
+        "Shell ပါရင် diff မပြည့်စုံဘူး။ Diff က template case မှာ အသုံးဝင်တယ်။",
+        "Server က မပြောင်းဘူး။ Check mode က dry run case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် declarative module သုံးမှ check mode က အဓိပ္ပာယ် ရှိတာပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Canary for Ansible",
+      "question": "Playbook ကို lab တစ်လုံးမှာ စမ်းပြီး prod ၂၀ လုံးလုံး တန်း run တယ်။ ၆ လုံး ကျသွားတယ်။ ဘာအဆင့် ကျော်ခဲ့တာလဲ?",
+      "options": [
+        "Git commit အဆင့် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Canary (prod တစ်လုံး) နဲ့ အုပ်စုလိုက် serial run အဆင့် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Backup အဆင့် သက်သက် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "DNS အဆင့် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 1,
+      "explain": "Canary က အမှားကို တစ်လုံးမှာပဲ ဖမ်းတယ်။",
+      "optionExplains": [
+        "Git က မှတ်တမ်းအတွက်ပါ။ Git က review case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — lab က prod drift ကို မပြနိုင်လို့ canary က လိုတယ်၊ blast radius က ၂၀ လုံးကနေ ၁ လုံး ဖြစ်သွားမယ်။",
+        "Backup က ကောင်းပေမယ့် အဓိက ကျော်ခဲ့တာ မဟုတ်ဘူး။ Backup က recovery case မှာ အသုံးဝင်တယ်။",
+        "DNS က မဆိုင်ဘူး။ DNS က resolution case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Config drift",
+      "question": "Server ၂၀ လုံးမှာ package version မတူ၊ firewall rule မတူ၊ တစ်လုံးမှာ password login ဖွင့်ထားတယ်။ ဒါက ဘာပြဿနာလဲ၊ ဘယ်လို စဖြေရှင်းမလဲ?",
+      "options": [
+        "Server နှေးတာ၊ restart လုပ်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Network ပြဿနာ၊ cable စစ်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Configuration drift/snowflake — facts စုပြီး လက်ရှိ အခြေအနေကို စာရင်းလုပ်ပြီးမှ တစ်ပုံစံတည်း လုပ်မယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Code ဟောင်းတာ၊ Git pull လုပ်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Drift ကို အရင် မြင်အောင် လုပ်ပြီးမှ ပြင်ရတယ်။",
+      "optionExplains": [
+        "Restart က drift ကို မဖြေရှင်းဘူး။ Restart က service hang case မှာ အသုံးဝင်တယ်။",
+        "Cable က မဆိုင်ဘူး။ Network စစ်တာက connectivity case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဘာကွာနေလဲ မသိဘဲ တစ်ပုံစံတည်း လုပ်ရင် အရေးကြီးတဲ့ ကွာခြားချက် ပျောက်နိုင်တယ်။",
+        "Git က playbook အတွက်ပါ။ Git က version case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Snowflake server",
+      "question": "Snowflake server တစ်လုံး ပျက်သွားတယ်။ Playbook မရှိဘူး။ ပြန်ဆောက်ဖို့ ဘာကြောင့် ခက်တာလဲ?",
+      "options": [
+        "ဘယ်လို configure လုပ်ထားလဲ မှတ်တမ်း မရှိလို့ အတူတူ ပြန်လုပ်ဖို့ မဖြစ်နိုင်ဘူး — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Server က ဈေးကြီးလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "IP က ပြောင်းသွားလို့ သက်သက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "DNS က မသိလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "မှတ်တမ်း မရှိတဲ့ config က ပြန်ဆောက်လို့ မရဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် config ကို code (playbook/role) အဖြစ် ထားရတာပဲ။",
+        "Cost က အဓိက မဟုတ်ဘူး။ Cost က budget case မှာ အသုံးဝင်တယ်။",
+        "IP က ပြဿနာ တစ်ခု ဖြစ်နိုင်ပေမယ့် အဓိကက config မှတ်တမ်းပါ။ IP စီစဉ်တာက network case မှာ အသုံးဝင်တယ်။",
+        "DNS က နာမည်ပဲ။ DNS က resolution case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Role",
+      "question": "Hardening (SSH key only၊ firewall၊ fail2ban) ကို role အဖြစ် ထုပ်ထားတယ်။ Server အသစ် ထည့်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "လက်နဲ့ အကုန် ပြန်လုပ်ရမယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Firewall က အလိုအလျောက် ဖွင့်မယ် — ဒီ အခြေအနေမှာ ဒါက အသင့်တော်ဆုံး ရွေးချယ်မှုပဲ",
+        "Role က server ကို အလိုအလျောက် ဆောက်ပေးမယ် — case ရဲ့ အခြေအနေနဲ့ ကိုက်ညီတဲ့ အဖြေပဲ",
+        "Role ကို run လိုက်ရုံနဲ့ တူညီတဲ့ hardening ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ"
+      ],
+      "answer": 3,
+      "explain": "Role က ပြန်သုံးနိုင်တဲ့ ထုပ်ပိုးမှုပါ။",
+      "optionExplains": [
+        "လက်နဲ့ လုပ်တာက drift ဖြစ်စေတယ်။ Manual က တစ်ခါသုံး case မှာ ရတယ်။",
+        "Role run မှ ဖြစ်မယ်။ Firewall က security case မှာ အသုံးဝင်တယ်။",
+        "Role က configure လုပ်တာပဲ၊ provision မလုပ်ဘူး။ Terraform က provisioning case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါက snowflake ပြဿနာရဲ့ ဖြေရှင်းနည်းပဲ။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Template module",
+      "question": "Template module နဲ့ config file ကို တစ်ခုလုံး အစားထိုးတယ်။ Append ထက် ဘာကောင်းပြီး ဘာသတိထားရမလဲ?",
+      "options": [
+        "File သေးသွားတယ် သက်သက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "လိုချင်တဲ့ အခြေအနေ အတိအကျ ဖြစ်ပြီး diff မြင်ရတယ်၊ ဒါပေမယ့် လက်နဲ့ ပြင်ထားတာတွေ ပျောက်သွားနိုင်လို့ အရင် စစ်ရမယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Secret အလိုအလျောက် ဖျောက်တယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Check mode မလိုတော့ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Template က declarative ဖြစ်ပေမယ့် လက်နဲ့ ပြင်ထားတာကို ဖျက်နိုင်တယ်။",
+      "optionExplains": [
+        "အရွယ်က အဓိက မဟုတ်ဘူး။ File size က disk case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် --check --diff နဲ့ အရင် ကြည့်ရတာပဲ။",
+        "Secret က သီးခြား စီမံရတယ်။ Vault က secret case မှာ အသုံးဝင်တယ်။",
+        "Check mode က ဆက်လိုတယ်။ Check mode က dry run case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Serial",
+      "question": "serial: 5 ထားပြီး server ၂၀ လုံးကို run တယ်။ ပထမ အုပ်စု ၅ လုံးမှာ error တက်ရင် ဘာဖြစ်သင့်လဲ?",
+      "options": [
+        "ကျန် ၁၅ လုံး ဆက် run မယ် အလိုအလျောက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Server ၅ လုံး ပျက်သွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ရပ်ပြီး စစ်သင့်တယ် — error က ကျန်တာတွေမှာလည်း ဖြစ်နိုင်လို့ blast radius ကို ၅ လုံးမှာပဲ ကန့်သတ်ထားတာ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Inventory က ပြောင်းသွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Serial က အမှားကို အုပ်စု သေးသေးမှာ ကန့်သတ်တယ်။",
+      "optionExplains": [
+        "ဆက် run ရင် ၂၀ လုံးလုံး ထိနိုင်တယ်။ ဆက် run တာက error က သီးခြား case မှာ ရနိုင်တယ်။",
+        "Error က service ကျတာပဲ ဖြစ်နိုင်တယ်။ Recovery က backup case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါက Option C ရဲ့ အဆင့်ခွဲမှု principle ပဲ။",
+        "Inventory က မပြောင်းဘူး။ Inventory က အုပ်စု case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "SSH lockout",
+      "question": "SSH port ကို 22 ကနေ 2222 ပြောင်းတဲ့ playbook ကို run တယ်။ Firewall က 2222 ကို မဖွင့်ထားဘူး။ ဘာဖြစ်မလဲ?",
+      "options": [
+        "SSH restart ပြီးရင် ဝင်မရတော့ဘူး — lock out ဖြစ်မယ်၊ firewall ကို အရင် ဖွင့်ရမယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "SSH က port နှစ်ခုလုံး နားထောင်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "Ansible က အလိုအလျောက် ပြင်ပေးမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "DNS က port ကို ပြောင်းပေးမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 0,
+      "explain": "SSH ပြောင်းလဲမှုမှာ အစဉ် အရေးကြီးတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် session ဖွင့်ထားပြီး အသစ် session စမ်းရတာပဲ။",
+        "Config က port တစ်ခုပဲ သတ်မှတ်ထားတယ်။ Dual port က transition case မှာ အသုံးဝင်တယ်။",
+        "Ansible က SSH မရရင် ဝင်မရဘူး။ Ansible က configure case မှာ အသုံးဝင်တယ်။",
+        "DNS က port မပြောင်းဘူး။ DNS က resolution case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Facts",
+      "question": "Facts က server က OS/IP/CPU အချက်အလက် စုပေးတယ်။ Playbook မှာ facts ကို ဘာအတွက် သုံးမလဲ?",
+      "options": [
+        "Log သိမ်းဖို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Bill တွက်ဖို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "User စာရင်း လုပ်ဖို့ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "OS အလိုက် package နာမည်/လမ်းကြောင်း ကွာတာကို condition နဲ့ ခွဲဖို့ — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Facts က server အလိုက် ဆုံးဖြတ်ချက် ချစေတယ်။",
+      "optionExplains": [
+        "Log က သီးခြားပါ။ Log က debug case မှာ အသုံးဝင်တယ်။",
+        "Bill က cloud case ပါ။ Cost က budget case မှာ အသုံးဝင်တယ်။",
+        "User က variable နဲ့ စီမံတယ်။ Variable က config case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — drift စာရင်းလုပ်ရာမှာလည်း facts က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Package pinning",
+      "question": "Package ကို state=latest ထားတယ်။ Playbook run တိုင်း version အသစ် တက်လာနိုင်တယ်။ ပြဿနာက?",
+      "options": [
+        "ဘာပြဿနာမှ မရှိဘူး — အသစ်က အမြဲ ကောင်းတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Server တွေ version မတူဖြစ်ပြီး မမျှော်လင့်တဲ့ ပြောင်းလဲမှု ဖြစ်နိုင်လို့ version pin လုပ်သင့်တယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Download မြန်လာမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Disk ပြည့်သွားမယ် သက်သက် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Pin မလုပ်ရင် ပြောင်းလဲမှုက ထိန်းချုပ်မရဘူး။",
+      "optionExplains": [
+        "အသစ်က bug ပါနိုင်တယ်။ Latest က dev case မှာ အသုံးဝင်နိုင်တယ်။",
+        "မှန်တယ် — Terraform module pin principle နဲ့ အတူတူပဲ၊ upgrade က တမင် ဆုံးဖြတ်ချက် ဖြစ်ရမယ်။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Cache က download case မှာ အသုံးဝင်တယ်။",
+        "Disk က နောက်ဆက်တွဲပဲ။ Disk စစ်တာက space case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Number estimate",
+      "question": "လက်နဲ့ လုပ်ရင် အမှားက server ၁ လုံး ထိတယ်၊ playbook မှားရင် ၂၀ လုံး ထိနိုင်တယ်။ Canary ၁ လုံး ထားရင် blast radius က ဘယ်လို ပြောင်းလဲ?",
+      "options": [
+        "၂၀ လုံး အတိုင်းပဲ — automation က အမှားကို scale လုပ်လို့ — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "၀ လုံး ဖြစ်သွားတယ် — canary က အမှား တားတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "အမှားကို ၁ လုံးမှာပဲ ဖမ်းနိုင်လို့ လက်နဲ့ လုပ်တဲ့ အန္တရာယ်နဲ့ တူသွားပြီး speed အကျိုး ကျန်တယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "၅ လုံး ဖြစ်သွားတယ် — serial ကြောင့် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Canary က automation ရဲ့ blast radius ကို ကန့်သတ်တယ်။",
+      "optionExplains": [
+        "Canary မရှိရင်တော့ ၂၀ လုံးပဲ။ တန်း run တာက lab case မှာ ရတယ်။",
+        "Canary ကိုယ်တိုင် ထိနိုင်တယ်။ Canary က အမှား ဖမ်းတဲ့ case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါက Option C ရဲ့ အနှစ်သာရပဲ၊ automation အကျိုးကို အန္တရာယ် ထိန်းပြီး ရတာ။",
+        "၅ လုံးက serial: 5 case ပါ။ Serial က အုပ်စုလိုက် run တဲ့ case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "True/False agent",
+      "question": "Ansible သုံးဖို့ managed node တိုင်းမှာ agent install လုပ်ရတယ်လို့ ထင်တယ်။ တကယ်တော့?",
+      "options": [
+        "မှားတယ် — SSH + Python ရှိရင် ရတယ်၊ agent မလိုဘူး — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "မှန်တယ် — agent လိုတယ် — လက်ရှိ အခြေအနေ၊ နံပါတ်တွေနဲ့ timeline အရ ဒါက အမှန်ဆုံး ဆုံးဖြတ်ချက်ပဲ",
+        "Agent က control node မှာပဲ လိုတယ် — case ထဲက အချက်အလက်တွေအရ ဒါက အဓိက အကြောင်းရင်းပဲ",
+        "Agent က DB server မှာပဲ လိုတယ် — case ထဲက အချက်အလက်တွေအရ ဒါက အဓိက အကြောင်းရင်းပဲ"
+      ],
+      "answer": 0,
+      "explain": "Ansible က agentless ပါ။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါက Ansible ကို စတင်ရ လွယ်စေတဲ့ အချက်ပဲ။",
+        "Agent လိုတာက တခြား tool တွေပါ။ Agent-based က monitoring case မှာ အသုံးဝင်တယ်။",
+        "Control node မှာ Ansible ကိုယ်တိုင် ရှိတယ်။ Control node က run တဲ့ case မှာ အသုံးဝင်တယ်။",
+        "DB လည်း SSH နဲ့ပဲ။ DB management က backup case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "True/False idempotent check",
+      "question": "Playbook ဒုတိယအကြိမ် changed=0 ဖြစ်ပေမယ့် service က config မှားလို့ ကျနေတယ်။ Idempotent ဖြစ်တိုင်း မှန်တယ်လို့ ပြောလို့ရလား?",
+      "options": [
+        "ရတယ် — changed=0 က မှန်တာ သေချာတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မရဘူး — changed=0 က အမြဲ မှားတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "ရတယ် — service က အလိုအလျောက် တက်လာမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "မရဘူး — idempotent က တည်ငြိမ်တာပဲ ပြတယ်၊ config ကိုယ်တိုင် မှန်မမှန်က သီးခြား စစ်ရမယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Idempotency နဲ့ correctness က မတူဘူး။",
+      "optionExplains": [
+        "မှားတဲ့ အခြေအနေမှာလည်း တည်ငြိမ်နိုင်တယ်။ changed=0 က idempotency case မှာ အသုံးဝင်တယ်။",
+        "changed=0 က ကောင်းတဲ့ လက္ခဏာပါ။ Check mode က dry run case မှာ အသုံးဝင်တယ်။",
+        "Service က config ပြင်မှ တက်မယ်။ Handler က restart case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — canary မှာ service ကျန်းမာမှု စစ်ရတဲ့ အကြောင်းရင်းပဲ။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "Playbook run တိုင်း config line ထပ်တိုးနေတယ်။ Template ပြောင်းလိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Line တွေ ဆက်တိုးနေမယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "File က သတ်မှတ်ထားတဲ့ အတိုင်း အတိအကျ ဖြစ်ပြီး ထပ်တိုးတာ ရပ်သွားမယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "Service က အလိုအလျောက် restart ဖြစ်မယ် အမြဲ — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Server က reboot ဖြစ်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 1,
+      "explain": "Template က file အခြေအနေကို သတ်မှတ်တယ်။",
+      "optionExplains": [
+        "Template က အစားထိုးတာမို့ မတိုးတော့ဘူး။ Append က log file case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါက case ရဲ့ ဖြေရှင်းနည်းပဲ၊ diff လည်း မြင်ရတယ်။",
+        "Handler ရှိမှ restart ဖြစ်မယ်။ Handler က config change case မှာ အသုံးဝင်တယ်။",
+        "Reboot က သီးခြား task ပါ။ Reboot က kernel update case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Git for playbooks",
+      "question": "Playbook ကို Git ထဲ ထားပြီး PR review လုပ်တယ်။ ဒါက ဘယ် အန္တရာယ်ကို လျှော့လဲ?",
+      "options": [
+        "Server ကျတာကို လုံးဝ တားတယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ",
+        "SSH lock out ကို တားတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "မှားတဲ့ ပြောင်းလဲမှုကို prod မရောက်ခင် ဖမ်းနိုင်ပြီး rollback လုပ်နိုင်တယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "Drift ကို အလိုအလျောက် ပြင်တယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Git က မှတ်တမ်း၊ review၊ rollback ပေးတယ်။",
+      "optionExplains": [
+        "Review က အမှား လျှော့ပေမယ့် သုည မဟုတ်ဘူး။ Canary က runtime အမှား case မှာ အသုံးဝင်တယ်။",
+        "Lock out က SSH task design နဲ့ ဆိုင်တယ်။ Session ဖွင့်ထားတာက SSH case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — playbook က code လို ထိန်းရမယ့် အကြောင်းရင်းပဲ။",
+        "Drift ပြင်တာက playbook run မှ ဖြစ်တယ်။ Check mode က drift ရှာတဲ့ case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Drift check schedule",
+      "question": "အပတ်တိုင်း check mode run ပြီး changed ပေါ်ရင် alert ပေးတယ်။ Changed ပေါ်လာရင် ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "လက်နဲ့ ပြင်ထားတာ ရှိလား စစ်ပြီး code ပြင်မလား ပြန်ထားမလား ဆုံးဖြတ်မယ် — ဆိုတဲ့ အချက်က အဓိကပဲ",
+        "အလိုအလျောက် apply လုပ်မယ် — ဒီ case မှာ ဖြစ်နေတဲ့ လက္ခဏာတွေကို ကြည့်ရင် ဒီ ရွေးချယ်မှုကပဲ အဖြေ ဖြစ်တယ်",
+        "Alert ကို ပိတ်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Server restart လုပ်မယ် — အခြေအနေအားလုံးကို ချိန်ဆပြီး ဒီ လမ်းကြောင်းက အန္တရာယ် အနည်းဆုံးနဲ့ အထိရောက်ဆုံးပဲ"
+      ],
+      "answer": 0,
+      "explain": "Drift alert က ဆုံးဖြတ်ချက် လိုတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — Terraform drift နဲ့ အတွေးအခေါ် အတူတူပဲ။",
+        "အရေးပေါ် ပြင်ထားတာ ဖြစ်နိုင်တယ်။ Auto-apply က dev case မှာ ရနိုင်တယ်။",
+        "Alert ပိတ်ရင် drift မမြင်ရတော့ဘူး။ Alert tuning က fatigue case မှာ အသုံးဝင်တယ်။",
+        "Restart က drift ကို မဖြေရှင်းဘူး။ Restart က service case မှာ အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Become/sudo",
+      "question": "become: true နဲ့ task အားလုံး run တယ်။ အန္တရာယ်က ဘာလဲ?",
+      "options": [
+        "ဘာအန္တရာယ်မှ မရှိဘူး — sudo က လိုတယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Log မကျန်ဘူး — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Speed ကျသွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Task မှားရင် root အခွင့်နဲ့ ပျက်စီးမှု ကြီးနိုင်လို့ လိုတဲ့ task မှာပဲ become သုံးသင့်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ"
+      ],
+      "answer": 3,
+      "explain": "Least privilege က Ansible မှာလည်း လိုတယ်။",
+      "optionExplains": [
+        "Root အခွင့်က blast radius ကြီးစေတယ်။ become က package install case မှာ လိုတယ်။",
+        "Log က ကျန်တယ်။ Audit က security case မှာ အသုံးဝင်တယ်။",
+        "Speed က အဓိက မဟုတ်ဘူး။ Parallel က run time case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — လိုတဲ့ task မှာပဲ privilege တိုးတာက လုံခြုံတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Variable precedence intro",
+      "question": "Variable ကို group_vars မှာ တစ်ခုထားပြီး host_vars မှာ တခြားတစ်ခု ထားတယ်။ ဘယ်ဟာ အနိုင်ရမလဲ၊ ဘာကြောင့် အသုံးဝင်လဲ?",
+      "options": [
+        "Group က အနိုင်ရတယ် — ကြီးလို့ — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Host က အနိုင်ရတယ် — ပိုတိကျတဲ့ အဆင့်က ဦးစားပေးခံရလို့ server တစ်ခုချင်း ခွဲနိုင်တယ် — ဒါက ဒီ case မှာ အဓိက အချက်ပဲ",
+        "နှစ်ခုလုံး ပေါင်းသွားမယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်",
+        "Error တက်မယ် — ဖြစ်နေတဲ့ ပြဿနာရဲ့ အရင်းအမြစ်ကို တိုက်ရိုက် ကိုင်တွယ်နိုင်တဲ့ နည်းလမ်း ဖြစ်တယ်လို့ မြင်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Variable precedence က တိကျတဲ့ အဆင့်ကို ဦးစားပေးတယ်။",
+      "optionExplains": [
+        "Group က အခြေခံပါ။ Group vars က အုပ်စု config case မှာ အသုံးဝင်တယ်။",
+        "မှန်တယ် — ဒါကြောင့် environment/group/host အလိုက် တန်ဖိုး ခွဲနိုင်တာပဲ။",
+        "ပေါင်းတာ မဟုတ်ဘူး၊ အစားထိုးတာပါ။ List merge က တချို့ case မှာ အသုံးဝင်တယ်။",
+        "Error မတက်ဘူး။ Precedence က config case မှာ အသုံးဝင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "သင့် VPN server hardening ကို Ansible role အဖြစ် ရေးမယ်ဆိုရင် ဘာ task တွေ ပါမလဲ၊ ဘယ်ဟာက idempotent ဖြစ်ဖို့ ခက်မလဲ?",
+      "prompt": "Case Week 27 Q1: Hardening role design — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Playbook မှားရင် server အားလုံး ကျသွားနိုင်တဲ့ အန္တရာယ်ကို သင့်အခြေအနေမှာ ဘယ်လို လျှော့မလဲ? အဆင့်တွေ ရေးပါ။",
+      "prompt": "Case Week 27 Q2: Blast radius control — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "လက်နဲ့ configure လုပ်တာကနေ Ansible ပြောင်းတာရဲ့ ကုန်ကျစရိတ်နဲ့ အကျိုးကို နံပါတ်နဲ့ ခန့်မှန်းပြပါ။",
+      "prompt": "Case Week 27 Q3: Automation cost-benefit — I will answer in chat, please grade with explanation."
+    }
+  ],
+  "testsVersion": 2
 }

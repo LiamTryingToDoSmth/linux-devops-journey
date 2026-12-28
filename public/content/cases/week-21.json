@@ -1,445 +1,596 @@
 {
- "week": 21,
- "title": "AWS S3 Outage 2017: One Mistyped Input, Four Hours Down",
- "subtitle": "Command တစ်ခု မှားရိုက်မိတာက us-east-1 တစ်ခုလုံးကို 4 နာရီကျော် ကျစေခဲ့တယ် — tool မှာ guardrail မရှိလို့ပဲ",
- "sourceType": "famous",
- "sourceName": "AWS post-event summary",
- "sourceUrl": "https://aws.amazon.com/message/41926",
- "complexity": "Medium",
- "summary": "2017 February 28 ရက်မှာ S3 engineer တစ်ယောက်က playbook command ရဲ့ input တစ်ခု မှားရိုက်မိပြီး server အများကြီး ဖယ်မိသွားတယ်။ Index နဲ့ placement subsystem တွေ full restart လုပ်ရပြီး us-east-1 မှာ S3 က 4 နာရီ 17 မိနစ် ကျသွားတယ်၊ မှီခိုတဲ့ service တွေပါ ထိတယ်။ Region၊ dependency၊ guardrail သင်ခန်းစာတွေကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "2017 ခုနှစ် February 28 ရက် မနက် PST 9:37 မှာ Amazon S3 ရဲ့ engineer တစ်ယောက်က billing system နှေးနေတာကို debug လုပ်နေတယ်။ သူက established playbook (ရေးထားတဲ့ လုပ်ထုံးလုပ်နည်း) အတိုင်း server အနည်းငယ်ကို subsystem တစ်ခုကနေ ဖယ်ဖို့ command တစ်ခု run လိုက်တယ်။ Command ရဲ့ input တစ်ခုကို မှားရိုက်မိတယ် — ဖယ်ရမယ့် server အရေအတွက်ထက် အများကြီး ပိုများတဲ့ server တွေ ဖယ်ခံလိုက်ရတယ်။",
-    "ဖယ်ခံရတဲ့ server တွေက billing အတွက်တင် မဟုတ်ဘူး — S3 ရဲ့ index subsystem (object အားလုံးရဲ့ metadata နဲ့ location ကို သိမ်းတဲ့နေရာ) နဲ့ placement subsystem (storage အသစ် ခွဲပေးတဲ့နေရာ) ကိုပါ ထောက်ပံ့ထားတယ်။ Capacity အများကြီး ဆုံးရှုံးသွားလို့ subsystem နှစ်ခုလုံးက full restart လုပ်ရတယ်။ Restart လုပ်နေတဲ့ အချိန်မှာ S3 က request တွေကို မဖြေနိုင်ဘူး — GET, LIST, PUT, DELETE အားလုံး fail ဖြစ်တယ်။ ဒါက us-east-1 (Northern Virginia) region တစ်ခုတည်းမှာပဲ ဖြစ်တာ၊ ဒါပေမယ့် us-east-1 က AWS ရဲ့ အကြီးဆုံး၊ အသုံးအများဆုံး region ပဲ။",
-    "ထိခိုက်မှုက S3 တင် မဟုတ်ဘူး — S3 ကို မှီခိုတဲ့ တခြား AWS service တွေပါ ထိတယ်။ EC2 instance အသစ် launch လုပ်လို့မရဘူး၊ Lambda အလုပ်မလုပ်ဘူး၊ EBS volume တွေ snapshot ကနေ data လိုရင် မရဘူး။ အဆိုးဆုံးက AWS ရဲ့ Service Health Dashboard ကိုယ်တိုင်က S3 ကို မှီခိုနေလို့ status ကို update လုပ်လို့မရဘူး — dashboard က 'အကုန် ကောင်းတယ်' လို့ ပြနေပြီး တကယ်တမ်း ကျဲနေတယ်။ AWS က Twitter ကနေ အသိပေးရတယ်။",
-    "ပြန်ကောင်းဖို့ 4 နာရီ 17 မိနစ် ကြာတယ်။ Index subsystem က အရင် ပြန်တက်လာပြီး GET/LIST/DELETE ပြန်ရတယ်၊ placement က နောက်မှ ပြန်တက်ပြီး PUT ပြန်ရတယ်။ ဒီ case က cloud ရဲ့ အခြေခံ သင်ခန်းစာတွေ — region၊ dependency၊ blast radius၊ ပြီးတော့ 'လူ မှားတာ' ကို စနစ်က ဘယ်လို ကာကွယ်ရမလဲ ဆိုတာကို ပြတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2017-02-28 09:37 PST — Engineer က playbook command run တယ်၊ input တစ်ခု မှားပြီး server အများကြီး ဖယ်ခံရတယ်။ Index နဲ့ placement subsystem တွေ capacity ဆုံးရှုံးပြီး full restart လိုလာတယ်။",
-    "09:37–11:37 PST — S3 API တွေ မရဘူး။ Service Health Dashboard ကို update လုပ်လို့မရဘူး (dashboard ကိုယ်တိုင်က S3 ကို မှီခိုနေလို့)။ AWS က Twitter/banner ကနေ အသိပေးတယ်။",
-    "12:26 PST — Index subsystem က capacity အချို့ ပြန်ရပြီး GET, LIST, DELETE စဖြေနိုင်တယ်။",
-    "13:18 PST — Index subsystem အပြည့် ပြန်ကောင်းတယ်။ GET/LIST/DELETE ပုံမှန် ဖြစ်တယ်။ PUT က placement ကို စောင့်နေသေးတယ်။",
-    "13:54 PST — Placement subsystem ပြန်ကောင်းပြီး PUT ပြန်ရတယ်။ S3 ပုံမှန် ဖြစ်သွားတယ် — စုစုပေါင်း 4 နာရီ 17 မိနစ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ပထမဆုံး — ဒါက 'engineer တစ်ယောက် မှားရိုက်တာ' ဆိုတဲ့ ဇာတ်လမ်း မဟုတ်ဘူး။ Engineer က authorized ဖြစ်တယ်၊ playbook အတိုင်း လုပ်တယ်၊ ပုံမှန် လုပ်နေကျ အလုပ်ပဲ။ ပြဿနာက tool က capacity အများကြီးကို မြန်မြန် ဖယ်ခွင့် ပေးထားပြီး 'minimum capacity အောက် ကျသွားမယ်' ဆိုတဲ့ safeguard မရှိတာ။ AWS ကိုယ်တိုင်က ဒီလိုပဲ ပြောတယ် — tool ကို ပြင်တယ်၊ လူကို အပြစ် မတင်ဘူး။ Harry ရဲ့ အတွေးနဲ့ အတူတူပဲ — စနစ်ကို ပြင်ပါ၊ လူကို 'ပိုသတိထား' လို့ ပြောရုံနဲ့ မရဘူး။",
-    "ဒုတိယ — region ဆိုတဲ့ အယူအဆကို နားလည်ပါ။ S3 က region အလိုက် သီးခြား ဖြစ်တယ် — us-east-1 ကျပေမယ့် တခြား region တွေက ကောင်းနေတယ်။ ဒါပေမယ့် လူအများစုက us-east-1 မှာပဲ ထားကြလို့ ထိခိုက်မှုက ကြီးတယ်။ ကိုယ့် app ကို region တစ်ခုတည်းမှာ ထားရင် အဲဒီ region ကျတာနဲ့ ကိုယ်ပါ ကျတယ်။ Multi-region က ဈေးကြီးတယ်၊ ဒါပေမယ့် risk ကို သိထားရတယ်။",
-    "တတိယ — dependency ကို မြင်ပါ။ S3 က file storage ပဲ လို့ ထင်ရပေမယ့် တခြား service အများကြီးက သူ့ကို မှီခိုနေတယ် — EC2 launch၊ Lambda၊ dashboard တောင်။ ကိုယ့် စနစ်မှာလည်း 'ဒါက အရေးမကြီးဘူး' လို့ ထင်တဲ့ အစိတ်အပိုင်းက တခြားဟာတွေရဲ့ အခြေခံ ဖြစ်နေတတ်တယ်။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "S3 ရဲ့ အတွင်းပိုင်းကို လေ့လာပါ — index subsystem က object ရဲ့ metadata/location ကို သိမ်းတယ်၊ request တိုင်းက index ကို ထိတယ်။ Placement subsystem က storage အသစ် ခွဲပေးတယ်၊ PUT အတွက် လိုတယ်၊ index ကို မှီခိုတယ်။ ဒါကြောင့် recovery က အစဉ်လိုက် ဖြစ်ရတယ် — index အရင်၊ placement နောက်မှ။ GET က PUT ထက် အရင် ပြန်ရတာ ဒါကြောင့်ပဲ။ Dependency အစဉ်က recovery အစဉ်ကို ဆုံးဖြတ်တယ်။",
-    "Full restart က ဘာလို့ ကြာတာလဲ — S3 ရဲ့ subsystem တွေက capacity အချို့ ဆုံးရှုံးတာကို ခံနိုင်အောင် design လုပ်ထားတယ်။ ဒါပေမယ့် ဒီတစ်ခါ ဆုံးရှုံးတာ များလွန်းလို့ full restart လိုလာတယ်။ Region အကြီးကြီးမှာ full restart က နှစ်ချီ မလုပ်ဖူးတဲ့ အလုပ်ပဲ — restart process ကိုယ်တိုင်က နှေးတယ်၊ စမ်းမထားဘူး။ ဒါက 'recovery path ကို စမ်းထားဖို့' ဆိုတဲ့ သင်ခန်းစာပဲ — ပုံမှန် မသုံးတဲ့ လမ်းကြောင်းက အရေးပေါ်အချိန်မှာ အလုပ်မလုပ်တတ်ဘူး။",
-    "Cell architecture ကို လေ့လာပါ — AWS က service တွေကို cell လို့ခေါ်တဲ့ အပိုင်းအသေးလေးတွေ ခွဲထားတယ်။ Cell တစ်ခု ကျရင် အဲဒီ cell က customer တွေပဲ ထိခိုက်တယ်၊ အကုန် မထိဘူး။ ဒီ incident ပြီးနောက် AWS က index ကို cell အသေးတွေ ပိုခွဲဖို့ ဦးစားပေး လုပ်တယ်။ Blast radius ကို သေးအောင် လုပ်တာက cloud design ရဲ့ အဓိက စည်းကမ်းပဲ။",
-    "IAM/least-privilege နဲ့ ဆက်စပ်ပါ — engineer က authorized ဖြစ်ပြီး အဲဒီ command ကို run ခွင့် ရှိတယ်။ ပြဿနာက permission မဟုတ်ဘူး၊ tool ရဲ့ safeguard မရှိတာပဲ။ ဒါပေမယ့် ယေဘုယျ စည်းကမ်းက အတူတူပဲ — အန္တရာယ်ရှိတဲ့ operation ကို ဘယ်သူ လုပ်လို့ရလဲ၊ ဘယ်လောက် အတိုင်းအတာအထိ လုပ်လို့ရလဲ ကန့်သတ်ထားရတယ်။ Week 21 ရဲ့ IAM သင်ခန်းစာ — least-privilege က blast radius ကို လျှော့တယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Customer တွေရဲ့ ရွေးစရာ — ၁) စောင့်ကြည့်တာ။ အများစုက ဒါပဲ လုပ်နိုင်တယ်။ ၂) တခြား region ကနေ serve လုပ်တာ — data ကို multi-region replicate လုပ်ထားရင် ရတယ်၊ ဒါပေမယ့် ကြိုပြင်ထားမှ ရတယ်၊ incident အတွင်းမှာ စလုပ်လို့ မရဘူး။ ၃) Cache ကနေ serve လုပ်တာ — CDN cache ထဲမှာ ရှိတဲ့ content က ဆက်ရနေတယ်။",
-    "AWS ရဲ့ ရွေးစရာ — tool ကို ပြင်တာ (capacity ဖြည်းဖြည်းချင်း ဖယ်တာ၊ minimum အောက် မကျအောင် safeguard ထည့်တာ)၊ တခြား operational tool တွေကို audit လုပ်တာ၊ cell ခွဲတာ ပိုလုပ်တာ၊ dashboard ကို multi-region ပြောင်းတာ။ အားလုံးက စနစ်ကို ပြင်တဲ့ အဖြေတွေပဲ၊ 'engineer ကို သတိထားခိုင်းတာ' မပါဘူး။",
-    "ကိုယ့် အတွက် ရွေးစရာ — app ကို region တစ်ခုတည်းမှာ ထားမလား၊ multi-region လုပ်မလား။ Multi-region က cost နှစ်ဆ၊ complexity အများကြီး တက်တယ် — data replication၊ consistency ပြဿနာတွေ ပါလာတယ်။ Site အသေးအတွက် region တစ်ခုတည်းက လုံလောက်တတ်တယ်၊ ဒါပေမယ့် risk ကို သိပြီး လက်ခံထားရတယ်။ Backup ကို တခြား region မှာ ထားတာက အလယ်အလတ် လမ်းပဲ — ကျရင် restore လုပ်ဖို့ အချိန်ကြာပေမယ့် data မပျောက်ဘူး။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "AWS ရဲ့ ပြင်ဆင်မှုတွေ — ၁) Tool က capacity ကို ဖြည်းဖြည်းချင်း ဖယ်တယ်၊ subsystem က minimum capacity အောက် ကျမယ်ဆိုရင် ငြင်းတယ်။ ၂) တခြား operational tool တွေကို အလားတူ safeguard ရှိမရှိ audit လုပ်တယ်။ ၃) Index subsystem ကို cell အသေးတွေ ပိုခွဲပြီး recovery မြန်အောင်၊ blast radius သေးအောင် လုပ်တယ်။ ၄) Service Health Dashboard ရဲ့ admin console ကို multi-region ပြောင်းတယ် — status page က သူ report လုပ်တဲ့ service ကို မမှီခိုရဘူး။",
-    "ဒီပြင်ဆင်မှုတွေရဲ့ ပုံစံကို သတိထားပါ — အားလုံးက 'နောက်တစ်ခါ လူ မှားရင်တောင် စနစ်က ကာကွယ်မယ်' ဆိုတဲ့ အဖြေတွေပဲ။ လူက အမြဲ မှားမှာပဲ။ စနစ်က မှားတာကို ခံနိုင်ရမယ်။ ဒါက DevOps ရဲ့ အဓိက အတွေးအခေါ်ပဲ — operate software with software၊ လူ့လက်နဲ့ လုပ်တာကို software guardrail နဲ့ ကာကွယ်တာ။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေ — 4 နာရီ 17 မိနစ်။ GET/LIST/DELETE ပြန်ရဖို့ 2 နာရီ 49 မိနစ်၊ PUT အထိ နောက်ထပ် 88 မိနစ်။ Recovery က အစဉ်လိုက် ဖြစ်ရလို့ ကြာတယ် — placement က index ကို စောင့်ရတယ်။ Dependency chain ရှည်လေ recovery ကြာလေပဲ။",
-    "Blast radius ရဲ့ ဈေးနှုန်း — us-east-1 တစ်ခုတည်း ကျပေမယ့် internet ရဲ့ အစိတ်အပိုင်း အများကြီး ထိတယ်၊ ဘာလို့လဲဆိုတော့ လူတိုင်းက အဲဒီ region မှာ စုနေလို့ပဲ။ Default ရွေးချယ်မှုက concentration ဖြစ်စေတယ်။ ကိုယ့် app ကို လူသုံးနည်းတဲ့ region မှာ ထားတာက တစ်ခါတစ်လေ အားသာချက် ဖြစ်နိုင်တယ် — ဒါပေမယ့် latency trade-off ရှိတယ်။",
-    "Guardrail ရဲ့ trade-off — capacity ဖြည်းဖြည်းချင်း ဖယ်ရင် operation က ကြာတယ်၊ engineer တွေ စိတ်မရှည်ဘူး။ ဒါပေမယ့် မှားရင် ထိခိုက်မှု သေးတယ်။ အန္တရာယ်ရှိတဲ့ operation ကို နှေးအောင်၊ အဆင့်ဆင့် လုပ်အောင် design လုပ်တာက စံနည်းပဲ — canary၊ staged rollout၊ confirmation prompt အားလုံး ဒီအယူအဆပဲ။",
-    "Failure mode — status page ကိုယ်တိုင် ကျတာ။ Incident အချိန်မှာ communication က အရေးကြီးဆုံးထဲက တစ်ခုပဲ၊ ဒါပေမယ့် dashboard က S3 ကို မှီခိုနေလို့ update လုပ်မရဘူး။ သင်ခန်းစာ — monitoring/status စနစ်က သူ စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်။ ကိုယ့် server ပေါ်မှာပဲ monitoring ထားရင် server ကျတဲ့အခါ monitoring ပါ ကျပြီး ဘာမှ မသိရဘူး။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က သုံးလွှာ — ၁) Input မှားရိုက်တာ (trigger)။ ၂) Tool က safeguard မရှိဘဲ capacity အများကြီး ဖယ်ခွင့် ပေးတာ (system design)။ ၃) Subsystem တွေရဲ့ full restart က နှစ်ချီ မစမ်းထားလို့ ကြာတာ (recovery path)။ ပထမလွှာက တားမရဘူး၊ ဒုတိယနဲ့ တတိယက တားလို့ရတယ်။",
-    "သင်ခန်းစာတွေ — ၁) လူ မှားတာကို စနစ်က ကာကွယ်ရမယ်၊ 'သတိထား' လို့ ပြောရုံနဲ့ မရဘူး။ ၂) အန္တရာယ်ရှိတဲ့ operation ကို bounded လုပ်ပါ — အတိုင်းအတာ ကန့်သတ်၊ ဖြည်းဖြည်းချင်း လုပ်၊ safeguard ထည့်။ ၃) Region တစ်ခုတည်းပေါ် မှီခိုရင် risk ကို သိထားပါ။ ၄) Status/monitoring က စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်။ ၅) Recovery path ကို စမ်းထားပါ။ ၆) Blast radius ကို cell/partition နဲ့ သေးအောင် လုပ်ပါ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'မင်း command တစ်ခု မှားရိုက်မိရင် အဆိုးဆုံး ဘာဖြစ်နိုင်လဲ၊ guardrail ရှိလား?' — blast radius ကို စဉ်းစားမိလား။",
-    "'မင်း app က ဘယ် region မှာ ရှိလဲ၊ အဲဒီ region ကျရင် ဘာဖြစ်မလဲ?' — concentration risk ပဲ။",
-    "'Monitoring က ကိုယ့် server ပေါ်မှာပဲ ရှိလား၊ server ကျရင် ဘယ်လို သိမလဲ?' — status page သင်ခန်းစာပဲ။",
-    "'IAM permission က least-privilege ဖြစ်လား၊ ဘယ်သူက ဘာတွေ ဖျက်လို့ရလဲ?' — permission blast radius ပဲ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ စနစ်မှာ ဒီ သင်ခန်းစာက တိုက်ရိုက် ဆိုင်တယ်။ Production Singapore VPS ပေါ်မှာ command မှားရိုက်မိရင် (ဥပမာ — rm -rf မှားတာ၊ config မှားပြင်တာ) user အကုန် ထိတယ်။ Guardrail တွေက — lab မှာ အရင် စမ်းတာ၊ config backup ယူထားတာ၊ command ကို မရိုက်ခင် ပြန်ဖတ်တာ၊ root အစား sudo သုံးတာ။ Week 1 က 'production မှာ မစမ်းနဲ့' ဆိုတဲ့ စည်းကမ်းက ဒီ case ရဲ့ ကိုယ့်အရွယ် version ပဲ။",
-    "Cloudflare/AWS account မှာလည်း — API token တွေကို least-privilege ပေးတာ၊ DNS record ဖျက်လို့ရတဲ့ permission ကို သတိထားတာ။ Token တစ်ခု ပေါက်သွားရင် ဒါမှမဟုတ် မှားသုံးမိရင် blast radius က ဘယ်လောက်လဲ။ AWS lab လုပ်တဲ့အခါ budget alert ထားတာကလည်း guardrail ပဲ — bill ကို bounded လုပ်တာ။",
-    "Monitoring အပိုင်းမှာ — UptimeRobot လို external monitor သုံးတာက status page သင်ခန်းစာနဲ့ ကိုက်တယ်။ ကိုယ့် VPS ပေါ်မှာပဲ monitoring ထားရင် VPS ကျတဲ့အခါ alert မရဘူး။ အပြင်ကနေ စောင့်ကြည့်တဲ့ စနစ်က သီးခြား ဖြစ်လို့ အလုပ်လုပ်တယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "S3 Incident",
-   "question": "2017 S3 outage ရဲ့ trigger က ဘာလဲ?",
-   "options": [
-    "Traffic များတာ",
-    "Engineer က playbook command ရဲ့ input တစ်ခု မှားရိုက်ပြီး server အများကြီး ဖယ်မိတာ",
-    "Hacker attack",
-    "Earthquake"
-   ],
-   "answer": 1,
-   "explain": "Authorized engineer၊ established playbook — tool မှာ safeguard မရှိတာက ပြဿနာပဲ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Index Subsystem",
-   "question": "S3 index subsystem က ဘာလုပ်တာလဲ?",
-   "options": [
-    "Object အားလုံးရဲ့ metadata နဲ့ location ကို သိမ်းတယ် — request တိုင်း လိုတယ်",
-    "DNS ဖြေတာ",
-    "File သိမ်းတာ",
-    "Billing လုပ်တာ"
-   ],
-   "answer": 0,
-   "explain": "Index မရှိရင် object ဘယ်မှာ ရှိလဲ မသိလို့ GET/LIST/PUT/DELETE အားလုံး fail ဖြစ်တယ်။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Recovery Order",
-   "question": "GET က PUT ထက် အရင် ပြန်ရတာ ဘာကြောင့်လဲ?",
-   "options": [
-    "Random ဖြစ်လို့",
-    "GET က ပိုအရေးကြီးလို့",
-    "User တောင်းလို့",
-    "Placement subsystem က index ကို မှီခိုလို့ index အရင် ပြန်တက်ရပြီး PUT က placement ကို စောင့်ရလို့"
-   ],
-   "answer": 3,
-   "explain": "Dependency အစဉ်က recovery အစဉ်ကို ဆုံးဖြတ်တယ်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Region",
-   "question": "S3 outage က ဘယ် region မှာ ဖြစ်တာလဲ၊ တခြား region တွေ ဘာဖြစ်လဲ?",
-   "options": [
-    "us-east-1 (Northern Virginia) တစ်ခုတည်း၊ တခြား region တွေ ကောင်းနေတယ်",
-    "Singapore",
-    "Europe",
-    "ကမ္ဘာအနှံ့"
-   ],
-   "answer": 0,
-   "explain": "Region က သီးခြား ဖြစ်တယ်။ ဒါပေမယ့် လူအများစုက us-east-1 မှာ စုနေလို့ ထိခိုက်မှု ကြီးတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Blast Radius",
-   "question": "Service Health Dashboard ကို update လုပ်မရတာ ဘာကြောင့်လဲ?",
-   "options": [
-    "Password မေ့လို့",
-    "Internet ပြတ်လို့",
-    "Dashboard ရဲ့ admin console ကိုယ်တိုင်က S3 ကို မှီခိုနေလို့",
-    "Engineer တွေ မေ့လို့"
-   ],
-   "answer": 2,
-   "explain": "Status page က သူ report လုပ်တဲ့ service ကို မမှီခိုရဘူး — အဓိက သင်ခန်းစာပဲ။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Guardrails",
-   "question": "AWS က tool ကို ဘယ်လို ပြင်လိုက်တာလဲ?",
-   "options": [
-    "Capacity ကို ဖြည်းဖြည်းချင်း ဖယ်ပြီး minimum အောက် ကျမယ်ဆိုရင် ငြင်းတဲ့ safeguard ထည့်တာ",
-    "Playbook ဖျက်တာ",
-    "Command ကို ပိတ်တာ",
-    "Engineer ကို အလုပ်ထုတ်တာ"
-   ],
-   "answer": 0,
-   "explain": "စနစ်ကို ပြင်တာ၊ လူကို အပြစ်မတင်တာ — blameless engineering ပဲ။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Cell Architecture",
-   "question": "Cell architecture ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Network cable",
-    "Battery အမျိုးအစား",
-    "Service ကို အပိုင်းအသေးလေးတွေ ခွဲထားပြီး တစ်ခုကျရင် အဲဒီအပိုင်းက customer ပဲ ထိခိုက်တာ",
-    "Database table"
-   ],
-   "answer": 2,
-   "explain": "Blast radius ကို သေးအောင် လုပ်တဲ့ design ပဲ။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "IAM",
-   "question": "Least-privilege ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Root သုံးတာ",
-    "Permission အကုန် ပေးတာ",
-    "အလုပ်အတွက် လိုတဲ့ permission အနည်းဆုံးပဲ ပေးတာ",
-    "Password မသုံးတာ"
-   ],
-   "answer": 2,
-   "explain": "Permission blast radius ကို လျှော့တယ် — မှားရင်/ပေါက်ရင် ထိခိုက်မှု သေးတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "EC2/S3/IAM",
-   "question": "EC2၊ S3၊ IAM က ဘာတွေလဲ?",
-   "options": [
-    "EC2=cloud server၊ S3=file/object storage၊ IAM=ဘယ်သူ ဘာလုပ်လို့ရလဲ ထိန်းတာ",
-    "EC2=storage၊ S3=server၊ IAM=DNS",
-    "EC2=DNS၊ S3=email၊ IAM=server",
-    "သုံးခုလုံး database"
-   ],
-   "answer": 0,
-   "explain": "Week 21 ရဲ့ အခြေခံ သုံးခုပဲ။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "AZ",
-   "question": "Availability Zone (AZ) ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Server တစ်လုံး",
-    "Country တစ်ခု",
-    "Region တစ်ခုလုံး",
-    "Region အတွင်းက သီးခြား data center တစ်ခု — power/network သီးခြား"
-   ],
-   "answer": 3,
-   "explain": "AZ နှစ်ခုမှာ ခွဲထားရင် data center တစ်ခု ကျလည်း ဆက် run နိုင်တယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "tf",
-   "topic": "Human Error",
-   "question": "'Engineer က ပိုသတိထားရမယ်' ဆိုတာ လုံလောက်တဲ့ ပြင်ဆင်မှုပဲ။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — လူက အမြဲ မှားမှာပဲ။ စနစ်/guardrail က ကာကွယ်ရမယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Dependency",
-   "question": "S3 ကျတဲ့အခါ တခြား ဘယ် service တွေ ထိခိုက်လဲ?",
-   "options": [
-    "DNS ပဲ",
-    "Email ပဲ",
-    "EC2 new instance launch၊ Lambda၊ EBS snapshot လို S3 ကို မှီခိုတဲ့ service တွေ",
-    "ဘာမှ မထိဘူး"
-   ],
-   "answer": 2,
-   "explain": "Dependency chain — အခြေခံ service ကျရင် အပေါ်က service တွေ ထိတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Cost Control",
-   "question": "AWS bill ကို ထိန်းဖို့ အရင်ဆုံး ဘာလုပ်သင့်လဲ?",
-   "options": [
-    "အကုန် ပိတ်တာ",
-    "Server အကြီးဆုံး ဝယ်တာ",
-    "Budget alert ထားပြီး မေ့ထားတဲ့ resource တွေ စစ်တာ",
-    "Card မထည့်တာ"
-   ],
-   "answer": 2,
-   "explain": "Budget alert က guardrail ပဲ — bill ကို bounded လုပ်တာ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Multi-Region",
-   "question": "Multi-region design ရဲ့ trade-off က ဘာလဲ?",
-   "options": [
-    "Region တစ်ခု ကျရင် ခံနိုင်တယ်၊ ဒါပေမယ့် cost/complexity/data consistency ပြဿနာ တက်တယ်",
-    "အမြဲ ပိုမြန်တယ်",
-    "အခမဲ့ ရတယ်",
-    "Backup မလိုဘူး"
-   ],
-   "answer": 0,
-   "explain": "Site အသေးအတွက် region တစ်ခုတည်းက လုံလောက်တတ်တယ် — risk ကို သိပြီး လက်ခံရတယ်။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Recovery Path",
-   "question": "Full restart က ဘာလို့ ကြာတာလဲ?",
-   "options": [
-    "Region အကြီးမှာ နှစ်ချီ မလုပ်ဖူးတဲ့ recovery path ဖြစ်ပြီး စမ်းမထားလို့",
-    "Engineer တွေ နှေးလို့",
-    "Server နည်းလို့",
-    "User များလို့"
-   ],
-   "answer": 0,
-   "explain": "ပုံမှန် မသုံးတဲ့ လမ်းကြောင်းက အရေးပေါ်မှာ အလုပ်မလုပ်တတ်ဘူး — စမ်းထားရတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "tf",
-   "topic": "Monitoring Independence",
-   "question": "Monitoring ကို ကိုယ့် server ပေါ်မှာပဲ ထားရင် server ကျတဲ့အခါ alert မရနိုင်ဘူး။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "မှန်တယ် — status page သင်ခန်းစာပဲ။ External monitor လိုတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Shared Responsibility",
-   "question": "Cloud shared responsibility model ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Provider က အကုန် တာဝန်ယူတယ်",
-    "ကိုယ်က အကုန် တာဝန်ယူတယ်",
-    "Provider က hardware/data center၊ ကိုယ်က data/config/permission/OS patch တာဝန်ယူတယ်",
-    "ဘယ်သူမှ တာဝန် မယူဘူး"
-   ],
-   "answer": 2,
-   "explain": "S3 bucket public ဖွင့်မိရင် ကိုယ့်တာဝန်။ အောက်ခံကို သူတို့၊ အပေါ်ပိုင်းကို ကိုယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Duration",
-   "question": "S3 outage က စုစုပေါင်း ဘယ်လောက် ကြာလဲ?",
-   "options": [
-    "1 ပတ်",
-    "24 နာရီ",
-    "30 မိနစ်",
-    "4 နာရီ 17 မိနစ်"
-   ],
-   "answer": 3,
-   "explain": "09:37 ကနေ 13:54 PST အထိ။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Dangerous Operations",
-   "question": "အန္တရာယ်ရှိတဲ့ operation ကို ဘယ်လို design လုပ်သင့်လဲ?",
-   "options": [
-    "Log မထားတာ",
-    "လူတိုင်း လုပ်ခွင့် ပေးတာ",
-    "Bounded — အတိုင်းအတာ ကန့်သတ်၊ ဖြည်းဖြည်းချင်း၊ safeguard/confirmation ထည့်တာ",
-    "မြန်မြန် လုပ်ခွင့် ပေးတာ"
-   ],
-   "answer": 2,
-   "explain": "Canary၊ staged rollout၊ confirmation အားလုံး ဒီအယူအဆပဲ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Console Region",
-   "question": "AWS console မှာ resource ပျောက်သွားပြီ ထင်ရင် အရင် ဘာစစ်သင့်လဲ?",
-   "options": [
-    "Console ရဲ့ region မှန်ရဲ့လား — region မှားနေရင် resource မမြင်ရဘူး",
-    "Bill ကုန်လား",
-    "Account ပိတ်ခံရလား",
-    "Password မှားလား"
-   ],
-   "answer": 0,
-   "explain": "Beginner အမှား အများဆုံးပဲ — အပေါ်ညာဘက်က region ကို စစ်ပါ။"
-  },
-  {
-   "id": "q21",
-   "type": "tf",
-   "topic": "S3 Basics",
-   "question": "S3 က region အလိုက် သီးခြား ဖြစ်ပြီး bucket က region တစ်ခုမှာ နေတယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "မှန်တယ် — us-east-1 ကျပေမယ့် တခြား region က bucket တွေ ကောင်းနေတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "In Your World",
-   "question": "Production VPS ပေါ်မှာ command မှားရိုက်မိတာကို ကာကွယ်ဖို့ အကောင်းဆုံးက ဘာလဲ?",
-   "options": [
-    "Log ပိတ်တာ",
-    "Root နဲ့ အမြဲ ဝင်တာ",
-    "မြန်မြန် ရိုက်တာ",
-    "Lab မှာ အရင် စမ်းတာ၊ config backup ယူတာ၊ command ပြန်ဖတ်တာ"
-   ],
-   "answer": 3,
-   "explain": "Week 1 စည်းကမ်းပဲ — production မှာ မစမ်းနဲ့၊ guardrail ထားပါ။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Audit",
-   "question": "AWS က တခြား operational tool တွေကို audit လုပ်တာက ဘာကြောင့်လဲ?",
-   "options": [
-    "Cost လျှော့ဖို့",
-    "အလားတူ safeguard မရှိတဲ့ tool တွေ ရှိမရှိ ရှာပြီး အလားတူ incident ကို ကာကွယ်ဖို့",
-    "Engineer တွေကို စစ်ဖို့",
-    "အချိန် ပိုလို့"
-   ],
-   "answer": 1,
-   "explain": "Incident တစ်ခုကနေ စနစ်တစ်ခုလုံးကို သင်ခန်းစာ ယူတာ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Latency vs Region",
-   "question": "Yangon က user အတွက် ဘယ် AWS region က ပိုနီးပြီး မြန်မလဲ?",
-   "options": [
-    "Europe",
-    "Singapore (ap-southeast-1)",
-    "South America",
-    "us-east-1"
-   ],
-   "answer": 1,
-   "explain": "User နဲ့ နီးတဲ့ region က latency နည်းတယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် production စနစ်မှာ အန္တရာယ်အရှိဆုံး operation ၃ ခုကို ရေးပြီး တစ်ခုချင်းအတွက် guardrail ဘာထားမလဲ ရှင်းပြပါ။",
-   "prompt": "Case Week 21 Q1: Guardrails for Dangerous Operations — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Region တစ်ခုတည်းမှာ ထားတာနဲ့ multi-region ရဲ့ trade-off ကို ကိုယ့် VPN service အတွက် တွက်ပြပါ။",
-   "prompt": "Case Week 21 Q2: Single Region vs Multi-Region Trade-Off — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Monitoring/status စနစ်က သူ စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်ဆိုတာ ကိုယ့် စနစ်နဲ့ ဥပမာပေးပြီး ရှင်းပြပါ။",
-   "prompt": "Case Week 21 Q3: Independent Monitoring — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 21,
+  "title": "AWS S3 Outage 2017: One Mistyped Input, Four Hours Down",
+  "subtitle": "Command တစ်ခု မှားရိုက်မိတာက us-east-1 တစ်ခုလုံးကို 4 နာရီကျော် ကျစေခဲ့တယ် — tool မှာ guardrail မရှိလို့ပဲ",
+  "sourceType": "famous",
+  "sourceName": "AWS post-event summary",
+  "sourceUrl": "https://aws.amazon.com/message/41926",
+  "complexity": "Medium",
+  "summary": "2017 February 28 ရက်မှာ S3 engineer တစ်ယောက်က playbook command ရဲ့ input တစ်ခု မှားရိုက်မိပြီး server အများကြီး ဖယ်မိသွားတယ်။ Index နဲ့ placement subsystem တွေ full restart လုပ်ရပြီး us-east-1 မှာ S3 က 4 နာရီ 17 မိနစ် ကျသွားတယ်၊ မှီခိုတဲ့ service တွေပါ ထိတယ်။ Region၊ dependency၊ guardrail သင်ခန်းစာတွေကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "2017 ခုနှစ် February 28 ရက် မနက် PST 9:37 မှာ Amazon S3 ရဲ့ engineer တစ်ယောက်က billing system နှေးနေတာကို debug လုပ်နေတယ်။ သူက established playbook (ရေးထားတဲ့ လုပ်ထုံးလုပ်နည်း) အတိုင်း server အနည်းငယ်ကို subsystem တစ်ခုကနေ ဖယ်ဖို့ command တစ်ခု run လိုက်တယ်။ Command ရဲ့ input တစ်ခုကို မှားရိုက်မိတယ် — ဖယ်ရမယ့် server အရေအတွက်ထက် အများကြီး ပိုများတဲ့ server တွေ ဖယ်ခံလိုက်ရတယ်။",
+        "ဖယ်ခံရတဲ့ server တွေက billing အတွက်တင် မဟုတ်ဘူး — S3 ရဲ့ index subsystem (object အားလုံးရဲ့ metadata နဲ့ location ကို သိမ်းတဲ့နေရာ) နဲ့ placement subsystem (storage အသစ် ခွဲပေးတဲ့နေရာ) ကိုပါ ထောက်ပံ့ထားတယ်။ Capacity အများကြီး ဆုံးရှုံးသွားလို့ subsystem နှစ်ခုလုံးက full restart လုပ်ရတယ်။ Restart လုပ်နေတဲ့ အချိန်မှာ S3 က request တွေကို မဖြေနိုင်ဘူး — GET, LIST, PUT, DELETE အားလုံး fail ဖြစ်တယ်။ ဒါက us-east-1 (Northern Virginia) region တစ်ခုတည်းမှာပဲ ဖြစ်တာ၊ ဒါပေမယ့် us-east-1 က AWS ရဲ့ အကြီးဆုံး၊ အသုံးအများဆုံး region ပဲ။",
+        "ထိခိုက်မှုက S3 တင် မဟုတ်ဘူး — S3 ကို မှီခိုတဲ့ တခြား AWS service တွေပါ ထိတယ်။ EC2 instance အသစ် launch လုပ်လို့မရဘူး၊ Lambda အလုပ်မလုပ်ဘူး၊ EBS volume တွေ snapshot ကနေ data လိုရင် မရဘူး။ အဆိုးဆုံးက AWS ရဲ့ Service Health Dashboard ကိုယ်တိုင်က S3 ကို မှီခိုနေလို့ status ကို update လုပ်လို့မရဘူး — dashboard က 'အကုန် ကောင်းတယ်' လို့ ပြနေပြီး တကယ်တမ်း ကျဲနေတယ်။ AWS က Twitter ကနေ အသိပေးရတယ်။",
+        "ပြန်ကောင်းဖို့ 4 နာရီ 17 မိနစ် ကြာတယ်။ Index subsystem က အရင် ပြန်တက်လာပြီး GET/LIST/DELETE ပြန်ရတယ်၊ placement က နောက်မှ ပြန်တက်ပြီး PUT ပြန်ရတယ်။ ဒီ case က cloud ရဲ့ အခြေခံ သင်ခန်းစာတွေ — region၊ dependency၊ blast radius၊ ပြီးတော့ 'လူ မှားတာ' ကို စနစ်က ဘယ်လို ကာကွယ်ရမလဲ ဆိုတာကို ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2017-02-28 09:37 PST — Engineer က playbook command run တယ်၊ input တစ်ခု မှားပြီး server အများကြီး ဖယ်ခံရတယ်။ Index နဲ့ placement subsystem တွေ capacity ဆုံးရှုံးပြီး full restart လိုလာတယ်။",
+        "09:37–11:37 PST — S3 API တွေ မရဘူး။ Service Health Dashboard ကို update လုပ်လို့မရဘူး (dashboard ကိုယ်တိုင်က S3 ကို မှီခိုနေလို့)။ AWS က Twitter/banner ကနေ အသိပေးတယ်။",
+        "12:26 PST — Index subsystem က capacity အချို့ ပြန်ရပြီး GET, LIST, DELETE စဖြေနိုင်တယ်။",
+        "13:18 PST — Index subsystem အပြည့် ပြန်ကောင်းတယ်။ GET/LIST/DELETE ပုံမှန် ဖြစ်တယ်။ PUT က placement ကို စောင့်နေသေးတယ်။",
+        "13:54 PST — Placement subsystem ပြန်ကောင်းပြီး PUT ပြန်ရတယ်။ S3 ပုံမှန် ဖြစ်သွားတယ် — စုစုပေါင်း 4 နာရီ 17 မိနစ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး — ဒါက 'engineer တစ်ယောက် မှားရိုက်တာ' ဆိုတဲ့ ဇာတ်လမ်း မဟုတ်ဘူး။ Engineer က authorized ဖြစ်တယ်၊ playbook အတိုင်း လုပ်တယ်၊ ပုံမှန် လုပ်နေကျ အလုပ်ပဲ။ ပြဿနာက tool က capacity အများကြီးကို မြန်မြန် ဖယ်ခွင့် ပေးထားပြီး 'minimum capacity အောက် ကျသွားမယ်' ဆိုတဲ့ safeguard မရှိတာ။ AWS ကိုယ်တိုင်က ဒီလိုပဲ ပြောတယ် — tool ကို ပြင်တယ်၊ လူကို အပြစ် မတင်ဘူး။ Harry ရဲ့ အတွေးနဲ့ အတူတူပဲ — စနစ်ကို ပြင်ပါ၊ လူကို 'ပိုသတိထား' လို့ ပြောရုံနဲ့ မရဘူး။",
+        "ဒုတိယ — region ဆိုတဲ့ အယူအဆကို နားလည်ပါ။ S3 က region အလိုက် သီးခြား ဖြစ်တယ် — us-east-1 ကျပေမယ့် တခြား region တွေက ကောင်းနေတယ်။ ဒါပေမယ့် လူအများစုက us-east-1 မှာပဲ ထားကြလို့ ထိခိုက်မှုက ကြီးတယ်။ ကိုယ့် app ကို region တစ်ခုတည်းမှာ ထားရင် အဲဒီ region ကျတာနဲ့ ကိုယ်ပါ ကျတယ်။ Multi-region က ဈေးကြီးတယ်၊ ဒါပေမယ့် risk ကို သိထားရတယ်။",
+        "တတိယ — dependency ကို မြင်ပါ။ S3 က file storage ပဲ လို့ ထင်ရပေမယ့် တခြား service အများကြီးက သူ့ကို မှီခိုနေတယ် — EC2 launch၊ Lambda၊ dashboard တောင်။ ကိုယ့် စနစ်မှာလည်း 'ဒါက အရေးမကြီးဘူး' လို့ ထင်တဲ့ အစိတ်အပိုင်းက တခြားဟာတွေရဲ့ အခြေခံ ဖြစ်နေတတ်တယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "S3 ရဲ့ အတွင်းပိုင်းကို လေ့လာပါ — index subsystem က object ရဲ့ metadata/location ကို သိမ်းတယ်၊ request တိုင်းက index ကို ထိတယ်။ Placement subsystem က storage အသစ် ခွဲပေးတယ်၊ PUT အတွက် လိုတယ်၊ index ကို မှီခိုတယ်။ ဒါကြောင့် recovery က အစဉ်လိုက် ဖြစ်ရတယ် — index အရင်၊ placement နောက်မှ။ GET က PUT ထက် အရင် ပြန်ရတာ ဒါကြောင့်ပဲ။ Dependency အစဉ်က recovery အစဉ်ကို ဆုံးဖြတ်တယ်။",
+        "Full restart က ဘာလို့ ကြာတာလဲ — S3 ရဲ့ subsystem တွေက capacity အချို့ ဆုံးရှုံးတာကို ခံနိုင်အောင် design လုပ်ထားတယ်။ ဒါပေမယ့် ဒီတစ်ခါ ဆုံးရှုံးတာ များလွန်းလို့ full restart လိုလာတယ်။ Region အကြီးကြီးမှာ full restart က နှစ်ချီ မလုပ်ဖူးတဲ့ အလုပ်ပဲ — restart process ကိုယ်တိုင်က နှေးတယ်၊ စမ်းမထားဘူး။ ဒါက 'recovery path ကို စမ်းထားဖို့' ဆိုတဲ့ သင်ခန်းစာပဲ — ပုံမှန် မသုံးတဲ့ လမ်းကြောင်းက အရေးပေါ်အချိန်မှာ အလုပ်မလုပ်တတ်ဘူး။",
+        "Cell architecture ကို လေ့လာပါ — AWS က service တွေကို cell လို့ခေါ်တဲ့ အပိုင်းအသေးလေးတွေ ခွဲထားတယ်။ Cell တစ်ခု ကျရင် အဲဒီ cell က customer တွေပဲ ထိခိုက်တယ်၊ အကုန် မထိဘူး။ ဒီ incident ပြီးနောက် AWS က index ကို cell အသေးတွေ ပိုခွဲဖို့ ဦးစားပေး လုပ်တယ်။ Blast radius ကို သေးအောင် လုပ်တာက cloud design ရဲ့ အဓိက စည်းကမ်းပဲ။",
+        "IAM/least-privilege နဲ့ ဆက်စပ်ပါ — engineer က authorized ဖြစ်ပြီး အဲဒီ command ကို run ခွင့် ရှိတယ်။ ပြဿနာက permission မဟုတ်ဘူး၊ tool ရဲ့ safeguard မရှိတာပဲ။ ဒါပေမယ့် ယေဘုယျ စည်းကမ်းက အတူတူပဲ — အန္တရာယ်ရှိတဲ့ operation ကို ဘယ်သူ လုပ်လို့ရလဲ၊ ဘယ်လောက် အတိုင်းအတာအထိ လုပ်လို့ရလဲ ကန့်သတ်ထားရတယ်။ Week 21 ရဲ့ IAM သင်ခန်းစာ — least-privilege က blast radius ကို လျှော့တယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Customer တွေရဲ့ ရွေးစရာ — ၁) စောင့်ကြည့်တာ။ အများစုက ဒါပဲ လုပ်နိုင်တယ်။ ၂) တခြား region ကနေ serve လုပ်တာ — data ကို multi-region replicate လုပ်ထားရင် ရတယ်၊ ဒါပေမယ့် ကြိုပြင်ထားမှ ရတယ်၊ incident အတွင်းမှာ စလုပ်လို့ မရဘူး။ ၃) Cache ကနေ serve လုပ်တာ — CDN cache ထဲမှာ ရှိတဲ့ content က ဆက်ရနေတယ်။",
+        "AWS ရဲ့ ရွေးစရာ — tool ကို ပြင်တာ (capacity ဖြည်းဖြည်းချင်း ဖယ်တာ၊ minimum အောက် မကျအောင် safeguard ထည့်တာ)၊ တခြား operational tool တွေကို audit လုပ်တာ၊ cell ခွဲတာ ပိုလုပ်တာ၊ dashboard ကို multi-region ပြောင်းတာ။ အားလုံးက စနစ်ကို ပြင်တဲ့ အဖြေတွေပဲ၊ 'engineer ကို သတိထားခိုင်းတာ' မပါဘူး။",
+        "ကိုယ့် အတွက် ရွေးစရာ — app ကို region တစ်ခုတည်းမှာ ထားမလား၊ multi-region လုပ်မလား။ Multi-region က cost နှစ်ဆ၊ complexity အများကြီး တက်တယ် — data replication၊ consistency ပြဿနာတွေ ပါလာတယ်။ Site အသေးအတွက် region တစ်ခုတည်းက လုံလောက်တတ်တယ်၊ ဒါပေမယ့် risk ကို သိပြီး လက်ခံထားရတယ်။ Backup ကို တခြား region မှာ ထားတာက အလယ်အလတ် လမ်းပဲ — ကျရင် restore လုပ်ဖို့ အချိန်ကြာပေမယ့် data မပျောက်ဘူး။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "AWS ရဲ့ ပြင်ဆင်မှုတွေ — ၁) Tool က capacity ကို ဖြည်းဖြည်းချင်း ဖယ်တယ်၊ subsystem က minimum capacity အောက် ကျမယ်ဆိုရင် ငြင်းတယ်။ ၂) တခြား operational tool တွေကို အလားတူ safeguard ရှိမရှိ audit လုပ်တယ်။ ၃) Index subsystem ကို cell အသေးတွေ ပိုခွဲပြီး recovery မြန်အောင်၊ blast radius သေးအောင် လုပ်တယ်။ ၄) Service Health Dashboard ရဲ့ admin console ကို multi-region ပြောင်းတယ် — status page က သူ report လုပ်တဲ့ service ကို မမှီခိုရဘူး။",
+        "ဒီပြင်ဆင်မှုတွေရဲ့ ပုံစံကို သတိထားပါ — အားလုံးက 'နောက်တစ်ခါ လူ မှားရင်တောင် စနစ်က ကာကွယ်မယ်' ဆိုတဲ့ အဖြေတွေပဲ။ လူက အမြဲ မှားမှာပဲ။ စနစ်က မှားတာကို ခံနိုင်ရမယ်။ ဒါက DevOps ရဲ့ အဓိက အတွေးအခေါ်ပဲ — operate software with software၊ လူ့လက်နဲ့ လုပ်တာကို software guardrail နဲ့ ကာကွယ်တာ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေ — 4 နာရီ 17 မိနစ်။ GET/LIST/DELETE ပြန်ရဖို့ 2 နာရီ 49 မိနစ်၊ PUT အထိ နောက်ထပ် 88 မိနစ်။ Recovery က အစဉ်လိုက် ဖြစ်ရလို့ ကြာတယ် — placement က index ကို စောင့်ရတယ်။ Dependency chain ရှည်လေ recovery ကြာလေပဲ။",
+        "Blast radius ရဲ့ ဈေးနှုန်း — us-east-1 တစ်ခုတည်း ကျပေမယ့် internet ရဲ့ အစိတ်အပိုင်း အများကြီး ထိတယ်၊ ဘာလို့လဲဆိုတော့ လူတိုင်းက အဲဒီ region မှာ စုနေလို့ပဲ။ Default ရွေးချယ်မှုက concentration ဖြစ်စေတယ်။ ကိုယ့် app ကို လူသုံးနည်းတဲ့ region မှာ ထားတာက တစ်ခါတစ်လေ အားသာချက် ဖြစ်နိုင်တယ် — ဒါပေမယ့် latency trade-off ရှိတယ်။",
+        "Guardrail ရဲ့ trade-off — capacity ဖြည်းဖြည်းချင်း ဖယ်ရင် operation က ကြာတယ်၊ engineer တွေ စိတ်မရှည်ဘူး။ ဒါပေမယ့် မှားရင် ထိခိုက်မှု သေးတယ်။ အန္တရာယ်ရှိတဲ့ operation ကို နှေးအောင်၊ အဆင့်ဆင့် လုပ်အောင် design လုပ်တာက စံနည်းပဲ — canary၊ staged rollout၊ confirmation prompt အားလုံး ဒီအယူအဆပဲ။",
+        "Failure mode — status page ကိုယ်တိုင် ကျတာ။ Incident အချိန်မှာ communication က အရေးကြီးဆုံးထဲက တစ်ခုပဲ၊ ဒါပေမယ့် dashboard က S3 ကို မှီခိုနေလို့ update လုပ်မရဘူး။ သင်ခန်းစာ — monitoring/status စနစ်က သူ စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်။ ကိုယ့် server ပေါ်မှာပဲ monitoring ထားရင် server ကျတဲ့အခါ monitoring ပါ ကျပြီး ဘာမှ မသိရဘူး။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က သုံးလွှာ — ၁) Input မှားရိုက်တာ (trigger)။ ၂) Tool က safeguard မရှိဘဲ capacity အများကြီး ဖယ်ခွင့် ပေးတာ (system design)။ ၃) Subsystem တွေရဲ့ full restart က နှစ်ချီ မစမ်းထားလို့ ကြာတာ (recovery path)။ ပထမလွှာက တားမရဘူး၊ ဒုတိယနဲ့ တတိယက တားလို့ရတယ်။",
+        "သင်ခန်းစာတွေ — ၁) လူ မှားတာကို စနစ်က ကာကွယ်ရမယ်၊ 'သတိထား' လို့ ပြောရုံနဲ့ မရဘူး။ ၂) အန္တရာယ်ရှိတဲ့ operation ကို bounded လုပ်ပါ — အတိုင်းအတာ ကန့်သတ်၊ ဖြည်းဖြည်းချင်း လုပ်၊ safeguard ထည့်။ ၃) Region တစ်ခုတည်းပေါ် မှီခိုရင် risk ကို သိထားပါ။ ၄) Status/monitoring က စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်။ ၅) Recovery path ကို စမ်းထားပါ။ ၆) Blast radius ကို cell/partition နဲ့ သေးအောင် လုပ်ပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း command တစ်ခု မှားရိုက်မိရင် အဆိုးဆုံး ဘာဖြစ်နိုင်လဲ၊ guardrail ရှိလား?' — blast radius ကို စဉ်းစားမိလား။",
+        "'မင်း app က ဘယ် region မှာ ရှိလဲ၊ အဲဒီ region ကျရင် ဘာဖြစ်မလဲ?' — concentration risk ပဲ။",
+        "'Monitoring က ကိုယ့် server ပေါ်မှာပဲ ရှိလား၊ server ကျရင် ဘယ်လို သိမလဲ?' — status page သင်ခန်းစာပဲ။",
+        "'IAM permission က least-privilege ဖြစ်လား၊ ဘယ်သူက ဘာတွေ ဖျက်လို့ရလဲ?' — permission blast radius ပဲ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ စနစ်မှာ ဒီ သင်ခန်းစာက တိုက်ရိုက် ဆိုင်တယ်။ Production Singapore VPS ပေါ်မှာ command မှားရိုက်မိရင် (ဥပမာ — rm -rf မှားတာ၊ config မှားပြင်တာ) user အကုန် ထိတယ်။ Guardrail တွေက — lab မှာ အရင် စမ်းတာ၊ config backup ယူထားတာ၊ command ကို မရိုက်ခင် ပြန်ဖတ်တာ၊ root အစား sudo သုံးတာ။ Week 1 က 'production မှာ မစမ်းနဲ့' ဆိုတဲ့ စည်းကမ်းက ဒီ case ရဲ့ ကိုယ့်အရွယ် version ပဲ။",
+        "Cloudflare/AWS account မှာလည်း — API token တွေကို least-privilege ပေးတာ၊ DNS record ဖျက်လို့ရတဲ့ permission ကို သတိထားတာ။ Token တစ်ခု ပေါက်သွားရင် ဒါမှမဟုတ် မှားသုံးမိရင် blast radius က ဘယ်လောက်လဲ။ AWS lab လုပ်တဲ့အခါ budget alert ထားတာကလည်း guardrail ပဲ — bill ကို bounded လုပ်တာ။",
+        "Monitoring အပိုင်းမှာ — UptimeRobot လို external monitor သုံးတာက status page သင်ခန်းစာနဲ့ ကိုက်တယ်။ ကိုယ့် VPS ပေါ်မှာပဲ monitoring ထားရင် VPS ကျတဲ့အခါ alert မရဘူး။ အပြင်ကနေ စောင့်ကြည့်တဲ့ စနစ်က သီးခြား ဖြစ်လို့ အလုပ်လုပ်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Human Error System",
+      "question": "Engineer က authorized ဖြစ်တယ်၊ playbook အတိုင်း လုပ်တယ်၊ input တစ်ခု မှားရိုက်မိပြီး server အများကြီး ဖယ်မိတယ်။ Root cause ကို ဘယ်လို ပြောရမလဲ?",
+      "options": [
+        "Engineer က သတိမထားလို့ အပြစ်ရှိပြီး training လိုတာ",
+        "Tool မှာ safeguard မရှိလို့",
+        "Playbook ကို ဖျက်သင့်ပြီး manual အလုပ်ကို ပိတ်သင့်တာ",
+        "Traffic များလွန်းလို့ server တွေက အလိုအလျောက် ကျတာ"
+      ],
+      "answer": 1,
+      "explain": "လူ မှားတာကို စနစ်က ကာကွယ်ရမယ်။",
+      "optionExplains": [
+        "Training က ကူပေမယ့် လူက အမြဲ မှားနိုင်တယ်။ အတွေ့အကြုံ မရှိတဲ့ case မှာတော့ training က အဓိကပါ။",
+        "Minimum capacity safeguard ရှိရင် input မှားလည်း ငြင်းပယ်မှာ ဖြစ်တယ်။",
+        "Playbook က လိုအပ်တဲ့ အလုပ်ပါ။ Playbook မှားတဲ့ case မှာတော့ ပြင်ရတယ်။",
+        "Traffic က အကြောင်းရင်း မဟုတ်ဘူး။ Spike case မှာတော့ capacity က အဓိကပါ။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Index Subsystem",
+      "question": "Index subsystem ကျသွားတော့ GET/LIST/PUT/DELETE အကုန် fail ဖြစ်တယ်၊ object data ကိုယ်တိုင်က ရှိနေသေးတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "DNS က S3 domain ကို resolve မလုပ်နိုင်လို့ မရောက်တာ",
+        "Billing subsystem က ပိတ်လိုက်လို့ API က ရပ်သွားတာ",
+        "Object ဘယ်မှာ ရှိလဲ မသိလို့ request ကို မဖြေနိုင်တာ",
+        "Data က အကုန် ပျက်သွားလို့ ဘာမှ ပြန်မရတော့တာ"
+      ],
+      "answer": 2,
+      "explain": "Index က metadata/location ကို သိမ်းပြီး request တိုင်း လိုတယ်။",
+      "optionExplains": [
+        "DNS ပြဿနာကလည်း မရောက်စေတယ်။ Domain case မှာတော့ DNS ကို စစ်ရတယ်။",
+        "Billing က debug လုပ်နေတဲ့ နေရာပါ၊ API ကို ပိတ်တာ မဟုတ်ဘူး။ Quota case မှာတော့ billing က သက်ဆိုင်တယ်။",
+        "Data ရှိပေမယ့် ရှာမတွေ့ရင် ဖြေလို့ မရဘူး။",
+        "Data က မပျက်ဘူး။ Storage ပျက်တဲ့ case မှာတော့ data loss ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Recovery Order",
+      "question": "GET က 12:26 မှာ စရပြီး PUT က 13:54 မှ ရတယ်။ အစဉ်က ဘာကြောင့် ဒီလိုဖြစ်တာလဲ?",
+      "options": [
+        "Placement က index ကို မှီခိုလို့",
+        "Random ဖြစ်ပြီး ဘယ်ဟာ အရင် ရမလဲ ကြိုမသိနိုင်တာ",
+        "GET က ပိုအရေးကြီးလို့ engineer တွေက အရင် ပြင်တာ",
+        "User တွေက GET ကိုပဲ တောင်းပြီး PUT ကို မတောင်းလို့"
+      ],
+      "answer": 0,
+      "explain": "Dependency အစဉ်က recovery အစဉ်ကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "PUT က storage အသစ် ခွဲပေးဖို့ placement လိုပြီး placement က index လိုတယ်။",
+        "အစဉ်က dependency ကြောင့် သေချာတယ်။ Parallel recovery case မှာတော့ random နီးစပ်နိုင်တယ်။",
+        "ဦးစားပေးမှုကလည်း ရှိနိုင်ပေမယ့် dependency က အရင်းပါ။ Feature priority case မှာတော့ အစဉ် ရွေးနိုင်တယ်။",
+        "User တောင်းတာက recovery ကို မဆုံးဖြတ်ဘူး။ Demand case မှာတော့ capacity ကို ညှိရတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Region Isolation",
+      "question": "us-east-1 မှာ S3 ကျတယ်၊ တခြား region က bucket တွေက ကောင်းနေတယ်။ ဒါပေမယ့် ထိခိုက်မှု ကြီးတာ ဘာကြောင့်လဲ?",
+      "options": [
+        "S3 က ကမ္ဘာလုံးဆိုင်ရာ ဖြစ်ပြီး region ခွဲခြားမှု မရှိလို့",
+        "တခြား region တွေက us-east-1 ကို မှီခိုပြီး အကုန် ကျလို့",
+        "User တွေက region ကို မရွေးနိုင်လို့ အကုန် တစ်နေရာတည်း ရောက်တာ",
+        "လူအများစုက us-east-1 မှာ စုနေလို့ concentration ဖြစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Region က သီးခြား ဖြစ်ပေမယ့် default ရွေးချယ်မှုက concentration ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "S3 bucket က region တစ်ခုမှာ နေတယ်။ Global service case မှာတော့ ခွဲခြားမှု မရှိနိုင်ဘူး။",
+        "တခြား region က ကောင်းနေတယ်။ Global dependency case မှာတော့ အကုန် ထိနိုင်တယ်။",
+        "User က region ရွေးနိုင်တယ်။ Default ကို လိုက်တဲ့ case မှာတော့ စုနေတတ်တယ်။",
+        "အကြီးဆုံး region ဖြစ်ပြီး လူတိုင်းက အဲဒီမှာ ထားကြတယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Status Page Dependency",
+      "question": "Service Health Dashboard က 'အကုန် ကောင်းတယ်' ပြနေပြီး တကယ် ကျဲနေတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "Dashboard က cache ကြောင့် အဟောင်းကို ပြနေတာ",
+        "User တွေက dashboard အဟောင်းကို bookmark လုပ်ထားတာ",
+        "Dashboard က S3 ကို မှီခိုလို့",
+        "Engineer တွေက dashboard ကို update လုပ်ဖို့ မေ့နေတာ"
+      ],
+      "answer": 2,
+      "explain": "Status page က သူ report လုပ်တဲ့ service ကို မမှီခိုရဘူး။",
+      "optionExplains": [
+        "Cache ကလည်း အဟောင်း ပြနိုင်တယ်။ CDN case မှာတော့ cache က အကြောင်းရင်းပါ။",
+        "Bookmark က အဓိက မဟုတ်ဘူး။ Browser cache case မှာတော့ အဟောင်း မြင်ရနိုင်တယ်။",
+        "Admin console က S3 မှာ ရှိလို့ ကျဲနေချိန်မှာ ပြင်လို့ မရဘူး။",
+        "မေ့တာကလည်း ဖြစ်နိုင်ပေမယ့် ဒီမှာ စနစ် ပြဿနာပါ။ Process case မှာတော့ မေ့တာကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Guardrail Design",
+      "question": "Tool ကို ပြင်တဲ့အခါ အကောင်းဆုံး guardrail က ဘယ်ဟာလဲ?",
+      "options": [
+        "Confirmation prompt တစ်ခုတည်း ထည့်ပြီး ဆက်သုံးတာ",
+        "ဖြည်းဖြည်းချင်း ဖယ်ပြီး minimum မှာ ငြင်းတာ",
+        "Engineer ကို အလုပ်ထုတ်ပြီး အသစ် ခန့်တာ",
+        "Playbook ကို ဖျက်ပြီး server ဖယ်တာကို ပိတ်တာ"
+      ],
+      "answer": 1,
+      "explain": "အန္တရာယ်ရှိတဲ့ operation ကို bounded လုပ်ရတယ်။",
+      "optionExplains": [
+        "Prompt က ကူပေမယ့် လူက အလိုအလျောက် yes နှိပ်နိုင်တယ်။ Small operation case မှာတော့ prompt လုံလောက်နိုင်တယ်။",
+        "မှားရင်တောင် ထိခိုက်မှု သေးပြီး စနစ်က ကာကွယ်တယ်။",
+        "လူကို ပြောင်းတာက စနစ်ကို မပြင်ဘူး။ Misconduct case မှာတော့ လူက အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+        "Server ဖယ်တာက လိုအပ်တဲ့ အလုပ်ပါ။ အန္တရာယ် အရမ်း ကြီးတဲ့ operation မှာတော့ ပိတ်တာ စဉ်းစားရတယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Cell Architecture",
+      "question": "Index ကို cell အသေးတွေ ခွဲလိုက်ရင် နောက် incident မှာ ဘာကွာမလဲ?",
+      "options": [
+        "Incident လုံးဝ မဖြစ်တော့ဘဲ bug က ပျောက်သွားမယ်",
+        "Recovery က ချက်ချင်း ဖြစ်ပြီး downtime မရှိတော့ဘူး",
+        "Cost က ကျသွားပြီး server တွေ လျှော့သုံးလို့ရမယ်",
+        "Cell တစ်ခု ကျရင် အဲဒီ cell က customer ပဲ ထိခိုက်မယ်"
+      ],
+      "answer": 3,
+      "explain": "Cell က blast radius ကို သေးစေတယ်။",
+      "optionExplains": [
+        "Bug က ဆက် ရှိနိုင်တယ်။ Bug fix case မှာတော့ ပျောက်နိုင်တယ်။",
+        "Recovery က မြန်လာနိုင်ပေမယ့် ချက်ချင်း မဟုတ်ဘူး။ Hot standby case မှာတော့ မြန်တယ်။",
+        "Cell ခွဲတာက cost တက်နိုင်တယ်။ Efficiency case မှာတော့ cost က သက်ဆိုင်တယ်။",
+        "ပျက်စီးမှုက အပိုင်းသေးသေးမှာပဲ ရှိပြီး အကုန် မထိဘူး။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Least Privilege",
+      "question": "API token တစ်ခုက DNS record အကုန် ဖျက်လို့ရတယ်၊ အလုပ်က record တစ်ခု update လုပ်ဖို့ပဲ လိုတယ်။ ပြဿနာက?",
+      "options": [
+        "Permission များပြီး blast radius ကြီးတာ",
+        "DNS record က အများကြီး ရှိလို့ စီမံရ ခက်တာ",
+        "Token က သက်တမ်း ရှည်လို့ အဆင်ပြေနေတာ",
+        "Token က နှေးလို့ update က ကြာနေတာ"
+      ],
+      "answer": 0,
+      "explain": "Least-privilege က လိုတဲ့ permission အနည်းဆုံးပဲ ပေးတာပါ။",
+      "optionExplains": [
+        "Token ပေါက်ရင်/မှားသုံးရင် အကုန် ပျက်နိုင်တယ်။",
+        "Record များတာက စီမံမှု ပြဿနာပါ။ Zone ကြီးတဲ့ case မှာတော့ အဲဒါကို စဉ်းစားရတယ်။",
+        "သက်တမ်း ရှည်တာက risk ကို တိုးတယ်။ Rotation case မှာတော့ သက်တမ်း တိုတာ ကောင်းတယ်။",
+        "Speed က permission နဲ့ မဆိုင်ဘူး။ API latency case မှာတော့ speed ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Service Roles",
+      "question": "EC2 instance အသစ် launch မရဘူး၊ S3 ကျဲနေတယ်၊ IAM က ကောင်းနေတယ်။ ဆက်စပ်မှုက?",
+      "options": [
+        "EC2 launch က S3 ကို မှီခိုလို့",
+        "S3 က EC2 ကို မှီခိုလို့ EC2 ကျမှ S3 ကျတာ",
+        "EC2 က S3 ဖြစ်ပြီး IAM က server ဖြစ်လို့ ရောနေတာ",
+        "IAM က ကျဲနေလို့ EC2 က launch မရတာ"
+      ],
+      "answer": 0,
+      "explain": "Dependency chain က အခြေခံ service ကျရင် အပေါ်က ထိတယ်။",
+      "optionExplains": [
+        "EC2=server၊ S3=storage၊ IAM=permission ဖြစ်ပြီး launch က S3 ကို သုံးတယ်။",
+        "မှီခိုမှု ပြောင်းပြန်ပါ။ EC2 ပေါ်မှာ app run တဲ့ case မှာတော့ app က EC2 ကို မှီခိုတယ်။",
+        "အခန်းကဏ္ဍ ရောတာပါ။ Service ရွေးတဲ့ case မှာ ခွဲသိရတယ်။",
+        "IAM က ကောင်းနေတယ်လို့ ပေးထားတယ်။ Permission error case မှာတော့ IAM ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "AZ Design",
+      "question": "App ကို AZ တစ်ခုတည်းမှာ ထားတယ်၊ အဲဒီ data center က power ပြတ်တယ်။ AZ နှစ်ခု ခွဲထားရင် ဘာကွာမလဲ?",
+      "options": [
+        "AZ နှစ်ခုက region နှစ်ခု ဖြစ်လို့ ကမ္ဘာလုံး ကောင်းနေမယ်",
+        "Power ပြတ်တာက AZ အားလုံးကို အမြဲ ထိပြီး ဘာမှ မကွာဘူး",
+        "AZ ခွဲတာက cost ကို လျှော့ပြီး server ကို သက်သာစေမယ်",
+        "နောက် AZ က ဆက် run နိုင်ပြီး site က မကျဘူး"
+      ],
+      "answer": 3,
+      "explain": "AZ က region အတွင်းက သီးခြား data center ပါ။",
+      "optionExplains": [
+        "AZ က region အတွင်းမှာပါ။ Multi-region case မှာတော့ region ခွဲတယ်။",
+        "AZ တွေက သီးခြား design လုပ်ထားတယ်။ Region-wide case မှာတော့ အကုန် ထိနိုင်တယ်။",
+        "AZ ခွဲတာက cost တက်တတ်တယ်။ Efficiency case မှာတော့ cost က သက်ဆိုင်တယ်။",
+        "Power/network သီးခြား ဖြစ်လို့ တစ်ခု ကျလည်း နောက်တစ်ခု ကျန်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Human Error Fix",
+      "question": "'Engineer က ပိုသတိထားရမယ်' ဆိုတာ ဘာလို့ လုံလောက်တဲ့ ပြင်ဆင်မှု မဟုတ်တာလဲ?",
+      "options": [
+        "သတိထားတာက အချိန်ကုန်ပြီး အကျိုး မရှိလို့",
+        "Guardrail က ကာကွယ်ရမှာမို့",
+        "Playbook က အမြဲ မှန်ပြီး လူက မမှားနိုင်လို့",
+        "Engineer တွေက သတိထားဖို့ လုံးဝ မလိုလို့"
+      ],
+      "answer": 1,
+      "explain": "စနစ်ကို ပြင်ပါ၊ လူကို 'သတိထား' လို့ ပြောရုံနဲ့ မရဘူး။",
+      "optionExplains": [
+        "သတိထားတာက အကျိုး ရှိတယ်။ Checklist case မှာတော့ အချိန်ကုန်ပေမယ့် တန်တယ်။",
+        "နောက်လူကလည်း အလားတူ မှားနိုင်ပြီး guardrail ကသာ တားတယ်။",
+        "လူက မှားနိုင်တယ်။ Automation case မှာတော့ လူ့အမှား နည်းတယ်။",
+        "သတိထားတာက လိုပေမယ့် မလုံလောက်ဘူး။ Training case မှာတော့ သတိက အဓိကပါ။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Dependency Chain",
+      "question": "S3 ကျတော့ Lambda၊ EC2 launch၊ EBS snapshot အကုန် ထိတယ်။ သင်ခန်းစာက?",
+      "options": [
+        "EBS က S3 ဖြစ်ပြီး snapshot က bucket ဖြစ်တာ",
+        "Service တွေက အချင်းချင်း မဆိုင်ဘဲ တိုက်ဆိုင်တာ",
+        "အခြေခံ service ကျရင် မှီခိုတဲ့ service တွေ ထိတာ",
+        "Lambda က S3 ထက် အရေးကြီးလို့ အရင် ပြင်ရတာ"
+      ],
+      "answer": 2,
+      "explain": "Dependency ကို မြင်ဖို့ လိုတယ်။",
+      "optionExplains": [
+        "အခန်းကဏ္ဍ ရောတာပါ။ Storage ရွေးတဲ့ case မှာ ခွဲသိရတယ်။",
+        "တိုက်ဆိုင်တာ မဟုတ်ဘူး၊ dependency ပါ။ သီးခြား incident case မှာတော့ တိုက်ဆိုင်နိုင်တယ်။",
+        "'အရေးမကြီးဘူး' ထင်တဲ့ အစိတ်အပိုင်းက တခြားဟာတွေရဲ့ အခြေခံ ဖြစ်နေတတ်တယ်။",
+        "ဦးစားပေးမှုက dependency အစဉ်ပေါ် မူတည်တယ်။ Revenue case မှာတော့ အရေးကြီးမှုက ကွာနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Cost Guardrail",
+      "question": "AWS lab မှာ မေ့ထားတဲ့ instance က bill တက်နေတယ်။ Guardrail အနေနဲ့ အရင် လုပ်ရမှာက?",
+      "options": [
+        "အကုန် ပိတ်ပြီး account ကို ဖျက်ပစ်တာ",
+        "Server အကြီးဆုံး ဝယ်ပြီး တစ်လုံးတည်း သုံးတာ",
+        "Card မထည့်ဘဲ free tier ကိုပဲ အမြဲ အားကိုးတာ",
+        "Budget alert ထားပြီး မေ့ထားတဲ့ resource တွေ စစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Budget alert က bill ကို bounded လုပ်တဲ့ guardrail ပါ။",
+      "optionExplains": [
+        "အကုန် ပိတ်တာက လိုအပ်တာကိုပါ ထိတယ်။ Account မသုံးတော့တဲ့ case မှာတော့ ပိတ်တာ မှန်တယ်။",
+        "ကြီးတာက bill ပိုတက်တယ်။ Capacity case မှာတော့ ကြီးတာ လိုနိုင်တယ်။",
+        "Card မထည့်တာက service ကို ကန့်သတ်တယ်။ Free tier စမ်းတဲ့ case မှာတော့ ရနိုင်တယ်။",
+        "မေ့ထားတဲ့ resource ကို တွေ့ပြီး ရပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Multi-Region Tradeoff",
+      "question": "Site အသေးတစ်ခုက multi-region လုပ်ဖို့ စဉ်းစားတယ်။ အလယ်အလတ် လမ်းက ဘာလဲ?",
+      "options": [
+        "Backup ကို တခြား region မှာ ထားတာ",
+        "Region တစ်ခုတည်းမှာ ထားပြီး risk ကို လုံးဝ မစဉ်းစားတာ",
+        "Data ကို user phone မှာပဲ ထားပြီး server ကို မသုံးတာ",
+        "Multi-region အပြည့် လုပ်ပြီး cost/complexity ကို လက်ခံတာ"
+      ],
+      "answer": 0,
+      "explain": "Multi-region က cost/complexity/consistency ပြဿနာ ပါလာတယ်။",
+      "optionExplains": [
+        "Backup က data မပျောက်အောင် ကာကွယ်ပြီး restore က ကြာပေမယ့် တန်တယ်။",
+        "Risk ကို သိပြီး လက်ခံတာက ရွေးချယ်မှု ဖြစ်နိုင်တယ်။ မစဉ်းစားတာကတော့ ပြဿနာပါ။",
+        "Phone storage က server ကို မအစားထိုးဘူး။ Offline app case မှာတော့ local data က အသုံးဝင်တယ်။",
+        "Site အကြီးအတွက် multi-region က တန်တယ်။ Revenue ကြီးတဲ့ case မှာ အပြည့် လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Recovery Path Test",
+      "question": "Full restart က နှစ်ချီ မလုပ်ဖူးလို့ ကြာတယ်။ သင်ခန်းစာက ဘာလဲ?",
+      "options": [
+        "Server တွေ ထပ်ထည့်ရင် restart က မြန်လာတာ",
+        "Restart ကို လုံးဝ မလုပ်ဘဲ server ကို အမြဲ ဖွင့်ထားရတာ",
+        "Recovery path ကို စမ်းထားရတယ်",
+        "Engineer တွေ နှေးလို့ training ပိုပေးရတာ"
+      ],
+      "answer": 2,
+      "explain": "ပုံမှန် မသုံးတဲ့ လမ်းကြောင်းက အရေးပေါ်မှာ အလုပ်မလုပ်တတ်ဘူး။",
+      "optionExplains": [
+        "Capacity က restart speed ကို မဆုံးဖြတ်ဘူး။ Load case မှာတော့ server ထပ်ထည့်တာ ကူတယ်။",
+        "Restart က လိုအပ်တဲ့ အလုပ်ပါ။ Uptime အရေးကြီးတဲ့ case မှာတော့ ရှောင်တတ်တယ်။",
+        "Restore/restart ကို စမ်းထားမှ ကြာချိန်ကို သိရတယ်။",
+        "Engineer အရည်အချင်းက အဓိက မဟုတ်ဘူး။ Process case မှာတော့ training က ကူတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Monitoring Independence",
+      "question": "Monitoring ကို ကိုယ့် VPS ပေါ်မှာပဲ ထားတယ်၊ VPS ကျသွားတယ်။ ဘာဖြစ်ပြီး ဘာလုပ်ရမလဲ?",
+      "options": [
+        "Monitoring က VPS ကို ပြန်တက်အောင် လုပ်ပေးမယ်",
+        "External monitor လိုတယ်",
+        "VPS ကျရင် monitoring က ပိုမြန်ပြီး alert ပို့မယ်",
+        "Log က ကျန်နေလို့ နောက်မှ ကြည့်ရင် လုံလောက်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Status/monitoring က စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်။",
+      "optionExplains": [
+        "Monitoring က ကြည့်တာပဲ၊ ပြင်တာ မဟုတ်ဘူး။ Auto-restart case မှာတော့ ပြန်တက်နိုင်တယ်။",
+        "UptimeRobot လို external monitor က အပြင်ကနေ စစ်တယ်။",
+        "ကျသွားတဲ့ server က alert မပို့နိုင်ဘူး။ External case မှာတော့ ပို့နိုင်တယ်။",
+        "Log က နောက်မှ အသုံးဝင်ပေမယ့် alert က ချက်ချင်း လိုတယ်။ Forensic case မှာတော့ log က အဓိကပါ။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Shared Responsibility",
+      "question": "S3 bucket ကို public ဖွင့်မိပြီး data ပေါက်သွားတယ်။ တာဝန်က ဘယ်သူ့မှာလဲ?",
+      "options": [
+        "User မှာ — data ကို ကြည့်မိတဲ့သူက အပြစ်ရှိလို့",
+        "ကိုယ့်မှာ — config/permission က customer တာဝန်မို့",
+        "ဘယ်သူ့မှာမှ မဟုတ်ဘူး — cloud က အလိုအလျောက် ကာကွယ်လို့",
+        "AWS မှာ — hardware ကို သူတို့ ထိန်းလို့ အကုန် သူတို့ တာဝန်"
+      ],
+      "answer": 1,
+      "explain": "Provider က အောက်ခံ၊ ကိုယ်က data/config/permission ပါ။",
+      "optionExplains": [
+        "ကြည့်တဲ့သူက အဓိက မဟုတ်ဘူး။ Unauthorized access case မှာတော့ တိုက်ခိုက်သူက အပြစ်ရှိတယ်။",
+        "Bucket public ဖွင့်တာက ကိုယ့် config အမှားပါ။",
+        "Cloud က config ကို အလိုအလျောက် မကာကွယ်ဘူး။ Managed security case မှာတော့ ကူနိုင်တယ်။",
+        "Hardware ပျက်ရင် provider တာဝန်ပါ။ Data center case မှာတော့ သူတို့ တာဝန်ပါ။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Duration Impact",
+      "question": "GET ပြန်ရဖို့ 2 နာရီ 49 မိနစ်၊ PUT အထိ နောက်ထပ် 88 မိနစ် ကြာတယ်။ ဒါက ဘာကို ပြတာလဲ?",
+      "options": [
+        "Dependency chain ရှည်လေ recovery ကြာလေ ဖြစ်တာ",
+        "အချိန်က random ဖြစ်ပြီး ကြိုတွက်လို့ မရတာ",
+        "Engineer တွေက PUT ကို တမင် နောက်ရွှေ့ထားတာ",
+        "User တွေက GET ကိုပဲ သုံးလို့ PUT က မလိုတာ"
+      ],
+      "answer": 0,
+      "explain": "Recovery က အစဉ်လိုက် ဖြစ်ရလို့ ကြာတယ်။",
+      "optionExplains": [
+        "Placement က index ကို စောင့်ရပြီး စုစုပေါင်း 4 နာရီ 17 မိနစ် ဖြစ်တယ်။",
+        "အစဉ်က ကြိုသိနိုင်တယ်။ Parallel case မှာတော့ အချိန် ကွာနိုင်တယ်။",
+        "နောက်ရွှေ့တာ မဟုတ်ဘူး၊ dependency ပါ။ Priority case မှာတော့ အစဉ် ရွေးနိုင်တယ်။",
+        "PUT က လိုအပ်တယ်။ Read-only case မှာတော့ GET ပဲ လုံလောက်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Dangerous Operation",
+      "question": "အန္တရာယ်ရှိတဲ့ operation ကို ဘယ်လို design လုပ်သင့်လဲ?",
+      "options": [
+        "မြန်မြန် လုပ်ခွင့် ပေးပြီး engineer ကို ယုံကြည်တာ",
+        "လူတိုင်း လုပ်ခွင့် ပေးပြီး အလုပ်ကို ခွဲဝေတာ",
+        "Log မထားဘဲ တိတ်တိတ်လေး လုပ်ခွင့် ပေးတာ",
+        "Bounded လုပ်ပြီး safeguard ထည့်တာ"
+      ],
+      "answer": 3,
+      "explain": "Canary/staged/confirmation အားလုံး ဒီအယူအဆပါ။",
+      "optionExplains": [
+        "ယုံကြည်တာက guardrail ကို မအစားထိုးဘူး။ Small team case မှာတော့ မြန်တာ တန်နိုင်တယ်။",
+        "လူတိုင်း ပေးတာက blast radius ကြီးတယ်။ Emergency case မှာတော့ ခွင့်ပြုချက် ခဏ ပေးရတယ်။",
+        "Log မရှိရင် ပြန်ရှာမရဘူး။ Sensitive operation case မှာတော့ log ကို ကာကွယ်ရတယ်။",
+        "မှားရင် ထိခိုက်မှု သေးအောင် အဆင့်ဆင့် လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Console Region",
+      "question": "AWS console မှာ resource ပျောက်သွားပြီ ထင်ရတယ်၊ မနေ့က ရှိခဲ့တယ်။ အရင် စစ်ရမှာက?",
+      "options": [
+        "Password မှားပြီး တခြား account ထဲ ရောက်နေလား စစ်တာ",
+        "Resource က အလိုအလျောက် ဖျက်ခံရလား အရင် ယူဆတာ",
+        "Console ရဲ့ region မှန်ရဲ့လား — region မှားရင် မမြင်ရတာ",
+        "Bill ကုန်ပြီး account ပိတ်ခံရလား အရင် စစ်တာ"
+      ],
+      "answer": 2,
+      "explain": "Beginner အမှား အများဆုံးက region မှားတာပါ။",
+      "optionExplains": [
+        "Account မှားတာကလည်း ဖြစ်နိုင်တယ်။ Multi-account case မှာတော့ ဒါကို စစ်ရတယ်။",
+        "ဖျက်ခံရတာ နောက်ဆုံးမှ ယူဆရတယ်။ Cleanup script case မှာတော့ ဖျက်ခံရနိုင်တယ်။",
+        "Resource က region တစ်ခုမှာ နေပြီး တခြား region မှာ မမြင်ရဘူး။",
+        "Bill ကလည်း ဖြစ်နိုင်ပေမယ့် region က အရင်ပါ။ Payment fail case မှာတော့ bill ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Bucket Region",
+      "question": "Bucket ကို us-east-1 မှာ ဆောက်ထားတယ်၊ app က Singapore မှာ ရှိတယ်။ စဉ်းစားရမှာက?",
+      "options": [
+        "Latency က တက်နိုင်ပြီး region ကျရင် bucket လည်း ထိတာ",
+        "Region က နာမည်ပဲ ဖြစ်ပြီး data က အကုန် နေရာမှာ ရှိတာ",
+        "Bucket က ကမ္ဘာလုံးဆိုင်ရာ ဖြစ်လို့ နေရာက အရေးမကြီးတာ",
+        "Singapore app က us-east-1 ကို အလိုအလျောက် ရွှေ့သွားတာ"
+      ],
+      "answer": 0,
+      "explain": "S3 က region အလိုက် သီးခြား ဖြစ်တယ်။",
+      "optionExplains": [
+        "User/app နဲ့ နီးတဲ့ region က latency နည်းပြီး risk လည်း ကွာတယ်။",
+        "Data က ရွေးထားတဲ့ region မှာပဲ ရှိတယ်။ Replication case မှာတော့ ကူးထားနိုင်တယ်။",
+        "Bucket က region တစ်ခုမှာ နေတယ်။ CDN case မှာတော့ edge က နီးစေတယ်။",
+        "App က အလိုအလျောက် မရွှေ့ဘူး။ Migration case မှာတော့ ရွှေ့ရတယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Production Guardrail",
+      "question": "Production VPS ပေါ်မှာ command မှားရိုက်မိတာကို ကာကွယ်ဖို့ အကောင်းဆုံးက?",
+      "options": [
+        "Root နဲ့ အမြဲ ဝင်ပြီး မြန်မြန် ရိုက်တာ",
+        "Log ပိတ်ထားပြီး အမှားကို မမှတ်တမ်းတင်တာ",
+        "Lab မှာ စမ်း၊ backup ယူ၊ ပြန်ဖတ်တာ",
+        "Production မှာပဲ စမ်းပြီး ပြဿနာကို တန်းတွေ့တာ"
+      ],
+      "answer": 2,
+      "explain": "Week 1 စည်းကမ်း — production မှာ မစမ်းနဲ့။",
+      "optionExplains": [
+        "Root က blast radius ကြီးတယ်။ Emergency case မှာတော့ root လိုနိုင်တယ်။",
+        "Log ပိတ်တာက ပြန်ရှာမရစေဘူး။ Sensitive data case မှာတော့ log ကို ကာကွယ်ရတယ်။",
+        "Guardrail က မှားတာကို သေးစေပြီး ပြန်ပြင်လို့ ရစေတယ်။",
+        "Production စမ်းတာက user ကို ထိတယ်။ Lab မရှိတဲ့ case မှာတော့ သတိထားပြီး စမ်းရတယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Tool Audit",
+      "question": "Incident ပြီးနောက် AWS က တခြား operational tool တွေကို audit လုပ်တယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "Cost လျှော့ပြီး tool တွေကို ဖျက်ပစ်ဖို့",
+        "အလားတူ tool တွေ ရှာပြီး ကာကွယ်ဖို့",
+        "အချိန် ပိုလို့ လုပ်စရာ မရှိလို့ လုပ်တာ",
+        "Engineer တွေကို စစ်ပြီး အပြစ်ရှိသူကို ရှာဖို့"
+      ],
+      "answer": 1,
+      "explain": "Incident တစ်ခုကနေ စနစ်တစ်ခုလုံးကို သင်ခန်းစာ ယူတာပါ။",
+      "optionExplains": [
+        "Cost က အဓိက မဟုတ်ဘူး။ Efficiency audit case မှာတော့ cost က သက်ဆိုင်တယ်။",
+        "တူညီတဲ့ ပုံစံက တခြားနေရာမှာ ရှိနိုင်တယ်။",
+        "အချိန်ပိုလို့ မဟုတ်ဘူး။ Routine audit case မှာတော့ ပုံမှန် လုပ်တယ်။",
+        "အပြစ်ရှာတာ မဟုတ်ဘူး၊ စနစ် ပြင်တာပါ။ Misconduct case မှာတော့ စစ်ဆေးရတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Region Latency",
+      "question": "Yangon user အတွက် Singapore region နဲ့ us-east-1 မှာ ဘယ်ဟာ ရွေးမလဲ၊ trade-off က?",
+      "options": [
+        "Region က latency ကို မထိလို့ ဘယ်ဟာ ရွေးရွေး တူတာ",
+        "us-east-1 က အကြီးဆုံးမို့ အမြဲ ပိုမြန်ပြီး risk မရှိတာ",
+        "Europe က အလယ်မှာ ရှိလို့ နှစ်ခုလုံးထက် ကောင်းတာ",
+        "Singapore က နီးပြီး latency နည်းတာ"
+      ],
+      "answer": 3,
+      "explain": "User နဲ့ နီးတဲ့ region က latency နည်းတယ်။",
+      "optionExplains": [
+        "Distance က latency ကို ထိတယ်။ CDN case မှာတော့ ကွာခြားချက် နည်းနိုင်တယ်။",
+        "ကြီးတာက မြန်တာ မဟုတ်ဘူး။ Service availability case မှာတော့ us-east-1 က လိုနိုင်တယ်။",
+        "Europe က Yangon ကနေ ဝေးတယ်။ Europe user case မှာတော့ အဲဒါက အဖြေပါ။",
+        "Singapore (ap-southeast-1) က Yangon နဲ့ နီးပြီး us-east-1 က ဝေးတယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် production စနစ်မှာ အန္တရာယ်အရှိဆုံး operation ၃ ခုကို ရေးပြီး တစ်ခုချင်းအတွက် guardrail ဘာထားမလဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 21 Q1: Guardrails for Dangerous Operations — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Region တစ်ခုတည်းမှာ ထားတာနဲ့ multi-region ရဲ့ trade-off ကို ကိုယ့် VPN service အတွက် တွက်ပြပါ။",
+      "prompt": "Case Week 21 Q2: Single Region vs Multi-Region Trade-Off — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Monitoring/status စနစ်က သူ စောင့်ကြည့်တဲ့ စနစ်နဲ့ သီးခြား ဖြစ်ရမယ်ဆိုတာ ကိုယ့် စနစ်နဲ့ ဥပမာပေးပြီး ရှင်းပြပါ။",
+      "prompt": "Case Week 21 Q3: Independent Monitoring — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

@@ -95,389 +95,561 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Regex Basics",
-      "question": "Regex မှာ .* က ဘာကို ဆိုလိုတာလဲ?",
+      "question": "WAF rule ထဲက .*(?:.*=.*) မှာ .* က ဘာကို ဆိုလိုပြီး ဘာကြောင့် အန္တရာယ်ရှိတာလဲ?",
       "options": [
-        "ဂဏန်းတွေ",
-        "Dot နဲ့ star စာလုံး",
-        "Space တစ်ခု",
-        "ဘယ်စာလုံးမဆို သုညကနေ အများကြီး"
+        "Dot နဲ့ star စာလုံး နှစ်လုံးကိုပဲ ရှာတာ ဖြစ်လို့ အန္တရာယ် နည်းတယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "ဂဏန်းတွေကိုပဲ ရှာတာ ဖြစ်လို့ input ရှည်ရင် နှေးတယ်",
+        "Space တစ်ခုကိုပဲ ဆိုလိုပြီး စာကြောင်း ရှည်ရင် match မဖြစ်ဘူး (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "ဘယ်စာလုံးမဆို သုညကနေ အများကြီး စားနိုင်လို့ ခွဲခြမ်းနည်း အများကြီး ဖြစ်တယ်"
       ],
       "answer": 3,
-      "explain": ". က ဘယ်စာလုံးမဆို၊ * က သုညကနေ အကြိမ်များများ — ပေါင်းရင် ဘာမဆို အရှည်မရွေး။"
+      "explain": ".* = ဘာမဆို အရှည်မရွေး။ Nested ဖြစ်ရင် ခွဲခြမ်းနည်း ပေါက်ကွဲတယ်။",
+      "optionExplains": [
+        "Escaped \\.\\* လို့ ရေးတဲ့ case မှာသာ literal စာလုံး ရှာတယ်။ Escape မပါရင် . နဲ့ * က special meaning ရှိတယ်။",
+        "ဂဏန်းရှာချင်ရင် [0-9] သုံးတဲ့ case မှာ ဒါဖြစ်တယ်။ .* က စာလုံး အမျိုးအစား မရွေးဘူး။",
+        "Space ရှာချင်ရင် \\s သုံးတဲ့ case မှာ ဒါဖြစ်တယ်။ .* က space အပါအဝင် ဘာမဆို စားတယ်။",
+        "မှန်တယ်။ .* နှစ်ခု ဆက်နေရင် စာသားကို ဘယ်လို ခွဲစားမလဲ နည်းလမ်း အများကြီး ရှိပြီး backtracking ပေါက်ကွဲတယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Backtracking",
-      "question": "Backtracking engine က match မဖြစ်ရင် ဘာလုပ်လဲ?",
+      "question": "Input က pattern နဲ့ match မဖြစ်တဲ့အခါ PCRE backtracking engine က ဘာလုပ်ပြီး ဘာကြောင့် CPU စားတာလဲ?",
       "options": [
-        "Computer restart လုပ်တယ်",
-        "ချက်ချင်း လက်လျှော့တယ်",
-        "Pattern ကို ဖျက်တယ်",
-        "နောက်ပြန်ဆုတ်ပြီး တခြား ခွဲခြမ်းနည်းတွေ စမ်းတယ်"
+        "ချက်ချင်း လက်လျှော့ပြီး fail ပြန်ပေးလို့ CPU မစားဘူး",
+        "နောက်ပြန်ဆုတ်ပြီး ခွဲခြမ်းနည်း အမျိုးမျိုး စမ်းလို့ step ထောင်ချီ ကုန်တယ်",
+        "Pattern ကို အလိုအလျောက် ပြင်ရေးပြီး ထပ်စမ်းလို့ ကြာတယ်",
+        "Computer ကို restart လုပ်ပြီး cache ရှင်းလို့ ကြာတယ်"
       ],
-      "answer": 3,
-      "explain": "နည်းလမ်းအားလုံး စမ်းပြီးမှ fail ဖြစ်တယ် — ဒါကြောင့် nested quantifier က ပေါက်ကွဲတယ်။"
+      "answer": 1,
+      "explain": "Backtracking က နည်းလမ်းအားလုံး စမ်းတယ် — nested quantifier မှာ step ပေါက်ကွဲတယ်။",
+      "optionExplains": [
+        "RE2 လို automata engine case မှာ ဒီလို မြန်တယ်။ PCRE က နည်းလမ်းအားလုံး စမ်းပြီးမှ fail ဖြစ်တယ်။",
+        "မှန်တယ်။ = မပါတဲ့ x ၂၀ လုံးအတွက် step ၄,၀၆၇ ခု လိုခဲ့တယ်။ Match ဖြစ်တဲ့ input ထက် မဖြစ်တဲ့ input က ပိုစားတတ်တယ်။",
+        "Engine က pattern ကို မပြင်ဘူး။ Pattern ပြင်တာက engineer အလုပ်ပါ။",
+        "Engine က process ကို restart မလုပ်ဘူး။ CPU စားတာက step အရေအတွက်ကြောင့်ပါ။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Catastrophic Pattern",
-      "question": "ဘယ် pattern က catastrophic backtracking အဖြစ်နိုင်ဆုံးလဲ?",
+      "question": "Log ထဲမှာ key=value ပုံစံ ရှာချင်တယ်။ ဘယ် pattern က catastrophic backtracking အဖြစ်နိုင်ဆုံး ဖြစ်ပြီး ရှောင်ရမလဲ?",
       "options": [
-        "^hello",
-        "[0-9]+",
-        ".*.*=.*",
-        "error"
+        ".*.*=.* — .* နှစ်ခု ဆက်ပြီး = ရှာတဲ့ pattern (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "[0-9]+=[0-9]+ — ဂဏန်းတွေပဲ ခွင့်ပြုတဲ့ pattern",
+        "^error.*failed$ — အစနဲ့ အဆုံး သတ်မှတ်ထားတဲ့ pattern",
+        "error|failed|timeout — စကားလုံး သုံးခု ရှာတဲ့ pattern"
       ],
-      "answer": 2,
-      "explain": ".* နှစ်ခု ဆက်နေရင် ခွဲခြမ်းနည်း အများကြီး ရှိတယ်။ ကျန်တာတွေက တိကျတယ်။"
+      "answer": 0,
+      "explain": "Nested .*.* က အန္တရာယ် အရှိဆုံး pattern ပါ။ တိကျတဲ့ character class က ဘေးကင်းတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ ဒါက Cloudflare ကို ကျစေခဲ့တဲ့ ပုံစံပဲ။ .* နှစ်ခုက စာသားကို ခွဲခြမ်းနည်း အများကြီး ဖြစ်စေတယ်။",
+        "Character class တိကျလို့ backtracking နည်းတယ်။ ဂဏန်း value ရှာတဲ့ case မှာ ဒါက ဘေးကင်းတယ်။",
+        "Anchor ပါပြီး .* တစ်ခုတည်း ရှိလို့ ခွဲခြမ်းနည်း နည်းတယ်။ စာကြောင်း အစ/အဆုံး စစ်တဲ့ case မှာ ဒါက ကောင်းတဲ့ pattern ပါ။",
+        "Alternation က တိကျတဲ့ စကားလုံးတွေမို့ step နည်းတယ်။ Keyword ရှာတဲ့ case မှာ ဒါက ပုံမှန် နည်းပါ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Cloudflare outage က ဘယ်လောက် ကြာခဲ့လဲ?",
+      "topic": "Diagnosis",
+      "question": "13:42 မှာ rule deploy ဖြစ်ပြီး ချက်ချင်း CPU ၁၀၀%၊ 502 တွေ စဖြစ်တယ်။ ပထမ သံသယနဲ့ ပထမ လုပ်ရမှာက ဘာလဲ?",
       "options": [
-        "၁၈ နာရီ",
-        "၂၇ မိနစ်",
-        "၅ မိနစ်",
-        "၆ နာရီ"
+        "Attack ဖြစ်နေပြီလို့ ယူဆပြီး traffic ကို ပိတ်တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Traffic တက်လာတာလို့ ယူဆပြီး server ထပ်တိုးတယ်",
+        "Hardware ပျက်တာလို့ ယူဆပြီး server တွေ လဲတယ်",
+        "Deploy က အကြောင်းရင်း ဖြစ်နိုင်လို့ အပြောင်းအလဲကို စစ်ပြီး rollback ပြင်ဆင်တယ်"
       ],
-      "answer": 1,
-      "explain": "13:42 ကနေ 14:09 အထိ ၂၇ မိနစ်ပါ။"
+      "answer": 3,
+      "explain": "ပြဿနာ စတဲ့အချိန်နဲ့ deploy အချိန် တိုက်ရင် deploy ကို အရင် သံသယဝင်ရမယ်။",
+      "optionExplains": [
+        "Attack case မှာ traffic စစ်တာ လိုတယ်။ ဒါပေမယ့် အချိန်က deploy နဲ့ အတိအကျ တိုက်နေတာက ပိုပြင်းတဲ့ clue ပါ။",
+        "Traffic တက်တဲ့ case မှာ scale လုပ်တာ မှန်တယ်။ ဒါပေမယ့် traffic က ကျသွားတာမို့ ဒီယူဆချက် မမှန်ဘူး။",
+        "Server တစ်လုံး ပျက်တဲ့ case မှာ ဒါဖြစ်နိုင်တယ်။ မြို့ ၁၈၀ ကျော် တစ်ပြိုင်နက် ဖြစ်တာက hardware မဟုတ်ဘူး။",
+        "မှန်တယ်။ 'ဘာပြောင်းသွားလဲ' က ပထမ မေးခွန်းပါ။ အချိန် တိုက်နေတာက အပြင်းဆုံး သက်သေပါ။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
-      "topic": "Case Facts",
-      "question": "Rule က simulate mode မှာ ရှိပေမယ့် ဘာကြောင့် CPU စားခဲ့လဲ?",
+      "topic": "Simulate Mode",
+      "question": "Rule က simulate mode (block မလုပ်၊ log ပဲ ရေး) မှာတောင် CPU ၁၀၀% ဖြစ်စေခဲ့တယ်။ ဘာကြောင့်လဲ?",
       "options": [
-        "Block မလုပ်ပေမယ့် regex ကိုတော့ run ရသေးလို့",
-        "Mode မှားနေလို့",
-        "Simulate က ပိုစားတယ်",
-        "CPU ပျက်နေလို့"
+        "Block မလုပ်ပေမယ့် regex ကိုတော့ request တိုင်းမှာ run ရသေးလို့",
+        "Mode setting မှားပြီး တကယ် block လုပ်နေလို့",
+        "Simulate mode က block mode ထက် CPU ပိုစားလို့",
+        "CPU တွေ ကိုယ်တိုင် ပျက်နေလို့ mode နဲ့ မဆိုင်ဘူး (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)"
       ],
       "answer": 0,
-      "explain": "Simulate က ဆုံးဖြတ်ချက်ပဲ ကွာတာ၊ regex execution က အတူတူပဲ။"
+      "explain": "Simulate/dry-run ကလည်း code ကို တကယ် run ရလို့ CPU စျေး အတူတူပဲ။",
+      "optionExplains": [
+        "မှန်တယ်။ Simulate က ဆုံးဖြတ်ချက်ပဲ ကွာတာ၊ regex execution စျေးက အတူတူပဲ။ Dry-run ကလည်း တကယ် run ရင် စျေး ရှိတယ်။",
+        "Block လုပ်နေရင်တောင် CPU စားတာက regex run ရလို့ပဲ ဖြစ်တယ်။ Mode မှားတဲ့ case မှာလည်း အကြောင်းရင်းက execution ပဲ။",
+        "Simulate က ပိုမစားဘူး၊ အတူတူပဲ စားတယ်။ Log ရေးတာ များတဲ့ case မှာ အနည်းငယ် ပိုနိုင်တယ်။",
+        "မြို့ ၁၈၀ ကျော် တစ်ပြိုင်နက် ပျက်တာ မဖြစ်နိုင်ဘူး။ Deploy အချိန်နဲ့ တိုက်နေတာက အကြောင်းရင်းကို ပြတယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "x=x က step ၂၃ ခု၊ = မပါတဲ့ x ၂၀ လုံးက step ၄,၀၆၇ ခု။ ဒါက ဘာကို ပြလဲ?",
+      "question": "x=x (၃ လုံး) က step ၂၃ ခု၊ = မပါတဲ့ x ၂၀ လုံးက step ၄,၀၆၇ ခု။ Input ၇ ဆ ရှည်လာတာ step ဘယ်လို ပြောင်းသွားလဲ?",
       "options": [
-        "Linear growth",
-        "Step လျော့သွားတယ်",
-        "Super-linear growth — input အနည်းငယ် ရှည်ရင် step အများကြီး ကြီးတယ်",
-        "Pattern မှားတယ်"
+        "Step လည်း ၇ ဆ ခန့် ကြီးလာတယ် (linear)",
+        "Step က ၁၇၀ ဆ ကျော် ကြီးလာတယ် (super-linear)",
+        "Step က လျော့သွားတယ်၊ ရှည်တဲ့ input က မြန်မြန် fail ဖြစ်တယ်",
+        "Step က အတူတူပဲ၊ pattern က ပုံသေ အလုပ်လုပ်တယ်"
       ],
-      "answer": 2,
-      "explain": "Input ၇ ဆ၊ step ၁၇၀ ဆ ကျော် — ဒါက super-linear ပါ။"
+      "answer": 1,
+      "explain": "Backtracking step က super-linear ကြီးတယ် — input ရှည်လေ အန္တရာယ် ကြီးလေပဲ။",
+      "optionExplains": [
+        "Linear engine (RE2) case မှာ ဒါဖြစ်တယ်။ PCRE backtracking မှာ step က အချိုးထက် ပိုမြန် ကြီးတယ်။",
+        "မှန်တယ်။ 4,067 ÷ 23 ≈ ၁၇၇ ဆ။ ဒါကြောင့် input အနည်းငယ် ရှည်ရုံနဲ့ CPU ပြည့်သွားတယ်။",
+        "Match မဖြစ်တဲ့ ရှည်တဲ့ input က ပိုစားတယ်။ အစောပိုင်းမှာ fail ဖြစ်တဲ့ anchored pattern case မှာသာ မြန်တယ်။",
+        "Step က input အပေါ် မူတည်တယ်။ ပုံသေ pattern တိုတို ရှာတဲ့ case မှာတော့ step က တည်ငြိမ်တယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "grep Practice",
-      "question": "Log အကြီးကြီးကို grep မလုပ်ခင် ကောင်းတဲ့ အလေ့အကျင့်က?",
+      "question": "6 GB log file မှာ error pattern အသစ် စမ်းချင်တယ်။ CPU အလဟဿ မဖြစ်အောင် ဘယ်လို စမလဲ?",
       "options": [
-        "File ဖျက်",
-        "head နဲ့ နမူနာ ကြည့်၊ pattern တိတိကျကျ ရေး",
-        "sudo ထည့်",
-        "cat နဲ့ အကုန် ထုတ်"
+        "cat huge.log | grep pattern နဲ့ file တစ်ခုလုံး အရင် ထုတ်တယ်",
+        "sudo grep နဲ့ permission အပြည့် ပေးပြီး run တယ်",
+        "head နဲ့ နမူနာ ယူပြီး pattern စမ်း၊ time နဲ့ တိုင်းပြီးမှ file တစ်ခုလုံး ရှာတယ်",
+        "grep ကို background မှာ run ပြီး ပြီးတဲ့အထိ စောင့်တယ်"
       ],
-      "answer": 1,
-      "explain": "နမူနာ ကြည့်ပြီး pattern စမ်းတာက CPU အလဟဿ မဖြစ်အောင် ကာကွယ်တယ်။"
+      "answer": 2,
+      "explain": "နမူနာ + time တိုင်းပြီးမှ အကြီးစား grep လုပ်ရမယ်။",
+      "optionExplains": [
+        "File တစ်ခုလုံးကို pipe ထဲ ထည့်တာ CPU/memory စားတယ်။ သေးတဲ့ file case မှာတော့ ပြဿနာ မရှိဘူး။",
+        "Permission က speed ကို မပြောင်းဘူး။ Permission denied case မှာသာ sudo လိုတယ်။",
+        "မှန်တယ်။ နမူနာမှာ pattern ရဲ့ စျေးကို တိုင်းပြီးမှ အကြီးစား run လုပ်တာက Cloudflare သင်ခန်းစာပဲ။",
+        "Background run က terminal လွတ်စေပေမယ့် CPU စားတာက အတူတူပဲ။ ကြာတဲ့ အလုပ်ကို စောင့်တဲ့ case မှာ အသုံးဝင်တယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Safer Pattern",
-      "question": ".*.*=.* ထက် ပိုဘေးကင်းတဲ့ ရေးနည်းက?",
+      "question": "key=value ရှာတဲ့ .*.*=.* ကို ပိုဘေးကင်းအောင် ပြန်ရေးချင်တယ်။ ဘယ်ရေးနည်းက အကောင်းဆုံးလဲ?",
       "options": [
-        "* တွေ ထပ်ထည့်",
-        "[^=]*=[^=]* လို တိကျတဲ့ character class သုံး",
-        ".+ .+ = .+",
-        "Pattern ရှည်အောင် ရေး"
+        ".+ .+ = .+ လို + quantifier ပြောင်းသုံးတယ်",
+        "* တွေ ထပ်ထည့်ပြီး ပိုပြီး ဘာမဆို match ဖြစ်အောင် လုပ်တယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "Pattern ကို ရှည်အောင် ရေးပြီး အသေးစိတ် ထည့်တယ်",
+        "[^=]*=[^=]* လို = မဟုတ်တဲ့ စာလုံးတွေပဲ စားတဲ့ class သုံးတယ်"
       ],
-      "answer": 1,
-      "explain": "[^=]* က = မဟုတ်တာတွေပဲ စားတော့ ခွဲခြမ်းနည်း နည်းသွားတယ်။"
+      "answer": 3,
+      "explain": "တိကျတဲ့ character class ([^=]*) က backtracking ကို တားပေးတယ်။",
+      "optionExplains": [
+        ".+ လည်း nested ဖြစ်နေသေးလို့ ခွဲခြမ်းနည်း များတုန်းပဲ။ Quantifier ပြောင်းရုံနဲ့ မလုံလောက်ဘူး။",
+        "Quantifier များလေ ခွဲခြမ်းနည်း များလေပဲ။ ဒါက ပြဿနာကို ပိုဆိုးစေတယ်။",
+        "ရှည်ရုံနဲ့ မဘေးကင်းဘူး။ Nested quantifier ပါနေရင် ရှည်တဲ့ pattern က ပိုတောင် ဆိုးနိုင်တယ်။",
+        "မှန်တယ်။ [^=]* က = ရောက်ရင် ရပ်ရမှာမို့ ခွဲခြမ်းနည်း နည်းသွားပြီး step ပေါက်ကွဲတာ မဖြစ်ဘူး။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "RE2 Trade-off",
-      "question": "RE2 engine ရဲ့ trade-off က ဘာလဲ?",
+      "question": "WAF အတွက် RE2 engine ပြောင်းသုံးဖို့ စဉ်းစားတယ်။ RE2 ရဲ့ trade-off က ဘာလဲ?",
       "options": [
-        "Linear time ဘေးကင်းပေမယ့် backreference လို feature မရှိဘူး",
-        "ပိုနှေးတယ်",
-        "Linux မှာ မရဘူး",
-        "အခမဲ့ မဟုတ်ဘူး"
+        "Linear time ဘေးကင်းပေမယ့် backreference လို feature တချို့ မရှိဘူး",
+        "PCRE ထက် အမြဲ ပိုနှေးလို့ traffic များရင် မရဘူး (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Linux မှာ run လို့ မရဘဲ Windows မှာပဲ ရတယ်",
+        "အခမဲ့ မဟုတ်ဘဲ license စျေး ကြီးတယ်"
       ],
       "answer": 0,
-      "explain": "Feature ကန့်သတ်မှုနဲ့ ဘေးကင်းမှုကို လဲထားတာပါ။"
+      "explain": "RE2 = linear time ဘေးကင်းမှု၊ အစား feature တချို့ စွန့်ရတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Feature ကန့်သတ်မှုနဲ့ ဘေးကင်းမှုကို လဲထားတာပါ။ User input ကို စစ်တဲ့ case မှာ ဒီ trade-off က တန်တယ်။",
+        "ပုံမှန် pattern တွေမှာ RE2 က မြန်တယ်။ Backreference လိုတဲ့ case မှာသာ PCRE ကို ရွေးရတယ်။",
+        "RE2 က Linux မှာ ရတယ်။ Platform ကန့်သတ်ချက် မဟုတ်ဘူး။",
+        "RE2 က open source ပါ။ စျေးက ဒီ trade-off မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Staged Rollout",
-      "question": "Staged/canary rollout ရဲ့ အကျိုးက ဘာလဲ?",
+      "question": "WAF rule အသစ်ကို server အားလုံးဆီ တစ်ပြိုင်နက် ဖြန့်ခဲ့လို့ global outage ဖြစ်ခဲ့တယ်။ Staged rollout လုပ်ခဲ့ရင် ဘာကွာမလဲ?",
       "options": [
-        "CPU သက်သာတယ်",
-        "ပိုမြန်တယ်",
-        "Blast radius သေးတယ် — ပြဿနာက ၁% မှာပဲ ပေါ်တယ်",
-        "Test မလိုဘူး"
+        "CPU သက်သာပြီး rule က ပိုမြန်မြန် အလုပ်လုပ်မယ်",
+        "Rule က အလိုအလျောက် ပြင်သွားပြီး ပြဿနာ မဖြစ်ဘူး",
+        "Test လုပ်စရာ မလိုတော့ဘဲ တိုက်ရိုက် ဖြန့်လို့ ရမယ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "ပြဿနာက ၁% server မှာပဲ ပေါ်ပြီး ကျန်တာ မဖြန့်ခင် ရပ်နိုင်မယ်"
       ],
-      "answer": 2,
-      "explain": "၁% မှာ ပေါ်တဲ့ ပြဿနာကို ၁၀၀% မဖြန့်ခင် ရပ်နိုင်တယ်။"
+      "answer": 3,
+      "explain": "Staged rollout က blast radius ကို ထိန်းတယ် — ပြဿနာ သေးသေးမှာ ပေါ်ပြီး ရပ်နိုင်တယ်။",
+      "optionExplains": [
+        "Staged rollout က speed ကို မပြောင်းဘူး။ ပြဿနာရဲ့ blast radius ကိုပဲ သေးစေတယ်။",
+        "Rollout က rule ကို မပြင်ဘူး။ ပြဿနာကို စောစော၊ သေးသေး မြင်ရအောင်ပဲ လုပ်ပေးတယ်။",
+        "Staged rollout က test ကို အစားမထိုးဘူး။ နှစ်ခုလုံး လိုတယ် — test က correctness/performance၊ rollout က blast radius ထိန်းတယ်။",
+        "မှန်တယ်။ ၁% မှာ ၅ မိနစ် စမ်းတာက ထိခိုက်မှုကို ၉၉% လျှော့ပေးတယ်။ Attack ကာကွယ်မှု အနည်းငယ် နှေးတာက trade-off ပါ။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Test Design",
-      "question": "Cloudflare test suite ရဲ့ အားနည်းချက်က ဘာလဲ?",
+      "question": "Cloudflare test suite က pass ဖြစ်ခဲ့ပေမယ့် rule က production ကို ကျစေခဲ့တယ်။ Test ရဲ့ အားနည်းချက်က ဘာလဲ?",
       "options": [
-        "Test က English လို မဟုတ်ဘူး",
-        "Test နှေးတယ်",
-        "Test မရှိဘူး",
-        "Correctness ပဲ စစ်ပြီး CPU/performance မတိုင်းဘူး"
+        "Test က လုံးဝ မရှိခဲ့လို့ စစ်စရာ မရှိခဲ့ဘူး (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "Correctness (block/allow) ပဲ စစ်ပြီး CPU/performance မတိုင်းခဲ့ဘူး",
+        "Test က နှေးလွန်းလို့ deploy ကို နောက်ကျစေခဲ့တယ်",
+        "Test input တွေက English လို မဟုတ်လို့ လွတ်သွားတယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)"
       ],
-      "answer": 3,
-      "explain": "'အလုပ်ဖြစ်လား' နဲ့ 'ဘယ်လောက် စားလဲ' က မေးခွန်း နှစ်ခုပါ။"
+      "answer": 1,
+      "explain": "Correctness test ပဲ မလုံလောက်ဘူး — performance ကိုပါ တိုင်းရမယ်။",
+      "optionExplains": [
+        "Test ရှိခဲ့ပြီး pass ဖြစ်ခဲ့တယ်။ ပြဿနာက test က ဘာကို စစ်လဲ ဆိုတာပါ။",
+        "မှန်တယ်။ 'အလုပ်ဖြစ်လား' နဲ့ 'ဘယ်လောက် စားလဲ' က မေးခွန်း နှစ်ခုပါ။ နှစ်ခုလုံး စစ်ရမယ်။",
+        "Test speed က ဒီ incident နဲ့ မဆိုင်ဘူး။ မြန်တဲ့ test case မှာတောင် CPU မတိုင်းရင် ဒီပြဿနာ လွတ်သွားမယ်။",
+        "ဘာသာစကားက မဆိုင်ဘူး။ Input ရှည်ပြီး match မဖြစ်တဲ့ case တွေ မပါတာက ပြဿနာပါ။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "CPU Guard",
-      "question": "CPU guard ဆိုတာ ဘာလဲ?",
+      "question": "Cloudflare မှာ CPU guard ရှိခဲ့ဖူးပေမယ့် refactor လုပ်ရင်း ဖယ်မိသွားခဲ့တယ်။ Guard က ရှိခဲ့ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Password",
-        "Regex run ချိန်/step ကို ကန့်သတ်ပြီး ကျော်ရင် ရပ်ပစ်တဲ့ အကာအကွယ်",
-        "CPU အပို",
-        "Fan"
+        "Regex က ပိုမြန်လာပြီး CPU မစားတော့ဘူး",
+        "Server တွေ အလိုအလျောက် restart ဖြစ်ပြီး ပြန်ကောင်းမယ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "Attack တွေကို အလိုအလျောက် block လုပ်ပေးမယ်",
+        "Step ကန့်သတ်ချက် ကျော်တဲ့ rule ကို ရပ်ပစ်လို့ outage မဖြစ်ဘဲ rule ပဲ ပျက်မယ်"
       ],
-      "answer": 1,
-      "explain": "Guard က အမှားတစ်ခုကို outage မဖြစ်အောင် တားတဲ့ safety net ပါ။"
+      "answer": 3,
+      "explain": "CPU guard က အမှားတစ်ခုကို outage မဖြစ်အောင် တားတဲ့ safety net ပါ။",
+      "optionExplains": [
+        "Guard က regex ကို မမြန်စေဘူး။ Step ကျော်ရင် ရပ်ပစ်ပြီး outage ကို တားပေးရုံပဲ။",
+        "Guard က restart မလုပ်ဘူး။ Process ဟမ်းတဲ့ case မှာ watchdog restart က တခြား mechanism ပါ။",
+        "Guard က CPU ကိုပဲ ကာကွယ်တယ်။ Attack block တာ WAF rule ရဲ့ အလုပ်ပါ။",
+        "မှန်တယ်။ Guard က safety net ပါ — အမှားတစ်ခုကို global outage မဖြစ်အောင် တားပေးတယ်။ တင်းကျပ်လွန်းရင် မှန်တဲ့ rule ပါ ရပ်နိုင်တာက trade-off ပါ။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Kill Switch",
-      "question": "Kill switch က Cloudflare Access နောက်မှာ ရှိတာက ဘာပြဿနာ ဖြစ်ခဲ့လဲ?",
+      "question": "WAF ပိတ်ဖို့ ဆုံးဖြတ်ပြီး ၅ မိနစ် ကြာခဲ့တယ်။ Kill switch က ဘာကြောင့် ချက်ချင်း သုံးမရခဲ့တာလဲ?",
       "options": [
-        "Access ကိုယ်တိုင် ကျထားလို့ switch ဆီ ဝင်ဖို့ ကြာခဲ့တယ်",
-        "Switch က မြန်လွန်းတယ်",
-        "ဘာမှ မဖြစ်ဘူး",
-        "User တွေ ဝင်နိုင်တယ်"
+        "Switch က မြန်လွန်းလို့ အတည်ပြုချက် စောင့်ရလို့ (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "Switch က Cloudflare Access နောက်မှာ ရှိပြီး Access ကိုယ်တိုင် ကျထားလို့",
+        "User တွေ ဝင်နိုင်လို့ permission ပြန်စစ်ရလို့",
+        "Switch ကို ရှာမတွေ့လို့ documentation ဖတ်ရလို့"
       ],
-      "answer": 0,
-      "explain": "Recovery လမ်းက failure ပေါ် မှီခိုရင် အရေးပေါ်မှာ သုံးမရဘူး။"
+      "answer": 1,
+      "explain": "Kill switch/rollback လမ်းက failure နဲ့ လွတ်ကင်းရမယ်။",
+      "optionExplains": [
+        "အတည်ပြုချက် စောင့်ရတာ ပုံမှန် safety ပါ။ ဒီ case မှာ ဝင်လို့တောင် မရခဲ့တာပါ။",
+        "မှန်တယ်။ Recovery လမ်းက ပျက်ထားတဲ့ စနစ်ပေါ် မှီခိုနေရင် အရေးပေါ်မှာ သုံးမရဘူး။",
+        "Permission ပြဿနာ မဟုတ်ဘူး။ Access စနစ်ကိုယ်တိုင် မရခဲ့တာပါ။",
+        "Documentation ရှာရတဲ့ case မှာ runbook က ကူညီတယ်။ ဒီ case မှာ လမ်းကိုယ်တိုင် ပိတ်နေခဲ့တာပါ။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "CPU ၁၀၀% ဖြစ်ပြီး deploy အချိန်နဲ့ တိုက်နေရင် ပထမ သံသယက?",
+      "question": "CPU ၁၀၀% ဖြစ်နေတယ်၊ deploy လည်း မကြာသေးခင်က ရှိခဲ့တယ်၊ traffic လည်း တက်နေတယ်။ ဘယ်ဟာကို အရင် စစ်မလဲ?",
       "options": [
-        "User များတာ",
-        "Hardware ပျက်တာ",
-        "Deploy က အကြောင်းရင်း ဖြစ်နိုင်တယ် — အပြောင်းအလဲကို အရင် စစ်",
-        "Attack သေချာတယ်"
+        "Traffic တက်တာကို အရင် စစ်ပြီး server တိုးတယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Deploy အချိန်နဲ့ ပြဿနာ စတဲ့အချိန် တိုက်မတိုက် အရင် တိုက်ကြည့်တယ်",
+        "Hardware ကို အရင် စစ်ပြီး disk/memory လဲတယ်",
+        "Attack လို့ ယူဆပြီး IP တွေ ပိတ်တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)"
       ],
-      "answer": 2,
-      "explain": "'ဘာပြောင်းသွားလဲ' က ပထမ မေးခွန်းပါ။ Attack ကိုလည်း စစ်ရပေမယ့် deploy က clue အပြင်းဆုံးပါ။"
+      "answer": 1,
+      "explain": "'ဘာပြောင်းသွားလဲ' နဲ့ အချိန် တိုက်ကြည့်တာက ပထမ diagnosis ပါ။",
+      "optionExplains": [
+        "Traffic တက်တဲ့ case မှာ scale က မှန်တယ်။ ဒါပေမယ့် deploy အချိန်နဲ့ တိုက်နေရင် deploy က ပိုပြင်းတဲ့ clue ပါ။",
+        "မှန်တယ်။ အချိန် တိုက်ရင် deploy က အကြောင်းရင်း ဖြစ်ဖို့ များတယ်။ Cloudflare မှာလည်း ဒီ clue က အဖြေ ဖြစ်ခဲ့တယ်။",
+        "Hardware ပြဿနာက server တစ်လုံးချင်း ဖြစ်တတ်တယ်။ အများကြီး တစ်ပြိုင်နက် ဖြစ်ရင် software/deploy ကို အရင် ကြည့်ရတယ်။",
+        "Attack case မှာ IP စစ်တာ လိုတယ်။ ဒါပေမယ့် ကိုယ့် deploy ကို မစစ်ဘဲ ပိတ်ရင် ပြဿနာ ဆက်ဖြစ်နေမယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Pipes",
-      "question": "cat huge.log | grep error ရဲ့ ပြဿနာက?",
+      "question": "cat huge.log | grep error နဲ့ grep error huge.log နှစ်ခုလုံး အဖြေ တူတယ်။ ဘယ်ဟာ ပိုကောင်းပြီး ဘာကြောင့်လဲ?",
       "options": [
-        "Error ပြတယ်",
-        "File တစ်ခုလုံးကို pipe ထဲ ထည့်တာ CPU/memory စားတယ်၊ grep error huge.log က တိုက်ရိုက် ပိုကောင်းတယ်",
-        "Permission လိုတယ်",
-        "အလုပ်မဖြစ်ဘူး"
+        "cat သုံးတာက ပိုကောင်းတယ်၊ file ကို အရင် ဖွင့်ပေးလို့",
+        "cat သုံးမှ permission error ကို ရှောင်နိုင်တယ်",
+        "နှစ်ခုလုံး အတူတူပဲ၊ CPU စားတာ မကွာဘူး",
+        "grep တိုက်ရိုက် ဖတ်တာက ပိုကောင်းတယ်၊ အပို process နဲ့ pipe ကုန်ကျစရိတ် မရှိလို့"
       ],
-      "answer": 1,
-      "explain": "grep က file ကို တိုက်ရိုက် ဖတ်နိုင်တယ် — cat က အပို အလုပ်ပါ။"
+      "answer": 3,
+      "explain": "grep က file ကို တိုက်ရိုက် ဖတ်နိုင်တယ် — cat က အပို ကုန်ကျစရိတ်ပါ။",
+      "optionExplains": [
+        "cat က file တစ်ခုလုံးကို pipe ထဲ ထည့်တာ အပို အလုပ်ပါ။ သေးတဲ့ file case မှာတော့ ကွာခြားချက် မသိသာဘူး။",
+        "Permission က နှစ်ခုလုံးမှာ အတူတူပဲ လိုတယ်။ sudo လိုတဲ့ case မှာ နှစ်ခုလုံးကို sudo နဲ့ run ရတယ်။",
+        "အဖြေ တူပေမယ့် စျေး ကွာတယ်။ File ကြီးလေ ကွာခြားချက် ကြီးလေပဲ။",
+        "မှန်တယ်။ Pipe ချိတ်တိုင်း ပထမ command output ပမာဏကို စဉ်းစားရတယ်။ Text processing က အခမဲ့ မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Text Editors",
-      "question": "Config file ပြင်ပြီးရင် service restart မလုပ်ခင် ဘာလုပ်သင့်လဲ?",
+      "question": "Nginx config ကို ပြင်ပြီးပြီ။ Service restart မလုပ်ခင် ဘာလုပ်သင့်လဲ?",
       "options": [
-        "Server reboot",
-        "ချက်ချင်း restart",
-        "Config syntax စစ် (ဥပမာ nginx -t) ပြီး reload",
-        "File ဖျက်"
+        "nginx -t နဲ့ syntax စစ်ပြီး reload လုပ်တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "ချက်ချင်း restart လုပ်ပြီး အလုပ်ဖြစ်/မဖြစ် ကြည့်တယ်",
+        "Server ကို reboot လုပ်ပြီး config အသစ် တက်လာအောင် လုပ်တယ်",
+        "Config file ကို ဖျက်ပြီး default ပြန်သုံးတယ်"
       ],
-      "answer": 2,
-      "explain": "Syntax စစ်တာက config အမှားကြောင့် service ကျတာကို ကာကွယ်တယ်။"
+      "answer": 0,
+      "explain": "Config ပြင်ပြီးရင် syntax စစ် (nginx -t) ပြီးမှ reload လုပ်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Syntax စစ်တာက config အမှားကြောင့် ကျတာကို ကာကွယ်ပြီး reload က connection မပြတ်ဘူး။",
+        "Config မှားနေရင် restart က service ကို လုံးဝ ကျစေတယ်။ စမ်းသပ်တဲ့ lab case မှာတော့ ဒါရနိုင်တယ်။",
+        "Reboot က အကြမ်းဆုံး နည်းပါ။ Kernel update case မှာသာ reboot လိုတယ်။",
+        "Default က ကိုယ့် setting တွေ ပျောက်သွားမယ်။ Config လုံးဝ ပျက်တဲ့ case မှာသာ ဒါစဉ်းစားရတယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "find vs grep",
-      "question": "find နဲ့ grep ကွာခြားချက်က?",
+      "question": "Server မှာ 'error' ပါတဲ့ log file တွေ ရှာချင်တယ်၊ file နာမည်လည်း မသိဘူး။ ဘယ် command အစဉ် မှန်လဲ?",
       "options": [
-        "find က file ရှာ၊ grep က file ထဲက စာသား ရှာ",
-        "အတူတူပဲ",
-        "grep က file ဖျက်တယ်",
-        "find က စာသား ပြင်တယ်"
+        "grep နဲ့ file နာမည်တွေ အရင် ရှာပြီး find နဲ့ အကြောင်းအရာ ရှာတယ်",
+        "ls နဲ့ folder တိုင်း လိုက်ကြည့်ပြီး cat နဲ့ ဖတ်တယ်",
+        "find နဲ့ log file တွေ ရှာပြီး grep နဲ့ အထဲက 'error' ရှာတယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)",
+        "du နဲ့ ကြီးတဲ့ file ရှာပြီး rm နဲ့ ဖျက်တယ်"
       ],
-      "answer": 0,
-      "explain": "find က နာမည်/နေရာ၊ grep က အကြောင်းအရာ ရှာတာပါ။"
+      "answer": 2,
+      "explain": "find = file ရှာ၊ grep = အကြောင်းအရာ ရှာ။ နှစ်ခု ပေါင်းသုံးရတယ်။",
+      "optionExplains": [
+        "အစဉ် ပြောင်းပြန် ဖြစ်နေတယ်။ grep က အကြောင်းအရာ၊ find က file ရှာတာပါ။",
+        "Folder နည်းတဲ့ case မှာ ရပေမယ့် နှေးပြီး လွတ်နိုင်တယ်။ Tool သုံးတာက ပိုယုံကြည်ရတယ်။",
+        "မှန်တယ်။ find က နာမည်/နေရာ၊ grep က အကြောင်းအရာ ရှာတယ်။ နှစ်ခု ပေါင်းသုံးရတဲ့ case ပါ။",
+        "နေရာ ရှင်းတဲ့ case မှာ du က မှန်တယ်။ ဒါပေမယ့် error ရှာတဲ့ ဒီ case မှာ ဖျက်တာက သက်သေ ပျောက်စေတယ်။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "Request 10,000/sec၊ regex တစ်ခုက step 4,000 ဆိုရင် တစ်စက္ကန့် step ဘယ်လောက်လဲ?",
+      "question": "Request 10,000/sec လာတယ်၊ regex တစ်ခုက request တိုင်းမှာ step 4,000 ကုန်တယ်။ တစ်စက္ကန့်ကို step စုစုပေါင်း ဘယ်လောက်လဲ?",
       "options": [
-        "40,000,000 (သန်း ၄၀)",
-        "14,000",
-        "4,000",
-        "400,000"
+        "14,000 step",
+        "40,000,000 step (သန်း ၄၀)",
+        "400,000 step",
+        "4,000 step ပဲ၊ request များလည်း step မတိုးဘူး"
       ],
-      "answer": 0,
-      "explain": "10,000 × 4,000 = 40,000,000။ Core တစ်ခုက မခံနိုင်တဲ့ ပမာဏပါ။"
+      "answer": 1,
+      "explain": "10,000 × 4,000 = သန်း ၄၀ step/sec — core တစ်ခု မခံနိုင်တဲ့ ပမာဏပါ။",
+      "optionExplains": [
+        "ပေါင်းထားတာ မှားတယ် — မြှောက်ရမှာပါ။ Request တစ်ခုတည်း case မှာသာ step 4,000 ပဲ ကုန်တယ်။",
+        "မှန်တယ်။ Core တစ်ခုက ဒီပမာဏကို မခံနိုင်လို့ CPU ၁၀၀% ဖြစ်ခဲ့တာပါ။",
+        "သုည တစ်လုံး လျော့နေတယ်။ 10,000 × 4,000 = 40,000,000 ပါ။",
+        "Request တိုင်းမှာ regex run ရလို့ step က request အရေအတွက်နဲ့ မြှောက်တိုးတယ်။ Cache ရှိတဲ့ case မှာသာ လျော့နိုင်တယ်။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Simulate/dry-run mode မှာ run ရင် CPU မစားဘူး။",
+      "type": "mcq",
+      "topic": "Simulate Mode",
+      "question": "Firewall rule အသစ်ကို simulate mode မှာ ထားပြီး 'CPU မစားဘူး' လို့ ထင်တယ်။ ဒီယူဆချက် မှန်လား?",
       "options": [
-        "True",
-        "False"
+        "မှန်တယ်၊ simulate က code ကို run မလုပ်ဘဲ ကြည့်ရုံပဲ",
+        "မှန်တယ်၊ ဒါပေမယ့် log ရေးရလို့ အနည်းငယ် စားတယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "မှားတယ်၊ ဆုံးဖြတ်ချက်ပဲ ကွာတာ၊ regex execution စျေး အတူတူပဲ",
+        "မှားတယ်၊ simulate က block mode ထက် နှစ်ဆ စားတယ်"
       ],
-      "answer": 1,
-      "explain": "Code က တကယ် run ရသေးတယ် — ဆုံးဖြတ်ချက်ပဲ ကွာတာ၊ စျေး အတူတူပဲ။"
+      "answer": 2,
+      "explain": "Dry-run/simulate ကလည်း တကယ် run ရင် CPU စျေး ရှိတယ်။",
+      "optionExplains": [
+        "Simulate ကလည်း regex ကို တကယ် run ရတယ်။ Cloudflare case က ဒါကို သက်သေပြခဲ့တယ်။",
+        "Log စျေးက အသေးအဖွဲပါ။ အဓိက စျေးက regex step တွေပါ။",
+        "မှန်တယ်။ Block မလုပ်ပေမယ့် pattern တိုက်စစ်ရတဲ့ အလုပ်က အတူတူပဲ ကုန်တယ်။",
+        "နှစ်ဆ မစားဘူး၊ အတူတူပဲ စားတယ်။ အတိအကျ ကိန်းက အရေးမကြီးဘူး၊ စျေး ရှိတယ်ဆိုတာက အချက်ပါ။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Regex pattern တိတိကျကျ ရေးတာက backtracking အန္တရာယ် လျှော့ပေးတယ်။",
+      "type": "mcq",
+      "topic": "Safer Pattern",
+      "question": "Pattern နှစ်ခု — (a) .*.*=.* (b) [^=]*=[^=]* — input ရှည်ပြီး = မပါတဲ့ case မှာ ဘယ်ဟာ ပိုမြန်မလဲ?",
       "options": [
-        "True",
-        "False"
+        "(a) က ပိုမြန်တယ်၊ .* က ဘာမဆို မြန်မြန် စားလို့",
+        "နှစ်ခုလုံး အတူတူပဲ မြန်တယ်၊ အဖြေ တူလို့ (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "(b) က ပိုမြန်တယ်၊ [^=]* က = ရောက်ရင် ရပ်ရမှာမို့ ခွဲခြမ်းနည်း နည်းလို့",
+        "(a) က ပိုမြန်တယ်၊ pattern တိုလို့"
       ],
-      "answer": 0,
-      "explain": "Character class တိကျလေ ခွဲခြမ်းနည်း နည်းလေ၊ step နည်းလေပဲ။"
+      "answer": 2,
+      "explain": "တိကျတဲ့ pattern က step နည်းပြီး ဘေးကင်းတယ်။",
+      "optionExplains": [
+        ".* နှစ်ခုက ခွဲခြမ်းနည်း အများကြီး စမ်းရလို့ နှေးတယ်။ Match မြန်မြန် ဖြစ်တဲ့ တိုတဲ့ input case မှာတော့ ကွာခြားချက် မသိသာဘူး။",
+        "အဖြေ တူပေမယ့် step အရေအတွက် အများကြီး ကွာတယ်။ Correctness နဲ့ performance က သီးခြားပါ။",
+        "မှန်တယ်။ တိကျတဲ့ character class က backtracking ကို တားပေးတယ်။",
+        "Pattern အရှည်က speed ကို မဆုံးဖြတ်ဘူး။ ခွဲခြမ်းနည်း အရေအတွက်ကပဲ ဆုံးဖြတ်တယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Swiss Cheese",
-      "question": "Swiss cheese model ဆိုတာ ဘာလဲ?",
+      "question": "Test pass၊ ဒါပေမယ့် guard မရှိ၊ rollout မစမ်း၊ kill switch ပိတ်မိ — incident ဖြစ်ခဲ့တယ်။ Swiss cheese model က ဒါကို ဘယ်လို ရှင်းပြလဲ?",
       "options": [
-        "အလွှာတိုင်းမှာ အပေါက်ရှိပြီး အပေါက်တွေ တန်းစီသွားမှ incident ဖြစ်တာ",
-        "Backup နည်း",
-        "Network ပုံစံ",
-        "အစားအစာ"
+        "Backup အလွှာ များများ ထားရင် incident မဖြစ်ဘူး (ဒီနည်းက အဆင့် တစ်ခု ထပ်လိုတယ်)",
+        "အလွှာ များလေ အန္တရာယ် များလေပဲ ဖြစ်တယ်",
+        "အလွှာတိုင်းမှာ အပေါက်ရှိပြီး အပေါက်တွေ တန်းစီသွားမှ incident ဖြစ်တယ်",
+        "Network အလွှာ တစ်ခုပဲ ပျက်ရင် အားလုံး ကျတယ်"
       ],
-      "answer": 0,
-      "explain": "Test, guard, rollout, kill switch — အလွှာအားလုံး တစ်ပြိုင်နက် ပျက်သွားတာပါ။"
+      "answer": 2,
+      "explain": "Incident က အလွှာများစွာ တစ်ပြိုင်နက် ပျက်မှ ဖြစ်တယ် — တစ်ခုတည်း အကြောင်း မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Backup က data ပြန်ရဖို့ပါ။ CPU outage case မှာ backup က မကူညီဘူး။",
+        "အလွှာများတာက ကာကွယ်မှု ပိုကောင်းတယ်။ အလွှာတွေ ရှုပ်ထွေးလွန်းတဲ့ case မှာတော့ စီမံရခက်နိုင်တယ်။",
+        "မှန်တယ်။ တစ်ခုတည်း ပျက်ရင် ကျန်အလွှာတွေက တားနိုင်တယ်။ အားလုံး တစ်ပြိုင်နက် ပျက်မှ outage ဖြစ်တယ်။",
+        "ဒါက single point of failure သဘောပါ။ Swiss cheese က အလွှာများစွာ တစ်ပြိုင်နက် ပျက်တာကို ပြောတာပါ။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Rollback",
-      "question": "WAF ကို ပိတ်လိုက်တဲ့ ဆုံးဖြတ်ချက်ရဲ့ trade-off က?",
+      "question": "WAF ကို ကမ္ဘာတစ်ဝန်း ပိတ်လိုက်တဲ့ ဆုံးဖြတ်ချက်ရဲ့ trade-off က ဘာလဲ?",
       "options": [
+        "Trade-off မရှိဘူး၊ အကောင်းဆုံး ဆုံးဖြတ်ချက်ပဲ (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "CPU ပိုစားပြီး site ပိုကျသွားတယ်",
         "Site ပြန်လာပေမယ့် လုံခြုံရေး အကာအကွယ် ခဏ မရှိဘူး",
-        "CPU ပိုစားတယ်",
-        "ဘာမှ မရှိဘူး",
-        "Site ပိုကျတယ်"
+        "Rule တွေ အားလုံး ပျောက်ပြီး ပြန်ရေးရတယ်"
       ],
-      "answer": 0,
-      "explain": "Availability နဲ့ security ကို လဲခဲ့တာပါ — site ကျထားတာထက် ကောင်းတယ်။"
+      "answer": 2,
+      "explain": "Rollback/terminate က availability ကို ပြန်ပေးပေမယ့် ကာကွယ်မှု ခဏ ဆုံးရှုံးတယ်။",
+      "optionExplains": [
+        "ဆုံးဖြတ်ချက်တိုင်းမှာ trade-off ရှိတယ်။ Attack လာနေတဲ့ case မှာ WAF ပိတ်တာက ပိုအန္တရာယ် ရှိမယ်။",
+        "WAF ပိတ်ရင် CPU လွတ်ပြီး site ပြန်လာတယ်။ 14:09 မှာ traffic ပြန်လာခဲ့တယ်။",
+        "မှန်တယ်။ Availability နဲ့ security ကို လဲခဲ့တာပါ။ Site အားလုံး ကျထားတာထက် ကာကွယ်မှု ခဏ မရှိတာက ကောင်းတယ်။",
+        "Rule တွေ ကျန်နေပြီး ပြင်ပြီးမှ ပြန်ဖွင့်ခဲ့တယ်။ Config ပျက်တဲ့ case မှာသာ ပြန်ရေးရတယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "ReDoS",
-      "question": "ReDoS ဆိုတာ ဘာလဲ?",
+      "question": "Attacker က = မပါတဲ့ စာလုံး ၅၀ လုံး ပါတဲ့ request တွေ အများကြီး ပို့နေတယ်၊ WAF regex က .*.*=.* ဖြစ်တယ်။ ဒါက ဘာ တိုက်ခိုက်မှု ဖြစ်နိုင်လဲ?",
       "options": [
-        "Network protocol",
-        "Regex ကြောင့် CPU ပြည့်ပြီး service မရတော့တဲ့ တိုက်ခိုက်မှု/ပြဿနာ",
-        "Backup tool",
-        "Database အမျိုးအစား"
+        "SQL injection — database ကို တိုက်ခိုက်တာ (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "XSS — browser ထဲ script ထည့်တာ (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "DDoS — traffic ပမာဏ အများကြီးနဲ့ ဖိတာ",
+        "ReDoS — regex backtracking ကြောင့် CPU ပြည့်ပြီး service မရတော့တာ"
       ],
-      "answer": 1,
-      "explain": "Regular Expression Denial of Service — pattern ဆိုးက CPU ကို စားပစ်တာပါ။"
+      "answer": 3,
+      "explain": "ReDoS က pattern ဆိုးကို အသုံးချပြီး CPU ကို စားပစ်တဲ့ တိုက်ခိုက်မှုပါ။",
+      "optionExplains": [
+        "SQL injection က database query ကို ပစ်မှတ်ထားတယ်။ ဒီ case မှာ CPU ကို ပစ်မှတ်ထားတာပါ။",
+        "XSS က user browser ကို ပစ်မှတ်ထားတယ်။ WAF rule က XSS ကာကွယ်ဖို့ ဖြစ်ခဲ့ပေမယ့် ပြဿနာက regex ကိုယ်တိုင်ပါ။",
+        "DDoS က ပမာဏနဲ့ ဖိတယ်။ ဒီမှာ request နည်းနည်းနဲ့တောင် CPU ပြည့်နိုင်လို့ ReDoS က ပိုတိကျတယ်။",
+        "မှန်တယ်။ Regular Expression Denial of Service ပါ။ Input ရှည်ပြီး match မဖြစ်တဲ့ case က အဆိုးဆုံးပါ။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Decision",
-      "question": "ကိုယ့် firewall rule အသစ်ကို ဘယ်လို ဖြန့်သင့်လဲ?",
+      "question": "ကိုယ့် firewall rule အသစ်ကို server ၁၀ လုံးမှာ ဖြန့်ရမယ်။ အန္တရာယ် အနည်းဆုံး နည်းက ဘာလဲ?",
       "options": [
-        "Server အားလုံး တစ်ပြိုင်နက်",
-        "မစမ်းဘဲ ဖြန့်",
-        "တစ်နေရာ/အနည်းငယ်မှာ အရင် စမ်း၊ CPU ကြည့်၊ ပြီးမှ ဖြန့်",
-        "User တွေကို စမ်းခိုင်း"
+        "တစ်လုံးမှာ အရင် စမ်း၊ CPU ကြည့်၊ ပြီးမှ ကျန်တာတွေ ဖြန့်တယ်",
+        "Server ၁၀ လုံးလုံး တစ်ပြိုင်နက် ဖြန့်ပြီး မြန်မြန် ပြီးအောင် လုပ်တယ်",
+        "User တွေကို အရင် စမ်းခိုင်းပြီး feedback စောင့်တယ်",
+        "မဖြန့်ဘဲ ထားတယ်၊ rule အသစ်က အန္တရာယ် များတယ်"
       ],
-      "answer": 2,
-      "explain": "Staged rollout က blast radius ကို ထိန်းပေးတယ်။"
+      "answer": 0,
+      "explain": "တစ်နေရာ အရင် စမ်း → CPU ကြည့် → ဖြန့် ဆိုတဲ့ staged rollout က အန္တရာယ် အနည်းဆုံးပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ Staged rollout က blast radius ကို ထိန်းပေးတယ်။ ပြဿနာ ရှိရင် တစ်လုံးမှာပဲ ပေါ်ပြီး ရပ်နိုင်တယ်။",
+        "Cloudflare က ဒီလိုလုပ်ပြီး global outage ဖြစ်ခဲ့တယ်။ အရေးပေါ် attack တားတဲ့ case မှာတော့ မြန်ဖို့ လိုနိုင်ပေမယ့် guard ရှိရမယ်။",
+        "User feedback က feature case မှာ အသုံးဝင်တယ်။ CPU ပြဿနာက monitoring နဲ့ တိုင်းရတာပါ။",
+        "ကာကွယ်မှု လိုတဲ့ case မှာ မဖြန့်တာက attack အန္တရာယ် ကျန်တယ်။ စမ်းပြီးမှ ဖြန့်တာက မှန်တဲ့ လမ်းပါ။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
       "topic": "Mechanism",
-      "question": "PCRE က ဘယ် engine အမျိုးအစားလဲ?",
+      "question": "PCRE က backtracking engine ဖြစ်ပြီး RE2 က automata-based ဖြစ်တယ်။ User input ကို စစ်တဲ့ WAF အတွက် ဘယ်ဟာ ပိုဘေးကင်းလဲ?",
       "options": [
-        "Compiler",
-        "Database",
-        "Automata-based linear",
-        "Backtracking"
+        "PCRE က ပိုဘေးကင်းတယ်၊ feature များလို့",
+        "နှစ်ခုလုံး အတူတူပဲ ဘေးကင်းတယ်၊ pattern ကောင်းရင် ရပြီ (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "RE2 က ပိုဘေးကင်းတယ်၊ linear time ဖြစ်လို့ step ပေါက်ကွဲတာ မဖြစ်ဘူး",
+        "PCRE က ပိုဘေးကင်းတယ်၊ လူသုံးများလို့"
       ],
-      "answer": 3,
-      "explain": "PCRE က backtracking engine ပါ — ဒါကြောင့် nested quantifier က အန္တရာယ်ရှိတယ်။"
+      "answer": 2,
+      "explain": "User input စစ်တဲ့နေရာမှာ linear-time engine က worst-case ကို ကာကွယ်ပေးတယ်။",
+      "optionExplains": [
+        "Feature များတာက backtracking အန္တရာယ် ပါလာတယ်။ Backreference လိုတဲ့ ကိုယ့် data စစ်တဲ့ case မှာ PCRE က အဆင်ပြေတယ်။",
+        "Pattern ကောင်းရင် နှစ်ခုလုံး ရတယ်၊ ဒါပေမယ့် လူမှားတဲ့ case မှာ RE2 က ကာကွယ်ပေးပြီး PCRE က outage ဖြစ်စေတယ်။",
+        "မှန်တယ်။ User input က attacker ထိန်းချုပ်တာမို့ worst-case ကို ကာကွယ်တဲ့ engine က ပိုသင့်တော်တယ်။",
+        "လူသုံးများတာက ဘေးကင်းမှု သက်သေ မဟုတ်ဘူး။ Cloudflare လည်း PCRE သုံးခဲ့တာပါ။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
       "topic": "Estimate",
-      "question": "Rule ကို ၁% မှာ ၅ မိနစ် စမ်းတာနဲ့ global outage ၂၇ မိနစ် နှိုင်းရင်?",
+      "question": "Rule ကို ၁% မှာ ၅ မိနစ် စမ်းရင် attack ကာကွယ်မှု ၅ မိနစ် နှေးမယ်။ မစမ်းဘဲ ဖြန့်ရင် ၂၇ မိနစ် global outage ဖြစ်နိုင်တယ်။ ဘယ်လို ဆုံးဖြတ်မလဲ?",
       "options": [
-        "အတူတူပဲ",
-        "စမ်းတာ ပိုစျေးကြီးတယ်",
-        "တွက်မရဘူး",
-        "၅ မိနစ် နှေးတာက ၂၇ မိနစ် outage ထက် အများကြီး တန်တယ်"
+        "၅ မိနစ် စမ်းတယ်၊ outage စျေးက နှေးတာထက် အများကြီး ကြီးလို့",
+        "မစမ်းဘဲ ဖြန့်တယ်၊ attack က ပိုအရေးကြီးတယ်",
+        "နှစ်ခုလုံး အတူတူပဲ၊ ဘယ်ဟာ ရွေးရွေး ရတယ်",
+        "တွက်လို့ မရဘူး၊ ခံစားချက်နဲ့ ဆုံးဖြတ်တယ်"
       ],
-      "answer": 3,
-      "explain": "ကာကွယ်မှုစျေးက ပျက်စီးမှုစျေးထက် သေးတယ် — ကိန်းနဲ့ ချပြနိုင်ရမယ်။"
+      "answer": 0,
+      "explain": "၅ မိနစ် စမ်းတဲ့ စျေးက ၂၇ မိနစ် outage ထက် အများကြီး တန်တယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ ကာကွယ်မှုစျေးက ပျက်စီးမှုစျေးထက် သေးတယ် — ကိန်းနဲ့ ချပြနိုင်ရမယ်။",
+        "Attack အပြင်းအထန် လာနေတဲ့ case မှာ မြန်ဖို့ လိုနိုင်တယ်။ ဒါပေမယ့် outage က ကာကွယ်မှုကိုပါ ဖျက်ပစ်လို့ ပိုဆိုးတယ်။",
+        "၅ မိနစ် နှေးတာနဲ့ ၂၇ မိနစ် global outage က မတူဘူး။ ထိခိုက်တဲ့ ပမာဏလည်း ၁၀၀ ဆ ကွာတယ်။",
+        "ကိန်းတွေ ရှိပြီးသားမို့ တွက်လို့ ရတယ်။ မသိတဲ့ ကိန်းများတဲ့ case မှာတောင် ခန့်မှန်းပြီး နှိုင်းရတယ်။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
       "topic": "Log Search",
-      "question": "Error စာကြောင်းတွေပဲ လိုချင်ရင် မှန်တဲ့ command က?",
+      "question": "Log file မှာ Error, ERROR, error သုံးမျိုးလုံး ပါတဲ့ စာကြောင်းတွေ ရှာချင်တယ်။ မှန်တဲ့ command က ဘာလဲ?",
       "options": [
-        "rm log.txt",
-        "grep -i error log.txt",
-        "ls log.txt",
-        "cat log.txt"
+        "grep error log.txt — အသေးစာလုံး error ပဲ ရှာတယ်",
+        "grep -i error log.txt — case မခွဲဘဲ ရှာတယ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "cat log.txt — file တစ်ခုလုံး ထုတ်ပြီး မျက်စိနဲ့ ရှာတယ်",
+        "ls -la log.txt — file အချက်အလက် ကြည့်တယ်"
       ],
       "answer": 1,
-      "explain": "grep က လိုတဲ့ စာကြောင်းပဲ ထုတ်ပေးတယ်။ -i က case မခွဲဘူး။"
+      "explain": "grep -i က case မခွဲဘဲ ရှာပေးတယ်။",
+      "optionExplains": [
+        "Case တူတဲ့ log format ပုံသေ ရှိတဲ့ case မှာ ဒါရတယ်။ ဒီ case မှာ သုံးမျိုး ရှိလို့ လွတ်သွားမယ်။",
+        "မှန်တယ်။ -i က case-insensitive ဖြစ်လို့ သုံးမျိုးလုံး မိတယ်။",
+        "File သေးတဲ့ case မှာ ရပေမယ့် ကြီးရင် မဖြစ်နိုင်ဘူး။ grep က လိုတာပဲ ထုတ်ပေးတယ်။",
+        "ls က size/date ပြတယ်၊ အကြောင်းအရာ မရှာဘူး။ File ရှိမရှိ စစ်တဲ့ case မှာသာ သုံးတယ်။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
       "topic": "Root Cause",
-      "question": "Cloudflare postmortem အရ အကြောင်းရင်း ဘယ်နှစ်ခု ပေါင်းသွားတာလဲ?",
+      "question": "Cloudflare postmortem က အကြောင်းရင်း ၁၁ ခု စာရင်းချခဲ့တယ်။ ဒါက ဘာကို သင်ပေးလဲ?",
       "options": [
-        "၁ ခု",
-        "၁၀၀ ခု",
-        "၃ ခု",
-        "၁၁ ခု"
+        "အလွှာများစွာ တစ်ပြိုင်နက် ပျက်မှ incident ဖြစ်လို့ အလွှာတိုင်းကို ပြင်ရမယ်",
+        "Regex တစ်ခုတည်းက အကြောင်းရင်း ဖြစ်ပြီး ပြင်လိုက်ရင် ပြီးပြီ (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "အကြောင်းရင်း များလို့ ဘယ်ဟာမှ ပြင်လို့ မရဘူး",
+        "Engineer တစ်ယောက်တည်း အပြစ် ဖြစ်ပြီး အပြစ်ပေးရမယ်"
       ],
-      "answer": 3,
-      "explain": "Postmortem က ၁၁ ခု စာရင်းချထားတယ် — regex တစ်ခုတည်း မဟုတ်ဘူး။"
+      "answer": 0,
+      "explain": "Incident က အလွှာများစွာ ပျက်မှ ဖြစ်တယ် — အလွှာတိုင်းကို ပြင်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Test, guard, rollout, kill switch — အလွှာတိုင်းက ကာကွယ်မှု တစ်ခုစီပါ။ တစ်ခုခု ရှိခဲ့ရင် outage မဖြစ်ဘူး။",
+        "Regex ပြင်ရုံနဲ့ guard မရှိ၊ rollout မစမ်း၊ kill switch ပိတ်မိတဲ့ ပြဿနာတွေ ကျန်နေမယ်။",
+        "အကြောင်းရင်း စာရင်းက ပြင်စရာ စာရင်းပါ။ တစ်ခုချင်း ပြင်လို့ ရတယ်။",
+        "Blameless postmortem က စနစ်ကို ပြင်တယ်။ လူကို အပြစ်ပေးရင် အလွှာအားနည်းချက်တွေ ကျန်နေမယ်။"
+      ]
     }
   ],
   "openQuestions": [
@@ -496,5 +668,6 @@
       "question": "Correctness test နဲ့ performance test ကွာခြားချက်ကို ကိုယ့် script ဥပမာနဲ့ ရှင်းပြပါ။",
       "prompt": "Case Week 03 Q3: Correctness versus performance tests — I will answer in chat, please grade with explanation."
     }
-  ]
+  ],
+  "testsVersion": 2
 }

@@ -514,3 +514,18 @@ input:focus-visible, textarea:focus-visible {
   /* Brand text gives way so the four tabs never wrap */
   .brand-text { display: none; }
 }
+
+/* Case tests: per-option explanations */
+.case-why-others { margin-top: 10px; }
+.case-why-others summary {
+  cursor: pointer; font-weight: 700; color: var(--secondary);
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface, #fff); list-style: none;
+}
+.case-why-others summary::-webkit-details-marker { display: none; }
+.case-why-others summary::after { content: " ▾"; }
+.case-why-others[open] summary::after { content: " ▴"; }
+.case-why-others summary:hover { border-color: var(--accent, #d96f32); }
+.case-why-others p { margin: 10px 4px 0; }
+.quiz-feedback p { margin: 0 0 8px; }
+.quiz-feedback p:last-child { margin-bottom: 0; }

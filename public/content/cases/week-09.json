@@ -1,435 +1,582 @@
 {
- "week": 9,
- "title": "502 Bad Gateway After a Deploy",
- "subtitle": "Deploy ပြီးတာနဲ့ site ကျသွားတယ် — nginx က အသက်ရှင်တယ်၊ app က မဖြေဘူး",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "",
- "complexity": "Medium",
- "summary": "ညနေပိုင်း deploy အသစ်တင်ပြီးနောက် user တွေက 502 Bad Gateway ပဲ မြင်ရတယ်။ nginx က run နေပြီး config လည်း မှန်ပေမယ့် နောက်က app (upstream) ကို ချိတ်မရတာ၊ ဒါမှမဟုတ် app က အချိန်မီ မဖြေတာကြောင့် ဖြစ်တယ်။ ဒီ case က 502/503/504 ကို ခွဲခြားပြီး upstream, port, health, timeout ကို အစဉ်လိုက် စစ်နည်းကို သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "ဒါက realistic scenario တစ်ခုပါ — တကယ့် company တစ်ခုရဲ့ incident မဟုတ်ဘူး။ Small VPS တစ်လုံးပေါ်မှာ nginx က reverse proxy အဖြစ် ရှေ့ကခံပြီး app က localhost:3000 မှာ နားထောင်နေတယ်။ Deploy script က app အသစ်ကို တင်ပြီး service restart လုပ်လိုက်တယ်။ မိနစ်ပိုင်းအတွင်း user တွေက browser မှာ 502 Bad Gateway မြင်ရပြီး၊ server ထဲ SSH ဝင်ကြည့်တော့ nginx က active ဖြစ်နေတယ်။",
-    "502 ဆိုတာ gateway (nginx) က upstream ဆီက valid response မရဘူးလို့ ပြောတာပါ။ nginx ကိုယ်တိုင် ပျက်တာ မဟုတ်ဘူး — သူက request ကို လက်ခံပြီး နောက်ကို ပို့ဖို့ ကြိုးစားတယ်၊ ဒါပေမယ့် connection refused ဖြစ်တာ၊ app က connection ကို ပိတ်ချတာ၊ ဒါမှမဟုတ် invalid response ပြန်လာတာမျိုး ကြုံရတယ်။ Status code ကိုက ပြဿနာ ဘယ်အလွှာမှာ ရှိလဲ ပြောပြနေတယ် — magic မရှိဘူး၊ mechanism ပဲ ရှိတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "17:00 — Deploy စတယ်၊ app version အသစ် တင်ပြီး service restart လုပ်တယ်။ 17:02 — ပထမ user report: site ဖွင့်ရင် 502 ပြတယ်။",
-    "17:05 — `systemctl status nginx` က active ပြတယ်၊ `nginx -t` လည်း အောင်တယ်။ 17:08 — nginx error log မှာ `connect() failed (111: Connection refused) while connecting to upstream` တွေ့တယ်။",
-    "17:12 — `ss -tlnp` မှာ port 3000 နားထောင်နေတဲ့ process မရှိဘူး၊ app service က failed ဖြစ်နေတယ်။ 17:20 — App log မှာ startup error တွေ့တယ် — config ထဲက port ကို 3000 ကနေ 3001 ပြောင်းမိထားတာ။",
-    "17:30 — Port ကို ပြင်ပြီး app restart၊ `curl localhost:3000` 200 ပြန်ရတယ်၊ site ပြန်တက်တယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "အရင်ဆုံး panic မဖြစ်ဘဲ အလွှာခွဲပါ — DNS လား၊ nginx လား၊ app လား၊ database လား။ 502 က nginx အထိ ရောက်ပြီးပြီလို့ ပြောနေတာမို့ DNS နဲ့ TLS ကို အရင် မစစ်ပါနဲ့။ Client က မြင်ရတဲ့ status code က ပထမဆုံး သဲလွန်စပါ — 404 ဆိုရင် app က ဖြေနေတယ်၊ 502 ဆိုရင် app က မဖြေဘူး၊ 504 ဆိုရင် app က နှေးလွန်းလို့ timeout ဖြစ်တယ်။",
-    "ဒုတိယက nginx error log ကို ဖတ်ပါ — `tail -f /var/log/nginx/error.log`။ Log က upstream address, error အမျိုးအစား (connection refused / timed out / prematurely closed) ကို အတိအကျ ပြောတယ်။ ခန့်မှန်းတာထက် log ဖတ်တာက အမြဲ မြန်တယ်။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "`curl -v http://127.0.0.1:3000/` နဲ့ app ကို တိုက်ရိုက် စမ်းပါ — nginx ကို ကျော်ပြီး app ကိုယ်တိုင် ဖြေလား သိရတယ်။ `ss -tlnp` နဲ့ ဘယ် port မှာ ဘာနားထောင်နေလဲ စစ်ပါ။ `systemctl status app` နဲ့ `journalctl -u app -n 100` နဲ့ app ဘာကြောင့် မတက်လဲ ကြည့်ပါ။ ဒီသုံးချက်က ၅ မိနစ်အတွင်း အဖြေပေးတယ်။",
-    "Timeout ကိစ္စကိုလည်း နားလည်ပါ — nginx မှာ `proxy_connect_timeout` (ချိတ်ဖို့ စောင့်ချိန်), `proxy_read_timeout` (response စောင့်ချိန်) ရှိတယ်။ App က ၆၀ စက္ကန့်ထက် ကြာအောင် စဉ်းစားနေရင် nginx က 504 Gateway Timeout ပြန်ပေးတယ်။ 502 က 'ချိတ်မရ/ပျက်သွား', 504 က 'ချိတ်ရတယ် ဒါပေမယ့် အချိန်မီ မဖြေ' — ဒီကွာခြားချက်က diagnosis ကို နှစ်ခြမ်းခွဲပေးတယ်။",
-    "Health check ဆိုတာ app က 'ငါ အဆင်သင့်ဖြစ်ပြီ' လို့ ပြောတဲ့ endpoint ပါ — ဥပမာ `/health` က 200 ပြန်ရင် deploy အောင်တယ်လို့ သတ်မှတ်တယ်။ App process က run နေပေမယ့် database ချိတ်မရသေးရင် request လက်ခံဖို့ အဆင်သင့် မဖြစ်သေးဘူး။ Process alive ≠ ready to serve။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — nginx ကို restart လုပ်ကြည့်တာ: လွယ်ပေမယ့် app ပျက်နေရင် ဘာမှ မထူးဘူး၊ အချိန်ကုန်တယ်။ Option B — deploy ကို rollback လုပ်တာ: အရင် version ပြန်တင်ရင် site မြန်မြန် ပြန်တက်တယ်၊ ဒါပေမယ့် အကြောင်းရင်းကို မသိရသေးဘူး။ Option C — log ဖတ်ပြီး root cause ပြင်တာ: ၁၀ မိနစ်လောက် ကြာနိုင်ပေမယ့် ပြဿနာ အမြစ်ပြတ်တယ်။",
-    "Trade-off က downtime နဲ့ certainty ပါ။ User များပြီး downtime က ပိုက်ဆံကုန်ရင် rollback အရင်၊ investigate နောက်။ User နည်းတဲ့ small service ဆိုရင် ၁၀ မိနစ် investigate လုပ်တာက သင်ယူမှုပါ ရတယ်။ ဘယ် option ပဲ ရွေးရွေး 'ဘာမှ မသိဘဲ restart အကုန်လုပ်' ကတော့ အဆိုးဆုံးပဲ — evidence ပျောက်သွားတယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "Error log က connection refused လို့ ပြောတယ်၊ `ss -tlnp` မှာ 3000 မရှိဘူး၊ app log မှာ port 3001 မှာ နားထောင်နေတယ်လို့ ပြတယ်။ Deploy config မှာ port ပြောင်းမိထားတာကို တွေ့ပြီး 3000 ပြန်ပြင်၊ app restart လုပ်တယ်။ `curl 127.0.0.1:3000/health` က 200 ရမှ nginx ကနေတစ်ဆင့် site ကို စမ်းပြီး အတည်ပြုတယ်။",
-    "ပြီးရင် deploy script မှာ health check ထည့်တယ် — restart ပြီးရင် `/health` ကို ၃၀ စက္ကန့်အထိ စောင့်စစ်ပြီး မအောင်ရင် deploy fail လို့ သတ်မှတ်ပြီး alert ပို့တယ်။ ဒါမှ နောက် deploy မှာ user က အရင် မသိဘဲ ကိုယ်က အရင် သိမယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Port ပြင်တာက ၁ မိနစ် အလုပ်ပါ၊ ဒါပေမယ့် တကယ့် solution က health check နဲ့ log-first diagnosis ပါ။ ဘာကြောင့်လဲဆိုတော့ 502 ရဲ့ အကြောင်းရင်းက အများကြီး ဖြစ်နိုင်တယ် — app crash, wrong port, permission, upstream timeout, app က connection ပိတ်တာ။ တစ်ခုချင်းကို ခန့်မှန်းနေရင် နာရီချီ ကြာမယ်၊ log က မိနစ်ပိုင်းနဲ့ ပြောပြတယ်။",
-    "Numbers နဲ့ ပြောရရင် — health check မရှိရင် ပြဿနာကို user report ကနေ သိရတယ်၊ ပျမ်းမျှ ၁၅–၃၀ မိနစ် နောက်ကျတယ်။ Health check ရှိရင် deploy ပြီးပြီး ၃၀ စက္ကန့်အတွင်း သိတယ်။ Timeout ကို ရှည်ရှည် ထားတာကလည်း trade-off ပါ — ၆၀ စက္ကန့် timeout ဆိုရင် app နှေးတဲ့အခါ user က ၁ မိနစ် စောင့်ရတယ်၊ connection တွေလည်း ပိတ်မိနေတယ်။ Timeout တိုရင် error မြန်မြန် ပြတယ် ဒါပေမယ့် နှေးတဲ့ legitimate request တွေ ပျက်တယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က config drift ပါ — app port ပြောင်းသွားပေမယ့် nginx upstream က အဟောင်းအတိုင်း ကျန်ခဲ့တယ်၊ deploy မှာ health check မရှိလို့ ဘယ်သူမှ မသိလိုက်ဘူး။ Lesson ၁ — status code ကို ဖတ်ပါ၊ အလွှာခွဲပါ။ Lesson ၂ — log က အဖြေပေးတယ်၊ ခန့်မှန်းချက် မဟုတ်ဘူး။ Lesson ၃ — deploy အောင်တယ်ဆိုတာ process run နေတာ မဟုတ်ဘူး၊ health endpoint က 200 ပြန်တာမှ အောင်တာ။",
-    "နောက်ထပ် lesson က config ကို တစ်နေရာတည်းမှာ ထားပါ — port ကို app config ရော nginx ရော နှစ်နေရာ လက်နဲ့ ရေးထားရင် တစ်နေ့ လွဲမှာပဲ။ Variable တစ်ခုတည်းကနေ generate လုပ်တာ၊ ဒါမှမဟုတ် အနည်းဆုံး deploy checklist မှာ 'port ကိုက်လား' ထည့်တာက ဒီအမှားကို ကာကွယ်တယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'502 က ဘယ်သူ့အမှားလို့ ပြောနေတာလဲ — nginx လား app လား?' — status code ရဲ့ semantics ကို နားလည်မှ diagnosis စလို့ရတယ်။",
-    "'App process က run နေရင် site တက်ပြီလို့ ပြောလို့ရလား?' — liveness နဲ့ readiness ကွာခြားချက်ကို စမ်းတာပါ။",
-    "'Timeout ကို ၅ မိနစ် ထားလိုက်ရင် ပြဿနာ ပျောက်သွားမလား?' — timeout ရှည်တာက ပြဿနာကို ဖုံးတာလား ပြင်တာလား၊ connection pool ဘာဖြစ်မလဲ စဉ်းစားစေချင်တာ။",
-    "'Deploy အောင်တယ်ဆိုတာ ဘယ်လို သက်သေပြမလဲ?' — health check မရှိတဲ့ deploy က မျက်စိမှိတ် deploy ပဲ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ subscription service က Vercel rewrite ကနေ Singapore VPS ကို proxy လုပ်နေတာပါ — အဲဒီ chain ထဲမှာ တစ်နေရာ ပျက်ရင် user က error မြင်ရမယ်။ 502 မြင်ရင် အရင်ဆုံး upstream (VPS ပေါ်က service) က ဖြေလား `curl` နဲ့ တိုက်ရိုက် စမ်းပါ၊ ပြီးမှ proxy layer ကို စစ်ပါ။",
-    "School admin system မှာလည်း အတူတူပါပဲ — Apps Script / web app က မဖြေရင် ရှေ့က page က error ပြမယ်။ အလွှာခွဲပြီး 'ဘယ်အလွှာက မဖြေတာလဲ' လို့ မေးတဲ့ အလေ့အကျင့်က VPN ရော school system ရော နှစ်ခုလုံးမှာ အသုံးဝင်တယ်။ Health endpoint တစ်ခုကို ကိုယ့် service မှာ ထည့်ထားရင် UptimeRobot လို monitor က အလိုအလျောက် စစ်ပေးနိုင်တယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Status Codes",
-   "question": "502 Bad Gateway ဆိုတာ အဓိက ဘာကို ပြောတာလဲ?",
-   "options": [
-    "nginx (gateway) က upstream app ဆီက valid response မရဘူး",
-    "DNS record မရှိဘူး",
-    "Certificate သက်တမ်းကုန်တယ်",
-    "Browser က ပျက်နေတယ်"
-   ],
-   "answer": 0,
-   "explain": "502 က gateway အထိ ရောက်ပြီး upstream က မဖြေတာ/ပျက်တာ။ DNS/TLS ပြဿနာဆိုရင် browser က nginx အထိတောင် မရောက်ဘူး။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Status Codes",
-   "question": "504 နဲ့ 502 ကွာခြားချက်က ဘာလဲ?",
-   "options": [
-    "502 က timeout၊ 504 က connection refused",
-    "504 က app က နှေးလွန်းလို့ timeout၊ 502 က ချိတ်မရ/ပျက်သွား",
-    "504 က DNS အမှား",
-    "နှစ်ခုလုံး အတူတူပဲ"
-   ],
-   "answer": 1,
-   "explain": "504 = upstream က အချိန်မီ မဖြေ။ 502 = connection refused / invalid response။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "502 ရရင် ပထမဆုံး စစ်သင့်တာ ဘာလဲ?",
-   "options": [
-    "Certificate renew",
-    "DNS record ပြန်ရေး",
-    "nginx error log ဖတ်",
-    "Server reboot"
-   ],
-   "answer": 2,
-   "explain": "Error log က upstream address နဲ့ error အမျိုးအစားကို အတိအကျ ပြောတယ်။ Reboot က evidence ဖျက်တယ်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "`curl 127.0.0.1:3000/` က connection refused ပြရင် ဘာသိရလဲ?",
-   "options": [
-    "Internet ပျက်တယ်",
-    "Firewall က browser ကို ပိတ်တယ်",
-    "nginx config မှားတယ်",
-    "App က port 3000 မှာ နားမထောင်ဘူး"
-   ],
-   "answer": 3,
-   "explain": "localhost တိုက်ရိုက်စမ်းတာက nginx ကို ကျော်တယ် — refused ဆိုရင် app မတက်ဘူး ဒါမှမဟုတ် port လွဲနေတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Ports",
-   "question": "`ss -tlnp` က ဘာပြတာလဲ?",
-   "options": [
-    "Listening TCP port တွေနဲ့ process တွေ",
-    "Disk space",
-    "DNS record တွေ",
-    "CPU usage"
-   ],
-   "answer": 0,
-   "explain": "ss -tlnp = listening TCP sockets + process။ App ဘယ် port မှာ ရှိလဲ စစ်ဖို့။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Reverse Proxy",
-   "question": "Reverse proxy ရဲ့ အလုပ်က ဘာလဲ?",
-   "options": [
-    "User ရဲ့ IP ဖုံးတယ်",
-    "Client request ကို လက်ခံပြီး နောက်က app ဆီ လွှဲပေးတယ်",
-    "Database backup လုပ်တယ်",
-    "Certificate ထုတ်ပေးတယ်"
-   ],
-   "answer": 1,
-   "explain": "Reverse proxy က server ဘက်မှာ ရှေ့ကခံပြီး upstream app ဆီ ပို့တယ်။ IP ဖုံးတာက forward proxy/VPN အလုပ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Upstream",
-   "question": "nginx config မှာ upstream ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Log file",
-    "Internet provider",
-    "nginx က request လွှဲပေးတဲ့ နောက်က app server",
-    "Browser အမျိုးအစား"
-   ],
-   "answer": 2,
-   "explain": "Upstream = backend app။ 502 ဆိုရင် upstream ကို စစ်ရတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Health Checks",
-   "question": "Health check endpoint က ဘာအတွက် အသုံးဝင်လဲ?",
-   "options": [
-    "SEO အတွက်",
-    "Password သိမ်းဖို့",
-    "Page လှအောင်",
-    "App က request လက်ခံဖို့ အဆင်သင့်လား စစ်ဖို့"
-   ],
-   "answer": 3,
-   "explain": "/health 200 = ready။ Deploy/monitor က ဒါကို စစ်ပြီး ဆုံးဖြတ်တယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "tf",
-   "topic": "Health Checks",
-   "question": "Process run နေရင် app အဆင်သင့်ဖြစ်ပြီလို့ ပြောလို့ရလား?",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "Process alive ဖြစ်ပေမယ့် DB ချိတ်မရ၊ warm-up မပြီးသေးရင် request မဖြေနိုင်ဘူး။ Liveness ≠ readiness။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Timeouts",
-   "question": "proxy_read_timeout ကို အရမ်းရှည်ထားရင် ဘာဖြစ်နိုင်လဲ?",
-   "options": [
-    "နှေးတဲ့ app ကြောင့် connection တွေ ပိတ်မိပြီး user က ကြာကြာ စောင့်ရတယ်",
-    "Disk ပြည့်တယ်",
-    "Certificate ပျက်တယ်",
-    "Site ပိုမြန်တယ်"
-   ],
-   "answer": 0,
-   "explain": "Timeout ရှည်ရင် error နောက်ကျမှ ပြတယ်၊ connection pool ကုန်နိုင်တယ်။ ပြဿနာကို ဖုံးတာပဲ ဖြစ်တယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Error log မှာ 'prematurely closed connection' တွေ့ရင် အဓိပ္ပာယ်က?",
-   "options": [
-    "nginx က update လိုတယ်",
-    "App က response မပြီးခင် connection ပိတ်ချတယ် (crash ဖြစ်နိုင်တယ်)",
-    "DNS နှေးတယ်",
-    "User က browser ပိတ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "App crash / worker သေသွားရင် ဒီလို ဖြစ်တတ်တယ်။ App log ကို ဆက်စစ်ရမယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Deploy",
-   "question": "Deploy ပြီးရင် site တက်လား ဘယ်လို အတည်ပြုသင့်လဲ?",
-   "options": [
-    "nginx restart လုပ်",
-    "Process run နေတာ ကြည့်",
-    "Health endpoint ကို curl လုပ်ပြီး 200 ရမှ အောင်တယ်သတ်မှတ်",
-    "User report စောင့်"
-   ],
-   "answer": 2,
-   "explain": "Health check က သက်သေပါ။ User report စောင့်တာက နောက်ကျတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Rollback",
-   "question": "Downtime က ပိုက်ဆံအများကြီး ကုန်တဲ့ service မှာ deploy ပျက်ရင် ဦးစားပေးက?",
-   "options": [
-    "Server အသစ် ဝယ်",
-    "ဘာမှ မလုပ်ဘဲ စောင့်",
-    "အကြောင်းရင်း အပြည့်အစုံ ရှာပြီးမှ ပြင်",
-    "Rollback အရင် လုပ်ပြီး site ပြန်တင်၊ investigate နောက်"
-   ],
-   "answer": 3,
-   "explain": "Restore service first, root cause second — downtime cost ကြီးရင် ဒီအစဉ်က မှန်တယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Config Drift",
-   "question": "App port နဲ့ nginx upstream port လွဲသွားတာကို ဘာခေါ်လဲ?",
-   "options": [
-    "Config drift",
-    "Caching",
-    "Sharding",
-    "Load balancing"
-   ],
-   "answer": 0,
-   "explain": "နှစ်နေရာမှာ လက်နဲ့ရေးထားတဲ့ config တွေ တဖြည်းဖြည်း လွဲသွားတာ config drift ပါ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "HTTP Basics",
-   "question": "404 မြင်ရရင် ဘာသိရလဲ?",
-   "options": [
-    "App က လုံးဝ မဖြေဘူး",
-    "Server/app က ဖြေနေတယ် ဒါပေမယ့် တောင်းတဲ့ resource မရှိဘူး",
-    "DNS ပျက်တယ်",
-    "Timeout ဖြစ်တယ်"
-   ],
-   "answer": 1,
-   "explain": "404 က app က အလုပ်လုပ်နေတယ်လို့ သက်သေပြတယ် — ပြဿနာက path/resource မှာ။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "HTTP Basics",
-   "question": "5xx နဲ့ 4xx ကွာခြားချက်က?",
-   "options": [
-    "နှစ်ခုလုံး server အမှား",
-    "အရောင်ပဲ ကွာတယ်",
-    "5xx = server အမှား၊ 4xx = client အမှား",
-    "5xx = client၊ 4xx = server"
-   ],
-   "answer": 2,
-   "explain": "ပထမဂဏန်းက အမျိုးအစား — 4 client, 5 server။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Health check က ၃၀ စက္ကန့်အတွင်း သိစေပြီး user report က ၂၀ မိနစ် ကြာရင် detection က ဘယ်လောက် မြန်သွားလဲ?",
-   "options": [
-    "မကွာဘူး",
-    "၂ ဆ",
-    "၁၀ ဆ",
-    "၄၀ ဆ လောက်"
-   ],
-   "answer": 3,
-   "explain": "1200s ÷ 30s = 40 ဆ။ Detection မြန်ရင် downtime တိုတယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Timeouts",
-   "question": "App က ပုံမှန် ၂ စက္ကန့်မှာ ဖြေပြီး တစ်ခါတလေ ၉၀ စက္ကန့် ကြာရင် timeout ၆၀s ထားတာက?",
-   "options": [
-    "နှေးတဲ့ request တွေ 504 ဖြစ်မယ် — app နှေးတဲ့ အကြောင်းရင်းကို ပြင်သင့်တယ်",
-    "Timeout ကို ၁၀ မိနစ် ထားလိုက်",
-    "nginx ပိတ်လိုက်",
-    "အမြဲ မှန်တယ်"
-   ],
-   "answer": 0,
-   "explain": "Timeout တိုးတာက လက္ခဏာကို ဖုံးတာ။ နှေးတဲ့ query/endpoint ကို ပြင်ရမယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "502 ဖြစ်နေချိန် server reboot လုပ်တာက ဘာကြောင့် မကောင်းလဲ?",
-   "options": [
-    "Reboot က နှေးလို့",
-    "Evidence (log/process state) ပျောက်ပြီး အကြောင်းရင်း မသိဘဲ ပြန်ဖြစ်နိုင်လို့",
-    "Reboot က တားမြစ်ထားလို့",
-    "nginx က reboot မကြိုက်လို့"
-   ],
-   "answer": 1,
-   "explain": "Reboot က ပြဿနာကို ခဏ ဖျောက်နိုင်ပေမယ့် root cause မသိရင် ပြန်ဖြစ်မယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Reverse Proxy",
-   "question": "nginx ကို app ရှေ့မှာ ထားတဲ့ အကျိုးတစ်ခုက?",
-   "options": [
-    "Disk ပိုရတယ်",
-    "Code ရေးစရာ မလိုဘူး",
-    "App port ကို internet ဘက် တိုက်ရိုက် မဖွင့်ဘဲ nginx ကနေပဲ ဝင်စေနိုင်တယ်",
-    "Database မြန်တယ်"
-   ],
-   "answer": 2,
-   "explain": "App က localhost မှာပဲ နားထောင်ပြီး nginx က public မျက်နှာစာ ဖြစ်တယ် — attack surface နည်းတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Upstream",
-   "question": "Upstream က localhost:3001 ဖြစ်ပြီး app က 3000 မှာ run နေရင် ဘာဖြစ်မလဲ?",
-   "options": [
-    "404 ပြမယ်",
-    "Redirect ဖြစ်မယ်",
-    "Site ပိုမြန်မယ်",
-    "502 connection refused"
-   ],
-   "answer": 3,
-   "explain": "nginx က ဘယ်သူမှ မနားထောင်တဲ့ port ကို ချိတ်တော့ refused → 502။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "Uptime monitor က /health ကို မိနစ်တိုင်း စစ်ရင် အကျိုးက?",
-   "options": [
-    "User ထက် အရင် ပြဿနာ သိတယ်",
-    "Site မြန်တယ်",
-    "Backup အလိုအလျောက် ရတယ်",
-    "Certificate renew ဖြစ်တယ်"
-   ],
-   "answer": 0,
-   "explain": "Monitoring က detection time ကို တိုစေတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "502 diagnosis မှာ log ဖတ်တာနဲ့ ခန့်မှန်းပြင်တာ ဘယ်ဟာ ကောင်းလဲ?",
-   "options": [
-    "ခန့်မှန်းတာ မြန်တယ်",
-    "Log က evidence ပေးလို့ ပိုမြန် ပိုမှန်",
-    "နှစ်ခုလုံး အတူတူ",
-    "Log က အသုံးမဝင်ဘူး"
-   ],
-   "answer": 1,
-   "explain": "Log-first က Harry ရဲ့ principle — mechanism ကို ကြည့်ပါ၊ magic မဟုတ်ဘူး။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "Deploy ပြီးမှ 502၊ app service က failed၊ log မှာ 'address already in use' ဆိုရင်?",
-   "options": [
-    "DNS မှားတယ်",
-    "Password မှားတယ်",
-    "Port ကို တခြား process က သုံးနေတယ်",
-    "Disk ပြည့်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Port conflict — အဟောင်း process ကျန်နေတာ ဖြစ်တတ်တယ်။ ss နဲ့ ဘယ်သူ သုံးနေလဲ စစ်ရမယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် service မှာ health endpoint တစ်ခု ဘယ်လို design လုပ်မလဲ — ဘာတွေ စစ်ပြီး ဘာတွေ မစစ်သင့်ဘူးလဲ ရှင်းပြပါ။",
-   "prompt": "Case Week 09 Q1: Health endpoint design — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "502 ဖြစ်တဲ့ ည ၂ နာရီမှာ မင်းရဲ့ diagnosis အစဉ်ကို အဆင့်လိုက် ရေးပြပါ — ဘယ် command ကို ဘာကြောင့် အရင် run မလဲ။",
-   "prompt": "Case Week 09 Q2: 502 diagnosis runbook — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 9,
+  "title": "502 Bad Gateway After a Deploy",
+  "subtitle": "Deploy ပြီးတာနဲ့ site ကျသွားတယ် — nginx က အသက်ရှင်တယ်၊ app က မဖြေဘူး",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "",
+  "complexity": "Medium",
+  "summary": "ညနေပိုင်း deploy အသစ်တင်ပြီးနောက် user တွေက 502 Bad Gateway ပဲ မြင်ရတယ်။ nginx က run နေပြီး config လည်း မှန်ပေမယ့် နောက်က app (upstream) ကို ချိတ်မရတာ၊ ဒါမှမဟုတ် app က အချိန်မီ မဖြေတာကြောင့် ဖြစ်တယ်။ ဒီ case က 502/503/504 ကို ခွဲခြားပြီး upstream, port, health, timeout ကို အစဉ်လိုက် စစ်နည်းကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "ဒါက realistic scenario တစ်ခုပါ — တကယ့် company တစ်ခုရဲ့ incident မဟုတ်ဘူး။ Small VPS တစ်လုံးပေါ်မှာ nginx က reverse proxy အဖြစ် ရှေ့ကခံပြီး app က localhost:3000 မှာ နားထောင်နေတယ်။ Deploy script က app အသစ်ကို တင်ပြီး service restart လုပ်လိုက်တယ်။ မိနစ်ပိုင်းအတွင်း user တွေက browser မှာ 502 Bad Gateway မြင်ရပြီး၊ server ထဲ SSH ဝင်ကြည့်တော့ nginx က active ဖြစ်နေတယ်။",
+        "502 ဆိုတာ gateway (nginx) က upstream ဆီက valid response မရဘူးလို့ ပြောတာပါ။ nginx ကိုယ်တိုင် ပျက်တာ မဟုတ်ဘူး — သူက request ကို လက်ခံပြီး နောက်ကို ပို့ဖို့ ကြိုးစားတယ်၊ ဒါပေမယ့် connection refused ဖြစ်တာ၊ app က connection ကို ပိတ်ချတာ၊ ဒါမှမဟုတ် invalid response ပြန်လာတာမျိုး ကြုံရတယ်။ Status code ကိုက ပြဿနာ ဘယ်အလွှာမှာ ရှိလဲ ပြောပြနေတယ် — magic မရှိဘူး၊ mechanism ပဲ ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "17:00 — Deploy စတယ်၊ app version အသစ် တင်ပြီး service restart လုပ်တယ်။ 17:02 — ပထမ user report: site ဖွင့်ရင် 502 ပြတယ်။",
+        "17:05 — `systemctl status nginx` က active ပြတယ်၊ `nginx -t` လည်း အောင်တယ်။ 17:08 — nginx error log မှာ `connect() failed (111: Connection refused) while connecting to upstream` တွေ့တယ်။",
+        "17:12 — `ss -tlnp` မှာ port 3000 နားထောင်နေတဲ့ process မရှိဘူး၊ app service က failed ဖြစ်နေတယ်။ 17:20 — App log မှာ startup error တွေ့တယ် — config ထဲက port ကို 3000 ကနေ 3001 ပြောင်းမိထားတာ။",
+        "17:30 — Port ကို ပြင်ပြီး app restart၊ `curl localhost:3000` 200 ပြန်ရတယ်၊ site ပြန်တက်တယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "အရင်ဆုံး panic မဖြစ်ဘဲ အလွှာခွဲပါ — DNS လား၊ nginx လား၊ app လား၊ database လား။ 502 က nginx အထိ ရောက်ပြီးပြီလို့ ပြောနေတာမို့ DNS နဲ့ TLS ကို အရင် မစစ်ပါနဲ့။ Client က မြင်ရတဲ့ status code က ပထမဆုံး သဲလွန်စပါ — 404 ဆိုရင် app က ဖြေနေတယ်၊ 502 ဆိုရင် app က မဖြေဘူး၊ 504 ဆိုရင် app က နှေးလွန်းလို့ timeout ဖြစ်တယ်။",
+        "ဒုတိယက nginx error log ကို ဖတ်ပါ — `tail -f /var/log/nginx/error.log`။ Log က upstream address, error အမျိုးအစား (connection refused / timed out / prematurely closed) ကို အတိအကျ ပြောတယ်။ ခန့်မှန်းတာထက် log ဖတ်တာက အမြဲ မြန်တယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "`curl -v http://127.0.0.1:3000/` နဲ့ app ကို တိုက်ရိုက် စမ်းပါ — nginx ကို ကျော်ပြီး app ကိုယ်တိုင် ဖြေလား သိရတယ်။ `ss -tlnp` နဲ့ ဘယ် port မှာ ဘာနားထောင်နေလဲ စစ်ပါ။ `systemctl status app` နဲ့ `journalctl -u app -n 100` နဲ့ app ဘာကြောင့် မတက်လဲ ကြည့်ပါ။ ဒီသုံးချက်က ၅ မိနစ်အတွင်း အဖြေပေးတယ်။",
+        "Timeout ကိစ္စကိုလည်း နားလည်ပါ — nginx မှာ `proxy_connect_timeout` (ချိတ်ဖို့ စောင့်ချိန်), `proxy_read_timeout` (response စောင့်ချိန်) ရှိတယ်။ App က ၆၀ စက္ကန့်ထက် ကြာအောင် စဉ်းစားနေရင် nginx က 504 Gateway Timeout ပြန်ပေးတယ်။ 502 က 'ချိတ်မရ/ပျက်သွား', 504 က 'ချိတ်ရတယ် ဒါပေမယ့် အချိန်မီ မဖြေ' — ဒီကွာခြားချက်က diagnosis ကို နှစ်ခြမ်းခွဲပေးတယ်။",
+        "Health check ဆိုတာ app က 'ငါ အဆင်သင့်ဖြစ်ပြီ' လို့ ပြောတဲ့ endpoint ပါ — ဥပမာ `/health` က 200 ပြန်ရင် deploy အောင်တယ်လို့ သတ်မှတ်တယ်။ App process က run နေပေမယ့် database ချိတ်မရသေးရင် request လက်ခံဖို့ အဆင်သင့် မဖြစ်သေးဘူး။ Process alive ≠ ready to serve။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — nginx ကို restart လုပ်ကြည့်တာ: လွယ်ပေမယ့် app ပျက်နေရင် ဘာမှ မထူးဘူး၊ အချိန်ကုန်တယ်။ Option B — deploy ကို rollback လုပ်တာ: အရင် version ပြန်တင်ရင် site မြန်မြန် ပြန်တက်တယ်၊ ဒါပေမယ့် အကြောင်းရင်းကို မသိရသေးဘူး။ Option C — log ဖတ်ပြီး root cause ပြင်တာ: ၁၀ မိနစ်လောက် ကြာနိုင်ပေမယ့် ပြဿနာ အမြစ်ပြတ်တယ်။",
+        "Trade-off က downtime နဲ့ certainty ပါ။ User များပြီး downtime က ပိုက်ဆံကုန်ရင် rollback အရင်၊ investigate နောက်။ User နည်းတဲ့ small service ဆိုရင် ၁၀ မိနစ် investigate လုပ်တာက သင်ယူမှုပါ ရတယ်။ ဘယ် option ပဲ ရွေးရွေး 'ဘာမှ မသိဘဲ restart အကုန်လုပ်' ကတော့ အဆိုးဆုံးပဲ — evidence ပျောက်သွားတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Error log က connection refused လို့ ပြောတယ်၊ `ss -tlnp` မှာ 3000 မရှိဘူး၊ app log မှာ port 3001 မှာ နားထောင်နေတယ်လို့ ပြတယ်။ Deploy config မှာ port ပြောင်းမိထားတာကို တွေ့ပြီး 3000 ပြန်ပြင်၊ app restart လုပ်တယ်။ `curl 127.0.0.1:3000/health` က 200 ရမှ nginx ကနေတစ်ဆင့် site ကို စမ်းပြီး အတည်ပြုတယ်။",
+        "ပြီးရင် deploy script မှာ health check ထည့်တယ် — restart ပြီးရင် `/health` ကို ၃၀ စက္ကန့်အထိ စောင့်စစ်ပြီး မအောင်ရင် deploy fail လို့ သတ်မှတ်ပြီး alert ပို့တယ်။ ဒါမှ နောက် deploy မှာ user က အရင် မသိဘဲ ကိုယ်က အရင် သိမယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Port ပြင်တာက ၁ မိနစ် အလုပ်ပါ၊ ဒါပေမယ့် တကယ့် solution က health check နဲ့ log-first diagnosis ပါ။ ဘာကြောင့်လဲဆိုတော့ 502 ရဲ့ အကြောင်းရင်းက အများကြီး ဖြစ်နိုင်တယ် — app crash, wrong port, permission, upstream timeout, app က connection ပိတ်တာ။ တစ်ခုချင်းကို ခန့်မှန်းနေရင် နာရီချီ ကြာမယ်၊ log က မိနစ်ပိုင်းနဲ့ ပြောပြတယ်။",
+        "Numbers နဲ့ ပြောရရင် — health check မရှိရင် ပြဿနာကို user report ကနေ သိရတယ်၊ ပျမ်းမျှ ၁၅–၃၀ မိနစ် နောက်ကျတယ်။ Health check ရှိရင် deploy ပြီးပြီး ၃၀ စက္ကန့်အတွင်း သိတယ်။ Timeout ကို ရှည်ရှည် ထားတာကလည်း trade-off ပါ — ၆၀ စက္ကန့် timeout ဆိုရင် app နှေးတဲ့အခါ user က ၁ မိနစ် စောင့်ရတယ်၊ connection တွေလည်း ပိတ်မိနေတယ်။ Timeout တိုရင် error မြန်မြန် ပြတယ် ဒါပေမယ့် နှေးတဲ့ legitimate request တွေ ပျက်တယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က config drift ပါ — app port ပြောင်းသွားပေမယ့် nginx upstream က အဟောင်းအတိုင်း ကျန်ခဲ့တယ်၊ deploy မှာ health check မရှိလို့ ဘယ်သူမှ မသိလိုက်ဘူး။ Lesson ၁ — status code ကို ဖတ်ပါ၊ အလွှာခွဲပါ။ Lesson ၂ — log က အဖြေပေးတယ်၊ ခန့်မှန်းချက် မဟုတ်ဘူး။ Lesson ၃ — deploy အောင်တယ်ဆိုတာ process run နေတာ မဟုတ်ဘူး၊ health endpoint က 200 ပြန်တာမှ အောင်တာ။",
+        "နောက်ထပ် lesson က config ကို တစ်နေရာတည်းမှာ ထားပါ — port ကို app config ရော nginx ရော နှစ်နေရာ လက်နဲ့ ရေးထားရင် တစ်နေ့ လွဲမှာပဲ။ Variable တစ်ခုတည်းကနေ generate လုပ်တာ၊ ဒါမှမဟုတ် အနည်းဆုံး deploy checklist မှာ 'port ကိုက်လား' ထည့်တာက ဒီအမှားကို ကာကွယ်တယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'502 က ဘယ်သူ့အမှားလို့ ပြောနေတာလဲ — nginx လား app လား?' — status code ရဲ့ semantics ကို နားလည်မှ diagnosis စလို့ရတယ်။",
+        "'App process က run နေရင် site တက်ပြီလို့ ပြောလို့ရလား?' — liveness နဲ့ readiness ကွာခြားချက်ကို စမ်းတာပါ။",
+        "'Timeout ကို ၅ မိနစ် ထားလိုက်ရင် ပြဿနာ ပျောက်သွားမလား?' — timeout ရှည်တာက ပြဿနာကို ဖုံးတာလား ပြင်တာလား၊ connection pool ဘာဖြစ်မလဲ စဉ်းစားစေချင်တာ။",
+        "'Deploy အောင်တယ်ဆိုတာ ဘယ်လို သက်သေပြမလဲ?' — health check မရှိတဲ့ deploy က မျက်စိမှိတ် deploy ပဲ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ subscription service က Vercel rewrite ကနေ Singapore VPS ကို proxy လုပ်နေတာပါ — အဲဒီ chain ထဲမှာ တစ်နေရာ ပျက်ရင် user က error မြင်ရမယ်။ 502 မြင်ရင် အရင်ဆုံး upstream (VPS ပေါ်က service) က ဖြေလား `curl` နဲ့ တိုက်ရိုက် စမ်းပါ၊ ပြီးမှ proxy layer ကို စစ်ပါ။",
+        "School admin system မှာလည်း အတူတူပါပဲ — Apps Script / web app က မဖြေရင် ရှေ့က page က error ပြမယ်။ အလွှာခွဲပြီး 'ဘယ်အလွှာက မဖြေတာလဲ' လို့ မေးတဲ့ အလေ့အကျင့်က VPN ရော school system ရော နှစ်ခုလုံးမှာ အသုံးဝင်တယ်။ Health endpoint တစ်ခုကို ကိုယ့် service မှာ ထည့်ထားရင် UptimeRobot လို monitor က အလိုအလျောက် စစ်ပေးနိုင်တယ်။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Status Codes",
+      "question": "17:02 မှာ site က 502 ပြတယ်၊ nginx active ဖြစ်ပြီး config test အောင်တယ်။ ဒီ အချက်နှစ်ခုက ဘာကို ညွှန်းလဲ?",
+      "options": [
+        "DNS က domain ကို IP အဖြစ် မပြောင်းနိုင်တော့တာ",
+        "TLS certificate ကုန်ပြီး browser က ရပ်လိုက်တာ",
+        "Upstream app က valid response မပေးတာ",
+        "Database က query ကို နှေးနှေး ဖြေနေတာ"
+      ],
+      "answer": 2,
+      "explain": "502 က gateway အထိ ရောက်ပြီးမှ upstream ပျက်တာကို ပြောတာပါ။",
+      "optionExplains": [
+        "DNS ပျက်ရင် browser က nginx အထိတောင် မရောက်ဘူး။ Domain resolve မရတဲ့ case မှာ DNS က အဓိက ဖြစ်တယ်။",
+        "Cert ကုန်ရင် TLS error ပြပြီး 502 မပြဘူး။ HTTPS expiry case မှာ cert ကို စစ်ရတယ်။",
+        "Nginx ကိုယ်တိုင် အလုပ်လုပ်နေလို့ ပြဿနာက နောက်က app ဘက်မှာ ရှိတယ်။",
+        "DB နှေးရင် app က ဖြေဖို့ ကြာပြီး 504 ဖြစ်နိုင်တယ်။ Slow query case မှာ DB က အဓိက ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "502 vs 504",
+      "question": "User A က ချက်ချင်း 502 ရပြီး User B က 60s စောင့်ပြီးမှ 504 ရတယ်။ နှစ်ခုက ဘာကွာလဲ?",
+      "options": [
+        "A က ချိတ်မရ/ပျက်သွား၊ B က ချိတ်ရပေမယ့် အချိန်မီ မဖြေတာ",
+        "A က timeout၊ B က connection refused ဖြစ်တာ",
+        "နှစ်ခုလုံး app crash ဖြစ်ပြီး အချိန်ပဲ ကွာတာ",
+        "A က DNS အမှား၊ B က TLS အမှား ဖြစ်တာ"
+      ],
+      "answer": 0,
+      "explain": "502 နဲ့ 504 က diagnosis ကို နှစ်ခြမ်းခွဲပေးတယ် — ချိတ်မရတာနဲ့ နှေးတာ။",
+      "optionExplains": [
+        "ချက်ချင်း ပျက်တာက refused/crash၊ စောင့်ပြီးမှ ပျက်တာက timeout ပါ။",
+        "ပြောင်းပြန်ပါ — timeout က 504 ဖြစ်တယ်။ Log မှာ timed out တွေ့တဲ့ case မှာ 504 ကို မျှော်လင့်ရတယ်။",
+        "Crash ဆိုရင် နှစ်ခုလုံး မြန်မြန် ပျက်မယ်။ Worker သေတဲ့ case မှာ prematurely closed မြင်ရတယ်။",
+        "DNS/TLS ပျက်ရင် nginx အထိ မရောက်ဘူး။ အဲဒီ case တွေမှာ browser error သီးခြား ပြတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Log-First Diagnosis",
+      "question": "17:05 မှာ nginx active၊ site က 502 ပါ။ နောက် ၅ မိနစ်အတွင်း အဖြေရဖို့ ပထမဆုံး ဘာလုပ်မလဲ?",
+      "options": [
+        "nginx ကို restart လုပ်ပြီး ပြန်ရမလား စမ်းတာ",
+        "Certificate ကို renew လုပ်ပြီး reload လုပ်တာ",
+        "DNS record ကို IP အသစ်ဆီ ပြောင်းတာ",
+        "nginx error log မှာ upstream error ကြည့်တာ"
+      ],
+      "answer": 3,
+      "explain": "Log က upstream address နဲ့ error အမျိုးအစားကို အတိအကျ ပြောတယ်။",
+      "optionExplains": [
+        "Restart က app ပျက်နေရင် ဘာမှ မထူးဘဲ evidence ဖျက်နိုင်တယ်။ Nginx config အသစ် load မဖြစ်သေးတဲ့ case မှာတော့ reload က မှန်တယ်။",
+        "Cert ပြဿနာဆိုရင် 502 မဟုတ်ဘဲ TLS error ပြမယ်။ Expiry နီးတဲ့ case မှာ renew က လိုတယ်။",
+        "DNS ပြောင်းတာက upstream port ပြဿနာကို မပြင်ဘူး။ VPS IP ပြောင်းတဲ့ case မှာတော့ DNS ပြင်ရတယ်။",
+        "Connection refused လား timeout လား သိရင် စစ်ရမယ့်နေရာ ချက်ချင်း ကျဉ်းသွားတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Direct Upstream Test",
+      "question": "curl 127.0.0.1:3000 က connection refused ပြတယ်၊ ဒါပေမယ့် app service က active လို့ ပြနေတယ်။ အဖြစ်နိုင်ဆုံး ရှင်းပြချက်က?",
+      "options": [
+        "Internet က localhost ကို ပိတ်ထားတာ",
+        "App က တခြား port မှာ နားထောင်နေတာ",
+        "Nginx config က curl ကို တားထားတာ",
+        "Firewall က browser ကိုပဲ ရွေးပိတ်ထားတာ"
+      ],
+      "answer": 1,
+      "explain": "Localhost တိုက်ရိုက်စမ်းတာက nginx ကို ကျော်ပြီး app ကိုယ်တိုင်ကို စမ်းတာပါ။",
+      "optionExplains": [
+        "Localhost က internet မလိုဘူး။ ပြင်ပ IP ရောက်မရောက် စမ်းတဲ့ case မှာတော့ network ကို စစ်ရတယ်။",
+        "Process active ဖြစ်ပေမယ့် 3000 မှာ နားမထောင်ရင် port လွဲတာ ဒါမှမဟုတ် startup မပြီးသေးတာ ဖြစ်နိုင်တယ်။",
+        "Curl က nginx ကို ကျော်သွားလို့ nginx config က မတားနိုင်ဘူး။ Nginx ကနေတစ်ဆင့် စမ်းတဲ့ case မှာတော့ config က သက်ဆိုင်တယ်။",
+        "Localhost curl က browser မဟုတ်လို့ browser firewall နဲ့ မဆိုင်ဘူး။ User တစ်ယောက်တည်း မရတဲ့ case မှာတော့ client ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "ss Interpretation",
+      "question": "ss -tlnp မှာ nginx က 80/443၊ app က 3001 မှာ ရှိတယ်။ Nginx upstream က localhost:3000 ပါ။ ပြင်ရမယ့်နေရာက?",
+      "options": [
+        "Nginx ကို 3000 မှာ နားထောင်ခိုင်းပြီး app ကို ပိတ်တာ",
+        "App port နဲ့ upstream port ကို ကိုက်အောင် ပြောင်းတာ",
+        "Firewall မှာ 3000 ကို public ဖွင့်ပြီး user ကို တိုက်ရိုက် ဝင်ခိုင်းတာ",
+        "DNS မှာ port 3001 ကို record အဖြစ် ထည့်တာ"
+      ],
+      "answer": 1,
+      "explain": "Upstream နဲ့ app listen port ကိုက်မှ request ရောက်မယ်။",
+      "optionExplains": [
+        "Nginx က public port မှာ ရှိရမှာဖြစ်ပြီး app ကို ပိတ်ရင် service မရှိတော့ဘူး။ Nginx ကိုယ်တိုင် upstream ဖြစ်တဲ့ အထူး setup မှာပဲ ဒါ စဉ်းစားရတယ်။",
+        "နှစ်ခုထဲက တစ်ခုကို ပြောင်းပြီး ကိုက်အောင်လုပ်တာက config drift ကို ပြင်တာပါ။",
+        "App port public ဖွင့်တာက attack surface ကြီးစေပြီး nginx လမ်းကို ကျော်သွားတယ်။ Debugging ခဏဖွင့်တဲ့ case မှာတော့ IP ကန့်သတ်ပြီး စမ်းနိုင်တယ်။",
+        "DNS A record က port မသယ်ဘူး။ SRV record သုံးတဲ့ service discovery case မှာတော့ port ပါဝင်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Reverse Proxy Role",
+      "question": "App က localhost:3000 မှာပဲ နားထောင်ပြီး nginx က 443 မှာ ခံထားတယ်။ ဒီ design ရဲ့ အဓိက အကျိုးက ဘာလဲ၊ ဘာမဟုတ်ဘူးလဲ?",
+      "options": [
+        "User ရဲ့ IP ကို website က မမြင်ရအောင် ဖုံးပေးတာ",
+        "Database query တွေကို အလိုအလျောက် မြန်စေတာ",
+        "App code ကို deploy မလုပ်ဘဲ update ဖြစ်စေတာ",
+        "App port ကို public မဖွင့်ဘဲ nginx က ခံထားတာ"
+      ],
+      "answer": 3,
+      "explain": "Reverse proxy က server ဘက်မှာ ရှေ့ကခံပြီး upstream ကို ကာကွယ်တယ်။",
+      "optionExplains": [
+        "IP ဖုံးတာက forward proxy/VPN အလုပ်ပါ။ Client anonymity လိုတဲ့ case မှာ forward proxy က မှန်တယ်။",
+        "Query မြန်တာက DB index/cache အလုပ်ပါ။ Slow query case မှာ အဲဒါတွေကို ပြင်ရတယ်။",
+        "Deploy က သီးခြား process ဖြစ်ပြီး proxy က code မပြောင်းပေးဘူး။ Zero-downtime deploy case မှာတော့ proxy က traffic လွှဲပေးနိုင်တယ်။",
+        "App က localhost မှာပဲ ရှိလို့ ပြင်ပက တိုက်ရိုက် တိုက်ခိုက်လို့ မရဘူး။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Upstream Failure Modes",
+      "question": "Error log မှာ 'prematurely closed connection while reading response header' တွေ့တယ်။ Connection refused နဲ့ ဘာကွာလဲ?",
+      "options": [
+        "App က response မပြီးခင် connection ပိတ်ချတာ",
+        "App က လုံးဝ နားမထောင်ဘဲ port ပိတ်နေတာ",
+        "Nginx က upstream ကို ရှာမတွေ့တာ",
+        "User က browser ကို အလယ်မှာ ပိတ်လိုက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Error စာသားတစ်ခုချင်းစီက failure mode မတူတာကို ပြောတယ်။",
+      "optionExplains": [
+        "ချိတ်ရပြီးမှ ပိတ်တာက app worker crash ဒါမှမဟုတ် app ကိုယ်တိုင် ပိတ်ချတာ ညွှန်းတယ်။",
+        "နားမထောင်ရင် connection refused ပြမယ်။ Port လွဲတဲ့ case မှာ refused က မှန်တဲ့ လက္ခဏာ ဖြစ်တယ်။",
+        "Upstream ရှာမတွေ့ရင် DNS/resolver error သီးခြား ပြမယ်။ Upstream hostname မှားတဲ့ case မှာ အဲဒါ ဖြစ်တယ်။",
+        "User ပိတ်တာက client disconnect အဖြစ် log မှာ သီးခြား ပြတတ်တယ်။ Download အလယ်မှာ ရပ်တဲ့ case မှာ client ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Health vs Liveness",
+      "question": "Deploy script က process run နေတာမြင်ပြီး အောင်တယ်လို့ ပြောတယ်၊ ဒါပေမယ့် /health က 503 ပြနေတယ်။ ဘယ်ဟာကို ယုံရမလဲ?",
+      "options": [
+        "Process ကို ယုံရမယ် — run နေရင် request ဖြေနိုင်ပြီ",
+        "နှစ်ခုလုံး မယုံဘဲ user report ကို စောင့်ရမယ်",
+        "/health ကို ယုံရမယ် — ready မဖြစ်သေးလို့",
+        "Nginx active ဖြစ်တာကိုပဲ ကြည့်ပြီး ဆုံးဖြတ်ရမယ်"
+      ],
+      "answer": 2,
+      "explain": "Liveness နဲ့ readiness က မတူဘူး — health endpoint က readiness ကို ပြတယ်။",
+      "optionExplains": [
+        "Process က crash loop ထဲမှာလည်း run နေသလို မြင်ရနိုင်တယ်။ Process လုံးဝ မရှိတဲ့ case မှာတော့ liveness က ပထမ စစ်ချက် ဖြစ်တယ်။",
+        "User report စောင့်တာက detection ကို မိနစ်များစွာ နောက်ကျစေတယ်။ Monitor မရှိတဲ့ အရေးပေါ် case မှာပဲ ဒါ ဖြစ်လာတတ်တယ်။",
+        "DB/warm-up မပြီးသေးရင် process ရှိပေမယ့် request လက်ခံဖို့ အဆင်သင့် မဖြစ်ဘူး။",
+        "Nginx ကောင်းတာက app ready ဖြစ်ကြောင်း မပြဘူး။ Nginx ကိုယ်တိုင် ကျတဲ့ case မှာတော့ သူ့ status က အဓိက ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Readiness Design",
+      "question": "App တက်လာပြီး 20s ကြာမှ DB ချိတ်ရတယ်။ Deploy အတွင်း 502 မဖြစ်အောင် အကောင်းဆုံး နည်းက?",
+      "options": [
+        "Health check အောင်မှ traffic လွှဲတာ",
+        "Proxy timeout ကို 5 မိနစ် တိုးထားပြီး စောင့်ခိုင်းတာ",
+        "App ကို အကြိမ်ကြိမ် restart လုပ်ပြီး မြန်မြန် တက်စေတာ",
+        "Nginx ကို ပိတ်ထားပြီး DB ချိတ်ပြီးမှ ပြန်ဖွင့်တာ"
+      ],
+      "answer": 0,
+      "explain": "Ready မဖြစ်သေးတဲ့ app ဆီ traffic မပို့တာက 502 ကို ကာကွယ်တယ်။",
+      "optionExplains": [
+        "Health gate က DB ချိတ်ပြီးမှ request လက်ခံစေလို့ user က error မမြင်ရဘူး။",
+        "Timeout တိုးတာက user ကို ကြာကြာ စောင့်စေပြီး connection ပိတ်မိစေတယ်။ Legitimate long request case မှာတော့ timeout ရှည်တာ လိုနိုင်တယ်။",
+        "Restart များတာက warm-up ကို ပြန်စစေပြီး ပိုကြာစေတယ်။ App hang ဖြစ်တဲ့ case မှာတော့ restart က လိုတယ်။",
+        "Nginx ပိတ်တာက site လုံးဝ down ဖြစ်စေတယ်။ Maintenance window ကြေညာထားတဲ့ case မှာတော့ ဒါ လုပ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Timeout Trade-off",
+      "question": "App က ပုံမှန် 2s ဖြေပြီး တစ်ခါတလေ 90s ကြာတယ်။ proxy_read_timeout ကို 60s ကနေ 5 မိနစ် တိုးလိုက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "App က အလိုအလျောက် မြန်လာပြီး query ပြဿနာ ပျောက်မယ်",
+        "User အားလုံး 5 မိနစ် စောင့်ရပြီး site ပိုမြန်လာမယ်",
+        "504 နည်းပေမယ့် connection ပိတ်မိပြီး ပြဿနာ ဖုံးနေမယ်",
+        "Nginx က နှေးတဲ့ request ကို cache လုပ်ပေးမယ်"
+      ],
+      "answer": 2,
+      "explain": "Timeout တိုးတာက လက္ခဏာကို ဖုံးတာဖြစ်ပြီး နှေးတဲ့ အကြောင်းရင်းကို မပြင်ဘူး။",
+      "optionExplains": [
+        "Timeout က app speed ကို မပြောင်းဘူး။ Slow query ပြင်တဲ့ case မှာပဲ app မြန်လာမယ်။",
+        "ပုံမှန် request က 2s ပဲ ကြာပြီး အားလုံး မစောင့်ရဘူး။ App လုံးဝ hang ဖြစ်တဲ့ case မှာတော့ အားလုံး စောင့်ရမယ်။",
+        "Connection တွေ ပိတ်မိနေရင် တခြား user တွေပါ ထိခိုက်လာနိုင်တယ်။",
+        "Nginx cache က သီးခြား config လိုပြီး timeout နဲ့ မဆိုင်ဘူး။ Static content များတဲ့ case မှာ cache က အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Rollback Decision",
+      "question": "Deploy ပျက်ပြီး user ၁၀,၀၀၀ က 502 မြင်နေတယ်၊ root cause မသိသေးဘူး။ ဦးစားပေး အစဉ်က?",
+      "options": [
+        "Root cause အပြည့်အစုံ ရှာပြီးမှ ဘာမှ မပြောင်းဘဲ ပြင်တာ",
+        "Rollback အရင်၊ investigate နောက် လုပ်တာ",
+        "Server အသစ် ဝယ်ပြီး အဲဒီမှာ deploy အသစ် တင်တာ",
+        "Timeout တိုးထားပြီး user တွေကို စောင့်ခိုင်းတာ"
+      ],
+      "answer": 1,
+      "explain": "Downtime cost ကြီးရင် restore first, investigate second ပါ။",
+      "optionExplains": [
+        "Investigate ကြာရင် user ထိခိုက်မှု ကြီးလာမယ်။ User နည်းတဲ့ lab service မှာတော့ အရင် investigate လုပ်တာ သင်ယူမှု ရတယ်။",
+        "Rollback က သိပြီးသား ကောင်းတဲ့ version ကို ပြန်ရောက်စေပြီး downtime ကို တိုစေတယ်။",
+        "Server အသစ်က အချိန်ကြာပြီး config အမှား ပါသွားနိုင်တယ်။ Hardware ပျက်တဲ့ case မှာတော့ server လဲရတယ်။",
+        "Timeout တိုးတာက 502 ကို မပြင်ဘူး။ 504 နှေးတဲ့ case မှာတော့ timeout ကို ချိန်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Config Drift Prevention",
+      "question": "Port ကို app config ရော nginx ရော လက်နဲ့ နှစ်နေရာ ရေးထားလို့ လွဲသွားတယ်။ ရေရှည် ကာကွယ်နည်းက?",
+      "options": [
+        "Port ကို မှတ်ဉာဏ်ထဲမှာ သိမ်းပြီး သတိထားရိုက်တာ",
+        "App port ကို နေ့တိုင်း ပြောင်းပြီး nginx ကို လိုက်ပြောင်းတာ",
+        "Nginx ကို ဖြုတ်ပြီး app ကို public port မှာ တိုက်ရိုက် ထားတာ",
+        "Variable တစ်ခုတည်းကနေ နှစ်ခုလုံး generate လုပ်တာ"
+      ],
+      "answer": 3,
+      "explain": "နှစ်နေရာမှာ လက်နဲ့ရေးထားတဲ့ တန်ဖိုးက တစ်နေ့ လွဲမှာပဲ — single source of truth လိုတယ်။",
+      "optionExplains": [
+        "သတိထားတာက အချိန်ကြာရင် မေ့မှာပဲ။ တစ်ခါတည်း setup လုပ်တဲ့ lab မှာတော့ လက်နဲ့ရေးတာ လုံလောက်နိုင်တယ်။",
+        "နေ့တိုင်း ပြောင်းတာက drift အခွင့်အရေး ပိုများစေတယ်။ Port rotation လိုတဲ့ security အထူး case မှာပဲ စဉ်းစားရတယ်။",
+        "App public ထားတာက attack surface ကြီးစေတယ်။ Internal-only tool မှာတော့ proxy မလိုနိုင်ဘူး။",
+        "Generate လုပ်တာက လူအမှားကို စနစ်နဲ့ ဖယ်ရှားတယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "404 vs 502",
+      "question": "တစ်ချို့ path က 404 ပြပြီး တခြား path က 502 ပြနေတယ်။ ဒါက ဘာကို ပြောလဲ?",
+      "options": [
+        "App လုံးဝ down ဖြစ်ပြီး 404 က nginx က ဆောက်ပေးတာ အမြဲပဲ",
+        "DNS က path အလိုက် မတူတဲ့ IP ပေးနေတာ",
+        "Certificate က path တစ်ခုချင်းစီအတွက် သီးခြား ဖြစ်နေတာ",
+        "တချို့ path က 404၊ တချို့က 502 ဖြစ်နေတာ"
+      ],
+      "answer": 3,
+      "explain": "404 က app ဖြေနေကြောင်း သက်သေဖြစ်ပြီး 502 က upstream failure ကို ညွှန်းတယ်။",
+      "optionExplains": [
+        "Nginx ကိုယ်တိုင် 404 ပြန်နိုင်ပေမယ့် app path တွေမှာ 404 က app က လာတာ များတယ်။ Static file မရှိတဲ့ case မှာ nginx 404 က မှန်တယ်။",
+        "DNS က domain အဆင့်ပဲ လုပ်ပြီး path ကို မသိဘူး။ Subdomain မတူတဲ့ case မှာတော့ DNS က သက်ဆိုင်တယ်။",
+        "Certificate က domain အတွက်ဖြစ်ပြီး path အလိုက် မကွဲဘူး။ Subdomain cert case မှာတော့ သီးခြား ဖြစ်နိုင်တယ်။",
+        "နှစ်ခု တစ်ပြိုင်နက် ရှိတာက partial failure ဒါမှမဟုတ် endpoint အလိုက် ပြဿနာ ညွှန်းတယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "5xx vs 4xx",
+      "question": "Log မှာ 404 အများကြီးနဲ့ 502 အနည်းငယ် တွေ့တယ်။ ဘယ်ဟာကို အရင် investigate လုပ်မလဲ၊ ဘာကြောင့်လဲ?",
+      "options": [
+        "404 ကို အရင် — အရေအတွက် များတာက အမြဲ အရေးကြီးလို့",
+        "502 ကို အရင် — server/upstream ပြဿနာ မို့",
+        "နှစ်ခုလုံး client အမှားမို့ ဘာမှ မလုပ်ဘဲ ထားတာ",
+        "404 ကို အရင် — 502 က browser အမှား ဖြစ်လို့"
+      ],
+      "answer": 1,
+      "explain": "5xx က server အမှား၊ 4xx က client/resource အမှားပါ — ဦးစားပေးက မတူဘူး။",
+      "optionExplains": [
+        "အရေအတွက်များတိုင်း အရေးမကြီးဘူး။ 404 က တကယ့် page ပျောက်တာဆိုရင်တော့ အရေးကြီးတယ်။",
+        "502 က service ရနိုင်မှုကို ထိပြီး 404 က bot scan ကြောင့်လည်း များနိုင်တယ်။",
+        "502 က server ဘက် ပြဿနာဖြစ်လို့ လျစ်လျူရှုလို့ မရဘူး။ 4xx သက်သက်ပဲ ရှိတဲ့ case မှာတော့ client ကို စစ်ရတယ်။",
+        "502 က gateway/server status ဖြစ်ပြီး browser အမှား မဟုတ်ဘူး။ Browser cache case မှာတော့ client ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Detection Numbers",
+      "question": "Health check က deploy ပြီးပြီး 30s အတွင်း သိစေတယ်၊ user report က ပျမ်းမျှ 20 မိနစ် ကြာတယ်။ Detection က ဘယ်လောက် မြန်သွားလဲ၊ ဘာအကျိုးရှိလဲ?",
+      "options": [
+        "2 ဆ မြန်ပြီး user report ကို လုံးဝ မလိုတော့တာ",
+        "10 ဆ မြန်ပေမယ့် downtime ကို မထိတာ",
+        "အဆ 40 လောက် မြန်ပြီး downtime လျှော့နိုင်တာ",
+        "မကွာဘူး — နှစ်ခုလုံး deploy ပြီးမှ သိတာမို့"
+      ],
+      "answer": 2,
+      "explain": "1200s ÷ 30s = 40 ဆ — detection မြန်ရင် ပြင်ချိန် စောရတယ်။",
+      "optionExplains": [
+        "2 ဆ မဟုတ်ဘဲ 40 ဆ ဖြစ်ပြီး user report က backup signal အဖြစ် လိုသေးတယ်။ Monitor ကိုယ်တိုင် ပျက်တဲ့ case မှာ user report က ကယ်တယ်။",
+        "10 ဆ မဟုတ်ဘဲ downtime ကို တိုက်ရိုက် လျှော့တယ်။ Fix ကိုယ်တိုင် ကြာတဲ့ case မှာတော့ detection မြန်လည်း downtime ရှည်နိုင်တယ်။",
+        "စောသိရင် rollback/fix ကို user အများကြီး မထိခင် လုပ်နိုင်တယ်။",
+        "အချိန်ကွာခြားချက်က ကြီးမားတယ်။ Deploy မဟုတ်ဘဲ ညသန်းခေါင် ပျက်တဲ့ case မှာတော့ monitor alert က ပိုအရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Evidence Preservation",
+      "question": "502 ဖြစ်နေချိန် admin က server reboot လုပ်လိုက်ပြီး site ပြန်တက်လာတယ်။ ဒီ လုပ်ရပ်ရဲ့ ပြဿနာက?",
+      "options": [
+        "Evidence ပျောက်ပြီး ပြန်ဖြစ်နိုင်လို့",
+        "Reboot က nginx config ကို အမြဲ ဖျက်ပစ်တာ",
+        "Site ပြန်တက်လာတာက ပြဿနာ လုံးဝ ပျောက်ကြောင်း သက်သေပြတာ",
+        "Reboot က DNS record ကို ပြောင်းပစ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Reboot က လက္ခဏာကို ဖျောက်နိုင်ပေမယ့် အကြောင်းရင်းကို မပြင်ဘူး။",
+      "optionExplains": [
+        "Log/process state ပျောက်သွားလို့ port drift လို အကြောင်းကို မသိဘဲ ကျန်ခဲ့မယ်။",
+        "Config file က disk ပေါ်မှာ ကျန်ပြီး reboot က မဖျက်ဘူး။ RAM ထဲက state ပျောက်တဲ့ case မှာတော့ reboot က ထိတယ်။",
+        "ပြန်တက်တာက ခဏတာ ဖြစ်နိုင်ပြီး အကြောင်းရင်း ကျန်နေသေးတယ်။ Kernel hang ကို reboot နဲ့ ရှင်းတဲ့ case မှာတော့ ပြန်တက်တာက fix ဖြစ်နိုင်တယ်။",
+        "DNS record က provider မှာ ရှိပြီး reboot နဲ့ မဆိုင်ဘူး။ Dynamic IP case မှာတော့ IP ပြောင်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Monitoring Design",
+      "question": "Uptime monitor က homepage ကိုပဲ 200 လား စစ်နေတယ်၊ ဒါပေမယ့် login API က 502 ဖြစ်နေတယ်။ Monitor က ဘာကြောင့် မဖမ်းနိုင်တာလဲ?",
+      "options": [
+        "Monitor က 200 ကို error လို့ သတ်မှတ်ထားလို့",
+        "Homepage 200 ရပြီး API ပျက်တာကို မစမ်းမိလို့",
+        "Login API က HTTPS မသုံးလို့ monitor က မမြင်ရတာ",
+        "502 က monitor တွေက ဘယ်တော့မှ မဖမ်းနိုင်တဲ့ code မို့"
+      ],
+      "answer": 1,
+      "explain": "Monitor က user တကယ် သုံးတဲ့ လမ်းကြောင်းကို စမ်းမှ ပြဿနာကို မြင်ရတယ်။",
+      "optionExplains": [
+        "200 က success ဖြစ်ပြီး monitor က မှန်မှန် သတ်မှတ်ထားတယ်။ Status code မှားသတ်မှတ်ထားတဲ့ case မှာတော့ monitor config ကို စစ်ရတယ်။",
+        "/health ဒါမှမဟုတ် API endpoint ကို စမ်းတဲ့ synthetic check က ဒီ gap ကို ပိတ်တယ်။",
+        "HTTPS မသုံးလည်း HTTP check က ဖမ်းနိုင်တယ်။ Auth လိုတဲ့ endpoint case မှာတော့ token ပါတဲ့ check လိုတယ်။",
+        "Monitor က 502 ကို ဖမ်းနိုင်ပြီး စမ်းတဲ့ URL ပဲ မှားနေတာပါ။ Homepage ကိုယ်တိုင် 502 ဖြစ်တဲ့ case မှာ လက်ရှိ monitor က ဖမ်းနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Deploy Verification",
+      "question": "Deploy script က restart ပြီးတာနဲ့ success လို့ ပြောတယ်။ ဒါကို ဘယ်လို ပြောင်းသင့်လဲ?",
+      "options": [
+        "Restart ကို နှစ်ခါ လုပ်ပြီး success လို့ ပြောတာ",
+        "Nginx status active လား ကြည့်ပြီး success လို့ ပြောတာ",
+        "User တွေ site ဖွင့်ကြည့်မှ success လို့ သတ်မှတ်တာ",
+        "/health 200 မရရင် deploy fail လို့ သတ်မှတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Deploy အောင်တယ်ဆိုတာ health endpoint က 200 ပြန်တာမှ သက်သေရှိတယ်။",
+      "optionExplains": [
+        "Restart နှစ်ခါက app ready ဖြစ်ကြောင်း မပြဘူး။ Process hang ဖြစ်တဲ့ case မှာတော့ restart က လိုနိုင်တယ်။",
+        "Nginx active က upstream ကောင်းကြောင်း မပြဘူး။ Nginx config deploy case မှာတော့ သူ့ status က သက်ဆိုင်တယ်။",
+        "User ကို tester လုပ်ခိုင်းတာက detection နောက်ကျတယ်။ Beta user group ရှိတဲ့ case မှာတော့ အကန့်အသတ်နဲ့ စမ်းနိုင်တယ်။",
+        "Health gate က port drift လို ပြဿနာကို user မမြင်ခင် ဖမ်းတယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Address in Use",
+      "question": "Deploy နောက် app log မှာ 'address already in use' တွေ့ပြီး service failed ဖြစ်နေတယ်။ အဖြစ်နိုင်ဆုံးက?",
+      "options": [
+        "အဟောင်း process က port 3000 ကိုင်ထားဆဲ ဖြစ်တာ",
+        "DNS က port ကို သုံးနေတာ",
+        "Database က port 3000 ကို ယူထားတာ အမြဲပဲ",
+        "Nginx က app port ကို ခိုးသုံးနေတာ"
+      ],
+      "answer": 0,
+      "explain": "Port conflict က deploy အဟောင်း process ကျန်နေတတ်တဲ့ လက္ခဏာပါ။",
+      "optionExplains": [
+        "ss -tlnp နဲ့ ဘယ် process က 3000 ကိုင်ထားလဲ ကြည့်ရင် အတည်ပြုနိုင်တယ်။",
+        "DNS က 53 ကို သုံးပြီး 3000 နဲ့ မဆိုင်ဘူး။ DNS server bind ပျက်တဲ့ case မှာတော့ 53 conflict ဖြစ်နိုင်တယ်။",
+        "DB က သူ့ port (ဥပမာ 5432) ကို သုံးပြီး 3000 ကို ပုံမှန် မယူဘူး။ DB ကို 3000 မှာ ထားမိတဲ့ အထူး case မှာပဲ ဖြစ်နိုင်တယ်။",
+        "Nginx က 80/443 မှာ ရှိပြီး upstream port ကို bind မလုပ်ဘူး။ Nginx ကို 3000 မှာ ထားတဲ့ setup မှာတော့ conflict ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Layer Isolation",
+      "question": "Vercel rewrite → Singapore VPS chain မှာ user က 502 မြင်ရတယ်။ ပထမဆုံး ဘယ်အလွှာကို စမ်းမလဲ?",
+      "options": [
+        "Vercel domain DNS ကို ချက်ချင်း ပြောင်းတာ",
+        "User browser cache ကို ရှင်းခိုင်းတာ အရင်လုပ်တာ",
+        "Upstream ကို curl နဲ့ တိုက်ရိုက် စမ်းတာ",
+        "VPS ကို reboot လုပ်ပြီး chain ပြန်တက်မလား စောင့်တာ"
+      ],
+      "answer": 2,
+      "explain": "502 က upstream ကို ညွှန်းလို့ အဲဒီအလွှာကို တိုက်ရိုက် စမ်းတာက အမြန်ဆုံးပါ။",
+      "optionExplains": [
+        "DNS ပြောင်းတာက upstream ပြဿနာကို မပြင်ဘူး။ Domain ပျောက်တဲ့ case မှာတော့ DNS က အရင် ဖြစ်တယ်။",
+        "Browser cache က user တစ်ယောက်တည်းကို ထိပြီး 502 က server status ပါ။ User တစ်ယောက်တည်း ပြဿနာရှိတဲ့ case မှာ cache ကို စစ်ရတယ်။",
+        "Upstream ဖြေရင် proxy/rewrite အလွှာ၊ မဖြေရင် VPS service ကို ဆက်စစ်ရမယ်။",
+        "Reboot က evidence ဖျက်ပြီး အကြောင်းရင်း မသိဘဲ ပြန်ဖြစ်နိုင်တယ်။ Machine hang ဖြစ်တဲ့ case မှာတော့ reboot က နောက်ဆုံး ရွေးချယ်မှု ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Timeout Values",
+      "question": "Proxy connect timeout က 5s၊ read timeout က 60s ပါ။ App က connection လက်ခံပြီး 90s ကြာမှ ဖြေရင် user ဘာမြင်ရမလဲ?",
+      "options": [
+        "5s မှာ 502 connection refused မြင်ရမယ်",
+        "90s စောင့်ပြီး 200 ရမယ် — timeout က မထိဘူး",
+        "60s မှာ 504 Gateway Timeout မြင်ရမယ်",
+        "ချက်ချင်း 404 မြင်ရမယ်"
+      ],
+      "answer": 2,
+      "explain": "Connect timeout နဲ့ read timeout က အဆင့်မတူတာကို ကိုင်တွယ်တယ်။",
+      "optionExplains": [
+        "Refused က ချိတ်မရမှ ဖြစ်ပြီး ဒီမှာ ချိတ်ရတယ်။ App down ဖြစ်တဲ့ case မှာ 502 refused က မှန်တယ်။",
+        "Read timeout က 60s မှာ ဖြတ်လို့ 90s အထိ မစောင့်ဘူး။ Timeout ကို 120s ထားတဲ့ case မှာတော့ 200 ရမယ်။",
+        "ချိတ်တာ အောင်ပြီး response စောင့်တာ 60s ကျော်လို့ read timeout က 504 ပေးတယ်။",
+        "404 က resource မရှိမှ ပြပြီး timeout နဲ့ မဆိုင်ဘူး။ Path မှားတဲ့ case မှာ 404 ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Health Endpoint Depth",
+      "question": "/health က အမြဲ 200 ပြန်ပေးပြီး DB ပျက်နေတာကို မပြဘူး။ ဒီ health check ရဲ့ ပြဿနာက?",
+      "options": [
+        "Shallow check က ready လို့ မှားပြောနေတာ",
+        "Health check က အရမ်းနှေးပြီး site ကို နှေးစေတာ",
+        "200 ပြန်ပေးတာက HTTP စံနဲ့ မကိုက်တာ",
+        "DB ကို health check မှာ ထည့်ရင် အမြဲ ပျက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Health check က တကယ် လိုအပ်တဲ့ dependency ကို စမ်းမှ အဓိပ္ပာယ်ရှိတယ်။",
+      "optionExplains": [
+        "DB မချိတ်ရရင် request မဖြေနိုင်လို့ health က 503 ပြသင့်တယ်။",
+        "Shallow check က မြန်ပေမယ့် အချက်အလက် နည်းတယ်။ Check ကိုယ်တိုင် လေးတဲ့ query လုပ်တဲ့ case မှာတော့ နှေးတာ ပြဿနာ ဖြစ်တယ်။",
+        "200 က success အတွက် မှန်တဲ့ code ပါ။ Status code မှားသုံးတဲ့ case မှာတော့ ပြင်ရတယ်။",
+        "DB check က timeout တိုတိုနဲ့ လုပ်ရင် အဆင်ပြေတယ်။ DB က optional ဖြစ်တဲ့ case မှာတော့ health မှာ မထည့်သင့်ဘူး။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Restart Fallacy",
+      "question": "502 ဖြစ်တိုင်း nginx restart လုပ်ရင် တစ်ခါတလေ ပြန်ရတယ်။ ဒီ အလေ့အကျင့်ရဲ့ အန္တရာယ်က?",
+      "options": [
+        "Nginx restart က certificate ကို ပျက်စေတယ်",
+        "Restart က DNS cache ကို အမြဲ ဖျက်ပစ်တယ်",
+        "Nginx က restart လုပ်ရင် port ပြောင်းသွားတယ်",
+        "Root cause မပြင်ဘဲ ပြန်ဖြစ်နေမယ်"
+      ],
+      "answer": 3,
+      "explain": "တစ်ခါတလေ ရတာက coincidence ဒါမှမဟုတ် app ပြန်တက်လာချိန်နဲ့ တိုက်ဆိုင်တာ ဖြစ်နိုင်တယ်။",
+      "optionExplains": [
+        "Certificate file က disk မှာ ကျန်ပြီး restart က မဖျက်ဘူး။ Cert လဲပြီးရင်တော့ reload လိုတယ်။",
+        "Nginx restart က resolver cache ကို ရှင်းနိုင်ပေမယ့် အဓိက အန္တရာယ် မဟုတ်ဘူး။ DNS stale case မှာတော့ reload က ကူညီနိုင်တယ်။",
+        "Port က config အတိုင်း ကျန်ပြီး အလိုအလျောက် မပြောင်းဘူး။ Config ပြောင်းပြီး reload မလုပ်တဲ့ case မှာတော့ အဟောင်း port ဆက်သုံးနေမယ်။",
+        "Log မဖတ်ဘဲ restart လုပ်တာက port drift/crash အကြောင်းကို မသိဘဲ ထားခဲ့တယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Scenario Synthesis",
+      "question": "Deploy 17:00၊ 502 report 17:02၊ error log မှာ refused to upstream 127.0.0.1:3000၊ ss မှာ app က 3001 မှာပါ။ အမှန်ဆုံး diagnosis က?",
+      "options": [
+        "DNS failure — domain က IP မရတော့တာ",
+        "Config drift — port နှစ်ခု လွဲနေတာ",
+        "TLS failure — certificate က upstream ကို ပိတ်တာ",
+        "DB overload — query နှေးလို့ timeout ဖြစ်တာ"
+      ],
+      "answer": 1,
+      "explain": "အချက်အလက်အားလုံးက port မကိုက်တာကို ညွှန်းနေတယ်။",
+      "optionExplains": [
+        "DNS ပျက်ရင် nginx အထိ မရောက်ဘဲ 502 မပြဘူး။ Resolve မရတဲ့ case မှာ DNS က မှန်တယ်။",
+        "Refused + 3001 မှာ app ရှိတာက upstream 3000 နဲ့ လွဲနေကြောင်း သက်သေပါ။",
+        "TLS ပျက်ရင် browser error ပြပြီး upstream refused မဖြစ်ဘူး။ Cert expiry case မှာ TLS က မှန်တယ်။",
+        "DB နှေးရင် timeout/504 ဖြစ်ပြီး refused မဖြစ်ဘူး။ Slow query case မှာ DB က မှန်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် service မှာ health endpoint တစ်ခု ဘယ်လို design လုပ်မလဲ — ဘာတွေ စစ်ပြီး ဘာတွေ မစစ်သင့်ဘူးလဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 09 Q1: Health endpoint design — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "502 ဖြစ်တဲ့ ည ၂ နာရီမှာ မင်းရဲ့ diagnosis အစဉ်ကို အဆင့်လိုက် ရေးပြပါ — ဘယ် command ကို ဘာကြောင့် အရင် run မလဲ။",
+      "prompt": "Case Week 09 Q2: 502 diagnosis runbook — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

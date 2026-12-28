@@ -1,437 +1,588 @@
 {
- "week": 44,
- "title": "Exam Week Mock: Five Problems, One Root Cause",
- "subtitle": "Symptom ငါးခု၊ root cause တစ်ခု — ဘယ်ဟာ အရင် ပြင်မလဲ",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "",
- "complexity": "Medium",
- "summary": "Exam week mock မှာ server တစ်ခုတည်းမှာ ပြဿနာ ငါးခု တစ်ပြိုင်နက် ဖြစ်နေတဲ့ realistic scenario — nginx 502, disk 98%, SSH နှေး, cron မလည်, sudo မရ။ Symptom နဲ့ root cause ခွဲပုံ၊ မပြင်ခင် တိုင်းပုံ၊ exam day ပြင်ဆင်မှုနဲ့ ရလဒ်ကို လက်ခံပုံကို လေ့လာမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "ဒါက realistic scenario တစ်ခု — exam week ရဲ့ mock exam တစ်ခုကို production incident လို ပုံဖော်ထားတာ။ Mock exam မှာ task တွေက တစ်ခုချင်း သီးခြား မဟုတ်ဘူး — တစ်ခုတည်းသော server မှာ ပြဿနာ အများကြီး တစ်ပြိုင်နက် ဖြစ်နေတယ်: nginx က 502 ပြန်နေတယ်၊ disk က 98% ပြည့်နေတယ်၊ SSH က နှေးနေတယ်၊ cron job က မလည်ဘူး၊ user တစ်ယောက်က sudo မရဘူး။ အချိန်က ၂ နာရီ။ ဘယ်ဟာ အရင် ပြင်မလဲ။",
-    "ဒီ scenario က exam နဲ့ production ကြားက တံတားပဲ — exam task တွေက သီးခြား ဖြစ်တတ်ပေမယ့် တကယ့် incident မှာ ပြဿနာတွေက ဆက်စပ်နေတယ်။ Disk ပြည့်တာက log မရေးနိုင်စေဘူး၊ log မရေးနိုင်တာက nginx ကို ကျစေတယ်၊ nginx ကျတာက user တွေ အော်စေတယ်။ Root cause တစ်ခုက symptom အများကြီး ဖန်တီးတယ် — symptom တွေကို လိုက်ပြင်နေရင် အချိန်ကုန်ပြီး root cause က ကျန်နေတယ်။",
-    "Exam week ရဲ့ စိတ်ပိုင်းဆိုင်ရာလည်း ပါတယ် — final mock အမှတ်က pass mark နားမှာ ကပ်နေတယ်၊ အိပ်ရေးမဝဘူး၊ 'အသင့်မဖြစ်သေးဘူး' ဆိုတဲ့ ခံစားချက် ရှိတယ်။ ဒီ case က နည်းပညာတင် မဟုတ်ဘူး — ဆုံးဖြတ်ချက် ချပုံ၊ အချိန်စီမံပုံ၊ ရလဒ်ကို ဘယ်လို လက်ခံမလဲ ဆိုတာပါ ပါတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Mock စတယ် — server တစ်ခုမှာ ပြဿနာ ၅ ခု: nginx 502, disk 98%, SSH နှေး, cron မလည်, sudo မရ  ·  00:05 — Triage: ဘယ်ဟာက user ကို အများဆုံး ထိခိုက်လဲ၊ ဘယ်ဟာက root cause ဖြစ်နိုင်လဲ",
-    "00:15 — Disk ပြည့်တာကို အရင် ကိုင်တွယ် — log file အကြီးကြီး တွေ့တယ်",
-    "00:40 — Nginx ပြန်တက်လာတယ်၊ ဒါပေမယ့် cron နဲ့ sudo က ကျန်နေသေး",
-    "01:30 — အချိန် ၃၀ မိနစ် ကျန်၊ task ၂ ခု ကျန် — triage ထပ်လုပ်ရ",
-    "02:00 — Mock ပြီးတယ်၊ အမှတ်က pass mark နား — review နဲ့ ဆုံးဖြတ်ချက် အချိန်"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "Triage ကို severity နဲ့ root cause နှစ်ခုလုံးနဲ့ လုပ်ပါ — user အများဆုံး ထိခိုက်တာက nginx 502 ပဲ၊ ဒါပေမယ့် root cause ဖြစ်နိုင်တာက disk ပြည့်တာပဲ။ Symptom ကို အရင် ပြင်ရင် (nginx restart) ခဏ ပြန်ကောင်းပြီး ပြန်ကျမယ်။ Root cause ကို အရင် ပြင်ရင် symptom အများကြီး တစ်ပြိုင်နက် ပျောက်သွားနိုင်တယ်။ ဒါက incident response ရဲ့ အဓိက ကျွမ်းကျင်မှုပဲ — 'ဘာတွေ ဆက်စပ်နေလဲ' ကို မြင်တာ။",
-    "အရင်ဆုံး အခြေအနေကို တိုင်းပါ — df -h (disk), free -h (memory), systemctl status nginx, journalctl -xe, ss -tlnp (port), uptime (load)။ ဒီ command တွေက ၂ မိနစ်အတွင်း မြေပုံ ပေးတယ်။ မတိုင်းဘဲ ပြင်တာက မှန်းဆတာပဲ — Harry ရဲ့ 'there is no magic' ဆိုတာ ဒါပဲ၊ စနစ်က အကြောင်းရင်း ရှိလို့ ဒီလို ဖြစ်နေတာ၊ အကြောင်းရင်းကို ရှာပါ။",
-    "အချိန်ကို စီမံပါ — Week 42 ရဲ့ time box ကို သုံးပါ။ ပြဿနာ ၅ ခု၊ ၁၂၀ မိနစ် — တစ်ခုကို ပျမ်းမျှ ၂၄ မိနစ်၊ ဒါပေမယ့် root cause ပြင်ရင် တချို့က အလိုအလျောက် ပျောက်သွားမယ်။ Review အတွက် နောက်ဆုံး ၁၀ မိနစ် ထားပါ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Disk ပြည့်တဲ့ အကြောင်းရင်း ရှာပါ — du -sh /* ဒါမှမဟုတ် du -ah /var | sort -rh | head။ များသောအားဖြင့် /var/log ထဲက log file အကြီးကြီး၊ ဒါမှမဟုတ် Docker image တွေ၊ ဒါမှမဟုတ် core dump တွေ။ ဖျက်ခင် စဉ်းစားပါ — log ကို ဖျက်တာက အထောက်အထား ဖျက်တာလည်း ဖြစ်တယ်။ Truncate လုပ်တာ ( > file.log ) က file ကို ထားပြီး အရွယ်အစား သုည လုပ်တာ — process က file handle ကိုင်ထားရင် rm လုပ်ရုံနဲ့ disk space ပြန်မရဘူး၊ process restart လုပ်မှ ရတယ်။ ဒါက Linux ရဲ့ အရေးကြီးတဲ့ mechanism ပဲ — deleted file က open ဖြစ်နေသရွေ့ inode က ကျန်နေတယ်။",
-    "Nginx 502 ရဲ့ အကြောင်းရင်း — 502 Bad Gateway ဆိုတာ nginx က backend (app server) ဆီက အဖြေ မရတာပဲ။ Backend ကျလား၊ port မှားလား၊ socket permission လား။ error.log ကို ဖတ်ပါ — 'connect() failed (111: Connection refused)' ဆိုရင် backend မလည်ဘူး၊ 'Permission denied' ဆိုရင် socket permission ပြဿနာ။ Log က အဖြေကို ပြောနေတယ် — ဖတ်တတ်ဖို့ပဲ လိုတယ်။",
-    "Cron မလည်တဲ့ အကြောင်းရင်း — crontab syntax မှား၊ PATH ပြဿနာ (cron ရဲ့ PATH က shell ထက် တိုတယ် — command အပြည့်အစုံ path သုံးရတယ်), permission, cron service ကိုယ်တိုင် မလည်တာ။ Sudo မရတဲ့ အကြောင်းရင်း — user က sudo group ထဲ မပါတာ၊ /etc/sudoers syntax မှား (visudo နဲ့ ပြင်ရတယ် — တိုက်ရိုက် ပြင်ရင် lock out ဖြစ်နိုင်တယ်)။ SSH နှေးတဲ့ အကြောင်းရင်း — DNS reverse lookup (UseDNS), GSSAPI timeout။ တစ်ခုချင်းမှာ mechanism ရှိတယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Symptom တွေကို တစ်ခုချင်း လိုက်ပြင်တာ: nginx restart, SSH config ပြင်, cron ပြင်... အားသာချက် — တစ်ခုချင်း ရှင်းတယ်။ အားနည်းချက် — disk ပြည့်နေသရွေ့ log မရေးနိုင်လို့ nginx ပြန်ကျမယ်၊ အချိန် ကုန်မယ်။",
-    "Option B — Root cause အရင် ပြင်တာ: disk space ရှင်းပြီး ပြဿနာတွေ ဘယ်လောက် ကျန်လဲ ပြန်ကြည့်။ အားသာချက် — symptom အများကြီး တစ်ပြိုင်နက် ပျောက်နိုင်တယ်။ အားနည်းချက် — root cause ခန့်မှန်းချက် မှားရင် အချိန် ကုန်တယ်။ ဒါပေမယ့် df -h က data ပေးထားပြီ — 98% ဆိုတာ ခန့်မှန်းချက် မဟုတ်ဘူး၊ အချက်အလက်ပဲ။",
-    "Option C — အကုန် restart လုပ်တာ: server reboot လုပ်ရင် တချို့ ပြဿနာ ပျောက်သွားနိုင်ပေမယ့် disk က ပြည့်နေဆဲ၊ cron syntax က မှားနေဆဲ၊ sudo က မရဆဲ။ Reboot က diagnosis ကို ဖျက်ပစ်တယ် — ဘာဖြစ်ခဲ့လဲ မသိတော့ဘူး။ Production မှာ reboot က နောက်ဆုံး ရွေးချယ်စရာပဲ။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "အဖြေက B — root cause အရင်၊ ပြီးမှ ကျန်တာတွေ triage ထပ်လုပ်။ Disk ရှင်းပြီးရင် nginx ကို restart လုပ်၊ log ရေးလို့ ရပြီလား စစ်၊ 502 ပျောက်လား ကြည့်။ ကျန်တဲ့ cron, sudo, SSH ကို အချိန်ကျန်နဲ့ ချိန်ပြီး လွယ်တာ အရင် လုပ် — sudo group ထည့်တာ ၁ မိနစ်၊ cron PATH ပြင်တာ ၅ မိနစ်၊ SSH UseDNS က ၂ မိနစ်။",
-    "Exam day အတွက် ပြင်ဆင်မှုလည်း အဖြေရဲ့ အစိတ်အပိုင်းပဲ — final mock ကို exam မတိုင်ခင် ၂–၃ ရက် အလိုမှာ လုပ်ပါ၊ ရှေ့ရက်မှာ အပြည့် mock မဖြေနဲ့ (ပင်ပန်းပြီး exam နေ့မှာ အားကုန်မယ်), အိပ်ရေးဝအောင် အိပ်ပါ၊ exam စည်းကမ်း (ID, အချိန်, ပတ်ဝန်းကျင်) ကို ကြိုစစ်ပါ။ Mock အမှတ်က pass mark ထက် မြင့်ရင် အသင့်ဖြစ်ပြီ၊ နားကပ်နေရင် error log ကြည့်ပြီး အားနည်းဆုံး topic ကို တစ်ရက် ပြန်လေ့ကျင့်ပါ၊ အများကြီး နိမ့်ရင် exam ရွှေ့လို့ရလား provider စည်းကမ်း စစ်ပါ — ရွှေ့တာက ကျတာထက် fee ဆုံးရှုံးမှု နည်းတယ်။",
-    "ရလဒ်ကို လက်ခံပုံ — အောင်ရင် portfolio မှာ တင်ပါ (Week 45), မအောင်ရင် gap ကြည့်ပြီး ပြန်စီစဉ်ပါ။ ကျတာက အလုပ်ရှာတာ ရပ်ရမယ် လို့ မဆိုလိုဘူး — portfolio နဲ့ အလုပ်လျှောက်တာ ဆက်လုပ်လို့ရတယ်၊ exam ကို နောက်မှ ပြန်ဖြေလို့ရတယ် (retake ပါရင် အခမဲ့)။ တစ်ခုတည်းသော ရလဒ်က ကိုယ့် တန်ဖိုးကို မဆုံးဖြတ်ဘူး။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေ — disk 98% ဆိုတာ 20GB disk မှာ 400MB ပဲ ကျန်တာ။ Log က တစ်နာရီ 100MB ရေးရင် ၄ နာရီမှာ အပြည့် ပြည့်ပြီး service တွေ ကျမယ်။ Log rotation (logrotate) မရှိတာက root cause ရဲ့ အစိတ်အပိုင်းပဲ — ပြင်ပြီးရင် logrotate config ထည့်တာက နောက်တစ်ခါ မဖြစ်အောင် ကာကွယ်တာ။",
-    "Trade-off တွေ — log ဖျက်တာက space ရပေမယ့် အထောက်အထား ပျောက်တယ်။ Truncate က ပိုလုံခြုံတယ်။ Reboot က မြန်ပေမယ့် diagnosis ပျောက်တယ်။ Exam ရွှေ့တာက fee ကာကွယ်ပေမယ့် momentum ပျောက်နိုင်တယ်။ တစ်ခုချင်းမှာ နှစ်ဖက် ရှိတယ် — engineer က နှစ်ဖက်လုံးကို မြင်ပြီး ရွေးရတယ်။",
-    "Failure mode တွေ — (၁) Symptom လိုက်ပြင်ပြီး root cause ကျန်တာ, (၂) မတိုင်းဘဲ ပြင်တာ, (၃) rm လုပ်ပြီး space ပြန်မရတာ (open file handle), (၄) /etc/sudoers ကို visudo မသုံးဘဲ ပြင်ပြီး lock out ဖြစ်တာ, (၅) Exam ရှေ့ရက်မှာ အပြည့် mock ဖြေပြီး ပင်ပန်းတာ။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က disk ပြည့်တာတင် မဟုတ်ဘူး — log rotation မရှိတာ၊ disk usage alert မရှိတာ။ ပြဿနာက တစ်ရက်တည်းနဲ့ ဖြစ်တာ မဟုတ်ဘူး — log က တဖြည်းဖြည်း ကြီးလာပြီး 98% ရောက်မှ သိတာ။ Monitoring နဲ့ alert ရှိရင် 80% မှာ သိပြီး ကြိုရှင်းလို့ရတယ်။ Incident တိုင်းမှာ 'ဘာကြောင့် စောစော မသိခဲ့လဲ' ဆိုတဲ့ မေးခွန်း ရှိတယ်။",
-    "သင်ခန်းစာ — (၁) Symptom နဲ့ root cause ခွဲပါ၊ ဆက်စပ်မှုကို မြင်ပါ။ (၂) မပြင်ခင် တိုင်းပါ (df, free, systemctl, journalctl)။ (၃) Deleted file က open ဖြစ်နေရင် space ပြန်မရဘူး — mechanism ကို နားလည်ပါ။ (၄) Exam အတွက် အိပ်ရေးနဲ့ အချိန်စီမံမှုက knowledge လောက် အရေးကြီးတယ်။ (၅) ရလဒ်တစ်ခုက လမ်းကြောင်း တစ်ခုလုံးကို မဆုံးဖြတ်ဘူး။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'ဒီပြဿနာတွေထဲက ဘယ်ဟာက root cause ဖြစ်နိုင်ပြီး ဘယ်ဟာတွေက symptom လဲ?' — ဆက်စပ်မှုကို မြင်တာက အချိန်ကို ကယ်တယ်။",
-    "'မပြင်ခင် ဘာတွေ တိုင်းပြီးပြီလဲ?' — data မရှိဘဲ ပြင်တာ မှန်းဆတာပဲ။",
-    "'ဒါကို ပြင်ပြီးရင် နောက်တစ်ခါ မဖြစ်အောင် ဘာထည့်မလဲ?' — logrotate, alert လို ကာကွယ်မှုက incident ရဲ့ အစစ်အမှန် အဖြေပဲ။",
-    "'Mock အမှတ်က ဘာပြောလဲ၊ ခံစားချက်က ဘာပြောလဲ — ဘယ်ဟာကို ယုံမလဲ?' — data ကို ယုံပါ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ Singapore VPS မှာ disk ပြည့်တာက တကယ့် risk ပဲ — Xray log, nginx log တွေ ကြီးလာနိုင်တယ်။ df -h ကို ပုံမှန် စစ်တဲ့ အလေ့အကျင့်၊ logrotate စစ်တာ၊ disk 80% alert ထားတာက ဒီ case ရဲ့ တိုက်ရိုက် အသုံးချမှုပဲ။ VPN user တွေ 'လိုင်းမရဘူး' လို့ ပြောလာရင် symptom နောက်မှာ root cause ရှာပါ။",
-    "ကျောင်း system မှာလည်း အတူတူပဲ — result ထုတ်ရမယ့် ရက်မှာ ပြဿနာ အများကြီး ပေါ်လာရင် triage လုပ်ပြီး root cause ကို အရင် ကိုင်တွယ်ပါ။ Exam week ရဲ့ ဖိအားက production deadline ဖိအားနဲ့ တူတယ် — လေ့ကျင့်ထားတဲ့ triage က နှစ်နေရာလုံးမှာ အလုပ်လုပ်တယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Triage",
-   "question": "Nginx 502, disk 98%, cron မလည်, sudo မရ — အရင် ကိုင်တွယ်သင့်တာက?",
-   "options": [
-    "Disk ပြည့်တာ (root cause ဖြစ်နိုင်)",
-    "Nginx restart",
-    "Sudo",
-    "Cron"
-   ],
-   "answer": 0,
-   "explain": "Root cause ကို အရင် ပြင်ရင် symptom အများကြီး ပျောက်နိုင်တယ်။ Disk 98% က data ပဲ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "မပြင်ခင် အရင် တိုင်းသင့်တဲ့ command တွေက?",
-   "options": [
-    "rm -rf /var/log",
-    "df -h, free -h, systemctl status, journalctl",
-    "reboot",
-    "apt upgrade"
-   ],
-   "answer": 1,
-   "explain": "မြေပုံ အရင် ဆွဲပါ — မတိုင်းဘဲ ပြင်တာ မှန်းဆတာပဲ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Disk",
-   "question": "Log file ကို rm လုပ်ပေမယ့် disk space ပြန်မရတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Linux bug",
-    "Disk ပျက်နေတယ်",
-    "Process က file handle ကိုင်ထားရင် deleted file ရဲ့ inode က ကျန်နေတယ်",
-    "Permission မရှိဘူး"
-   ],
-   "answer": 2,
-   "explain": "Open file handle ရှိသရွေ့ space မလွတ်ဘူး — truncate လုပ်တာ ဒါမှမဟုတ် process restart လိုတယ်။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Disk",
-   "question": "File ကို ထားပြီး အရွယ်အစား သုည လုပ်တဲ့ နည်းက?",
-   "options": [
-    "rm file.log",
-    "mv file.log /tmp",
-    "chmod 000 file.log",
-    "> file.log (truncate)"
-   ],
-   "answer": 3,
-   "explain": "Truncate က handle ကိုင်ထားတဲ့ process ကိုလည်း မထိခိုက်ဘဲ space ရှင်းပေးတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Nginx",
-   "question": "502 Bad Gateway ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Nginx က backend ဆီက အဖြေ မရတာ",
-    "Nginx ကိုယ်တိုင် ကျတာ",
-    "DNS ပြဿနာ",
-    "SSL ပြဿနာ"
-   ],
-   "answer": 0,
-   "explain": "Backend ကျလား၊ port မှားလား၊ socket permission လား — error.log ကို ဖတ်ပါ။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Nginx",
-   "question": "error.log မှာ 'connect() failed (111: Connection refused)' ဆိုရင်?",
-   "options": [
-    "Permission ပြဿနာ",
-    "Backend မလည်ဘူး",
-    "Disk ပြည့်တယ်",
-    "SSL သက်တမ်းကုန်"
-   ],
-   "answer": 1,
-   "explain": "Connection refused = နားထောင်နေတဲ့ process မရှိဘူး။ Backend ကို စစ်ပါ။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Cron",
-   "question": "Cron job က shell မှာ အလုပ်လုပ်ပြီး cron မှာ မလုပ်တဲ့ အဖြစ်များတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Cron ပျက်နေတယ်",
-    "အချိန် မှားတယ်",
-    "Cron ရဲ့ PATH က တိုလို့ command အပြည့်အစုံ path လိုတယ်",
-    "User မရှိဘူး"
-   ],
-   "answer": 2,
-   "explain": "Cron environment က shell နဲ့ မတူဘူး — အပြည့်အစုံ path သုံးပါ။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Sudo",
-   "question": "/etc/sudoers ကို ပြင်တဲ့ လုံခြုံတဲ့ နည်းက?",
-   "options": [
-    "nano /etc/sudoers",
-    "echo >> /etc/sudoers",
-    "chmod 777 /etc/sudoers",
-    "visudo (syntax စစ်ပေးတယ်)"
-   ],
-   "answer": 3,
-   "explain": "Syntax မှားရင် sudo အကုန် lock out ဖြစ်နိုင်တယ် — visudo က စစ်ပေးတယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "SSH",
-   "question": "SSH login နှေးတဲ့ အဖြစ်များတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "DNS reverse lookup (UseDNS) timeout",
-    "Password ရှည်လို့",
-    "Keyboard ပြဿနာ",
-    "Monitor ပြဿနာ"
-   ],
-   "answer": 0,
-   "explain": "UseDNS no ထားရင် မြန်လာတတ်တယ် — mechanism ကို နားလည်ပါ။"
-  },
-  {
-   "id": "q10",
-   "type": "tf",
-   "topic": "Incident Response",
-   "question": "Server reboot လုပ်တာက diagnosis ကို ဖျက်ပစ်နိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — ဘာဖြစ်ခဲ့လဲ မသိတော့ဘူး၊ root cause က ကျန်နေတယ်။ Reboot က နောက်ဆုံး ရွေးချယ်စရာ။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Estimation",
-   "question": "20GB disk မှာ 98% ပြည့်ရင် ကျန်တဲ့ space က?",
-   "options": [
-    "2GB",
-    "400MB နီးပါး",
-    "20MB",
-    "1GB"
-   ],
-   "answer": 1,
-   "explain": "20GB ရဲ့ 2% = 400MB။ Log တစ်နာရီ 100MB ဆိုရင် ၄ နာရီမှာ ပြည့်မယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Prevention",
-   "question": "Disk ပြည့်တာ နောက်တစ်ခါ မဖြစ်အောင် ထည့်သင့်တာက?",
-   "options": [
-    "Server ပိုကြီး",
-    "Log ပိတ်ထား",
-    "Logrotate နဲ့ disk usage alert (80%)",
-    "ဘာမှ မထည့်ရ"
-   ],
-   "answer": 2,
-   "explain": "ကာကွယ်မှုက incident ရဲ့ အစစ်အမှန် အဖြေပဲ — စောစော သိရင် ကြိုရှင်းလို့ရတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Exam Strategy",
-   "question": "Final mock ကို ဘယ်အချိန် လုပ်သင့်လဲ?",
-   "options": [
-    "Exam ရှေ့ရက် ည",
-    "Exam နေ့ မနက်",
-    "တစ်လ အလို",
-    "Exam မတိုင်ခင် ၂–၃ ရက် အလို"
-   ],
-   "answer": 3,
-   "explain": "ရှေ့ရက်မှာ အပြည့် mock ဖြေရင် ပင်ပန်းပြီး exam နေ့မှာ အားကုန်မယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Exam Strategy",
-   "question": "Mock အမှတ် အများကြီး နိမ့်နေရင် စဉ်းစားသင့်တာက?",
-   "options": [
-    "Exam ရွှေ့လို့ရလား provider စည်းကမ်း စစ် — ရွှေ့တာက ကျတာထက် fee ဆုံးရှုံးမှု နည်းတယ်",
-    "အကုန် လက်လျှော့",
-    "ချက်ချင်း ဝင်",
-    "Certificate ပြောင်း"
-   ],
-   "answer": 0,
-   "explain": "Data နဲ့ ဆုံးဖြတ်ပါ — ခံစားချက်နဲ့ မဟုတ်ဘူး။"
-  },
-  {
-   "id": "q15",
-   "type": "tf",
-   "topic": "Exam Strategy",
-   "question": "Exam မအောင်ရင် အလုပ်ရှာတာ ရပ်ရမယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "False — portfolio နဲ့ ဆက်လျှောက်လို့ရတယ်၊ exam ကို နောက်မှ ပြန်ဖြေလို့ရတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Root Cause",
-   "question": "'ဘာကြောင့် စောစော မသိခဲ့လဲ' ဆိုတဲ့ မေးခွန်းက ဘာကို ညွှန်ပြလဲ?",
-   "options": [
-    "အပြစ်တင်ဖို့",
-    "Monitoring/alert မရှိတဲ့ gap ကို",
-    "User အမှား",
-    "Hardware အမှား"
-   ],
-   "answer": 1,
-   "explain": "Disk က တဖြည်းဖြည်း ပြည့်လာတာ — 80% alert ရှိရင် ကြိုသိမယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Disk ပြည့်တဲ့ အကြောင်းရင်း ရှာတဲ့ command က?",
-   "options": [
-    "ls -la",
-    "cat /etc/passwd",
-    "du -ah /var | sort -rh | head",
-    "ping"
-   ],
-   "answer": 2,
-   "explain": "အကြီးဆုံး file/directory ကို အရင် တွေ့အောင် ရှာပါ။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Triage",
-   "question": "Symptom လိုက်ပြင်တဲ့ ပြဿနာက?",
-   "options": [
-    "မြန်တယ်",
-    "အမှတ် ပိုရတယ်",
-    "ဘာမှ မရှိဘူး",
-    "အချိန် ကုန်ပြီး root cause ကျန်နေလို့ ပြန်ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Nginx restart လုပ်ရုံနဲ့ disk ပြည့်နေသရွေ့ ပြန်ကျမယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "tf",
-   "topic": "Disk",
-   "question": "Log ဖျက်တာက အထောက်အထား ဖျက်တာလည်း ဖြစ်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "True — ဘာဖြစ်ခဲ့လဲ သိချင်ရင် log က အထောက်အထားပဲ။ Truncate က ပိုလုံခြုံတယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Exam Strategy",
-   "question": "Exam ရှေ့ရက်မှာ အကောင်းဆုံး လုပ်သင့်တာက?",
-   "options": [
-    "ပေါ့ပေါ့ပါးပါး review နဲ့ စောစောအိပ်",
-    "အပြည့် mock တစ်ခု",
-    "အသစ် topic တွေ သင်",
-    "ညနက်အောင် ဖတ်"
-   ],
-   "answer": 0,
-   "explain": "အိပ်ရေးက knowledge လောက် အရေးကြီးတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Sudo",
-   "question": "User က sudo မရတဲ့ အဖြစ်များတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Password မေ့တာ",
-    "Sudo group ထဲ မပါတာ",
-    "Keyboard ပြဿနာ",
-    "အင်တာနက် မရှိတာ"
-   ],
-   "answer": 1,
-   "explain": "usermod -aG sudo user — ပြီးရင် ပြန် login ဝင်ရတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Nginx",
-   "question": "Socket permission ပြဿနာကို error.log မှာ ဘယ်လို မြင်ရလဲ?",
-   "options": [
-    "Connection refused",
-    "404 Not Found",
-    "Permission denied",
-    "Timeout"
-   ],
-   "answer": 2,
-   "explain": "Error message က diagnosis ပဲ — ဖတ်တတ်ဖို့ လိုတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "Exam ရွှေ့တဲ့ trade-off က?",
-   "options": [
-    "အကုန် ကောင်းတယ်",
-    "အကုန် ဆိုးတယ်",
-    "ဘာမှ မရှိဘူး",
-    "Fee ကာကွယ်တယ်၊ ဒါပေမယ့် momentum ပျောက်နိုင်တယ်"
-   ],
-   "answer": 3,
-   "explain": "နှစ်ဖက်လုံးကို မြင်ပြီး data နဲ့ ရွေးပါ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "In Your World",
-   "question": "Singapore VPS အတွက် ဒီ case ရဲ့ တိုက်ရိုက် အသုံးချမှုက?",
-   "options": [
-    "df -h ပုံမှန် စစ်၊ logrotate စစ်၊ disk 80% alert ထား",
-    "Server ပိတ်",
-    "Log အကုန် ဖျက်",
-    "User တွေ လျှော့"
-   ],
-   "answer": 0,
-   "explain": "Xray/nginx log ကြီးလာတာက တကယ့် risk ပဲ — ကြိုကာကွယ်ပါ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "Server တစ်ခုမှာ ပြဿနာ အများကြီး တစ်ပြိုင်နက် ဖြစ်ရင် မင်း triage အဆင့်ဆင့်ကို ပြောပြပါ — ဘာတွေ တိုင်းမလဲ၊ root cause ကို ဘယ်လို ရှာမလဲ။",
-   "prompt": "Case Week 44 Q1: Root cause triage — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Mock အမှတ်က pass mark နားမှာ ကပ်နေရင် exam ဝင်မလား ရွှေ့မလား ဘယ်လို ဆုံးဖြတ်မလဲ — data ဘာတွေ ကြည့်မလဲ။",
-   "prompt": "Case Week 44 Q2: Exam day decision — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 44,
+  "title": "Exam Week Mock: Five Problems, One Root Cause",
+  "subtitle": "Symptom ငါးခု၊ root cause တစ်ခု — ဘယ်ဟာ အရင် ပြင်မလဲ",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "",
+  "complexity": "Medium",
+  "summary": "Exam week mock မှာ server တစ်ခုတည်းမှာ ပြဿနာ ငါးခု တစ်ပြိုင်နက် ဖြစ်နေတဲ့ realistic scenario — nginx 502, disk 98%, SSH နှေး, cron မလည်, sudo မရ။ Symptom နဲ့ root cause ခွဲပုံ၊ မပြင်ခင် တိုင်းပုံ၊ exam day ပြင်ဆင်မှုနဲ့ ရလဒ်ကို လက်ခံပုံကို လေ့လာမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "ဒါက realistic scenario တစ်ခု — exam week ရဲ့ mock exam တစ်ခုကို production incident လို ပုံဖော်ထားတာ။ Mock exam မှာ task တွေက တစ်ခုချင်း သီးခြား မဟုတ်ဘူး — တစ်ခုတည်းသော server မှာ ပြဿနာ အများကြီး တစ်ပြိုင်နက် ဖြစ်နေတယ်: nginx က 502 ပြန်နေတယ်၊ disk က 98% ပြည့်နေတယ်၊ SSH က နှေးနေတယ်၊ cron job က မလည်ဘူး၊ user တစ်ယောက်က sudo မရဘူး။ အချိန်က ၂ နာရီ။ ဘယ်ဟာ အရင် ပြင်မလဲ။",
+        "ဒီ scenario က exam နဲ့ production ကြားက တံတားပဲ — exam task တွေက သီးခြား ဖြစ်တတ်ပေမယ့် တကယ့် incident မှာ ပြဿနာတွေက ဆက်စပ်နေတယ်။ Disk ပြည့်တာက log မရေးနိုင်စေဘူး၊ log မရေးနိုင်တာက nginx ကို ကျစေတယ်၊ nginx ကျတာက user တွေ အော်စေတယ်။ Root cause တစ်ခုက symptom အများကြီး ဖန်တီးတယ် — symptom တွေကို လိုက်ပြင်နေရင် အချိန်ကုန်ပြီး root cause က ကျန်နေတယ်။",
+        "Exam week ရဲ့ စိတ်ပိုင်းဆိုင်ရာလည်း ပါတယ် — final mock အမှတ်က pass mark နားမှာ ကပ်နေတယ်၊ အိပ်ရေးမဝဘူး၊ 'အသင့်မဖြစ်သေးဘူး' ဆိုတဲ့ ခံစားချက် ရှိတယ်။ ဒီ case က နည်းပညာတင် မဟုတ်ဘူး — ဆုံးဖြတ်ချက် ချပုံ၊ အချိန်စီမံပုံ၊ ရလဒ်ကို ဘယ်လို လက်ခံမလဲ ဆိုတာပါ ပါတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Mock စတယ် — server တစ်ခုမှာ ပြဿနာ ၅ ခု: nginx 502, disk 98%, SSH နှေး, cron မလည်, sudo မရ  ·  00:05 — Triage: ဘယ်ဟာက user ကို အများဆုံး ထိခိုက်လဲ၊ ဘယ်ဟာက root cause ဖြစ်နိုင်လဲ",
+        "00:15 — Disk ပြည့်တာကို အရင် ကိုင်တွယ် — log file အကြီးကြီး တွေ့တယ်",
+        "00:40 — Nginx ပြန်တက်လာတယ်၊ ဒါပေမယ့် cron နဲ့ sudo က ကျန်နေသေး",
+        "01:30 — အချိန် ၃၀ မိနစ် ကျန်၊ task ၂ ခု ကျန် — triage ထပ်လုပ်ရ",
+        "02:00 — Mock ပြီးတယ်၊ အမှတ်က pass mark နား — review နဲ့ ဆုံးဖြတ်ချက် အချိန်"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Triage ကို severity နဲ့ root cause နှစ်ခုလုံးနဲ့ လုပ်ပါ — user အများဆုံး ထိခိုက်တာက nginx 502 ပဲ၊ ဒါပေမယ့် root cause ဖြစ်နိုင်တာက disk ပြည့်တာပဲ။ Symptom ကို အရင် ပြင်ရင် (nginx restart) ခဏ ပြန်ကောင်းပြီး ပြန်ကျမယ်။ Root cause ကို အရင် ပြင်ရင် symptom အများကြီး တစ်ပြိုင်နက် ပျောက်သွားနိုင်တယ်။ ဒါက incident response ရဲ့ အဓိက ကျွမ်းကျင်မှုပဲ — 'ဘာတွေ ဆက်စပ်နေလဲ' ကို မြင်တာ။",
+        "အရင်ဆုံး အခြေအနေကို တိုင်းပါ — df -h (disk), free -h (memory), systemctl status nginx, journalctl -xe, ss -tlnp (port), uptime (load)။ ဒီ command တွေက ၂ မိနစ်အတွင်း မြေပုံ ပေးတယ်။ မတိုင်းဘဲ ပြင်တာက မှန်းဆတာပဲ — Harry ရဲ့ 'there is no magic' ဆိုတာ ဒါပဲ၊ စနစ်က အကြောင်းရင်း ရှိလို့ ဒီလို ဖြစ်နေတာ၊ အကြောင်းရင်းကို ရှာပါ။",
+        "အချိန်ကို စီမံပါ — Week 42 ရဲ့ time box ကို သုံးပါ။ ပြဿနာ ၅ ခု၊ ၁၂၀ မိနစ် — တစ်ခုကို ပျမ်းမျှ ၂၄ မိနစ်၊ ဒါပေမယ့် root cause ပြင်ရင် တချို့က အလိုအလျောက် ပျောက်သွားမယ်။ Review အတွက် နောက်ဆုံး ၁၀ မိနစ် ထားပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Disk ပြည့်တဲ့ အကြောင်းရင်း ရှာပါ — du -sh /* ဒါမှမဟုတ် du -ah /var | sort -rh | head။ များသောအားဖြင့် /var/log ထဲက log file အကြီးကြီး၊ ဒါမှမဟုတ် Docker image တွေ၊ ဒါမှမဟုတ် core dump တွေ။ ဖျက်ခင် စဉ်းစားပါ — log ကို ဖျက်တာက အထောက်အထား ဖျက်တာလည်း ဖြစ်တယ်။ Truncate လုပ်တာ ( > file.log ) က file ကို ထားပြီး အရွယ်အစား သုည လုပ်တာ — process က file handle ကိုင်ထားရင် rm လုပ်ရုံနဲ့ disk space ပြန်မရဘူး၊ process restart လုပ်မှ ရတယ်။ ဒါက Linux ရဲ့ အရေးကြီးတဲ့ mechanism ပဲ — deleted file က open ဖြစ်နေသရွေ့ inode က ကျန်နေတယ်။",
+        "Nginx 502 ရဲ့ အကြောင်းရင်း — 502 Bad Gateway ဆိုတာ nginx က backend (app server) ဆီက အဖြေ မရတာပဲ။ Backend ကျလား၊ port မှားလား၊ socket permission လား။ error.log ကို ဖတ်ပါ — 'connect() failed (111: Connection refused)' ဆိုရင် backend မလည်ဘူး၊ 'Permission denied' ဆိုရင် socket permission ပြဿနာ။ Log က အဖြေကို ပြောနေတယ် — ဖတ်တတ်ဖို့ပဲ လိုတယ်။",
+        "Cron မလည်တဲ့ အကြောင်းရင်း — crontab syntax မှား၊ PATH ပြဿနာ (cron ရဲ့ PATH က shell ထက် တိုတယ် — command အပြည့်အစုံ path သုံးရတယ်), permission, cron service ကိုယ်တိုင် မလည်တာ။ Sudo မရတဲ့ အကြောင်းရင်း — user က sudo group ထဲ မပါတာ၊ /etc/sudoers syntax မှား (visudo နဲ့ ပြင်ရတယ် — တိုက်ရိုက် ပြင်ရင် lock out ဖြစ်နိုင်တယ်)။ SSH နှေးတဲ့ အကြောင်းရင်း — DNS reverse lookup (UseDNS), GSSAPI timeout။ တစ်ခုချင်းမှာ mechanism ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Symptom တွေကို တစ်ခုချင်း လိုက်ပြင်တာ: nginx restart, SSH config ပြင်, cron ပြင်... အားသာချက် — တစ်ခုချင်း ရှင်းတယ်။ အားနည်းချက် — disk ပြည့်နေသရွေ့ log မရေးနိုင်လို့ nginx ပြန်ကျမယ်၊ အချိန် ကုန်မယ်။",
+        "Option B — Root cause အရင် ပြင်တာ: disk space ရှင်းပြီး ပြဿနာတွေ ဘယ်လောက် ကျန်လဲ ပြန်ကြည့်။ အားသာချက် — symptom အများကြီး တစ်ပြိုင်နက် ပျောက်နိုင်တယ်။ အားနည်းချက် — root cause ခန့်မှန်းချက် မှားရင် အချိန် ကုန်တယ်။ ဒါပေမယ့် df -h က data ပေးထားပြီ — 98% ဆိုတာ ခန့်မှန်းချက် မဟုတ်ဘူး၊ အချက်အလက်ပဲ။",
+        "Option C — အကုန် restart လုပ်တာ: server reboot လုပ်ရင် တချို့ ပြဿနာ ပျောက်သွားနိုင်ပေမယ့် disk က ပြည့်နေဆဲ၊ cron syntax က မှားနေဆဲ၊ sudo က မရဆဲ။ Reboot က diagnosis ကို ဖျက်ပစ်တယ် — ဘာဖြစ်ခဲ့လဲ မသိတော့ဘူး။ Production မှာ reboot က နောက်ဆုံး ရွေးချယ်စရာပဲ။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အဖြေက B — root cause အရင်၊ ပြီးမှ ကျန်တာတွေ triage ထပ်လုပ်။ Disk ရှင်းပြီးရင် nginx ကို restart လုပ်၊ log ရေးလို့ ရပြီလား စစ်၊ 502 ပျောက်လား ကြည့်။ ကျန်တဲ့ cron, sudo, SSH ကို အချိန်ကျန်နဲ့ ချိန်ပြီး လွယ်တာ အရင် လုပ် — sudo group ထည့်တာ ၁ မိနစ်၊ cron PATH ပြင်တာ ၅ မိနစ်၊ SSH UseDNS က ၂ မိနစ်။",
+        "Exam day အတွက် ပြင်ဆင်မှုလည်း အဖြေရဲ့ အစိတ်အပိုင်းပဲ — final mock ကို exam မတိုင်ခင် ၂–၃ ရက် အလိုမှာ လုပ်ပါ၊ ရှေ့ရက်မှာ အပြည့် mock မဖြေနဲ့ (ပင်ပန်းပြီး exam နေ့မှာ အားကုန်မယ်), အိပ်ရေးဝအောင် အိပ်ပါ၊ exam စည်းကမ်း (ID, အချိန်, ပတ်ဝန်းကျင်) ကို ကြိုစစ်ပါ။ Mock အမှတ်က pass mark ထက် မြင့်ရင် အသင့်ဖြစ်ပြီ၊ နားကပ်နေရင် error log ကြည့်ပြီး အားနည်းဆုံး topic ကို တစ်ရက် ပြန်လေ့ကျင့်ပါ၊ အများကြီး နိမ့်ရင် exam ရွှေ့လို့ရလား provider စည်းကမ်း စစ်ပါ — ရွှေ့တာက ကျတာထက် fee ဆုံးရှုံးမှု နည်းတယ်။",
+        "ရလဒ်ကို လက်ခံပုံ — အောင်ရင် portfolio မှာ တင်ပါ (Week 45), မအောင်ရင် gap ကြည့်ပြီး ပြန်စီစဉ်ပါ။ ကျတာက အလုပ်ရှာတာ ရပ်ရမယ် လို့ မဆိုလိုဘူး — portfolio နဲ့ အလုပ်လျှောက်တာ ဆက်လုပ်လို့ရတယ်၊ exam ကို နောက်မှ ပြန်ဖြေလို့ရတယ် (retake ပါရင် အခမဲ့)။ တစ်ခုတည်းသော ရလဒ်က ကိုယ့် တန်ဖိုးကို မဆုံးဖြတ်ဘူး။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေ — disk 98% ဆိုတာ 20GB disk မှာ 400MB ပဲ ကျန်တာ။ Log က တစ်နာရီ 100MB ရေးရင် ၄ နာရီမှာ အပြည့် ပြည့်ပြီး service တွေ ကျမယ်။ Log rotation (logrotate) မရှိတာက root cause ရဲ့ အစိတ်အပိုင်းပဲ — ပြင်ပြီးရင် logrotate config ထည့်တာက နောက်တစ်ခါ မဖြစ်အောင် ကာကွယ်တာ။",
+        "Trade-off တွေ — log ဖျက်တာက space ရပေမယ့် အထောက်အထား ပျောက်တယ်။ Truncate က ပိုလုံခြုံတယ်။ Reboot က မြန်ပေမယ့် diagnosis ပျောက်တယ်။ Exam ရွှေ့တာက fee ကာကွယ်ပေမယ့် momentum ပျောက်နိုင်တယ်။ တစ်ခုချင်းမှာ နှစ်ဖက် ရှိတယ် — engineer က နှစ်ဖက်လုံးကို မြင်ပြီး ရွေးရတယ်။",
+        "Failure mode တွေ — (၁) Symptom လိုက်ပြင်ပြီး root cause ကျန်တာ, (၂) မတိုင်းဘဲ ပြင်တာ, (၃) rm လုပ်ပြီး space ပြန်မရတာ (open file handle), (၄) /etc/sudoers ကို visudo မသုံးဘဲ ပြင်ပြီး lock out ဖြစ်တာ, (၅) Exam ရှေ့ရက်မှာ အပြည့် mock ဖြေပြီး ပင်ပန်းတာ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က disk ပြည့်တာတင် မဟုတ်ဘူး — log rotation မရှိတာ၊ disk usage alert မရှိတာ။ ပြဿနာက တစ်ရက်တည်းနဲ့ ဖြစ်တာ မဟုတ်ဘူး — log က တဖြည်းဖြည်း ကြီးလာပြီး 98% ရောက်မှ သိတာ။ Monitoring နဲ့ alert ရှိရင် 80% မှာ သိပြီး ကြိုရှင်းလို့ရတယ်။ Incident တိုင်းမှာ 'ဘာကြောင့် စောစော မသိခဲ့လဲ' ဆိုတဲ့ မေးခွန်း ရှိတယ်။",
+        "သင်ခန်းစာ — (၁) Symptom နဲ့ root cause ခွဲပါ၊ ဆက်စပ်မှုကို မြင်ပါ။ (၂) မပြင်ခင် တိုင်းပါ (df, free, systemctl, journalctl)။ (၃) Deleted file က open ဖြစ်နေရင် space ပြန်မရဘူး — mechanism ကို နားလည်ပါ။ (၄) Exam အတွက် အိပ်ရေးနဲ့ အချိန်စီမံမှုက knowledge လောက် အရေးကြီးတယ်။ (၅) ရလဒ်တစ်ခုက လမ်းကြောင်း တစ်ခုလုံးကို မဆုံးဖြတ်ဘူး။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'ဒီပြဿနာတွေထဲက ဘယ်ဟာက root cause ဖြစ်နိုင်ပြီး ဘယ်ဟာတွေက symptom လဲ?' — ဆက်စပ်မှုကို မြင်တာက အချိန်ကို ကယ်တယ်။",
+        "'မပြင်ခင် ဘာတွေ တိုင်းပြီးပြီလဲ?' — data မရှိဘဲ ပြင်တာ မှန်းဆတာပဲ။",
+        "'ဒါကို ပြင်ပြီးရင် နောက်တစ်ခါ မဖြစ်အောင် ဘာထည့်မလဲ?' — logrotate, alert လို ကာကွယ်မှုက incident ရဲ့ အစစ်အမှန် အဖြေပဲ။",
+        "'Mock အမှတ်က ဘာပြောလဲ၊ ခံစားချက်က ဘာပြောလဲ — ဘယ်ဟာကို ယုံမလဲ?' — data ကို ယုံပါ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Singapore VPS မှာ disk ပြည့်တာက တကယ့် risk ပဲ — Xray log, nginx log တွေ ကြီးလာနိုင်တယ်။ df -h ကို ပုံမှန် စစ်တဲ့ အလေ့အကျင့်၊ logrotate စစ်တာ၊ disk 80% alert ထားတာက ဒီ case ရဲ့ တိုက်ရိုက် အသုံးချမှုပဲ။ VPN user တွေ 'လိုင်းမရဘူး' လို့ ပြောလာရင် symptom နောက်မှာ root cause ရှာပါ။",
+        "ကျောင်း system မှာလည်း အတူတူပဲ — result ထုတ်ရမယ့် ရက်မှာ ပြဿနာ အများကြီး ပေါ်လာရင် triage လုပ်ပြီး root cause ကို အရင် ကိုင်တွယ်ပါ။ Exam week ရဲ့ ဖိအားက production deadline ဖိအားနဲ့ တူတယ် — လေ့ကျင့်ထားတဲ့ triage က နှစ်နေရာလုံးမှာ အလုပ်လုပ်တယ်။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Triage",
+      "question": "၂ နာရီ mock မှာ nginx 502, disk 98%, SSH နှေး, cron မလည်, sudo မရ တစ်ပြိုင်နက် ရှိတယ်။ ပထမ ၅ မိနစ်မှာ ဘာလုပ်မလဲ?",
+      "options": [
+        "User အများဆုံး ထိတဲ့ nginx ကို အရင် restart လုပ်ပြီး 502 ပျောက်လား ကြည့်မယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "df/free/systemctl/journal နဲ့ အခြေအနေတိုင်းပြီး disk က root cause ဖြစ်နိုင်လား အရင် စစ်မယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "အမြန်ဆုံး ပြီးမယ့် sudo group ကိစ္စကို အရင် လုပ်ပြီး အမှတ် ယူထားမယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်၊ ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "Server ကို reboot လုပ်ပြီး ပြဿနာ ဘယ်နှစ်ခု ကျန်လဲ ကြည့်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်"
+      ],
+      "answer": 1,
+      "explain": "တိုင်းတာပြီး root cause ကို အရင် ကိုင်မှ symptom တွေ တစ်ပြိုင်နက် ပျောက်နိုင်တယ်။",
+      "optionExplains": [
+        "Disk ပြည့်နေသရွေ့ nginx ပြန်ကျမယ်။ Backend သက်သက် ကျတဲ့ case မှာတော့ nginx/app restart က အဖြေမှန်ပဲ။",
+        "Disk 98% က data ဖြစ်ပြီး log မရေးနိုင်တာက nginx ကို ထိခိုက်စေနိုင်လို့ ဆက်စပ်မှုကို အရင် စစ်ရတယ်။",
+        "Sudo က လွယ်ပေမယ့် root cause မဟုတ်ဘူး။ အချိန်နည်းပြီး ကျန်တဲ့ task တွေက သီးခြား ဖြစ်တဲ့ အဆင့်မှာတော့ လွယ်တာ အရင် လုပ်သင့်တယ်။",
+        "Reboot က diagnosis ဖျက်ပြီး disk/cron/sudo ပြဿနာ ကျန်နေမယ်။ Kernel hang လို case မှာတော့ reboot လိုနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "df -h မှာ / က 98%, free -h မှာ memory လုံလောက်၊ uptime load ပုံမှန်၊ nginx active ဖြစ်နေတယ်။ နောက်တစ်ဆင့် ဘာစစ်မလဲ?",
+      "options": [
+        "Nginx config ကို အသစ် ပြန်ရေးမယ်; active ဖြစ်နေပေမယ့် config ဟောင်းက 502 ဖြစ်စေနိုင်တယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "CPU ကို စစ်ဖို့ stress test လုပ်မယ်; load ပုံမှန်ဖြစ်တာ မှားနိုင်လို့ အတည်ပြုရမယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "du နဲ့ ဘယ် directory/file က disk စားနေလဲ ရှာပြီး nginx error.log မှာ 502 အကြောင်း ဖတ်မယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Memory တိုးဖို့ swap file ဆောက်မယ်; load ပုံမှန်ဖြစ်ပေမယ့် memory က အမြဲ အကြောင်းရင်း ဖြစ်တတ်တယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ"
+      ],
+      "answer": 2,
+      "explain": "Data က disk ကို ညွှန်နေလို့ အဲဒီလမ်းကို လိုက်ရတယ်။",
+      "optionExplains": [
+        "Config ပြန်ရေးတာက အထောက်အထား မရှိဘဲ ပြောင်းတာပဲ။ Config error ကို nginx -t က ပြတဲ့ case မှာတော့ ပြင်ရတယ်။",
+        "Stress test က production ကို ပိုထိခိုက်စေတယ်။ CPU bottleneck သံသယရှိတဲ့ case မှာတော့ top/mpstat နဲ့ တိုင်းရတယ်။",
+        "အကြီးဆုံး file ကို တွေ့မှ ရှင်းလို့ရပြီး error.log က backend ပြဿနာကို ပြောပြမယ်။",
+        "Memory လုံလောက်နေလို့ swap က မလိုဘူး။ Memory pressure ရှိတဲ့ case မှာတော့ swap/OOM စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Disk",
+      "question": "Log file 8GB ကို rm လုပ်လိုက်ပေမယ့် df -h မှာ space ပြန်မရဘူး၊ process က အဲဒီ file ကို ဆက်ရေးနေတယ်။ ဘာဖြစ်နေတာလဲ၊ ဘာလုပ်မလဲ?",
+      "options": [
+        "Process က deleted file ရဲ့ handle ကိုင်ထားလို့ inode ကျန်နေတယ်; truncate လုပ်တာ ဒါမှမဟုတ် process restart လုပ်ရမယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "File က တခြား directory မှာ copy ရှိနေတယ်; copy ကို ရှာပြီး ဖျက်မှ space ရမယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Filesystem ပျက်နေတယ်; fsck လုပ်ဖို့ server ကို unmount လုပ်ပြီး စစ်ရမယ် — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်၊ လက်ရှိ အချက်အလက်နဲ့ အကိုက်ဆုံးပဲ",
+        "Disk က reserved block တွေကြောင့် space မပြတာပဲ; စောင့်လိုက်ရင် df က ပြန်မှန်လာမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ၊ လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်"
+      ],
+      "answer": 0,
+      "explain": "Open handle ရှိသရွေ့ deleted file ရဲ့ space မလွတ်ဘူး။",
+      "optionExplains": [
+        "lsof +L1 မှာ deleted file ကို မြင်ရပြီး truncate/restart က space ကို တကယ် လွှတ်ပေးတယ်။",
+        "Copy ရှိရင် du မှာ မြင်ရမယ်၊ df/du ကွာဟမှုက open deleted file ကို ညွှန်တယ်။ Duplicate file များတဲ့ case မှာတော့ copy ရှာဖျက်ရတယ်။",
+        "Fsck က မလိုအပ်ဘဲ downtime ဖြစ်စေတယ်။ Filesystem corruption လက္ခဏာ ရှိတဲ့ case မှာတော့ fsck လိုတယ်။",
+        "Reserved block က ဒီအရွယ်အစား ကွာဟမှုကို မရှင်းပြနိုင်ဘူး။ Root filesystem ပြည့်ခါနီး case မှာတော့ reserved space ကို သိထားရတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Disk",
+      "question": "Disk 98% မှာ log file ကြီးကို ရှင်းရမယ်၊ process က ဆက်ရေးနေပြီး အထောက်အထားလည်း လိုချင်တယ်။ အကောင်းဆုံး နည်းက?",
+      "options": [
+        "File ကို rm လုပ်ပြီး အသစ် touch လုပ်မယ်; နာမည်တူ file အသစ်ရှိရင် process က အဲဒီကို ရေးမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "File ကို gzip နဲ့ compress လုပ်မယ်; process ရေးနေတဲ့ file ကို compress ရင် space ချက်ချင်း ရမယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "chmod 000 လုပ်ပြီး process ကို ရေးခွင့် ပိတ်မယ်; log ရပ်သွားရင် disk မပြည့်တော့ဘူး — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "အရေးကြီး အပိုင်းကို သိမ်းပြီး file ကို truncate လုပ်မယ်; handle မပြတ်ဘဲ space ရပြီး process ဆက်ရေးနိုင်တယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်"
+      ],
+      "answer": 3,
+      "explain": "Truncate က handle ကိုင်ထားတဲ့ process ကို မထိဘဲ space ရှင်းတယ်။",
+      "optionExplains": [
+        "Process က file အဟောင်း handle ကိုပဲ ရေးနေပြီး space မလွတ်ဘူး။ Process restart လုပ်နိုင်တဲ့ case မှာတော့ rm + recreate အလုပ်လုပ်တယ်။",
+        "ရေးနေတဲ့ file ကို compress လုပ်တာ မလုံခြုံဘူး။ ပိတ်ထားတဲ့ log အဟောင်းတွေကိုတော့ compress လုပ်သင့်တယ်။",
+        "Permission ပိတ်ရင် app error တက်နိုင်တယ်။ Log ကို ရပ်ချင်တဲ့ case မှာတော့ config ကနေ ပိတ်တာ မှန်တယ်။",
+        "> file.log က အရွယ်အစား သုညလုပ်ပြီး inode တူညီလို့ process က ဆက်ရေးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Nginx",
+      "question": "Nginx error.log မှာ 'connect() failed (111: Connection refused) while connecting to upstream' တွေ့တယ်၊ disk ရှင်းပြီးပြီ။ နောက် ဘာစစ်မလဲ?",
+      "options": [
+        "SSL certificate သက်တမ်း စစ်မယ်; certificate ကုန်ရင် upstream connection refused ဖြစ်တတ်တယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "Nginx worker process အရေအတွက် တိုးမယ်; worker နည်းရင် upstream ကို မဆက်နိုင်ဘူး — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Backend process လည်နေလား၊ မှန်တဲ့ port မှာ listen လုပ်နေလား ss -tlnp နဲ့ systemctl နဲ့ စစ်မယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "Socket file permission ကို chmod 777 လုပ်မယ်; 502 ဆိုတာ permission ပြဿနာ အဖြစ်များတယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်"
+      ],
+      "answer": 2,
+      "explain": "Connection refused က နားထောင်နေတဲ့ process မရှိတာကို ပြောတယ်။",
+      "optionExplains": [
+        "SSL ပြဿနာက handshake error အဖြစ် ပေါ်တယ်။ HTTPS error case မှာတော့ certificate စစ်ရတယ်။",
+        "Worker နည်းရင် queue/latency ဖြစ်တယ်၊ refused မဟုတ်ဘူး။ Traffic များတဲ့ case မှာတော့ worker tuning အသုံးဝင်တယ်။",
+        "Backend ကျတာ ဒါမှမဟုတ် port မှားတာကို ss/systemctl က အတည်ပြုပေးမယ်။",
+        "Permission ပြဿနာက 'Permission denied' လို့ ပေါ်တယ်။ Unix socket permission case မှာတော့ owner/mode ပြင်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Nginx",
+      "question": "Error.log မှာ upstream socket အတွက် 'Permission denied' တွေ့တယ်၊ backend process လည်နေတယ်။ ဘယ်လို ပြင်မလဲ?",
+      "options": [
+        "Nginx ကို root အဖြစ် run မယ်; root ဆိုရင် permission အားလုံး ကျော်နိုင်တယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ",
+        "Socket owner/group နဲ့ nginx worker user ကို စစ်ပြီး အနည်းဆုံး permission နဲ့ ဝင်ခွင့်ပေးမယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Socket ကို chmod 777 လုပ်မယ်; ဘယ်သူမဆို ဝင်နိုင်ရင် permission ပြဿနာ အမြဲ ပျောက်တယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Backend ကို TCP port ပြောင်းသုံးခိုင်းမယ်; socket permission ကို ရှောင်ရင် ပြဿနာ ပြီးတယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 1,
+      "explain": "Permission denied က socket access ပြဿနာကို တိုက်ရိုက် ညွှန်တယ်။",
+      "optionExplains": [
+        "Root run တာက security risk ကြီးတယ်။ Master process က root ဖြစ်တာ ပုံမှန်ပေမယ့် worker က root မဖြစ်သင့်ဘူး။",
+        "Owner/group ကို မှန်အောင်လုပ်တာက လုံခြုံပြီး အမြဲတမ်း အဖြေပဲ။",
+        "777 က လုံခြုံရေး risk ဖြစ်ပြီး restart မှာ ပြန်ဖြစ်နိုင်တယ်။ ယာယီ စမ်းသပ်ဖို့တော့ permission သံသယကို အတည်ပြုနိုင်တယ်။",
+        "TCP ပြောင်းတာက architecture ပြောင်းတာဖြစ်ပြီး မလိုအပ်ဘူး။ Socket မရတဲ့ environment မှာတော့ TCP က အစားထိုး ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Cron",
+      "question": "Script က shell မှာ အလုပ်လုပ်ပေမယ့် cron မှာ မလုပ်ဘူး၊ cron log မှာ job စတင်ကြောင်း ပေါ်ပြီး error က 'command not found' ဖြစ်တယ်။ အကြောင်းရင်းက?",
+      "options": [
+        "Cron service မလည်ဘူး; log မှာ job ပေါ်နေပေမယ့် service ကို restart လုပ်ရမယ် — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "Crontab syntax မှားနေတယ်; job စတင်နေပေမယ့် အချိန် အကွက်တွေကို ပြန်စစ်ရမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "Script permission မရှိဘူး; shell မှာ ရပေမယ့် cron user က execute ခွင့် မရှိတာ ဖြစ်နိုင်တယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "Cron ရဲ့ PATH က shell ထက် တိုလို့ command ကို အပြည့်အစုံ path နဲ့ သုံးရမယ် ဒါမှမဟုတ် PATH သတ်မှတ်ရမယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Cron environment က shell နဲ့ မတူဘူး။",
+      "optionExplains": [
+        "Log မှာ job စတင်နေလို့ service လည်နေတယ်။ Log လုံးဝ မပေါ်တဲ့ case မှာတော့ service စစ်ရတယ်။",
+        "Syntax မှားရင် job မစတင်ဘူး။ Job လုံးဝ မလည်တဲ့ case မှာတော့ syntax စစ်ရတယ်။",
+        "Permission ပြဿနာက 'Permission denied' လို့ ပေါ်တယ်။ အဲဒီ error ရှိတဲ့ case မှာတော့ chmod/user စစ်ရတယ်။",
+        "Command not found က PATH ပြဿနာကို တိုက်ရိုက် ပြပြီး full path က အဖြေပဲ။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Cron",
+      "question": "Cron job လုံးဝ မလည်ဘူး၊ log မှာ job စတင်တဲ့ မှတ်တမ်း မရှိဘူး၊ script က manual ရတယ်။ အရင် ဘာစစ်မလဲ?",
+      "options": [
+        "Cron service လည်နေလား၊ crontab က မှန်တဲ့ user ဆီမှာ တင်ထားလား၊ syntax မှန်လား စစ်မယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "Script ကို ပိုမြန်အောင် optimize လုပ်မယ်; နှေးလို့ cron က ကျော်သွားတာ ဖြစ်နိုင်တယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Server timezone ကို ပြောင်းမယ်; အချိန် မကိုက်လို့ job မလည်တာ ဖြစ်နိုင်တယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်",
+        "Script ထဲက command တွေကို full path ပြောင်းမယ်; PATH က cron ပြဿနာ အဖြစ်အများဆုံးပဲ — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ"
+      ],
+      "answer": 0,
+      "explain": "Log မရှိတာက job မစတင်တာကို ပြတယ်။",
+      "optionExplains": [
+        "Service/crontab/syntax က စတင်မှုကို ဆုံးဖြတ်လို့ အရင် စစ်ရတယ်။",
+        "Cron က နှေးတဲ့ job ကို ကျော်မသွားဘူး။ Job ကြာပြီး overlap ဖြစ်တဲ့ case မှာတော့ optimize/lock လိုတယ်။",
+        "Timezone က အချိန်ကို ရွေ့စေပေမယ့် log လုံးဝ မရှိတာကို မရှင်းပြနိုင်ဘူး။ Job အချိန်လွဲနေတဲ့ case မှာတော့ timezone စစ်ရတယ်။",
+        "PATH ပြဿနာဆိုရင် job စတင်ပြီး error ပေါ်မယ်။ Command not found case မှာတော့ full path က အဖြေပဲ။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Sudo",
+      "question": "User က sudo မရဘူး၊ 'user is not in the sudoers file' လို့ ပေါ်တယ်။ ဘယ်လို ပြင်မလဲ?",
+      "options": [
+        "User ကို sudo group ထဲ ထည့်ပြီး ပြန် login ဝင်ခိုင်းမယ်; sudoers ပြင်ရင် visudo သုံးမယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "/etc/sudoers ကို chmod 777 လုပ်မယ်; permission ကြောင့် sudo မရတာ ဖြစ်နိုင်တယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "/etc/sudoers ကို nano နဲ့ တိုက်ရိုက် ပြင်ပြီး user ကို ထည့်မယ်; မြန်ပြီး ရှင်းတယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "User ကို root password ပေးမယ်; sudo မရရင် root အဖြစ် ဝင်လို့ရတယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Group membership က အဖြစ်များဆုံး အကြောင်းရင်းပါ။",
+      "optionExplains": [
+        "usermod -aG sudo ပြီးရင် session အသစ်မှာ group အသစ် အကျိုးဝင်တယ်။",
+        "Sudoers permission မှားရင် sudo က ငြင်းတယ်။ Permission error ပေါ်တဲ့ case မှာတော့ mode/owner ပြင်ရတယ်။",
+        "Syntax မှားရင် sudo အားလုံး lock out ဖြစ်နိုင်တယ်။ Sudoers ပြင်ရတဲ့ case မှာတော့ visudo က စစ်ပေးတယ်။",
+        "Root password မျှတာက audit ပျောက်ပြီး လုံခြုံရေး risk ဖြစ်တယ်။ Emergency recovery မှာတော့ root console လိုနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "SSH",
+      "question": "SSH login က password ရိုက်ခွင့် ရဖို့ ၃၀ စက္ကန့် ကြာတယ်၊ ဒါပေမယ့် login ပြီးရင် command တွေ မြန်တယ်၊ ping latency ပုံမှန်ပဲ။ ဘာစစ်မလဲ?",
+      "options": [
+        "Network bandwidth ကို တိုင်းမယ်; login နှေးတာ bandwidth နည်းလို့ ဖြစ်နိုင်တယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "Server CPU ကို တိုးမယ်; login ပြီးရင် မြန်ပေမယ့် authentication က CPU စားနိုင်တယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "SSH port ကို ပြောင်းမယ်; port 22 ကို throttle လုပ်ထားလို့ နှေးတာ ဖြစ်နိုင်တယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "ssh -v နဲ့ ဘယ်အဆင့်မှာ ကြာနေလဲ ကြည့်ပြီး DNS reverse lookup (UseDNS) ဒါမှမဟုတ် GSSAPI timeout ကို စစ်မယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Login မတိုင်ခင် ကြာပြီး ပြီးရင် မြန်တာက lookup/auth timeout ပုံစံပါ။",
+      "optionExplains": [
+        "Ping ပုံမှန်ပြီး login ပြီးရင် မြန်လို့ bandwidth မဟုတ်ဘူး။ File transfer နှေးတဲ့ case မှာတော့ bandwidth တိုင်းရတယ်။",
+        "CPU ပြဿနာဆိုရင် login ပြီးရင်လည်း နှေးမယ်။ Load မြင့်တဲ့ case မှာတော့ CPU စစ်ရတယ်။",
+        "Port throttle ဆိုရင် session တစ်ခုလုံး နှေးမယ်။ ISP port block case မှာတော့ port ပြောင်းတာ အသုံးဝင်တယ်။",
+        "Verbose log က ကြာတဲ့ အဆင့်ကို ပြပြီး UseDNS/GSSAPI က အဖြစ်များဆုံး အကြောင်းရင်းပဲ။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Estimation",
+      "question": "20GB disk က 98% ပြည့်နေပြီး log က တစ်နာရီ 100MB ရေးနေတယ်။ ဘာမှ မလုပ်ရင် ဘယ်လောက် ကြာရင် အပြည့် ပြည့်မလဲ?",
+      "options": [
+        "ကျန်တာ 20MB ပဲဖြစ်လို့ ၁၂ မိနစ်မှာ ပြည့်မယ်; ချက်ချင်း ရှင်းရမယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "ကျန်တာ 400MB ခန့်ဖြစ်လို့ ၄ နာရီခန့်မှာ ပြည့်ပြီး service တွေ ကျလာမယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "ကျန်တာ 1GB ဖြစ်လို့ ၁၀ နာရီခန့် ခံမယ်; အလုပ်ချိန် ပြီးမှ ရှင်းလို့ရတယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "ကျန်တာ 2GB ဖြစ်လို့ ၂၀ နာရီခန့် ခံမယ်; မနက်ဖြန်မှ ရှင်းလို့ရတယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်"
+      ],
+      "answer": 1,
+      "explain": "20GB ရဲ့ 2% က 400MB ပါ။",
+      "optionExplains": [
+        "20MB က 99.9% ပြည့်တဲ့ အခြေအနေပဲ။ အဲဒီအဆင့်မှာတော့ ချက်ချင်း လုပ်ရတယ်။",
+        "400MB ÷ 100MB/hour = ၄ နာရီ၊ ဒါကြောင့် ဒီနေ့အတွင်း ရှင်းရမယ်။",
+        "1GB က 95% ပြည့်တဲ့ အခြေအနေပဲ။ 95% မှာလည်း အမြန် ရှင်းသင့်ပေမယ့် အချိန် ပိုရတယ်။",
+        "2GB က 90% ပြည့်တဲ့ အခြေအနေပဲ။ 90% case မှာတော့ အချိန် ပိုရတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Disk",
+      "question": "df -h မှာ disk ပြည့်နေပေမယ့် du -sh /* စုစုပေါင်းက အများကြီး နည်းနေတယ်။ ဒီကွာဟမှုက ဘာကို ညွှန်လဲ?",
+      "options": [
+        "Disk က ပျက်နေတယ်; SMART test လုပ်ပြီး disk လဲဖို့ ပြင်ရမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Du က hidden file တွေ မရေတွက်ဘူး; ls -la နဲ့ hidden file ရှာရမယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "Deleted file ကို process က handle ကိုင်ထားတာ ဖြစ်နိုင်တယ်; lsof +L1 နဲ့ စစ်မယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "Filesystem က compress လုပ်ထားလို့ du က နည်းနေတာ; ပုံမှန် အခြေအနေပဲ — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်"
+      ],
+      "answer": 2,
+      "explain": "df နဲ့ du ကွာဟမှုက open deleted file ရဲ့ လက္ခဏာပါ။",
+      "optionExplains": [
+        "Disk ပျက်တဲ့ လက္ခဏာ မဟုတ်ဘူး။ I/O error ရှိတဲ့ case မှာတော့ SMART စစ်ရတယ်။",
+        "Du က hidden file ကိုလည်း ရေတွက်တယ်။ Hidden directory ကြီးတဲ့ case မှာတော့ du -ah က တွေ့မယ်။",
+        "Deleted file က directory မှာ မရှိတော့လို့ du မမြင်ပေမယ့် space က df မှာ ကျန်နေတယ်။",
+        "Compression ရှိတဲ့ filesystem မှာတော့ ကွာဟမှု ရှိနိုင်ပေမယ့် ဒီ case မှာ log file က အကြောင်းရင်းပဲ။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Prevention",
+      "question": "Log က တစ်နေ့ 500MB တိုးပြီး 20GB disk ရှိတယ်။ Logrotate retention ကို ဘယ်လို သတ်မှတ်မလဲ?",
+      "options": [
+        "၃၀ ရက် ထားမယ်; log များများ ရှိလေ debug လုပ်ရ လွယ်လေဖြစ်ပြီး disk က လုံလောက်မယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "Log ကို လုံးဝ ပိတ်ထားမယ်; disk မပြည့်တော့ဘဲ ပြဿနာ အမြဲ ရှင်းသွားမယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "Disk ပြည့်ခါနီးမှ manual ရှင်းမယ်; logrotate က အပို ရှုပ်ထွေးမှုပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "နေ့တိုင်း rotate လုပ်ပြီး ၇ ရက် ထားရင် 3.5GB ခန့် သုံးမယ်၊ disk 80% alert နဲ့ တွဲထားမယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်"
+      ],
+      "answer": 3,
+      "explain": "Retention ကို disk အရွယ်အစားနဲ့ တွက်ပြီး သတ်မှတ်ရတယ်။",
+      "optionExplains": [
+        "500MB × ၃၀ = 15GB ဖြစ်ပြီး disk ပြည့်သွားမယ်။ Disk ကြီးတဲ့ server မှာတော့ ၃၀ ရက် ထားနိုင်တယ်။",
+        "Log မရှိရင် diagnosis မရဘူး။ Sensitive data ပါတဲ့ log ကိုတော့ လျှော့ရေးရတယ်။",
+        "Manual က မေ့သွားနိုင်ပြီး 98% ရောက်မှ သိရတယ်။ သေးတဲ့ lab မှာတော့ manual ရှင်းတာ လက်ခံနိုင်တယ်။",
+        "500MB × ၇ = 3.5GB က 20GB မှာ လက်ခံနိုင်ပြီး alert က ကြိုသတိပေးမယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "Server မှာ ပြဿနာ ၅ ခု ရှိပြီး အကြောင်းရင်း မသေချာသေးဘူး။ Reboot လုပ်တာက ဘယ်အခါ မှန်ပြီး ဒီမှာ ဘာကြောင့် မမှန်လဲ?",
+      "options": [
+        "Kernel hang လို အခြေအနေမှာ reboot လိုနိုင်ပေမယ့် ဒီမှာ disk/cron/sudo ပြဿနာက reboot ပြီးလည်း ကျန်ပြီး diagnosis ပျောက်မယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Reboot က ဘယ်တော့မှ မလုပ်သင့်ဘူး; server ကို ဘယ်အခြေအနေမှာမှ restart မလုပ်ရဘူး — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ၊ ဒါက အဓိက အချက်ကို ထိတဲ့ သုံးသပ်ချက်ပဲ",
+        "Reboot လုပ်ရင် disk space အလိုအလျောက် ရှင်းသွားတယ်; deleted file တွေ လွတ်သွားလို့ ပြဿနာ ပြီးမယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်၊ ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Reboot က အမြဲ အရင် လုပ်သင့်တယ်; ပြဿနာ အများစုက reboot နဲ့ ပျောက်ပြီး အချိန် သက်သာတယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ၊ လက်ရှိ အချက်အလက်နဲ့ အကိုက်ဆုံးပဲ"
+      ],
+      "answer": 0,
+      "explain": "Reboot က diagnosis ကို ဖျက်ပြီး root cause ကို မပြင်ဘူး။",
+      "optionExplains": [
+        "Config ပြဿနာတွေက reboot နောက်မှာလည်း ကျန်နေပြီး ဘာဖြစ်ခဲ့လဲ မသိတော့ဘူး။",
+        "Hang ဖြစ်တဲ့ စနစ်မှာ reboot က တစ်ခုတည်းသော နည်းဖြစ်နိုင်တယ်။ ပုံမှန် incident မှာတော့ diagnosis အရင် လုပ်ရတယ်။",
+        "Deleted open file ရဲ့ space က reboot မှာ လွတ်နိုင်ပေမယ့် log က ပြန်ကြီးလာမယ်။ အဲဒီ mechanism ကိုတော့ သိထားရတယ်။",
+        "Reboot က symptom တချို့ကို ဖုံးနိုင်ပေမယ့် root cause ကျန်တယ်။ Memory leak ယာယီ ရှင်းဖို့တော့ restart အသုံးဝင်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Triage",
+      "question": "Disk ရှင်းပြီးလို့ nginx ပြန်တက်လာတယ်၊ အချိန် ၃၀ မိနစ် ကျန်ပြီး cron နဲ့ sudo ကျန်တယ်၊ review အတွက် ၁၀ မိနစ် ထားရမယ်။ ဘယ်လို စီမံမလဲ?",
+      "options": [
+        "Review ကို ကျော်ပြီး task အကုန် လုပ်မယ်; review က အမှတ် မပေးဘူး — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "SSH UseDNS ကို အရင် လုပ်မယ်; နှေးတဲ့ SSH က အလုပ်အားလုံးကို နှေးစေလို့ အရေးအကြီးဆုံးပဲ — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ",
+        "Sudo (၁ မိနစ်) နဲ့ cron PATH (၅ မိနစ်) ကို အရင် လုပ်ပြီး ကျန်အချိန်ကို စစ်ဆေးမှုနဲ့ review အတွက် ထားမယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "Nginx ကို ပိုကောင်းအောင် tuning လုပ်မယ်; ပြန်တက်လာတဲ့ service ကို ခိုင်မာအောင် လုပ်ရမယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 2,
+      "explain": "အချိန်ကျန်နဲ့ task ကြာချိန်ကို ချိန်ပြီး လွယ်တာ အရင် လုပ်ရတယ်။",
+      "optionExplains": [
+        "Review မလုပ်ရင် အမှား ကျန်နိုင်တယ်။ အချိန် လုံးဝ မကျန်တဲ့ case မှာတော့ task ကို ဦးစားပေးရတယ်။",
+        "SSH က ဒီအဆင့်မှာ ကျန်တဲ့ task မဟုတ်ဘူး။ SSH က အလုပ်ကို ပိတ်နေတဲ့ case မှာတော့ အရင် ပြင်ရတယ်။",
+        "လွယ်တဲ့ task နှစ်ခုက မိနစ်ပိုင်းပဲ ကြာပြီး review အချိန် ကျန်တယ်။",
+        "Tuning က မလိုအပ်တဲ့ risk ဖြစ်တယ်။ Performance ပြဿနာ ရှိတဲ့ case မှာတော့ tuning လုပ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Exam Strategy",
+      "question": "Exam က ၃ ရက်အလိုမှာ ရှိပြီး final mock အမှတ်က pass mark နားမှာ ကပ်နေတယ်။ ဘယ်လို ပြင်ဆင်မလဲ?",
+      "options": [
+        "Exam ရှေ့ရက်ညမှာ အပြည့် mock တစ်ခု ထပ်ဖြေမယ်; နောက်ဆုံး အမှတ်က အမှန်ဆုံး ဖြစ်မယ် — ဒီသုံးသပ်ချက်က အခြေအနေကို ပြည့်စုံစွာ ကြည့်ထားတယ်",
+        "Mock ရဲ့ error တွေကို ကြည့်ပြီး အားနည်းဆုံး topic ကို တစ်ရက် လေ့ကျင့်မယ်၊ ရှေ့ရက်မှာ ပေါ့ပေါ့ပါးပါး review နဲ့ စောစောအိပ်မယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "Topic အသစ်တွေ အကုန် သင်မယ်; မသိတာ များလေ ဖြည့်လေ အမှတ် တက်လေ ဖြစ်မယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်၊ လက်ရှိ data က ဒီအမြင်ကို ပြနေတယ်",
+        "Mock အမှတ်က နားကပ်နေလို့ exam ကို ချက်ချင်း ရွှေ့မယ်; risk မယူတာ အကောင်းဆုံးပဲ — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ၊ ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်"
+      ],
+      "answer": 1,
+      "explain": "အားနည်းချက်ကို ပစ်မှတ်ထားပြီး အိပ်ရေးကို ကာကွယ်ရတယ်။",
+      "optionExplains": [
+        "ရှေ့ရက် mock က ပင်ပန်းစေပြီး exam နေ့မှာ အားကုန်မယ်။ Exam က တစ်ပတ်အလိုမှာ ရှိရင်တော့ mock ထပ်လုပ်လို့ရတယ်။",
+        "Error log က ဘယ် topic က အမှတ် ဆုံးရှုံးစေလဲ ပြပြီး အိပ်ရေးက exam နေ့ စွမ်းဆောင်ရည်ကို ထိန်းတယ်။",
+        "အသစ် topic က အချိန်စားပြီး အားနည်းချက်ကို မဖြည့်ဘူး။ အချိန် အများကြီး ရှိတဲ့ case မှာတော့ အသစ် သင်လို့ရတယ်။",
+        "နားကပ်နေတာက ရွှေ့ဖို့ အကြောင်း မလုံလောက်ဘူး။ အမှတ် အများကြီး နိမ့်တဲ့ case မှာတော့ ရွှေ့တာ စဉ်းစားရတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Exam Strategy",
+      "question": "Mock အမှတ်က pass mark ထက် အများကြီး နိမ့်နေတယ်၊ exam ရွှေ့ခက ကျပြီး ပြန်ဖြေခထက် နည်းတယ်၊ retake မပါဘူး။ ဘာလုပ်မလဲ?",
+      "options": [
+        "Certificate ကို စွန့်လွှတ်မယ်; mock အမှတ် နိမ့်တာက ဒီနယ်ပယ် မကိုက်ကြောင်း ပြတယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ",
+        "Provider စည်းကမ်း စစ်ပြီး ရွှေ့တာနဲ့ ဝင်ဖြေတာရဲ့ ကုန်ကျစရိတ်ကို နှိုင်းယှဉ်ကာ data နဲ့ ဆုံးဖြတ်မယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "တစ်လ လုံး နေ့တိုင်း mock ဖြေမယ်; mock များလေ အမှတ် တက်လေ ဖြစ်မယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ၊ ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "ဝင်ဖြေမယ်; ကျသွားရင်တောင် အတွေ့အကြုံ ရပြီး နောက်တစ်ခါ ပိုကောင်းမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းပြချက် ခိုင်မာတယ်၊ အချက်အလက်အရ ဒါက မှန်ကန်တဲ့ အမြင်ပဲ"
+      ],
+      "answer": 1,
+      "explain": "ဆုံးဖြတ်ချက်ကို ကုန်ကျစရိတ်နဲ့ data ပေါ် အခြေခံရတယ်။",
+      "optionExplains": [
+        "Mock တစ်ခုက နယ်ပယ် ကိုက်မကိုက် မဆုံးဖြတ်ဘူး။ စိတ်ဝင်စားမှု လုံးဝ မရှိတဲ့ case မှာတော့ လမ်းပြောင်းစဉ်းစားရတယ်။",
+        "ရွှေ့ခက ပြန်ဖြေခထက် နည်းပြီး အမှတ်က အများကြီး နိမ့်ရင် ရွှေ့တာက စီးပွားရေး အရ မှန်နိုင်တယ်။",
+        "Mock များတာက အားနည်းချက်ကို မဖြည့်ဘဲ ပင်ပန်းစေတယ်။ Topic လေ့ကျင့်ပြီးမှ mock နဲ့ စစ်တာက မှန်တယ်။",
+        "အတွေ့အကြုံက တန်ဖိုးရှိပေမယ့် ပြန်ဖြေခ ကြီးတယ်။ Retake အခမဲ့ ပါတဲ့ case မှာတော့ ဝင်ဖြေတာ သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Exam Strategy",
+      "question": "Exam ကျသွားတယ်၊ ဒါပေမယ့် portfolio နဲ့ VPN production အတွေ့အကြုံ ရှိတယ်။ နောက်တစ်ဆင့်က?",
+      "options": [
+        "Gap ကို ကြည့်ပြီး retake အစီအစဉ် ချရင်း portfolio နဲ့ အလုပ်လျှောက်တာ ဆက်လုပ်မယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "နယ်ပယ် ပြောင်းမယ်; ကျတာက DevOps မကိုက်ကြောင်း သက်သေပဲ — ဒီအမြင်က အကျိုးဆက်ကိုပါ ထည့်စဉ်းစားထားတယ်၊ ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "အလုပ်ရှာတာ ရပ်ပြီး certificate ရမှ ပြန်စမယ်; certificate မရှိရင် ဘယ်သူမှ မခန့်ဘူး — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Exam ကို ချက်ချင်း ပြန်ဖြေမယ်; မပြင်ဆင်ဘဲ ဖြေရင် မေးခွန်း မှတ်မိနေတုန်း အောင်နိုင်တယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 0,
+      "explain": "ရလဒ်တစ်ခုက လမ်းကြောင်း တစ်ခုလုံးကို မဆုံးဖြတ်ဘူး။",
+      "optionExplains": [
+        "Portfolio က သက်သေ ဆက်ဖြစ်နေပြီး gap ဖြည့်ပြီးမှ retake လုပ်တာက အချိန်ကို ကောင်းကောင်း သုံးတာပဲ။",
+        "ကျတာက ပြင်ဆင်မှု gap ကို ပြတာပဲ။ စိတ်ဝင်စားမှု ပျောက်သွားတဲ့ case မှာတော့ လမ်းပြောင်းတာ စဉ်းစားရတယ်။",
+        "Certificate က တစ်ခုတည်းသော သက်သေ မဟုတ်ဘူး။ JD က certificate မရှိမဖြစ် တောင်းတဲ့ case မှာတော့ စောင့်ရနိုင်တယ်။",
+        "Gap မဖြည့်ဘဲ ပြန်ဖြေရင် ထပ်ကျနိုင်တယ်။ နည်းနည်းလေးနဲ့ ကျတဲ့ case မှာတော့ မြန်မြန် ပြန်ဖြေတာ သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Disk",
+      "question": "Log file ကြီးထဲမှာ incident အထောက်အထား ရှိတယ်၊ disk က 98% ပြည့်နေတယ်။ ဘယ်လို ရှင်းမလဲ?",
+      "options": [
+        "File တစ်ခုလုံးကို တခြား disk ကို copy လုပ်မယ်; အထောက်အထား အပြည့်အစုံ ကျန်တာ အကောင်းဆုံးပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်",
+        "File ကို ချက်ချင်း ဖျက်မယ်; space ရတာက အရေးအကြီးဆုံးဖြစ်ပြီး အထောက်အထားက နောက်မှ ရှာလို့ရတယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "Log ကို ဆက်ရေးခွင့် ပေးထားပြီး disk အသစ် ထည့်မယ်; အထောက်အထား မပျောက်တာ အရေးအကြီးဆုံးပဲ — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "အရေးကြီး အပိုင်း (နောက်ဆုံး error တွေ) ကို သိမ်းပြီး truncate လုပ်မယ်; space လည်း ရ၊ အထောက်အထားလည်း ကျန်တယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Space နဲ့ အထောက်အထား နှစ်ခုလုံးကို ချိန်ဆရတယ်။",
+      "optionExplains": [
+        "Disk 98% မှာ copy လုပ်ဖို့ space မရှိဘူး။ Space လုံလောက်တဲ့ case မှာတော့ အပြည့်အစုံ သိမ်းတာ ကောင်းတယ်။",
+        "ဖျက်လိုက်ရင် root cause ရှာရခက်မယ်။ အထောက်အထား မလိုတဲ့ log မှာတော့ ဖျက်တာ မှန်တယ်။",
+        "Disk ထည့်တာ ကြာပြီး service က အခု ကျခါနီးပြီ။ Capacity growth case မှာတော့ disk ထည့်တာ အဖြေပဲ။",
+        "နောက်ဆုံး အပိုင်းက diagnosis အတွက် လုံလောက်ပြီး truncate က space ချက်ချင်း ပေးတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Sudo",
+      "question": "/etc/sudoers ကို nano နဲ့ ပြင်ပြီး syntax မှားသွားလို့ sudo အကုန် မရတော့ဘူး။ ဘယ်လို ပြန်ပြင်မလဲ၊ နောက်တစ်ခါ ဘယ်လို ကာကွယ်မလဲ?",
+      "options": [
+        "User အသစ် ဆောက်ပြီး sudo ပေးမယ်; user အသစ်က sudoers အမှားကို ကျော်နိုင်မယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်",
+        "Server ကို reboot လုပ်မယ်; reboot မှာ sudoers ကို ပြန်ဖတ်ပြီး အမှား ပျောက်သွားမယ် — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "Root console/recovery ကနေ ပြင်ပြီး နောက်တစ်ခါ visudo သုံးမယ်; visudo က syntax ကို သိမ်းခင် စစ်ပေးတယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "Sudo ကို ပြန် install လုပ်မယ်; package အသစ်က sudoers ကို အသစ် ရေးပေးမယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ၊ ဒါက ပြဿနာရဲ့ အရင်းကို ထိတဲ့ အမြင်ပဲ"
+      ],
+      "answer": 2,
+      "explain": "Sudoers syntax အမှားက sudo အားလုံးကို lock out လုပ်နိုင်တယ်။",
+      "optionExplains": [
+        "Sudoers မှားနေရင် user အသစ်လည်း sudo မရဘူး။ Group ပြဿနာ case မှာတော့ user/group ပြင်ရတယ်။",
+        "Reboot က syntax အမှားကို မပြင်ဘူး။ Service state ပြဿနာ case မှာတော့ restart အသုံးဝင်တယ်။",
+        "Visudo က အမှားကို သိမ်းခင် ဖမ်းပေးလို့ ဒီပြဿနာ မဖြစ်ဘူး။",
+        "Reinstall က config ကို အမြဲ မပြင်ဘူး။ Package ပျက်တဲ့ case မှာတော့ reinstall အသုံးဝင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "SSH",
+      "question": "UseDNS no ထားလိုက်ရင် SSH login မြန်လာတယ်။ ဒီ change ရဲ့ trade-off က?",
+      "options": [
+        "Reverse DNS ကို အားကိုးတဲ့ log/access control မှာ hostname အစား IP ပဲ မြင်ရမယ်; လုံခြုံရေး စစ်ဆေးမှု တချို့ လျော့သွားနိုင်တယ် — ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "SSH session တွေ မကြာခဏ ပြတ်မယ်; DNS က session ကို ထိန်းထားပေးတယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ၊ အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်",
+        "SSH encryption အားနည်းသွားမယ်; DNS မစစ်ရင် connection က လုံခြုံမှု လျော့တယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ၊ ဒါက ပြဿနာရဲ့ အရင်းကို ထိတဲ့ အမြင်ပဲ",
+        "Password authentication ပိတ်သွားမယ်; key နဲ့ပဲ ဝင်လို့ရတော့မယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ၊ အခြေအနေကို ကြည့်ရင် ဒါက သင့်တော်တယ်"
+      ],
+      "answer": 0,
+      "explain": "UseDNS က hostname lookup ကိုပဲ ထိခိုက်တယ်။",
+      "optionExplains": [
+        "Login မြန်လာပေမယ့် hostname အခြေပြု စည်းကမ်းတွေ အလုပ်မလုပ်တော့ဘူး။",
+        "Session ပြတ်တာက network/keepalive နဲ့ ဆိုင်တယ်။ ClientAliveInterval ကတော့ session ထိန်းတာနဲ့ ဆိုင်တယ်။",
+        "Encryption က TLS/SSH key exchange နဲ့ ဆိုင်ပြီး DNS နဲ့ မဆိုင်ဘူး။ Cipher ရွေးချယ်မှုကတော့ လုံခြုံရေးကို ထိခိုက်တယ်။",
+        "Authentication နည်းကို UseDNS က မပြောင်းဘူး။ PasswordAuthentication setting ကတော့ အဲဒါကို ထိန်းတယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Prevention",
+      "question": "Disk က တစ်ပတ် 2GB တိုးနေပြီး 20GB disk မှာ အခု 60% ပြည့်နေတယ်။ Alert threshold ကို 80% ထားရင် သတိပေးချိန် ဘယ်လောက် ရမလဲ?",
+      "options": [
+        "Alert က ချက်ချင်း လာမယ်; 60% က 80% ထက် ကျော်နေပြီလို့ သတ်မှတ်ရမယ် — ဒီဆုံးဖြတ်ချက်က အကြောင်းရင်းနဲ့ တကွ ရှိတယ်",
+        "Alert က ၁၀ ပတ်အကြာမှ လာမယ်; တိုးနှုန်းက နှေးလို့ စိတ်ချရတယ် — ဒါက ပြဿနာကို မှန်မှန် သတ်မှတ်ထားတဲ့ အမြင်ပဲ",
+        "80% က 16GB ဖြစ်ပြီး အခု 12GB ဆိုတော့ ၂ ပတ်အကြာမှာ alert လာမယ်၊ အပြည့်မတိုင်ခင် ၂ ပတ် ထပ်ရမယ် — ဒီအမြင်က ပြဿနာကို စနစ်တကျ ကြည့်ထားတယ်",
+        "Alert threshold က အရေးမကြီးဘူး; disk ပြည့်မှ သိရင် ရှင်းလိုက်ရုံပဲ — အခြေအနေနဲ့ ကိုက်ညီတဲ့ ကောက်ချက်ပဲ ဖြစ်တယ်၊ ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်"
+      ],
+      "answer": 2,
+      "explain": "Alert က ပြင်ဆင်ချိန် ရအောင် ကြိုသတိပေးရတယ်။",
+      "optionExplains": [
+        "60% က 80% အောက်မှာ ရှိတယ်။ Threshold ကို 50% ထားတဲ့ case မှာတော့ alert စောလာမယ်။",
+        "2GB/week ဆိုရင် 4GB က ၂ ပတ်ပဲ။ တိုးနှုန်း နှေးတဲ့ case မှာတော့ အချိန် ပိုရတယ်။",
+        "80% မှာ alert လာပြီး 100% မတိုင်ခင် 4GB (၂ ပတ်) ကျန်လို့ ရှင်းချိန် ရတယ်။",
+        "ပြည့်မှ သိရင် service ကျပြီးသား ဖြစ်မယ်။ Lab server မှာတော့ alert မထားတာ လက်ခံနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "In Your World",
+      "question": "Singapore VPS မှာ Xray နဲ့ nginx log တွေ ကြီးလာနေတယ်၊ disk က သေးတယ်။ ဒီ case ကနေ ဘာလုပ်မလဲ?",
+      "options": [
+        "Server ကို ပိုကြီးတဲ့ plan ပြောင်းမယ်; disk ကြီးရင် log ပြဿနာ မရှိတော့ဘူး — ဒါက အခြေအနေကို ရှင်းရှင်းလင်းလင်း မြင်တဲ့ အမြင်ပဲ",
+        "df -h ပုံမှန် စစ်၊ logrotate config စစ်၊ disk 80% alert ထား၊ log ကြီးလာတဲ့နှုန်းကို တိုင်းထားမယ် — ဒါကို လက္ခဏာတွေနဲ့ တိုက်စစ်ထားတယ်",
+        "User တွေကို လျှော့မယ်; user နည်းရင် log နည်းသွားမယ် — လက်ရှိ အခြေအနေနဲ့ ကိုက်ညီတဲ့ သုံးသပ်ချက်ပဲ၊ ဒီသုံးသပ်ချက်က လက်တွေ့နဲ့ ကိုက်ညီတယ်",
+        "Log အားလုံးကို ပိတ်ထားမယ်; VPN အတွက် log က မလိုအပ်ဘဲ disk ပဲ စားတယ် — ဒါကို အခြေအနေနဲ့ တိုက်စစ်ပြီးမှ ဆုံးဖြတ်တယ်၊ ဒီဆုံးဖြတ်ချက်က အခြေအနေအရ မှန်ကန်တယ်"
+      ],
+      "answer": 1,
+      "explain": "ကြိုကာကွယ်တာက incident ရဲ့ အစစ်အမှန် အဖြေပါ။",
+      "optionExplains": [
+        "Disk ကြီးလည်း rotation မရှိရင် နောက်ဆုံး ပြည့်မယ်။ Legit growth case မှာတော့ plan တိုးတာ မှန်တယ်။",
+        "Logrotate နဲ့ alert က disk ပြည့်တာကို ကြိုသိစေပြီး user ကို မထိခိုက်စေဘူး။",
+        "User လျှော့တာက စီးပွားရေး ထိခိုက်ပြီး root cause မပြင်ဘူး။ Abuse user ရှိတဲ့ case မှာတော့ ကန့်သတ်ရတယ်။",
+        "Log မရှိရင် ပြဿနာ ရှာမရဘူး။ Sensitive log ကိုတော့ လျှော့ရေးသင့်တယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Nginx",
+      "question": "Disk ရှင်းပြီး backend ပြန်တက်လာပေမယ့် request တချို့က 504 Gateway Timeout ပြန်နေတယ်၊ 502 မဟုတ်တော့ဘူး။ ဒါက ဘာပြောင်းသွားတာလဲ?",
+      "options": [
+        "SSL certificate ကုန်သွားပြီ; timeout က handshake မပြီးတာကို ပြတယ် — လက်တွေ့ အခြေအနေနဲ့ တိုက်စစ်ထားတဲ့ အမြင်ပဲ",
+        "Backend လုံးဝ ကျသွားပြီ; 504 နဲ့ 502 က အတူတူပဲ ဖြစ်ပြီး restart လုပ်ရမယ် — ဒါက အဓိက အကြောင်းရင်းကို ဖော်ပြတဲ့ အမြင်ပဲ",
+        "DNS ပြဿနာ ဖြစ်သွားပြီ; timeout ဆိုတာ နာမည် ရှာမရတာကို ပြောတယ် — လက်တွေ့ အခြေအနေနဲ့ နှိုင်းယှဉ်ထားတဲ့ အမြင်ပဲ",
+        "Backend က connection လက်ခံပေမယ့် အချိန်မီ အဖြေ မပေးနိုင်ဘူး; backend latency/queue ကို စစ်ရမယ် — အချက်အလက်တွေက ဒီအမြင်ကို ထောက်ခံတယ်"
+      ],
+      "answer": 3,
+      "explain": "502 က အဖြေ မရတာ၊ 504 က အဖြေ နောက်ကျတာပါ။",
+      "optionExplains": [
+        "SSL ပြဿနာက handshake error အဖြစ် ပေါ်တယ်။ Certificate case မှာတော့ သက်တမ်း စစ်ရတယ်။",
+        "Backend ကျရင် connection refused နဲ့ 502 ဖြစ်တယ်။ Process ကျတဲ့ case မှာတော့ restart လိုတယ်။",
+        "DNS timeout က resolver log မှာ ပေါ်တယ်။ Resolution နှေးတဲ့ case မှာတော့ DNS စစ်ရတယ်။",
+        "Backend လည်နေပေမယ့် နှေးနေလို့ slow query/queue ကို စစ်ရတယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "Server တစ်ခုမှာ ပြဿနာ အများကြီး တစ်ပြိုင်နက် ဖြစ်ရင် မင်း triage အဆင့်ဆင့်ကို ပြောပြပါ — ဘာတွေ တိုင်းမလဲ၊ root cause ကို ဘယ်လို ရှာမလဲ။",
+      "prompt": "Case Week 44 Q1: Root cause triage — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Mock အမှတ်က pass mark နားမှာ ကပ်နေရင် exam ဝင်မလား ရွှေ့မလား ဘယ်လို ဆုံးဖြတ်မလဲ — data ဘာတွေ ကြည့်မလဲ။",
+      "prompt": "Case Week 44 Q2: Exam day decision — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

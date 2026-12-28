@@ -95,335 +95,484 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Pod Basics",
-      "question": "Pod ဆိုတာ ဘာလဲ?",
+      "question": "Pod တစ်ခု သေပြီး အသစ် တက်လာတယ်၊ IP ပြောင်းသွားတယ်။ App config မှာ pod IP ကို တိုက်ရိုက် ရေးထားရင် ဘာဖြစ်မလဲ၊ ဘာသုံးရမလဲ?",
       "options": [
-        "Node တစ်လုံး",
-        "VM တစ်လုံး",
-        "Database table",
-        "Container တစ်ခု/အများကြီးပါတဲ့ အသေးဆုံး running unit၊ IP တစ်ခု မျှဝေသုံးတယ်"
+        "IP က အလိုအလျောက် update ဖြစ်မယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Pod IP က ဘယ်တော့မှ မပြောင်းဘူး — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Node IP ကို သုံးရမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်ပဲ",
+        "Config က သေသွားတဲ့ IP ကို ဆက်ညွှန်းနေပြီး connection fail ဖြစ်မယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
       "answer": 3,
-      "explain": "Pod က Kubernetes ရဲ့ အသေးဆုံး unit ပဲ။ VM မဟုတ်ဘူး၊ node ပေါ်မှာ run တဲ့ container အစုပဲ။"
+      "explain": "Pod က ephemeral မို့ တည်ငြိမ်တဲ့ Service နာမည်ကိုပဲ သုံးရတယ်။",
+      "optionExplains": [
+        "Config က ကိုယ့်ဘာသာ update မဖြစ်ဘူး၊ ဒါက Week 35 config သင်ခန်းစာနဲ့လည်း ဆက်တယ်။ Service က ဒီပြဿနာအတွက် ဒီဇိုင်းလုပ်ထားတာပဲ။",
+        "Pod IP က pod အသစ်တိုင်းမှာ ပြောင်းတယ်။ StatefulSet မှာတောင် identity က နာမည်နဲ့ တည်ငြိမ်တာပဲ၊ IP မဟုတ်ဘူး။",
+        "Node IP က node ပြောင်းရင် ပျက်ပြီး port စီမံမှုလည်း ရှုပ်တယ်။ NodePort က အပြင်က ဝင်ဖို့အတွက်ပဲ သင့်တော်တယ်။",
+        "မှန်တယ် — Service က ready pod တွေဆီ traffic ကို အမြဲ မှန်မှန် ပို့ပေးတယ်။ Pod က အစားထိုးခံရတဲ့ အရာလို့ သဘောထားရမယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Pod Lifecycle",
-      "question": "Pod တစ်ခု သေသွားရင် Deployment က ဘာလုပ်လဲ?",
+      "question": "Replica ၃ ခု ကြေညာထားတယ်၊ pod တစ်ခု node ပျက်လို့ သေသွားတယ်။ Deployment က ဘာလုပ်မလဲ၊ ဘာကန့်သတ်ချက် ရှိလဲ?",
       "options": [
-        "ဘာမှ မလုပ်ဘူး",
-        "Node ကို restart လုပ်တယ်",
-        "Service ကို ဖျက်တယ်",
-        "ReplicaSet က desired replica ပြည့်အောင် pod အသစ် ဆောက်ပေးတယ်"
+        "ဘာမှ မလုပ်ဘူး၊ replica ၂ ခုပဲ ကျန်မယ်",
+        "Node က ကိုယ့်ဘာသာ ပြန်ထလာမယ်",
+        "ReplicaSet က pod အသစ် ဆောက်ပေးမယ်",
+        "Service က pod အသစ် ဆောက်ပေးမယ်"
       ],
-      "answer": 3,
-      "explain": "Reconciliation loop ပဲ — desired ၃ ခု၊ actual ၂ ခုဆို အသစ် ၁ ခု ဆောက်တယ်။"
+      "answer": 2,
+      "explain": "Reconciliation က replica ကို ဖြည့်ပေးပေမယ့် node ရှိဖို့ လိုတယ်။",
+      "optionExplains": [
+        "Desired state က ၃ ခုမို့ controller က ဖြည့်ဖို့ ကြိုးစားမယ်။ ဒါက declarative ရဲ့ အနှစ်ပဲ။",
+        "Node ပြန်ထတာက cloud provider / လူ့အလုပ်ပဲ၊ Kubernetes က node ကို မဆောက်ဘူး။ Autoscaler စီစဉ်ထားရင်တော့ တခြားကိစ္စပဲ။",
+        "မှန်တယ် — node တစ်လုံးတည်းဆိုရင် pod အသစ်က Pending ဖြစ်နေမယ်။ Week 33 self-healing ကန့်သတ်ချက်နဲ့ အတူတူပဲ။",
+        "Service က traffic လမ်းကြောင်းပဲ ထိန်းတယ်၊ pod မဆောက်ဘူး။ Component အလုပ်တွေကို ခွဲသိရမယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Service",
-      "question": "Service က ဘာကြောင့် လိုတာလဲ?",
+      "question": "Service ရှိပေမယ့် ready endpoint က ၁ ခုပဲ ကျန်တယ်၊ traffic က 180 req/s၊ pod တစ်ခုက 100 req/s နိုင်တယ်။ User က ဘာမြင်ရမလဲ?",
       "options": [
-        "Pod IP တွေ ပြောင်းနေလို့ တည်ငြိမ်တဲ့ လိပ်စာ/လမ်းကြောင်း ပေးဖို့",
-        "User login အတွက်",
-        "Image သိမ်းဖို့",
-        "Log ကြည့်ဖို့"
+        "ဘာမှ မဖြစ်ဘူး၊ Service က load ကို ညှိပေးတယ်ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "Pod အသစ်တွေ ချက်ချင်း တက်လာမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Traffic က အလိုအလျောက် လျော့သွားမယ်လို့ သတ်မှတ်ပြီး အရင်ဆုံး အဲဒီအဆင့်ကို ဆောင်ရွက်တာ",
+        "Queue ပြည့်ပြီး latency တက်၊ 502/503 error တွေ ပေါ်လာမယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ"
       ],
-      "answer": 0,
-      "explain": "Pod က ephemeral၊ IP ပြောင်းတယ်။ Service က stable ClusterIP/DNS နာမည် ပေးပြီး ready pod တွေဆီ ပို့ပေးတယ်။"
+      "answer": 3,
+      "explain": "Capacity မလောက်ရင် Service က magic မလုပ်နိုင်ဘူး။",
+      "optionExplains": [
+        "Service က ဖြန့်ပေးတာပဲ၊ capacity ကို မဖန်တီးဘူး။ ဒီ case မှာ 14:03 နောက်ပိုင်း ဖြစ်ခဲ့တာပဲ။",
+        "Pod အသစ်က ready မဖြစ်သေးလို့ endpoint ထဲ မဝင်သေးဘူး။ Readiness probe က ဒါကို ထိန်းထားတာပဲ။",
+        "Traffic က user တွေဆီက လာတာမို့ ကိုယ့်ဘာသာ မလျော့ဘူး။ Rate limit/shed load က ကိုယ်တိုင် စီစဉ်ရတဲ့ ကာကွယ်မှုပဲ။",
+        "မှန်တယ် — 100 < 180 မို့ queue တက်ပြီး timeout ဖြစ်မယ်။ maxUnavailable 50% က ဒီအခြေအနေကို ဖန်တီးခဲ့တာပဲ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Service Types",
-      "question": "ClusterIP, NodePort, LoadBalancer ကွာခြားချက်က?",
+      "question": "Internal API ကို cluster အတွင်းပဲ သုံးဖို့ ထားချင်တယ်၊ အပြင်က မဝင်စေချင်ဘူး။ ဘယ် Service type က သင့်တော်ပြီး ဘာကြောင့်လဲ?",
       "options": [
-        "ဘာမှ မကွာဘူး",
-        "အမြန်နှုန်း ကွာတာ",
-        "အရောင် ကွာတာ",
-        "ClusterIP က cluster အတွင်းပဲ၊ NodePort က node port ကနေ ဖွင့်တာ၊ LoadBalancer က cloud LB ငှားတာ"
+        "ClusterIP — cluster အတွင်းပဲ ရပြီး အပြင်က တိုက်ရိုက် မဝင်နိုင်လို့လို့ သတ်မှတ်တာ",
+        "NodePort — port ဖွင့်ထားလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Headless — DNS မရှိလို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "LoadBalancer — အမြန်ဆုံးမို့ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ"
       ],
-      "answer": 3,
-      "explain": "ထိတွေ့ခွင့် အကျယ်အဝန်း ကွာတာပဲ။ အတွင်းသုံး service ကို ClusterIP ပဲ ထားတာ လုံခြုံတယ်။"
+      "answer": 0,
+      "explain": "ထိတွေ့ခွင့် အကျယ်အဝန်းကို လိုသလောက်ပဲ ထားရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — အတွင်းသုံး service ကို ClusterIP ထားတာက လုံခြုံပြီး ကုန်ကျစရိတ်လည်း မရှိဘူး။ Ingress ကနေပဲ လိုအပ်တဲ့ လမ်းကြောင်းကို ဖွင့်ပေးရတယ်။",
+        "NodePort က node port ကနေ အပြင်က ဝင်နိုင်လို့ ထိတွေ့မှု ပိုကျယ်တယ်။ Bare metal မှာ LB မရှိရင်တော့ သုံးရတဲ့ case ရှိတယ်။",
+        "Headless က DNS ကို pod IP တွေ တိုက်ရိုက် ပြန်ပေးတာပဲ၊ လုံခြုံရေး ကိရိယာ မဟုတ်ဘူး။ StatefulSet မှာ အသုံးဝင်တယ်။",
+        "LoadBalancer က အပြင်က ဝင်နိုင်အောင် ဖွင့်ပေးတာမို့ ဆန့်ကျင်ဘက် ဖြစ်နေတယ်။ Public service အတွက်တော့ မှန်တဲ့ ရွေးချယ်မှုပဲ။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "Readiness Probe",
-      "question": "Readiness probe fail ဖြစ်ရင် ဘာဖြစ်လဲ?",
+      "question": "Readiness probe က /healthz/ready ကို 404 ရနေတယ်။ Pod နဲ့ traffic က ဘာဖြစ်နေလဲ?",
       "options": [
-        "Node ကို ပိတ်တယ်",
-        "Pod ကို Service endpoint ကနေ ဖယ်တယ်၊ container က ဆက် run နေတယ်",
-        "Container ကို သတ်ပစ်တယ်",
-        "Deployment ကို ဖျက်တယ်"
+        "Deployment က rollback အလိုအလျောက် လုပ်တယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Container က သတ်ခံရပြီး restart ဖြစ်နေတယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "Pod က Running ဖြစ်ပေမယ့် READY 0/1 ဖြစ်ပြီး Service က traffic မပို့ဘူးလို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "Traffic က pod အသစ်ဆီ အကုန် သွားနေတယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
       ],
-      "answer": 1,
-      "explain": "Readiness က traffic လမ်းကြောင်းကိုပဲ ထိန်းတယ်။ သတ်တာက liveness ရဲ့ အလုပ်။ ဒီနှစ်ခု ရောရင် ဒုက္ခပဲ။"
+      "answer": 2,
+      "explain": "Readiness fail က endpoint ကနေ ဖယ်တာပဲ၊ container ကို မသတ်ဘူး။",
+      "optionExplains": [
+        "Rollback က အလိုအလျောက် မဖြစ်ဘူး၊ progress deadline ရောက်ရင် rollout က fail လို့ သတ်မှတ်ရုံပဲ။ Undo က လူက လုပ်ရတယ်။",
+        "သတ်တာက liveness ရဲ့ အလုပ်ပဲ၊ readiness က မသတ်ဘူး။ ဒီနှစ်ခု ရောတာက အဖြစ်များဆုံး အမှားပဲ။",
+        "မှန်တယ် — 14:01 မှာ ဖြစ်ခဲ့တဲ့ အခြေအနေပဲ။ ပြဿနာအစစ်က liveness နဲ့ maxUnavailable ပေါင်းစပ်မှုပဲ။",
+        "Ready မဖြစ်တဲ့ pod ဆီ traffic မသွားဘူး၊ အဟောင်းတွေဆီပဲ သွားတယ်။ ဒါကြောင့် maxUnavailable က အရေးကြီးတာ။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Liveness Probe",
-      "question": "Liveness probe fail ဖြစ်ရင် ဘာဖြစ်လဲ?",
+      "question": "App startup က 20s ကြာတယ်၊ liveness initialDelay က 5s၊ period က 10s ထားထားတယ်။ ဘာဖြစ်မလဲ?",
       "options": [
-        "Kubelet က container ကို restart လုပ်တယ်",
-        "Alert ပဲ ပို့တယ်",
-        "ဘာမှ မဖြစ်ဘူး",
-        "Endpoint ကနေ ဖယ်တယ်"
+        "Readiness က liveness ကို တားပေးမယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Startup က မြန်လာမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "App က ပုံမှန် တက်လာမယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Liveness က app အဆင်သင့် မဖြစ်ခင် fail ဖြစ်ပြီး kubelet က container ကို သတ်ပစ်မယ်ဆိုတဲ့ အချက်ကို အဓိက ထားတာ"
       ],
-      "answer": 0,
-      "explain": "Liveness = 'အသက်ရှင်သေးလား၊ မရှင်ရင် restart'။ ဒါကြောင့် startup နှေးတဲ့ app မှာ စောစော စစ်မိရင် ကိုယ့်ကိုယ်ကို သတ်နေသလို ဖြစ်တယ်။"
+      "answer": 3,
+      "explain": "Liveness က startup ထက် မြန်နေရင် ကိုယ့်ကိုယ်ကို သတ်နေသလို ဖြစ်တယ်။",
+      "optionExplains": [
+        "Readiness နဲ့ liveness က သီးခြား အလုပ်လုပ်တယ်၊ တစ်ခုက နောက်တစ်ခုကို မတားဘူး။ Startup probe ကသာ liveness ကို စောင့်ခိုင်းတယ်။",
+        "Probe setting က app startup ကို မမြန်စေဘူး။ Startup မြန်အောင်လုပ်တာက code/DB pool ပြင်ရမယ့် အလုပ်ပဲ။",
+        "20s startup ကို 5s မှာ စစ်ရင် fail ဖြစ်မှာပဲ။ Failure threshold များရင်တော့ အချိန် ပိုရနိုင်တယ်။",
+        "မှန်တယ် — ဒီ case ရဲ့ အဓိက mechanism ပဲ။ Startup probe က ဒီပြဿနာအတွက် ဒီဇိုင်းလုပ်ထားတာပဲ။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Startup Probe",
-      "question": "Startup probe ရဲ့ ရည်ရွယ်ချက်က?",
+      "question": "Startup နှေးတဲ့ app အတွက် initialDelay 60s တိုးတာနဲ့ startup probe ထည့်တာ ဘာကွာလဲ?",
       "options": [
-        "App စတင်ပြီးတဲ့အထိ liveness/readiness ကို စောင့်ခိုင်းဖို့",
-        "Database backup လုပ်ဖို့",
-        "Image pull မြန်ဖို့",
-        "Traffic တိုးဖို့"
+        "Startup probe က readiness ကို အစားထိုးတယ် — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Startup probe က startup ပြီးတာနဲ့ liveness ကို ချက်ချင်း စခွင့်ပေးတယ်လို့ သတ်မှတ်တာ",
+        "ဘာမှ မကွာဘူး၊ နှစ်ခုလုံး စောင့်ခိုင်းတာပဲဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "InitialDelay က ပိုတိကျတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ"
       ],
-      "answer": 0,
-      "explain": "နှေးတဲ့ startup နဲ့ မြန်တဲ့ liveness detection ကို နှစ်ခုလုံး ရအောင် startup probe က ခွဲပေးတယ်။"
+      "answer": 1,
+      "explain": "Startup probe က နှေးတဲ့ startup နဲ့ မြန်တဲ့ failure detection နှစ်ခုလုံး ပေးတယ်။",
+      "optionExplains": [
+        "Startup probe က readiness ကို အစားမထိုးဘူး၊ သူ ပြီးမှ readiness/liveness စစစ်တာပဲ။ Probe သုံးမျိုးက မေးခွန်းမတူတာ ဖြေတယ်။",
+        "မှန်တယ် — ဒါက Option B ထက် Option C က ပိုသန့်ရတဲ့ အကြောင်းရင်းပဲ။ failureThreshold × period က startup အချိန်ထက် ရှည်အောင် ထားရမယ်။",
+        "ကွာခြားချက်က startup ပြီးနောက် detection အမြန်နှုန်းမှာပဲ။ နှစ်ခုလုံး စောင့်ခိုင်းတာမှန်ပေမယ့် ရလဒ် မတူဘူး။",
+        "InitialDelay က အချိန်သတ်မှတ်ချက်ပဲ၊ app အခြေအနေကို မသိဘူး။ Startup probe က တကယ့် အခြေအနေကို စစ်တယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "CrashLoopBackOff",
-      "question": "CrashLoopBackOff ဆိုတာ ဘာကို ဆိုလိုတာလဲ?",
+      "question": "Pod က CrashLoopBackOff ပြနေတယ်။ ဒါက ဘာကို ပြောပြပြီး ဘာကို မပြောပြဘူးလဲ?",
       "options": [
-        "Network ပျက်နေတာ",
-        "Disk ပြည့်နေတာ",
-        "Container က ထွက်သွားလို့ kubelet က backoff စောင့်ပြီး ပြန် restart လုပ်နေတာ — လက္ခဏာပဲ၊ အကြောင်းရင်း မဟုတ်ဘူး",
-        "Image မရှိတာ"
+        "Network ပျက်တယ်လို့ ပြောတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Container က ထွက်သွားလို့ kubelet က backoff စောင့်နေတယ်လို့ပဲ ပြောတယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Image မရှိဘူးလို့ ပြောတယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "အကြောင်းရင်းကို အတိအကျ ပြောပြတယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
-      "answer": 2,
-      "explain": "အကြောင်းရင်းကို Last State/Exit Code နဲ့ logs --previous မှာ ရှာရမယ်။ Image မရှိရင် ImagePullBackOff လို့ သပ်သပ် ပြတယ်။"
+      "answer": 1,
+      "explain": "CrashLoopBackOff က လက္ခဏာပဲ၊ အကြောင်းရင်း မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Network ပြဿနာက တခြား symptom တွေ ပေးတယ်။ Crash loop က container ထွက်တာနဲ့ ဆိုင်တယ်။",
+        "မှန်တယ် — Last State/Exit Code နဲ့ previous log က အကြောင်းရင်းကို ပြတယ်။ Liveness kill လား OOM လား app crash လား ခွဲရမယ်။",
+        "Image မရှိရင် ImagePullBackOff လို့ သပ်သပ် ပြတယ်။ Status နာမည်တွေကို ခွဲသိရမယ်။",
+        "Status က အကြောင်းရင်းကို မပြောဘူး၊ အခြေအနေကိုပဲ ပြတယ်။ ဒါကို နားလည်မှ diagnosis စလို့ရတယ်။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Backoff Timing",
-      "question": "CrashLoopBackOff backoff က ဘယ်လို တိုးသွားလဲ?",
+      "question": "Fix ကို deploy လုပ်ပြီးပြီ၊ ဒါပေမယ့် pod က နောက် restart attempt အတွက် ၅ မိနစ် စောင့်နေတယ်။ ဘာကြောင့်လဲ၊ ဘာလုပ်လို့ရလဲ?",
       "options": [
-        "1s အမြဲ",
-        "10s, 20s, 40s... ၅ မိနစ် cap အထိ၊ ၁၀ မိနစ် ကောင်းရင် reset",
-        "၁ နာရီ တစ်ခါ",
-        "မတိုးဘူး"
+        "Scheduler က စောင့်နေလို့ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ",
+        "Registry က နှေးလို့ဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "Backoff က 10s,20s,40s... 5m cap အထိ တိုးထားလို့ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Fix က မရောက်သေးလို့ — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း"
       ],
-      "answer": 1,
-      "explain": "Exponential backoff က node ကို restart storm ကနေ ကာကွယ်တယ်။ Fix တင်ပြီးရင်တောင် နောက် attempt က ၅ မိနစ် ကြာနိုင်တာ မှတ်ထားပါ။"
+      "answer": 2,
+      "explain": "Exponential backoff က restart storm ကို ကာကွယ်ပေမယ့် fix ကိုပါ နှေးစေနိုင်တယ်။",
+      "optionExplains": [
+        "Scheduler က pod ကို node ချပြီးသားပဲ၊ စောင့်နေတာက kubelet ရဲ့ restart timer ပဲ။ Component အလုပ်တွေကို ခွဲသိရမယ်။",
+        "Registry နှေးတာက image pull အချိန်ကို ထိတာပဲ၊ backoff timer နဲ့ မဆိုင်ဘူး။ ImagePullBackOff ကလည်း backoff ရှိတာတော့ တူတယ်။",
+        "မှန်တယ် — container က ၁၀ မိနစ် ကောင်းကောင်း run ရင် backoff reset ဖြစ်တယ်။ Pod ဖျက်တာက Deployment က အသစ် ဆောက်ပေးလို့ အလုပ်ဖြစ်တယ်။",
+        "Fix ရောက်ပြီးပေမယ့် kubelet က backoff timer ကို စောင့်နေတာပဲ။ Image tag အသစ်ဆိုရင် pod အသစ် ဖြစ်လို့ ဒီပြဿနာ မရှိဘူး။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "Crash ဖြစ်တဲ့ container ရဲ့ log ကြည့်ဖို့ command က?",
+      "question": "Crash ဖြစ်တဲ့ container ရဲ့ log ကို ကြည့်ဖို့ kubectl logs က ဘာမှ မပြဘူး။ ဘာကြောင့်လဲ၊ ဘာလုပ်ရမလဲ?",
       "options": [
-        "kubectl top pod",
-        "kubectl get nodes",
-        "kubectl logs <pod> --previous",
-        "kubectl describe service"
+        "Pod ကို ဖျက်မှ log ရမယ် — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "လက်ရှိ instance က backoff စောင့်နေလို့ log အသစ် မရှိသေးဘူးဆိုတဲ့ အချက်ပဲ",
+        "Log level က နိမ့်နေလို့ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Log တွေ ပျောက်သွားပြီ၊ ဘာမှ လုပ်လို့ မရဘူး — အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
-      "answer": 2,
-      "explain": "--previous က သေသွားတဲ့ instance ရဲ့ log ကို ပြတယ်။ လက်ရှိ instance က backoff စောင့်နေလို့ log အသစ် မရှိသေးဘူး။"
+      "answer": 1,
+      "explain": "--previous က သေသွားတဲ့ instance ရဲ့ log ကို ပြတယ်။",
+      "optionExplains": [
+        "ဖျက်တာက အထောက်အထားကို ဖျက်တာပဲ ဖြစ်မယ်။ အရင် log ကို ယူပြီးမှ ဖျက်ရမယ်။",
+        "မှန်တယ် — ဒါက diagnosis ရဲ့ အခြေခံ ကိရိယာပဲ။ describe ရဲ့ Exit Code နဲ့ တွဲကြည့်ရမယ်။",
+        "Log level က ထုတ်တဲ့ ပမာဏကို ထိတာပဲ၊ instance မှားကြည့်နေတာက ပြဿနာပဲ။ Level မြှင့်တာက နောက်တစ်ဆင့်မှ စဉ်းစားရတယ်။",
+        "Log က node ပေါ်မှာ ကျန်နေသေးတယ်၊ --previous နဲ့ ရတယ်။ Pod ဖျက်လိုက်ရင်တော့ တကယ် ပျောက်သွားမယ်။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Rolling Update",
-      "question": "maxUnavailable: 0, maxSurge: 1 ဆိုတာ ဘာအဓိပ္ပာယ်လဲ?",
+      "question": "maxUnavailable: 0, maxSurge: 1 ထားထားတယ်။ Rollout ချိန်မှာ capacity နဲ့ ကုန်ကျစရိတ်က ဘယ်လိုလဲ?",
       "options": [
-        "Pod အသစ် ready ဖြစ်ပြီးမှ အဟောင်း ဖျက်မယ်၊ capacity ဘယ်တော့မှ မကျဘူး",
-        "Replica ၀ ဖြစ်မယ်",
-        "Pod အကုန် တစ်ပြိုင်နက် လဲမယ်",
-        "Deploy မလုပ်ဘူး"
+        "Pod အသစ် ready ဖြစ်ပြီးမှ အဟောင်း ဖျက်လို့ capacity မကျဘူး— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Rollout က မဖြစ်တော့ဘူး — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "Capacity ကျပြီး ကုန်ကျစရိတ် သက်သာတယ်ဆိုတဲ့ နည်းလမ်းက အထိရောက်ဆုံး ဖြစ်မယ်လို့ ယူဆတာ",
+        "Replica ၀ ဖြစ်သွားတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု"
       ],
       "answer": 0,
-      "explain": "Capacity မကျတဲ့ အစား အပို pod တစ်ခု ခဏ run ရတဲ့ ကုန်ကျစရိတ် ပေးရတယ်။ Traffic များတဲ့ service အတွက် တန်တယ်။"
+      "explain": "Capacity မကျတာနဲ့ အပို resource ကို လဲယူတာပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — traffic 180 req/s ရှိတဲ့ ဒီ case မှာ ဒါက အမှန်ဆုံး setting ပဲ။ Node မှာ အပို pod အတွက် နေရာ ရှိဖို့တော့ လိုတယ်။",
+        "Rollout က ဖြစ်တယ်၊ တစ်လုံးချင်း အစားထိုးသွားတာပဲ။ Ready မဖြစ်ရင်တော့ ရပ်နေမယ်။",
+        "Capacity ကျတာက maxUnavailable မြင့်တဲ့ setting ရဲ့ ရလဒ်ပဲ။ ဒီ setting က ဆန့်ကျင်ဘက်ပဲ။",
+        "Replica က ၃ ခုပဲ ဆက်ရှိတယ်၊ surge က ခဏ ၄ ခု ဖြစ်တာပဲ။ Setting အဓိပ္ပာယ်ကို ခွဲသိရမယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Capacity Math",
-      "question": "Replica ၃ ခု၊ တစ်ခုချင်း 100 req/s၊ traffic 180 req/s။ maxUnavailable 50% ဆိုရင် အန္တရာယ်က?",
+      "question": "Replica ၃ ခု၊ maxUnavailable 50% ဆိုရင် pod ဘယ်နှစ်ခု တစ်ပြိုင်နက် ပျောက်ခွင့် ရှိလဲ၊ ဘာကြောင့်လဲ?",
       "options": [
-        "ဘာမှ မဖြစ်ဘူး",
-        "Capacity တိုးလာမယ်",
-        "Pod ၂ ခု ပျောက်ခွင့်ရှိလို့ capacity 100 req/s ပဲ ကျန်ပြီး traffic 180 ကို မနိုင်ဘူး",
-        "DNS ပျက်မယ်"
+        "၂ ခု — 50% of 3 ကို round up လုပ်လို့လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ",
+        "၀ ခုလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "၃ ခုလုံး — ဒီ case ရဲ့ အခြေအနေနဲ့ ယှဉ်ပြီး ရွေးချယ်တဲ့ နည်းလမ်း",
+        "၁ ခု — 50% က 1.5 မို့ အောက်ကို ချတယ်ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ"
       ],
-      "answer": 2,
-      "explain": "50% of 3 က round up လို့ ၂ ခု။ Percentage ကို ကိန်းအစစ် ပြောင်းမတွက်ရင် ဒီလို ထောင်ချောက် မိတယ်။"
+      "answer": 0,
+      "explain": "Percentage setting ကို ကိန်းအစစ် ပြောင်းတွက်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် ready endpoint ၁ ခုပဲ ကျန်ခဲ့ပြီး capacity 100 < traffic 180 ဖြစ်ခဲ့တာ။ Percentage တိုင်းကို ကိုယ့် replica နဲ့ တွက်ကြည့်ရမယ်။",
+        "၀ က maxUnavailable: 0 ထားမှ ရတယ်။ Default 25% တောင် replica ၃ ခုမှာ ၁ ခု ပျောက်ခွင့် ရှိတယ်။",
+        "၃ ခုလုံး ပျောက်ဖို့ 100% လိုတယ်။ 50% က အဲဒီလောက် မရောက်ဘူး။",
+        "maxUnavailable က round up လုပ်တယ်၊ ဒါက ထောင်ချောက်ပဲ။ maxSurge ကလည်း round up ပဲ။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Labels and Selectors",
-      "question": "Service က pod တွေကို ဘယ်လို ရှာလဲ?",
+      "question": "Service က ရှိပေမယ့် endpoint ၀ ဖြစ်နေတယ်၊ pod တွေက Running ဖြစ်နေတယ်။ ဖြစ်နိုင်တဲ့ အကြောင်းရင်း နှစ်ခုက?",
       "options": [
-        "နာမည် အတိအကျနဲ့",
-        "Label selector နဲ့ ကိုက်တဲ့ pod တွေကို endpoint အဖြစ် ရွေးတယ်",
-        "IP လိပ်စာ စာရင်းနဲ့",
-        "Node အလိုက်"
+        "Ingress မရှိတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Selector label မကိုက်တာ ဒါမှမဟုတ် pod တွေ ready မဖြစ်တာဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Image မှားတာနဲ့ node ပျက်တာဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "DNS ပျက်တာနဲ့ bill ကုန်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
       ],
       "answer": 1,
-      "explain": "Selector label မှားရင် endpoint ၀ ဖြစ်ပြီး Service ရှိပေမယ့် traffic သွားစရာ မရှိဘူး။ kubectl get endpoints နဲ့ စစ်ပါ။"
+      "explain": "Endpoint ၀ က selector ဒါမှမဟုတ် readiness ပြဿနာပဲ။",
+      "optionExplains": [
+        "Ingress က အပြင်က ဝင်ပေါက်ပဲ၊ Service endpoint ရှိမရှိနဲ့ မဆိုင်ဘူး။ အလွှာခွဲပြီး စစ်ရမယ်။",
+        "မှန်တယ် — kubectl get endpoints က ပထမဆုံး စစ်ရမယ့်အရာပဲ။ Label တစ်လုံး မှားတာနဲ့ endpoint ပျောက်သွားနိုင်တယ်။",
+        "Image မှားရင် pod က Running မဖြစ်ဘူး၊ ImagePullBackOff ဖြစ်မယ်။ Symptom နဲ့ အကြောင်းရင်းကို ကိုက်အောင် တွဲရမယ်။",
+        "DNS က နာမည် ဖြေရှင်းတာပဲ၊ endpoint စာရင်းနဲ့ မဆိုင်ဘူး။ Bill က တခြား အလွှာပဲ။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Endpoints",
-      "question": "Service ရှိပေမယ့် user က 503 ရနေရင် အရင်ဆုံး စစ်သင့်တာက?",
+      "question": "User က 503 ရနေတယ်၊ pod တွေက Running ပြနေတယ်။ အရင်ဆုံး စစ်ရမယ့်အရာနဲ့ အကြောင်းရင်းက?",
       "options": [
-        "Image ပြန် build တာ",
-        "Node အသစ် ဝယ်တာ",
-        "kubectl get endpoints — ready pod ရှိမရှိ",
-        "DNS server လဲတာ"
+        "DNS server လဲတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "Image ပြန် build တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "kubectl get endpoints — ready pod ရှိမရှိ စစ်တာ၊ Running နဲ့ Ready က မတူလို့— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Node အသစ် ဝယ်တာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
       ],
       "answer": 2,
-      "explain": "Endpoint ၀ ဆိုရင် ready pod မရှိတာ ဒါမှမဟုတ် selector မှားတာ။ အလွှာလိုက် စစ်တဲ့ အကျင့်က အချိန် သက်သာတယ်။"
+      "explain": "Running ဖြစ်တာနဲ့ traffic လက်ခံနိုင်တာက မတူဘူး။",
+      "optionExplains": [
+        "DNS က 503 ရဲ့ အကြောင်းရင်း ဖြစ်ခဲတယ်၊ endpoint က ပိုဖြစ်နိုင်တယ်။ အဖြစ်နိုင်ဆုံးကနေ စစစ်ရမယ်။",
+        "Build ပြန်လုပ်တာက အကြောင်းရင်း မသိဘဲ လုပ်တာပဲ။ Diagnose အရင် လုပ်ရမယ်။",
+        "မှန်တယ် — ဒီ case မှာ pod အသစ်တွေက Running ပေမယ့် Ready မဖြစ်ခဲ့ဘူး။ Endpoint က တကယ့် အခြေအနေကို ပြတယ်။",
+        "Node ဝယ်တာက capacity ပြဿနာအတွက်ပဲ၊ endpoint ပြဿနာကို မဖြေရှင်းဘူး။ ကုန်ကျစရိတ် မသုံးခင် တိုင်းရမယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Liveness Design",
-      "question": "Liveness probe ထဲမှာ database check ထည့်တာ ဘာကြောင့် အန္တရာယ်ရှိလဲ?",
+      "question": "Liveness probe ထဲမှာ DB check ထည့်ထားတယ်။ DB က ၁ မိနစ် နှေးသွားရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "DB က နှေးလို့",
-        "DB ခဏ နှေးတာနဲ့ pod အကုန် restart ဖြစ်ပြီး connection storm နဲ့ cascade failure ဖြစ်နိုင်လို့",
-        "ဘာမှ မဖြစ်လို့",
-        "Probe က DB ကို မခေါ်နိုင်လို့"
+        "Pod အားလုံး liveness fail ဖြစ်ပြီး restart ဖြစ်မယ်လို့ သတ်မှတ်တာ",
+        "Pod တွေ readiness fail ဖြစ်ပြီး traffic ရပ်မယ်လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "DB က မြန်လာမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "ဘာမှ မဖြစ်ဘူး၊ probe က စောင့်ပေးမယ်ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ"
       ],
-      "answer": 1,
-      "explain": "Dependency check က readiness မှာ ထားရမယ်။ Liveness က process အသက်ရှင်လားပဲ မေးရမယ်။"
+      "answer": 0,
+      "explain": "Dependency check က readiness မှာပဲ ထားရမယ်၊ liveness မှာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "မှန်တယ် — liveness က 'process အသက်ရှင်လား' ပဲ မေးရမယ်။ ဒါက probe ဒီဇိုင်းရဲ့ အရေးအကြီးဆုံး စည်းမျဉ်းပဲ။",
+        "Readiness fail က မှန်တဲ့ တုံ့ပြန်မှု ဖြစ်မယ်၊ ဒါပေမယ့် liveness မှာ ထည့်ထားလို့ restart ပဲ ဖြစ်မယ်။ Probe ရွေးချယ်မှုက ရလဒ်ကို ဆုံးဖြတ်တယ်။",
+        "Restart storm က DB ကို ပိုဖိအားပေးပြီး ပိုနှေးစေမယ်။ ဆန့်ကျင်ဘက် ရလဒ်ပဲ ရမယ်။",
+        "Probe က threshold ပြည့်ရင် fail ဖြစ်ပြီး kubelet က သတ်မယ်။ စောင့်ပေးတဲ့ mechanism မရှိဘူး။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Rollback",
-      "question": "Rollout ကြောင့် service ကျနေရင် ပထမဆုံး လုပ်သင့်တာက?",
+      "question": "14:05 မှာ user တွေ error မြင်နေပြီ၊ အကြောင်းရင်း မသိသေးဘူး။ ပထမဆုံး လုပ်ရမှာက?",
       "options": [
-        "Cluster အသစ် ဆောက်တာ",
-        "User တွေကို စောင့်ခိုင်းတာ",
-        "kubectl rollout undo နဲ့ service အရင် ပြန်ထူတာ",
-        "Root cause ကို နာရီချီ ရှာတာ"
+        "Root cause ကို အရင် ရှာတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "Replica တိုးတာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Probe တွေ ဖြုတ်ပစ်တာ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု",
+        "kubectl rollout undo နဲ့ service အရင် ပြန်ထူတာ၊ diagnose က နောက်မှ— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
-      "answer": 2,
-      "explain": "Service ပြန်ထူတာ အရင်၊ diagnose က နောက်မှ။ Undo က အမြန်ဆုံးနဲ့ အသေချာဆုံး လမ်းပဲ။"
+      "answer": 3,
+      "explain": "Service ပြန်ထူတာက အရင်၊ diagnose က နောက်မှ။",
+      "optionExplains": [
+        "Diagnose ကြာလေ user ထိခိုက်ချိန် ကြာလေပဲ။ ထိခိုက်မှု နည်းရင်တော့ အရင် စစ်တာ အဆင်ပြေတယ်။",
+        "Replica တိုးတာက capacity ကို ကူညီနိုင်ပေမယ့် version အမှားက ဆက်ရှိနေမယ်။ Undo က ပိုသေချာတဲ့ လမ်းပဲ။",
+        "Probe ဖြုတ်တာက ready မဖြစ်တဲ့ pod ကို traffic ပို့မိပြီး နောင် rollout တိုင်း အန္တရာယ် ဖြစ်မယ်။ ပြဿနာကို ဖုံးတာပဲ။",
+        "မှန်တယ် — 14:12 မှာ undo လုပ်ပြီး service ပြန်တက်ခဲ့တယ်။ Knight kill switch သင်ခန်းစာနဲ့ အတူတူပဲ။"
+      ]
     },
     {
       "id": "q17",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Readiness probe fail ဖြစ်တဲ့ pod ကို kubelet က သတ်ပစ်တယ်။",
+      "type": "mcq",
+      "topic": "Readiness vs liveness",
+      "question": "'Readiness fail ဖြစ်တဲ့ pod ကို kubelet က သတ်ပစ်တယ်' ဆိုတဲ့ အပြောကို ပြင်ပါ။",
       "options": [
-        "True",
-        "False"
+        "Readiness က node ကို ပိတ်တယ်ဆိုတဲ့ အချက်ကို ကြည့်ပြီး deploy ဆုံးဖြတ်ချက်ကို ချမှတ်တာ",
+        "မှားတယ် — readiness က endpoint ကနေပဲ ဖယ်တယ်၊ သတ်တာက liveness ပဲ— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "မှန်တယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ပဲ",
+        "နှစ်ခုလုံး သတ်တယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ"
       ],
       "answer": 1,
-      "explain": "False။ Readiness က endpoint ကနေပဲ ဖယ်တယ်။ သတ်တာက liveness။"
+      "explain": "Probe နှစ်ခုရဲ့ အလုပ်က လုံးဝ မတူဘူး။",
+      "optionExplains": [
+        "Readiness က node ကို မထိဘူး၊ traffic လမ်းကြောင်းကိုပဲ ထိန်းတယ်။ Node ပြဿနာက တခြား အလွှာပဲ။",
+        "မှန်တယ် — ဒီကွာခြားချက်ကို မသိရင် probe ဒီဇိုင်း မှားပြီး cascade failure ဖြစ်မယ်။",
+        "ဒီ case မှာ readiness fail ဖြစ်တဲ့ pod တွေက Running ဆက်ဖြစ်နေခဲ့တယ်။ သတ်ခံရတာက liveness ကြောင့်ပဲ။",
+        "Liveness ပဲ သတ်တယ်။ Startup probe ကလည်း fail ကြာရင် သတ်နိုင်တာတော့ ရှိတယ်။"
+      ]
     },
     {
       "id": "q18",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Pod IP ကို app config ထဲမှာ တိုက်ရိုက် ရေးထားတာ ကောင်းတဲ့ အလေ့အထပဲ။",
+      "type": "mcq",
+      "topic": "Pod IP scope",
+      "question": "Pod IP ကို config ထဲ တိုက်ရိုက် ရေးတာက ဘာကြောင့် မကောင်းတာလဲ၊ ဘယ်အခြေအနေမှာ pod IP ကို သုံးရတာလဲ?",
       "options": [
-        "True",
-        "False"
+        "Pod IP က ပြောင်းတတ်လို့ Service DNS ကို သုံးရမယ်လို့ သတ်မှတ်တာ",
+        "အမြဲ ကောင်းတယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "DNS က နှေးလို့ IP က ပိုကောင်းတယ်ဆိုတဲ့ ချဉ်းကပ်မှုနဲ့ စမ်းပြီး ရလဒ်ကို တိုင်းတာတာ",
+        "IP က လုံခြုံမှု ပြဿနာပဲ ရှိတယ်လို့ သတ်မှတ်ပြီး အရင်ဆုံး အဲဒီအဆင့်ကို ဆောင်ရွက်တာ"
       ],
-      "answer": 1,
-      "explain": "False။ Pod IP က ပြောင်းတယ်။ Service DNS နာမည်ကို သုံးရမယ်။"
+      "answer": 0,
+      "explain": "တည်ငြိမ်တဲ့ နာမည်ကို သုံးတာက အခြေခံပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — ခြွင်းချက်က identity တည်ငြိမ်တဲ့ StatefulSet လို ကိစ္စပဲ။ ပုံမှန် app အတွက် Service နာမည်ပဲ။",
+        "Pod အစားထိုးခံရတာနဲ့ config က ပျက်သွားမယ်။ ဒါက ephemeral သဘောတရားပဲ။",
+        "DNS lookup က cache ဖြစ်ပြီး မြန်တယ်၊ တည်ငြိမ်မှုနဲ့ လဲရတာ တန်တယ်။ Performance က ဒီနေရာမှာ အဓိက မဟုတ်ဘူး။",
+        "လုံခြုံမှုထက် တည်ငြိမ်မှုက အဓိက ပြဿနာပဲ။ IP တိုက်ရိုက်သုံးတာက Service ရဲ့ ကာကွယ်မှုကိုလည်း ကျော်သွားတယ်။"
+      ]
     },
     {
       "id": "q19",
       "type": "mcq",
       "topic": "Exit Codes",
-      "question": "Container exit code 137 ဆိုတာ အများအားဖြင့် ဘာလဲ?",
+      "question": "Container exit code 137 ပြနေတယ်။ ဖြစ်နိုင်တဲ့ အကြောင်းရင်း နှစ်ခုနဲ့ ခွဲခြားနည်းက?",
       "options": [
-        "App က ကိုယ်တိုင် ထွက်တာ",
-        "Success",
-        "SIGKILL — OOMKilled ဒါမှမဟုတ် liveness probe က သတ်တာ ဖြစ်နိုင်တယ်",
-        "Network error"
+        "Success ဖြစ်တာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ လို့ ယူဆပြီး အစီအစဉ်ကို အဲဒီအတိုင်း ချတာ",
+        "Network error ဖြစ်တာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်က အဆုံးအဖြတ် ပေးတဲ့ အရာပဲ",
+        "App က ကိုယ်တိုင် ထွက်တာ တစ်ခုတည်းပဲ — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ အချက်ကို အဓိက ထားတာ",
+        "SIGKILL — OOMKilled ဒါမှမဟုတ် liveness probe က သတ်တာ ဖြစ်နိုင်ပြီး describe ရဲ့ Reason က ခွဲပြတယ်လို့ သတ်မှတ်ပြီး ဆောင်ရွက်တာ"
       ],
-      "answer": 2,
-      "explain": "137 = 128+9 (SIGKILL)။ describe ရဲ့ Reason က OOMKilled လား Killing လား ခွဲပြတယ်။"
+      "answer": 3,
+      "explain": "137 = 128+9 (SIGKILL) ပဲ။",
+      "optionExplains": [
+        "Success က exit code 0 ပဲ။ 137 က ပုံမှန် မဟုတ်တဲ့ အဆုံးသတ်ပဲ။",
+        "Network error က app log မှာ ပေါ်ပြီး exit code က app အပေါ် မူတည်တယ်။ 137 က signal ကို ပြတာပဲ။",
+        "App ကိုယ်တိုင် ထွက်ရင် exit code က သူ့ code အတိုင်း ဖြစ်တတ်တယ်၊ 137 က အပြင်က သတ်တာပဲ။",
+        "မှန်တယ် — Reason: OOMKilled လား Killing လား ကြည့်မှ ခွဲနိုင်တယ်။ Week 35 memory limit သင်ခန်းစာနဲ့ ဆက်တယ်။"
+      ]
     },
     {
       "id": "q20",
       "type": "mcq",
       "topic": "Deployment Strategy",
-      "question": "Rolling update မှာ pod အသစ် ready မဖြစ်ရင် Deployment က ဘာလုပ်လဲ?",
+      "question": "Rolling update မှာ pod အသစ် ready မဖြစ်ဘူး၊ maxUnavailable က 0 ထားထားတယ်။ Deployment က ဘာလုပ်မလဲ?",
       "options": [
-        "Traffic ကို ပိတ်တယ်",
-        "အဟောင်း replica တွေကို ဆက်ထားပြီး rollout က ရပ်နေတယ် (progress deadline ရောက်ရင် fail)",
-        "အဟောင်းတွေကို အကုန် ဖျက်ပစ်တယ်",
-        "Cluster ကို ပိတ်တယ်"
+        "Cluster ကို ပိတ်မယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Traffic ကို ပိတ်ပစ်မယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "အဟောင်း replica တွေကို ဆက်ထားပြီး rollout က ရပ်နေမယ်— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ",
+        "Pod အဟောင်းတွေကို အကုန် ဖျက်ပစ်မယ်ဆိုတဲ့ အချက်ကို အခြေခံပြီး နောက်အဆင့်ကို ဆုံးဖြတ်တာ"
       ],
-      "answer": 1,
-      "explain": "ဒါက ကာကွယ်မှုပဲ — maxUnavailable က ခွင့်ပြုထားတဲ့ အတိုင်းအတာထက် ပိုပြီး capacity မချဘူး။ ဒါကြောင့် maxUnavailable တန်ဖိုးက အရေးကြီးတာ။"
+      "answer": 2,
+      "explain": "maxUnavailable 0 က capacity ကို ကာကွယ်ပေးတယ်။",
+      "optionExplains": [
+        "Cluster ပိတ်တာက ဘယ်တော့မှ အလိုအလျောက် မဖြစ်ဘူး။ Rollout ရပ်နေတာက လုံခြုံတဲ့ အခြေအနေပဲ။",
+        "Traffic က အဟောင်း pod တွေဆီ ဆက်သွားနေတယ်။ Service က ready endpoint တွေကိုပဲ ပို့တယ်။",
+        "မှန်တယ် — ဒါကြောင့် probe မှားရင်တောင် user မထိဘူး၊ alert နဲ့ သိပြီး ပြင်နိုင်တယ်။ Progress deadline + alert က တွဲထားရမယ်။",
+        "အဟောင်းကို ဖျက်ဖို့ maxUnavailable ခွင့်ပြုချက် လိုတယ်၊ 0 ဆိုရင် ဖျက်လို့ မရဘူး။ ဒါက ကာကွယ်မှုပဲ။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Probe Path",
-      "question": "Readiness path ကို /healthz/ready လို့ ပြောင်းပြီး app မှာ အဲဒီ endpoint မရှိရင် ဘာဖြစ်မလဲ?",
+      "question": "Readiness path ကို /healthz/ready လို့ ပြောင်းပြီး app မှာ အဲဒီ endpoint မရှိဘူး။ CI smoke test က ဒါကို ဘယ်လို ဖမ်းမိနိုင်လဲ?",
       "options": [
-        "ဘာမှ မဖြစ်ဘူး",
-        "App က မြန်လာတယ်",
-        "Kubernetes က endpoint ကို အလိုအလျောက် ဆောက်ပေးတယ်",
-        "404 ရပြီး pod က ဘယ်တော့မှ ready မဖြစ်ဘူး"
+        "Staging pod ကို curl နဲ့ probe path ကို တကယ် ခေါ်ကြည့်ပြီး 200 ရမရ စစ်တာလို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "မဖမ်းမိနိုင်ဘူး၊ production မှာပဲ သိရမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ",
+        "Image size တိုင်းတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "YAML syntax စစ်တာ သက်သက် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
-      "answer": 3,
-      "explain": "Probe က HTTP GET ပဲ၊ endpoint မရှိရင် 404 = fail ပဲ။ Magic မရှိဘူး။"
+      "answer": 0,
+      "explain": "Probe path နဲ့ app route ကိုက်မကိုက် တကယ် စမ်းမှ သိရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါက solution မှာ ထည့်ခဲ့တဲ့ smoke test ပဲ။ Code change နဲ့ probe change ကို မရောတာကလည်း ကာကွယ်မှုပဲ။",
+        "Staging မှာ တကယ် ခေါ်ကြည့်ရင် 404 က ချက်ချင်း ပေါ်မယ်။ Harry ရဲ့ မေးခွန်းက ဒါပဲ — staging မှာ pass ဖြစ်တာ မြင်ခဲ့လား။",
+        "Size က probe ပြဿနာနဲ့ မဆိုင်ဘူး။ တိုင်းတာမှုက မေးခွန်းနဲ့ ကိုက်မှ အဓိပ္ပာယ်ရှိတယ်။",
+        "Syntax မှန်ပေမယ့် endpoint မရှိတာကို မဖမ်းမိဘူး။ အဓိပ္ပာယ် စစ်ဆေးမှုက syntax စစ်ဆေးမှုထက် ပိုလိုတယ်။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Scaling",
-      "question": "kubectl scale deployment api --replicas=5 က ဘာလုပ်လဲ?",
+      "question": "kubectl scale deployment api --replicas=5 လုပ်လိုက်တယ်။ ဘာဖြစ်မလဲ၊ ဘာကန့်သတ်ချက် ရှိလဲ?",
       "options": [
-        "Desired replica ကို ၅ ပြောင်းပြီး controller က pod တွေ ထပ်ဆောက်ပေးတယ်",
-        "Image ၅ ခု build တယ်",
-        "Node ၅ လုံး ဆောက်တယ်",
-        "Service ၅ ခု ဆောက်တယ်"
+        "Image ၅ ခု build ဖြစ်မယ် — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "Desired replica ၅ ခု ဖြစ်ပြီး controller က pod အသစ် ဆောက်ပေးမယ်ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "Service ၅ ခု ဖြစ်လာမယ်လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ ဆိုတဲ့ အချက်ပဲ",
+        "Node ၅ လုံး ဆောက်ဖြစ်မယ် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု"
       ],
-      "answer": 0,
-      "explain": "Declarative ပဲ — desired state ပြောင်းလိုက်ရုံနဲ့ reconciliation က ကျန်တာ လုပ်ပေးတယ်။"
+      "answer": 1,
+      "explain": "Declarative desired state ကို ပြောင်းတာပဲ။",
+      "optionExplains": [
+        "Scale က image build နဲ့ မဆိုင်ဘူး။ Image က registry ကနေ pull လုပ်တာပဲ။",
+        "မှန်တယ် — resource မလောက်ရင် pod က Pending ဖြစ်နေမယ်။ HPA က ဒါကို metric အလိုက် အလိုအလျောက် လုပ်ပေးတယ်။",
+        "Service က တစ်ခုတည်းပဲ ဆက်ရှိပြီး endpoint တွေ တိုးလာမယ်။ Traffic ဖြန့်ဝေမှုက အလိုအလျောက် ညှိသွားတယ်။",
+        "Node ဆောက်တာက cloud/autoscaler ရဲ့ အလုပ်ပဲ။ Pod နဲ့ node ကို ရောမသွားရဘူး။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Incident Order",
-      "question": "Service ကျနေချိန် မှန်တဲ့ အစဉ်က?",
+      "question": "Service ကျနေချိန် မှန်တဲ့ အစဉ်နဲ့ အကြောင်းရင်းက?",
       "options": [
-        "Diagnose → fix → restore",
-        "Fix → diagnose → restore",
-        "စောင့်ကြည့် → diagnose",
-        "Restore (undo) → diagnose → fix → test"
+        "Fix → diagnose → restore — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု၊ ဆိုတဲ့ ချဉ်းကပ်မှုပဲ",
+        "Diagnose → fix → restore၊ အကြောင်းရင်း သိမှ ပြင်နိုင်လို့လို့ သတ်မှတ်ပြီး အရင်ဆုံး အဲဒီအဆင့်ကို ဆောင်ရွက်တာ",
+        "Restore (undo) → diagnose → fix → test၊ user ထိခိုက်ချိန်ကို အရင် လျှော့ချရလို့ဆိုတဲ့ နည်းလမ်းကို အရင် သုံးတာ",
+        "စောင့်ကြည့် → diagnose၊ ကိုယ့်ဘာသာ ပြန်ကောင်းနိုင်လို့လို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ"
       ],
-      "answer": 3,
-      "explain": "User ထိခိုက်ချိန်ကို အရင် လျှော့ချပါ။ Root cause က service ပြန်တက်ပြီးမှ ရှာလို့ ရတယ်။"
+      "answer": 2,
+      "explain": "User ထိခိုက်မှုကို အရင် ရပ်ရတယ်။",
+      "optionExplains": [
+        "Fix ကို အကြောင်းရင်း မသိဘဲ လုပ်တာက မှားနိုင်ပြီး အချိန်လည်း ကြာတယ်။ Restore က သေချာတဲ့ လမ်းပဲ။",
+        "Diagnose ကြာလေ ထိခိုက်ချိန် ကြာလေပဲ။ ထိခိုက်မှု နည်းပြီး undo က အန္တရာယ်ရှိရင်တော့ အစဉ် ပြောင်းနိုင်တယ်။",
+        "မှန်တယ် — ဒီ case မှာ undo က ၇ မိနစ်အတွင်း service ပြန်တက်စေခဲ့တယ်။ Root cause က နောက်မှ အေးအေးဆေးဆေး ရှာလို့ရတယ်။",
+        "စောင့်ကြည့်တာက CrashLoopBackOff လို အခြေအနေမှာ ကိုယ့်ဘာသာ မကောင်းလာဘူး။ Transient ပြဿနာမှာတော့ စောင့်ကြည့်တာ အဆင်ပြေတယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Change Management",
-      "question": "Code change နဲ့ probe config change ကို deploy တစ်ခုတည်း ရောတာ ဘာကြောင့် မကောင်းလဲ?",
+      "question": "Code change သေးသေးလေးနဲ့ probe config change ကို deploy တစ်ခုတည်း ရောလိုက်တယ်။ ပြဿနာဖြစ်တော့ ဘာခက်သွားလဲ?",
       "options": [
-        "YAML ရှည်လို့",
-        "Kubernetes က ခွင့်မပြုလို့",
-        "အချိန် ကြာလို့",
-        "ပြဿနာဖြစ်ရင် ဘယ်အပြောင်းကြောင့်လဲ ခွဲမရလို့"
+        "Kubernetes က ခွင့်မပြုတာ — scale နဲ့ symptom တွေကို ထည့်တွက်ပြီး ရွေးတဲ့ ချဉ်းကပ်မှု",
+        "YAML ရှည်သွားတာလို့ ယူဆပြီး team ရဲ့ အစီအစဉ်ကို အဲဒီအပေါ် အခြေခံပြီး ချတာ၊ လို့ ယူဆပြီး ဆုံးဖြတ်တာ",
+        "အချိန် ကြာတာ သက်သက် — mechanism အရ ဒီလိုပဲ အလုပ်လုပ်မယ်လို့ ယူဆတဲ့ ချဉ်းကပ်မှု",
+        "ဘယ်အပြောင်းကြောင့် ပြဿနာ ဖြစ်လဲ ခွဲရ ခက်ပြီး debug အချိန် နှစ်ဆ ကုန်တာ— အခြေအနေကို တိုင်းတာပြီးမှ ဆုံးဖြတ်တာ"
       ],
       "answer": 3,
-      "explain": "အပြောင်းတစ်ခုချင်း သီးခြား deploy လုပ်ရင် culprit ကို ချက်ချင်း သိတယ်။ ရောရင် debug အချိန် နှစ်ဆ ကုန်တယ်။"
+      "explain": "အပြောင်းတစ်ခုချင်း သီးခြား deploy လုပ်ရင် culprit ကို ချက်ချင်း သိတယ်။",
+      "optionExplains": [
+        "Kubernetes က ရောတင်တာကို ခွင့်ပြုတယ်၊ စည်းကမ်းက team ကိုယ်တိုင် ထားရတာ။ Tool က process ကို အစားမထိုးဘူး။",
+        "YAML အရှည်က အဓိက မဟုတ်ဘူး၊ culprit ခွဲရခက်တာက အဓိကပဲ။",
+        "အချိန်ကုန်တာက ရလဒ်ပဲ၊ အကြောင်းရင်းက ခွဲခြားရ ခက်တာပဲ။ Debug အချိန်က user ထိခိုက်ချိန် ဖြစ်သွားတယ်။",
+        "မှန်တယ် — ဒီ case မှာ code က အပြစ်မရှိဘဲ probe က ပြဿနာ ဖြစ်ခဲ့တာ။ Knight flag သင်ခန်းစာနဲ့လည်း ဆက်တယ်။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",

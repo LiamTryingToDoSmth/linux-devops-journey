@@ -1,503 +1,678 @@
 {
- "week": 18,
- "title": "Pokémon GO Launch: When Traffic Is 50 Times the Worst Case",
- "subtitle": "Worst case ကို 5X တွက်ထားတယ်၊ တကယ် လာတာက 50X — server ထပ်ထည့်ရုံနဲ့ ဘာလို့ မရတာလဲ",
- "sourceType": "famous",
- "sourceName": "Google Cloud Blog / SRE Workbook",
- "sourceUrl": "https://cloudplatform.googleblog.com/2016/09/bringing-Pokemon-GO-to-life-on-Google-Cloud.html",
- "complexity": "Long",
- "summary": "2016 ခုနှစ် Pokémon GO launch မှာ Niantic က traffic target ကို 1X၊ worst case ကို 5X တွက်ပြီး load test လုပ်ထားပေမယ့် တကယ့် traffic က 50X ဖြစ်သွားတယ်။ Google Cloud ပေါ်မှာ stateless app tier၊ managed database၊ load balancer ပြောင်းလဲမှုတွေနဲ့ ဘယ်လို scale လုပ်ခဲ့ရလဲ၊ bottleneck က ဘယ်လို ရွေ့သွားလဲ ဆိုတာကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "2016 ခုနှစ် နွေရာသီမှာ Niantic က Pokémon GO ကို launch လုပ်တယ်။ သူတို့က အတွေ့အကြုံ မရှိတဲ့ team မဟုတ်ဘူး — Ingress ဆိုတဲ့ location-based game ကို အရင် လုပ်ဖူးတယ်၊ Google ကနေ spin-out လုပ်လာတဲ့ company ပဲ။ Launch မတိုင်ခင် သူတို့က traffic ခန့်မှန်းချက် ချတယ် — ပစ်မှတ် (target) ကို 1X လို့ သတ်မှတ်ပြီး အဆိုးဆုံး အခြေအနေ (worst case) ကို 5X လို့ တွက်တယ်။ Load test ကိုလည်း အဲဒီ 5X အထိ လုပ်ထားတယ်။ ဒါက ပေါ့ဆတာ မဟုတ်ဘူး — ပုံမှန် engineering စံအတိုင်း ပြင်ဆင်ထားတာပဲ။",
-    "ဒါပေမယ့် တကယ့် traffic က 50X ဖြစ်သွားတယ်။ Target ရဲ့ အဆ ၅၀၊ worst case ရဲ့ ၁၀ ဆ။ Australia နဲ့ New Zealand မှာ အရင် launch လုပ်ပြီး ၁၅ မိနစ်အတွင်းမှာပဲ traffic က ခန့်မှန်းချက်ကို ကျော်သွားတယ်။ နောက်ရက် US launch အတွက် Niantic က Google ရဲ့ Customer Reliability Engineering (CRE) team ကို အကူအညီ တောင်းရတယ် — CRE ရဲ့ ပထမဆုံး customer က Niantic ပဲ ဖြစ်သွားတယ်။",
-    "Game က Google Cloud ပေါ်မှာ run တယ် — app logic က Google Container Engine (အခုခေတ် GKE၊ Kubernetes) ပေါ်မှာ၊ အဓိက database က Cloud Datastore။ Server တွေက spotty ဖြစ်တယ်၊ login ဝင်မရဘူး၊ 'failed to get game data from the server' ဆိုတဲ့ error က လူတိုင်း မြင်ဖူးတဲ့ စာသား ဖြစ်သွားတယ်။ Country အသစ် ဖွင့်တိုင်း server တွေ ပြန်ကျတယ်။ ဒီ case က 'server ထပ်ထည့်လိုက်ရင် ရပြီ' ဆိုတာ ဘာလို့ မရိုးရှင်းတာလဲ ဆိုတာကို ပြတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2016 July အစ — Australia/New Zealand မှာ launch။ ၁၅ မိနစ်အတွင်း traffic က ခန့်မှန်းချက် ကျော်သွားတယ်။",
-    "နောက်ရက် — US launch။ Niantic က Google CRE team ကို အကူအညီ တောင်းတယ်။ Traffic က target ရဲ့ 50X အထိ တက်လာတယ်။",
-    "Launch ကာလတစ်လျှောက် — server spotty ဖြစ်တယ်၊ login ပြဿနာ၊ country အသစ် ဖွင့်တိုင်း ပြန်ကျတယ်။ Team က ပြဿနာတစ်ခုချင်းကို အစဉ်လိုက် ဖြေရှင်းရတယ်။",
-    "Japan launch မတိုင်ခင် — GKE version အသစ်ကို upgrade လုပ်ပြီး node ၁,၀၀၀ ကျော် ထပ်ထည့်နိုင်အောင် လုပ်တယ်။ ဒါကို live player တွေ မပြတ်အောင် လုပ်ရတယ်။",
-    "နောက်ပိုင်း — Load balancer ကို regional NLB + nginx proxy ကနေ global HTTP(S) Load Balancer (GCLB) ဆီ ပြောင်းတယ်။ Demand အမှန်က အရင် မြင်ရတာထက် 200% ပိုများနေတာ တွေ့ရတယ် — အရင် စနစ်က request တွေ ပစ်ချနေခဲ့လို့။ GCLB ပြောင်းပြီး ၂ ရက်အတွင်း Pokémon GO က GCLB ရဲ့ အကြီးဆုံး service ဖြစ်သွားတယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ဒီ case ကို ဖတ်တဲ့အခါ ပထမဆုံး မေးရမှာက 'ဘယ်သူ မှားတာလဲ' မဟုတ်ဘူး၊ 'ဘယ် assumption က ပျက်သွားတာလဲ' ပဲ။ Niantic က load test လုပ်ထားတယ်၊ worst case 5X တွက်ထားတယ်။ ပျက်သွားတာက traffic ခန့်မှန်းချက်ပဲ — ၁၀ ဆ လွဲသွားတယ်။ Engineering မှာ ခန့်မှန်းချက် လွဲတာက ပုံမှန်ပဲ၊ အရေးကြီးတာက လွဲသွားတဲ့အခါ စနစ်က ဘယ်လို တုံ့ပြန်လဲ ဆိုတာပဲ — ဖြည်းဖြည်းချင်း degrade ဖြစ်လား၊ လုံးဝ ပြိုကျလား။",
-    "ဒုတိယ — scaling ဆိုတာ server အလုံးရေ တိုးတာ တစ်ခုတည်း မဟုတ်ဘူး။ App server ကို ၁၀ ဆ တိုးလိုက်ရင် database က ၁၀ ဆ load ရတယ်။ Load balancer က ၁၀ ဆ connection ရတယ်။ အလွှာတိုင်းက bottleneck အသစ် ဖြစ်လာနိုင်တယ်။ Week 18 ရဲ့ သင်ခန်းစာ — state က ဘယ်မှာ ရှိလဲ၊ session က ဘယ်မှာ ရှိလဲ ဆိုတာက scale လုပ်လို့ရမရ ဆုံးဖြတ်တယ်။",
-    "တတိယ — 'မမြင်ရတဲ့ demand' ကို သတိထားပါ။ စနစ်က request တွေ ပစ်ချနေရင် dashboard မှာ မြင်ရတဲ့ traffic က တကယ့် demand ထက် နည်းနေတယ်။ GCLB ပြောင်းလိုက်မှ demand အမှန်က 200% ပိုများတာ သိရတယ်။ ကိုယ့် စနစ် ကျဉ်းနေရင် user တွေ ဘယ်လောက် လိုချင်နေလဲ ဆိုတာကို ကိုယ်တိုင် မမြင်ရဘူး။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Architecture ကို လေ့လာပါ — phone app → load balancer → Kubernetes (GKE) ပေါ်က app server တွေ → Cloud Datastore။ App tier က stateless ဖြစ်လို့ node ထပ်ထည့်ပြီး scale လုပ်လို့ရတယ်။ ဒါပေမယ့် Datastore က အဓိက database ဖြစ်ပြီး game world ရဲ့ အချက်အလက် အားလုံး အဲဒီမှာ ရှိတယ် — player တစ်ယောက် Pokémon ဖမ်းတိုင်း၊ လမ်းလျှောက်တိုင်း database ကို ထိတယ်။ App ကို scale လုပ်ရလွယ်ပေမယ့် database ကို scale လုပ်ရတာ ခက်တယ် — ဒါက scaling ရဲ့ ပုံမှန် ပုံစံပဲ။",
-    "Load balancer အလွှာကို လေ့လာပါ — အစမှာ regional Network Load Balancer (L4) နောက်မှာ nginx proxy pod တွေ ထားပြီး SSL termination၊ routing လုပ်တယ်။ ပြဿနာက nginx pod တွေကိုယ်တိုင်က bottleneck ဖြစ်လာပြီး SSL အတွက် round trip နှစ်ခါ လိုတယ်။ Global HTTP(S) Load Balancer (L7၊ edge network အကြီးကြီး) ဆီ ပြောင်းလိုက်တော့ connection တွေကို edge မှာ လက်ခံပြီး ပိုခံနိုင်လာတယ်။ Week 17 ရဲ့ L4 vs L7 သင်ခန်းစာက ဒီမှာ production အဆင့်နဲ့ တွေ့ရတယ်။",
-    "Cascading failure ကို လေ့လာပါ — Google ရဲ့ SRE Workbook မှာ ဖော်ပြထားတာက traffic surge ကြောင့် backend တွေ အရမ်းနှေးသွားတယ် (ငြင်းပယ်တာ မဟုတ်ဘဲ နှေးတာ)၊ load balancer က GET request တွေကို retry လုပ်တယ်၊ retry က load ကို ပိုတိုးစေတယ်၊ ပိုနှေးတယ်၊ ပို retry လုပ်တယ် — ဒါက retry storm / cascading failure ပဲ။ Week 17 case မှာ သင်ခဲ့တဲ့ retry အန္တရာယ်က ဒီမှာ အကြီးစား ဖြစ်သွားတာ။",
-    "Quota/capacity limit ကိုလည်း လေ့လာပါ — cloud မှာတောင် capacity က အကန့်အသတ် မရှိတာ မဟုတ်ဘူး။ Project quota၊ node အရေအတွက် limit၊ database throughput limit တွေ ရှိတယ်။ Japan launch အတွက် GKE version upgrade လုပ်ရတာက node limit ကို ကျော်ဖို့ပဲ။ 'Cloud ဆိုရင် အလိုအလျောက် scale ဖြစ်တယ်' ဆိုတာ myth ပဲ — limit တွေကို ကြိုမြှင့်ထားဖို့၊ provider နဲ့ ညှိထားဖို့ လိုတယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "ရွေးစရာ ၁ — Launch ကို ရပ်ပြီး ပြန်ပြင်ဆင်တာ။ User သန်းချီ စိတ်ပျက်မယ်၊ momentum ပျောက်မယ်။ Niantic က မရွေးဘူး — country-by-country rollout ကို နှေးနှေးလုပ်ပြီး တစ်ဖက်မှာ scale လုပ်တယ်။ ဒါက traffic ကို ထိန်းချုပ်တဲ့ နည်းပဲ — demand ကို လျှော့တာ မဟုတ်ဘဲ ဝင်လာတဲ့ အရှိန်ကို ထိန်းတာ။",
-    "ရွေးစရာ ၂ — Vertical scaling (server ပိုကြီးအောင် လုပ်တာ)။ 50X traffic ကို vertical နဲ့ ဘယ်လိုမှ မရဘူး — အကြီးဆုံး machine တောင် အကန့်အသတ် ရှိတယ်။ Horizontal scaling (node ထပ်ထည့်) ပဲ လမ်းရှိတယ်၊ ဒါကြောင့် stateless app tier က အသက်ကယ်တာ။",
-    "ရွေးစရာ ၃ — Feature တွေ ပိတ်ပြီး load လျှော့တာ (graceful degradation)။ ဥပမာ — အရေးမကြီးတဲ့ feature တွေကို ယာယီ ပိတ်ပြီး core gameplay ကို ထိန်းတာ။ ဒါက production incident မှာ စံနည်းပဲ — အကုန် ကျတာထက် အချို့ feature မရတာက ကောင်းတယ်။",
-    "ရွေးစရာ ၄ — Provider နဲ့ ပူးပေါင်းတာ။ Niantic က Google CRE နဲ့ လက်တွဲပြီး quota မြှင့်တာ၊ architecture ပြင်တာ၊ GKE upgrade လုပ်တာတွေကို အတူ လုပ်တယ်။ ကိုယ့် team တစ်ခုတည်း မနိုင်တဲ့ scale မှာ provider ရဲ့ အတွင်းပိုင်း အကူအညီက တန်ဖိုးရှိတယ် — ဒါပေမယ့် ဒါက ဆက်ဆံရေးနဲ့ contract ပေါ် မူတည်တယ်၊ လူတိုင်း ရတာ မဟုတ်ဘူး။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "Niantic နဲ့ Google team က ပြဿနာတစ်ခုချင်းကို အစဉ်လိုက် ဖြေရှင်းတယ် — capacity ထပ်ဖြည့်တာ၊ quota မြှင့်တာ၊ bottleneck တစ်ခုချင်း ရှာပြီး ဖြေရှင်းတာ။ Google CRE က Niantic ကိုယ်စား capacity ကို ကြိုဖြည့်ပေးတယ်။ ဒါက 'တစ်ခါတည်း အကုန် ပြင်တာ' မဟုတ်ဘူး — bottleneck က ရွေ့သွားတိုင်း နောက် bottleneck ကို လိုက်ဖြေရှင်းတဲ့ iterative process ပဲ။",
-    "Japan launch အတွက် GKE ကို version အသစ် upgrade လုပ်ပြီး node ၁,၀၀၀ ကျော် ထပ်ထည့်နိုင်အောင် လုပ်တယ်။ ဒါကို live traffic ရှိနေတုန်း လုပ်ရတာ — upgrade ကိုယ်တိုင်က outage မဖြစ်အောင် သတိထားရတယ်။ ပြင်ဆင်မှုကို launch မတိုင်ခင် လုပ်ထားတာက country rollout ရဲ့ အကျိုးပဲ — Japan က နောက်မှ ဖွင့်လို့ ပြင်ဆင်ချိန် ရတယ်။",
-    "Load balancer ကို GCLB ဆီ ပြောင်းတယ်။ SYN flood attack တစ်ခုကလည်း ဒီပြောင်းလဲမှုကို အရှိန်မြှင့်ပေးတယ် — edge network အကြီးကြီးက attack traffic ကို စုပ်ယူနိုင်တယ်။ ပြောင်းပြီးတော့ demand အမှန် ပေါ်လာပြီး နောက်ထပ် cascading failure ကို ကိုင်တွယ်ရသေးတယ် — retry တွေ၊ backend timeout တွေ ပြင်ရတယ်။",
-    "Country rollout ကို ထိန်းပြီး ဖွင့်တယ် — တစ်နိုင်ငံချင်း ဖွင့်ပြီး စနစ် ခံနိုင်လား ကြည့်တယ်။ ဒါက canary release ရဲ့ အကြီးစား ပုံစံပဲ — Harry ရဲ့ 'traffic 100% ကို တစ်ခါတည်း မပြောင်းနဲ့' ဆိုတဲ့ စည်းကမ်းနဲ့ အတူတူပဲ။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေကို ကြည့်ပါ — target 1X၊ worst case 5X၊ တကယ် 50X။ Load test 5X အထိ လုပ်ထားတာတောင် ၁၀ ဆ လိုနေသေးတယ်။ ဒါက 'load test မလုပ်လို့' မဟုတ်ဘူး — viral product ရဲ့ demand က ခန့်မှန်းလို့ မရအောင် ခုန်တက်နိုင်တယ်။ သင်ခန်းစာက ခန့်မှန်းချက် မှန်အောင် လုပ်ဖို့ မဟုတ်ဘူး (မဖြစ်နိုင်ဘူး)၊ ခန့်မှန်းချက် လွဲရင် မြန်မြန် scale လုပ်နိုင်တဲ့ architecture နဲ့ process ရှိဖို့ပဲ။",
-    "Stateless app tier ရဲ့ တန်ဖိုးက ဒီမှာ ရှင်းတယ် — app server မှာ session/state မရှိလို့ node ထပ်ထည့်ရုံနဲ့ capacity တက်တယ်။ Session က server memory ထဲမှာ ရှိခဲ့ရင် node ထပ်ထည့်တာက login ပြဿနာ ဖြစ်စေပြီး scale လုပ်လို့ မရဘူး။ Week 18 ရဲ့ အဓိက သင်ခန်းစာ — stateless ဖြစ်အောင် design လုပ်ထားတာက scale လုပ်ခွင့်ကို ကြိုဝယ်ထားတာပဲ။",
-    "Trade-off တွေလည်း ရှိတယ် — capacity အပို ထားရင် ပိုက်ဆံ ကုန်တယ်၊ ဒါပေမယ့် မထားရင် launch day မှာ ကျတယ်။ Country rollout နှေးရင် user တွေ စိတ်ဆိုးတယ်၊ ဒါပေမယ့် အကုန် တစ်ခါတည်း ဖွင့်ရင် စနစ် ပြိုကျတယ်။ Retry လုပ်ရင် ယာယီ error ကို ကျော်နိုင်တယ်၊ ဒါပေမယ့် overload အချိန်မှာ retry က စနစ်ကို သတ်တယ်။ အဖြေတိုင်းမှာ ဈေးနှုန်း ရှိတယ် — Harry ရဲ့ 'trade-off ကို နံပါတ်နဲ့ တွက်ပါ' ဆိုတာပဲ။",
-    "Failure mode — database က နောက်ဆုံး bottleneck ဖြစ်တတ်တယ်။ App ကို ၁၀၀ ဆ တိုးလို့ရပေမယ့် database တစ်ခုတည်းက write အားလုံးကို လက်ခံရတယ်။ Pokémon GO မှာ Datastore က managed service ဖြစ်ပြီး Google က scale လုပ်ပေးလို့ ကံကောင်းတယ်။ ကိုယ်တိုင် ထိန်းတဲ့ MySQL တစ်လုံးတည်းဆိုရင် ဒီ launch က လုံးဝ ရပ်သွားမယ်။ Managed service ရွေးတာက scaling ပြဿနာရဲ့ အချို့ကို provider ဆီ လွှဲလိုက်တာပဲ — ဈေးနှုန်းက ပိုက်ဆံနဲ့ lock-in ပဲ။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က တစ်ခုတည်း မဟုတ်ဘူး — demand က ခန့်မှန်းချက်ရဲ့ ၁၀ ဆ ဖြစ်တာ၊ အလွှာတိုင်းမှာ bottleneck ပေါ်လာတာ၊ retry တွေက overload ကို ပွားစေတာ၊ quota limit တွေ ထိတာ။ ဒါက scaling incident ရဲ့ သဘာဝပဲ — ပြဿနာတစ်ခုကို ပြင်လိုက်ရင် နောက်တစ်ခု ပေါ်လာတယ်။",
-    "သင်ခန်းစာတွေ — ၁) ခန့်မှန်းချက် လွဲနိုင်တယ်၊ architecture က လွဲတာကို ခံနိုင်ရမယ်။ ၂) Stateless app tier က horizontal scaling ရဲ့ precondition ပဲ။ ၃) Bottleneck က ရွေ့တယ် — app ပြီးရင် DB၊ DB ပြီးရင် LB၊ LB ပြီးရင် quota။ ၄) Retry ကို bounded လုပ်ပါ၊ overload အချိန်မှာ retry က အဆိပ်ပဲ။ ၅) Rollout ကို ထိန်းပါ — country-by-country/canary က traffic ကို ထိန်းချုပ်တဲ့ ကိရိယာပဲ။ ၆) Dashboard မှာ မြင်ရတဲ့ traffic က demand အမှန် မဟုတ်နိုင်ဘူး — ပစ်ချနေရင် demand က ဖုံးနေတယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'မင်း app က stateless လား၊ server တစ်လုံး ထပ်ထည့်ရင် session ပြဿနာ ဖြစ်မလား?' — scale လုပ်ခွင့် ရှိမရှိကို ဆုံးဖြတ်တဲ့ မေးခွန်းပဲ။",
-    "'Traffic ၁၀ ဆ တက်လာရင် ဘယ်အလွှာ အရင် ကျမလဲ၊ နံပါတ်နဲ့ ပြောပြ' — bottleneck ကို ကြိုမြင်နိုင်လား စစ်တာပဲ။",
-    "'Retry policy က ဘာလဲ၊ overload အချိန်မှာ retry က စနစ်ကို ကယ်မလား သတ်မလား?' — retry storm ကို စဉ်းစားမိလား။",
-    "'Dashboard မှာ မြင်ရတဲ့ traffic က တကယ့် demand လား၊ ပစ်ချနေတာတွေ ရှိလား?' — မမြင်ရတဲ့ demand ကို သတိထားမိလား။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ Safe Route VPN မှာ ဒီ scale က မရှိသေးဘူး၊ ဒါပေမယ့် ပုံစံက အတူတူပဲ။ တစ်နေ့ user တွေ ရုတ်တရက် ၁၀ ဆ တက်လာရင် (ဥပမာ — social media မှာ viral ဖြစ်သွားရင်) Singapore VPS တစ်လုံးက ခံနိုင်မလား။ Bandwidth limit၊ CPU၊ connection အရေအတွက် — ဘယ်ဟာ အရင် ပြည့်မလဲ။ ဒါကို ကြိုတွက်ထားတာက Pokémon GO သင်ခန်းစာရဲ့ ကိုယ့်အရွယ် version ပဲ။",
-    "Subscription service က stateless ဖြစ်လား ဆိုတာလည်း ဆိုင်တယ် — Vercel rewrite frontend နဲ့ Singapore VPS က subscription key ထုတ်ပေးတဲ့ စနစ်မှာ server တစ်လုံး ထပ်ထည့်ရင် key တွေ အလုပ်လုပ်သေးလား။ State က တစ်နေရာတည်းမှာ ရှိရင် အဲဒါက bottleneck နဲ့ SPOF နှစ်ခုလုံး ဖြစ်တယ်။",
-    "School system မှာလည်း — exam result ထွက်တဲ့နေ့၊ timetable ပြောင်းတဲ့နေ့မှာ teacher/student တွေ တစ်ပြိုင်နက် ဝင်ကြည့်ရင် Apps Script quota၊ Sheets limit ထိနိုင်တယ်။ Peak ကို ကြိုသိပြီး cache လုပ်တာ၊ အချိန်ခွဲတာတွေက ဒီ case ရဲ့ သေးငယ်တဲ့ version ပဲ။ Scale ဆိုတာ company အကြီးကြီးတွေရဲ့ ပြဿနာ မဟုတ်ဘူး — 'ပုံမှန်ထက် များတဲ့နေ့' တိုင်းရဲ့ ပြဿနာပဲ။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Traffic Estimation",
-   "question": "Pokémon GO launch မှာ target traffic ကို 1X လို့ သတ်မှတ်ရင် worst case နဲ့ တကယ့် traffic က ဘယ်လောက်လဲ?",
-   "options": [
-    "Worst case 50X၊ တကယ် 5X",
-    "Worst case 10X၊ တကယ် 20X",
-    "Worst case 5X၊ တကယ် 50X",
-    "Worst case 2X၊ တကယ် 3X"
-   ],
-   "answer": 2,
-   "explain": "Google ရဲ့ မှတ်တမ်းအရ target 1X၊ worst case 5X၊ တကယ် 50X — worst case ရဲ့ ၁၀ ဆ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Load Testing",
-   "question": "Niantic က load test လုပ်ထားခဲ့လား?",
-   "options": [
-    "Worst case 5X အထိ load test လုပ်ထားတယ်၊ ဒါပေမယ့် တကယ် traffic က အဲဒီထက် ၁၀ ဆ များတယ်",
-    "Launch ပြီးမှ လုပ်တယ်",
-    "100X အထိ လုပ်ထားတယ်",
-    "လုံးဝ မလုပ်ခဲ့ဘူး"
-   ],
-   "answer": 0,
-   "explain": "ပေါ့ဆတာ မဟုတ်ဘူး — စံအတိုင်း ပြင်ဆင်ထားပေမယ့် viral demand က ခန့်မှန်းချက်ကို ကျော်သွားတာ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Stateless Scaling",
-   "question": "App tier ကို node ထပ်ထည့်ပြီး scale လုပ်နိုင်တာက ဘာကြောင့်လဲ?",
-   "options": [
-    "User နည်းလို့",
-    "App က stateless ဖြစ်ပြီး session/state က server memory ထဲ မရှိလို့",
-    "Server တွေ ကြီးလို့",
-    "Database မရှိလို့"
-   ],
-   "answer": 1,
-   "explain": "Stateless ဖြစ်မှ server တွေ အစားထိုးလို့ရပြီး ထပ်ထည့်လို့ရတယ်။ Week 18 ရဲ့ အဓိက အချက်ပဲ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Bottleneck",
-   "question": "App server ကို ၁၀ ဆ တိုးလိုက်ရင် နောက် bottleneck ဖြစ်လာတတ်တာက ဘာလဲ?",
-   "options": [
-    "Database — write အားလုံးကို တစ်ခုတည်းက လက်ခံရလို့",
-    "User ရဲ့ phone",
-    "DNS",
-    "Browser"
-   ],
-   "answer": 0,
-   "explain": "App ကို scale လုပ်ရလွယ်ပေမယ့် database က ခက်တယ်။ Bottleneck က ရွေ့သွားတယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "L4 vs L7",
-   "question": "Pokémon GO က load balancer ကို ဘာလို့ ပြောင်းခဲ့တာလဲ?",
-   "options": [
-    "ဈေးသက်သာလို့",
-    "L4 က ပိုမြန်လို့",
-    "Regional NLB + nginx pod တွေက bottleneck ဖြစ်လာပြီး global HTTP(S) LB (edge) က ပိုခံနိုင်လို့",
-    "DNS ပြဿနာကြောင့်"
-   ],
-   "answer": 2,
-   "explain": "Nginx proxy pod တွေကိုယ်တိုင် ပြည့်လာတယ်။ Edge network အကြီးကြီးမှာ connection လက်ခံတာက ပိုခံနိုင်တယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Retry Storm",
-   "question": "Backend တွေ နှေးသွားတဲ့အခါ load balancer က GET request တွေကို retry လုပ်ရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "Error ပျောက်သွားမယ်",
-    "Database က ကောင်းလာမယ်",
-    "Site ပိုမြန်လာမယ်",
-    "Load ပိုတိုးပြီး ပိုနှေး၊ ပို retry — cascading failure ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Overload အချိန်မှာ retry က အဆိပ်ပဲ။ SRE Workbook မှာ ဒီ cascading failure ကို ဖော်ပြထားတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Hidden Demand",
-   "question": "GCLB ပြောင်းပြီးမှ demand အမှန်က 200% ပိုများတာ တွေ့ရတယ်။ ဘာကြောင့်လဲ?",
-   "options": [
-    "Google က မှားတွက်လို့",
-    "User တွေ ရုတ်တရက် တိုးလာလို့",
-    "Japan launch ကြောင့်",
-    "အရင် စနစ်က request တွေကို ပစ်ချနေလို့ dashboard မှာ demand အမှန်ကို မမြင်ရတာ"
-   ],
-   "answer": 3,
-   "explain": "စနစ် ကျဉ်းနေရင် ပစ်ချနေတဲ့ demand က မမြင်ရဘူး။ Capacity ဖွင့်လိုက်မှ demand အမှန် ပေါ်လာတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Cloud Limits",
-   "question": "Cloud မှာတောင် scale လုပ်ရာမှာ ထိတတ်တဲ့ limit တွေက ဘာတွေလဲ?",
-   "options": [
-    "Limit မရှိဘူး",
-    "User အရေအတွက်ပဲ",
-    "လျှပ်စစ်ပဲ",
-    "Quota၊ node အရေအတွက် limit၊ database throughput limit"
-   ],
-   "answer": 3,
-   "explain": "Japan launch အတွက် GKE upgrade လုပ်ရတာက node limit ကျော်ဖို့ပဲ။ Cloud က အကန့်အသတ်မဲ့ မဟုတ်ဘူး။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Vertical vs Horizontal",
-   "question": "50X traffic ကို vertical scaling နဲ့ ဘာလို့ မရတာလဲ?",
-   "options": [
-    "Database ကြောင့်",
-    "Vertical က နှေးလို့",
-    "Vertical က ဈေးကြီးလို့",
-    "အကြီးဆုံး machine တောင် အကန့်အသတ် ရှိပြီး 50X ကို မခံနိုင်လို့"
-   ],
-   "answer": 3,
-   "explain": "Vertical က ceiling ရှိတယ်။ Horizontal (node ထပ်ထည့်) ပဲ 50X ကို ခံနိုင်တယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Rollout Strategy",
-   "question": "Country-by-country rollout က ဘာအတွက် အသုံးဝင်တာလဲ?",
-   "options": [
-    "Server ဈေးကြောင့်",
-    "ဘာသာစကား ကြောင့်",
-    "Marketing အတွက်ပဲ",
-    "Traffic ဝင်လာတဲ့ အရှိန်ကို ထိန်းပြီး စနစ် ခံနိုင်လား ကြည့်ဖို့ — canary ရဲ့ အကြီးစား ပုံစံ"
-   ],
-   "answer": 3,
-   "explain": "Rollout ထိန်းတာက demand ကို မလျှော့ဘဲ အရှိန်ကို ထိန်းတာ။ Harry ရဲ့ canary စည်းကမ်းနဲ့ အတူတူပဲ။"
-  },
-  {
-   "id": "q11",
-   "type": "tf",
-   "topic": "Scaling Myths",
-   "question": "Cloud သုံးရင် စနစ်က အလိုအလျောက် အကန့်အသတ်မဲ့ scale ဖြစ်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — quota၊ node limit၊ database bottleneck တွေ ရှိတယ်။ ကြိုပြင်ဆင်ဖို့ လိုတယ်။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Session Problems",
-   "question": "Session ကို server memory ထဲမှာ သိမ်းထားတဲ့ app ကို LB နောက်မှာ server ၃ လုံး ထားရင် ဘာဖြစ်မလဲ?",
-   "options": [
-    "Database က ကယ်လိမ့်မယ်",
-    "User က login ခဏခဏ ပြုတ်ကျမယ် — နောက် request က တခြား server ဆီ ရောက်ရင် session မရှိလို့",
-    "ဘာမှ မဖြစ်ဘူး",
-    "ပိုမြန်လာမယ်"
-   ],
-   "answer": 1,
-   "explain": "Week 18 ရဲ့ classic ပြဿနာ။ Sticky session ဒါမှမဟုတ် shared session store (Redis) လိုတယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Shared State",
-   "question": "Upload လုပ်ထားတဲ့ file ကို app server ရဲ့ local disk မှာ သိမ်းရင် scale လုပ်တဲ့အခါ ဘာဖြစ်မလဲ?",
-   "options": [
-    "File က server အားလုံးမှာ ရှိမယ်",
-    "File ပျောက်သွားမယ်",
-    "File က အဲဒီ server တစ်လုံးမှာပဲ ရှိပြီး တခြား server က တောင်းရင် မတွေ့ဘူး",
-    "ပိုမြန်လာမယ်"
-   ],
-   "answer": 2,
-   "explain": "Local disk က state ပဲ။ Shared storage (S3/object storage) လိုတယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Graceful Degradation",
-   "question": "Overload အချိန်မှာ အရေးမကြီးတဲ့ feature တွေ ပိတ်တာကို ဘာလို့ လုပ်တာလဲ?",
-   "options": [
-    "User ကို စိတ်ဆိုးစေဖို့",
-    "ပိုက်ဆံ ချွေတာဖို့",
-    "Core function ကို ထိန်းဖို့ — အကုန် ကျတာထက် အချို့ feature မရတာက ကောင်းတယ်",
-    "Code ပြင်ဖို့"
-   ],
-   "answer": 2,
-   "explain": "Graceful degradation — အရေးကြီးတာကို ကာကွယ်ပြီး အရေးမကြီးတာကို စွန့်တာ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Capacity Math",
-   "question": "Server တစ်လုံး 200 rps ခံနိုင်တယ်၊ traffic က 5,000 rps လာတယ်။ အနည်းဆုံး server ဘယ်နှလုံး လိုလဲ (headroom မပါဘဲ)?",
-   "options": [
-    "25 လုံး",
-    "10 လုံး",
-    "5 လုံး",
-    "50 လုံး"
-   ],
-   "answer": 0,
-   "explain": "5,000 ÷ 200 = 25 လုံး။ လက်တွေ့မှာ headroom အတွက် ပိုလိုတယ် — 30-40 လုံးလောက်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Capacity Math",
-   "question": "အထက်ပါ ဥပမာမှာ server 25 လုံး အတိအကျ ထားပြီး တစ်လုံး ကျရင် ဘာဖြစ်မလဲ?",
-   "options": [
-    "Capacity 4,800 rps ပဲ ကျန်ပြီး traffic 5,000 ကို မခံနိုင်၊ overload က ကျန်တာတွေကို ဆွဲချနိုင်တယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "Traffic က ကျသွားမယ်",
-    "LB က ကယ်လိမ့်မယ်"
-   ],
-   "answer": 0,
-   "explain": "Headroom မရှိရင် တစ်လုံး ကျတာက cascading failure ဖြစ်စေတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Managed Services",
-   "question": "Cloud Datastore လို managed database သုံးတာရဲ့ trade-off က ဘာလဲ?",
-   "options": [
-    "အခမဲ့ ရတယ်",
-    "Backup မလိုဘူး",
-    "ကိုယ်တိုင် ထိန်းတာထက် နှေးတယ် အမြဲ",
-    "Scaling ကို provider က လုပ်ပေးတယ်၊ ဒါပေမယ့် ပိုက်ဆံနဲ့ lock-in ဈေးနှုန်း ရှိတယ်"
-   ],
-   "answer": 3,
-   "explain": "Managed service က scaling ပြဿနာရဲ့ အချို့ကို လွှဲလိုက်တာ — ဈေးနှုန်းက ပိုက်ဆံနဲ့ provider ပေါ် မှီခိုမှုပဲ။"
-  },
-  {
-   "id": "q18",
-   "type": "tf",
-   "topic": "Retry Policy",
-   "question": "Overload အချိန်မှာ retry ကို အကန့်အသတ်မဲ့ လုပ်တာက စနစ်ကို ကယ်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — retry storm က overload ကို ပွားစေပြီး စနစ်ကို သတ်တယ်။ Bounded retry + backoff လိုတယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Launch day မှာ site နှေးနေတယ်။ App server CPU က 30% ပဲ ရှိတယ်။ ဘာကို သံသယ ရှိသင့်လဲ?",
-   "options": [
-    "App server ထပ်ထည့်ဖို့",
-    "DNS ပြဿနာ",
-    "User တွေ များလို့",
-    "Bottleneck က တခြားအလွှာမှာ ရှိတယ် — database၊ LB၊ ဒါမှမဟုတ် quota"
-   ],
-   "answer": 3,
-   "explain": "CPU နိမ့်နေရင် app က bottleneck မဟုတ်ဘူး။ အလွှာတိုင်းကို တိုင်းကြည့်ရတယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Sticky vs Shared Store",
-   "question": "Session ပြဿနာအတွက် sticky session နဲ့ shared session store (Redis) မှာ ဘယ်ဟာက scale လုပ်ရ ပိုကောင်းလဲ?",
-   "options": [
-    "နှစ်ခုလုံး အတူတူ",
-    "Session မလိုဘူး",
-    "Shared store — server တွေ အစားထိုးလို့ရပြီး တစ်လုံး ကျလည်း session မပျောက်လို့",
-    "Sticky — ရိုးရှင်းလို့"
-   ],
-   "answer": 2,
-   "explain": "Sticky က server ကျရင် session ပျောက်တယ်၊ load မညီဘူး။ Shared store က stateless design ကို ထိန်းတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Backpressure",
-   "question": "စနစ်က မခံနိုင်တော့တဲ့အခါ request တွေကို နှေးနှေး ဖြေတာနဲ့ မြန်မြန် ငြင်းပယ်တာ (fail fast) မှာ ဘယ်ဟာ ပိုကောင်းလဲ?",
-   "options": [
-    "နှစ်ခုလုံး အတူတူ",
-    "နှေးနှေး ဖြေတာ — user စောင့်လိမ့်မယ်",
-    "ဘာမှ မဖြေတာ",
-    "Fail fast — နှေးတဲ့ အဖြေက connection တွေ ကိုင်ထားပြီး စနစ်တစ်ခုလုံးကို ဆွဲချတယ်၊ မြန်မြန် ငြင်းရင် user က retry/နောက်မှ ပြန်လာနိုင်တယ်"
-   ],
-   "answer": 3,
-   "explain": "SRE Workbook ရဲ့ သင်ခန်းစာ — နှေးတာက ငြင်းတာထက် ဆိုးတယ်။ Timeout နဲ့ load shedding လိုတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Estimation",
-   "question": "Traffic ခန့်မှန်းချက် လွဲတာကို လုံးဝ တားလို့ရလား?",
-   "options": [
-    "ရတယ် — load test ပိုလုပ်ရင်",
-    "ရတယ် — ပိုကောင်းတဲ့ model သုံးရင်",
-    "မရဘူး — viral demand က ခန့်မှန်းမရဘူး၊ architecture က လွဲတာကို ခံနိုင်ပြီး မြန်မြန် scale လုပ်နိုင်ရမယ်",
-    "မရဘူး — ဒါကြောင့် launch မလုပ်သင့်ဘူး"
-   ],
-   "answer": 2,
-   "explain": "ခန့်မှန်းချက် မှန်ဖို့ မဟုတ်ဘူး၊ လွဲရင် တုံ့ပြန်နိုင်ဖို့ပဲ။"
-  },
-  {
-   "id": "q23",
-   "type": "tf",
-   "topic": "Stateless Design",
-   "question": "Stateless app ဆိုတာ database မသုံးတဲ့ app ကို ခေါ်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — stateless ဆိုတာ app server ကိုယ်တိုင်က state မသိမ်းတာ၊ state ကို DB/Redis လို shared store မှာ ထားတာ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "In Your World",
-   "question": "William ရဲ့ VPN user တွေ ရုတ်တရက် ၁၀ ဆ တက်လာရင် အရင် စစ်သင့်တာက ဘာလဲ?",
-   "options": [
-    "Logo ပြင်ဖို့",
-    "User တွေကို ပိတ်ဖို့",
-    "Server ပိတ်ဖို့",
-    "Bandwidth limit၊ CPU၊ connection အရေအတွက် — ဘယ်ဟာ အရင် ပြည့်မလဲ ကြိုတွက်ထားတာ"
-   ],
-   "answer": 3,
-   "explain": "Pokémon GO သင်ခန်းစာရဲ့ ကိုယ့်အရွယ် version — bottleneck ကို ကြိုသိထားဖို့ပဲ။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "Load Shedding",
-   "question": "Load shedding ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Traffic ကို တခြား country ပို့တာ",
-    "Database ရှင်းတာ",
-    "Overload အချိန်မှာ request အချို့ကို တမင် ငြင်းပယ်ပြီး စနစ်တစ်ခုလုံး မပြိုအောင် ကာကွယ်တာ",
-    "Server ပိတ်တာ"
-   ],
-   "answer": 2,
-   "explain": "အချို့ကို စွန့်ပြီး အများစုကို ကယ်တာ။ အကုန် နှေးပြီး အကုန် ကျတာထက် ကောင်းတယ်။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Queueing",
-   "question": "Request တွေ queue ထဲမှာ ကြာကြာ စောင့်နေရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "Database က ကောင်းလာမယ်",
-    "User က စိတ်ရှည်တယ်",
-    "ပိုမြန်လာမယ်",
-    "Timeout ဖြစ်ပြီး user က retry လုပ်တယ်၊ queue က ပိုရှည်လာပြီး စနစ် ပိုဆိုးတယ်"
-   ],
-   "answer": 3,
-   "explain": "Queue ရှည်တာက latency ကို တိုးစေပြီး retry ကို ဖြစ်စေတယ်။ Queue ကို bounded ထားရတယ်။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "CRE Model",
-   "question": "Google CRE team က Niantic ကို ဘယ်လို ကူညီခဲ့တာလဲ?",
-   "options": [
-    "Marketing လုပ်တာ",
-    "Customer team နဲ့ ပူးပေါင်းပြီး capacity/quota/architecture ပြဿနာတွေကို အတူ ဖြေရှင်းတာ",
-    "Code ရေးပေးတာ",
-    "Server ရောင်းတာ"
-   ],
-   "answer": 1,
-   "explain": "CRE က provider ရဲ့ engineer တွေ customer နဲ့ လက်တွဲ အလုပ်လုပ်တဲ့ model ပဲ။ Niantic က ပထမဆုံး customer။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Design Decision",
-   "question": "ကိုယ့် app ကို launch လုပ်မယ်၊ traffic ခန့်မှန်းချက် မသေချာဘူး။ အကောင်းဆုံး ပြင်ဆင်မှုက ဘာလဲ?",
-   "options": [
-    "Stateless design + horizontal scaling လမ်းကြောင်း + quota ကြိုမြှင့်တာ + rollout ထိန်းတာ",
-    "Launch မလုပ်တာ",
-    "User ကို ကန့်သတ်တာ",
-    "အကြီးဆုံး server ဝယ်ထားတာ"
-   ],
-   "answer": 0,
-   "explain": "ခန့်မှန်းချက် မသေချာရင် scale လုပ်နိုင်တဲ့ architecture နဲ့ process က အဖြေပဲ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် VPN service ရဲ့ user ၁၀ ဆ တက်လာရင် ဘယ်အလွှာ အရင် ကျမလဲ နံပါတ်နဲ့ တွက်ပြပါ (bandwidth၊ CPU၊ connection)။ ပြီးရင် ဘာတွေ ကြိုပြင်ထားမလဲ ရေးပါ။",
-   "prompt": "Case Week 18 Q1: Scaling Bottleneck Calculation for a VPN Service — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Sticky session နဲ့ shared session store (Redis) ရဲ့ trade-off ကို ရှင်းပြပြီး ကိုယ်ဆိုရင် ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ ရေးပါ။",
-   "prompt": "Case Week 18 Q2: Sticky Sessions vs Shared Session Store — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Retry storm က ဘယ်လို ဖြစ်လာတာလဲ အဆင့်ဆင့် ရှင်းပြပြီး bounded retry/backoff နဲ့ ဘယ်လို ကာကွယ်မလဲ ရေးပါ။",
-   "prompt": "Case Week 18 Q3: Retry Storms and Bounded Retries — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 18,
+  "title": "Pokémon GO Launch: When Traffic Is 50 Times the Worst Case",
+  "subtitle": "Worst case ကို 5X တွက်ထားတယ်၊ တကယ် လာတာက 50X — server ထပ်ထည့်ရုံနဲ့ ဘာလို့ မရတာလဲ",
+  "sourceType": "famous",
+  "sourceName": "Google Cloud Blog / SRE Workbook",
+  "sourceUrl": "https://cloudplatform.googleblog.com/2016/09/bringing-Pokemon-GO-to-life-on-Google-Cloud.html",
+  "complexity": "Long",
+  "summary": "2016 ခုနှစ် Pokémon GO launch မှာ Niantic က traffic target ကို 1X၊ worst case ကို 5X တွက်ပြီး load test လုပ်ထားပေမယ့် တကယ့် traffic က 50X ဖြစ်သွားတယ်။ Google Cloud ပေါ်မှာ stateless app tier၊ managed database၊ load balancer ပြောင်းလဲမှုတွေနဲ့ ဘယ်လို scale လုပ်ခဲ့ရလဲ၊ bottleneck က ဘယ်လို ရွေ့သွားလဲ ဆိုတာကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "2016 ခုနှစ် နွေရာသီမှာ Niantic က Pokémon GO ကို launch လုပ်တယ်။ သူတို့က အတွေ့အကြုံ မရှိတဲ့ team မဟုတ်ဘူး — Ingress ဆိုတဲ့ location-based game ကို အရင် လုပ်ဖူးတယ်၊ Google ကနေ spin-out လုပ်လာတဲ့ company ပဲ။ Launch မတိုင်ခင် သူတို့က traffic ခန့်မှန်းချက် ချတယ် — ပစ်မှတ် (target) ကို 1X လို့ သတ်မှတ်ပြီး အဆိုးဆုံး အခြေအနေ (worst case) ကို 5X လို့ တွက်တယ်။ Load test ကိုလည်း အဲဒီ 5X အထိ လုပ်ထားတယ်။ ဒါက ပေါ့ဆတာ မဟုတ်ဘူး — ပုံမှန် engineering စံအတိုင်း ပြင်ဆင်ထားတာပဲ။",
+        "ဒါပေမယ့် တကယ့် traffic က 50X ဖြစ်သွားတယ်။ Target ရဲ့ အဆ ၅၀၊ worst case ရဲ့ ၁၀ ဆ။ Australia နဲ့ New Zealand မှာ အရင် launch လုပ်ပြီး ၁၅ မိနစ်အတွင်းမှာပဲ traffic က ခန့်မှန်းချက်ကို ကျော်သွားတယ်။ နောက်ရက် US launch အတွက် Niantic က Google ရဲ့ Customer Reliability Engineering (CRE) team ကို အကူအညီ တောင်းရတယ် — CRE ရဲ့ ပထမဆုံး customer က Niantic ပဲ ဖြစ်သွားတယ်။",
+        "Game က Google Cloud ပေါ်မှာ run တယ် — app logic က Google Container Engine (အခုခေတ် GKE၊ Kubernetes) ပေါ်မှာ၊ အဓိက database က Cloud Datastore။ Server တွေက spotty ဖြစ်တယ်၊ login ဝင်မရဘူး၊ 'failed to get game data from the server' ဆိုတဲ့ error က လူတိုင်း မြင်ဖူးတဲ့ စာသား ဖြစ်သွားတယ်။ Country အသစ် ဖွင့်တိုင်း server တွေ ပြန်ကျတယ်။ ဒီ case က 'server ထပ်ထည့်လိုက်ရင် ရပြီ' ဆိုတာ ဘာလို့ မရိုးရှင်းတာလဲ ဆိုတာကို ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2016 July အစ — Australia/New Zealand မှာ launch။ ၁၅ မိနစ်အတွင်း traffic က ခန့်မှန်းချက် ကျော်သွားတယ်။",
+        "နောက်ရက် — US launch။ Niantic က Google CRE team ကို အကူအညီ တောင်းတယ်။ Traffic က target ရဲ့ 50X အထိ တက်လာတယ်။",
+        "Launch ကာလတစ်လျှောက် — server spotty ဖြစ်တယ်၊ login ပြဿနာ၊ country အသစ် ဖွင့်တိုင်း ပြန်ကျတယ်။ Team က ပြဿနာတစ်ခုချင်းကို အစဉ်လိုက် ဖြေရှင်းရတယ်။",
+        "Japan launch မတိုင်ခင် — GKE version အသစ်ကို upgrade လုပ်ပြီး node ၁,၀၀၀ ကျော် ထပ်ထည့်နိုင်အောင် လုပ်တယ်။ ဒါကို live player တွေ မပြတ်အောင် လုပ်ရတယ်။",
+        "နောက်ပိုင်း — Load balancer ကို regional NLB + nginx proxy ကနေ global HTTP(S) Load Balancer (GCLB) ဆီ ပြောင်းတယ်။ Demand အမှန်က အရင် မြင်ရတာထက် 200% ပိုများနေတာ တွေ့ရတယ် — အရင် စနစ်က request တွေ ပစ်ချနေခဲ့လို့။ GCLB ပြောင်းပြီး ၂ ရက်အတွင်း Pokémon GO က GCLB ရဲ့ အကြီးဆုံး service ဖြစ်သွားတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ဒီ case ကို ဖတ်တဲ့အခါ ပထမဆုံး မေးရမှာက 'ဘယ်သူ မှားတာလဲ' မဟုတ်ဘူး၊ 'ဘယ် assumption က ပျက်သွားတာလဲ' ပဲ။ Niantic က load test လုပ်ထားတယ်၊ worst case 5X တွက်ထားတယ်။ ပျက်သွားတာက traffic ခန့်မှန်းချက်ပဲ — ၁၀ ဆ လွဲသွားတယ်။ Engineering မှာ ခန့်မှန်းချက် လွဲတာက ပုံမှန်ပဲ၊ အရေးကြီးတာက လွဲသွားတဲ့အခါ စနစ်က ဘယ်လို တုံ့ပြန်လဲ ဆိုတာပဲ — ဖြည်းဖြည်းချင်း degrade ဖြစ်လား၊ လုံးဝ ပြိုကျလား။",
+        "ဒုတိယ — scaling ဆိုတာ server အလုံးရေ တိုးတာ တစ်ခုတည်း မဟုတ်ဘူး။ App server ကို ၁၀ ဆ တိုးလိုက်ရင် database က ၁၀ ဆ load ရတယ်။ Load balancer က ၁၀ ဆ connection ရတယ်။ အလွှာတိုင်းက bottleneck အသစ် ဖြစ်လာနိုင်တယ်။ Week 18 ရဲ့ သင်ခန်းစာ — state က ဘယ်မှာ ရှိလဲ၊ session က ဘယ်မှာ ရှိလဲ ဆိုတာက scale လုပ်လို့ရမရ ဆုံးဖြတ်တယ်။",
+        "တတိယ — 'မမြင်ရတဲ့ demand' ကို သတိထားပါ။ စနစ်က request တွေ ပစ်ချနေရင် dashboard မှာ မြင်ရတဲ့ traffic က တကယ့် demand ထက် နည်းနေတယ်။ GCLB ပြောင်းလိုက်မှ demand အမှန်က 200% ပိုများတာ သိရတယ်။ ကိုယ့် စနစ် ကျဉ်းနေရင် user တွေ ဘယ်လောက် လိုချင်နေလဲ ဆိုတာကို ကိုယ်တိုင် မမြင်ရဘူး။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Architecture ကို လေ့လာပါ — phone app → load balancer → Kubernetes (GKE) ပေါ်က app server တွေ → Cloud Datastore။ App tier က stateless ဖြစ်လို့ node ထပ်ထည့်ပြီး scale လုပ်လို့ရတယ်။ ဒါပေမယ့် Datastore က အဓိက database ဖြစ်ပြီး game world ရဲ့ အချက်အလက် အားလုံး အဲဒီမှာ ရှိတယ် — player တစ်ယောက် Pokémon ဖမ်းတိုင်း၊ လမ်းလျှောက်တိုင်း database ကို ထိတယ်။ App ကို scale လုပ်ရလွယ်ပေမယ့် database ကို scale လုပ်ရတာ ခက်တယ် — ဒါက scaling ရဲ့ ပုံမှန် ပုံစံပဲ။",
+        "Load balancer အလွှာကို လေ့လာပါ — အစမှာ regional Network Load Balancer (L4) နောက်မှာ nginx proxy pod တွေ ထားပြီး SSL termination၊ routing လုပ်တယ်။ ပြဿနာက nginx pod တွေကိုယ်တိုင်က bottleneck ဖြစ်လာပြီး SSL အတွက် round trip နှစ်ခါ လိုတယ်။ Global HTTP(S) Load Balancer (L7၊ edge network အကြီးကြီး) ဆီ ပြောင်းလိုက်တော့ connection တွေကို edge မှာ လက်ခံပြီး ပိုခံနိုင်လာတယ်။ Week 17 ရဲ့ L4 vs L7 သင်ခန်းစာက ဒီမှာ production အဆင့်နဲ့ တွေ့ရတယ်။",
+        "Cascading failure ကို လေ့လာပါ — Google ရဲ့ SRE Workbook မှာ ဖော်ပြထားတာက traffic surge ကြောင့် backend တွေ အရမ်းနှေးသွားတယ် (ငြင်းပယ်တာ မဟုတ်ဘဲ နှေးတာ)၊ load balancer က GET request တွေကို retry လုပ်တယ်၊ retry က load ကို ပိုတိုးစေတယ်၊ ပိုနှေးတယ်၊ ပို retry လုပ်တယ် — ဒါက retry storm / cascading failure ပဲ။ Week 17 case မှာ သင်ခဲ့တဲ့ retry အန္တရာယ်က ဒီမှာ အကြီးစား ဖြစ်သွားတာ။",
+        "Quota/capacity limit ကိုလည်း လေ့လာပါ — cloud မှာတောင် capacity က အကန့်အသတ် မရှိတာ မဟုတ်ဘူး။ Project quota၊ node အရေအတွက် limit၊ database throughput limit တွေ ရှိတယ်။ Japan launch အတွက် GKE version upgrade လုပ်ရတာက node limit ကို ကျော်ဖို့ပဲ။ 'Cloud ဆိုရင် အလိုအလျောက် scale ဖြစ်တယ်' ဆိုတာ myth ပဲ — limit တွေကို ကြိုမြှင့်ထားဖို့၊ provider နဲ့ ညှိထားဖို့ လိုတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "ရွေးစရာ ၁ — Launch ကို ရပ်ပြီး ပြန်ပြင်ဆင်တာ။ User သန်းချီ စိတ်ပျက်မယ်၊ momentum ပျောက်မယ်။ Niantic က မရွေးဘူး — country-by-country rollout ကို နှေးနှေးလုပ်ပြီး တစ်ဖက်မှာ scale လုပ်တယ်။ ဒါက traffic ကို ထိန်းချုပ်တဲ့ နည်းပဲ — demand ကို လျှော့တာ မဟုတ်ဘဲ ဝင်လာတဲ့ အရှိန်ကို ထိန်းတာ။",
+        "ရွေးစရာ ၂ — Vertical scaling (server ပိုကြီးအောင် လုပ်တာ)။ 50X traffic ကို vertical နဲ့ ဘယ်လိုမှ မရဘူး — အကြီးဆုံး machine တောင် အကန့်အသတ် ရှိတယ်။ Horizontal scaling (node ထပ်ထည့်) ပဲ လမ်းရှိတယ်၊ ဒါကြောင့် stateless app tier က အသက်ကယ်တာ။",
+        "ရွေးစရာ ၃ — Feature တွေ ပိတ်ပြီး load လျှော့တာ (graceful degradation)။ ဥပမာ — အရေးမကြီးတဲ့ feature တွေကို ယာယီ ပိတ်ပြီး core gameplay ကို ထိန်းတာ။ ဒါက production incident မှာ စံနည်းပဲ — အကုန် ကျတာထက် အချို့ feature မရတာက ကောင်းတယ်။",
+        "ရွေးစရာ ၄ — Provider နဲ့ ပူးပေါင်းတာ။ Niantic က Google CRE နဲ့ လက်တွဲပြီး quota မြှင့်တာ၊ architecture ပြင်တာ၊ GKE upgrade လုပ်တာတွေကို အတူ လုပ်တယ်။ ကိုယ့် team တစ်ခုတည်း မနိုင်တဲ့ scale မှာ provider ရဲ့ အတွင်းပိုင်း အကူအညီက တန်ဖိုးရှိတယ် — ဒါပေမယ့် ဒါက ဆက်ဆံရေးနဲ့ contract ပေါ် မူတည်တယ်၊ လူတိုင်း ရတာ မဟုတ်ဘူး။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Niantic နဲ့ Google team က ပြဿနာတစ်ခုချင်းကို အစဉ်လိုက် ဖြေရှင်းတယ် — capacity ထပ်ဖြည့်တာ၊ quota မြှင့်တာ၊ bottleneck တစ်ခုချင်း ရှာပြီး ဖြေရှင်းတာ။ Google CRE က Niantic ကိုယ်စား capacity ကို ကြိုဖြည့်ပေးတယ်။ ဒါက 'တစ်ခါတည်း အကုန် ပြင်တာ' မဟုတ်ဘူး — bottleneck က ရွေ့သွားတိုင်း နောက် bottleneck ကို လိုက်ဖြေရှင်းတဲ့ iterative process ပဲ။",
+        "Japan launch အတွက် GKE ကို version အသစ် upgrade လုပ်ပြီး node ၁,၀၀၀ ကျော် ထပ်ထည့်နိုင်အောင် လုပ်တယ်။ ဒါကို live traffic ရှိနေတုန်း လုပ်ရတာ — upgrade ကိုယ်တိုင်က outage မဖြစ်အောင် သတိထားရတယ်။ ပြင်ဆင်မှုကို launch မတိုင်ခင် လုပ်ထားတာက country rollout ရဲ့ အကျိုးပဲ — Japan က နောက်မှ ဖွင့်လို့ ပြင်ဆင်ချိန် ရတယ်။",
+        "Load balancer ကို GCLB ဆီ ပြောင်းတယ်။ SYN flood attack တစ်ခုကလည်း ဒီပြောင်းလဲမှုကို အရှိန်မြှင့်ပေးတယ် — edge network အကြီးကြီးက attack traffic ကို စုပ်ယူနိုင်တယ်။ ပြောင်းပြီးတော့ demand အမှန် ပေါ်လာပြီး နောက်ထပ် cascading failure ကို ကိုင်တွယ်ရသေးတယ် — retry တွေ၊ backend timeout တွေ ပြင်ရတယ်။",
+        "Country rollout ကို ထိန်းပြီး ဖွင့်တယ် — တစ်နိုင်ငံချင်း ဖွင့်ပြီး စနစ် ခံနိုင်လား ကြည့်တယ်။ ဒါက canary release ရဲ့ အကြီးစား ပုံစံပဲ — Harry ရဲ့ 'traffic 100% ကို တစ်ခါတည်း မပြောင်းနဲ့' ဆိုတဲ့ စည်းကမ်းနဲ့ အတူတူပဲ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေကို ကြည့်ပါ — target 1X၊ worst case 5X၊ တကယ် 50X။ Load test 5X အထိ လုပ်ထားတာတောင် ၁၀ ဆ လိုနေသေးတယ်။ ဒါက 'load test မလုပ်လို့' မဟုတ်ဘူး — viral product ရဲ့ demand က ခန့်မှန်းလို့ မရအောင် ခုန်တက်နိုင်တယ်။ သင်ခန်းစာက ခန့်မှန်းချက် မှန်အောင် လုပ်ဖို့ မဟုတ်ဘူး (မဖြစ်နိုင်ဘူး)၊ ခန့်မှန်းချက် လွဲရင် မြန်မြန် scale လုပ်နိုင်တဲ့ architecture နဲ့ process ရှိဖို့ပဲ။",
+        "Stateless app tier ရဲ့ တန်ဖိုးက ဒီမှာ ရှင်းတယ် — app server မှာ session/state မရှိလို့ node ထပ်ထည့်ရုံနဲ့ capacity တက်တယ်။ Session က server memory ထဲမှာ ရှိခဲ့ရင် node ထပ်ထည့်တာက login ပြဿနာ ဖြစ်စေပြီး scale လုပ်လို့ မရဘူး။ Week 18 ရဲ့ အဓိက သင်ခန်းစာ — stateless ဖြစ်အောင် design လုပ်ထားတာက scale လုပ်ခွင့်ကို ကြိုဝယ်ထားတာပဲ။",
+        "Trade-off တွေလည်း ရှိတယ် — capacity အပို ထားရင် ပိုက်ဆံ ကုန်တယ်၊ ဒါပေမယ့် မထားရင် launch day မှာ ကျတယ်။ Country rollout နှေးရင် user တွေ စိတ်ဆိုးတယ်၊ ဒါပေမယ့် အကုန် တစ်ခါတည်း ဖွင့်ရင် စနစ် ပြိုကျတယ်။ Retry လုပ်ရင် ယာယီ error ကို ကျော်နိုင်တယ်၊ ဒါပေမယ့် overload အချိန်မှာ retry က စနစ်ကို သတ်တယ်။ အဖြေတိုင်းမှာ ဈေးနှုန်း ရှိတယ် — Harry ရဲ့ 'trade-off ကို နံပါတ်နဲ့ တွက်ပါ' ဆိုတာပဲ။",
+        "Failure mode — database က နောက်ဆုံး bottleneck ဖြစ်တတ်တယ်။ App ကို ၁၀၀ ဆ တိုးလို့ရပေမယ့် database တစ်ခုတည်းက write အားလုံးကို လက်ခံရတယ်။ Pokémon GO မှာ Datastore က managed service ဖြစ်ပြီး Google က scale လုပ်ပေးလို့ ကံကောင်းတယ်။ ကိုယ်တိုင် ထိန်းတဲ့ MySQL တစ်လုံးတည်းဆိုရင် ဒီ launch က လုံးဝ ရပ်သွားမယ်။ Managed service ရွေးတာက scaling ပြဿနာရဲ့ အချို့ကို provider ဆီ လွှဲလိုက်တာပဲ — ဈေးနှုန်းက ပိုက်ဆံနဲ့ lock-in ပဲ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က တစ်ခုတည်း မဟုတ်ဘူး — demand က ခန့်မှန်းချက်ရဲ့ ၁၀ ဆ ဖြစ်တာ၊ အလွှာတိုင်းမှာ bottleneck ပေါ်လာတာ၊ retry တွေက overload ကို ပွားစေတာ၊ quota limit တွေ ထိတာ။ ဒါက scaling incident ရဲ့ သဘာဝပဲ — ပြဿနာတစ်ခုကို ပြင်လိုက်ရင် နောက်တစ်ခု ပေါ်လာတယ်။",
+        "သင်ခန်းစာတွေ — ၁) ခန့်မှန်းချက် လွဲနိုင်တယ်၊ architecture က လွဲတာကို ခံနိုင်ရမယ်။ ၂) Stateless app tier က horizontal scaling ရဲ့ precondition ပဲ။ ၃) Bottleneck က ရွေ့တယ် — app ပြီးရင် DB၊ DB ပြီးရင် LB၊ LB ပြီးရင် quota။ ၄) Retry ကို bounded လုပ်ပါ၊ overload အချိန်မှာ retry က အဆိပ်ပဲ။ ၅) Rollout ကို ထိန်းပါ — country-by-country/canary က traffic ကို ထိန်းချုပ်တဲ့ ကိရိယာပဲ။ ၆) Dashboard မှာ မြင်ရတဲ့ traffic က demand အမှန် မဟုတ်နိုင်ဘူး — ပစ်ချနေရင် demand က ဖုံးနေတယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း app က stateless လား၊ server တစ်လုံး ထပ်ထည့်ရင် session ပြဿနာ ဖြစ်မလား?' — scale လုပ်ခွင့် ရှိမရှိကို ဆုံးဖြတ်တဲ့ မေးခွန်းပဲ။",
+        "'Traffic ၁၀ ဆ တက်လာရင် ဘယ်အလွှာ အရင် ကျမလဲ၊ နံပါတ်နဲ့ ပြောပြ' — bottleneck ကို ကြိုမြင်နိုင်လား စစ်တာပဲ။",
+        "'Retry policy က ဘာလဲ၊ overload အချိန်မှာ retry က စနစ်ကို ကယ်မလား သတ်မလား?' — retry storm ကို စဉ်းစားမိလား။",
+        "'Dashboard မှာ မြင်ရတဲ့ traffic က တကယ့် demand လား၊ ပစ်ချနေတာတွေ ရှိလား?' — မမြင်ရတဲ့ demand ကို သတိထားမိလား။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Safe Route VPN မှာ ဒီ scale က မရှိသေးဘူး၊ ဒါပေမယ့် ပုံစံက အတူတူပဲ။ တစ်နေ့ user တွေ ရုတ်တရက် ၁၀ ဆ တက်လာရင် (ဥပမာ — social media မှာ viral ဖြစ်သွားရင်) Singapore VPS တစ်လုံးက ခံနိုင်မလား။ Bandwidth limit၊ CPU၊ connection အရေအတွက် — ဘယ်ဟာ အရင် ပြည့်မလဲ။ ဒါကို ကြိုတွက်ထားတာက Pokémon GO သင်ခန်းစာရဲ့ ကိုယ့်အရွယ် version ပဲ။",
+        "Subscription service က stateless ဖြစ်လား ဆိုတာလည်း ဆိုင်တယ် — Vercel rewrite frontend နဲ့ Singapore VPS က subscription key ထုတ်ပေးတဲ့ စနစ်မှာ server တစ်လုံး ထပ်ထည့်ရင် key တွေ အလုပ်လုပ်သေးလား။ State က တစ်နေရာတည်းမှာ ရှိရင် အဲဒါက bottleneck နဲ့ SPOF နှစ်ခုလုံး ဖြစ်တယ်။",
+        "School system မှာလည်း — exam result ထွက်တဲ့နေ့၊ timetable ပြောင်းတဲ့နေ့မှာ teacher/student တွေ တစ်ပြိုင်နက် ဝင်ကြည့်ရင် Apps Script quota၊ Sheets limit ထိနိုင်တယ်။ Peak ကို ကြိုသိပြီး cache လုပ်တာ၊ အချိန်ခွဲတာတွေက ဒီ case ရဲ့ သေးငယ်တဲ့ version ပဲ။ Scale ဆိုတာ company အကြီးကြီးတွေရဲ့ ပြဿနာ မဟုတ်ဘူး — 'ပုံမှန်ထက် များတဲ့နေ့' တိုင်းရဲ့ ပြဿနာပဲ။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Traffic Estimation",
+      "question": "Target 1X၊ worst case 5X အထိ load test လုပ်ထားတယ်၊ တကယ် 50X လာတယ်။ အဓိက သင်ခန်းစာက?",
+      "options": [
+        "Load test ကို 100X အထိ လုပ်ထားရင် ပြဿနာ လုံးဝ မဖြစ်မှာ",
+        "Scale လုပ်နိုင်တဲ့ architecture လိုတာ",
+        "Worst case ကို 50X လို့ တွက်ထားရင် traffic က နည်းသွားမှာ",
+        "Launch ကို ရပ်လိုက်ရင် user တွေ စိတ်မဆိုးဘဲ စောင့်နေမှာ"
+      ],
+      "answer": 1,
+      "explain": "ခန့်မှန်းချက် မှန်ဖို့ မဟုတ်ဘူး၊ လွဲရင် တုံ့ပြန်နိုင်ဖို့ပါ။",
+      "optionExplains": [
+        "100X test က ကုန်ကျပြီး တကယ် ပုံစံနဲ့ ကွာနိုင်တယ်။ သိထားတဲ့ peak ရှိတဲ့ case မှာတော့ အဲဒီအထိ test လုပ်တာ တန်တယ်။",
+        "50X က worst case ရဲ့ ၁၀ ဆ ဖြစ်ပြီး ပြင်ဆင်မှု ရှိပေမယ့် မလောက်ခဲ့ဘူး။",
+        "တွက်ချက်မှုက demand ကို မပြောင်းဘူး။ Capacity ကြိုဝယ်တဲ့ ဆုံးဖြတ်ချက်မှာတော့ ခန့်မှန်းချက် အရေးကြီးတယ်။",
+        "Launch ရပ်တာက momentum ကို ပျောက်စေတယ်။ Data ပျက်နိုင်တဲ့ အန္တရာယ် ရှိရင်တော့ ရပ်တာ မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Load Testing Limits",
+      "question": "5X load test အောင်မြင်ထားပေမယ့် launch မှာ 50X မှာ ကျတယ်။ Load test က အသုံးမဝင်ဘူးလား?",
+      "options": [
+        "အသုံးဝင်တယ် — test အောင်ရင် production မှာ မကျတော့လို့",
+        "အသုံးမဝင်ဘူး — cloud က အလိုအလျောက် scale ဖြစ်လို့",
+        "အသုံးဝင်တယ် — ပြဿနာတွေကို ကြိုဖမ်းနိုင်လို့",
+        "အသုံးမဝင်ဘူး — တကယ် traffic ကို အတိအကျ မတုပနိုင်လို့"
+      ],
+      "answer": 2,
+      "explain": "Load test က အာမခံချက် မဟုတ်ဘူး၊ ပြင်ဆင်မှုပါ။",
+      "optionExplains": [
+        "Test အောင်တာက test လုပ်တဲ့ ပမာဏအထိပဲ ပြောတယ်။ Traffic က test အတွင်း ရှိတဲ့ case မှာတော့ ယုံကြည်နိုင်တယ်။",
+        "Cloud မှာ quota/limit ရှိတယ်။ Autoscaling config မှန်တဲ့ case မှာတော့ အလိုအလျောက် တက်နိုင်တယ်။",
+        "Test က bottleneck တွေကို ကြိုပြပြီး ဘယ်အလွှာ အရင် ကျမလဲ သိရတယ်။",
+        "အတိအကျ မတုပနိုင်ပေမယ့် အစိတ်အပိုင်းတွေကို စစ်နိုင်တယ်။ Test က production နဲ့ လုံးဝ ကွာတဲ့ case မှာတော့ တန်ဖိုး နည်းတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Stateless Scaling",
+      "question": "App server ၁၀ လုံး ထပ်ထည့်လိုက်တော့ capacity တက်လာတယ်၊ login ပြဿနာ မဖြစ်ဘူး။ ဘာကြောင့်လဲ?",
+      "options": [
+        "App က stateless ဖြစ်ပြီး session က shared store မှာ ရှိလို့",
+        "Database က session ကို အလိုအလျောက် server တိုင်းဆီ ကူးပေးလို့",
+        "Server တွေက အရမ်း ကြီးလို့ session ကို အကုန် သိမ်းနိုင်လို့",
+        "User တွေက login ပြန်ဝင်ဖို့ စိတ်ရှည်ပြီး complaint မတက်လို့"
+      ],
+      "answer": 0,
+      "explain": "Stateless design က scale လုပ်ခွင့်ကို ကြိုဝယ်ထားတာပါ။",
+      "optionExplains": [
+        "Server တွေ အစားထိုးလို့ရပြီး request က ဘယ်ဆီ သွားသွား အလုပ်လုပ်တယ်။",
+        "DB က session ကူးပေးတာ မဟုတ်ဘူး၊ app က shared store ကို သုံးတာပါ။ Replication case မှာတော့ data ကူးတယ်။",
+        "Size က session ပြဿနာကို မဖြေရှင်းဘူး။ Single server case မှာတော့ ကြီးတာက ကူတယ်။",
+        "User စိတ်ရှည်တာက design မဟုတ်ဘူး။ Internal tool case မှာတော့ ခဏ သည်းခံနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Bottleneck Shift",
+      "question": "App node ကို ၁၀ ဆ တိုးလိုက်တော့ app CPU ကျသွားပေမယ့် site က နှေးနေဆဲပဲ။ နောက် စစ်ရမှာက?",
+      "options": [
+        "App node ကို နောက်ထပ် ၁၀ ဆ တိုးပြီး capacity ကို ထပ်မြှင့်တာ",
+        "User phone တွေက နှေးလို့ app ကို ပိုပေါ့အောင် ပြင်တာ",
+        "DNS ကို ပြောင်းပြီး traffic ကို တခြား region ဆီ ပို့တာ",
+        "Database/LB/quota အလွှာတွေမှာ bottleneck ရွေ့သွားလား စစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Bottleneck က ရွေ့သွားတယ် — အလွှာတိုင်းကို တိုင်းရတယ်။",
+      "optionExplains": [
+        "App CPU ကျပြီးသားမို့ ထပ်တိုးတာ အကျိုး နည်းတယ်။ App က bottleneck ဖြစ်နေဆဲ case မှာတော့ တိုးရတယ်။",
+        "Phone က server latency ကို မရှင်းဘူး။ Client-side နှေးတဲ့ case မှာတော့ app ပြင်ရတယ်။",
+        "Region ပြောင်းတာက ပြဿနာကို ရွှေ့ရုံပါ။ Region တစ်ခု ပြည့်တဲ့ case မှာတော့ ခွဲပို့တာ တန်တယ်။",
+        "App ကို scale လုပ်ရင် DB က ၁၀ ဆ load ရပြီး နောက် bottleneck ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Load Balancer Bottleneck",
+      "question": "Regional NLB နောက်က nginx proxy pod တွေက ပြည့်လာပြီး SSL round trip နှစ်ခါ လိုတယ်။ GCLB ပြောင်းတာ ဘာလို့ ကူတာလဲ?",
+      "options": [
+        "L7 က L4 ထက် အမြဲ ပိုမြန်လို့ latency က ကျသွားလို့",
+        "Global LB က traffic ကို လျှော့ချပြီး user တွေကို စောင့်ခိုင်းလို့",
+        "Edge မှာ လက်ခံပြီး proxy bottleneck ဖယ်လို့",
+        "GCLB က database ကို အလိုအလျောက် scale လုပ်ပေးလို့"
+      ],
+      "answer": 2,
+      "explain": "LB အလွှာကိုယ်တိုင်က bottleneck ဖြစ်လာနိုင်တယ်။",
+      "optionExplains": [
+        "L7 က အမြဲ မမြန်ဘူး၊ အလုပ်ပို လုပ်ရတယ်။ HTTP routing လိုတဲ့ case မှာတော့ L7 က တန်တယ်။",
+        "LB က demand ကို မလျှော့ဘူး။ Load shedding case မှာတော့ တမင် ငြင်းရတယ်။",
+        "Edge မှာ လက်ခံတာက connection ပမာဏကို ပိုခံနိုင်တယ်။",
+        "LB က DB ကို scale မလုပ်ဘူး။ Managed DB case မှာတော့ provider က scale လုပ်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Retry Storm",
+      "question": "Backend တွေ နှေးလာတော့ LB က GET တွေကို retry လုပ်တယ်၊ ပိုနှေးလာတယ်။ အရင်းက?",
+      "options": [
+        "LB က cache မရှိလို့ request တိုင်းကို ပြန်ပို့နေတာ",
+        "Retry က load ကို ပွားစေပြီး cascading failure ဖြစ်တာ",
+        "GET request က အမြဲ အန္တရာယ်ရှိပြီး ပိတ်ထားသင့်တာ",
+        "Backend က retry ကို မြင်ပြီး တမင် နှေးသွားတာ"
+      ],
+      "answer": 1,
+      "explain": "Overload အချိန်မှာ retry က အဆိပ်ပါ။",
+      "optionExplains": [
+        "Cache မရှိတာက load ကို တိုးပေမယ့် လည်ပတ်မှုရဲ့ အရင်း မဟုတ်ဘူး။ Static content case မှာတော့ cache က အဖြေပါ။",
+        "နှေးတာ → retry → load တက် → ပိုနှေး ဆိုတဲ့ လည်ပတ်မှု ဖြစ်တယ်။",
+        "GET က idempotent ဖြစ်လို့ retry လုပ်လို့ ရတယ်။ Overload မဟုတ်တဲ့ glitch case မှာ retry က ကယ်တယ်။",
+        "Backend က တမင် မနှေးဘူး၊ load ကြောင့် နှေးတာ။ Throttling config case မှာတော့ တမင် နှေးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Hidden Demand",
+      "question": "Capacity ဖွင့်လိုက်မှ demand က အရင်မြင်ရတာထက် 200% ပိုများတာ တွေ့ရတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "User တွေက capacity ဖွင့်တာ သိပြီး ရုတ်တရက် ပိုသုံးလာတာ",
+        "Dashboard က မှားတွက်ပြီး demand ကို နည်းအောင် ပြနေတာ",
+        "Japan launch ကြောင့် user အသစ်တွေ တစ်ပြိုင်နက် ဝင်လာတာ",
+        "Request ပစ်ချနေလို့ demand အမှန် မမြင်ရတာ"
+      ],
+      "answer": 3,
+      "explain": "စနစ် ကျဉ်းနေရင် ပစ်ချနေတဲ့ demand က ဖုံးနေတယ်။",
+      "optionExplains": [
+        "User အပြုအမူ ပြောင်းတာက အနည်းငယ် ဖြစ်နိုင်ပေမယ့် 200% ကို မရှင်းဘူး။ Marketing launch case မှာတော့ demand တကယ် တက်တယ်။",
+        "Dashboard မှားတာလည်း ဖြစ်နိုင်ပေမယ့် အရင်းက ပစ်ချတာပါ။ Metric bug case မှာတော့ dashboard ကို စစ်ရတယ်။",
+        "Country အသစ်က demand တိုးစေပေမယ့် ဒီ တွေ့ရှိမှုက capacity ဖွင့်ချိန်မှာ ဖြစ်တာပါ။ Rollout case မှာတော့ ဒါက အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+        "အောင်မြင်တဲ့ request ပဲ မြင်ရပြီး ပစ်ချခံရတာတွေက မပေါ်ဘူး။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Cloud Limits",
+      "question": "Node ထပ်ထည့်ဖို့ ကြိုးစားတော့ quota ပြည့်နေတယ်။ Cloud က အကန့်အသတ်မဲ့ မဟုတ်ဘူးဆိုတာ ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "Quota/limit တွေကို ကြိုမြှင့်ထားဖို့ လိုတာ",
+        "Quota က ပိုက်ဆံ ပေးရုံနဲ့ ချက်ချင်း ပျောက်သွားတာ",
+        "Limit က user အရေအတွက်ပဲ ဖြစ်ပြီး node နဲ့ မဆိုင်တာ",
+        "Cloud က server ကို လုံးဝ ထပ်မပေးဘဲ ပိတ်ထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Cloud မှာတောင် capacity က ကြိုစီစဉ်ရတယ်။",
+      "optionExplains": [
+        "Japan launch အတွက် GKE upgrade လုပ်ရတာက node limit ကြောင့်ပါ။",
+        "Quota တိုးတာက အချိန်/ခွင့်ပြုချက် လိုနိုင်တယ်။ Billing limit case မှာတော့ ပိုက်ဆံက အဖြေ ဖြစ်နိုင်တယ်။",
+        "Limit က အလွှာတိုင်းမှာ ရှိတယ်။ User-based pricing case မှာတော့ user အရေအတွက်က အဓိကပါ။",
+        "Provider က capacity ပေးတယ်၊ limit က ကြိုသတ်မှတ်ထားတာပါ။ Region capacity ပြည့်တဲ့ case မှာတော့ တကယ် မရနိုင်ဘူး။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Vertical vs Horizontal",
+      "question": "50X traffic အတွက် server ကို အကြီးဆုံး machine ကို ပြောင်းဖို့ အကြံပေးတယ်။ ဘာလို့ မလောက်တာလဲ?",
+      "options": [
+        "အကြီးဆုံး machine တောင် ceiling ရှိပြီး 50X ကို မခံနိုင်လို့",
+        "Horizontal က အမြဲ ဈေးသက်သာပြီး vertical က အမြဲ ဈေးကြီးလို့",
+        "Vertical scaling က database ကို ပျက်စေပြီး data ပျောက်လို့",
+        "ကြီးတဲ့ machine က ပိုနှေးပြီး latency က တက်သွားလို့"
+      ],
+      "answer": 0,
+      "explain": "50X က horizontal scaling ပဲ လမ်းရှိတယ်။",
+      "optionExplains": [
+        "Machine တစ်လုံးရဲ့ အကန့်အသတ်က 50X ကို မရောက်ဘူး။",
+        "ဈေးနှုန်းက case အလိုက် ကွာတယ်။ Small scale မှာတော့ vertical က သက်သာနိုင်တယ်။",
+        "Vertical က data ကို မပျက်စေဘူး။ Migration case မှာတော့ downtime စဉ်းစားရတယ်။",
+        "ကြီးတဲ့ machine က ပုံမှန် ပိုမြန်တယ်။ Single-thread bottleneck case မှာတော့ မကူနိုင်ဘူး။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Rollout Control",
+      "question": "Country-by-country rollout ကို နှေးနှေး လုပ်တာက ဘာအတွက် အသုံးဝင်တာလဲ?",
+      "options": [
+        "ဘာသာစကား ဘာသာပြန်ဖို့ အချိန် ရအောင် လုပ်တာ",
+        "Server ဈေးက country အလိုက် ကွာလို့ သက်သာအောင် လုပ်တာ",
+        "Marketing အတွက် လူတွေ စောင့်ရအောင် တမင် နှေးတာ",
+        "Traffic အရှိန်ကို ထိန်းပြီး စနစ် ခံနိုင်လား ကြည့်ဖို့"
+      ],
+      "answer": 3,
+      "explain": "Rollout ထိန်းတာက canary ရဲ့ အကြီးစား ပုံစံပါ။",
+      "optionExplains": [
+        "Localization ကလည်း အကြောင်းရင်း ဖြစ်နိုင်ပေမယ့် ဒီ case မှာ capacity က အဓိကပါ။ ဘာသာစကား လိုတဲ့ launch မှာ ဒါက သက်ဆိုင်တယ်။",
+        "ဈေးနှုန်းက အဓိက မဟုတ်ဘူး။ Region pricing case မှာတော့ စဉ်းစားရတယ်။",
+        "Marketing က အကျိုးဆက် ဖြစ်နိုင်ပေမယ့် engineering အကြောင်းရင်း မဟုတ်ဘူး။ Hype launch case မှာတော့ တမင် နှေးနိုင်တယ်။",
+        "Demand ကို မလျှော့ဘဲ ဝင်လာတဲ့ အရှိန်ကို ထိန်းတယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Scaling Myth",
+      "question": "Autoscaling ဖွင့်ထားတယ်၊ ဒါပေမယ့် DB က တစ်ခုတည်း၊ quota က နိမ့်နေတယ်။ Traffic ၁၀ ဆ တက်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Autoscaling က DB ကိုပါ အလိုအလျောက် ခွဲပေးမယ်",
+        "App က တက်လာပေမယ့် DB/quota မှာ ပိတ်ပြီး ကျမယ်",
+        "Traffic က autoscaling ကို မြင်ပြီး အလိုအလျောက် ကျသွားမယ်",
+        "အကုန် အလိုအလျောက် scale ဖြစ်ပြီး ပြဿနာ မရှိဘူး"
+      ],
+      "answer": 1,
+      "explain": "Autoscaling က အလွှာတစ်ခုကိုပဲ ကူတယ်။",
+      "optionExplains": [
+        "Managed DB က scale လုပ်နိုင်ပေမယ့် autoscaling ကိုယ်တိုင်က မလုပ်ဘူး။ Managed service case မှာ provider က လုပ်တယ်။",
+        "Bottleneck က DB/quota ဆီ ရွေ့သွားပြီး အဲဒီမှာ ကျတယ်။",
+        "Demand က စနစ်ကို မကြည့်ဘူး။ Load shedding case မှာတော့ တမင် လျှော့ရတယ်။",
+        "အလွှာတိုင်း ပြင်ထားတဲ့ case မှာတော့ အလိုအလျောက် scale ဖြစ်နိုင်တယ်။ ဒီမှာက DB/quota က ပိတ်နေတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Session Problem",
+      "question": "Session ကို server memory မှာ ထားတဲ့ app ကို server ၃ လုံး ထားလိုက်တော့ user တွေ login ပြုတ်ကျတယ်။ Fix ရွေးချယ်မှုက?",
+      "options": [
+        "Login session ကို ပိုရှည်အောင် လုပ်ပြီး ပြုတ်ကျတာ လျှော့တာ",
+        "Sticky session ဖွင့်ပြီး user ကို server တစ်ခုတည်းမှာ ကပ်ထားတာ",
+        "Shared session store (Redis) သုံးတာ",
+        "Server ကို တစ်လုံးတည်း ပြန်ထားပြီး capacity ကို စွန့်တာ"
+      ],
+      "answer": 2,
+      "explain": "Shared store က stateless design ကို ထိန်းတယ်။",
+      "optionExplains": [
+        "Session ရှည်တာက ပြုတ်ကျတဲ့ အကြိမ်ကို လျှော့ရုံပါ။ Session သက်တမ်း တိုတဲ့ ပြဿနာမှာတော့ ဒါက အဖြေပါ။",
+        "Sticky က အလုပ်လုပ်ပေမယ့် server ကျရင် session ပျောက်ပြီး load မညီဘူး။ ယာယီ fix အနေနဲ့ကတော့ sticky က မြန်တယ်။",
+        "ဘယ် server ဆီ ရောက်ရောက် session ကို တွေ့ပြီး တစ်လုံး ကျလည်း မပျောက်ဘူး။",
+        "တစ်လုံးတည်းက SPOF ဖြစ်တယ်။ Traffic နည်းတဲ့ internal app မှာတော့ လုံလောက်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Shared State Files",
+      "question": "Upload file ကို app server local disk မှာ ထားတယ်၊ server ၃ လုံး ဖြစ်လာတော့ file တချို့ မတွေ့ဘူး။ အရင်းနဲ့ fix က?",
+      "options": [
+        "File က ပျက်သွားလို့ backup ကနေ restore လုပ်ရမယ်",
+        "Disk က ပြည့်လို့ file တွေကို အလိုအလျောက် ဖျက်နေတာ",
+        "LB က file request ကို မှားပို့နေလို့ routing ပြင်ရမယ်",
+        "Shared/object storage သုံးရမယ်"
+      ],
+      "answer": 3,
+      "explain": "Local disk က state ပါ — scale လုပ်ရင် ပြဿနာ ဖြစ်တယ်။",
+      "optionExplains": [
+        "File က မပျက်ဘူး၊ တခြား server မှာ ရှိတယ်။ Disk ပျက်တဲ့ case မှာတော့ restore က အဖြေပါ။",
+        "Disk ပြည့်ရင် upload fail ဖြစ်မယ်။ Storage ပြည့်တဲ့ case မှာတော့ ရှင်းရတယ်။",
+        "Routing က ပုံမှန်ပါ၊ state က ပြဿနာပါ။ Sticky routing case မှာတော့ ယာယီ ကူနိုင်တယ်။",
+        "Upload တဲ့ server နဲ့ တောင်းတဲ့ server ကွာရင် file မရှိဘူး။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Graceful Degradation",
+      "question": "Overload မှာ core gameplay ကို ထိန်းဖို့ အရေးမကြီးတဲ့ feature တွေ ပိတ်တယ်။ Trade-off က?",
+      "options": [
+        "အချို့ feature မရပေမယ့် အကုန် ကျတာထက် ကောင်းတာ",
+        "Core ကို ပိတ်ပြီး feature တွေကို ထိန်းတာက ပိုကောင်းတာ",
+        "Feature ပိတ်ရင် database load က အမြဲ နှစ်ဆ တက်လာတာ",
+        "Feature ပိတ်တာက user ကို စိတ်ဆိုးစေပြီး အကျိုး မရှိတာ"
+      ],
+      "answer": 0,
+      "explain": "အရေးကြီးတာကို ကာကွယ်ပြီး အရေးမကြီးတာကို စွန့်တာပါ။",
+      "optionExplains": [
+        "အကုန် ကျတာထက် အချို့ မရတာက user အတွက် ကောင်းတယ်။",
+        "Core က အဓိက တန်ဖိုးပါ။ Feature က ဝင်ငွေ အဓိက ဖြစ်တဲ့ case မှာတော့ ဦးစားပေး ကွာနိုင်တယ်။",
+        "Load က ကျသွားတတ်တယ်။ Feature ပိတ်တာက retry ဖြစ်စေတဲ့ case မှာတော့ load တက်နိုင်တယ်။",
+        "User စိတ်ဆိုးနိုင်ပေမယ့် အကုန် ကျတာက ပိုဆိုးတယ်။ Feature က အရေးကြီးတဲ့ case မှာတော့ ပိတ်တာ မှားနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Capacity Math",
+      "question": "Server တစ်လုံး 200 rps၊ traffic 5,000 rps။ Headroom ပါပြီး တစ်လုံး ကျတာကို ခံနိုင်အောင် အနည်းဆုံး ဘယ်နှလုံး လိုလဲ?",
+      "options": [
+        "50 လုံး — headroom အတွက် နှစ်ဆ အမြဲ ထားရလို့",
+        "25 လုံး — 5,000÷200=25 ဖြစ်လို့ အတိအကျ လုံလောက်တယ်",
+        "26 လုံး — 25 လုံးက အတိအကျပဲ ဖြစ်လို့ အပို တစ်လုံး လိုတယ်",
+        "10 လုံး — LB က traffic ကို ချုံ့ပေးလို့ လုံလောက်တယ်"
+      ],
+      "answer": 2,
+      "explain": "အတိအကျ capacity က တစ်လုံး ကျတာကို မခံနိုင်ဘူး။",
+      "optionExplains": [
+        "နှစ်ဆက အများကြီး ပိုတယ်။ Peak က နှစ်ဆ တက်တဲ့ case မှာတော့ လိုနိုင်တယ်။",
+        "25 က headroom မရှိဘူး။ တစ်လုံး မကျတာ သေချာတဲ့ case မှာတော့ လုံလောက်တယ်။",
+        "26 လုံးမှာ တစ်လုံး ကျရင် 25 လုံး ကျန်ပြီး 5,000 ကို ခံနိုင်တယ်။",
+        "LB က traffic ကို မချုံ့ဘူး။ Cache ရှိတဲ့ case မှာတော့ origin load ကျတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Exact Capacity Risk",
+      "question": "Server 25 လုံး အတိအကျ ထားပြီး တစ်လုံး ကျသွားတယ်၊ traffic 5,000 rps ပဲ။ ဘာဖြစ်မလဲ?",
+      "options": [
+        "LB က traffic ကို 4,800 ကို လျှော့ပြီး စနစ်က တည်ငြိမ်နေမယ်",
+        "Capacity 4,800 ပဲ ကျန်ပြီး overload ဖြစ်မယ်",
+        "ကျန်တဲ့ server တွေက အလိုအလျောက် မြန်လာပြီး ခံနိုင်မယ်",
+        "User တွေက နှေးတာကို သတိမထားမိဘဲ ဆက်သုံးနေမယ်"
+      ],
+      "answer": 1,
+      "explain": "Headroom မရှိရင် cascading failure ဖြစ်တယ်။",
+      "optionExplains": [
+        "Load shedding လုပ်ထားရင် တည်ငြိမ်နိုင်တယ်။ အဲဒီ mechanism မရှိတဲ့ ဒီ case မှာတော့ ကျတယ်။",
+        "လိုအပ်ချက်ထက် နည်းသွားပြီး queue/retry က ပိုဆိုးစေတယ်။",
+        "Server က အလိုအလျောက် မမြန်ဘူး။ Autoscaling ရှိရင်တော့ အသစ် တက်လာနိုင်တယ်။",
+        "နှေးတာက timeout အထိ ဖြစ်လာမယ်။ Latency အနည်းငယ် တက်တဲ့ case မှာတော့ သတိမထားမိနိုင်ဘူး။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Managed DB Tradeoff",
+      "question": "Cloud Datastore လို managed DB သုံးတာရဲ့ အဓိက trade-off က?",
+      "options": [
+        "ကိုယ်တိုင် ထိန်းတာထက် အမြဲ နှေးပြီး scale မဖြစ်တာ",
+        "Scaling ကို provider က လုပ်ပေးပေမယ့် cost/lock-in ရှိတာ",
+        "Managed DB သုံးရင် app ကို stateless လုပ်စရာ မလိုတာ",
+        "Managed DB က အခမဲ့ ဖြစ်ပြီး backup လုံးဝ မလိုတာ"
+      ],
+      "answer": 1,
+      "explain": "Managed service က scaling ပြဿနာရဲ့ အချို့ကို လွှဲလိုက်တာပါ။",
+      "optionExplains": [
+        "Managed က ပုံမှန် scale ဖြစ်တယ်။ ကိုယ်တိုင် tune လုပ်ထားတဲ့ DB case မှာတော့ ပိုမြန်နိုင်တယ်။",
+        "Provider က scale လုပ်ပေးလို့ launch ကို ကယ်ခဲ့ပေမယ့် ဈေးနှုန်း ရှိတယ်။",
+        "App stateless က သီးခြား လိုအပ်ချက်ပါ။ Single server case မှာတော့ stateful က ရနိုင်တယ်။",
+        "Managed က ပိုက်ဆံ ကုန်ပြီး backup စဉ်းစားရသေးတယ်။ Free tier case မှာတော့ အခမဲ့ ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Bounded Retry",
+      "question": "Overload မှာ retry policy အကောင်းဆုံးက ဘယ်ဟာလဲ?",
+      "options": [
+        "အကြိမ်ရေ ကန့်သတ်ပြီး backoff/jitter နဲ့ retry လုပ်တာ",
+        "Retry ကို ချက်ချင်း ၁၀ ခါ လုပ်ပြီး မြန်မြန် အောင်မြင်စေတာ",
+        "အောင်မြင်တဲ့အထိ အကန့်အသတ်မဲ့ retry လုပ်တာ",
+        "Retry ကို လုံးဝ ပိတ်ပြီး error ကို တန်းပြတာ"
+      ],
+      "answer": 0,
+      "explain": "Bounded retry + backoff က စံနည်းပါ။",
+      "optionExplains": [
+        "ယာယီ error ကို ကျော်နိုင်ပြီး overload ကို မပွားစေဘူး။",
+        "ချက်ချင်း အများကြီး retry က load ကို ပေါက်ကွဲစေတယ်။ Glitch ခဏပဲ ဖြစ်တဲ့ case မှာတော့ တစ်ခါ retry က ကူတယ်။",
+        "အကန့်အသတ်မဲ့က retry storm ဖြစ်စေတယ်။ အရေးကြီး payment လို case မှာတော့ queue နဲ့ retry လုပ်ရတယ်။",
+        "လုံးဝ ပိတ်ရင် ယာယီ glitch ကိုတောင် မကျော်နိုင်ဘူး။ Overload ပြင်းတဲ့ case မှာတော့ ပိတ်တာ မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Diagnosis CPU",
+      "question": "Site နှေးနေတယ်၊ app CPU 30% ပဲ ရှိတယ်။ App node ထပ်ထည့်တာ ဘာလို့ အဖြေ မဟုတ်နိုင်တာလဲ?",
+      "options": [
+        "CPU 30% က အမြဲ ပြည့်နေတာမို့ node ထပ်ထည့်လည်း မရလို့",
+        "App node ထပ်ထည့်ရင် CPU က ပိုတက်ပြီး site ပိုနှေးလို့",
+        "Site နှေးတာက user phone ကြောင့်ပဲ ဖြစ်ပြီး server နဲ့ မဆိုင်လို့",
+        "Bottleneck က DB/LB/quota လို တခြားအလွှာမှာ ရှိနိုင်လို့"
+      ],
+      "answer": 3,
+      "explain": "CPU နိမ့်နေရင် app က bottleneck မဟုတ်ဘူး။",
+      "optionExplains": [
+        "30% က ပြည့်တာ မဟုတ်ဘူး။ CPU 95% case မှာတော့ node ထပ်ထည့်တာ အဖြေပါ။",
+        "Node ထပ်ထည့်တာက load ကို ခွဲပေးတယ်။ DB က bottleneck ဖြစ်ရင်တော့ DB load ပိုတက်နိုင်တယ်။",
+        "Phone ကလည်း နှေးနိုင်ပေမယ့် server metric ကို အရင် စစ်ရတယ်။ Client ပြဿနာ case မှာတော့ phone က အဖြေပါ။",
+        "အလွှာတိုင်းကို တိုင်းကြည့်မှ ဘယ်မှာ ပိတ်နေလဲ သိရတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Sticky vs Shared",
+      "question": "Session အတွက် sticky နဲ့ shared store မှာ scale လုပ်ရ ပိုကောင်းတာက ဘယ်ဟာလဲ၊ ဘာလို့လဲ?",
+      "options": [
+        "နှစ်ခုလုံး အတူတူပဲ — load လည်း ညီပြီး session လည်း မပျောက်လို့",
+        "Session မလိုဘူး — login ကို request တိုင်းမှာ ပြန်လုပ်လို့ရလို့",
+        "Shared store — server ကျလည်း session မပျောက်လို့",
+        "Sticky — ရိုးရှင်းပြီး server ကျလည်း session ကျန်လို့"
+      ],
+      "answer": 2,
+      "explain": "Shared store က stateless design ကို ထိန်းတယ်။",
+      "optionExplains": [
+        "Load/session အပြုအမူ ကွာတယ်။ Traffic နည်းတဲ့ case မှာတော့ ကွာခြားချက် မမြင်ရနိုင်ဘူး။",
+        "Request တိုင်း login က user ကို ထိတယ်။ API key case မှာတော့ session မလိုဘူး။",
+        "Server တွေ အစားထိုးလို့ရပြီး load လည်း ညီတယ်။",
+        "Sticky က ရိုးရှင်းပေမယ့် server ကျရင် session ပျောက်တယ်။ ယာယီ fix အနေနဲ့ကတော့ sticky က မြန်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Fail Fast",
+      "question": "စနစ် မခံနိုင်တော့တဲ့အခါ request ကို ၃၀ စက္ကန့် စောင့်ခိုင်းတာနဲ့ မြန်မြန် ငြင်းတာ ဘယ်ဟာ ကောင်းလဲ?",
+      "options": [
+        "Fail fast — နှေးတာက စနစ်ကို ဆွဲချလို့",
+        "Queue ထဲ အကန့်အသတ်မဲ့ ထည့်ပြီး အစဉ်လိုက် ဖြေတာ",
+        "စောင့်ခိုင်းတာ — user က စိတ်ရှည်ပြီး နောက်ဆုံး အောင်မြင်လို့",
+        "ဘာမှ မဖြေတာ — user က အလိုအလျောက် ပြန်လာလို့"
+      ],
+      "answer": 0,
+      "explain": "နှေးတာက ငြင်းတာထက် ဆိုးတယ်။",
+      "optionExplains": [
+        "မြန်မြန် ငြင်းရင် user က နောက်မှ ပြန်လာနိုင်ပြီး စနစ် မပြိုဘူး။",
+        "Queue အကန့်အသတ်မဲ့က latency ကို ပေါက်ကွဲစေတယ်။ Bounded queue case မှာတော့ queue က အဖြေပါ။",
+        "စောင့်တာက timeout/retry ကို ဖြစ်စေတယ်။ Report လို long job case မှာတော့ စောင့်တာ လိုတယ်။",
+        "အဖြေမရှိတာက client ကို ချိတ်ထားတယ်။ UDP လို case မှာတော့ အဖြေမရှိတာ ပုံမှန် ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Estimation Honesty",
+      "question": "Traffic ခန့်မှန်းချက်ကို လုံးဝ မှန်အောင် လုပ်လို့ရလား၊ မရရင် ဘာပြင်ရမလဲ?",
+      "options": [
+        "ရတယ် — load test ကို ပိုလုပ်ပြီး model ကို ပိုကောင်းအောင် လုပ်ရင်",
+        "မရဘူး — ဒါကြောင့် launch ကို မလုပ်ဘဲ စောင့်နေရမယ်",
+        "မရဘူး — architecture က လွဲတာကို ခံနိုင်ပြီး scale လုပ်နိုင်ရမယ်",
+        "ရတယ် — worst case ကို ၁၀၀ ဆ လို့ တွက်ထားလိုက်ရင်"
+      ],
+      "answer": 2,
+      "explain": "Viral demand က ခန့်မှန်းမရဘူး။",
+      "optionExplains": [
+        "Model ကောင်းတာက ကူပေမယ့် အာမခံချက် မပေးဘူး။ တည်ငြိမ်တဲ့ B2B traffic case မှာတော့ ခန့်မှန်းလို့ရတယ်။",
+        "Launch မလုပ်တာက အဖြေ မဟုတ်ဘူး။ အန္တရာယ် အရမ်း ကြီးတဲ့ case မှာတော့ ရွှေ့ဆိုင်းတာ မှန်နိုင်တယ်။",
+        "ပြင်ဆင်မှုက ခန့်မှန်းချက် မဟုတ်ဘူး၊ တုံ့ပြန်နိုင်မှုပါ။",
+        "၁၀၀ ဆ တွက်တာက ကုန်ကျစရိတ် ပေါက်ကွဲမယ်။ သိထားတဲ့ peak ရှိရင်တော့ ကြိုဝယ်တာ တန်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Stateless Meaning",
+      "question": "Stateless app ဆိုတာ ဘာကို ဆိုလိုတာလဲ?",
+      "options": [
+        "Session ကို server memory မှာ ထားပြီး sticky သုံးတာ",
+        "App server ကိုယ်တိုင်က state မသိမ်းဘဲ shared store မှာ ထားတာ",
+        "State ကို client phone မှာပဲ ထားပြီး server က မသိတာ",
+        "Database လုံးဝ မသုံးဘဲ data ကို memory မှာပဲ ထားတာ"
+      ],
+      "answer": 1,
+      "explain": "State ကို ဖယ်တာ မဟုတ်ဘူး၊ shared နေရာကို ရွှေ့တာပါ။",
+      "optionExplains": [
+        "အဲဒါက stateful ပါ။ Single server case မှာတော့ အလုပ်လုပ်တယ်။",
+        "DB/Redis လို shared store မှာ state ရှိလို့ server တွေ အစားထိုးလို့ရတယ်။",
+        "Client state ကလည်း နည်းတစ်ခု ဖြစ်နိုင်ပေမယ့် အဓိပ္ပာယ် မဟုတ်ဘူး။ JWT case မှာတော့ client မှာ token ရှိတယ်။",
+        "DB မသုံးတာက stateless မဟုတ်ဘူး။ Static site case မှာတော့ DB မလိုဘူး။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "VPN Scale Prep",
+      "question": "VPN user တွေ ၁၀ ဆ တက်လာရင် အရင် စစ်သင့်တာက ဘာလဲ?",
+      "options": [
+        "User အသစ်တွေကို ပိတ်ပြီး ရှိတဲ့သူတွေကိုပဲ ထားတာ",
+        "Logo ကို ပြင်ပြီး user တွေကို စိတ်ကျေနပ်အောင် လုပ်တာ",
+        "Server ကို ပိတ်ပြီး user တွေကို စောင့်ခိုင်းတာ",
+        "ဘယ် limit အရင် ပြည့်မလဲ တွက်တာ"
+      ],
+      "answer": 3,
+      "explain": "Bottleneck ကို ကြိုသိတာက Pokémon GO သင်ခန်းစာရဲ့ ကိုယ့်အရွယ် version ပါ။",
+      "optionExplains": [
+        "User ပိတ်တာက load shedding ရဲ့ ပုံစံ ဖြစ်နိုင်ပေမယ့် ကြိုတွက်တာ အရင်ပါ။ Overload ပြင်းတဲ့ case မှာတော့ ကန့်သတ်ရတယ်။",
+        "Logo က capacity ကို မကူဘူး။ Branding case မှာတော့ အရေးကြီးနိုင်တယ်။",
+        "ပိတ်တာက user ကို ဆုံးရှုံးစေတယ်။ Security incident မှာတော့ ပိတ်တာ မှန်နိုင်တယ်။",
+        "ကိန်းဂဏန်းနဲ့ တွက်ထားမှ ဘာကို အရင် တိုးရမလဲ သိရတယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Load Shedding",
+      "question": "Load shedding ကို ဘယ်အချိန်မှာ သုံးသင့်လဲ?",
+      "options": [
+        "Traffic နည်းတဲ့အချိန်မှာ server ကို အနားပေးဖို့ သုံးတာ",
+        "Database ကို ရှင်းပြီး storage ကို သက်သာစေဖို့ သုံးတာ",
+        "အချို့ကို ငြင်းပြီး စနစ် မပြိုအောင် ကာကွယ်ဖို့",
+        "User တွေကို တခြား country ဆီ ပို့ပြီး latency လျှော့ဖို့ သုံးတာ"
+      ],
+      "answer": 2,
+      "explain": "အချို့ကို စွန့်ပြီး အများစုကို ကယ်တာပါ။",
+      "optionExplains": [
+        "Traffic နည်းရင် ငြင်းစရာ မလိုဘူး။ Maintenance case မှာတော့ traffic ပိတ်ရတယ်။",
+        "DB ရှင်းတာက cleanup ပါ။ Storage ပြည့်တဲ့ case မှာတော့ ရှင်းရတယ်။",
+        "အကုန် နှေးပြီး အကုန် ကျတာထက် အချို့ ငြင်းတာ ကောင်းတယ်။",
+        "Region ပို့တာက routing ပါ။ Latency case မှာတော့ အနီးဆုံး region က အဖြေပါ။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Queueing",
+      "question": "Request queue က ရှည်လာပြီး timeout တွေ တက်လာတယ်။ Queue ကို ပိုရှည်အောင် လုပ်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Database က queue ကို မြင်ပြီး အလိုအလျောက် မြန်လာမယ်",
+        "User က စောင့်ရတာ ကြိုက်ပြီး complaint ကျသွားမယ်",
+        "Queue ရှည်ရင် request အကုန် အောင်မြင်ပြီး error ပျောက်မယ်",
+        "Latency ပိုတက်ပြီး retry တွေ များလာကာ စနစ် ပိုဆိုးမယ်"
+      ],
+      "answer": 3,
+      "explain": "Queue ကို bounded ထားရတယ်။",
+      "optionExplains": [
+        "DB က queue ကို မမြင်ဘူး။ Autoscaling DB case မှာတော့ load ကြောင့် scale ဖြစ်နိုင်တယ်။",
+        "User က နှေးတာကို မကြိုက်ဘူး။ Background job case မှာတော့ စောင့်တာ လက်ခံနိုင်တယ်။",
+        "Queue က capacity ကို မတိုးဘူး။ Burst ခဏပဲ ဖြစ်တဲ့ case မှာတော့ queue က စုပ်ယူနိုင်တယ်။",
+        "ကြာကြာ စောင့်တဲ့ request က timeout ဖြစ်ပြီး ပြန်လာတယ်။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Provider Collaboration",
+      "question": "Niantic က Google CRE နဲ့ လက်တွဲတာ ဘာလို့ အရေးကြီးတာလဲ?",
+      "options": [
+        "Provider အတွင်းကနေ မြန်မြန် ပြင်နိုင်လို့",
+        "Provider က server ကို အခမဲ့ ပေးပြီး cost ပျောက်လို့",
+        "Google က marketing လုပ်ပေးပြီး user တွေ ပိုလာလို့",
+        "CRE က code ကို အကုန် ပြန်ရေးပေးပြီး bug ပျောက်လို့"
+      ],
+      "answer": 0,
+      "explain": "ကိုယ့် team မနိုင်တဲ့ scale မှာ provider အကူအညီက တန်ဖိုးရှိတယ်။",
+      "optionExplains": [
+        "Quota မြှင့်တာ/GKE upgrade က provider ပါမှ မြန်တယ်။",
+        "Capacity က ပိုက်ဆံ ကုန်တယ်။ Credit ပေးတဲ့ case မှာတော့ cost သက်သာနိုင်တယ်။",
+        "Marketing က CRE ရဲ့ အလုပ် မဟုတ်ဘူး။ Launch promotion case မှာတော့ marketing က သက်ဆိုင်တယ်။",
+        "CRE က ပူးပေါင်း အလုပ်လုပ်တာ၊ အစားထိုး ရေးတာ မဟုတ်ဘူး။ Consulting case မှာတော့ code ကူနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Launch Prep",
+      "question": "Traffic မသေချာတဲ့ launch အတွက် အကောင်းဆုံး ပြင်ဆင်မှုက?",
+      "options": [
+        "အကြီးဆုံး server တစ်လုံး ဝယ်ပြီး အကုန် အဲဒီမှာ ထားတာ",
+        "Stateless design + quota ကြိုမြှင့် + rollout ထိန်းတာ",
+        "User အရေအတွက်ကို ကန့်သတ်ပြီး launch ကို သေးအောင် လုပ်တာ",
+        "Launch ကို ရွှေ့ပြီး traffic ခန့်မှန်းချက် သေချာမှ လုပ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Scale လုပ်နိုင်တဲ့ architecture နဲ့ process က အဖြေပါ။",
+      "optionExplains": [
+        "Server တစ်လုံးက SPOF/ceiling ရှိတယ်။ Small app case မှာတော့ လုံလောက်နိုင်တယ်။",
+        "ခန့်မှန်းချက် လွဲရင်တောင် တုံ့ပြန်နိုင်တဲ့ လမ်းကြောင်း ရှိတယ်။",
+        "User ကန့်သတ်တာက rollout ထိန်းတာရဲ့ ပုံစံ ဖြစ်နိုင်ပေမယ့် architecture မပါရင် မလုံလောက်ဘူး။ Beta case မှာတော့ ကန့်သတ်တာ မှန်တယ်။",
+        "ခန့်မှန်းချက် သေချာတဲ့ အချိန် မလာနိုင်ဘူး။ အန္တရာယ် ကြီးတဲ့ case မှာတော့ ရွှေ့တာ မှန်နိုင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် VPN service ရဲ့ user ၁၀ ဆ တက်လာရင် ဘယ်အလွှာ အရင် ကျမလဲ နံပါတ်နဲ့ တွက်ပြပါ (bandwidth၊ CPU၊ connection)။ ပြီးရင် ဘာတွေ ကြိုပြင်ထားမလဲ ရေးပါ။",
+      "prompt": "Case Week 18 Q1: Scaling Bottleneck Calculation for a VPN Service — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Sticky session နဲ့ shared session store (Redis) ရဲ့ trade-off ကို ရှင်းပြပြီး ကိုယ်ဆိုရင် ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ ရေးပါ။",
+      "prompt": "Case Week 18 Q2: Sticky Sessions vs Shared Session Store — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Retry storm က ဘယ်လို ဖြစ်လာတာလဲ အဆင့်ဆင့် ရှင်းပြပြီး bounded retry/backoff နဲ့ ဘယ်လို ကာကွယ်မလဲ ရေးပါ။",
+      "prompt": "Case Week 18 Q3: Retry Storms and Bounded Retries — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

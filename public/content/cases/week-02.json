@@ -95,333 +95,481 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Inode Basics",
-      "question": "Inode ထဲမှာ ဘာတွေ သိမ်းထားလဲ?",
+      "question": "access.log ကို rm လုပ်ပြီးနောက် ls မှာ မရှိတော့ပေမယ့် disk နေရာ မလွတ်ဘူး။ File ရဲ့ ဘယ် အစိတ်အပိုင်း ပျောက်ပြီး ဘယ်ဟာတွေ ကျန်နေတာလဲ?",
       "options": [
-        "File content ကိုယ်တိုင်",
-        "Size, owner, permission နဲ့ data block လိပ်စာ",
-        "File နာမည်",
-        "Folder နာမည်"
+        "Inode ပျောက်ပြီး နာမည်က data block ကို တိုက်ရိုက် ညွှန်းနေတယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "Data block ပျောက်ပြီး နာမည်နဲ့ inode ကျန်နေတယ်",
+        "နာမည် (directory entry) ပျောက်ပြီး inode နဲ့ data block ကျန်နေတယ်",
+        "သုံးခုလုံး ပျောက်ပေမယ့် df က cache ကြောင့် အဟောင်း ပြနေတယ်"
       ],
-      "answer": 1,
-      "explain": "Inode က metadata သိမ်းတယ်။ နာမည်က directory entry မှာ၊ content က data block မှာ ရှိတယ်။"
+      "answer": 2,
+      "explain": "rm က နာမည်ပဲ ဖျက်တယ်။ Inode/block က fd ပိတ်မှ လွတ်တယ်။",
+      "optionExplains": [
+        "နာမည်က inode ကိုပဲ ညွှန်းတယ်၊ block ကို တိုက်ရိုက် မညွှန်းဘူး။ Inode ပျက်တဲ့ filesystem corruption case မှာ file ဖတ်မရတော့ဘူး။",
+        "Block ပျောက်ရင် နေရာ လွတ်သွားမှာမို့ df ကျသွားမယ်။ Secure-delete (shred) case မှာ block ကို overwrite လုပ်တယ်။",
+        "မှန်တယ်။ rm က unlink ပဲ လုပ်တယ်။ nginx fd ဖွင့်ထားလို့ inode/block ကို kernel က ဆက်သိမ်းထားတယ်။",
+        "df က kernel ကနေ တိုက်ရိုက် မေးတာမို့ cache မဟုတ်ဘူး။ Monitoring graph နောက်ကျတဲ့ case မှာသာ အဟောင်း မြင်ရတယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "rm Mechanism",
-      "question": "rm command က တကယ် လုပ်တာက ဘာလဲ?",
+      "question": "6 GB log ကို rm လုပ်လိုက်ပေမယ့် df က ၉၈% ပဲ ပြနေတယ်။ rm က တကယ် ဘာလုပ်ခဲ့တာလဲ?",
       "options": [
-        "Directory entry (နာမည်) ကို unlink လုပ်တာ",
-        "Data block တွေကို သုည ရေးတာ",
-        "Inode ကို copy လုပ်တာ",
-        "File ကို compress လုပ်တာ"
+        "Data block တွေကို သုည ရေးပြီး ရှင်းပစ်ခဲ့တယ်",
+        "Inode ကို copy လုပ်ပြီး မူရင်းကို ဖျက်ခဲ့တယ်",
+        "File ကို compress လုပ်ပြီး သေးအောင် လုပ်ခဲ့တယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "Directory entry (နာမည်) ကို unlink လုပ်ခဲ့တယ်၊ block က fd ကြောင့် ကျန်နေတယ်"
       ],
-      "answer": 0,
-      "explain": "rm က နာမည်ပဲ ဖျက်တယ်။ Block တွေက nlink သုည + fd အကုန်ပိတ်မှ လွတ်တယ်။"
+      "answer": 3,
+      "explain": "rm = unlink ပါ။ Block လွတ်ဖို့ nlink သုည + fd အကုန်ပိတ် နှစ်ခု လိုတယ်။",
+      "optionExplains": [
+        "ဒါဆို နေရာ လွတ်သွားမှာပါ။ Shred လို secure erase case မှာသာ block ကို overwrite လုပ်တယ်။",
+        "Copy လုပ်တာ cp ရဲ့ အလုပ်ပါ။ rm က copy မလုပ်ဘူး။",
+        "Compress က logrotate ရဲ့ အလုပ်ပါ။ rm က size ကို မပြောင်းဘူး။",
+        "မှန်တယ်။ နာမည် ပျောက်ပေမယ့် nginx ဖွင့်ထားတဲ့ fd ကြောင့် kernel က block မလွှတ်သေးဘူး။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "File Descriptor",
-      "question": "Process က file ဖွင့်ပြီးရင် ရေးတဲ့အခါ ဘာကို သုံးလဲ?",
+      "question": "နာမည် ပျောက်သွားပြီးနောက်လည်း nginx က အဲဒီ 'မမြင်ရတဲ့' file ထဲ ဆက်ရေးနေနိုင်တယ်။ ဘာကြောင့်လဲ?",
       "options": [
-        "File နာမည်ကို အကြိမ်တိုင်း ရှာတယ်",
-        "File descriptor (fd) နံပါတ်",
-        "Folder path",
-        "Inode နာမည်"
+        "nginx က နာမည်ကို အကြိမ်တိုင်း ပြန်ရှာပြီး ရေးနေလို့",
+        "ဖွင့်ထားတဲ့ file descriptor (fd) က inode ကို တိုက်ရိုက် ညွှန်းနေလို့",
+        "Folder path ကျန်နေလို့ အဲဒီကနေ ရေးနေလို့",
+        "Kernel က နာမည်ကို အလိုအလျောက် ပြန်ဆောက်ပေးလို့"
       ],
       "answer": 1,
-      "explain": "ဖွင့်ပြီးရင် fd ကနေ တိုက်ရိုက် ရေးတယ်။ နာမည် ပျောက်လည်း fd က ဆက်အလုပ်လုပ်တယ်။"
+      "explain": "Process က fd ကနေ ရေးတယ်၊ နာမည်ကနေ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "နာမည်နဲ့ ရှာရေးတဲ့ program ဆိုရင် နာမည် ပျောက်တာနဲ့ error တက်မယ်။ Log file ကို အကြိမ်တိုင်း ဖွင့်ပိတ်တဲ့ script case မှာ ဒါဖြစ်တယ်။",
+        "မှန်တယ်။ Process က နာမည်ကို မကြည့်ဘဲ fd ကနေ ရေးတယ်။ ဒါကြောင့် log က မမြင်ရဘဲ ဆက်ကြီးနေတယ်။",
+        "Path က နာမည်ဆီ သွားတဲ့ လမ်းပဲ၊ နာမည် မရှိရင် လမ်း ပြတ်တယ်။ Directory ကျန်တဲ့ case မှာတောင် file ကို ပြန်မတွေ့ဘူး။",
+        "Kernel က နာမည် ပြန်မဆောက်ဘူး။ ဒါကြောင့်ပဲ ls မှာ မမြင်ရတာ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "df vs du",
-      "question": "df က 19.6 GB၊ du ပေါင်းတော့ 13 GB ပဲ ရှိတယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းက?",
+      "question": "df က 19.6 GB သုံးထားတယ် ပြပြီး du ပေါင်းတော့ 13 GB ပဲ ရှိတယ်၊ ကွာခြားချက် 6 GB။ အဖြစ်နိုင်ဆုံး အကြောင်းက ဘာလဲ?",
       "options": [
-        "RAM ပြည့်နေတယ်",
-        "Disk ပျက်နေတယ်",
-        "df မှားနေတယ်",
-        "Deleted-but-open file က block ကိုင်ထားတယ်"
+        "Deleted-but-open file က နာမည်မရှိဘဲ block 6 GB ကိုင်ထားတယ်",
+        "Disk က ပျက်နေလို့ df က မှားပြနေတယ်",
+        "du က permission မရှိတဲ့ folder တွေကို မပေါင်းမိလို့ (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "RAM ပြည့်နေလို့ disk ကိန်းဂဏန်း လွဲနေတယ်"
       ],
-      "answer": 3,
-      "explain": "နာမည်မရှိတဲ့ file ကို du မမြင်ဘူး၊ ဒါပေမယ့် df က block အသုံးကို မြင်တယ်။"
+      "answer": 0,
+      "explain": "df-du ကွာခြားချက်ကြီးရင် deleted-but-open file ကို သံသယဝင်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ du က နာမည်ရှိတာပဲ ပေါင်းတယ်၊ df က block အားလုံး မြင်တယ်။ ကွာခြားချက်က clue ပါ။",
+        "Disk ပျက်ရင် I/O error တွေ ပေါ်တတ်တယ်။ ဒီ case မှာ ကွာခြားချက်က ဖျက်လိုက်တဲ့ log size နဲ့ အတိအကျ တူနေတယ်။",
+        "sudo မပါဘဲ du run တဲ့ case မှာ ဒါတကယ် ဖြစ်တတ်တယ်။ ဒါပေမယ့် ဒီမှာ ကွာခြားချက်က deleted log 6 GB နဲ့ တူနေလို့ deleted-but-open က ပိုဖြစ်နိုင်တယ်။",
+        "RAM နဲ့ disk က သီးခြား resource ပါ။ Memory ပြဿနာ case မှာ free -h ကြည့်ရတယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "Diagnosis Tool",
-      "question": "Deleted-but-open file ကို ရှာတဲ့ command က ဘာလဲ?",
+      "question": "Deleted-but-open file ကို ဘယ် process က ကိုင်ထားလဲ၊ size ဘယ်လောက်လဲ သိချင်တယ်။ ဘယ် command သုံးမလဲ?",
       "options": [
-        "ls -la",
-        "cat /etc/passwd",
-        "sudo lsof +L1",
-        "ping localhost"
+        "ls -la /var/log/nginx/ နဲ့ folder ထဲ ကြည့်တယ်",
+        "df -i နဲ့ inode အသုံးပြုမှု ကြည့်တယ်",
+        "du -sh /* နဲ့ folder တစ်ခုချင်း size ပေါင်းကြည့်တယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "sudo lsof +L1 နဲ့ link count နည်းတဲ့ ဖွင့်ထားတဲ့ file တွေ ကြည့်တယ်"
       ],
-      "answer": 2,
-      "explain": "lsof +L1 က link count 1 အောက် နည်းတဲ့ ဖွင့်ထားတဲ့ file တွေကို ပြတယ်။"
+      "answer": 3,
+      "explain": "lsof +L1 က deleted-but-open file နဲ့ ကိုင်ထားတဲ့ process ကို တိုက်ရိုက် ပြတယ်။",
+      "optionExplains": [
+        "နာမည်ပျောက်ပြီးသား file က ls မှာ မပေါ်ဘူး။ Folder ထဲ ဘာရှိလဲ ကြည့်တဲ့ ပုံမှန် case မှာသာ ls အသုံးဝင်တယ်။",
+        "Inode exhaustion case မှာ df -i က မှန်တယ်။ ဒီ case က block ပြဿနာ ဖြစ်လို့ process ကို ရှာရမယ်။",
+        "du က နာမည်မရှိတဲ့ file ကို မမြင်ဘူး။ ဘယ် folder ကြီးနေလဲ ရှာတဲ့ ပထမအဆင့် case မှာ du က မှန်တယ်။",
+        "မှန်တယ်။ +L1 က နာမည်ပျောက်ပြီးသား ဖွင့်ထားတဲ့ file တွေကိုပဲ ပြပြီး PID, fd, size ပါ ရတယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Hard Links",
-      "question": "Hard link ဆိုတာ ဘာလဲ?",
+      "question": "access.log မှာ hard link နောက်တစ်ခု (နာမည်နှစ်ခု) ရှိခဲ့ရင် နာမည်တစ်ခုကို rm လုပ်လိုက်ရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Shortcut icon",
-        "File copy တစ်ခု",
-        "Compressed file",
-        "အတူတူ inode ကို ညွှန်းတဲ့ နာမည်နောက်တစ်ခု"
+        "Data က ချက်ချင်း ပျောက်ပြီး နေရာ လွတ်သွားမယ်",
+        "File က copy နှစ်ခု ဖြစ်သွားပြီး disk နှစ်ဆ သုံးမယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "ကျန်တဲ့ နာမည်က ကျိုးသွားပြီး ဖွင့်လို့ မရတော့ဘူး",
+        "ကျန်တဲ့ နာမည်ကနေ file ကို ဆက်ဖတ်လို့ ရပြီး data မပျောက်ဘူး"
       ],
       "answer": 3,
-      "explain": "Hard link က နာမည်အသစ်ပဲ၊ data အတူတူပဲ။ နာမည်အားလုံး ဖျက်မှ nlink သုည ဖြစ်တယ်။"
+      "explain": "Hard link = နာမည်အသစ်၊ data အတူတူ။ နာမည်အားလုံး ပျောက်မှ data လွတ်တယ်။",
+      "optionExplains": [
+        "နာမည်နှစ်ခုလုံး ဖျက်ပြီး fd လည်း ပိတ်တဲ့ case မှာသာ ဒါဖြစ်တယ်။ နာမည်တစ်ခု ကျန်သေးရင် nlink က သုည မဖြစ်ဘူး။",
+        "Copy လုပ်တဲ့ cp case မှာ disk နှစ်ဆ သုံးတယ်။ Hard link က data တစ်စုံတည်းကို နာမည်နှစ်ခု ပေးတာပါ။",
+        "ဒါက symlink ရဲ့ အပြုအမူပါ။ Target ပျောက်ရင် symlink ကျိုးတယ်၊ hard link မကျိုးဘူး။",
+        "မှန်တယ်။ Hard link က အတူတူ inode ကို ညွှန်းတဲ့ နာမည်နောက်တစ်ခုပဲ။ နာမည်အားလုံး ပျောက်မှ nlink သုည ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Symlinks",
-      "question": "Symlink နဲ့ hard link ကွာခြားချက်က?",
+      "question": "/var/log/nginx/current.log က access.log ကို ညွှန်းတဲ့ symlink ဖြစ်တယ်။ access.log ကို rm လုပ်ရင် current.log ဘာဖြစ်မလဲ?",
       "options": [
-        "Symlink က ကိုယ်ပိုင် inode ရှိပြီး path ကို ညွှန်းတယ်၊ target ပျောက်ရင် ကျိုးတယ်",
-        "Hard link က folder ကို ညွှန်းလို့ရတယ်",
-        "Symlink က data copy လုပ်တယ်",
-        "အတူတူပဲ"
+        "current.log ကနေ data ကို ဆက်ဖတ်လို့ ရတယ်",
+        "current.log က access.log ရဲ့ copy ဖြစ်သွားတယ်",
+        "current.log က ကျိုးသွားတယ် (dangling)၊ ဖွင့်ရင် error တက်တယ်",
+        "နှစ်ခုလုံး အလိုအလျောက် ပျောက်သွားတယ်"
       ],
-      "answer": 0,
-      "explain": "Symlink က path စာသားသိမ်းတဲ့ file အသေးပါ။ Target ဖျက်ရင် dangling ဖြစ်တယ်။"
+      "answer": 2,
+      "explain": "Symlink က path ကို ညွှန်းတယ် — target ပျောက်ရင် ကျိုးတယ်။ Hard link နဲ့ မတူဘူး။",
+      "optionExplains": [
+        "ဒါက hard link ရဲ့ အပြုအမူပါ။ Symlink က path ကိုပဲ သိမ်းထားလို့ target ပျောက်ရင် ဖတ်မရတော့ဘူး။",
+        "Symlink က copy မလုပ်ဘူး။ Backup copy လိုချင်တဲ့ case မှာ cp သုံးရတယ်။",
+        "မှန်တယ်။ Symlink က ကိုယ်ပိုင် inode နဲ့ path စာသားကို သိမ်းထားတယ်။ Target မရှိတော့ရင် လမ်း ပြတ်တယ်။",
+        "rm က ပေးတဲ့ နာမည်တစ်ခုကိုပဲ unlink လုပ်တယ်။ Symlink က ကျန်နေပြီး ကျိုးနေတဲ့ အခြေအနေနဲ့ ရှိတယ်။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Inode Exhaustion",
-      "question": "df -h က နေရာရှိတယ်ပြ၊ ဒါပေမယ့် file အသစ် ဆောက်မရဘူး။ ဘာစစ်ရမလဲ?",
+      "question": "df -h က disk ၆၀% ပဲ ပြတယ်၊ ဒါပေမယ့် file အသစ် ဆောက်ရင် 'No space left' error တက်တယ်။ ဘာစစ်ရမလဲ?",
       "options": [
-        "df -i နဲ့ inode အသုံး",
-        "uptime",
-        "free -h",
-        "whoami"
+        "df -i နဲ့ inode အသုံးပြုမှု စစ်တယ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
+        "free -h နဲ့ RAM အသုံး စစ်တယ်",
+        "lsof +L1 နဲ့ deleted-but-open file ရှာတယ်",
+        "uptime နဲ့ load average စစ်တယ်"
       ],
       "answer": 0,
-      "explain": "File အသေးများရင် inode ကုန်နိုင်တယ်။ Block နဲ့ inode က သီးခြား resource နှစ်ခုပါ။"
+      "explain": "Block နဲ့ inode က သီးခြား resource နှစ်ခုပါ။ df -h နဲ့ df -i နှစ်ခုလုံး ကြည့်ရတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ File အသေးလေးတွေ သန်းချီ ရှိရင် block ကျန်ပေမယ့် inode ကုန်နိုင်တယ်။ ဒီ case ရဲ့ deleted-but-open နဲ့ မတူတဲ့ ပြဿနာပါ။",
+        "RAM ပြည့်ရင် process တွေ ကျတတ်ပေမယ့် file ဆောက်မရတဲ့ error က disk resource ဘက်က လာတယ်။",
+        "df က ၉၈% ပြပြီး du နဲ့ ကွာတဲ့ ဒီ case လို အခြေအနေမှာ lsof က မှန်တယ်။ ဒါပေမယ့် df -h က နေရာရှိတယ် ပြနေရင် inode ကို အရင် သံသယဝင်ရတယ်။",
+        "Load က CPU ပြဿနာ case မှာ ကြည့်ရတယ်။ File ဆောက်မရတာနဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "Log Rotation",
-      "question": "Logrotate ရဲ့ အဓိက အလုပ်က ဘာလဲ?",
+      "question": "Log က တစ်ရက် 500 MB ကြီးပြီး disk က 20 GB ပဲ ရှိတယ်။ လက်နဲ့ rm လုပ်တာအစား logrotate က ဘာလုပ်ပေးသင့်လဲ?",
       "options": [
-        "Log ကို encrypt လုပ်တာ",
-        "Log ကို ဖျက်ပစ်တာ",
-        "Log ကို အချိန်အလိုက် လှည့်၊ compress၊ အဟောင်း ဖျက်ပေးတာ",
-        "Log ကို email ပို့တာ"
+        "Log ကို encrypt လုပ်ပြီး လုံခြုံအောင် သိမ်းပေးတယ် (ဒီနည်းက အဆင့် တစ်ခု ထပ်လိုတယ်)",
+        "Log ကို နေ့တိုင်း လှည့်၊ compress လုပ်၊ ၇ ရက်ထက် ဟောင်းတာ ဖျက်ပေးတယ်",
+        "Log ကို email နဲ့ ပို့ပြီး server ကနေ ဖျက်ပေးတယ်",
+        "Log ရေးတာကို လုံးဝ ပိတ်ပေးတယ်"
       ],
-      "answer": 2,
-      "explain": "Rotation က log size ကို ထိန်းပေးတယ် — လှည့်၊ ချုံ့၊ သက်တမ်းကုန်တာ ဖျက်။"
+      "answer": 1,
+      "explain": "Rotation က log size ကို စနစ်တကျ ထိန်းပေးတယ် — လှည့်၊ ချုံ့၊ သက်တမ်းကုန်တာ ဖျက်။",
+      "optionExplains": [
+        "Encryption က sensitive data case မှာ လိုတယ်။ ဒါပေမယ့် size ကြီးလာတာကို မတားဘူး။",
+        "မှန်တယ်။ ဒါဆို အများဆုံး 3.5 GB (compress မလုပ်ခင်) ပဲ နေရာယူပြီး disk ပြည့်တာ မဖြစ်တော့ဘူး။",
+        "Log ကို တခြားနေရာ ပို့တာက central logging case မှာ လုပ်တယ်။ ဒါပေမယ့် rotation မရှိရင် local file က ဆက်ကြီးနေဦးမယ်။",
+        "Log ပိတ်ရင် disk မပြည့်ပေမယ့် ပြဿနာ ရှာဖို့ သက်သေ ပျောက်တယ်။ Debug log အရမ်းများတဲ့ case မှာ level လျှော့တာက ပိုကောင်းတယ်။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Copytruncate",
-      "question": "copytruncate နည်းရဲ့ အားနည်းချက်က ဘာလဲ?",
+      "question": "ကိုယ်ရေးထားတဲ့ script က reopen signal ကို နားမလည်ဘူး၊ log rotate လုပ်ရမယ်။ copytruncate သုံးရင် ဘာအားနည်းချက် ရှိလဲ?",
       "options": [
-        "Process restart လိုတယ်",
-        "Copy လုပ်နေတဲ့ ကြားက log အနည်းငယ် ပျောက်နိုင်တယ်",
-        "Permission လိုတယ်",
-        "Disk ပိုသုံးတယ်"
+        "Process ကို restart လုပ်ရလို့ connection ပြတ်တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Copy လုပ်နေတဲ့ ကြားကာလမှာ ရေးတဲ့ log အနည်းငယ် ပျောက်နိုင်တယ်",
+        "Permission အထူး လိုလို့ root မရှိရင် မရဘူး",
+        "Disk နေရာ နှစ်ဆ လိုလို့ disk ပြည့်ခါနီးမှာ မရဘူး"
       ],
       "answer": 1,
-      "explain": "Copy နဲ့ truncate ကြားမှာ ရေးတဲ့ log က ပျောက်နိုင်တယ်။ Reopen နည်းက ဒီပြဿနာ မရှိဘူး။"
+      "explain": "Copytruncate က process ပူးပေါင်းမှု မလိုပေမယ့် ကြားကာလ log ပျောက်နိုင်တယ်။",
+      "optionExplains": [
+        "Restart လိုတာက reopen မရတဲ့ case မှာ နောက်ဆုံး နည်းပါ။ Copytruncate က process မရပ်ဘဲ လုပ်လို့ရတာက သူ့ အားသာချက်ပါ။",
+        "မှန်တယ်။ Copy နဲ့ truncate ကြားမှာ ဝင်လာတဲ့ log က နှစ်ခုလုံးမှာ မပါဘဲ ပျောက်နိုင်တယ်။ Reopen နည်းမှာ ဒီပြဿနာ မရှိဘူး။",
+        "Log rotate အားလုံးက သင့်တော်တဲ့ permission လိုတယ်။ ဒါက copytruncate သီးသန့် အားနည်းချက် မဟုတ်ဘူး။",
+        "Copy လုပ်ချိန်မှာ ခဏ နေရာ ပိုလိုတာ မှန်ပေမယ့် အဓိက trade-off က log ပျောက်နိုင်တာပါ။ Disk အရမ်း ကျပ်တဲ့ case မှာ ဒါကိုပါ စဉ်းစားရတယ်။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Reopen Signal",
-      "question": "nginx ကို log file အသစ် ပြန်ဖွင့်ခိုင်းတဲ့ နည်းက?",
+      "question": "Disk ၉၈%၊ nginx က deleted log ကို fd နဲ့ ကိုင်ထားတယ်၊ user တွေ connect နေတုန်း။ နေရာ လွှတ်ဖို့ အကောင်းဆုံး နည်းက?",
       "options": [
-        "rm access.log",
-        "kill -9",
-        "chmod 777",
-        "nginx -s reopen / USR1 signal"
+        "kill -9 နဲ့ nginx ကို အတင်း သတ်တယ်",
+        "nginx -s reopen (USR1 signal) နဲ့ log file အသစ် ပြန်ဖွင့်ခိုင်းတယ်",
+        "chmod 777 နဲ့ log folder permission ဖွင့်ပေးတယ် (ဒီနည်းမှာ trade-off တစ်ခု ရှိတယ်)",
+        "access.log ကို ထပ်ပြီး rm လုပ်တယ်"
       ],
-      "answer": 3,
-      "explain": "Reopen signal က fd အဟောင်းကို ပိတ်ပြီး အသစ် ဖွင့်တယ်၊ connection မပြတ်ဘူး။"
+      "answer": 1,
+      "explain": "Reopen က connection မပြတ်ဘဲ fd အဟောင်းကို ပိတ်ပြီး နေရာ လွှတ်ပေးတယ်။",
+      "optionExplains": [
+        "Process သေရင် fd ပိတ်ပြီး နေရာ လွတ်တယ်၊ ဒါပေမယ့် connection အားလုံး ပြတ်ပြီး သန့်ရှင်းတဲ့ shutdown မဖြစ်ဘူး။ Process ဟမ်းနေတဲ့ case မှာသာ kill -9 သုံးတယ်။",
+        "မှန်တယ်။ Fd အဟောင်း ပိတ်ပြီး 6 GB လွတ်တယ်၊ connection မပြတ်ဘူး။ Process က signal နားလည်မှ ရတယ် — nginx က နားလည်တယ်။",
+        "Permission က ဒီ ပြဿနာနဲ့ မဆိုင်ဘူး၊ လုံခြုံရေးကိုပဲ အားနည်းစေတယ်။ Permission denied error case မှာသာ chmod စဉ်းစားရတယ်။",
+        "နာမည်က ပျောက်ပြီးသားမို့ ထပ် rm လုပ်စရာ မရှိဘူး။ နာမည်ရှိသေးတဲ့ file ကြီးကို ရှင်းတဲ့ case မှာသာ rm က အစပဲ ဖြစ်ပြီး fd ပြဿနာ ကျန်နေဦးမယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "Restart Trade-off",
-      "question": "နေရာ လွှတ်ဖို့ nginx restart လုပ်ရင် အားနည်းချက်က?",
+      "question": "နေရာ လွှတ်ဖို့ nginx restart လုပ်တာလည်း ရတယ်။ ဒါပေမယ့် reopen ထက် ဘာအားနည်းချက် ရှိလဲ?",
       "options": [
-        "နေရာ မလွတ်ဘူး",
-        "Connection တွေ ပြတ်ပြီး user disconnect ဖြစ်တယ်",
-        "Log ပိုကြီးလာတယ်",
-        "Config ပျောက်တယ်"
+        "Connection တွေ ပြတ်ပြီး VPN user တွေ disconnect ဖြစ်တယ်",
+        "Restart လုပ်လည်း နေရာ မလွတ်ဘူး",
+        "Restart ရင် log file က ပိုကြီးလာတယ်",
+        "Restart ရင် config file ပျောက်သွားတယ်"
       ],
-      "answer": 1,
-      "explain": "Restart က အလုပ်ဖြစ်ပေမယ့် user ထိခိုက်တယ်။ Reopen က ပိုနူးညံ့တယ်။"
+      "answer": 0,
+      "explain": "Restart က အလုပ်ဖြစ်ပေမယ့် user ထိခိုက်တယ်။ Reopen က ပိုနူးညံ့တဲ့ နည်းပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ စက္ကန့်ပိုင်းပဲ ဆိုပေမယ့် user အတွက် သိသာတယ်။ Reopen က ဒီ impact ကို ရှောင်တယ်။",
+        "Restart ရင် fd ပိတ်လို့ နေရာ လွတ်တယ်။ Config မှားနေတဲ့ case မှာတော့ restart က service ကို လုံးဝ ကျစေနိုင်တယ်။",
+        "Restart က log size ကို မကြီးစေဘူး။ Rotation မရှိရင် အသစ်ကလည်း ဆက်ကြီးမှာပဲ ဖြစ်တယ်။",
+        "Config က disk ပေါ်မှာ ရှိတယ်၊ restart က မဖျက်ဘူး။ Config ပြင်ထားပြီး မစစ်ရသေးတဲ့ case မှာတော့ restart က အန္တရာယ် ရှိတယ်။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "Log က တစ်ရက် 500 MB ကြီးတယ်၊ 6 GB ဆိုရင် ဘယ်နှစ်ရက်စာလဲ?",
+      "question": "Log က တစ်ရက် 500 MB ကြီးတယ်၊ အခု 6 GB ရှိပြီ။ Rotation လုံးဝ မရှိခဲ့ရင် ဒီ log က ဘယ်နှစ်ရက်စာ စုထားတာလဲ?",
       "options": [
-        "၃၀ ရက်",
-        "၆ ရက်",
-        "၁၂ ရက်",
-        "၃ ရက်"
+        "၃ ရက်စာ",
+        "၆ ရက်စာ",
+        "၃၀ ရက်စာ",
+        "၁၂ ရက်စာ (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)"
       ],
-      "answer": 2,
-      "explain": "6,000 MB ÷ 500 MB = ၁၂ ရက်။"
+      "answer": 3,
+      "explain": "6 GB ÷ 500 MB/ရက် = ၁၂ ရက်။ ကြီးနှုန်း သိမှ rotation စီစဉ်လို့ ရတယ်။",
+      "optionExplains": [
+        "500 MB × 3 = 1.5 GB ပဲ ရှိမယ်။ တွက်ချက်မှု နည်းနေတယ်။",
+        "500 MB × 6 = 3 GB ပဲ။ GB နဲ့ MB ပြောင်းတာ လွဲနေတယ်။",
+        "၃၀ ရက်စာဆိုရင် 15 GB ရှိရမယ်။ Disk 20 GB မှာ ဒါဆို ပိုတောင် စောစော ပြည့်ခဲ့မယ်။",
+        "မှန်တယ်။ 6,000 MB ÷ 500 MB/ရက် = ၁၂ ရက်။ ဒီကြီးနှုန်းကို သိမှ rotation ရက် စီစဉ်လို့ ရတယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "500 MB log ကို compress လုပ်ရင် ပုံမှန်အားဖြင့် ဘယ်လောက် ကျန်တတ်လဲ?",
+      "question": "နေ့တိုင်း 500 MB log ကို rotate လုပ်ပြီး compress လုပ်မယ်၊ ၇ ရက် သိမ်းမယ်။ စုစုပေါင်း storage ဘယ်လောက် ခန့် လိုမလဲ?",
       "options": [
-        "250 MB",
-        "5 MB",
-        "50 MB ခန့် (၁၀%)",
-        "450 MB"
+        "3.5 GB ခန့်",
+        "350 MB ခန့် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "35 MB ခန့်",
+        "7 GB ခန့်"
       ],
-      "answer": 2,
-      "explain": "Text log က compress ကောင်းတယ် — ၁၀% ခန့်ပဲ ကျန်တတ်တယ်။"
+      "answer": 1,
+      "explain": "Compress + ၇ ရက် သိမ်းရင် 350 MB ပဲ လိုတယ်။ Storage က ပြဿနာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "ဒါက compress မလုပ်ခင် ပမာဏပါ။ Compress မရတဲ့ binary data case မှာ ဒီကိန်း မှန်တယ်။",
+        "မှန်တယ်။ Text log compress ရင် ၁၀% ခန့် ကျန်တယ် — 500 MB က 50 MB၊ ၇ ရက်စာ 350 MB ပဲ။",
+        "ဒါက တစ်ရက်စာ compress ပြီးသား ပမာဏထက်တောင် နည်းနေတယ်။ ရက်အရေအတွက်နဲ့ မြှောက်ဖို့ မေ့နေတယ်။",
+        "ဒါက ၁၄ ရက်စာ compress မလုပ်တဲ့ ပမာဏပါ။ တွက်ချက်မှု နှစ်ဆင့် လွဲနေတယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Alert Threshold",
-      "question": "Disk alert ကို ၉၈% အစား ၈၀% မှာ ထားရတဲ့ အကြောင်းက?",
+      "question": "Disk alert ကို ၉၈% မှာ ထားခဲ့လို့ ညသန်းခေါင်မှ သိခဲ့ရတယ်။ 20 GB disk အတွက် ၈၀% မှာ ထားရင် ဘာကွာမလဲ?",
       "options": [
-        "Server မြန်အောင်",
-        "Log နည်းအောင်",
-        "ပြင်ဖို့ အချိန် ရအောင် — 20 GB မှာ 4 GB ကျန်သေးတယ်",
-        "Alert နည်းအောင်"
+        "Alert ပိုနည်းလာပြီး စိတ်အနှောင့်အယှက် လျော့မယ် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "Server က ပိုမြန်လာပြီး log ကြီးနှုန်း လျော့မယ်",
+        "4 GB ကျန်သေးချိန်မှာ သိရလို့ ပြင်ဖို့ အချိန် ရမယ်",
+        "Log က အလိုအလျောက် rotate ဖြစ်သွားမယ်"
       ],
       "answer": 2,
-      "explain": "၉၈% ဆိုရင် 400 MB ပဲ ကျန်ပြီး နာရီပိုင်းအတွင်း ကျနိုင်တယ်။ ၈၀% က အချိန်ပေးတယ်။"
+      "explain": "Alert threshold က အချိန် ဝယ်ပေးတဲ့ ကိန်းဂဏန်း ဆုံးဖြတ်ချက်ပါ။",
+      "optionExplains": [
+        "၈၀% က alert ပိုစောလာမှာမို့ ပိုများလာနိုင်တယ်။ Alert များလွန်းတဲ့ case မှာ threshold မြှင့်တာ စဉ်းစားရတယ်။",
+        "Alert threshold က performance ကို မပြောင်းဘူး။ Log level လျှော့တဲ့ case မှာသာ ကြီးနှုန်း လျော့တယ်။",
+        "မှန်တယ်။ ၉၈% ဆိုရင် 400 MB ပဲ ကျန်ပြီး နာရီပိုင်းအတွင်း ကျနိုင်တယ်။ ၈၀% က နေ့ခင်းမှာ ပြင်ဖို့ အချိန် ပေးတယ်။",
+        "Alert က အသိပေးရုံပဲ၊ rotate မလုပ်ဘူး။ Auto-cleanup script ရှိတဲ့ case မှာသာ အလိုအလျောက် ရှင်းတယ်။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Directory Map",
-      "question": "Log file တွေ ပုံမှန် ဘယ်မှာရှိလဲ?",
+      "question": "Disk ပြည့်နေတယ်၊ ဘယ် folder ကြီးနေလဲ မသိသေးဘူး။ Log ကြောင့် ဖြစ်နိုင်ခြေ အများဆုံး နေရာကို အရင် ကြည့်ချင်ရင် ဘယ်ကို ကြည့်မလဲ?",
       "options": [
-        "/var/log",
-        "/usr/bin",
-        "/home",
-        "/etc"
+        "/usr/bin — program တွေ ရှိတဲ့နေရာ",
+        "/home — user file တွေ ရှိတဲ့နေရာ",
+        "/etc — config file တွေ ရှိတဲ့နေရာ",
+        "/var/log — log file တွေ စုတဲ့နေရာ (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)"
       ],
-      "answer": 0,
-      "explain": "/var/log က log နေရာပါ။ /etc က config၊ /home က user data ပါ။"
+      "answer": 3,
+      "explain": "/var/log က log နေရာပါ။ Disk ပြည့်ရင် ဆက်ကြီးနေတဲ့ log ကို အရင် စစ်ရတယ်။",
+      "optionExplains": [
+        "Program တွေက ပုံမှန် မကြီးလာဘူး။ Package အများကြီး သွင်းတဲ့ case မှာသာ ဒီနေရာ ကြီးတယ်။",
+        "User upload များတဲ့ server case မှာ /home ကြီးနိုင်တယ်။ ဒါပေမယ့် log သံသယ ရှိရင် /var/log က အရင် ဖြစ်တယ်။",
+        "Config က အရွယ်သေးတယ်။ Config အများကြီး backup စုတဲ့ case မှာတောင် GB အဆင့် မရောက်ဘူး။",
+        "မှန်တယ်။ ဒီ case မှာ access.log 6 GB က ဒီမှာပဲ ရှိခဲ့တယ်။ Log က ဆက်ကြီးနေတဲ့ data ဖြစ်လို့ disk ပြည့်ရင် အရင် သံသယဝင်ရတယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Paths",
-      "question": "Absolute path ရဲ့ ဥပမာက ဘာလဲ?",
+      "question": "Script ထဲမှာ log path ကို ./access.log လို့ relative ရေးထားတယ်။ Cron ကနေ run တဲ့အခါ ဘာပြဿနာ ဖြစ်နိုင်လဲ?",
       "options": [
-        "./access.log",
-        "/var/log/nginx/access.log",
-        "log.txt",
-        "../log.txt"
+        "Cron ရဲ့ working directory က မတူလို့ file ကို မတွေ့နိုင်ဘူး",
+        "Relative path က absolute ထက် နှေးလို့ timeout ဖြစ်မယ်",
+        "Cron က relative path ကို လုံးဝ လက်မခံဘူး",
+        "File က read-only ဖြစ်သွားပြီး ရေးလို့ မရတော့ဘူး"
       ],
-      "answer": 1,
-      "explain": "/ ကနေ စတဲ့ path က absolute ပါ။ ကျန်တာတွေက relative ပါ။"
+      "answer": 0,
+      "explain": "Script/cron မှာ absolute path သုံးရတယ် — working directory က ပြောင်းနိုင်လို့ပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ Relative path က လက်ရှိ directory အပေါ် မူတည်တယ်။ ဒါကြောင့် script တွေမှာ absolute path (/var/log/...) သုံးရတယ်။",
+        "Path အမျိုးအစားက speed ကို သိသိသာသာ မပြောင်းဘူး။ Network filesystem case မှာသာ latency ပြဿနာ ရှိတယ်။",
+        "Cron က လက်ခံတယ်၊ ဒါပေမယ့် working directory က မျှော်လင့်ထားတာနဲ့ ကွာနိုင်တယ်။",
+        "Permission က path အမျိုးအစားနဲ့ မဆိုင်ဘူး။ Permission ပြောင်းတဲ့ case မှာသာ read-only ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Truncate via /proc",
-      "question": "/proc/<PID>/fd/<N> ကို truncate လုပ်ရင် ဘာဖြစ်နိုင်လဲ?",
+      "question": "Reopen signal မရတဲ့ process က deleted file 6 GB ကိုင်ထားတယ်၊ disk က ၁၀၀% ရောက်ခါနီး။ /proc/<PID>/fd/<N> ကို truncate လုပ်ရင် ဘာဖြစ်မလဲ?",
       "options": [
+        "Log file အသစ် အလိုအလျောက် ဆောက်ပေးတယ်",
+        "ဘာမှ မဖြစ်ဘူး၊ file က နာမည်မရှိလို့ truncate မရဘူး (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
         "နေရာ လွတ်ပေမယ့် offset အဟောင်းကနေ ဆက်ရေးရင် null hole ဖြစ်နိုင်တယ်",
-        "ဘာမှ မဖြစ်ဘူး",
-        "Log အသစ် ဆောက်တယ်",
-        "Process သေသွားတယ်"
+        "Process က ချက်ချင်း သေသွားတယ်"
       ],
-      "answer": 0,
-      "explain": "အရေးပေါ် နည်းပါ — offset ပြဿနာကြောင့် log ဖတ်ရခက်နိုင်တယ်။"
+      "answer": 2,
+      "explain": "/proc fd truncate က အရေးပေါ် နည်းပါ — offset hole အန္တရာယ် ရှိတယ်။",
+      "optionExplains": [
+        "Truncate က size ကို သုည လုပ်ရုံပဲ၊ နာမည်အသစ် မဆောက်ဘူး။ Reopen signal case မှာသာ file အသစ် ဖွင့်တယ်။",
+        "Fd ကနေတစ်ဆင့် truncate လုပ်လို့ ရတယ်။ နာမည်မရှိတာက ls မှာ မမြင်ရရုံပဲ။",
+        "မှန်တယ်။ အရေးပေါ် နည်းအဖြစ် အလုပ်ဖြစ်ပေမယ့် log ဖတ်ရခက်သွားနိုင်တယ်။ Process က append mode နဲ့ ဖွင့်ထားတဲ့ case မှာတော့ hole မဖြစ်ဘူး။",
+        "Process က ဆက်ရေးနေနိုင်တယ်။ Fd ကို ပိတ်ပစ်တဲ့ case မှာသာ process က error တက်တယ်။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "File ကို rm လုပ်လိုက်ရင် data block တွေ ချက်ချင်း လွတ်တယ်။",
+      "type": "mcq",
+      "topic": "rm Mechanism",
+      "question": "File ကို rm လုပ်ပြီး ls မှာ မရှိတော့ဘူး၊ ဒါပေမယ့် process တစ်ခု ဖွင့်ထားဆဲ။ Data block တွေ ဘယ်အချိန်မှာ လွတ်မလဲ?",
       "options": [
-        "True",
-        "False"
+        "rm လုပ်တဲ့ ချက်ချင်း လွတ်တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Server reboot လုပ်မှပဲ လွတ်တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "Process က fd ပိတ်တဲ့ အချိန်မှ လွတ်တယ်",
+        "နာမည်အသစ် ပြန်ပေးမှ လွတ်တယ်"
       ],
-      "answer": 1,
-      "explain": "Process ဖွင့်ထားရင် fd ပိတ်တဲ့အထိ block မလွတ်ဘူး။"
+      "answer": 2,
+      "explain": "Block လွတ်ဖို့ နာမည်ပျောက် + fd ပိတ် နှစ်ခု လိုတယ်။",
+      "optionExplains": [
+        "ဒီ case မှာ မလွတ်ခဲ့ဘူး — df က ၉၈% ပဲ ကျန်ခဲ့တယ်။ ဘယ်သူမှ မဖွင့်ထားတဲ့ file case မှာသာ ချက်ချင်း လွတ်တယ်။",
+        "Reboot ကလည်း fd ပိတ်စေလို့ လွတ်တယ်၊ ဒါပေမယ့် reopen/restart နဲ့ ပိုစောစော လွှတ်လို့ ရတယ်။ Reboot က အကြမ်းဆုံး နည်းပါ။",
+        "မှန်တယ်။ nlink သုည ဖြစ်ပြီးသားမို့ fd ပိတ်တာနဲ့ kernel က block တွေကို လွှတ်ပေးတယ်။ Reopen က ဒါကို လုပ်ပေးခဲ့တယ်။",
+        "နာမည်ပြန်ပေးတာက hard link ပြန်ဆောက်တာမျိုး ဖြစ်ပြီး block ကို မလွှတ်ဘူး။ Data ပြန်ဆယ်ချင်တဲ့ case မှာ /proc fd ကနေ copy လုပ်တာ သုံးတယ်။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "df နဲ့ du ကွာခြားချက်ကြီးရင် deleted-but-open file ရှိနိုင်တယ်။",
+      "type": "mcq",
+      "topic": "df vs du",
+      "question": "df နဲ့ du ကွာခြားချက် ကြီးနေတာ မြင်တယ်။ Deleted-but-open အပြင် တခြား ဖြစ်နိုင်တဲ့ အကြောင်း တစ်ခုက ဘာလဲ?",
       "options": [
-        "True",
-        "False"
+        "du က permission မရှိတဲ့ folder တွေကို မပေါင်းမိတာ",
+        "df က RAM ကိုပါ ပေါင်းပြနေတာ",
+        "File တွေ compress ဖြစ်နေလို့ du က သေးပြနေတာ",
+        "Disk က SSD ဖြစ်လို့ ကိန်းဂဏန်း ကွာနေတာ"
       ],
       "answer": 0,
-      "explain": "du က နာမည်ရှိတာပဲ ပေါင်းတယ်၊ df က block အားလုံး မြင်တယ်။ ကွာရင် သံသယဝင်ရမယ်။"
+      "explain": "df-du ကွာရင် deleted-but-open နဲ့ permission ကျန်ခဲ့တာ နှစ်ခုလုံး စစ်ရတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ sudo မပါဘဲ du run ရင် တခြား user folder တွေ ကျန်ခဲ့ပြီး ကွာခြားချက် ပေါ်တယ်။ ဒါကြောင့် sudo du နဲ့ ပြန်စစ်ရတယ်။",
+        "df က filesystem block ကိုပဲ ပြတယ်။ RAM ကြည့်ချင်တဲ့ case မှာ free သုံးရတယ်။",
+        "Filesystem compression ရှိတဲ့ case မှာ ကွာခြားချက် အနည်းငယ် ရှိနိုင်ပေမယ့် GB အဆင့် ကွာတာက deleted-but-open ဒါမှမဟုတ် permission ကြောင့် ဖြစ်ဖို့ များတယ်။",
+        "SSD/HDD က df/du ကိန်းကို မပြောင်းဘူး။ Wear leveling က hardware အဆင့်မှာပဲ ရှိတယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Root Cause",
-      "question": "ဒီ case ရဲ့ root cause အပြည့်အစုံက ဘာလဲ?",
+      "question": "ဒီ case မှာ disk ပြည့်ခဲ့တဲ့ root cause အပြည့်အစုံက ဘာလဲ?",
       "options": [
-        "Disk သေးတာ",
-        "Log ကြီးတာ တစ်ခုတည်း",
-        "nginx bug",
-        "Rotation မရှိ/ပျက် + alert နောက်ကျ + rm mechanism မသိတာ ပေါင်းသွားတာ"
+        "Disk 20 GB က သေးလွန်းတာ တစ်ခုတည်း",
+        "Log ကြီးလာတာ တစ်ခုတည်း",
+        "nginx မှာ bug ရှိလို့ log အရမ်းရေးတာ",
+        "Rotation မရှိ/ပျက် + alert နောက်ကျ (၉၈%) + rm mechanism မသိတာ ပေါင်းသွားတာ"
       ],
       "answer": 3,
-      "explain": "အဆင့်သုံးဆင့် ပေါင်းသွားတာပါ။ တစ်ခုတည်း ပြင်ရုံနဲ့ မလုံလောက်ဘူး။"
+      "explain": "Root cause က အဆင့်သုံးဆင့် ပေါင်းသွားတာပါ — စနစ်တစ်ခုလုံး ပြင်ရမယ်။",
+      "optionExplains": [
+        "Disk ကြီးရင် ပြည့်တာ နောက်ကျမှာပဲ ဖြစ်ပြီး rotation မရှိရင် နောက်ဆုံး ပြည့်မှာပဲ။ Storage တိုးရတဲ့ case မှာ ဒါလည်း စဉ်းစားရတယ်။",
+        "Log ကြီးတာက ပုံမှန်ပါ။ Rotation နဲ့ alert ရှိရင် ပြဿနာ မဖြစ်ဘူး။",
+        "Error ထပ်ခါထပ်ခါ log ရေးတဲ့ case မှာ ဒါစစ်ရတယ်။ ဒါပေမယ့် ဒီ case မှာ traffic log ပုံမှန် ကြီးလာတာကို စနစ်က မထိန်းခဲ့တာပါ။",
+        "မှန်တယ်။ အဆင့်သုံးဆင့် ပေါင်းသွားတာမို့ တစ်ခုတည်း ပြင်ရုံနဲ့ မလုံလောက်ဘူး။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Prevention",
-      "question": "ဒီပြဿနာ ထပ်မဖြစ်အောင် အကောင်းဆုံး ကာကွယ်မှုက?",
+      "question": "ဒီပြဿနာ ထပ်မဖြစ်အောင် အကောင်းဆုံး ကာကွယ်မှု အစုံက ဘာလဲ?",
       "options": [
-        "Disk အကြီးကြီး ဝယ်",
-        "Logrotate မှန်အောင် setup + disk alert ၈၀% + postrotate reopen",
-        "Log ပိတ်ထား",
-        "Log ကို လက်နဲ့ ပုံမှန် rm လုပ်"
+        "Logrotate မှန်အောင် setup + postrotate reopen + disk alert ၈၀%",
+        "Disk အကြီးကြီး ဝယ်ပြီး နေရာ အများကြီး ထားတယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Log ရေးတာကို လုံးဝ ပိတ်ထားတယ်",
+        "အပတ်တိုင်း လက်နဲ့ log ကို rm လုပ်တယ်"
       ],
-      "answer": 1,
-      "explain": "စနစ်နဲ့ စီမံတာက လက်နဲ့ လုပ်တာထက် ယုံကြည်ရတယ်။ Log ပိတ်ရင် ပြဿနာ ရှာဖို့ သက်သေ ပျောက်မယ်။"
+      "answer": 0,
+      "explain": "ကာကွယ်မှုက စနစ်ပါ — rotation + reopen + စောတဲ့ alert သုံးခု ပေါင်းရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Rotation က size ထိန်း၊ reopen က fd ပြဿနာ ရှောင်၊ alert က စောစော သိစေတယ်။ သုံးခုလုံး ပေါင်းမှ စနစ် ပြည့်စုံတယ်။",
+        "နေရာ များရင် ပြည့်တာ နောက်ကျမယ်၊ ဒါပေမယ့် rotation မရှိရင် နောက်ဆုံး ပြည့်မှာပဲ။ Data တကယ် ကြီးလာတဲ့ case မှာ disk တိုးတာ လိုတယ်။",
+        "Disk မပြည့်ပေမယ့် ပြဿနာ ရှာဖို့ သက်သေ ပျောက်တယ်။ Debug log လျှော့တဲ့ case မှာ level ညှိတာက ပိုကောင်းတယ်။",
+        "လက်နဲ့ rm လုပ်တာက ဒီ case ရဲ့ ပြဿနာကိုပဲ ပြန်လုပ်တာပါ — fd ကိုင်ထားရင် နေရာ မလွတ်ဘူး။ စနစ်နဲ့ လုပ်တာက ယုံကြည်ရတယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Mechanism",
-      "question": "Kernel က ဘာကြောင့် ဖွင့်ထားတဲ့ file ရဲ့ block ကို မလွှတ်တာလဲ?",
+      "question": "Kernel က ဘာကြောင့် ဖွင့်ထားတဲ့ deleted file ရဲ့ block ကို ချက်ချင်း မလွှတ်တာလဲ?",
       "options": [
-        "Disk နှေးလို့",
-        "Permission ကြောင့်",
-        "Bug ဖြစ်လို့",
-        "ရေးနေတဲ့ process ရဲ့ data မပျက်အောင် တမင် ကာကွယ်ထားလို့"
+        "Disk နှေးလို့ ရှင်းဖို့ အချိန် လိုနေတာ",
+        "ရေးနေတဲ့ process ရဲ့ data မပျက်အောင် တမင် ကာကွယ်ထားလို့",
+        "Permission ကြောင့် kernel က မဖျက်ရဲတာ",
+        "Bug ဖြစ်လို့ နောက် version မှာ ပြင်မယ်"
       ],
-      "answer": 3,
-      "explain": "Design ဆုံးဖြတ်ချက်ပါ — တခြားသူ ဖျက်လိုက်လို့ process ရဲ့ အလုပ် မပျက်အောင်ပါ။"
+      "answer": 1,
+      "explain": "Deleted-but-open က bug မဟုတ်ဘူး — process data ကာကွယ်တဲ့ design ပါ။",
+      "optionExplains": [
+        "Block လွှတ်တာက မြန်တဲ့ metadata အလုပ်ပါ။ Disk နှေးတဲ့ case မှာ I/O စောင့်ရတာ ဖြစ်တယ်၊ ဒီ mechanism မဟုတ်ဘူး။",
+        "မှန်တယ်။ တခြားသူ ဖျက်လိုက်လို့ process ရဲ့ အလုပ် ပျက်သွားတာမျိုး မဖြစ်အောင် design လုပ်ထားတာပါ။ Bug မဟုတ်ဘူး။",
+        "Kernel က permission ကျော်ပြီး လုပ်နိုင်တယ်။ Permission က user အဆင့်မှာပဲ တားတယ်။",
+        "ဒါက Unix design ရဲ့ အခြေခံ အပြုအမူပါ။ Temp file ကို ဖွင့်ပြီး ချက်ချင်း unlink လုပ်တဲ့ program တွေက ဒီ mechanism ကိုပဲ အားကိုးတယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Decision",
-      "question": "Disk ၁၀၀% ရောက်ခါနီး၊ nginx က deleted log ကိုင်ထားတယ်။ အကောင်းဆုံး ပထမခြေလှမ်းက?",
+      "question": "Disk ၁၀၀% ရောက်ခါနီး၊ nginx က deleted log 6 GB ကိုင်ထားတယ်၊ user တွေ connect နေတုန်း။ ပထမဆုံး လုပ်ရမှာက?",
       "options": [
-        "nginx reopen/reload လုပ်ပြီး df နဲ့ အတည်ပြု",
-        "Config ဖျက်",
-        "Server reboot",
-        "စောင့်ကြည့်"
+        "Config file တွေ ဖျက်ပြီး နေရာ ရှင်းတယ်",
+        "Server ကို reboot လုပ်တယ်",
+        "nginx reopen/reload လုပ်ပြီး df နဲ့ နေရာ လွတ်တာ အတည်ပြု",
+        "စောင့်ကြည့်ပြီး log က အလိုအလျောက် ရပ်သွားမလား ကြည့်တယ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)"
       ],
-      "answer": 0,
-      "explain": "Reopen က connection မပြတ်ဘဲ နေရာ လွှတ်ပေးတယ်။ Reboot က အကြမ်းဆုံးနဲ့ အနှေးဆုံးပါ။"
+      "answer": 2,
+      "explain": "Reopen က အမြန်ဆုံး၊ user impact အနည်းဆုံး နည်းပါ။",
+      "optionExplains": [
+        "Config က MB အဆင့်ပဲ ရှိပြီး service ကိုပါ ပျက်စေမယ်။ နေရာ ရှင်းတဲ့ case မှာ ကြီးတဲ့ file ကိုပဲ ရှင်းရတယ်။",
+        "Reboot ကလည်း fd ပိတ်စေပေမယ့် user အားလုံး ပြတ်ပြီး အနှေးဆုံး နည်းပါ။ Kernel ပြဿနာ case မှာသာ reboot လိုတယ်။",
+        "မှန်တယ်။ Connection မပြတ်ဘဲ 6 GB ချက်ချင်း လွတ်တယ်။ ပြီးမှ rotation စနစ် ပြင်ရမယ်။",
+        "Process က ဆက်ရေးနေလို့ disk ၁၀၀% ရောက်ပြီး service ကျမယ်။ စောင့်ကြည့်တာက တည်ငြိမ်တဲ့ case မှာသာ သင့်တော်တယ်။"
+      ]
     }
   ],
   "openQuestions": [
@@ -435,5 +583,6 @@
       "question": "Inode exhaustion နဲ့ block exhaustion ကို ခွဲခြားပြပြီး တစ်ခုချင်းစီရဲ့ လက္ခဏာနဲ့ စစ်တဲ့ command တွေ ရေးပါ။",
       "prompt": "Case Week 02 Q2: Inodes versus blocks — I will answer in chat, please grade with explanation."
     }
-  ]
+  ],
+  "testsVersion": 2
 }

@@ -1,496 +1,667 @@
 {
- "week": 12,
- "title": "The Update That Crashed 8.5 Million Computers",
- "subtitle": "Security update ကိုယ်တိုင်က ကမ္ဘာတစ်ဝှမ်း outage ဖြစ်သွားတယ်",
- "sourceType": "famous",
- "sourceName": "CrowdStrike July 2024 incident reports",
- "sourceUrl": "https://en.wikipedia.org/wiki/2024_CrowdStrike_incident",
- "complexity": "Long",
- "summary": "2024 July 19 မှာ CrowdStrike ရဲ့ Falcon sensor အတွက် content update အမှားတစ်ခုက Windows computer ၈.၅ သန်းလောက်ကို blue screen boot loop ထဲ ကျစေခဲ့တယ်။ လေကြောင်း၊ ဆေးရုံ၊ ဘဏ်တွေ ရပ်သွားတယ်။ Update ကို ဘယ်လို လုံခြုံအောင် လုပ်မလဲ၊ staged rollout နဲ့ rollback က ဘာကြောင့် အရေးကြီးလဲ ဒီ case က သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "CrowdStrike Falcon က security sensor တစ်ခုပါ — malware ကို စောင့်ကြည့်ဖို့ Windows kernel အထဲမှာ run ပြီး boot အစောပိုင်းမှာ တက်တယ်။ 2024 July 19, 04:09 UTC မှာ Rapid Response Content update တစ်ခု (Channel File 291) ထွက်လာတယ် — ဒါက code အသစ် မဟုတ်ဘဲ configuration data ပါ။ ဒါပေမယ့် အဲဒီ data ထဲက template တစ်ခုက field ၂၁ ခု သတ်မှတ်ထားပြီး sensor code က ၂၀ ခုပဲ ပေးတယ်။",
-    "Field ၂၁ ကို တကယ် စစ်ရတဲ့ အချိန်မှာ sensor က မရှိတဲ့ ၂၁ ခုမြောက် input ကို ဖတ်ဖို့ ကြိုးစားတယ် — out-of-bounds read ဖြစ်ပြီး kernel ထဲမှာ crash ဖြစ်တယ်။ သာမန် app ဆိုရင် app ပဲ ကျမယ်၊ kernel ထဲမှာမို့ Windows တစ်ခုလုံး blue screen ဖြစ်တယ်။ Bad file က disk ပေါ်မှာ ကျန်နေပြီး boot တိုင်းမှာ ပြန်တက်လာလို့ boot loop ဖြစ်သွားတယ်။ Microsoft ရဲ့ ခန့်မှန်းချက်အရ device ၈.၅ သန်းလောက် ထိခိုက်ခဲ့တယ် — Windows device အားလုံးရဲ့ ၁% အောက်ပဲ ဖြစ်ပေမယ့် ထိတာက critical service တွေပါ။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2024 Feb 28 — Sensor 7.11 ထွက်တယ်၊ named pipe စစ်တဲ့ IPC template type အသစ် ပါတယ်။ 2024 Mar–Apr — Template တွေ ထွက်တယ် ဒါပေမယ့် field ၂၁ က wildcard မို့ bug က မပေါ်သေးဘူး။",
-    "2024 July 19 04:09 UTC — Channel File 291 update ထွက်တယ်၊ field ၂၁ မှာ တကယ့် တန်ဖိုး ပါတယ်။ 04:09–05:27 UTC — Update ရတဲ့ Windows machine တွေ blue screen စဖြစ်တယ်။",
-    "05:27 UTC — CrowdStrike က update ကို revert လုပ်တယ် (၇၈ မိနစ် ကြာခဲ့တယ်)။ July 19–20 — Machine တစ်လုံးချင်းစီကို Safe Mode ဝင်ပြီး bad file ဖျက်ရတယ်၊ BitLocker key လိုတဲ့ machine တွေက ပိုကြာတယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ပထမဆုံး ခွဲခြားပါ — ဒါက cyberattack မဟုတ်ဘူး၊ faulty update ပါ။ CrowdStrike CEO ကိုယ်တိုင် အဲဒီနေ့မှာပဲ အတည်ပြုခဲ့တယ်။ Incident မှာ 'တိုက်ခိုက်ခံရတာလား၊ ကိုယ့်စနစ် ပျက်တာလား' ခွဲတာက response ကို ဆုံးဖြတ်တယ်။",
-    "ဒုတိယက blast radius ကို ကြည့်ပါ — update က machine အားလုံးဆီ တစ်ပြိုင်နက် ရောက်သွားတယ်။ Staged rollout (အရင် ၁%၊ ပြီးမှ တိုး) ရှိရင် ထိခိုက်မှုက အဆပေါင်းများစွာ နည်းမယ်။ Update system design ကိုယ်တိုင်က ပြဿနာရဲ့ တစ်ဝက်ပါ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Kernel mode vs user mode — kernel ထဲက code ပျက်ရင် OS တစ်ခုလုံး ကျတယ်၊ user mode app ပျက်ရင် app ပဲ ကျတယ်။ Security sensor က malware ထက် စောတက်ဖို့ kernel ထဲမှာ ရှိရတယ် — ဒါက trade-off ပါ: မြင်နိုင်စွမ်း များတယ်၊ ဒါပေမယ့် ပျက်ရင် အကုန်ကျတယ်။ Privilege များလေ တာဝန်ကြီးလေပဲ။",
-    "Content update vs code update — 'data ပဲ ပြောင်းတာ' ဆိုပြီး testing လျှော့ထားခဲ့ပုံ ရတယ်။ ဒါပေမယ့် interpreter က data ကို execute လုပ်နေရင် data က code နဲ့ အတူတူပါပဲ။ Validator မှာလည်း bug ရှိခဲ့တယ် — field ၂၁ ခု မျှော်လင့်ပြီး စစ်ခဲ့ပေမယ့် sensor က ၂၀ ပဲ ပေးတာကို မသိခဲ့ဘူး။ Testing မှာ wildcard ပဲ သုံးခဲ့လို့ တကယ့် path ကို ဘယ်တော့မှ မစမ်းခဲ့ဘူး။",
-    "Recovery က ဘာကြောင့် ကြာလဲ — machine က boot မတက်တော့ remote ကနေ ပြင်လို့ မရဘူး၊ လူကိုယ်တိုင် သွားပြီး Safe Mode ဝင်၊ file ဖျက်၊ BitLocker ဆိုရင် recovery key ရှာရတယ်။ Machine ၈.၅ သန်းကို လက်နဲ့ ပြင်ရတာက ရက်ချီ ကြာတယ်။ Automation က ပျက်သွားရင် manual recovery ရဲ့ ဈေးကို မြင်ရတယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Update ကို လုံးဝ မလုပ်ဘဲ နေတာ: ဒီလို outage ကို ရှောင်နိုင်ပေမယ့် security hole တွေ ဖွင့်ထားသလို ဖြစ်မယ် — attacker က patch မလုပ်တဲ့ စနစ်ကို အရင် တိုက်တယ်။ Option B — Update ကို ချက်ချင်း အကုန်လုပ်တာ: security ကောင်းပေမယ့် bad update တစ်ခုက အကုန် ဖျက်နိုင်တယ်။ Option C — Staged rollout + testing + rollback plan: အချိန်နည်းနည်း ပိုကုန်ပေမယ့် blast radius ကို ထိန်းတယ်။",
-    "ကိုယ့် server အတွက် ပြောရရင် — unattended-upgrades နဲ့ security patch ကို auto တင်တာက small VPS အတွက် သင့်တော်တယ်၊ ဒါပေမယ့် snapshot/backup ရှိဖို့နဲ့ reboot လိုရင် သိဖို့ လိုတယ်။ Kernel update တင်ပြီး reboot မလုပ်ရင် patch က အသက်မဝင်သေးဘူး။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "CrowdStrike က ၇၈ မိနစ်အတွင်း update ကို revert လုပ်ခဲ့တယ် — အဲဒီနောက် boot တက်တဲ့ machine တွေ မထိတော့ဘူး။ ဒါပေမယ့် ထိပြီးသား machine တွေက bad file ကို disk ကနေ ဖျက်မှ ပြန်တက်တယ်။ Fix က ရိုးရှင်းတယ် (file တစ်ခု ဖျက်) ဒါပေမယ့် scale က ပြဿနာပါ။",
-    "နောက်ပိုင်းမှာ CrowdStrike က staged rollout, ပိုကောင်းတဲ့ validation, customer က update timing ထိန်းချုပ်နိုင်ခွင့် စတာတွေ ကတိပေးခဲ့တယ်။ Lesson က ရှင်းတယ် — update mechanism ကိုယ်တိုင်က production system တစ်ခုပဲ၊ သူ့ကိုလည်း အဲဒီလို သဘောထားရမယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "၇၈ မိနစ် window က ၈.၅ သန်း machine ကို ထိစေခဲ့တယ် — rollout speed က blast radius ကို ဆုံးဖြတ်တယ်။ ၁% canary နဲ့ ၁ နာရီ စောင့်ခဲ့ရင် ထိခိုက်မှုက ၈၅,၀၀၀ လောက်ပဲ ဖြစ်ပြီး ပြဿနာကို မြင်ပြီး ရပ်လို့ရမယ်။ Canary ရဲ့ ဈေးက delay ပါ — security content က နာရီပိုင်း နောက်ကျတာနဲ့ ကမ္ဘာလုံးဆိုင်ရာ outage နဲ့ ယှဉ်ရင် delay က ဈေးပေါတယ်။",
-    "Failure mode နောက်တစ်ခု — recovery ကိုယ်တိုင်က ပျက်နေတဲ့ စနစ်ပေါ် မှီခိုနေတာ။ BitLocker key တွေ သိမ်းတဲ့ system က down ဖြစ်နေရင် machine ကို ဖွင့်လို့ မရဘူး။ Backup/recovery လမ်းကြောင်းက production နဲ့ သီးခြား ဖြစ်ရမယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က အလွှာများစွာ ပေါင်းစပ်မှုပါ — field count mismatch (၂၁ vs ၂၀), validator bug, wildcard ပဲ စမ်းခဲ့တဲ့ testing, တစ်ပြိုင်နက် rollout, kernel privilege။ တစ်ခုတည်း ပျက်တာ မဟုတ်ဘူး — Swiss cheese ပုံစံ အပေါက်တွေ တန်းစီသွားတာပါ။",
-    "Lesson တွေ — ၁) Data update လည်း code update လို စမ်းပါ။ ၂) Staged rollout နဲ့ blast radius ထိန်းပါ။ ၃) Rollback/recovery ကို ကြိုစမ်းထားပါ။ ၄) Privilege များတဲ့ component ကို ပိုသတိထားပါ။ ၅) Update မလုပ်တာလည်း အန္တရာယ်ပဲ — balance က အဖြေပါ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'Content update ပဲမို့ testing လျှော့လို့ ရလား?' — data ကို execute လုပ်ရင် data က code ပဲ။",
-    "'Update မြန်မြန် အကုန်ပို့တာနဲ့ staged rollout ဘယ်ဟာ ကောင်းလဲ — ဘယ်လို တိုင်းမလဲ?' — blast radius vs speed trade-off။",
-    "'Kernel ထဲမှာ run တဲ့ security tool ကို ယုံသင့်လား?' — privilege နဲ့ risk ကို ချိန်ဆတာ။",
-    "'Recovery က ပျက်နေတဲ့ စနစ်ပေါ် မှီခိုနေရင် ဘာဖြစ်မလဲ?' — independent recovery path ရဲ့ အရေးကြီးမှု။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ production VPS မှာ unattended-upgrades ထားမယ်ဆိုရင် snapshot/backup အရင် ရှိပါစေ၊ reboot-required ကို monitor လုပ်ပါ။ VPN user တွေ ရှိတဲ့ server ကို update လုပ်ရင် traffic နည်းတဲ့ အချိန် ရွေးပြီး rollback plan ထားပါ — config backup က ၁ မိနစ် အလုပ်ပါ။",
-    "Safe Route app update မှာလည်း staged rollout (Play Store က percentage rollout) က ဒီ principle ပဲ — အရင် user ၁၀% ကို ပေးပြီး crash rate ကြည့်ပြီးမှ တိုးပါ။ CrowdStrike lesson က server ရော app ရော အတူတူ အသုံးဝင်တယ်။",
-    "Time/NTP ကိုလည်း မမေ့ပါနဲ့ — server အချိန် မှားရင် TLS, log, cron အကုန် ရှုပ်တယ်။ `timedatectl` နဲ့ NTP sync ဖြစ်လား စစ်တဲ့ အလေ့အကျင့်က hardening checklist ထဲမှာ ပါသင့်တယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Incident Facts",
-   "question": "CrowdStrike incident ဖြစ်တဲ့ ရက်က?",
-   "options": [
-    "2024 July 19",
-    "2021 September 30",
-    "2019 July 29",
-    "2020 November 2"
-   ],
-   "answer": 0,
-   "explain": "2024 July 19, 04:09 UTC update က စတာ။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "Scale",
-   "question": "ထိခိုက်တဲ့ Windows device အရေအတွက်က?",
-   "options": [
-    "၈၅,၀၀၀",
-    "၈.၅ သန်း လောက်",
-    "၈၅ သန်း",
-    "၈၅၀"
-   ],
-   "answer": 1,
-   "explain": "Microsoft ခန့်မှန်းချက် 8.5M — Windows အားလုံးရဲ့ ၁% အောက်။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Root Cause",
-   "question": "အဓိက bug က ဘာလဲ?",
-   "options": [
-    "DNS မှားတာ",
-    "Password ပေါက်တာ",
-    "Field ၂၁ ခု သတ်မှတ်ပြီး ၂၀ ပဲ ပေးလို့ out-of-bounds read",
-    "Disk ပြည့်တာ"
-   ],
-   "answer": 2,
-   "explain": "21 vs 20 mismatch + validator bug + wildcard testing။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Kernel",
-   "question": "Kernel mode code ပျက်ရင် ဘာဖြစ်လဲ?",
-   "options": [
-    "ဘာမှ မဖြစ်",
-    "နှေးသွားရုံပဲ",
-    "App ပဲ ကျတယ်",
-    "OS တစ်ခုလုံး crash ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Kernel က အမြင့်ဆုံး privilege — ပျက်ရင် blue screen။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Boot Loop",
-   "question": "Machine တွေ ဘာကြောင့် boot loop ဖြစ်တာလဲ?",
-   "options": [
-    "Bad file က disk ပေါ်မှာ ကျန်ပြီး boot တိုင်း ပြန်တက်လာလို့",
-    "Internet မရှိလို့",
-    "Password မှားလို့",
-    "Battery ကုန်လို့"
-   ],
-   "answer": 0,
-   "explain": "Early-boot driver + persistent bad file = loop။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Rollout",
-   "question": "Staged rollout ရဲ့ အကျိုးက?",
-   "options": [
-    "Update ပိုမြန်တယ်",
-    "Blast radius ကို ထိန်းပြီး ပြဿနာကို စောစော မြင်ရတယ်",
-    "Testing မလိုဘူး",
-    "ပိုက်ဆံ သက်သာတယ်"
-   ],
-   "answer": 1,
-   "explain": "Canary ၁% ဆိုရင် ထိခိုက်မှု အဆ ၁၀၀ နည်းတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "၈.၅ သန်းရဲ့ ၁% canary ဆိုရင် ဘယ်လောက် ထိမလဲ?",
-   "options": [
-    "၈၅၀",
-    "၈,၅၀၀",
-    "၈၅,၀၀၀",
-    "၈၅၀,၀၀၀"
-   ],
-   "answer": 2,
-   "explain": "8.5M × 1% = 85,000။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Updates",
-   "question": "apt update နဲ့ apt upgrade ကွာခြားချက်က?",
-   "options": [
-    "နှစ်ခုလုံး တူတယ်",
-    "update = တင်၊ upgrade = စာရင်း",
-    "update = ဖျက်",
-    "update = စာရင်းအသစ်ယူ၊ upgrade = တကယ် တင်"
-   ],
-   "answer": 3,
-   "explain": "Catalog အရင်၊ install နောက်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Updates",
-   "question": "Security patch ကို နောက်ဆုတ်ထားရင် အန္တရာယ်က?",
-   "options": [
-    "Attacker က သိပြီးသား hole ကနေ ဝင်နိုင်တယ်",
-    "Server မြန်တယ်",
-    "Disk သက်သာတယ်",
-    "ဘာမှ မဖြစ်"
-   ],
-   "answer": 0,
-   "explain": "Patch ထွက်တာနဲ့ hole အသေးစိတ်က လူသိရှင်ကြား ဖြစ်သွားတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Reboot",
-   "question": "Kernel update တင်ပြီး reboot မလုပ်ရင်?",
-   "options": [
-    "Certificate ကုန်တယ်",
-    "Patch က အသက်မဝင်သေးဘူး",
-    "အလိုအလျောက် ဝင်တယ်",
-    "Server ပျက်တယ်"
-   ],
-   "answer": 1,
-   "explain": "/var/run/reboot-required ကို စစ်ပြီး အချိန်ရွေး reboot လုပ်ရမယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Recovery",
-   "question": "Recovery က ဘာကြောင့် ရက်ချီ ကြာတာလဲ?",
-   "options": [
-    "CrowdStrike က မပြင်လို့",
-    "Fix က ခက်လို့",
-    "Machine တစ်လုံးချင်းစီကို လက်နဲ့ Safe Mode ဝင် ပြင်ရပြီး BitLocker key လိုလို့",
-    "Internet နှေးလို့"
-   ],
-   "answer": 2,
-   "explain": "Fix ရိုးရှင်းပေမယ့် scale နဲ့ physical access က ပြဿနာ။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Testing",
-   "question": "Testing မှာ bug က ဘာကြောင့် မပေါ်တာလဲ?",
-   "options": [
-    "Test မရှိလို့",
-    "Computer နှေးလို့",
-    "အချိန် မရှိလို့",
-    "Field ၂၁ ကို wildcard ပဲ သုံးခဲ့လို့ တကယ့် path ကို မစမ်းခဲ့ဘူး"
-   ],
-   "answer": 3,
-   "explain": "Wildcard ဆိုရင် ၂၁ ခုမြောက် input ကို ဖတ်စရာ မလိုဘူး။"
-  },
-  {
-   "id": "q13",
-   "type": "tf",
-   "topic": "Content vs Code",
-   "question": "Content/data update ကို code update လို စမ်းသင့်တယ် — interpreter က execute လုပ်ရင် data က code နဲ့ တူလို့။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "ဒီ incident ရဲ့ အဓိက lesson တစ်ခုပါ။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Hardening",
-   "question": "SSH hardening သုံးထပ်က ဘာတွေလဲ?",
-   "options": [
-    "Key-only, password ပိတ်, fail2ban",
-    "Password ရှည်ရှည်, port ဖွင့်, root login",
-    "Firewall ပိတ်, update ပိတ်, backup ပိတ်",
-    "VPN, DNS, CDN"
-   ],
-   "answer": 0,
-   "explain": "Week 12 ရဲ့ အခြေခံ သုံးထပ်ပါ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Time",
-   "question": "NTP အချိန် မှားရင် ဘာတွေ ပျက်နိုင်လဲ?",
-   "options": [
-    "Monitor အရောင်",
-    "TLS, log timestamp, cron",
-    "Disk space",
-    "CPU speed"
-   ],
-   "answer": 1,
-   "explain": "အချိန်က security နဲ့ debugging နှစ်ခုလုံးရဲ့ အခြေခံ။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Fail2ban",
-   "question": "Fail2ban က ဘာလုပ်တာလဲ?",
-   "options": [
-    "Certificate ထုတ်တယ်",
-    "Load balance လုပ်တယ်",
-    "Login fail များတဲ့ IP ကို ခဏ ပိတ်တယ်",
-    "Backup လုပ်တယ်"
-   ],
-   "answer": 2,
-   "explain": "Brute force ကို နှေးစေပြီး ရပ်စေတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "Update လုံးဝ မလုပ်တာက လုံခြုံလား?",
-   "options": [
-    "အမြဲ ကောင်းတယ်",
-    "Server မြန်တယ်",
-    "လုံခြုံတယ်",
-    "မဟုတ်ဘူး — သိပြီးသား hole တွေ ဖွင့်ထားသလို ဖြစ်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Balance လိုတယ် — staged + tested update က အဖြေပါ။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Rollback",
-   "question": "Rollback plan က ဘာကြောင့် လိုတာလဲ?",
-   "options": [
-    "Update ပျက်ရင် အရင် အခြေအနေ မြန်မြန် ပြန်ရောက်ဖို့",
-    "အလှအပ အတွက်",
-    "Disk သက်သာဖို့",
-    "User များဖို့"
-   ],
-   "answer": 0,
-   "explain": "Fix forward ထက် rollback က မြန်တတ်တယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Privilege",
-   "question": "Privilege များတဲ့ component ကို ဘာကြောင့် ပိုသတိထားရလဲ?",
-   "options": [
-    "နာမည် ရှည်လို့",
-    "ပျက်ရင် ထိခိုက်မှု ကြီးလို့",
-    "နှေးလို့",
-    "ဈေးကြီးလို့"
-   ],
-   "answer": 1,
-   "explain": "Kernel-level = blast radius အကြီးဆုံး။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Incident",
-   "question": "ဒီ incident က cyberattack လား?",
-   "options": [
-    "DNS attack",
-    "ဟုတ်တယ်",
-    "မဟုတ်ဘူး — faulty update ပါ",
-    "မသိဘူး"
-   ],
-   "answer": 2,
-   "explain": "CrowdStrike ကိုယ်တိုင် အတည်ပြုခဲ့တယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Window",
-   "question": "Bad update က ဘယ်လောက် ကြာကြာ live ဖြစ်ခဲ့လဲ?",
-   "options": [
-    "၇ ရက်",
-    "၁ လ",
-    "၅ မိနစ်",
-    "၇၈ မိနစ် လောက်"
-   ],
-   "answer": 3,
-   "explain": "04:09 ကနေ 05:27 UTC revert အထိ။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Unattended",
-   "question": "Unattended-upgrades က small VPS အတွက် သင့်တော်လား?",
-   "options": [
-    "သင့်တော်တယ် — security patch auto ရတယ်၊ backup/snapshot နဲ့ တွဲသုံးရမယ်",
-    "လုံးဝ မသုံးသင့်",
-    "ကြီးတဲ့ server ပဲ",
-    "Windows ပဲ"
-   ],
-   "answer": 0,
-   "explain": "Auto patch + backup + reboot monitoring က တွဲဖက်ပါ။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Recovery Design",
-   "question": "Recovery path က production ပေါ် မှီခိုနေရင် အန္တရာယ်က?",
-   "options": [
-    "ဈေးသက်သာတယ်",
-    "Production ကျရင် recovery လည်း ကျတယ် (BitLocker key system လိုမျိုး)",
-    "ဘာမှ မဖြစ်",
-    "ပိုမြန်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Independent recovery က principle ပါ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "App Rollout",
-   "question": "Play Store percentage rollout က ဘယ် principle လဲ?",
-   "options": [
-    "Rollback",
-    "Caching",
-    "Staged rollout / canary",
-    "Big bang"
-   ],
-   "answer": 2,
-   "explain": "အရင် နည်းနည်း၊ ကြည့်ပြီးမှ တိုး — server ရော app ရော တူတယ်။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "Validator",
-   "question": "Validator bug က ဘာလဲ?",
-   "options": [
-    "Password စစ်တာ မှားတယ်",
-    "Disk စစ်တာ မှားတယ်",
-    "Network စစ်တာ မှားတယ်",
-    "Field ၂၁ ခု မျှော်လင့်ပြီး စစ်ခဲ့ပေမယ့် sensor က ၂၀ ပဲ ပေးတာကို မသိခဲ့ဘူး"
-   ],
-   "answer": 3,
-   "explain": "နှစ်ဖက် သဘောတူညီချက် (contract) မကိုက်တာကို မဖမ်းနိုင်ခဲ့ဘူး။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Swiss Cheese",
-   "question": "Swiss cheese model ဆိုတာ ဘာလဲ?",
-   "options": [
-    "အလွှာများစွာရဲ့ အပေါက်တွေ တန်းစီသွားမှ incident ဖြစ်တာ",
-    "Cheese အမျိုးအစား",
-    "Network topology",
-    "Backup နည်း"
-   ],
-   "answer": 0,
-   "explain": "တစ်ခုတည်း မဟုတ်ဘဲ အလွှာတွေ ပေါင်းပြီး ပျက်တာပါ။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "Hardening",
-   "question": "Fresh VPS hardening checklist မှာ မပါသင့်တာက?",
-   "options": [
-    "UFW default deny",
-    "Root password login ဖွင့်ထား",
-    "Fail2ban",
-    "SSH key-only"
-   ],
-   "answer": 1,
-   "explain": "Root password login က အန္တရာယ် အကြီးဆုံးထဲက တစ်ခု။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Update delay ၁ နာရီနဲ့ outage ၁ ရက် ယှဉ်ရင် canary ရဲ့ trade-off က?",
-   "options": [
-    "နှစ်ခု တူတယ်",
-    "တွက်လို့ မရဘူး",
-    "Delay က ဈေးပေါတယ် — blast radius ထိန်းနိုင်လို့",
-    "Delay က အမြဲ ဆိုးတယ်"
-   ],
-   "answer": 2,
-   "explain": "Harry style — ကိန်းဂဏန်းနဲ့ ချိန်ဆပါ။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် production VPS အတွက် update policy တစ်ခု ရေးပြပါ — ဘာကို auto လုပ်မလဲ၊ ဘာကို လက်နဲ့ လုပ်မလဲ၊ rollback က ဘယ်လိုလဲ။",
-   "prompt": "Case Week 12 Q1: Update policy for a small VPS — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "CrowdStrike လို incident က ကိုယ့် VPN service မှာ ဖြစ်ရင် (bad config push) user ထိခိုက်မှုကို ဘယ်လို လျှော့မလဲ?",
-   "prompt": "Case Week 12 Q2: Blast radius in your own service — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Kernel-level security tool တွေရဲ့ trade-off ကို ကိုယ့်စကားနဲ့ ရှင်းပြပါ။",
-   "prompt": "Case Week 12 Q3: Kernel privilege trade-off — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 12,
+  "title": "The Update That Crashed 8.5 Million Computers",
+  "subtitle": "Security update ကိုယ်တိုင်က ကမ္ဘာတစ်ဝှမ်း outage ဖြစ်သွားတယ်",
+  "sourceType": "famous",
+  "sourceName": "CrowdStrike July 2024 incident reports",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2024_CrowdStrike_incident",
+  "complexity": "Long",
+  "summary": "2024 July 19 မှာ CrowdStrike ရဲ့ Falcon sensor အတွက် content update အမှားတစ်ခုက Windows computer ၈.၅ သန်းလောက်ကို blue screen boot loop ထဲ ကျစေခဲ့တယ်။ လေကြောင်း၊ ဆေးရုံ၊ ဘဏ်တွေ ရပ်သွားတယ်။ Update ကို ဘယ်လို လုံခြုံအောင် လုပ်မလဲ၊ staged rollout နဲ့ rollback က ဘာကြောင့် အရေးကြီးလဲ ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "CrowdStrike Falcon က security sensor တစ်ခုပါ — malware ကို စောင့်ကြည့်ဖို့ Windows kernel အထဲမှာ run ပြီး boot အစောပိုင်းမှာ တက်တယ်။ 2024 July 19, 04:09 UTC မှာ Rapid Response Content update တစ်ခု (Channel File 291) ထွက်လာတယ် — ဒါက code အသစ် မဟုတ်ဘဲ configuration data ပါ။ ဒါပေမယ့် အဲဒီ data ထဲက template တစ်ခုက field ၂၁ ခု သတ်မှတ်ထားပြီး sensor code က ၂၀ ခုပဲ ပေးတယ်။",
+        "Field ၂၁ ကို တကယ် စစ်ရတဲ့ အချိန်မှာ sensor က မရှိတဲ့ ၂၁ ခုမြောက် input ကို ဖတ်ဖို့ ကြိုးစားတယ် — out-of-bounds read ဖြစ်ပြီး kernel ထဲမှာ crash ဖြစ်တယ်။ သာမန် app ဆိုရင် app ပဲ ကျမယ်၊ kernel ထဲမှာမို့ Windows တစ်ခုလုံး blue screen ဖြစ်တယ်။ Bad file က disk ပေါ်မှာ ကျန်နေပြီး boot တိုင်းမှာ ပြန်တက်လာလို့ boot loop ဖြစ်သွားတယ်။ Microsoft ရဲ့ ခန့်မှန်းချက်အရ device ၈.၅ သန်းလောက် ထိခိုက်ခဲ့တယ် — Windows device အားလုံးရဲ့ ၁% အောက်ပဲ ဖြစ်ပေမယ့် ထိတာက critical service တွေပါ။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2024 Feb 28 — Sensor 7.11 ထွက်တယ်၊ named pipe စစ်တဲ့ IPC template type အသစ် ပါတယ်။ 2024 Mar–Apr — Template တွေ ထွက်တယ် ဒါပေမယ့် field ၂၁ က wildcard မို့ bug က မပေါ်သေးဘူး။",
+        "2024 July 19 04:09 UTC — Channel File 291 update ထွက်တယ်၊ field ၂၁ မှာ တကယ့် တန်ဖိုး ပါတယ်။ 04:09–05:27 UTC — Update ရတဲ့ Windows machine တွေ blue screen စဖြစ်တယ်။",
+        "05:27 UTC — CrowdStrike က update ကို revert လုပ်တယ် (၇၈ မိနစ် ကြာခဲ့တယ်)။ July 19–20 — Machine တစ်လုံးချင်းစီကို Safe Mode ဝင်ပြီး bad file ဖျက်ရတယ်၊ BitLocker key လိုတဲ့ machine တွေက ပိုကြာတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး ခွဲခြားပါ — ဒါက cyberattack မဟုတ်ဘူး၊ faulty update ပါ။ CrowdStrike CEO ကိုယ်တိုင် အဲဒီနေ့မှာပဲ အတည်ပြုခဲ့တယ်။ Incident မှာ 'တိုက်ခိုက်ခံရတာလား၊ ကိုယ့်စနစ် ပျက်တာလား' ခွဲတာက response ကို ဆုံးဖြတ်တယ်။",
+        "ဒုတိယက blast radius ကို ကြည့်ပါ — update က machine အားလုံးဆီ တစ်ပြိုင်နက် ရောက်သွားတယ်။ Staged rollout (အရင် ၁%၊ ပြီးမှ တိုး) ရှိရင် ထိခိုက်မှုက အဆပေါင်းများစွာ နည်းမယ်။ Update system design ကိုယ်တိုင်က ပြဿနာရဲ့ တစ်ဝက်ပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Kernel mode vs user mode — kernel ထဲက code ပျက်ရင် OS တစ်ခုလုံး ကျတယ်၊ user mode app ပျက်ရင် app ပဲ ကျတယ်။ Security sensor က malware ထက် စောတက်ဖို့ kernel ထဲမှာ ရှိရတယ် — ဒါက trade-off ပါ: မြင်နိုင်စွမ်း များတယ်၊ ဒါပေမယ့် ပျက်ရင် အကုန်ကျတယ်။ Privilege များလေ တာဝန်ကြီးလေပဲ။",
+        "Content update vs code update — 'data ပဲ ပြောင်းတာ' ဆိုပြီး testing လျှော့ထားခဲ့ပုံ ရတယ်။ ဒါပေမယ့် interpreter က data ကို execute လုပ်နေရင် data က code နဲ့ အတူတူပါပဲ။ Validator မှာလည်း bug ရှိခဲ့တယ် — field ၂၁ ခု မျှော်လင့်ပြီး စစ်ခဲ့ပေမယ့် sensor က ၂၀ ပဲ ပေးတာကို မသိခဲ့ဘူး။ Testing မှာ wildcard ပဲ သုံးခဲ့လို့ တကယ့် path ကို ဘယ်တော့မှ မစမ်းခဲ့ဘူး။",
+        "Recovery က ဘာကြောင့် ကြာလဲ — machine က boot မတက်တော့ remote ကနေ ပြင်လို့ မရဘူး၊ လူကိုယ်တိုင် သွားပြီး Safe Mode ဝင်၊ file ဖျက်၊ BitLocker ဆိုရင် recovery key ရှာရတယ်။ Machine ၈.၅ သန်းကို လက်နဲ့ ပြင်ရတာက ရက်ချီ ကြာတယ်။ Automation က ပျက်သွားရင် manual recovery ရဲ့ ဈေးကို မြင်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Update ကို လုံးဝ မလုပ်ဘဲ နေတာ: ဒီလို outage ကို ရှောင်နိုင်ပေမယ့် security hole တွေ ဖွင့်ထားသလို ဖြစ်မယ် — attacker က patch မလုပ်တဲ့ စနစ်ကို အရင် တိုက်တယ်။ Option B — Update ကို ချက်ချင်း အကုန်လုပ်တာ: security ကောင်းပေမယ့် bad update တစ်ခုက အကုန် ဖျက်နိုင်တယ်။ Option C — Staged rollout + testing + rollback plan: အချိန်နည်းနည်း ပိုကုန်ပေမယ့် blast radius ကို ထိန်းတယ်။",
+        "ကိုယ့် server အတွက် ပြောရရင် — unattended-upgrades နဲ့ security patch ကို auto တင်တာက small VPS အတွက် သင့်တော်တယ်၊ ဒါပေမယ့် snapshot/backup ရှိဖို့နဲ့ reboot လိုရင် သိဖို့ လိုတယ်။ Kernel update တင်ပြီး reboot မလုပ်ရင် patch က အသက်မဝင်သေးဘူး။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "CrowdStrike က ၇၈ မိနစ်အတွင်း update ကို revert လုပ်ခဲ့တယ် — အဲဒီနောက် boot တက်တဲ့ machine တွေ မထိတော့ဘူး။ ဒါပေမယ့် ထိပြီးသား machine တွေက bad file ကို disk ကနေ ဖျက်မှ ပြန်တက်တယ်။ Fix က ရိုးရှင်းတယ် (file တစ်ခု ဖျက်) ဒါပေမယ့် scale က ပြဿနာပါ။",
+        "နောက်ပိုင်းမှာ CrowdStrike က staged rollout, ပိုကောင်းတဲ့ validation, customer က update timing ထိန်းချုပ်နိုင်ခွင့် စတာတွေ ကတိပေးခဲ့တယ်။ Lesson က ရှင်းတယ် — update mechanism ကိုယ်တိုင်က production system တစ်ခုပဲ၊ သူ့ကိုလည်း အဲဒီလို သဘောထားရမယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "၇၈ မိနစ် window က ၈.၅ သန်း machine ကို ထိစေခဲ့တယ် — rollout speed က blast radius ကို ဆုံးဖြတ်တယ်။ ၁% canary နဲ့ ၁ နာရီ စောင့်ခဲ့ရင် ထိခိုက်မှုက ၈၅,၀၀၀ လောက်ပဲ ဖြစ်ပြီး ပြဿနာကို မြင်ပြီး ရပ်လို့ရမယ်။ Canary ရဲ့ ဈေးက delay ပါ — security content က နာရီပိုင်း နောက်ကျတာနဲ့ ကမ္ဘာလုံးဆိုင်ရာ outage နဲ့ ယှဉ်ရင် delay က ဈေးပေါတယ်။",
+        "Failure mode နောက်တစ်ခု — recovery ကိုယ်တိုင်က ပျက်နေတဲ့ စနစ်ပေါ် မှီခိုနေတာ။ BitLocker key တွေ သိမ်းတဲ့ system က down ဖြစ်နေရင် machine ကို ဖွင့်လို့ မရဘူး။ Backup/recovery လမ်းကြောင်းက production နဲ့ သီးခြား ဖြစ်ရမယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က အလွှာများစွာ ပေါင်းစပ်မှုပါ — field count mismatch (၂၁ vs ၂၀), validator bug, wildcard ပဲ စမ်းခဲ့တဲ့ testing, တစ်ပြိုင်နက် rollout, kernel privilege။ တစ်ခုတည်း ပျက်တာ မဟုတ်ဘူး — Swiss cheese ပုံစံ အပေါက်တွေ တန်းစီသွားတာပါ။",
+        "Lesson တွေ — ၁) Data update လည်း code update လို စမ်းပါ။ ၂) Staged rollout နဲ့ blast radius ထိန်းပါ။ ၃) Rollback/recovery ကို ကြိုစမ်းထားပါ။ ၄) Privilege များတဲ့ component ကို ပိုသတိထားပါ။ ၅) Update မလုပ်တာလည်း အန္တရာယ်ပဲ — balance က အဖြေပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Content update ပဲမို့ testing လျှော့လို့ ရလား?' — data ကို execute လုပ်ရင် data က code ပဲ။",
+        "'Update မြန်မြန် အကုန်ပို့တာနဲ့ staged rollout ဘယ်ဟာ ကောင်းလဲ — ဘယ်လို တိုင်းမလဲ?' — blast radius vs speed trade-off။",
+        "'Kernel ထဲမှာ run တဲ့ security tool ကို ယုံသင့်လား?' — privilege နဲ့ risk ကို ချိန်ဆတာ။",
+        "'Recovery က ပျက်နေတဲ့ စနစ်ပေါ် မှီခိုနေရင် ဘာဖြစ်မလဲ?' — independent recovery path ရဲ့ အရေးကြီးမှု။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ production VPS မှာ unattended-upgrades ထားမယ်ဆိုရင် snapshot/backup အရင် ရှိပါစေ၊ reboot-required ကို monitor လုပ်ပါ။ VPN user တွေ ရှိတဲ့ server ကို update လုပ်ရင် traffic နည်းတဲ့ အချိန် ရွေးပြီး rollback plan ထားပါ — config backup က ၁ မိနစ် အလုပ်ပါ။",
+        "Safe Route app update မှာလည်း staged rollout (Play Store က percentage rollout) က ဒီ principle ပဲ — အရင် user ၁၀% ကို ပေးပြီး crash rate ကြည့်ပြီးမှ တိုးပါ။ CrowdStrike lesson က server ရော app ရော အတူတူ အသုံးဝင်တယ်။",
+        "Time/NTP ကိုလည်း မမေ့ပါနဲ့ — server အချိန် မှားရင် TLS, log, cron အကုန် ရှုပ်တယ်။ `timedatectl` နဲ့ NTP sync ဖြစ်လား စစ်တဲ့ အလေ့အကျင့်က hardening checklist ထဲမှာ ပါသင့်တယ်။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Faulty Update vs Attack",
+      "question": "Update ထွက်ပြီး ၇၈ မိနစ်အတွင်း machine သန်းချီ blue screen ဖြစ်တယ်။ Attack လား faulty update လား ခွဲဖို့ အခိုင်မာဆုံး သဲလွန်စက?",
+      "options": [
+        "Blue screen အရောင်က တိုက်ခိုက်မှု လက္ခဏာ ဖြစ်တာ",
+        "Update ရတဲ့ machine တွေပဲ တစ်ပြိုင်နက် ပျက်တာ",
+        "Machine အရေအတွက်များတာက attack ပဲ ဖြစ်နိုင်တာ",
+        "Security tool ကိုယ်တိုင် ပါဝင်နေတာက attack သက်သေ ဖြစ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Incident မှာ 'တိုက်ခိုက်ခံရတာလား ကိုယ့်စနစ် ပျက်တာလား' ခွဲတာက response ကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "Blue screen က kernel crash ရဲ့ လက္ခဏာဖြစ်ပြီး အကြောင်းရင်း အမျိုးမျိုး ရှိနိုင်တယ်။ Malware kernel driver case မှာလည်း blue screen ဖြစ်နိုင်တယ်။",
+        "Update timing နဲ့ ပျက်တာက တိုက်ဆိုင်ပြီး revert နောက် ရပ်သွားတာက faulty update ကို ညွှန်းတယ်။",
+        "Scale ကြီးတာက rollout မြန်တာကြောင့်လည်း ဖြစ်နိုင်တယ်။ Worm outbreak case မှာတော့ scale က attack ကို ညွှန်းနိုင်တယ်။",
+        "Security tool က update channel ကနေ ကိုယ်တိုင် ပျက်နိုင်တယ်။ Supply-chain attack case မှာတော့ tool ကိုယ်တိုင် တိုက်ခိုက်ခံရနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Blast Radius Numbers",
+      "question": "Machine ၈.၅ သန်းကို တစ်ပြိုင်နက် update ပို့မယ့်အစား ၁% canary နဲ့ ၁ နာရီ စောင့်ခဲ့ရင် ဘာကွာမလဲ?",
+      "options": [
+        "ထိခိုက်မှု ၈၅၀ ပဲ ဖြစ်ပြီး delay က လုံးဝ မရှိဘူး",
+        "ထိခိုက်မှု အတူတူပဲ ဖြစ်ပြီး အချိန်ပဲ နောက်ကျမယ်",
+        "Canary က bug ကို အလိုအလျောက် ပြင်ပေးမယ်",
+        "၈၅,၀၀၀ လောက်မှာ ရပ်ပြီး rollout ရပ်နိုင်မယ်"
+      ],
+      "answer": 3,
+      "explain": "Rollout speed က blast radius ကို ဆုံးဖြတ်တယ်။",
+      "optionExplains": [
+        "85,000 က မှန်ပြီး delay က ရှိတယ်။ Canary 0.01% case မှာတော့ 850 လောက် ဖြစ်မယ်။",
+        "Canary မှာ မြင်ရင် ရပ်နိုင်လို့ စုစုပေါင်း ထိခိုက်မှု နည်းတယ်။ Bug က canary မှာ မပေါ်တဲ့ case မှာတော့ အတူတူ ဖြစ်နိုင်တယ်။",
+        "Canary က ပြဿနာကို ပြပေးရုံပဲ၊ မပြင်ပေးဘူး။ Auto-rollback တွဲထားတဲ့ case မှာတော့ အလိုအလျောက် ပြန်လှည့်နိုင်တယ်။",
+        "8.5M × 1% = 85k ဖြစ်ပြီး delay ၁ နာရီက outage ရက်များစွာနဲ့ ယှဉ်ရင် ဈေးပေါတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Root Cause Mechanism",
+      "question": "Template က field ၂၁ ခု သတ်မှတ်ပြီး sensor က ၂၀ ပဲ ပေးတယ်။ Crash က ဘာကြောင့် ဖြစ်တာလဲ?",
+      "options": [
+        "မရှိတဲ့ ၂၁ ခုမြောက် input ကို ဖတ်မိတာ",
+        "Field များလာလို့ disk ပြည့်သွားတာ",
+        "Template နာမည်က ရှည်လွန်းလို့ boot မတက်တာ",
+        "Sensor က network ကို ပိတ်လိုက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Contract မကိုက်တာက kernel ထဲမှာ crash ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "Validator က ဒီ mismatch ကို မဖမ်းနိုင်ခဲ့လို့ bad content က production ရောက်သွားတယ်။",
+        "Disk ပြည့်တာက ဒီ crash ရဲ့ mechanism မဟုတ်ဘူး။ Log growth case မှာ disk က အဓိက ဖြစ်တယ်။",
+        "နာမည်အရှည်က boot ကို မထိဘူး။ Path length ပြဿနာ case မှာတော့ နာမည်က သက်ဆိုင်နိုင်တယ်။",
+        "Network ပိတ်တာက blue screen မဖြစ်စေဘူး။ Firewall rule မှားတဲ့ case မှာ network ပြတ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Kernel Privilege",
+      "question": "တူညီ bug က သာမန် app ထဲမှာ ဖြစ်ရင် ဘာကွာမလဲ?",
+      "options": [
+        "App ထဲမှာလည်း OS တစ်ခုလုံး အမြဲ ကျမယ်",
+        "Kernel ထဲမှာ ဖြစ်ရင် ပိုလုံခြုံပြီး crash မဖြစ်ဘူး",
+        "App ပဲ ကျမယ် — kernel ထဲမို့ OS ကျတာ",
+        "နှစ်ခုလုံး boot loop အမြဲ ဖြစ်မယ်"
+      ],
+      "answer": 2,
+      "explain": "Privilege များလေ ပျက်ရင် ထိခိုက်မှု ကြီးလေပါ။",
+      "optionExplains": [
+        "User mode app က သူ့ process အတွင်းမှာပဲ ကျတယ်။ App က system service အရေးကြီးရင်တော့ ထိခိုက်မှု ကြီးနိုင်တယ်။",
+        "Kernel က အမြင့်ဆုံး privilege ဖြစ်လို့ အန္တရာယ် အကြီးဆုံးပါ။ Sandboxed driver case မှာတော့ ထိခိုက်မှု နည်းနိုင်တယ်။",
+        "Security sensor က malware ထက် စောတက်ဖို့ kernel လိုပေမယ့် အဲဒီ trade-off က blast radius ကို ကြီးစေတယ်။",
+        "Boot loop က early-boot + persistent bad file ကြောင့်ပါ။ App crash case မှာ restart နဲ့ ရနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Boot Loop",
+      "question": "Update ကို revert လုပ်ပြီးတာတောင် ထိပြီးသား machine တွေ ဘာကြောင့် ဆက်ပျက်နေတာလဲ?",
+      "options": [
+        "Revert က internet ကို ပိတ်လိုက်လို့",
+        "Machine တွေက password မေ့သွားလို့",
+        "Bad file က boot တိုင်း ပြန်တက်လာလို့",
+        "Blue screen က monitor ကို ပျက်စေလို့"
+      ],
+      "answer": 2,
+      "explain": "Persistent bad file + early boot = boot loop ပါ။",
+      "optionExplains": [
+        "Internet ပြတ်တာက boot loop အကြောင်း မဟုတ်ဘူး။ Cloud service မရတဲ့ case မှာ network က သက်ဆိုင်တယ်။",
+        "Password ပြဿနာက login မှာ ပြပြီး boot crash မဖြစ်ဘူး။ BitLocker key case မှာတော့ credential လိုတယ်။",
+        "Server ဘက်က revert က အသစ်မထိအောင် တားပေမယ့် disk ပေါ်က file ကို မဖျက်ပေးဘူး။",
+        "Monitor က display ပဲ ဖြစ်ပြီး OS crash နဲ့ မဆိုင်ဘူး။ Hardware display case မှာ monitor ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Staged Rollout Design",
+      "question": "Security content က အရေးပေါ် လိုတယ်၊ ဒါပေမယ့် bad update က ကမ္ဘာလုံးဆိုင်ရာ outage ဖြစ်စေနိုင်တယ်။ Balance က ဘာလဲ?",
+      "options": [
+        "Staged rollout + health signal + rollback plan",
+        "အရေးပေါ်မို့ အားလုံးဆီ ချက်ချင်း ပို့တာ အမြဲပဲ",
+        "လုံခြုံအောင် update ကို တစ်လ စောင့်ပြီးမှ ပို့တာ",
+        "Customer တစ်ယောက်ချင်းစီကို လက်နဲ့ approve လုပ်ခိုင်းတာ အမြဲပဲ"
+      ],
+      "answer": 0,
+      "explain": "Speed နဲ့ blast radius ကို ချိန်ဆပြီး canary က delay နည်းနည်းနဲ့ အန္တရာယ် အများကြီး လျှော့တယ်။",
+      "optionExplains": [
+        "Canary မှာ crash signal မြင်ရင် rollout ကို အလိုအလျောက် ရပ်နိုင်တယ်။",
+        "ချက်ချင်း အကုန်ပို့တာက ဒီ incident ရဲ့ ပြဿနာပဲ။ Active exploit ကို တားတဲ့ အရေးပေါ် case မှာတော့ မြန်မြန် ပို့ရနိုင်တယ်။",
+        "တစ်လ စောင့်ရင် သိပြီးသား hole ကို attacker သုံးမယ်။ Low-risk feature update case မှာတော့ စောင့်တာ အဆင်ပြေတယ်။",
+        "Manual approve က scale ကြီးရင် နှေးပြီး လူက လျစ်လျူရှုမယ်။ Critical server အနည်းငယ် case မှာတော့ manual gate က သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Content vs Code",
+      "question": "'Code မဟုတ်ဘဲ content/data ပဲ ပြောင်းတာ' ဆိုပြီး testing လျှော့တာ ဘာကြောင့် မှားလဲ?",
+      "options": [
+        "Data က အမြဲ code ထက် ပိုအန္တရာယ်များလို့",
+        "Content update က network ကို ပိုသုံးလို့",
+        "Testing က content အတွက် လုပ်လို့ မရလို့",
+        "Data ကို execute လုပ်ရင် code လို အန္တရာယ်ရှိလို့"
+      ],
+      "answer": 3,
+      "explain": "Data ကို execute လုပ်တဲ့ စနစ်မှာ data update က code update လို စမ်းရတယ်။",
+      "optionExplains": [
+        "Data တိုင်းက code လောက် အန္တရာယ် မရှိဘူး၊ execute လုပ်မှ ရှိတာ။ Static image update case မှာ risk နည်းတယ်။",
+        "Network သုံးတာက crash အကြောင်း မဟုတ်ဘူး။ Bandwidth case မှာတော့ content size က သက်ဆိုင်တယ်။",
+        "Content ကိုလည်း validation/testing လုပ်နိုင်တယ်။ Validator bug case မှာတော့ test ကိုယ်တိုင် ပြင်ရတယ်။",
+        "Field 21 ပါတဲ့ content က sensor behavior ကို ပြောင်းစေပြီး crash ဖြစ်စေခဲ့တယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Testing Gap",
+      "question": "Testing မှာ bug က ဘာကြောင့် မပေါ်ခဲ့တာလဲ?",
+      "options": [
+        "Test computer က အရမ်းမြန်လို့ bug ကို ကျော်သွားတာ",
+        "Wildcard ပဲ စမ်းခဲ့လို့ တကယ့် path မစမ်းမိတာ",
+        "Test ကို Windows မှာ မလုပ်ခဲ့လို့ အမြဲပဲ",
+        "Field အရေအတွက်က test မှာ ပြောင်းလို့ မရလို့"
+      ],
+      "answer": 1,
+      "explain": "မစမ်းတဲ့ path က production မှာ ပထမဆုံး စမ်းခံရတယ်။",
+      "optionExplains": [
+        "Speed က logic bug ကို မဖုံးဘူး။ Race condition case မှာတော့ timing က သက်ဆိုင်တယ်။",
+        "Wildcard ဆိုရင် ၂၁ ခုမြောက် input ကို ဖတ်စရာ မလိုလို့ mismatch က ဖုံးနေခဲ့တယ်။",
+        "Platform ကွာတာက အကြောင်း ဖြစ်နိုင်ပေမယ့် ဒီ case မှာ path coverage က အဓိကပါ။ OS-specific driver case မှာတော့ platform test လိုတယ်။",
+        "Field value ကို ပြောင်းစမ်းနိုင်ပြီး အဲဒါပဲ လိုခဲ့တာပါ။ Schema ပိတ်ထားတဲ့ case မှာတော့ test data ကို ကန့်သတ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Validator Contract",
+      "question": "Validator က field ၂၁ ခု မျှော်လင့်ပြီး စစ်ခဲ့ပေမယ့် sensor က ၂၀ ပဲ ပေးတာကို မသိခဲ့ဘူး။ ဒါက ဘာ failure လဲ?",
+      "options": [
+        "Validator က အရမ်းတင်းကျပ်ပြီး ကောင်းတဲ့ update ကို တားတာ",
+        "Sensor က field တွေ ပိုပေးပြီး overflow ဖြစ်တာ",
+        "Network က field တစ်ခုကို လမ်းမှာ ဖျက်ပစ်တာ",
+        "နှစ်ဖက် contract မကိုက်တာကို ဖမ်းမယ့် စစ်ဆေးမှု ကိုယ်တိုင် ပျက်နေတာ"
+      ],
+      "answer": 3,
+      "explain": "Safety mechanism ကိုယ်တိုင် ပျက်နိုင်လို့ အလွှာများစွာ လိုတယ်။",
+      "optionExplains": [
+        "တင်းကျပ်လွန်းရင် update မရောက်ဘဲ crash မဖြစ်ဘူး။ False positive case မှာတော့ validator တင်းကျပ်တာ ပြဿနာ ဖြစ်တယ်။",
+        "ပိုပေးတာမဟုတ်ဘဲ နည်းပေးတာပါ။ Buffer overflow case မှာတော့ ပိုပေးတာက အန္တရာယ် ဖြစ်တယ်။",
+        "Field ပျောက်တာက design mismatch ဖြစ်ပြီး network က မဖျက်ဘူး။ Packet loss case မှာတော့ network က သက်ဆိုင်တယ်။",
+        "Validator နဲ့ sensor ရဲ့ မျှော်လင့်ချက် မကိုက်တာကို integration test က ဖမ်းသင့်ခဲ့တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Recovery Scale",
+      "question": "Fix က file တစ်ခု ဖျက်ရုံပဲ ဖြစ်ပေမယ့် recovery က ရက်ချီ ကြာတယ်။ ဘာကြောင့်လဲ?",
+      "options": [
+        "File က အရမ်းကြီးပြီး ဖျက်ဖို့ ကြာလို့",
+        "Machine သန်းချီကို လက်နဲ့ တစ်လုံးချင်း ပြင်ရလို့",
+        "CrowdStrike က fix ကို မထုတ်ပေးလို့",
+        "Internet က file ဖျက်တာကို တားထားလို့"
+      ],
+      "answer": 1,
+      "explain": "Fix ရိုးရှင်းပေမယ့် scale နဲ့ physical access က ပြဿနာပါ။",
+      "optionExplains": [
+        "File size က ဒီ case ရဲ့ အကြောင်း မဟုတ်ဘူး။ Large file deletion case မှာတော့ အချိန် ကြာနိုင်တယ်။",
+        "Boot မတက်တဲ့ machine ကို remote ကနေ ပြင်လို့ မရလို့ automation က ပျက်သွားတယ်။",
+        "Fix ကို ထုတ်ပေးခဲ့ပေမယ့် လက်နဲ့ လုပ်ရတာက ကြာတာပါ။ Vendor delay case မှာတော့ ထုတ်ပေးချိန်က အဓိက ဖြစ်တယ်။",
+        "Local file ဖျက်တာက internet မလိုဘူး။ Cloud-managed device case မှာတော့ network လိုနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "apt update vs upgrade",
+      "question": "VPS မှာ apt update ပဲ လုပ်ပြီး patch တင်ပြီးပြီလို့ ထင်နေတယ်။ ဘာလွဲနေလဲ?",
+      "options": [
+        "apt update က kernel ကို အမြဲ တင်ပေးတာ",
+        "apt upgrade က စာရင်းပဲ ယူပြီး မတင်တာ",
+        "update က စာရင်း၊ upgrade ကမှ တကယ် တင်တာ",
+        "နှစ်ခုလုံး reboot ကို အလိုအလျောက် လုပ်တာ"
+      ],
+      "answer": 2,
+      "explain": "Catalog အရင်၊ install နောက် — နှစ်ဆင့်လုံး လိုတယ်။",
+      "optionExplains": [
+        "Kernel တင်တာက upgrade အဆင့်မှာ ဖြစ်တယ်။ Unattended-upgrades case မှာတော့ အလိုအလျောက် တင်နိုင်တယ်။",
+        "ပြောင်းပြန်ပါ။ Package list case မှာတော့ update က အရင် ဖြစ်တယ်။",
+        "Update ပဲ လုပ်ရင် hole က ဆက်ဖွင့်နေပြီး patch မဝင်သေးဘူး။",
+        "Reboot က သီးခြား ဆုံးဖြတ်ချက်ဖြစ်ပြီး အလိုအလျောက် မဖြစ်ဘူး။ Auto-reboot config ထားတဲ့ case မှာတော့ ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Patch Delay Risk",
+      "question": "Security patch ကို တစ်လ နောက်ဆုတ်ထားရင် အန္တရာယ်က ဘာလဲ?",
+      "options": [
+        "Hole သိပြီးသား ဖြစ်ပြီး attacker တိုက်နိုင်လို့",
+        "Server က အလိုအလျောက် မြန်လာတာ",
+        "Disk space ပိုရလာတာ",
+        "Certificate သက်တမ်း ရှည်လာတာ"
+      ],
+      "answer": 0,
+      "explain": "Update မလုပ်တာလည်း အန္တရာယ်ပဲ — balance က အဖြေပါ။",
+      "optionExplains": [
+        "Patch ကို reverse-engineer လုပ်ပြီး exploit ဆောက်နိုင်လို့ delay က window ဖွင့်ပေးတယ်။",
+        "Patch delay က speed ကို မတိုးဘူး။ Performance regression ရှိတဲ့ patch case မှာတော့ delay က ခဏ အကျိုးရှိနိုင်တယ်။",
+        "Disk က patch နဲ့ တိုက်ရိုက် မဆိုင်ဘူး။ Disk ပြည့်တဲ့ case မှာတော့ patch တင်ဖို့ နေရာ ရှင်းရတယ်။",
+        "Cert သက်တမ်းက CA policy ဖြစ်ပြီး patch နဲ့ မဆိုင်ဘူး။ Renewal case မှာ သက်တမ်းကို စီစဉ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Kernel Reboot",
+      "question": "Kernel update တင်ပြီးပြီ၊ ဒါပေမယ့် reboot မလုပ်ရသေးဘူး။ Patch က အသက်ဝင်ပြီလား?",
+      "options": [
+        "မဝင်သေးဘူး — reboot မှ kernel အသစ် run မှာ",
+        "ဝင်ပြီ — file ပြောင်းတာနဲ့ running kernel ပြောင်းသွားတာ",
+        "တစ်ဝက်ဝင်ပြီ — user space ပဲ patch ဝင်တာ အမြဲပဲ",
+        "Reboot လုပ်ရင် patch ပျောက်သွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "Kernel patch က reboot မှ အသက်ဝင်တယ်။",
+      "optionExplains": [
+        "Disk ပေါ်က kernel အသစ်က နောက် boot မှ run မှာပါ။",
+        "Running process က memory ထဲက အဟောင်းကို ဆက်သုံးတယ်။ Livepatch case မှာတော့ reboot မလိုဘဲ patch ဝင်နိုင်တယ်။",
+        "User space package က restart နဲ့ ဝင်နိုင်ပေမယ့် kernel က reboot လိုတယ်။ Library update case မှာ service restart က လုံလောက်တယ်။",
+        "Reboot က patch ကို အသက်ဝင်စေပြီး မဖျက်ဘူး။ Bad update case မှာတော့ reboot က ပြဿနာကို ပေါ်စေနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "SSH Hardening Layers",
+      "question": "Fresh VPS မှာ SSH hardening သုံးထပ်က ဘာတွေလဲ၊ တစ်ခုချင်းစီက ဘာကို တားလဲ?",
+      "options": [
+        "Password ရှည်ရှည် + root login ဖွင့် + port အားလုံး ဖွင့်",
+        "Firewall ပိတ် + update ပိတ် + backup ပိတ်",
+        "Key-only + password ပိတ် + fail2ban",
+        "VPN + DNS + CDN — သုံးခုလုံး ထားရင် SSH လုံခြုံတာ"
+      ],
+      "answer": 2,
+      "explain": "အလွှာများစွာ ကာကွယ်မှုက တစ်ခုပျက်ရင် နောက်တစ်ခု ကျန်စေတယ်။",
+      "optionExplains": [
+        "Root password login ဖွင့်တာက အန္တရာယ် အကြီးဆုံးထဲက တစ်ခုပါ။ Isolated lab မှာတော့ password သုံးနိုင်တယ်။",
+        "ပိတ်တာတွေက လုံခြုံရေးကို လျှော့ချတာပါ။ Maintenance window မှာတော့ ခဏ ပိတ်နိုင်တယ်။",
+        "Key-only က password guessing ကို လုံးဝဖယ်ပြီး fail2ban က ကျန်တဲ့ ကြိုးစားမှုကို နှေးစေတယ်။",
+        "VPN/DNS/CDN က SSH auth ကို မအစားထိုးဘူး။ Access path ကာကွယ်တဲ့ case မှာတော့ VPN က အလွှာတစ်ခု ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "NTP Impact",
+      "question": "Server နာရီက ၁၀ မိနစ် နောက်ကျနေတယ်။ ဘာတွေ ပျက်နိုင်လဲ?",
+      "options": [
+        "Monitor အရောင် ပြောင်းသွားမယ်",
+        "TLS, log timestamp, cron ရှုပ်နိုင်တယ်",
+        "Disk space ကုန်သွားမယ်",
+        "CPU speed ကျသွားမယ်"
+      ],
+      "answer": 1,
+      "explain": "အချိန်က security နဲ့ debugging နှစ်ခုလုံးရဲ့ အခြေခံပါ။",
+      "optionExplains": [
+        "အရောင်က display setting ဖြစ်ပြီး နာရီနဲ့ မဆိုင်ဘူး။ UI theme case မှာ အရောင်ကို ပြင်ရတယ်။",
+        "Cert က သက်တမ်းအတွင်း ရှိပေမယ့် နာရီမှားရင် expired/not-yet-valid လို့ ထင်နိုင်တယ်။",
+        "Disk က နာရီကြောင့် မပြည့်ဘူး။ Log rotation က အချိန်အခြေခံရင်တော့ သက်ရောက်နိုင်တယ်။",
+        "CPU speed က hardware ဖြစ်ပြီး NTP နဲ့ မဆိုင်ဘူး။ Thermal throttling case မှာ CPU ကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Fail2ban Role",
+      "question": "Fail2ban က SSH ကို ဘယ်လို ကူညီလဲ၊ ဘာကို မလုပ်ပေးဘူးလဲ?",
+      "options": [
+        "Certificate ထုတ်ပေးပြီး TLS ကို လုံခြုံစေတယ်",
+        "Password ကို အလိုအလျောက် ရှည်စေတယ်",
+        "Firewall rule အားလုံးကို အစားထိုးပေးတယ်",
+        "Fail များတဲ့ IP ကို ခဏ ပိတ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Fail2ban က rate-limit အလွှာဖြစ်ပြီး auth design ကို မအစားထိုးဘူး။",
+      "optionExplains": [
+        "Cert ထုတ်တာက CA/certbot အလုပ်ပါ။ HTTPS setup case မှာ cert ကို စီစဉ်ရတယ်။",
+        "Password policy က သီးခြား config ပါ။ Password login သုံးရတဲ့ case မှာ policy က လိုတယ်။",
+        "Firewall က port အလွှာဖြစ်ပြီး fail2ban က အဲဒါကို သုံးပြီး ပိတ်တာပါ။ UFW design case မှာ firewall က အခြေခံ ဖြစ်တယ်။",
+        "IP တစ်ခုချင်းစီကို ပိတ်တာက distributed attack ကို အပြည့် မတားနိုင်လို့ key-only လိုသေးတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Rollback Plan",
+      "question": "Update မလုပ်ခင် rollback plan ထားတာက ဘာကြောင့် fix-forward ထက် မြန်တတ်လဲ?",
+      "options": [
+        "Rollback က bug ကို အလိုအလျောက် ပြင်ပေးလို့",
+        "ကောင်းတဲ့ အခြေအနေကို ပြန်သွားတာ ပိုမြန်လို့",
+        "Rollback လုပ်ရင် user data အမြဲ ပြန်ရလို့",
+        "Plan ထားရင် update က ဘယ်တော့မှ မပျက်လို့"
+      ],
+      "answer": 1,
+      "explain": "Rollback က downtime ကို တိုစေပြီး investigate ကို နောက်မှ လုပ်နိုင်စေတယ်။",
+      "optionExplains": [
+        "Bug ကို ပြင်ဖို့ code/content အသစ် လိုသေးတယ်။ Auto-fix ပါတဲ့ update case မှာတော့ fix-forward က မြန်နိုင်တယ်။",
+        "CrowdStrike case မှာလည်း revert က အသစ်ထိခိုက်မှုကို ရပ်စေခဲ့တယ်။",
+        "Data migration ပါရင် rollback က data ကို မပြန်နိုင်ဘူး။ Schema change case မှာ backup လိုတယ်။",
+        "Plan က ပျက်တာကို မတားဘဲ ပြန်လှည့်ဖို့ လမ်းပဲ ပေးတယ်။ Testing case မှာတော့ ပျက်နှုန်း လျှော့နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Privilege Responsibility",
+      "question": "Kernel-level security tool ကို ယုံသင့်လား ဆိုတဲ့ မေးခွန်းကို ဘယ်လို ဖြေမလဲ?",
+      "options": [
+        "Privilege များလို့ testing/rollout ပိုတင်းကျပ်ရမယ်",
+        "လုံးဝ မယုံသင့်ဘူး — security tool မသုံးဘဲ နေတာ အကောင်းဆုံး",
+        "အပြည့်အဝ ယုံသင့်တယ် — security vendor မို့ မပျက်နိုင်ဘူး",
+        "Kernel tool က user app နဲ့ အန္တရာယ် အတူတူပဲ"
+      ],
+      "answer": 0,
+      "explain": "Privilege နဲ့ risk ကို ချိန်ဆပြီး အကာအကွယ် အလွှာ တောင်းဆိုရတယ်။",
+      "optionExplains": [
+        "Malware ထက် စောတက်ဖို့ kernel လိုပေမယ့် ပျက်ရင် OS တစ်ခုလုံး ကျလို့ canary/validation ပိုလိုတယ်။",
+        "Tool မသုံးရင် malware ကို မမြင်ရဘူး။ Isolated offline machine မှာတော့ tool မလိုနိုင်ဘူး။",
+        "Vendor ကြီးလည်း bad update ထုတ်နိုင်တယ်။ Managed service case မှာတော့ SLA ကို ကြည့်ရတယ်။",
+        "Kernel crash က OS ကို ကျစေပြီး user app crash နဲ့ မတူဘူး။ Sandboxed component case မှာတော့ risk နည်းတယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Unattended Upgrades",
+      "question": "Small production VPS မှာ unattended-upgrades ထားသင့်လား၊ ဘာနဲ့ တွဲရမလဲ?",
+      "options": [
+        "လုံးဝ မထားသင့်ဘူး — auto update က အမြဲ outage ဖြစ်စေလို့",
+        "ထားသင့်တယ် — backup မလိုဘဲ အကုန် auto လုပ်ခိုင်းတာ",
+        "Windows မှာပဲ ရပြီး Linux မှာ မရှိဘူး",
+        "သင့်တော်တယ် — backup နဲ့ reboot monitoring တွဲရမယ်"
+      ],
+      "answer": 3,
+      "explain": "Auto patch + backup + reboot monitoring က တွဲဖက်ပါ။",
+      "optionExplains": [
+        "Auto update risk ရှိပေမယ့် patch မလုပ်တဲ့ risk က ပိုကြီးတတ်တယ်။ Critical server မှာ manual gate က သင့်တော်နိုင်တယ်။",
+        "Backup မရှိရင် bad update ကနေ ပြန်လှည့်စရာ မရှိဘူး။ Disposable lab VPS မှာတော့ backup မလိုနိုင်ဘူး။",
+        "Unattended-upgrades က Ubuntu/Debian feature ပါ။ Windows Update case မှာတော့ သီးခြား စနစ် ရှိတယ်။",
+        "Patch delay risk ကို လျှော့ပြီး bad update ဖြစ်ရင် snapshot က ပြန်လှည့်ဖို့ လမ်းပေးတယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Independent Recovery",
+      "question": "BitLocker recovery key သိမ်းတဲ့ system ကိုယ်တိုင် down ဖြစ်နေရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Key က အလိုအလျောက် အသစ် ထွက်လာမယ်",
+        "Machine က key မလိုဘဲ အလိုအလျောက် တက်လာမယ်",
+        "Key မရလို့ machine ဖွင့်မရဘဲ ကြာမယ်",
+        "Data က အလိုအလျောက် decrypt ဖြစ်သွားမယ်"
+      ],
+      "answer": 2,
+      "explain": "Recovery က ပျက်နေတဲ့ စနစ်ပေါ် မှီခိုရင် အတူတူ ကျတယ်။",
+      "optionExplains": [
+        "Key အသစ်က disk ကို ဖွင့်မပေးဘူး။ Key rotation case မှာတော့ အဟောင်းနဲ့ အရင် ဖွင့်ရတယ်။",
+        "BitLocker က key မရှိရင် တက်လို့ မရအောင် design လုပ်ထားတာပါ။ TPM auto-unlock case မှာတော့ အလိုအလျောက် တက်နိုင်တယ်။",
+        "Facebook case ရဲ့ out-of-band သင်ခန်းစာနဲ့ အတူတူပဲ။",
+        "Decrypt က key ရှိမှ ဖြစ်တယ်။ Encryption ပိတ်ထားတဲ့ machine မှာတော့ ဒီ ပြဿနာ မရှိဘူး။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "App Rollout Parallel",
+      "question": "Safe Route app update ကို Play Store percentage rollout နဲ့ 10% အရင် ပေးတာက ဘယ် principle လဲ?",
+      "options": [
+        "Rollback — အဟောင်းကို ပြန်တင်တာ",
+        "Caching — user ဆီမှာ သိမ်းထားတာ",
+        "Staged rollout/canary — crash rate ကြည့်ပြီးမှ တိုးတာ",
+        "Big bang — အားလုံးဆီ တစ်ပြိုင်နက် ပို့တာ"
+      ],
+      "answer": 2,
+      "explain": "Server ရော app ရော blast radius ထိန်းတဲ့ principle က အတူတူပဲ။",
+      "optionExplains": [
+        "Rollback က ပျက်ပြီးမှ ပြန်လှည့်တာပါ။ Bad version ထွက်ပြီးသား case မှာ rollback က လိုတယ်။",
+        "Caching က data သိမ်းတာဖြစ်ပြီး rollout နဲ့ မဆိုင်ဘူး။ CDN case မှာ cache က အဓိက ဖြစ်တယ်။",
+        "10% မှာ crash မြင်ရင် ရပ်ပြီး ကျန် 90% ကို ကာကွယ်နိုင်တယ်။",
+        "Big bang က ပြောင်းပြန်ဖြစ်ပြီး ဒီ incident ရဲ့ ပြဿနာပါ။ အရေးပေါ် security fix case မှာတော့ မြန်မြန် ဖြန့်ရနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Swiss Cheese",
+      "question": "Field mismatch, validator bug, wildcard testing, တစ်ပြိုင်နက် rollout, kernel privilege — ဒါတွေကို ဘယ်လို ချုပ်မလဲ?",
+      "options": [
+        "အကြောင်းရင်း တစ်ခုတည်းက အားလုံးကို ဖြစ်စေတာ",
+        "ဘယ်သူမှ အမှား မလုပ်ဘဲ ကံဆိုးတာပဲ",
+        "Security tool သုံးတာကိုယ်တိုင်က အမှား ဖြစ်တာ",
+        "Swiss cheese — အပေါက်တွေ တန်းစီသွားတာ"
+      ],
+      "answer": 3,
+      "explain": "တစ်ခုတည်း မဟုတ်ဘဲ အလွှာတွေ ပေါင်းပြီး ပျက်တာပါ။",
+      "optionExplains": [
+        "အကြောင်းရင်း များစွာ ပေါင်းစပ်ခဲ့တာပါ။ Single bug case မှာတော့ တစ်ခုတည်းက အကြောင်း ဖြစ်နိုင်တယ်။",
+        "စနစ်ဒီဇိုင်း ရွေးချယ်မှုတွေက အန္တရာယ်ကို ဖန်တီးခဲ့တာပါ။ Natural disaster case မှာတော့ ကံဆိုးတာ ဖြစ်နိုင်တယ်။",
+        "Tool က လိုအပ်ပေမယ့် rollout/testing က ပျက်ခဲ့တာပါ။ Tool မလိုတဲ့ isolated case မှာတော့ မသုံးတာ ရွေးချယ်နိုင်တယ်။",
+        "အလွှာတစ်ခုခု အလုပ်လုပ်ခဲ့ရင် incident က ဒီလောက် မကြီးဘူး။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Hardening Checklist",
+      "question": "Fresh VPS hardening မှာ ဘယ်အချက်က မပါသင့်ဘဲ အန္တရာယ် အကြီးဆုံး ဖြစ်လဲ?",
+      "options": [
+        "Root password login ဖွင့်ထားတာ",
+        "UFW default deny ထားတာ",
+        "Fail2ban ထည့်ထားတာ",
+        "SSH key-only ထားတာ"
+      ],
+      "answer": 0,
+      "explain": "Root password login က brute force အတွက် တိုက်ရိုက် လမ်းဖွင့်ပေးတယ်။",
+      "optionExplains": [
+        "Key-only + default deny + fail2ban က အခြေခံ အလွှာတွေပါ။",
+        "Default deny က လုံခြုံရေး အခြေခံပါ။ Internal lab မှာတော့ ပိုဖွင့်ထားနိုင်တယ်။",
+        "Fail2ban က ကာကွယ်မှု အလွှာတစ်ခု ဖြစ်တယ်။ Key-only သေချာရှိတဲ့ case မှာတော့ fail2ban က optional ဖြစ်နိုင်တယ်။",
+        "Key-only က password guessing ကို ဖယ်တယ်။ Key ပျောက်နိုင်တဲ့ case မှာတော့ console access ကြိုစမ်းထားရမယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Delay vs Outage",
+      "question": "Canary delay ၁ နာရီနဲ့ outage ၁ ရက် ယှဉ်ရင် trade-off က ဘာလဲ?",
+      "options": [
+        "Delay က အမြဲ ဆိုးတယ် — security က အမြန်ဆုံး ဖြစ်ရမယ်",
+        "Delay က ဈေးပေါတယ် — blast radius ထိန်းနိုင်လို့",
+        "နှစ်ခု တူတယ် — အချိန်ပဲ ကွာတာ",
+        "တွက်လို့ မရဘူး — ကိန်းဂဏန်း မရှိလို့"
+      ],
+      "answer": 1,
+      "explain": "Harry style — ကိန်းဂဏန်းနဲ့ ချိန်ဆပါ။",
+      "optionExplains": [
+        "Active exploit ကို တားတဲ့ case မှာတော့ speed က ပိုအရေးကြီးနိုင်တယ်။ သာမန် content update မှာတော့ canary က တန်တယ်။",
+        "၁ နာရီ နောက်ကျတာက security window နည်းနည်းဖွင့်ပေမယ့် ရက်ချီ outage ကို တားနိုင်တယ်။",
+        "ထိခိုက်မှု အရွယ်အစားက အဆပေါင်းများစွာ ကွာတယ်။ Bug က canary မှာ မပေါ်တဲ့ case မှာတော့ ကွာခြားချက် နည်းနိုင်တယ်။",
+        "Machine အရေအတွက်နဲ့ အချိန်က တွက်လို့ ရတယ်။ Business impact မသိတဲ့ case မှာတော့ ခန့်မှန်းချက် လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Update Timing for VPN",
+      "question": "Production VPN VPS ကို update လုပ်မယ်၊ user တွေ ရှိတယ်။ အကောင်းဆုံး အစီအစဉ်က?",
+      "options": [
+        "Traffic အများဆုံးချိန်မှာ update လုပ်ပြီး ပြဿနာကို မြန်မြန် မြင်တာ",
+        "Backup မယူဘဲ update လုပ်ပြီး မြန်မြန် ပြီးစေတာ",
+        "Update ကို လုံးဝ မလုပ်ဘဲ အမြဲ ထားတာ",
+        "Traffic နည်းချိန်၊ backup ယူပြီး update လုပ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Update ကို စီစဉ်ပြီး လုပ်တာက blast radius နဲ့ downtime ကို ထိန်းတယ်။",
+      "optionExplains": [
+        "Traffic များချိန်မှာ ပျက်ရင် ထိခိုက်သူ အများဆုံး ဖြစ်မယ်။ Load test case မှာတော့ traffic များချိန် စမ်းတာ အကျိုးရှိတယ်။",
+        "Backup မရှိရင် rollback မရဘူး။ Disposable lab မှာတော့ backup မလိုနိုင်ဘူး။",
+        "Patch မလုပ်ရင် hole ဖွင့်ထားသလို ဖြစ်မယ်။ Offline isolated server မှာတော့ update delay က အန္တရာယ် နည်းတယ်။",
+        "Config backup က ၁ မိနစ် အလုပ်ဖြစ်ပြီး ပြဿနာဖြစ်ရင် ပြန်လှည့်ဖို့ လမ်းပေးတယ်။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Customer Control",
+      "question": "CrowdStrike နောက်ပိုင်း ကတိပေးတဲ့ customer control က ဘာကြောင့် အရေးကြီးလဲ?",
+      "options": [
+        "Customer က bug ကို ကိုယ်တိုင် ပြင်နိုင်လို့",
+        "Update ကို လုံးဝ ပိတ်ထားဖို့ အမြဲ ကောင်းလို့",
+        "Customer က update timing ကို ရွေးနိုင်လို့",
+        "Vendor တာဝန်က လုံးဝ ပျောက်သွားလို့"
+      ],
+      "answer": 2,
+      "explain": "Update mechanism ကိုယ်တိုင်က production system တစ်ခုပဲ။",
+      "optionExplains": [
+        "Bug ပြင်တာက vendor အလုပ်ဖြစ်ပြီး customer က timing ပဲ ထိန်းနိုင်တယ်။ Open-source tool case မှာတော့ customer က ပြင်နိုင်တယ်။",
+        "လုံးဝ ပိတ်ထားရင် security hole ဖွင့်နေမယ်။ Freeze window ခဏထားတဲ့ case မှာတော့ ပိတ်ထားတာ သင့်တော်နိုင်တယ်။",
+        "ဆေးရုံ/လေကြောင်းလို critical customer က timing ကို ထိန်းနိုင်မှ blast radius ကို စီမံနိုင်တယ်။",
+        "Shared responsibility ရှိပြီး vendor က testing/rollout တာဝန် ဆက်ရှိတယ်။ Self-hosted case မှာတော့ customer တာဝန် ပိုများတယ်။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Scenario Synthesis",
+      "question": "Sensor content update ထွက်ပြီး ၁ နာရီအတွင်း machine သန်းချီ boot loop ဖြစ်တယ်၊ revert နောက် အသစ် မပျက်တော့ဘူး။ အမှန်ဆုံး ချုပ်ဆိုချက်က?",
+      "options": [
+        "Cyberattack က security tool ကို ဖြိုချလိုက်တာ",
+        "Faulty content + kernel + တစ်ပြိုင်နက် rollout",
+        "Windows ကိုယ်တိုင် သက်တမ်းကုန်သွားတာ",
+        "DNS ပျက်လို့ machine တွေ boot မတက်တာ"
+      ],
+      "answer": 1,
+      "explain": "အလွှာများစွာ ပေါင်းစပ်မှုက incident ကို ကြီးစေခဲ့တယ်။",
+      "optionExplains": [
+        "Attack သက်သေ မရှိဘဲ vendor က faulty update လို့ အတည်ပြုခဲ့တယ်။ Supply-chain attack case မှာတော့ attack ဖြစ်နိုင်တယ်။",
+        "Content bug က kernel မှာ crash ဖြစ်ပြီး rollout မြန်လို့ သန်းချီ ထိခဲ့တယ်။",
+        "Windows သက်တမ်းက ဒီ timing နဲ့ မဆိုင်ဘူး။ OS end-of-life case မှာတော့ support ကုန်တာ ပြဿနာ ဖြစ်တယ်။",
+        "DNS က boot process ကို မထိဘူး။ Domain ပျောက်တဲ့ case မှာ DNS က အဓိက ဖြစ်တယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Canary Signal",
+      "question": "Canary ၁% မှာ crash rate က ပုံမှန် 0.1% ကနေ 40% တက်သွားတယ်။ Rollout ကို ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "ချက်ချင်း ရပ်ပြီး rollback လုပ်တာ",
+        "100% အထိ ဆက်ဖြန့်ပြီး data ပိုစုတာ",
+        "Canary ကို 50% တိုးပြီး အတည်ပြုတာ အရင်လုပ်တာ",
+        "Crash ကို လျစ်လျူရှုပြီး security content ကို ဦးစားပေးတာ"
+      ],
+      "answer": 0,
+      "explain": "Canary ရဲ့ တန်ဖိုးက signal မြင်ရင် ရပ်နိုင်တာပါ။",
+      "optionExplains": [
+        "40% crash က bad update မှန်း ရှင်းပြီး ရပ်တာက ကျန် 99% ကို ကာကွယ်တယ်။",
+        "ဆက်ဖြန့်တာက blast radius ကို ကြီးစေတယ်။ Signal မရှင်းတဲ့ case မှာတော့ data ပိုစုတာ လိုနိုင်တယ်။",
+        "50% တိုးတာက ထိခိုက်မှုကို များစေတယ်။ False alarm သံသယရှိတဲ့ case မှာတော့ အနည်းငယ် တိုးစမ်းနိုင်တယ်။",
+        "Security content က အရေးကြီးပေမယ့် machine ကျတာက ပိုဆိုးတယ်။ Active exploit case မှာတော့ trade-off ကို ပြန်ချိန်ရတယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် production VPS အတွက် update policy တစ်ခု ရေးပြပါ — ဘာကို auto လုပ်မလဲ၊ ဘာကို လက်နဲ့ လုပ်မလဲ၊ rollback က ဘယ်လိုလဲ။",
+      "prompt": "Case Week 12 Q1: Update policy for a small VPS — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "CrowdStrike လို incident က ကိုယ့် VPN service မှာ ဖြစ်ရင် (bad config push) user ထိခိုက်မှုကို ဘယ်လို လျှော့မလဲ?",
+      "prompt": "Case Week 12 Q2: Blast radius in your own service — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Kernel-level security tool တွေရဲ့ trade-off ကို ကိုယ့်စကားနဲ့ ရှင်းပြပါ။",
+      "prompt": "Case Week 12 Q3: Kernel privilege trade-off — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

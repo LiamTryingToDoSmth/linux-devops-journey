@@ -95,333 +95,481 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Enable vs Start",
-      "question": "systemctl enable နဲ့ start ကွာခြားချက်က?",
+      "question": "Service အသစ် ဆောက်ပြီး systemctl start လုပ်လို့ အလုပ်ဖြစ်နေတယ်။ Reboot ပြီးရင် ပြန်တက်မယ်လို့ သေချာလား?",
       "options": [
-        "Start က reboot အတွက်",
-        "Start က အခု စတာ၊ enable က reboot ပြီးရင် အလိုအလျောက် စအောင် မှတ်တာ",
-        "အတူတူပဲ",
-        "Enable က ပိုမြန်တယ်"
+        "သေချာတယ်၊ start လုပ်ထားရင် reboot မှာလည်း တက်တယ်",
+        "မသေချာဘူး၊ enable လုပ်ထားမှ reboot ပြီးရင် အလိုအလျောက် တက်တယ်",
+        "သေချာတယ်၊ systemd က run ဖူးတဲ့ service အားလုံး မှတ်ထားတယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "မသေချာဘူး၊ reboot တိုင်းမှာ လက်နဲ့ start လုပ်ရတယ်"
       ],
       "answer": 1,
-      "explain": "နှစ်ခုလုံး လိုတယ် — enable --now က နှစ်ခုလုံး လုပ်ပေးတယ်။"
+      "explain": "Start = အခု၊ enable = reboot အတွက်။ နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "Start က အခုပဲ စတာပါ။ Enable မလုပ်ထားရင် reboot ပြီးရင် ပြန်မတက်ဘူး — အဖြစ်များတဲ့ အမှားပါ။",
+        "မှန်တယ်။ Start နဲ့ enable က သီးခြားပါ။ enable --now က နှစ်ခုလုံး လုပ်ပေးတယ်။",
+        "systemd က enable မှတ်ထားတာကိုပဲ boot မှာ စတယ်။ Run ဖူးရုံနဲ့ မတက်ဘူး။",
+        "Enable လုပ်ထားရင် လက်နဲ့ မလိုဘူး။ Enable မလုပ်တဲ့ case မှာသာ လက်နဲ့ စရတယ်။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "Journal",
-      "question": "Service တစ်ခုရဲ့ ဒီ boot log ကြည့်တဲ့ command က?",
+      "question": "Reboot ပြီးနောက် xray က crash loop ဖြစ်နေတယ်။ ဒီ boot ရဲ့ error ကို ဘယ်လို ကြည့်မလဲ?",
       "options": [
-        "journalctl -u xray -b",
-        "top",
-        "ls -la",
-        "cat /var/log"
+        "journalctl -u xray -b — unit ရွေးပြီး ဒီ boot log ပဲ ကြည့်တယ်",
+        "top — CPU စားနေတာ ကြည့်တယ်",
+        "ls -la — file list ကြည့်တယ်",
+        "cat /var/log — log folder ကို ဖတ်တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)"
       ],
       "answer": 0,
-      "explain": "-u က unit ရွေးတာ၊ -b က ဒီ boot ပဲ ပြတာပါ။"
+      "explain": "journalctl -u <service> -b က ဒီ boot ရဲ့ error ကို ပြတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ -u က unit၊ -b က ဒီ boot ပါ။ 'permission denied' error ထပ်နေတာကို ဒီမှာ တွေ့ခဲ့တယ်။",
+        "CPU ပြဿနာ case မှာ top က မှန်တယ်။ Crash loop ရဲ့ error စာကြောင်းက journal မှာ ရှိတယ်။",
+        "Permission စစ်တဲ့ အဆင့်မှာ ls -l က အသုံးဝင်တယ်။ ဒါပေမယ့် ပထမ error ကို journal မှာ ဖတ်ရမယ်။",
+        "/var/log က folder ဖြစ်လို့ cat မရဘူး။ systemd service log က journal မှာ ရှိတယ်။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Status",
-      "question": "systemctl status မှာ အရေးကြီးဆုံး clue က?",
+      "question": "systemctl status xray က 'activating (auto-restart)' နဲ့ exit code 1 ပြနေတယ်။ ဒီ clue တွေက ဘာပြောနေတာလဲ?",
       "options": [
-        "အချိန်",
-        "အရောင်",
-        "PID နံပါတ် လှတာ",
-        "State, exit code, နောက်ဆုံး log စာကြောင်းတွေ"
+        "Service က ကျပြီး Restart policy ကြောင့် ပြန်စနေတယ်၊ exit code 1 က ယေဘုယျ error ဖြစ်တယ်",
+        "Service က ပုံမှန် run နေပြီး အချိန်ပဲ ပြနေတယ်",
+        "PID နံပါတ် ပြောင်းနေလို့ service က မြန်နေတယ်",
+        "အရောင် အနီ ဖြစ်နေလို့ server ကိုယ်တိုင် ပျက်နေတယ် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)"
       ],
-      "answer": 3,
-      "explain": "Exit code က error အမျိုးအစားကို ညွှန်းတယ်။"
+      "answer": 0,
+      "explain": "Status ရဲ့ state/exit code/log က crash loop diagnosis ရဲ့ ပထမ clue ပါ။",
+      "optionExplains": [
+        "မှန်တယ်။ State + exit code + နောက်ဆုံး log စာကြောင်းတွေက diagnosis ရဲ့ အစ ဖြစ်တယ်။",
+        "Activating/auto-restart က တည်ငြိမ်နေတာ မဟုတ်ဘူး။ ကျလိုက် ပြန်စလိုက် ဖြစ်နေတာပါ။",
+        "PID ပြောင်းတာက process အသစ် ထပ်ခါ စဖြစ်နေတဲ့ လက္ခဏာပါ။ မြန်တာ မဟုတ်ဘူး။",
+        "အရောင်က state ကိုပဲ ပြတယ်။ Server က run နေပြီး service တစ်ခုပဲ ကျနေတာပါ။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "Restart Policy",
-      "question": "Restart=on-failure က ဘယ်အချိန် ပြန်စလဲ?",
+      "question": "Service က clean exit (code 0) နဲ့ ရပ်သွားတယ်။ Restart=on-failure ထားရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "ဘယ်တော့မှ မစဘူး",
-        "Non-zero exit/signal နဲ့ ကျမှ",
-        "Clean exit နဲ့ပါ",
-        "အမြဲ"
+        "ချက်ချင်း ပြန်စမယ်၊ on-failure က အမြဲ ပြန်စတယ် (အခြေအနေအလိုက် ညှိယူရနိုင်တယ်)",
+        "ပြန်မစဘူး၊ on-failure က non-zero exit/signal နဲ့ ကျမှပဲ ပြန်စတယ်",
+        "Reboot ဖြစ်ပြီး service ပြန်တက်မယ်",
+        "Failed state မှာ ဝင်ပြီး alert ပို့မယ်"
       ],
       "answer": 1,
-      "explain": "Clean exit (code 0) ဆိုရင် ပြန်မစဘူး — ဒါက always နဲ့ ကွာတာပါ။"
+      "explain": "On-failure က ကျမှပဲ ပြန်စတယ် — clean exit ဆိုရင် ပြန်မစဘူး။",
+      "optionExplains": [
+        "အမြဲ ပြန်စတာက Restart=always ပါ။ On-failure က ကျမှပဲ ပြန်စတယ်။",
+        "မှန်တယ်။ Clean exit က တမင် ရပ်တာလို့ ယူဆတယ်။ ဒါက always နဲ့ ကွာတဲ့ အချက်ပါ။",
+        "Service ရပ်တာက reboot မဖြစ်စေဘူး။",
+        "Clean exit က failed မဟုတ်ဘူး။ Failed က error နဲ့ ကျတဲ့ case မှာပဲ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "RestartSec",
-      "question": "RestartSec default 100ms ရဲ့ ပြဿနာက?",
+      "question": "Config မှားနေလို့ service က ချက်ချင်း ကျတယ်၊ RestartSec က default 100ms ဖြစ်နေတယ်။ ဘာပြဿနာ ဖြစ်မလဲ?",
       "options": [
-        "Permission လိုတယ်",
-        "Service မတက်ဘူး",
-        "Crash loop က အရမ်း မြန်ပြီး log/CPU စားတယ်",
-        "နှေးတယ်"
+        "Service က မတက်ဘဲ ရပ်နေပြီး log မရှိဘူး",
+        "Crash loop က အရမ်း မြန်မြန် လည်ပြီး log ပြည့်ကာ CPU စားမယ်",
+        "Permission လိုလို့ service က စလို့ မရဘူး",
+        "Service က နှေးနှေး တက်ပြီး user တွေ စောင့်ရမယ် (အရင် အချက်အလက် စုပြီးမှ လုပ်ရမယ်)"
       ],
-      "answer": 2,
-      "explain": "5 စက္ကန့်ခန့် ထားတာက loop ကို ဖတ်လို့ရအောင် နှေးစေတယ်။"
+      "answer": 1,
+      "explain": "RestartSec တိုရင် crash loop မြန်ပြီး log/CPU စားတယ်။ 5s ခန့် ထားရတယ်။",
+      "optionExplains": [
+        "Restart က ပြန်စပေးနေလို့ ရပ်မနေဘူး။ Log က အများကြီး ထုတ်နေမယ်။",
+        "မှန်တယ်။ တစ်စက္ကန့်ကို ၃ ကြိမ်ခန့် လည်ရင် တစ်နာရီမှာ log သောင်းချီ ဖြစ်မယ်။ RestartSec 5s က ဖတ်လို့ရအောင် နှေးစေတယ်။",
+        "Permission က config ဖတ်မရတဲ့ အကြောင်းပါ။ RestartSec က ပြန်စတဲ့ အမြန်နှုန်းကိုပဲ ထိန်းတယ်။",
+        "100ms က အရမ်း မြန်တာပါ။ နှေးတာက RestartSec ကြီးတဲ့ case မှာ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "Start Limit",
-      "question": "StartLimitBurst=5, Interval=10s, RestartSec=5s ဆိုရင် ဘာဖြစ်မလဲ?",
+      "question": "StartLimitBurst=5, Interval=10s, RestartSec=5s ထားထားတယ်။ Permanent error ရှိရင် service က ရပ်သွားမလား?",
       "options": [
-        "၅ ကြိမ်မှာ ရပ်မယ်",
-        "10 စက္ကန့်အတွင်း ၅ ကြိမ် မပြည့်လို့ limit မထိဘဲ အဆုံးမရှိ လည်နိုင်တယ်",
-        "Reboot ဖြစ်မယ်",
-        "Service မစဘူး"
+        "10 စက္ကန့်အတွင်း ၅ ကြိမ် မပြည့်လို့ limit မထိဘဲ အဆုံးမရှိ လည်နေနိုင်တယ်",
+        "၅ ကြိမ် ကျပြီးရင် ရပ်ပြီး failed ဖြစ်သွားမယ်",
+        "Reboot ဖြစ်ပြီး ပြဿနာ ရှင်းသွားမယ်",
+        "Service က လုံးဝ စလို့ မရတော့ဘူး"
       ],
-      "answer": 1,
-      "explain": "ကိန်းဂဏန်း တွဲတွက်ရမယ် — interval ကို 300s လို ကျယ်အောင် ထားရတယ်။"
+      "answer": 0,
+      "explain": "RestartSec နဲ့ StartLimit ကို တွဲတွက်ရမယ် — မဟုတ်ရင် limit က ဘယ်တော့မှ မထိဘူး။",
+      "optionExplains": [
+        "မှန်တယ်။ Interval ကို 300s လို ကျယ်အောင် ထားမှ limit က အလုပ်ဖြစ်တယ်။",
+        "10 စက္ကန့်အတွင်း ၅ ကြိမ် စဖို့ RestartSec 5s နဲ့ မဖြစ်နိုင်ဘူး။ ကိန်းဂဏန်း တွဲတွက်ရမယ်။",
+        "Start limit က reboot မလုပ်ဘူး။ Service ကိုပဲ failed ထားတယ်။",
+        "Limit မထိသေးလို့ ဆက်စမ်းနေမယ်။ စလို့ မရတာက limit ထိတဲ့ case မှာပဲ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Reset Failed",
-      "question": "Start-limit ထိပြီး failed ဖြစ်နေတဲ့ service ကို ပြန်စဖို့ ဘာလိုလဲ?",
+      "question": "Config ပြင်ပြီးပြီ၊ ဒါပေမယ့် service က start-limit ထိထားလို့ failed ဖြစ်နေပြီး start လုပ်လို့ မရဘူး။ ဘာလုပ်ရမလဲ?",
       "options": [
-        "Reboot",
-        "systemctl reset-failed ပြီးမှ start",
-        "User ပြောင်း",
-        "Config ဖျက်"
+        "Server reboot လုပ်ပြီး အစက ပြန်စတယ်",
+        "systemctl reset-failed နဲ့ counter ရှင်းပြီးမှ start လုပ်တယ်",
+        "User ပြောင်းပြီး service ကို တခြား user နဲ့ run တယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "Unit file ကို ဖျက်ပြီး အသစ် ဆောက်တယ်"
       ],
       "answer": 1,
-      "explain": "Reset-failed က counter ရှင်းပေးတယ်။ အကြောင်းရင်းကိုလည်း ပြင်ပြီးမှ စရမယ်။"
+      "explain": "Reset-failed က start-limit counter ကို ရှင်းပေးတယ်။",
+      "optionExplains": [
+        "Reboot ကလည်း ရှင်းပေးပေမယ့် အကြမ်းဆုံး နည်းပါ။ Reset-failed က တိတိကျကျ နည်းပါ။",
+        "မှန်တယ်။ အကြောင်းရင်းကို ပြင်ပြီးမှ reset လုပ်ရမယ် — မပြင်ဘဲ reset လုပ်ရင် ထပ်ကျမှာပဲ။",
+        "User ပြောင်းတာက permission ပြဿနာ case မှာ စဉ်းစားရတယ်။ Counter ကို မရှင်းပေးဘူး။",
+        "Unit file ဖျက်စရာ မလိုဘူး။ Counter ရှင်းတာက တစ်ကြောင်း command ပါ။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "Dependencies",
-      "question": "After=network.target နဲ့ network-online.target ကွာခြားချက်က?",
+      "question": "Service က reboot ပြီးတိုင်း network အဆင်မသင့်ခင် စမိပြီး bind fail ဖြစ်နေတယ်။ After= မှာ ဘာထားသင့်လဲ?",
       "options": [
-        "network.target က 'စပြီ' ပဲ၊ network-online က IP ရပြီး အဆင်သင့် ဖြစ်ပြီ",
-        "Target မလိုဘူး",
-        "အတူတူပဲ",
-        "Online က နှေးတယ်"
+        "After=network.target — network စပြီဆိုရင် လုံလောက်တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "After= မထားဘဲ အမြန်ဆုံး စတယ်",
+        "After=network-online.target — IP ရပြီး အဆင်သင့် ဖြစ်မှ စတယ်",
+        "After=ssh.service — SSH တက်မှ စတယ်"
       ],
-      "answer": 0,
-      "explain": "Network လိုတဲ့ service က network-online ကို စောင့်သင့်တယ်။"
+      "answer": 2,
+      "explain": "Network လိုတဲ့ service က network-online.target ကို စောင့်ရမယ်။",
+      "optionExplains": [
+        "network.target က 'စပြီ' ပဲ ဆိုလိုတာ၊ IP ရပြီလို့ မဆိုလိုဘူး။ ဒါကြောင့်ပဲ bind fail ဖြစ်နေတာပါ။",
+        "အမြန်စတာက ပြဿနာရဲ့ အကြောင်းရင်းပါ။ Network လိုတဲ့ service က စောင့်ရမယ်။",
+        "မှန်တယ်။ Boot က စက္ကန့်ပိုင်း နှေးနိုင်ပေမယ့် service ကျတာထက် တန်တယ်။ Wants= ပါ တွဲထည့်ရတယ်။",
+        "SSH က network အဆင်သင့်မှုရဲ့ အာမခံချက် မဟုတ်ဘူး။ Network-online က တိုက်ရိုက် အချက်ပါ။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "After vs Wants",
-      "question": "After= တစ်ခုတည်း ထားရင် ဘာဖြစ်လဲ?",
+      "question": "Unit file မှာ After=network-online.target ပဲ ထားပြီး Wants= မပါဘူး။ ဘာဖြစ်နိုင်လဲ?",
       "options": [
-        "Dependency ကို စပေးတယ်",
-        "Service ကျမယ်",
-        "အစဉ်ပဲ သတ်မှတ်တယ် — အဲဒီ unit ကို စပေးမှာ မဟုတ်ဘူး",
-        "Reboot ဖြစ်မယ်"
+        "အစဉ်ပဲ သတ်မှတ်တယ် — network-online ကို စပေးမှာ မဟုတ်လို့ စောင့်တာ အလုပ်မဖြစ်နိုင်ဘူး",
+        "Dependency ကို အလိုအလျောက် စပေးပြီး စောင့်ပေးမယ် (ဒါက အမြဲတမ်း မဟုတ်ဘဲ အခြေအနေအလိုက် ဖြစ်တယ်)",
+        "Service က ကျသွားပြီး failed ဖြစ်မယ်",
+        "Reboot တိုင်းမှာ network က ပိုမြန်လာမယ်"
       ],
-      "answer": 2,
-      "explain": "After က ordering ပဲ၊ Wants/Requires က လိုအပ်ချက်ပါ။ နှစ်ခု တွဲသုံးရတယ်။"
+      "answer": 0,
+      "explain": "After = အစဉ်၊ Wants = လိုအပ်ချက်။ နှစ်ခု တွဲသုံးရတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ After နဲ့ Wants နှစ်ခု တွဲသုံးရတယ် — တစ်ခုက အစဉ်၊ တစ်ခုက လိုအပ်ချက်ပါ။",
+        "After က အစဉ်ပဲ သတ်မှတ်တယ်။ Unit ကို စပေးဖို့ Wants/Requires လိုတယ်။",
+        "After ပဲ ထားတာက service ကို မကျစေဘူး။ စောင့်တာ မထိရောက်ရုံပဲ ဖြစ်တယ်။",
+        "After က network speed ကို မပြောင်းဘူး။ အစဉ်ကိုပဲ သတ်မှတ်တယ်။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
       "topic": "Unit File",
-      "question": "systemctl cat က ဘာပြလဲ?",
+      "question": "Unit file ကို ပြင်ထားပေမယ့် service က အဟောင်းအတိုင်း run နေတယ်။ တကယ် သုံးနေတဲ့ config ကို ဘယ်လို စစ်မလဲ?",
       "options": [
-        "Unit file နဲ့ drop-in override အားလုံး",
-        "CPU",
-        "Log",
-        "User list"
+        "journalctl — log ကြည့်တယ်",
+        "top — CPU စားနေတာ ကြည့်တယ်",
+        "systemctl cat xray — unit file နဲ့ drop-in override အားလုံး ပြတယ်",
+        "ls -la — file list ကြည့်တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)"
       ],
-      "answer": 0,
-      "explain": "ကိုယ်ဖတ်နေတဲ့ file က တကယ် သုံးနေတာ ဟုတ်/မဟုတ် စစ်ဖို့ပါ။"
+      "answer": 2,
+      "explain": "systemctl cat က override အပါအဝင် တကယ် သုံးနေတဲ့ unit ကို ပြတယ်။",
+      "optionExplains": [
+        "Log က error ပြတယ်။ ဘယ် config သုံးနေလဲ ဆိုတာက cat မှာ ရှိတယ်။",
+        "CPU case မှာ top က မှန်တယ်။ Unit config ကို မပြဘူး။",
+        "မှန်တယ်။ Drop-in override က မူရင်းထက် ဦးစားပေးခံရလို့ ကိုယ်ဖတ်နေတဲ့ file က တကယ် သုံးနေတာ မဟုတ်နိုင်ဘူး။",
+        "File ရှိမရှိ သိနိုင်ပေမယ့် override အကြောင်းအရာကို မပြဘူး။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "Daemon Reload",
-      "question": "Unit file ပြင်ပြီးရင် ဘာလုပ်ရမလဲ?",
+      "question": "Unit file မှာ RestartSec ကို ပြင်လိုက်ပေမယ့် crash loop က အဟောင်းအတိုင်း မြန်နေတုန်းပဲ။ ဘာမေ့နေတာလဲ?",
       "options": [
-        "systemctl daemon-reload",
-        "Reboot",
-        "ဘာမှ မလိုဘူး",
-        "Config ဖျက်"
+        "systemctl daemon-reload လုပ်ဖို့ မေ့နေတယ်",
+        "Reboot လုပ်ဖို့ မေ့နေတယ်",
+        "Config file ကို ဖျက်ဖို့ မေ့နေတယ်",
+        "User ပြောင်းဖို့ မေ့နေတယ်"
       ],
       "answer": 0,
-      "explain": "Daemon-reload မလုပ်ရင် systemd က အဟောင်းကိုပဲ သုံးနေမယ်။"
+      "explain": "Unit file ပြင်ပြီးရင် daemon-reload လုပ်ရမယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ Daemon-reload မလုပ်ရင် systemd က အဟောင်း config ကိုပဲ သုံးနေမယ်။",
+        "Reboot ကလည်း reload ဖြစ်စေပေမယ့် daemon-reload က တစ်ကြောင်း command နဲ့ ရတယ်။",
+        "Config ဖျက်စရာ မလိုဘူး။ systemd ကို ပြန်ဖတ်ခိုင်းရုံပဲ။",
+        "User က ဒီ ပြဿနာနဲ့ မဆိုင်ဘူး။ Config အသစ် မတက်တာက reload ကြောင့်ပါ။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "ExecStart",
-      "question": "ExecStart မှာ absolute path လိုတဲ့ အကြောင်းက?",
+      "question": "Unit file မှာ ExecStart=xray run လို့ ရေးထားတယ်၊ service က 203/EXEC error နဲ့ ကျနေတယ်။ ဘာမှားနေတာလဲ?",
       "options": [
-        "အလှအပ",
-        "Speed",
-        "Permission",
-        "systemd က shell မဟုတ်လို့ $PATH အားကိုးလို့ မရဘူး"
+        "xray ကို install မလုပ်ထားလို့ ဖြစ်တယ်",
+        "Speed နှေးလို့ timeout ဖြစ်နေတယ်",
+        "Permission မရှိလို့ chmod 777 လုပ်ရမယ်",
+        "systemd က shell မဟုတ်လို့ absolute path (/usr/local/bin/xray) ရေးရမယ်"
       ],
       "answer": 3,
-      "explain": "/usr/local/bin/xray လို အပြည့် ရေးရတယ်။ Pipe လည်း တိုက်ရိုက် မရဘူး။"
+      "explain": "ExecStart က absolute path ဖြစ်ရမယ် — systemd က shell မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Install မလုပ်ရင်လည်း error တက်တယ်။ ဒါပေမယ့် ဒီမှာ path က relative ဖြစ်နေတာက ပြဿနာပါ။",
+        "203/EXEC က run မရတဲ့ error ပါ။ Timeout က သီးခြား error ဖြစ်တယ်။",
+        "Executable permission စစ်ရပေမယ့် 777 က အန္တရာယ်များတယ်။ ပထမ ပြဿနာက path ပုံစံပါ။",
+        "မှန်တယ်။ $PATH ကို အားကိုးလို့ မရဘူး၊ pipe/redirect လည်း တိုက်ရိုက် မရဘူး (bash -c လိုတယ်)။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Permission",
-      "question": "Service က xray user အဖြစ် run ပြီး config က root ပိုင် 600 ဆိုရင်?",
+      "question": "Service က xray user အဖြစ် run တယ်၊ config က root ပိုင် 600 ဖြစ်နေတယ်။ Reboot ပြီးရင် ဘာဖြစ်မလဲ?",
       "options": [
-        "Permission denied နဲ့ ကျမယ်",
-        "နှေးမယ်",
-        "Log များမယ်",
-        "အလုပ်ဖြစ်တယ်"
+        "အလုပ်ဖြစ်တယ်၊ root ပိုင်တာက ပိုလုံခြုံတယ် (ဒါကို မလုပ်ခင် လက်ရှိ အခြေအနေ စစ်သင့်တယ်)",
+        "နှေးသွားပေမယ့် run နေမယ်",
+        "Permission denied နဲ့ ကျပြီး crash loop ဝင်မယ်",
+        "Log များလာပေမယ့် user တွေ connect ရမယ်"
       ],
-      "answer": 0,
-      "explain": "600 က owner (root) ပဲ ဖတ်နိုင်တယ်။ Service user က ဖတ်မရဘူး။"
+      "answer": 2,
+      "explain": "Service user ဖတ်မရတဲ့ config က crash loop ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "600 က owner (root) ပဲ ဖတ်နိုင်တယ်။ xray user က ဖတ်မရလို့ ကျမယ်။",
+        "Config ဖတ်မရရင် service က စလို့ မရဘူး။ နှေးတာ မဟုတ်ဘဲ ကျတာပါ။",
+        "မှန်တယ်။ ဒီ case မှာ ဖြစ်ခဲ့တာ ဒါပဲ။ chown နဲ့ owner ပြင်တာက ဖြေရှင်းနည်းပါ။",
+        "Service ကျနေလို့ user တွေ connect မရဘူး။ Log များတာက crash loop လက္ခဏာပါ။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "Exit Codes",
-      "question": "Exit code 203/EXEC ဆိုတာ ဘာလဲ?",
+      "question": "Service က exit code 203/EXEC နဲ့ ကျနေတယ်။ ဘာကို အရင် စစ်ရမလဲ?",
       "options": [
-        "Network error",
-        "ExecStart file ကို run မရတာ — path မှား/permission",
-        "Success",
-        "Disk ပြည့်"
+        "Network connection နဲ့ IP address စစ်တယ်",
+        "Disk ပြည့်မပြည့် စစ်တယ်",
+        "ExecStart path မှန်မမှန်နဲ့ file က executable ဖြစ်မဖြစ် စစ်တယ်",
+        "ဘာမှ မစစ်ဘဲ restart ထပ်လုပ်တယ်"
       ],
-      "answer": 1,
-      "explain": "Path နဲ့ executable permission ကို စစ်ရမယ့် clue ပါ။"
+      "answer": 2,
+      "explain": "203/EXEC က ExecStart path/permission ကို စစ်ဖို့ ညွှန်းတယ်။",
+      "optionExplains": [
+        "Network error က သီးခြား log စာကြောင်း ပေးတယ်။ 203 က exec ပြဿနာပါ။",
+        "Disk ပြည့်ရင် တခြား error ပေါ်တယ်။ 203 က path/permission ကို ညွှန်းတယ်။",
+        "မှန်တယ်။ 203/EXEC က ExecStart file ကို run မရတာ — path မှား ဒါမှမဟုတ် permission ပြဿနာပါ။",
+        "မပြင်ဘဲ restart လုပ်ရင် ထပ်ကျမှာပဲ။ Exit code က clue ပေးနေတာကို သုံးရမယ်။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Port Conflict",
-      "question": "'Address already in use' error ဆိုရင် ဘာစစ်ရမလဲ?",
+      "question": "Journal မှာ 'address already in use' error ထပ်နေတယ်။ ဘာစစ်ရမလဲ?",
       "options": [
-        "Disk",
-        "RAM",
-        "User",
-        "ss -tlnp နဲ့ port ကို ဘယ်သူ ကိုင်ထားလဲ"
+        "Disk နေရာ ကျန်မကျန် စစ်တယ် (လုပ်ပြီးရင် ရလဒ်ကို ပြန်စစ်ရမယ်)",
+        "RAM ပမာဏ စစ်တယ်",
+        "ss -tlnp နဲ့ port ကို ဘယ် process ကိုင်ထားလဲ စစ်တယ်",
+        "User password စစ်တယ်"
       ],
-      "answer": 3,
-      "explain": "တခြား process က port သုံးနေတာပါ။"
+      "answer": 2,
+      "explain": "'Address already in use' ဆိုရင် ss -tlnp နဲ့ port ကိုင်ထားသူကို ရှာရမယ်။",
+      "optionExplains": [
+        "Disk ပြဿနာက တခြား error ပေးတယ်။ ဒီ error က port ပြဿနာပါ။",
+        "RAM ပြဿနာက OOM error ပေးတယ်။ Port conflict နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ်။ တခြား process က port သုံးနေလို့ bind မရတာပါ။ အဲဒီ process ကို ရပ် ဒါမှမဟုတ် port ပြောင်းရမယ်။",
+        "Password က ဒီ error နဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Numbers",
-      "question": "RestartSec 5s၊ process က ချက်ချင်း ကျရင် တစ်မိနစ်မှာ ဘယ်နှစ်ကြိမ် လည်မလဲ?",
+      "question": "RestartSec 5s ထားတယ်၊ process က စပြီး ချက်ချင်း ကျတယ်။ တစ်မိနစ်မှာ crash loop ဘယ်နှစ်ကြိမ် လည်မလဲ?",
       "options": [
+        "၁၂ ကြိမ် (အခြေအနေ စစ်ပြီးမှ ဆုံးဖြတ်ရမယ်)",
         "၆၀ ကြိမ်",
         "၃၀၀ ကြိမ်",
-        "၁၂ ကြိမ်",
         "၂ ကြိမ်"
       ],
-      "answer": 2,
-      "explain": "60 ÷ 5 = ၁၂ ကြိမ်။ 100ms ဆိုရင် အများကြီး ပိုများမယ်။"
+      "answer": 0,
+      "explain": "60 ÷ RestartSec က တစ်မိနစ် loop အကြိမ်ကို ပေးတယ်။",
+      "optionExplains": [
+        "မှန်တယ်။ 60 ÷ 5 = ၁၂ ကြိမ်။ 100ms ဆိုရင် အများကြီး ပိုများပြီး log ပြည့်သွားမယ်။",
+        "တစ်စက္ကန့်တစ်ကြိမ် လည်တဲ့ case မှာ ၆၀ ကြိမ် ဖြစ်တယ်။ RestartSec 5s က နှေးစေတယ်။",
+        "ဒါက RestartSec 200ms ခန့် case မှာ ဖြစ်တယ်။ 5s က ဒီထက် အများကြီး နည်းတယ်။",
+        "တွက်ချက်မှု နည်းနေတယ်။ ၅ စက္ကန့်တစ်ကြိမ်ဆိုရင် တစ်မိနစ်မှာ ၁၂ ကြိမ် ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "Reboot Test",
-      "question": "Reboot test ပုံမှန် လုပ်ရတဲ့ အကြောင်းက?",
+      "question": "Service က လက်ရှိ run နေတယ်၊ reboot test မလုပ်ဖူးဘူး။ ဘာကြောင့် ကိုယ့်အချိန်မှာ reboot စမ်းသင့်တာလဲ?",
       "options": [
-        "Update အတွက်",
-        "Log ရှင်းဖို့",
-        "ရှိနေပြီးသား ပြဿနာကို ကိုယ်ရွေးတဲ့ အချိန်မှာ ဖော်ထုတ်ဖို့",
-        "Server မြန်အောင်"
+        "Update ရဖို့ reboot လိုလို့ စမ်းရတယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "Server မြန်လာအောင် reboot လုပ်ရတယ်",
+        "Log ရှင်းသွားအောင် reboot လုပ်ရတယ်",
+        "ရှိနေပြီးသား ပြဿနာကို ကိုယ်ရွေးတဲ့ အချိန်မှာ ဖော်ထုတ်ဖို့ — ညသန်းခေါင် surprise ထက် ကောင်းတယ်"
       ],
-      "answer": 2,
-      "explain": "Reboot က ပြဿနာ ဖန်တီးတာ မဟုတ်ဘူး — ဖော်ထုတ်တာပါ။ ကိုယ့်အချိန်မှာ ဖော်တာ ကောင်းတယ်။"
+      "answer": 3,
+      "explain": "Reboot test က ပြဿနာကို ကိုယ့်အချိန်မှာ ဖော်ထုတ်ပေးတယ်။",
+      "optionExplains": [
+        "Update က reboot အကြောင်းတစ်ခု ဖြစ်နိုင်တယ်။ ဒါပေမယ့် အဓိကက ရှိနေပြီးသား ပြဿနာကို ဖော်ထုတ်ဖို့ပါ။",
+        "Reboot က speed ကို ပုံမှန်အားဖြင့် မပြောင်းဘူး။ Memory leak case မှာတော့ ခဏ သက်သာနိုင်တယ်။",
+        "Log ရှင်းတာက reboot ရဲ့ ရည်ရွယ်ချက် မဟုတ်ဘူး။ Journal က boot အလိုက် ခွဲထားတယ်။",
+        "မှန်တယ်။ Reboot က ပြဿနာ ဖန်တီးတာ မဟုတ်ဘူး၊ ဖော်ထုတ်တာပါ။ 'Reboot မလုပ်ရဲတဲ့ server' က ပြဿနာ ရှိနေတဲ့ server ပါ။"
+      ]
     },
     {
       "id": "q18",
       "type": "mcq",
       "topic": "Type",
-      "question": "Type=simple ဆိုတာ ဘာလဲ?",
+      "question": "Type=simple service က စပြီး ချက်ချင်း အဆင်မသင့်သေးဘူး၊ dependent service က စောစမိပြီး fail ဖြစ်နေတယ်။ ဘာကြောင့်လဲ?",
       "options": [
-        "Process စတာနဲ့ systemd က started လို့ ထင်တယ်",
-        "One-shot job",
-        "Timer",
-        "Process က အချက်ပြမှ started"
+        "Process က အချက်ပြမှ started လို့ ထင်လို့ နောက်ကျတယ်",
+        "Type=simple က one-shot job ဖြစ်လို့ တစ်ခါပဲ run တယ်",
+        "Timer မထားလို့ dependent က စောစမိတယ်",
+        "Type=simple က process စတာနဲ့ systemd က started လို့ ထင်လို့ dependent က စောစမိတယ်"
       ],
-      "answer": 0,
-      "explain": "Notify type က အချက်ပြမှုကို စောင့်တယ်။ မှားရင် dependent တွေ စောစမိနိုင်တယ်။"
+      "answer": 3,
+      "explain": "Type=simple က readiness ကို မစောင့်ဘူး — dependent တွေ စောစမိနိုင်တယ်။",
+      "optionExplains": [
+        "ဒါက Type=notify ရဲ့ အပြုအမူပါ။ Simple က စောင့်မနေဘူး။",
+        "One-shot က Type=oneshot ပါ။ Simple က ဆက်တိုက် run တဲ့ service အတွက်ပါ။",
+        "Timer က အချိန်ဇယား case မှာ သုံးတယ်။ ဒီမှာ readiness အချက်ပြမှု ပြဿနာပါ။",
+        "မှန်တယ်။ Type=notify က process က အဆင်သင့်ဖြစ်ကြောင်း အချက်ပြမှ started လို့ ထင်တယ်။ Type မှားရင် ဒီပြဿနာ ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "systemctl start လုပ်ထားရင် reboot ပြီးရင်လည်း ပြန်တက်မယ်။",
+      "type": "mcq",
+      "topic": "Enable vs Start",
+      "question": "systemctl start လုပ်ထားတဲ့ service က reboot ပြီးရင် ပြန်တက်မယ်လို့ ထင်တယ်။ ဒီယူဆချက် မှန်လား?",
       "options": [
-        "True",
-        "False"
+        "မှန်တယ်၊ start က enable ကိုပါ လုပ်ပေးတယ်",
+        "မှားတယ်၊ start က အခုပဲ စတာ၊ enable က reboot အတွက် မှတ်တာ",
+        "မှန်တယ်၊ ဒါပေမယ့် တစ်ခါပဲ ပြန်တက်တယ်",
+        "မှားတယ်၊ reboot ပြီးရင် service အားလုံး လက်နဲ့ စရတယ်"
       ],
       "answer": 1,
-      "explain": "Start က အခုပဲ၊ enable က reboot အတွက်ပါ။ နှစ်ခု သီးခြားပါ။"
+      "explain": "Start နဲ့ enable က သီးခြားပါ — နှစ်ခုလုံး လိုတယ်။",
+      "optionExplains": [
+        "Start နဲ့ enable က သီးခြားပါ။ enable --now ကသာ နှစ်ခုလုံး လုပ်ပေးတယ်။",
+        "မှန်တယ်။ Enable မလုပ်မိရင် reboot တိုင်းမှာ service down ဖြစ်ပြီး နာရီ ၆-၈ နာရီ downtime ဖြစ်နိုင်တယ်။",
+        "တစ်ခါပဲ တက်တဲ့ သဘော မရှိဘူး။ Enable ရှိရင် reboot တိုင်း တက်တယ်၊ မရှိရင် ဘယ်တော့မှ မတက်ဘူး။",
+        "Enable လုပ်ထားတဲ့ service တွေက အလိုအလျောက် တက်တယ်။ nginx က ဒီ case မှာ တက်ခဲ့တယ်။"
+      ]
     },
     {
       "id": "q20",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "Crash loop မှာ journal ကို ဖတ်တာက restart ထပ်လုပ်တာထက် အရေးကြီးတယ်။",
+      "type": "mcq",
+      "topic": "Journal",
+      "question": "Crash loop ဖြစ်နေတဲ့ service ကို restart ထပ်ခါထပ်ခါ လုပ်နေတယ်၊ journal မဖတ်ဘူး။ ဒီနည်း မှန်လား?",
       "options": [
-        "True",
-        "False"
+        "မှန်တယ်၊ restart လုပ်ရင်း တစ်ခါခါ တက်သွားမယ်",
+        "မှားတယ်၊ reboot လုပ်တာက ပိုမြန်တယ်",
+        "မှန်တယ်၊ journal က အချိန် ကုန်စေပြီး အဖြေ မပေးဘူး (ဒီနည်းက အဆင့် တစ်ခု ထပ်လိုတယ်)",
+        "မှားတယ်၊ journal error က အကြောင်းရင်းကို ပြောပြတတ်လို့ အရင် ဖတ်ရမယ်"
       ],
-      "answer": 0,
-      "explain": "Error စာကြောင်းက အကြောင်းရင်းကို ပြောပြတတ်တယ်။ မပြင်ဘဲ restart လုပ်ရင် ထပ်ကျမှာပဲ။"
+      "answer": 3,
+      "explain": "Journal ကို အရင် ဖတ်ပါ — restart ထပ်လုပ်တာ မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Permanent error (permission) ဆိုရင် restart က ဘယ်တော့မှ မတက်ဘူး။ Transient error case မှာသာ ပြန်တက်နိုင်တယ်။",
+        "Reboot က crash loop ကို ပြန်စစေပြီး အကြောင်းရင်းကို မပြင်ဘူး။",
+        "Journal က အဖြေ ပေးတတ်တယ်။ ဖတ်ဖို့ပဲ လိုတာပါ။",
+        "မှန်တယ်။ 'Permission denied' စာကြောင်းက အဖြေ ဖြစ်ခဲ့တယ်။ မပြင်ဘဲ restart လုပ်တာ အချိန် ဖြုန်းတာပါ။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Diagnosis",
-      "question": "Service က crash loop ဖြစ်နေတယ်။ ပထမ လုပ်ရမှာက?",
+      "question": "Service က crash loop ဖြစ်နေတယ်၊ user တွေ connect မရဘူး။ ပထမ လုပ်ရမှာက?",
       "options": [
-        "Unit file ဖျက်",
-        "User ပြောင်း",
-        "status + journal ဖတ်ပြီး error စာကြောင်း ရှာ",
-        "Reboot"
+        "Unit file ကို ဖျက်ပြီး အသစ် ဆောက်တယ်",
+        "Server reboot လုပ်ပြီး ပြန်တက်လား ကြည့်တယ်",
+        "User ပြောင်းပြီး service ကို root နဲ့ run တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "status + journal ဖတ်ပြီး error စာကြောင်း ရှာတယ်"
       ],
-      "answer": 2,
-      "explain": "တိုင်းပြီးမှ ပြင်ပါ — log က clue ပေးတယ်။"
+      "answer": 3,
+      "explain": "Status + journal က crash loop diagnosis ရဲ့ ပထမ အဆင့်ပါ။",
+      "optionExplains": [
+        "Unit file ဖျက်တာက ပြဿနာကို ပိုဆိုးစေတယ်။ အကြောင်းရင်း မသိဘဲ ဖျက်တာ အန္တရာယ်များတယ်။",
+        "Reboot က crash loop ကို ပြန်ဖြစ်စေမယ်။ သက်သေလည်း ပျောက်နိုင်တယ်။",
+        "Root နဲ့ run ရင် permission ပြဿနာ ဖုံးသွားပေမယ့် blast radius ကြီးတယ်။ အကြောင်းရင်းကို ပြင်ရမယ်။",
+        "မှန်တယ်။ တိုင်းပြီးမှ ပြင်ပါ။ Error စာကြောင်းက permission/port/path တစ်ခုခုကို ညွှန်းတတ်တယ်။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Alerting",
-      "question": "Crash loop ကို လူ သိအောင် လုပ်တဲ့ နည်းက?",
+      "question": "Restart policy က ၅ ကြိမ်ကျရင် ရပ်ပြီး failed ထားတယ်၊ ဒါပေမယ့် ဘယ်သူမှ မသိဘူး။ ဘာထပ်ထည့်ရမလဲ?",
       "options": [
-        "ဘာမှ မလုပ်",
-        "Log ပိတ်",
-        "Restart မြန်အောင် လုပ်",
-        "OnFailure= unit ဒါမှမဟုတ် monitoring alert ထားတာ"
+        "Log ပိတ်ပြီး disk သက်သာအောင် လုပ်တယ်",
+        "OnFailure= unit ဒါမှမဟုတ် monitoring alert ထားပြီး လူ သိအောင် လုပ်တယ်",
+        "Restart ကို ပိုမြန်အောင် လုပ်ပြီး အဆုံးမရှိ လည်ခိုင်းတယ် (အခြေအနေ ပြောင်းရင် ပြန်စဉ်းစားရမယ်)",
+        "ဘာမှ မထည့်ဘူး၊ မနက်မှ စစ်ရင် ရပြီ"
       ],
-      "answer": 3,
-      "explain": "Failed state မှာ ရပ်နေတဲ့ service ကို ဘယ်သူမှ မသိရင် downtime ရှည်သွားမယ်။"
+      "answer": 1,
+      "explain": "Failed service ကို လူ သိအောင် alert တွဲထားရမယ်။",
+      "optionExplains": [
+        "Log ပိတ်ရင် diagnosis သက်သေ ပျောက်တယ်။ ပြဿနာက သိဖို့ လမ်း မရှိတာပါ။",
+        "မှန်တယ်။ Failed state မှာ ရပ်နေတဲ့ service ကို ဘယ်သူမှ မသိရင် downtime ရှည်သွားမယ်။",
+        "အဆုံးမရှိ လည်တာက log/CPU စားပြီး user က ဆက် connect မရဘူး။ Alert က လိုတယ်။",
+        "ညသန်းခေါင် ကျရင် မနက်အထိ down နေမယ်။ Alert က ဒါကို တားပေးတယ်။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "Config Editing",
-      "question": "Config ကို root အဖြစ် edit လုပ်ရင် သတိထားရမှာက?",
+      "question": "Config ကို root အဖြစ် edit လုပ်ပြီး save လိုက်တယ်၊ service က xray user နဲ့ run တယ်။ ဘာသတိထားရမလဲ?",
       "options": [
-        "အရောင်",
-        "File owner ပြောင်းသွားပြီး service user ဖတ်မရ ဖြစ်နိုင်တယ်",
-        "Speed",
-        "Size ကြီးလာတယ်"
+        "File size ကြီးလာပြီး disk ပြည့်နိုင်တယ်",
+        "Speed နှေးသွားပြီး service က နောက်ကျမယ်",
+        "အရောင် ပြောင်းသွားပြီး terminal ရှုပ်နိုင်တယ် (အချိန်နဲ့ အခြေအနေပေါ် မူတည်တယ်)",
+        "File owner က root ဖြစ်သွားပြီး service user ဖတ်မရ ဖြစ်နိုင်တယ်"
       ],
-      "answer": 1,
-      "explain": "Save ပြီးရင် ls -l နဲ့ owner/permission စစ်တဲ့ အလေ့အကျင့် လိုတယ်။"
+      "answer": 3,
+      "explain": "Root အဖြစ် edit ရင် owner ပြောင်းနိုင်တယ် — save ပြီးတိုင်း စစ်ရမယ်။",
+      "optionExplains": [
+        "Size က edit ကြောင့် သိသိသာသာ မကြီးဘူး။ Owner ပြောင်းတာက ပြဿနာပါ။",
+        "Owner ပြောင်းတာက speed ကို မထိဘူး။ ဖတ်မရရင် လုံးဝ ကျမယ်။",
+        "အရောင်က ပြဿနာ မဟုတ်ဘူး။ Owner/permission က အချက်ပါ။",
+        "မှန်တယ်။ Save ပြီးရင် ls -l နဲ့ owner/permission စစ်တဲ့ အလေ့အကျင့် လိုတယ်။ ဒီ case ရဲ့ root cause က ဒါပဲ။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
       "topic": "Decision",
-      "question": "VPN service အတွက် မျှတတဲ့ Restart policy က?",
+      "question": "VPN service အတွက် Restart policy ရွေးရမယ် — transient error မှာ ပြန်တက်ပြီး permanent error မှာ log မပြည့်စေချင်ဘူး။ ဘယ်ဟာ အကောင်းဆုံးလဲ?",
       "options": [
-        "Restart=always + 100ms",
-        "Reboot နေ့တိုင်း",
-        "Restart=no",
-        "Restart=on-failure + RestartSec=5s + StartLimit 5/300s + alert"
+        "Restart=always + RestartSec=100ms — အမြန်ဆုံး ပြန်တက်တယ်",
+        "Restart=no — ကျရင် ကျတဲ့အတိုင်း ထားတယ်",
+        "Restart=on-failure + RestartSec=5s + StartLimit 5/300s + alert",
+        "နေ့တိုင်း reboot လုပ်ပြီး service ကို အသစ် စတယ်"
       ],
-      "answer": 3,
-      "explain": "Transient error ကို ပြန်တက်စေပြီး permanent error ကို ရပ်ပြီး alert ပို့တာပါ။"
+      "answer": 2,
+      "explain": "On-failure + 5s + start limit + alert က မျှတတဲ့ policy ပါ။",
+      "optionExplains": [
+        "Permanent error မှာ crash loop မြန်မြန် လည်ပြီး log/CPU စားမယ်။ Transient error ပဲ ရှိတဲ့ case မှာတော့ မြန်တာ ကောင်းတယ်။",
+        "One-shot job case မှာ မှန်တယ်။ VPN service ညသန်းခေါင် ကျရင် မနက်အထိ down နေမယ်။",
+        "မှန်တယ်။ Transient error ကို ပြန်တက်စေပြီး permanent error ကို ရပ်ပြီး alert ပို့တယ်။ မျှတတဲ့ default ပါ။",
+        "Reboot က user အားလုံး ထိပြီး အကြောင်းရင်းကို မပြင်ဘူး။"
+      ]
     }
   ],
   "openQuestions": [
@@ -435,5 +583,6 @@
       "question": "Reboot test plan ရေးပါ — reboot မတိုင်ခင် ဘာစစ်မလဲ၊ ပြီးရင် ဘာတွေ အတည်ပြုမလဲ၊ ကျရင် ဘယ်လို ပြန်ဆယ်မလဲ ပါပါစေ။",
       "prompt": "Case Week 06 Q2: Reboot test plan — I will answer in chat, please grade with explanation."
     }
-  ]
+  ],
+  "testsVersion": 2
 }

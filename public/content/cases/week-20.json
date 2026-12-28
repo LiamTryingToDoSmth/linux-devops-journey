@@ -1,503 +1,678 @@
 {
- "week": 20,
- "title": "GitHub Outage 2018: 43 Seconds of Network Loss, 24 Hours of Recovery",
- "subtitle": "Network 43 စက္ကန့် ပြတ်တာက database split-brain ဖြစ်ပြီး တစ်ရက်လုံး ပြန်ပြင်ရတယ်",
- "sourceType": "famous",
- "sourceName": "GitHub post-incident analysis",
- "sourceUrl": "https://blog.github.com/news-insights/company-news/oct21-post-incident-analysis/",
- "complexity": "Long",
- "summary": "2018 October 21 ရက်မှာ GitHub ရဲ့ network က 43 စက္ကန့် ပြတ်သွားပြီး automated failover က MySQL cluster တွေကို West Coast ဆီ ပြောင်းလိုက်တယ်။ နှစ်ဖက်လုံးမှာ data ကွဲသွားတဲ့ split-brain ဖြစ်ပြီး data မပျောက်အောင် ပြန်ပြင်ဖို့ 24 နာရီ 11 မိနစ် ကြာခဲ့တယ်။ HA၊ replication၊ failover ရဲ့ trade-off တွေကို လေ့လာရမယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "2018 ခုနှစ် October 21 ရက် ည UTC 22:52 မှာ GitHub ရဲ့ engineer တွေက ပုံမှန် maintenance လုပ်နေတယ် — ပျက်နေတဲ့ 100G optical equipment ကို လဲနေတာ။ အဲဒီအချိန်မှာ US East Coast network hub နဲ့ primary data center ကြား connection ပြတ်သွားတယ်။ ပြတ်တာက 43 စက္ကန့်ပဲ။ ပြီးတော့ ပြန်ကောင်းသွားတယ်။ ဒါပေမယ့် အဲဒီ 43 စက္ကန့်က 24 နာရီ 11 မိနစ် ကြာတဲ့ service degradation ကို ဖြစ်စေခဲ့တယ်။",
-    "GitHub ရဲ့ MySQL database တွေက pull request၊ issue၊ authentication လို metadata တွေကို သိမ်းတယ် — cluster အရွယ်အစားက ရာနဲ့ချီတဲ့ GB ကနေ 5 TB နီးပါးအထိ ရှိတယ်၊ read replica တွေ ဒါဇင်ချီ ရှိတယ်။ Write ကို primary ဆီ ပို့ပြီး read ကို replica တွေဆီ ပို့တယ်။ Orchestrator ဆိုတဲ့ tool က topology ကို စီမံပြီး automated failover လုပ်တယ် — primary ကျသွားရင် replica တစ်ခုကို primary အဖြစ် မြှင့်ပေးတယ်။",
-    "Network ပြတ်တဲ့ 43 စက္ကန့်အတွင်းမှာ Orchestrator ရဲ့ node တွေက US West Coast နဲ့ public cloud မှာ quorum (အများစု သဘောတူညီချက်) ရပြီး cluster တွေကို West Coast ဆီ failover လုပ်လိုက်တယ်။ Network ပြန်ကောင်းလာတဲ့အခါ ပြဿနာ ပေါ်လာတယ် — East Coast database တွေမှာ West Coast ဆီ မရောက်သေးတဲ့ write အချို့ ရှိတယ်၊ West Coast မှာလည်း အသစ် write တွေ ရှိနေပြီ။ နှစ်ဖက်လုံးမှာ တစ်ဖက်မှာ မရှိတဲ့ data တွေ ရှိနေတယ်။ ဒါကို split-brain လို့ ခေါ်တယ်။ အလိုအလျောက် merge လုပ်လို့ မရဘူး။",
-    "GitHub က data မပျောက်ဖို့ကို ရွေးပြီး နှေးတဲ့ recovery ကို လက်ခံလိုက်တယ်။ Webhook နဲ့ GitHub Pages build တွေကို ရပ်ထားတယ်၊ backup ကနေ restore လုပ်တယ်၊ replica တွေ ပြန်ညီအောင် စောင့်တယ်၊ queue ထဲက webhook သန်း ၅ ကျော်ကို ပြန်လုပ်တယ်။ User data လုံးဝ မပျောက်ဘူး — ဒါပေမယ့် 24 နာရီကျော် ကြာတယ်။ ဒီ case က HA/failover ရဲ့ အခက်ဆုံး အပိုင်း — failover ကိုယ်တိုင်က ပြဿနာ ဖြစ်လာနိုင်တာကို ပြတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "2018-10-21 22:52 UTC — Maintenance အတွင်း East Coast hub နဲ့ primary data center ကြား connection ပြတ်တယ်။ 43 စက္ကန့်အတွင်း ပြန်ကောင်းတယ်။",
-    "22:52–22:54 UTC — Orchestrator က West Coast ဆီ failover လုပ်တယ်။ Monitoring က alert တွေ တက်လာတယ်။ Engineer တွေ page ခံရတယ်။",
-    "23:02–23:19 UTC — Cluster topology တွေ မမျှော်လင့်ထားတဲ့ အခြေအနေမှာ ရှိနေတာ တွေ့တယ်။ Status ကို red သတ်မှတ်တယ်။ Webhook delivery နဲ့ Pages build တွေကို ရပ်ထားတယ်။",
-    "Oct 22 မနက်ပိုင်း — West Coast က write တွေ မိနစ် ၄၀ နီးပါး လက်ခံပြီးပြီမို့ 'fail forward' လုပ်ဖို့ ဆုံးဖြတ်တယ် (West ကို အမှန်အဖြစ် ထားပြီး East ကို ပြန်ဆောက်တာ)။ Backup (၄ နာရီတိုင်း ယူထားတာ) ကနေ restore စတယ်။",
-    "Oct 22 11:12 UTC — Primary တွေ East Coast ကို ပြန်ရောက်တယ်၊ ဒါပေမယ့် replica တွေ နာရီချီ နောက်ကျနေတယ်။ 16:24 မှာ sync ဖြစ်ပြီး queue ထဲက webhook ၅ သန်းကျော်ကို ပြန်လုပ်တယ် (payload ၂ သိန်းလောက် TTL ကုန်ပြီး ပျောက်တယ်)။ 23:03 UTC မှာ အကုန် ပြန်ကောင်းတယ် — စုစုပေါင်း 24 နာရီ 11 မိနစ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ဒီ case ရဲ့ အဓိက မေးခွန်းက 'failover က ဘာလို့ ပြဿနာ ဖြစ်သွားတာလဲ' ပဲ။ Failover ဆိုတာ primary ကျရင် backup က ဝင်ယူတာ — HA ရဲ့ အဓိက ကိရိယာပဲ။ ဒါပေမယ့် ဒီ case မှာ primary က မကျဘူး၊ network ပဲ ပြတ်တာ။ Orchestrator က 'primary ကို မမြင်ရဘူး' ဆိုတာကို 'primary သေပြီ' လို့ ယူဆလိုက်တယ်။ Distributed system ရဲ့ အခက်ဆုံး ပြဿနာ — 'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲခြားဖို့ မဖြစ်နိုင်သလောက်ပဲ။",
-    "Network partition ဆိုတာ စနစ်က အပိုင်းနှစ်ပိုင်း ကွဲသွားပြီး အချင်းချင်း မဆက်သွယ်နိုင်တာ။ အပိုင်းတိုင်းက 'တခြားအပိုင်းက သေပြီ' လို့ ထင်နိုင်တယ်။ နှစ်ဖက်လုံးက ကိုယ့်ကိုယ်ကို primary လို့ ကြေညာရင် split-brain ဖြစ်တယ်။ ဒါကြောင့် quorum (အများစု) လိုတယ် — အများစု ရတဲ့ အပိုင်းကပဲ ဆုံးဖြတ်ခွင့် ရှိတယ်။ GitHub case မှာ West + cloud node တွေက quorum ရပြီး failover လုပ်တာ စည်းကမ်းအတိုင်းပဲ၊ ဒါပေမယ့် East က အသက်ရှင်နေပြီး write လက်ခံနေသေးတယ်။",
-    "ဒုတိယ — recovery time ကို စဉ်းစားပါ။ ပြဿနာ ဖြစ်တာက 43 စက္ကန့်၊ ပြန်ကောင်းဖို့ 24 နာရီ။ ဘာလို့လဲ။ Database က TB ချီ ကြီးတယ်၊ backup ကနေ restore လုပ်ရတယ်၊ replica တွေ ပြန်ညီအောင် replication လုပ်ရတယ်၊ queue ထဲက အလုပ် သန်းချီကို ပြန်လုပ်ရတယ်။ HA design မှာ 'failover မြန်ဖို့' တင် မဟုတ်ဘူး၊ 'ပြန်ကောင်းဖို့ ဘယ်လောက် ကြာမလဲ' (RTO) ကိုပါ တွက်ရတယ်။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Replication ကို လေ့လာပါ — primary က write လက်ခံပြီး replica တွေဆီ ကူးပို့တယ်။ Async replication ဆိုရင် primary က replica ဆီ ရောက်အောင် မစောင့်ဘဲ user ကို 'အောင်မြင်ပြီ' လို့ ပြောတယ် — မြန်တယ်၊ ဒါပေမယ့် primary ကျသွားရင် နောက်ဆုံး write အချို့ ပျောက်နိုင်တယ်။ Sync replication ဆိုရင် replica က အတည်ပြုပြီးမှ user ကို ပြောတယ် — data မပျောက်ဘူး၊ ဒါပေမယ့် နှေးတယ်၊ replica ကျရင် write ပါ ရပ်နိုင်တယ်။ GitHub case မှာ East ရဲ့ write အချို့ West ဆီ မရောက်သေးတာက async ရဲ့ သဘာဝပဲ။",
-    "Read replica ရဲ့ အကျိုးနဲ့ အန္တရာယ် — read ကို replica ဆီ ပို့ရင် primary ပေါ် load လျော့တယ်၊ ဒါပေမယ့် replica က နောက်ကျနေရင် (replication lag) user က data အဟောင်း မြင်ရတယ်။ GitHub incident အတွင်းမှာ user တွေက out-of-date၊ inconsistent information မြင်ရတယ် — ဒါက replica lag ရဲ့ လက်တွေ့ ပုံစံပဲ။ 'Read your own writes' ပြဿနာ — ကိုယ် ရေးလိုက်တာကို ကိုယ် ပြန်မမြင်ရတာ။",
-    "Failover threshold ကို လေ့လာပါ — ဘယ်လောက် ကြာကြာ မမြင်ရမှ failover လုပ်မလဲ။ Threshold တိုရင် (စက္ကန့်ပိုင်း) network blip တိုင်းက failover ဖြစ်စေတယ် — ဒီ case လိုပဲ။ Threshold ရှည်ရင် (မိနစ်ပိုင်း) တကယ် ကျတဲ့အခါ recovery ကြာတယ်။ အဖြေ အမှန် မရှိဘူး — ကိုယ့် စနစ်အတွက် 'မှားပြီး failover လုပ်တာရဲ့ ဈေးနှုန်း' နဲ့ 'နောက်ကျပြီး failover လုပ်တာရဲ့ ဈေးနှုန်း' ကို ချိန်ဆရတယ်။ Database အတွက် မှားတဲ့ failover က အရမ်း ဈေးကြီးတယ် (split-brain)။",
-    "Backup နဲ့ restore ကို လေ့လာပါ — GitHub က ၄ နာရီတိုင်း backup ယူပြီး public cloud blob storage မှာ သိမ်းတယ်။ Restore လုပ်တဲ့အခါ download speed limit က bottleneck ဖြစ်ပြီး West Coast ကနေ တိုက်ရိုက် restore လုပ်တဲ့ နည်းကို ရှာရတယ်။ Backup ရှိရုံနဲ့ မလုံလောက်ဘူး — restore က ဘယ်လောက် ကြာမလဲ စမ်းထားဖို့ လိုတယ်။ Week 20 ရဲ့ သင်ခန်းစာ — 'restore စမ်းမထားတဲ့ backup က backup မဟုတ်ဘူး'။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "GitHub ရဲ့ ဆုံးဖြတ်ချက် — East ကို ပြန်သွားမလား၊ West မှာ ဆက်နေမလား (fail forward)။ West က write တွေ မိနစ် ၄၀ နီးပါး လက်ခံပြီးပြီ။ East ကို ပြန်သွားရင် West ရဲ့ write တွေ ပျောက်မယ်။ West မှာ ဆက်နေရင် East ရဲ့ write အနည်းငယ် (cluster တစ်ခုမှာ 954 write လောက်) ကို manually reconcile လုပ်ရမယ်။ GitHub က data မပျောက်ဖို့ကို ရွေးပြီး fail forward လုပ်တယ် — နှေးပေမယ့် မှန်တဲ့ ရွေးချယ်မှု။",
-    "ရွေးစရာ — webhook/Pages ကို ဆက် run ထားမလား၊ ရပ်ထားမလား။ ဆက် run ရင် metadata write တွေ ပိုပွားပြီး reconcile လုပ်ရတာ ပိုခက်မယ်။ ရပ်ထားရင် user တွေ ထိခိုက်တယ်၊ ဒါပေမယ့် data က လုံခြုံတယ်။ GitHub က ရပ်ထားဖို့ ရွေးတယ် — 'ပိုမပျက်အောင် အရင် ရပ်ပါ' ဆိုတဲ့ စည်းကမ်းပဲ။",
-    "ရွေးစရာ — manual failover vs automated failover။ Automated က မြန်တယ်၊ ဒါပေမယ့် မှားတဲ့ အခြေအနေမှာ အလိုအလျောက် ပျက်စီးစေတယ်။ Manual က လူက ဆုံးဖြတ်လို့ ပိုလုံခြုံတယ်၊ ဒါပေမယ့် ည ၃ နာရီမှာ လူက အိပ်နေရင် recovery ကြာတယ်။ အများစု စနစ်တွေက automated ကို သုံးပြီး threshold/guardrail တွေ ထည့်တယ်။ GitHub က နောက်ပိုင်းမှာ Orchestrator configuration ကို ပြင်ဆင်ပြီး ဒီလို topology မဖြစ်အောင် လုပ်တယ်။",
-    "ရွေးစရာ — sync replication ပြောင်းမလား။ Sync ဆိုရင် East ရဲ့ write တွေ West ဆီ ရောက်ပြီးမှ အတည်ပြုမှာမို့ split-brain မှာ data ပျောက်တာ နည်းမယ်။ ဒါပေမယ့် East-West ကြား latency ကြောင့် write တိုင်း နှေးသွားမယ်၊ network ပြတ်ရင် write အားလုံး ရပ်သွားမယ်။ CAP theorem ရဲ့ လက်တွေ့ပဲ — consistency နဲ့ availability ကို တစ်ပြိုင်နက် အပြည့် မရနိုင်ဘူး။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "GitHub ရဲ့ recovery က အဆင့်ဆင့် လုပ်ရတယ်။ ပထမ — ပိုမပျက်အောင် webhook/Pages ကို ရပ်တယ်၊ deployment tooling ကို lock လုပ်တယ်။ ဒုတိယ — fail forward ဆုံးဖြတ်ပြီး West ကို canonical (အမှန်) အဖြစ် သတ်မှတ်တယ်။ တတိယ — backup ကနေ East မှာ cluster တွေ ပြန်ဆောက်ပြီး West ကနေ replicate လုပ်တယ်။ စတုတ္ထ — replica တွေ sync ဖြစ်အောင် စောင့်တယ် (ဒါက နာရီချီ ကြာတယ်)။ ပဉ္စမ — queue ထဲက အလုပ်တွေ ပြန်လုပ်တယ်။",
-    "East ရဲ့ ပျောက်နေတဲ့ write တွေကို binary log ကနေ ကယ်ပြီး manually reconcile လုပ်တယ် — user data မပျောက်ဘူး။ ဒါက အရေးကြီးတဲ့ အချက်ပဲ — 24 နာရီ degradation က ဆိုးပေမယ့် data loss က ပိုဆိုးတယ်။ GitHub က အချိန်ကို စွန့်ပြီး data ကို ကယ်တယ်။",
-    "နောက်ပိုင်း ပြင်ဆင်မှုတွေ — Orchestrator က application က မခံနိုင်တဲ့ topology တွေ မဆောက်အောင် configuration ပြင်တယ်၊ failover policy ကို ပြန်စဉ်းစားတယ်၊ recovery process ကို မြန်အောင် လုပ်တယ်။ Post-incident analysis ကို ပွင့်ပွင့်လင်းလင်း ထုတ်ပြန်တယ် — ဒါက industry စံပဲ။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "နံပါတ်တွေ — 43 စက္ကန့် partition က 24 နာရီ 11 မိနစ် degradation ဖြစ်စေတယ်။ အချိုး 2000:1 လောက်။ ဒါက distributed system ရဲ့ သဘာဝပဲ — trigger က သေးပေမယ့် recovery က ကြီးတယ်။ ဒါကြောင့် prevention (မှားတဲ့ failover မဖြစ်အောင်) က recovery မြန်အောင် လုပ်တာထက် တန်ဖိုး ရှိတတ်တယ်။",
-    "Availability နံပါတ်နဲ့ တွက်ရင် — 99.9% uptime ဆိုရင် တစ်နှစ်မှာ 8.7 နာရီ ကျခွင့် ရှိတယ်။ GitHub ရဲ့ ဒီ incident တစ်ခုတည်းက 24 နာရီ — တစ်နှစ်စာ error budget ကို ၃ ဆ ကျော်သွားတယ်။ ဒါကြောင့် HA ကို နံပါတ်နဲ့ စဉ်းစားရတယ် — ဘယ်လောက် uptime လိုလဲ၊ ဘယ်လောက် ပေးနိုင်လဲ။",
-    "Trade-off အနှစ်ချုပ် — automated failover က မြန်တယ်၊ ဒါပေမယ့် split-brain အန္တရာယ် ရှိတယ်။ Async replication က မြန်တယ်၊ ဒါပေမယ့် data ပျောက်နိုင်တယ်။ Read replica က scale လုပ်ပေးတယ်၊ ဒါပေမယ့် stale data ပြတယ်။ အဖြေတိုင်းမှာ ဈေးနှုန်း ရှိတယ် — Harry ရဲ့ 'there is no magic' ပဲ။ အရေးကြီးတာက ကိုယ့် စနစ်အတွက် ဘယ်ဈေးနှုန်းကို ပေးမလဲ သိဖို့ပဲ။",
-    "Failure mode — queue ထဲက အလုပ်တွေကလည်း သက်တမ်း ရှိတယ်။ Webhook payload ၂ သိန်းလောက်က TTL ကုန်ပြီး ပျောက်သွားတယ်။ Recovery ကြာရင် queue ထဲက အလုပ်တွေ expire ဖြစ်တယ်။ ဒါကြောင့် incident အတွင်းမှာ TTL ကို မြှင့်တာ၊ queue ကို ကာကွယ်တာတွေလည်း စဉ်းစားရတယ်။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က သုံးလွှာ — ၁) Maintenance အတွင်း network ပြတ်တာ (trigger)။ ၂) Orchestrator က 43 စက္ကန့် partition ကို primary failure လို့ ယူဆပြီး failover လုပ်တာ (automation ရဲ့ ဆုံးဖြတ်ချက်)။ ၃) Application က West Coast primary topology ကို မခံနိုင်တာ (design assumption)။ Maintenance က အပြစ် မဟုတ်ဘူး — network ပြတ်တာက ဖြစ်တတ်တယ်။ စနစ်က အဲဒါကို ခံနိုင်ရမှာ။",
-    "သင်ခန်းစာတွေ — ၁) 'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲဖို့ ခက်တယ် — failover threshold ကို သတိထားပါ။ ၂) Split-brain က အဆိုးဆုံး အခြေအနေပဲ — quorum/fencing နဲ့ ကာကွယ်ပါ။ ၃) Data မပျောက်ဖို့က မြန်ဖို့ထက် အရေးကြီးတယ်။ ၄) Backup restore ကို စမ်းထားပါ — restore time က RTO ပဲ။ ၅) Automation က မှားတဲ့ အခြေအနေမှာ ပျက်စီးစေနိုင်တယ် — guardrail လိုတယ်။ ၆) Recovery က trigger ထက် အဆများစွာ ကြာနိုင်တယ်။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'Primary ကို မမြင်ရရင် သေပြီလို့ ယူဆမလား၊ ဘယ်လောက် စောင့်ပြီးမှ failover လုပ်မလဲ?' — threshold ဆုံးဖြတ်ချက်ပဲ။",
-    "'Split-brain ဖြစ်ရင် ဘယ်ဘက်ရဲ့ data က အမှန်လဲ၊ ဘယ်လို ဆုံးဖြတ်မလဲ?' — canonical timeline ရွေးတဲ့ ပြဿနာပဲ။",
-    "'Backup ကနေ restore လုပ်ဖို့ ဘယ်လောက် ကြာမလဲ၊ စမ်းဖူးလား?' — RTO ကို သိလား စစ်တာပဲ။",
-    "'Sync replication နဲ့ async replication မှာ ကိုယ့် စနစ်အတွက် ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ?' — CAP trade-off ပဲ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ VPN စနစ်မှာ SPOF တွေကို စာရင်းချတဲ့ lab က ဒီ case နဲ့ တိုက်ရိုက် ဆိုင်တယ်။ Singapore VPS တစ်လုံးတည်း၊ Cloudflare account တစ်ခု၊ domain တစ်ခု၊ subscription service တစ်ခု — တစ်ခုခု ကျရင် user အကုန် ထိတယ်။ GitHub လို အရွယ်အစား မဟုတ်ပေမယ့် မေးခွန်းက အတူတူပဲ — 'ဒါ ကျရင် ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ၊ data ပျောက်မလား'။",
-    "Backup အပိုင်းမှာ — VPN config၊ user subscription data၊ 3x-ui panel data တွေကို backup ယူထားလား၊ restore စမ်းဖူးလား။ Server ကျသွားရင် အသစ်တစ်လုံးမှာ ဘယ်လောက် မြန်မြန် ပြန်တက်နိုင်မလဲ။ ဒါက RTO ပဲ။ GitHub က backup ရှိလို့ data မပျောက်ဘူး၊ ဒါပေမယ့် restore က နာရီချီ ကြာတယ်။ William အတွက် restore process ကို မှတ်တမ်းရေးပြီး စမ်းထားတာက အဖိုးတန်ဆုံး ပြင်ဆင်မှုပဲ။",
-    "Failover အပိုင်းမှာ — server နှစ်လုံး ရှိလာရင် တစ်ခုကျရင် user တွေ အလိုအလျောက် နောက်တစ်ခုဆီ ပြောင်းနိုင်လား။ DNS TTL က ဘယ်လောက်လဲ။ Split-brain လို ပြဿနာ VPN မှာ မရှိသလောက် ဖြစ်ပေမယ့် subscription data နှစ်နေရာမှာ ကွဲသွားရင် user key တွေ အလုပ်မလုပ်တာ ဖြစ်နိုင်တယ်။ Data တစ်ခုတည်းကို အမှန်အဖြစ် ထားတဲ့ စည်းကမ်းက ဒီကရတဲ့ သင်ခန်းစာပဲ။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Split-Brain",
-   "question": "Split-brain ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Server နှစ်လုံး ကျတာ",
-    "Network နှေးတာ",
-    "နှစ်ဖက်လုံးက ကိုယ့်ကိုယ်ကို primary လို့ ထင်ပြီး write လက်ခံနေတာ",
-    "Database ပြည့်တာ"
-   ],
-   "answer": 2,
-   "explain": "နှစ်ဖက်လုံးမှာ တစ်ဖက်မှာ မရှိတဲ့ data တွေ ရှိလာပြီး merge လုပ်ဖို့ ခက်တယ်။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "GitHub Incident",
-   "question": "GitHub 2018 incident ရဲ့ trigger က ဘာလဲ?",
-   "options": [
-    "Hacker attack",
-    "Maintenance အတွင်း 43 စက္ကန့် network ပြတ်တာ",
-    "Code bug",
-    "Database ပြည့်တာ"
-   ],
-   "answer": 1,
-   "explain": "43 စက္ကန့် partition က 24 နာရီ 11 မိနစ် degradation ဖြစ်စေတယ်။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "Failover",
-   "question": "Orchestrator က ဘာလို့ failover လုပ်လိုက်တာလဲ?",
-   "options": [
-    "Primary ကို မမြင်ရတာကို သေပြီလို့ ယူဆပြီး quorum ရတဲ့ West ဘက်က failover လုပ်လို့",
-    "User တောင်းလို့",
-    "Maintenance ကြောင့်",
-    "Primary တကယ် သေလို့"
-   ],
-   "answer": 0,
-   "explain": "'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲဖို့ ခက်တာက distributed system ရဲ့ အခက်ဆုံး ပြဿနာပဲ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "Quorum",
-   "question": "Quorum ဆိုတာ ဘာလဲ၊ ဘာလို့ လိုတာလဲ?",
-   "options": [
-    "Backup အမျိုးအစား",
-    "အများစု သဘောတူညီချက် — အများစု ရတဲ့ အပိုင်းကပဲ ဆုံးဖြတ်ခွင့် ရှိပြီး split-brain ကို လျှော့တယ်",
-    "Network speed",
-    "Server အရေအတွက်"
-   ],
-   "answer": 1,
-   "explain": "Quorum မရှိရင် အပိုင်းတိုင်းက ကိုယ့်ကိုယ်ကို primary ကြေညာနိုင်တယ်။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Async Replication",
-   "question": "Async replication ရဲ့ trade-off က ဘာလဲ?",
-   "options": [
-    "Replica မလိုဘူး",
-    "မြန်တယ်၊ ဒါပေမယ့် primary ကျရင် နောက်ဆုံး write အချို့ ပျောက်နိုင်တယ်",
-    "အမြဲ ပိုကောင်းတယ်",
-    "နှေးတယ်၊ data မပျောက်ဘူး"
-   ],
-   "answer": 1,
-   "explain": "Primary က replica ကို မစောင့်ဘဲ အတည်ပြုတယ် — မြန်တယ်၊ ဒါပေမယ့် data ပျောက်နိုင်တယ်။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Sync Replication",
-   "question": "Sync replication ရဲ့ trade-off က ဘာလဲ?",
-   "options": [
-    "Data မပျောက်ဘူး၊ ဒါပေမယ့် နှေးတယ်၊ replica/network ပြဿနာ ဖြစ်ရင် write ရပ်နိုင်တယ်",
-    "Read ပိုမြန်တယ်",
-    "အခမဲ့ ရတယ်",
-    "မြန်တယ်၊ data ပျောက်နိုင်တယ်"
-   ],
-   "answer": 0,
-   "explain": "CAP trade-off — consistency ကို ရွေးရင် availability/latency ကို စွန့်ရတယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Replication Lag",
-   "question": "Read replica က နောက်ကျနေရင် user က ဘာမြင်ရမလဲ?",
-   "options": [
-    "Error ပဲ",
-    "ဘာမှ မမြင်ရဘူး",
-    "Data အသစ်",
-    "Data အဟောင်း (stale) — ကိုယ် ရေးလိုက်တာကို ကိုယ် ပြန်မမြင်ရနိုင်ဘူး"
-   ],
-   "answer": 3,
-   "explain": "GitHub incident မှာ user တွေက out-of-date information မြင်ရတယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Fail Forward",
-   "question": "GitHub က 'fail forward' လုပ်တယ်ဆိုတာ ဘာလဲ?",
-   "options": [
-    "East ကို ပြန်သွားတာ",
-    "West ကို canonical အဖြစ် ထားပြီး East ကို ပြန်ဆောက်တာ — West ရဲ့ write တွေ မပျောက်အောင်",
-    "အကုန် ပိတ်တာ",
-    "Backup ဖျက်တာ"
-   ],
-   "answer": 1,
-   "explain": "West က write မိနစ် ၄၀ လက်ခံပြီးပြီမို့ ပြန်သွားရင် data ပျောက်မယ်။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Data vs Speed",
-   "question": "GitHub က ဘာကို ဦးစားပေးခဲ့တာလဲ?",
-   "options": [
-    "Cost လျှော့ဖို့",
-    "Data မပျောက်ဖို့ — နှေးတဲ့ recovery ကို လက်ခံတယ်",
-    "မြန်မြန် ပြန်ကောင်းဖို့",
-    "User ကို မပြောဖို့"
-   ],
-   "answer": 1,
-   "explain": "24 နာရီ degradation က ဆိုးပေမယ့် data loss က ပိုဆိုးတယ်။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "RTO",
-   "question": "RTO ဆိုတာ ဘာလဲ?",
-   "options": [
-    "ပြန်ကောင်းဖို့ ဘယ်လောက် ကြာမလဲ ဆိုတဲ့ အချိန်",
-    "Backup အရေအတွက်",
-    "Database size",
-    "Network speed"
-   ],
-   "answer": 0,
-   "explain": "Recovery Time Objective — restore/recovery ကြာချိန်ကို ကြိုသိထားရတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "tf",
-   "topic": "Backup",
-   "question": "Backup ရှိရုံနဲ့ လုံလောက်တယ်၊ restore စမ်းဖို့ မလိုဘူး။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — restore စမ်းမထားတဲ့ backup က backup မဟုတ်ဘူး။ Restore time က RTO ပဲ။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Failover Threshold",
-   "question": "Failover threshold အရမ်း တိုရင် ဘာဖြစ်မလဲ?",
-   "options": [
-    "Recovery မြန်တယ် အမြဲ ကောင်းတယ်",
-    "Data လုံခြုံတယ်",
-    "ဘာမှ မဖြစ်ဘူး",
-    "Network blip တိုင်းက failover ဖြစ်စေပြီး split-brain အန္တရာယ် တက်တယ်"
-   ],
-   "answer": 3,
-   "explain": "43 စက္ကန့် partition က failover ဖြစ်စေတာ ဒီ ပြဿနာပဲ။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Availability Math",
-   "question": "99.9% uptime ဆိုရင် တစ်နှစ်မှာ ကျခွင့် ဘယ်လောက်လဲ?",
-   "options": [
-    "1 နာရီ",
-    "3.65 ရက်",
-    "8.7 နာရီ လောက်",
-    "24 နာရီ"
-   ],
-   "answer": 2,
-   "explain": "99.9% = တစ်နှစ်မှာ 8.7 နာရီ။ 99% = 3.65 ရက်။ 99.99% = 52 မိနစ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "SPOF",
-   "question": "Single point of failure ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Backup server",
-    "Load balancer",
-    "တစ်ခုတည်းရှိပြီး ကျရင် တစ်စနစ်လုံး ကျတဲ့ နေရာ",
-    "Server အများကြီး"
-   ],
-   "answer": 2,
-   "explain": "SPOF ရှာနည်း — အစိတ်အပိုင်းတိုင်းအတွက် 'ဒါ ကျရင် ဘာဖြစ်မလဲ' လို့ မေးတာ။"
-  },
-  {
-   "id": "q15",
-   "type": "mcq",
-   "topic": "Queue TTL",
-   "question": "Webhook payload ၂ သိန်းလောက် ပျောက်သွားတာ ဘာကြောင့်လဲ?",
-   "options": [
-    "Queue ထဲမှာ ကြာကြာ စောင့်နေရင်း TTL ကုန်သွားလို့",
-    "User ဖျက်လို့",
-    "Hacker ကြောင့်",
-    "Database ပြည့်လို့"
-   ],
-   "answer": 0,
-   "explain": "Recovery ကြာရင် queue ထဲက အလုပ်တွေ expire ဖြစ်တယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Manual vs Automated Failover",
-   "question": "Automated failover ရဲ့ အန္တရာယ်က ဘာလဲ?",
-   "options": [
-    "Cost ကြီးတယ်",
-    "လူ လိုတယ်",
-    "မှားတဲ့ အခြေအနေမှာ အလိုအလျောက် ပျက်စီးစေနိုင်တယ် — guardrail လိုတယ်",
-    "နှေးတယ်"
-   ],
-   "answer": 2,
-   "explain": "မြန်တယ်၊ ဒါပေမယ့် မှားရင် မြန်မြန် ပျက်တယ်။ Threshold/fencing လိုတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "tf",
-   "topic": "Network Partition",
-   "question": "Network partition ဖြစ်ရင် အပိုင်းတိုင်းက တခြားအပိုင်းက သေပြီလို့ ထင်နိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 0,
-   "explain": "မှန်တယ် — ဒါက split-brain ရဲ့ အရင်းပဲ။ Quorum က ကာကွယ်တယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Read Replica",
-   "question": "Read replica ထားတာရဲ့ အဓိက အကျိုးက ဘာလဲ?",
-   "options": [
-    "Backup အစားထိုးတယ်",
-    "Write မြန်တယ်",
-    "Security တိုးတယ်",
-    "Read load ကို ခွဲပေးပြီး primary ပေါ် load လျော့တယ်"
-   ],
-   "answer": 3,
-   "explain": "Read-heavy workload မှာ replica က scale လုပ်ပေးတယ်၊ ဒါပေမယ့် lag ကြောင့် stale ဖြစ်နိုင်တယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Incident Decision",
-   "question": "Incident အတွင်းမှာ webhook/Pages ကို ရပ်ထားတာက ဘာကြောင့်လဲ?",
-   "options": [
-    "Metadata write တွေ ပိုမပွားအောင်၊ reconcile လုပ်ရတာ ပိုမခက်အောင်",
-    "Code ပြင်ဖို့",
-    "User ကို စိတ်ဆိုးစေဖို့",
-    "Server ချွေတာဖို့"
-   ],
-   "answer": 0,
-   "explain": "ပိုမပျက်အောင် အရင် ရပ်ပါ — mitigation စည်းကမ်းပဲ။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "CAP Theorem",
-   "question": "CAP theorem က ဘာပြောတာလဲ?",
-   "options": [
-    "အကုန် ရနိုင်တယ်",
-    "Database မလိုဘူး",
-    "Network partition ဖြစ်တဲ့အခါ consistency နဲ့ availability နှစ်ခုလုံး အပြည့် မရနိုင်ဘူး၊ တစ်ခုကို ရွေးရတယ်",
-    "Cache က အဖြေပဲ"
-   ],
-   "answer": 2,
-   "explain": "GitHub case က CAP ရဲ့ လက်တွေ့ပဲ — sync vs async ရွေးချယ်မှု။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Recovery Time",
-   "question": "43 စက္ကန့် ပြဿနာက 24 နာရီ recovery ဖြစ်တာ ဘာကြောင့်လဲ?",
-   "options": [
-    "Engineer တွေ နှေးလို့",
-    "User များလို့",
-    "DNS ကြောင့်",
-    "Database TB ချီ ကြီးတယ်၊ restore/replication/queue ပြန်လုပ်ရတာ နာရီချီ ကြာလို့"
-   ],
-   "answer": 3,
-   "explain": "Trigger က သေးပေမယ့် recovery က ကြီးတယ် — prevention က တန်ဖိုး ရှိတယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "tf",
-   "topic": "HA Design",
-   "question": "Server အရန် ထားရုံနဲ့ HA ရပြီ။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "မှားတယ် — failover policy၊ data consistency၊ restore process၊ monitoring အားလုံး လိုတယ်။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "In Your World",
-   "question": "William ရဲ့ VPN server ကျသွားရင် အရေးအကြီးဆုံး ပြင်ဆင်မှုက ဘာလဲ?",
-   "options": [
-    "Server ပိုကြီး ဝယ်တာ",
-    "Config/user data backup နဲ့ restore process ကို မှတ်တမ်းရေးပြီး စမ်းထားတာ",
-    "User တွေကို ပိတ်တာ",
-    "Logo အသစ်"
-   ],
-   "answer": 1,
-   "explain": "RTO ကို သိပြီး restore စမ်းထားတာက အဖိုးတန်ဆုံး ပြင်ဆင်မှုပဲ။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Fencing",
-   "question": "Fencing ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Backup လုပ်တာ",
-    "Primary အဟောင်းက write ဆက်မလုပ်နိုင်အောင် တားတာ — split-brain ကာကွယ်နည်း",
-    "Network ပိတ်တာ",
-    "Server ကို ခြံခတ်တာ"
-   ],
-   "answer": 1,
-   "explain": "Failover လုပ်ပြီးရင် အဟောင်းက ဆက်ရေးနေရင် split-brain ဖြစ်တယ်။ Fencing က တားတယ်။"
-  },
-  {
-   "id": "q25",
-   "type": "mcq",
-   "topic": "Primary/Replica Roles",
-   "question": "Write ကို primary ဆီ၊ read ကို replica ဆီ ပို့တာကို ဘာလို့ လုပ်တာလဲ?",
-   "options": [
-    "Write က တစ်နေရာတည်းမှာ ဖြစ်မှ consistency ထိန်းနိုင်တယ်၊ read က ခွဲလို့ရတယ်",
-    "စည်းကမ်း ကြောင့်",
-    "Primary က နှေးလို့",
-    "Replica က ပိုမြန်လို့ အမြဲ"
-   ],
-   "answer": 0,
-   "explain": "Write တစ်ခုတည်း = conflict မရှိဘူး။ Read ခွဲတာ = scale ရတယ်။"
-  },
-  {
-   "id": "q26",
-   "type": "mcq",
-   "topic": "Postmortem",
-   "question": "GitHub က post-incident analysis ကို ပွင့်ပွင့်လင်းလင်း ထုတ်ပြန်တာက ဘာလို့ ကောင်းတာလဲ?",
-   "options": [
-    "တခြား team တွေက သင်ခန်းစာ ရတယ်၊ user ယုံကြည်မှု တက်တယ်",
-    "Engineer တွေကို အပြစ်တင်ဖို့",
-    "ဥပဒေ ကြောင့်",
-    "Marketing အတွက်"
-   ],
-   "answer": 0,
-   "explain": "Blameless post-mortem က industry စံပဲ — စနစ်ကို ပြင်ဖို့၊ လူကို မဟုတ်ဘူး။"
-  },
-  {
-   "id": "q27",
-   "type": "mcq",
-   "topic": "Design Question",
-   "question": "ကိုယ့် database အတွက် failover threshold ကို ဘယ်လို ဆုံးဖြတ်မလဲ?",
-   "options": [
-    "အရှည်ဆုံး ထားမယ်",
-    "Default ပဲ ထားမယ်",
-    "အတိုဆုံး ထားမယ်",
-    "'မှားပြီး failover လုပ်တာရဲ့ ဈေးနှုန်း' နဲ့ 'နောက်ကျတာရဲ့ ဈေးနှုန်း' ကို ချိန်ဆပြီး"
-   ],
-   "answer": 3,
-   "explain": "Database အတွက် မှားတဲ့ failover က အရမ်း ဈေးကြီးတယ် (split-brain)။"
-  },
-  {
-   "id": "q28",
-   "type": "mcq",
-   "topic": "Binary Log",
-   "question": "GitHub က East ရဲ့ ပျောက်နေတဲ့ write တွေကို ဘယ်ကနေ ကယ်တာလဲ?",
-   "options": [
-    "Backup အဟောင်းကနေ",
-    "User တွေဆီက",
-    "မကယ်နိုင်ဘူး",
-    "MySQL binary log ကနေ"
-   ],
-   "answer": 3,
-   "explain": "Binlog က write မှတ်တမ်းပဲ — manually reconcile လုပ်ပြီး data မပျောက်အောင် လုပ်တယ်။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် VPN စနစ်ရဲ့ SPOF တွေကို စာရင်းချပြီး တစ်ခုချင်း ကျရင် ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ ရေးပါ။",
-   "prompt": "Case Week 20 Q1: SPOF Audit of a VPN System — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Sync replication နဲ့ async replication ရဲ့ trade-off ကို ရှင်းပြပြီး ကိုယ့် စနစ်အတွက် ဘယ်ဟာ ရွေးမလဲ ရေးပါ။",
-   "prompt": "Case Week 20 Q2: Sync vs Async Replication Trade-Off — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o3",
-   "question": "Backup restore ကို စမ်းထားဖို့ ဘာလို့ လိုတာလဲ၊ ကိုယ့် စနစ်ရဲ့ RTO ကို ဘယ်လို တိုင်းမလဲ ရှင်းပြပါ။",
-   "prompt": "Case Week 20 Q3: Backup Restore Testing and RTO — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 20,
+  "title": "GitHub Outage 2018: 43 Seconds of Network Loss, 24 Hours of Recovery",
+  "subtitle": "Network 43 စက္ကန့် ပြတ်တာက database split-brain ဖြစ်ပြီး တစ်ရက်လုံး ပြန်ပြင်ရတယ်",
+  "sourceType": "famous",
+  "sourceName": "GitHub post-incident analysis",
+  "sourceUrl": "https://blog.github.com/news-insights/company-news/oct21-post-incident-analysis/",
+  "complexity": "Long",
+  "summary": "2018 October 21 ရက်မှာ GitHub ရဲ့ network က 43 စက္ကန့် ပြတ်သွားပြီး automated failover က MySQL cluster တွေကို West Coast ဆီ ပြောင်းလိုက်တယ်။ နှစ်ဖက်လုံးမှာ data ကွဲသွားတဲ့ split-brain ဖြစ်ပြီး data မပျောက်အောင် ပြန်ပြင်ဖို့ 24 နာရီ 11 မိနစ် ကြာခဲ့တယ်။ HA၊ replication၊ failover ရဲ့ trade-off တွေကို လေ့လာရမယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "2018 ခုနှစ် October 21 ရက် ည UTC 22:52 မှာ GitHub ရဲ့ engineer တွေက ပုံမှန် maintenance လုပ်နေတယ် — ပျက်နေတဲ့ 100G optical equipment ကို လဲနေတာ။ အဲဒီအချိန်မှာ US East Coast network hub နဲ့ primary data center ကြား connection ပြတ်သွားတယ်။ ပြတ်တာက 43 စက္ကန့်ပဲ။ ပြီးတော့ ပြန်ကောင်းသွားတယ်။ ဒါပေမယ့် အဲဒီ 43 စက္ကန့်က 24 နာရီ 11 မိနစ် ကြာတဲ့ service degradation ကို ဖြစ်စေခဲ့တယ်။",
+        "GitHub ရဲ့ MySQL database တွေက pull request၊ issue၊ authentication လို metadata တွေကို သိမ်းတယ် — cluster အရွယ်အစားက ရာနဲ့ချီတဲ့ GB ကနေ 5 TB နီးပါးအထိ ရှိတယ်၊ read replica တွေ ဒါဇင်ချီ ရှိတယ်။ Write ကို primary ဆီ ပို့ပြီး read ကို replica တွေဆီ ပို့တယ်။ Orchestrator ဆိုတဲ့ tool က topology ကို စီမံပြီး automated failover လုပ်တယ် — primary ကျသွားရင် replica တစ်ခုကို primary အဖြစ် မြှင့်ပေးတယ်။",
+        "Network ပြတ်တဲ့ 43 စက္ကန့်အတွင်းမှာ Orchestrator ရဲ့ node တွေက US West Coast နဲ့ public cloud မှာ quorum (အများစု သဘောတူညီချက်) ရပြီး cluster တွေကို West Coast ဆီ failover လုပ်လိုက်တယ်။ Network ပြန်ကောင်းလာတဲ့အခါ ပြဿနာ ပေါ်လာတယ် — East Coast database တွေမှာ West Coast ဆီ မရောက်သေးတဲ့ write အချို့ ရှိတယ်၊ West Coast မှာလည်း အသစ် write တွေ ရှိနေပြီ။ နှစ်ဖက်လုံးမှာ တစ်ဖက်မှာ မရှိတဲ့ data တွေ ရှိနေတယ်။ ဒါကို split-brain လို့ ခေါ်တယ်။ အလိုအလျောက် merge လုပ်လို့ မရဘူး။",
+        "GitHub က data မပျောက်ဖို့ကို ရွေးပြီး နှေးတဲ့ recovery ကို လက်ခံလိုက်တယ်။ Webhook နဲ့ GitHub Pages build တွေကို ရပ်ထားတယ်၊ backup ကနေ restore လုပ်တယ်၊ replica တွေ ပြန်ညီအောင် စောင့်တယ်၊ queue ထဲက webhook သန်း ၅ ကျော်ကို ပြန်လုပ်တယ်။ User data လုံးဝ မပျောက်ဘူး — ဒါပေမယ့် 24 နာရီကျော် ကြာတယ်။ ဒီ case က HA/failover ရဲ့ အခက်ဆုံး အပိုင်း — failover ကိုယ်တိုင်က ပြဿနာ ဖြစ်လာနိုင်တာကို ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "2018-10-21 22:52 UTC — Maintenance အတွင်း East Coast hub နဲ့ primary data center ကြား connection ပြတ်တယ်။ 43 စက္ကန့်အတွင်း ပြန်ကောင်းတယ်။",
+        "22:52–22:54 UTC — Orchestrator က West Coast ဆီ failover လုပ်တယ်။ Monitoring က alert တွေ တက်လာတယ်။ Engineer တွေ page ခံရတယ်။",
+        "23:02–23:19 UTC — Cluster topology တွေ မမျှော်လင့်ထားတဲ့ အခြေအနေမှာ ရှိနေတာ တွေ့တယ်။ Status ကို red သတ်မှတ်တယ်။ Webhook delivery နဲ့ Pages build တွေကို ရပ်ထားတယ်။",
+        "Oct 22 မနက်ပိုင်း — West Coast က write တွေ မိနစ် ၄၀ နီးပါး လက်ခံပြီးပြီမို့ 'fail forward' လုပ်ဖို့ ဆုံးဖြတ်တယ် (West ကို အမှန်အဖြစ် ထားပြီး East ကို ပြန်ဆောက်တာ)။ Backup (၄ နာရီတိုင်း ယူထားတာ) ကနေ restore စတယ်။",
+        "Oct 22 11:12 UTC — Primary တွေ East Coast ကို ပြန်ရောက်တယ်၊ ဒါပေမယ့် replica တွေ နာရီချီ နောက်ကျနေတယ်။ 16:24 မှာ sync ဖြစ်ပြီး queue ထဲက webhook ၅ သန်းကျော်ကို ပြန်လုပ်တယ် (payload ၂ သိန်းလောက် TTL ကုန်ပြီး ပျောက်တယ်)။ 23:03 UTC မှာ အကုန် ပြန်ကောင်းတယ် — စုစုပေါင်း 24 နာရီ 11 မိနစ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ဒီ case ရဲ့ အဓိက မေးခွန်းက 'failover က ဘာလို့ ပြဿနာ ဖြစ်သွားတာလဲ' ပဲ။ Failover ဆိုတာ primary ကျရင် backup က ဝင်ယူတာ — HA ရဲ့ အဓိက ကိရိယာပဲ။ ဒါပေမယ့် ဒီ case မှာ primary က မကျဘူး၊ network ပဲ ပြတ်တာ။ Orchestrator က 'primary ကို မမြင်ရဘူး' ဆိုတာကို 'primary သေပြီ' လို့ ယူဆလိုက်တယ်။ Distributed system ရဲ့ အခက်ဆုံး ပြဿနာ — 'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲခြားဖို့ မဖြစ်နိုင်သလောက်ပဲ။",
+        "Network partition ဆိုတာ စနစ်က အပိုင်းနှစ်ပိုင်း ကွဲသွားပြီး အချင်းချင်း မဆက်သွယ်နိုင်တာ။ အပိုင်းတိုင်းက 'တခြားအပိုင်းက သေပြီ' လို့ ထင်နိုင်တယ်။ နှစ်ဖက်လုံးက ကိုယ့်ကိုယ်ကို primary လို့ ကြေညာရင် split-brain ဖြစ်တယ်။ ဒါကြောင့် quorum (အများစု) လိုတယ် — အများစု ရတဲ့ အပိုင်းကပဲ ဆုံးဖြတ်ခွင့် ရှိတယ်။ GitHub case မှာ West + cloud node တွေက quorum ရပြီး failover လုပ်တာ စည်းကမ်းအတိုင်းပဲ၊ ဒါပေမယ့် East က အသက်ရှင်နေပြီး write လက်ခံနေသေးတယ်။",
+        "ဒုတိယ — recovery time ကို စဉ်းစားပါ။ ပြဿနာ ဖြစ်တာက 43 စက္ကန့်၊ ပြန်ကောင်းဖို့ 24 နာရီ။ ဘာလို့လဲ။ Database က TB ချီ ကြီးတယ်၊ backup ကနေ restore လုပ်ရတယ်၊ replica တွေ ပြန်ညီအောင် replication လုပ်ရတယ်၊ queue ထဲက အလုပ် သန်းချီကို ပြန်လုပ်ရတယ်။ HA design မှာ 'failover မြန်ဖို့' တင် မဟုတ်ဘူး၊ 'ပြန်ကောင်းဖို့ ဘယ်လောက် ကြာမလဲ' (RTO) ကိုပါ တွက်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Replication ကို လေ့လာပါ — primary က write လက်ခံပြီး replica တွေဆီ ကူးပို့တယ်။ Async replication ဆိုရင် primary က replica ဆီ ရောက်အောင် မစောင့်ဘဲ user ကို 'အောင်မြင်ပြီ' လို့ ပြောတယ် — မြန်တယ်၊ ဒါပေမယ့် primary ကျသွားရင် နောက်ဆုံး write အချို့ ပျောက်နိုင်တယ်။ Sync replication ဆိုရင် replica က အတည်ပြုပြီးမှ user ကို ပြောတယ် — data မပျောက်ဘူး၊ ဒါပေမယ့် နှေးတယ်၊ replica ကျရင် write ပါ ရပ်နိုင်တယ်။ GitHub case မှာ East ရဲ့ write အချို့ West ဆီ မရောက်သေးတာက async ရဲ့ သဘာဝပဲ။",
+        "Read replica ရဲ့ အကျိုးနဲ့ အန္တရာယ် — read ကို replica ဆီ ပို့ရင် primary ပေါ် load လျော့တယ်၊ ဒါပေမယ့် replica က နောက်ကျနေရင် (replication lag) user က data အဟောင်း မြင်ရတယ်။ GitHub incident အတွင်းမှာ user တွေက out-of-date၊ inconsistent information မြင်ရတယ် — ဒါက replica lag ရဲ့ လက်တွေ့ ပုံစံပဲ။ 'Read your own writes' ပြဿနာ — ကိုယ် ရေးလိုက်တာကို ကိုယ် ပြန်မမြင်ရတာ။",
+        "Failover threshold ကို လေ့လာပါ — ဘယ်လောက် ကြာကြာ မမြင်ရမှ failover လုပ်မလဲ။ Threshold တိုရင် (စက္ကန့်ပိုင်း) network blip တိုင်းက failover ဖြစ်စေတယ် — ဒီ case လိုပဲ။ Threshold ရှည်ရင် (မိနစ်ပိုင်း) တကယ် ကျတဲ့အခါ recovery ကြာတယ်။ အဖြေ အမှန် မရှိဘူး — ကိုယ့် စနစ်အတွက် 'မှားပြီး failover လုပ်တာရဲ့ ဈေးနှုန်း' နဲ့ 'နောက်ကျပြီး failover လုပ်တာရဲ့ ဈေးနှုန်း' ကို ချိန်ဆရတယ်။ Database အတွက် မှားတဲ့ failover က အရမ်း ဈေးကြီးတယ် (split-brain)။",
+        "Backup နဲ့ restore ကို လေ့လာပါ — GitHub က ၄ နာရီတိုင်း backup ယူပြီး public cloud blob storage မှာ သိမ်းတယ်။ Restore လုပ်တဲ့အခါ download speed limit က bottleneck ဖြစ်ပြီး West Coast ကနေ တိုက်ရိုက် restore လုပ်တဲ့ နည်းကို ရှာရတယ်။ Backup ရှိရုံနဲ့ မလုံလောက်ဘူး — restore က ဘယ်လောက် ကြာမလဲ စမ်းထားဖို့ လိုတယ်။ Week 20 ရဲ့ သင်ခန်းစာ — 'restore စမ်းမထားတဲ့ backup က backup မဟုတ်ဘူး'။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "GitHub ရဲ့ ဆုံးဖြတ်ချက် — East ကို ပြန်သွားမလား၊ West မှာ ဆက်နေမလား (fail forward)။ West က write တွေ မိနစ် ၄၀ နီးပါး လက်ခံပြီးပြီ။ East ကို ပြန်သွားရင် West ရဲ့ write တွေ ပျောက်မယ်။ West မှာ ဆက်နေရင် East ရဲ့ write အနည်းငယ် (cluster တစ်ခုမှာ 954 write လောက်) ကို manually reconcile လုပ်ရမယ်။ GitHub က data မပျောက်ဖို့ကို ရွေးပြီး fail forward လုပ်တယ် — နှေးပေမယ့် မှန်တဲ့ ရွေးချယ်မှု။",
+        "ရွေးစရာ — webhook/Pages ကို ဆက် run ထားမလား၊ ရပ်ထားမလား။ ဆက် run ရင် metadata write တွေ ပိုပွားပြီး reconcile လုပ်ရတာ ပိုခက်မယ်။ ရပ်ထားရင် user တွေ ထိခိုက်တယ်၊ ဒါပေမယ့် data က လုံခြုံတယ်။ GitHub က ရပ်ထားဖို့ ရွေးတယ် — 'ပိုမပျက်အောင် အရင် ရပ်ပါ' ဆိုတဲ့ စည်းကမ်းပဲ။",
+        "ရွေးစရာ — manual failover vs automated failover။ Automated က မြန်တယ်၊ ဒါပေမယ့် မှားတဲ့ အခြေအနေမှာ အလိုအလျောက် ပျက်စီးစေတယ်။ Manual က လူက ဆုံးဖြတ်လို့ ပိုလုံခြုံတယ်၊ ဒါပေမယ့် ည ၃ နာရီမှာ လူက အိပ်နေရင် recovery ကြာတယ်။ အများစု စနစ်တွေက automated ကို သုံးပြီး threshold/guardrail တွေ ထည့်တယ်။ GitHub က နောက်ပိုင်းမှာ Orchestrator configuration ကို ပြင်ဆင်ပြီး ဒီလို topology မဖြစ်အောင် လုပ်တယ်။",
+        "ရွေးစရာ — sync replication ပြောင်းမလား။ Sync ဆိုရင် East ရဲ့ write တွေ West ဆီ ရောက်ပြီးမှ အတည်ပြုမှာမို့ split-brain မှာ data ပျောက်တာ နည်းမယ်။ ဒါပေမယ့် East-West ကြား latency ကြောင့် write တိုင်း နှေးသွားမယ်၊ network ပြတ်ရင် write အားလုံး ရပ်သွားမယ်။ CAP theorem ရဲ့ လက်တွေ့ပဲ — consistency နဲ့ availability ကို တစ်ပြိုင်နက် အပြည့် မရနိုင်ဘူး။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "GitHub ရဲ့ recovery က အဆင့်ဆင့် လုပ်ရတယ်။ ပထမ — ပိုမပျက်အောင် webhook/Pages ကို ရပ်တယ်၊ deployment tooling ကို lock လုပ်တယ်။ ဒုတိယ — fail forward ဆုံးဖြတ်ပြီး West ကို canonical (အမှန်) အဖြစ် သတ်မှတ်တယ်။ တတိယ — backup ကနေ East မှာ cluster တွေ ပြန်ဆောက်ပြီး West ကနေ replicate လုပ်တယ်။ စတုတ္ထ — replica တွေ sync ဖြစ်အောင် စောင့်တယ် (ဒါက နာရီချီ ကြာတယ်)။ ပဉ္စမ — queue ထဲက အလုပ်တွေ ပြန်လုပ်တယ်။",
+        "East ရဲ့ ပျောက်နေတဲ့ write တွေကို binary log ကနေ ကယ်ပြီး manually reconcile လုပ်တယ် — user data မပျောက်ဘူး။ ဒါက အရေးကြီးတဲ့ အချက်ပဲ — 24 နာရီ degradation က ဆိုးပေမယ့် data loss က ပိုဆိုးတယ်။ GitHub က အချိန်ကို စွန့်ပြီး data ကို ကယ်တယ်။",
+        "နောက်ပိုင်း ပြင်ဆင်မှုတွေ — Orchestrator က application က မခံနိုင်တဲ့ topology တွေ မဆောက်အောင် configuration ပြင်တယ်၊ failover policy ကို ပြန်စဉ်းစားတယ်၊ recovery process ကို မြန်အောင် လုပ်တယ်။ Post-incident analysis ကို ပွင့်ပွင့်လင်းလင်း ထုတ်ပြန်တယ် — ဒါက industry စံပဲ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "နံပါတ်တွေ — 43 စက္ကန့် partition က 24 နာရီ 11 မိနစ် degradation ဖြစ်စေတယ်။ အချိုး 2000:1 လောက်။ ဒါက distributed system ရဲ့ သဘာဝပဲ — trigger က သေးပေမယ့် recovery က ကြီးတယ်။ ဒါကြောင့် prevention (မှားတဲ့ failover မဖြစ်အောင်) က recovery မြန်အောင် လုပ်တာထက် တန်ဖိုး ရှိတတ်တယ်။",
+        "Availability နံပါတ်နဲ့ တွက်ရင် — 99.9% uptime ဆိုရင် တစ်နှစ်မှာ 8.7 နာရီ ကျခွင့် ရှိတယ်။ GitHub ရဲ့ ဒီ incident တစ်ခုတည်းက 24 နာရီ — တစ်နှစ်စာ error budget ကို ၃ ဆ ကျော်သွားတယ်။ ဒါကြောင့် HA ကို နံပါတ်နဲ့ စဉ်းစားရတယ် — ဘယ်လောက် uptime လိုလဲ၊ ဘယ်လောက် ပေးနိုင်လဲ။",
+        "Trade-off အနှစ်ချုပ် — automated failover က မြန်တယ်၊ ဒါပေမယ့် split-brain အန္တရာယ် ရှိတယ်။ Async replication က မြန်တယ်၊ ဒါပေမယ့် data ပျောက်နိုင်တယ်။ Read replica က scale လုပ်ပေးတယ်၊ ဒါပေမယ့် stale data ပြတယ်။ အဖြေတိုင်းမှာ ဈေးနှုန်း ရှိတယ် — Harry ရဲ့ 'there is no magic' ပဲ။ အရေးကြီးတာက ကိုယ့် စနစ်အတွက် ဘယ်ဈေးနှုန်းကို ပေးမလဲ သိဖို့ပဲ။",
+        "Failure mode — queue ထဲက အလုပ်တွေကလည်း သက်တမ်း ရှိတယ်။ Webhook payload ၂ သိန်းလောက်က TTL ကုန်ပြီး ပျောက်သွားတယ်။ Recovery ကြာရင် queue ထဲက အလုပ်တွေ expire ဖြစ်တယ်။ ဒါကြောင့် incident အတွင်းမှာ TTL ကို မြှင့်တာ၊ queue ကို ကာကွယ်တာတွေလည်း စဉ်းစားရတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က သုံးလွှာ — ၁) Maintenance အတွင်း network ပြတ်တာ (trigger)။ ၂) Orchestrator က 43 စက္ကန့် partition ကို primary failure လို့ ယူဆပြီး failover လုပ်တာ (automation ရဲ့ ဆုံးဖြတ်ချက်)။ ၃) Application က West Coast primary topology ကို မခံနိုင်တာ (design assumption)။ Maintenance က အပြစ် မဟုတ်ဘူး — network ပြတ်တာက ဖြစ်တတ်တယ်။ စနစ်က အဲဒါကို ခံနိုင်ရမှာ။",
+        "သင်ခန်းစာတွေ — ၁) 'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲဖို့ ခက်တယ် — failover threshold ကို သတိထားပါ။ ၂) Split-brain က အဆိုးဆုံး အခြေအနေပဲ — quorum/fencing နဲ့ ကာကွယ်ပါ။ ၃) Data မပျောက်ဖို့က မြန်ဖို့ထက် အရေးကြီးတယ်။ ၄) Backup restore ကို စမ်းထားပါ — restore time က RTO ပဲ။ ၅) Automation က မှားတဲ့ အခြေအနေမှာ ပျက်စီးစေနိုင်တယ် — guardrail လိုတယ်။ ၆) Recovery က trigger ထက် အဆများစွာ ကြာနိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Primary ကို မမြင်ရရင် သေပြီလို့ ယူဆမလား၊ ဘယ်လောက် စောင့်ပြီးမှ failover လုပ်မလဲ?' — threshold ဆုံးဖြတ်ချက်ပဲ။",
+        "'Split-brain ဖြစ်ရင် ဘယ်ဘက်ရဲ့ data က အမှန်လဲ၊ ဘယ်လို ဆုံးဖြတ်မလဲ?' — canonical timeline ရွေးတဲ့ ပြဿနာပဲ။",
+        "'Backup ကနေ restore လုပ်ဖို့ ဘယ်လောက် ကြာမလဲ၊ စမ်းဖူးလား?' — RTO ကို သိလား စစ်တာပဲ။",
+        "'Sync replication နဲ့ async replication မှာ ကိုယ့် စနစ်အတွက် ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ?' — CAP trade-off ပဲ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ VPN စနစ်မှာ SPOF တွေကို စာရင်းချတဲ့ lab က ဒီ case နဲ့ တိုက်ရိုက် ဆိုင်တယ်။ Singapore VPS တစ်လုံးတည်း၊ Cloudflare account တစ်ခု၊ domain တစ်ခု၊ subscription service တစ်ခု — တစ်ခုခု ကျရင် user အကုန် ထိတယ်။ GitHub လို အရွယ်အစား မဟုတ်ပေမယ့် မေးခွန်းက အတူတူပဲ — 'ဒါ ကျရင် ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ၊ data ပျောက်မလား'။",
+        "Backup အပိုင်းမှာ — VPN config၊ user subscription data၊ 3x-ui panel data တွေကို backup ယူထားလား၊ restore စမ်းဖူးလား။ Server ကျသွားရင် အသစ်တစ်လုံးမှာ ဘယ်လောက် မြန်မြန် ပြန်တက်နိုင်မလဲ။ ဒါက RTO ပဲ။ GitHub က backup ရှိလို့ data မပျောက်ဘူး၊ ဒါပေမယ့် restore က နာရီချီ ကြာတယ်။ William အတွက် restore process ကို မှတ်တမ်းရေးပြီး စမ်းထားတာက အဖိုးတန်ဆုံး ပြင်ဆင်မှုပဲ။",
+        "Failover အပိုင်းမှာ — server နှစ်လုံး ရှိလာရင် တစ်ခုကျရင် user တွေ အလိုအလျောက် နောက်တစ်ခုဆီ ပြောင်းနိုင်လား။ DNS TTL က ဘယ်လောက်လဲ။ Split-brain လို ပြဿနာ VPN မှာ မရှိသလောက် ဖြစ်ပေမယ့် subscription data နှစ်နေရာမှာ ကွဲသွားရင် user key တွေ အလုပ်မလုပ်တာ ဖြစ်နိုင်တယ်။ Data တစ်ခုတည်းကို အမှန်အဖြစ် ထားတဲ့ စည်းကမ်းက ဒီကရတဲ့ သင်ခန်းစာပဲ။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Split-Brain",
+      "question": "East မှာလည်း write တွေ ရှိတယ်၊ West မှာလည်း write အသစ်တွေ ရှိတယ်၊ နှစ်ဖက်လုံးမှာ တစ်ဖက်မှာ မရှိတဲ့ data ရှိတယ်။ ဒါက ဘာဖြစ်ပြီး ဘာလို့ ခက်တာလဲ?",
+      "options": [
+        "Replication lag — စောင့်လိုက်ရင် အလိုအလျောက် ညီသွားမှာ",
+        "Split-brain — အလိုအလျောက် merge လုပ်လို့ မရလို့",
+        "Backup failure — backup ကနေ restore လုပ်ရင် ပြီးသွားမှာ",
+        "Network slowness — connection မြန်လာရင် data က ညီသွားမှာ"
+      ],
+      "answer": 1,
+      "explain": "နှစ်ဖက်လုံး primary လို့ ထင်ပြီး write လက်ခံနေတာက split-brain ပါ။",
+      "optionExplains": [
+        "Lag ဆိုရင် တစ်ဖက်က နောက်ကျနေရုံပါ။ Replica နောက်ကျတဲ့ case မှာတော့ စောင့်ရင် ညီတယ်။",
+        "ဘယ်ဘက်က အမှန်လဲ ဆုံးဖြတ်ပြီး manually reconcile လုပ်ရတယ်။",
+        "Backup restore က write အသစ်တွေကို ပျောက်စေနိုင်တယ်။ Data ပျက်တဲ့ case မှာတော့ restore က အဖြေပါ။",
+        "Network မြန်တာက ကွဲသွားတဲ့ data ကို မပေါင်းပေးဘူး။ Partition ပြန်ကောင်းတဲ့ case မှာတော့ sync ပြန်ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Trigger vs Cause",
+      "question": "43 စက္ကန့် network ပြတ်တာက 24 နာရီ degradation ဖြစ်စေတယ်။ Root cause ကို ဘယ်လို ခွဲပြောရမလဲ?",
+      "options": [
+        "အကြောင်းရင်းက database ပြည့်တာဖြစ်ပြီး network က မဆိုင်တာ",
+        "Hacker attack ကြောင့် network ပြတ်ပြီး data ကွဲသွားတာ",
+        "Trigger က network၊ ပြဿနာက failover/topology",
+        "Trigger က engineer တွေ နှေးတာဖြစ်ပြီး recovery က ကြာတာ"
+      ],
+      "answer": 2,
+      "explain": "Maintenance က အပြစ် မဟုတ်ဘူး — စနစ်က ခံနိုင်ရမှာ။",
+      "optionExplains": [
+        "DB ပြည့်တာ မဟုတ်ဘူး။ Storage ပြည့်တဲ့ case မှာတော့ DB က အကြောင်းရင်းပါ။",
+        "Attack မဟုတ်ဘူး၊ maintenance အတွင်း ပြတ်တာပါ။ DDoS case မှာတော့ attack က အကြောင်းရင်းပါ။",
+        "Network ပြတ်တာက ဖြစ်တတ်ပြီး automation က အဲဒါကို split-brain အဖြစ် ပြောင်းလိုက်တယ်။",
+        "Engineer နှေးတာ မဟုတ်ဘူး၊ recovery ကိုယ်တိုင်က ကြီးတာပါ။ Process နှေးတဲ့ case မှာတော့ လူက သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Failover Decision",
+      "question": "Orchestrator က primary ကို မမြင်ရတော့ West ဆီ failover လုပ်တယ်၊ primary က တကယ် အသက်ရှင်နေတယ်။ အခက်ဆုံး ပြဿနာက?",
+      "options": [
+        "'မမြင်ရတာ' နဲ့ 'သေတာ' ကို ခွဲခြားဖို့ ခက်တာ",
+        "Primary က write ကို ငြင်းပြီး read ပဲ လက်ခံနေတာ",
+        "Orchestrator က အရမ်း နှေးပြီး failover က နောက်ကျတာ",
+        "West က East ထက် နှေးလို့ user တွေ complaint တက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Distributed system ရဲ့ အခက်ဆုံး ပြဿနာပါ။",
+      "optionExplains": [
+        "Network partition နဲ့ node failure က မြင်ရတဲ့ ပုံစံ တူတယ်။",
+        "Primary က write ဆက် လက်ခံနေတာက ပြဿနာပါ။ Read-only mode case မှာတော့ ငြင်းတာ မှန်တယ်။",
+        "ဒီမှာ failover က မြန်လွန်းတာပါ။ တကယ် ကျတဲ့ case မှာတော့ နှေးတာက ပြဿနာပါ။",
+        "Latency က အဓိက မဟုတ်ဘူး။ Region ဝေးတဲ့ case မှာတော့ latency က သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Quorum",
+      "question": "Node ၃ ခုမှာ ၁ ခုက ကွဲထွက်သွားတယ်။ ကျန် ၂ ခုက ဆုံးဖြတ်ခွင့် ရှိလား၊ ကွဲထွက်တဲ့ ၁ ခုက ရှိလား?",
+      "options": [
+        "နှစ်ဖက်လုံး ဆုံးဖြတ်ခွင့် ရှိပြီး ကိုယ့်ဘာသာ primary ကြေညာနိုင်တယ်",
+        "၁ ခုဘက်က ပိုမြန်လို့ ဆုံးဖြတ်ခွင့် ရပြီး ၂ ခုက စောင့်ရတယ်",
+        "ဘယ်ဘက်မှ ဆုံးဖြတ်ခွင့် မရှိဘဲ အကုန် ရပ်သွားတယ်",
+        "၂ ခုဘက်က quorum ရပြီး ၁ ခုဘက်က မရဘူး"
+      ],
+      "answer": 3,
+      "explain": "Quorum က အများစု ရတဲ့ အပိုင်းကိုပဲ ဆုံးဖြတ်ခွင့် ပေးတယ်။",
+      "optionExplains": [
+        "နှစ်ဖက်လုံး ကြေညာရင် split-brain ဖြစ်တယ်။ Quorum မရှိတဲ့ စနစ်မှာတော့ ဒီလို ဖြစ်နိုင်တယ်။",
+        "Speed က quorum နဲ့ မဆိုင်ဘူး။ Leader election case မှာတော့ မြန်တာက သက်ဆိုင်နိုင်တယ်။",
+        "အများစုဘက်က ဆက် run နိုင်တယ်။ Node အကုန် ကွဲတဲ့ case မှာတော့ အကုန် ရပ်နိုင်တယ်။",
+        "၂/၃ က အများစု ဖြစ်ပြီး ၁/၃ က မဟုတ်လို့ split-brain ကို လျှော့တယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Async Replication",
+      "question": "Async replication မှာ primary က user ကို 'အောင်မြင်ပြီ' ပြောပြီးမှ ကျသွားတယ်။ Data ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Read က နှေးသွားပြီး write က ပိုမြန်လာမယ်",
+        "Replica က primary ဖြစ်လာပြီး data အကုန် ပြန်ရမယ်",
+        "နောက်ဆုံး write အချို့ replica ဆီ မရောက်သေးလို့ ပျောက်နိုင်တယ်",
+        "Data အကုန် လုံခြုံတယ် — primary က replica ကို စောင့်ပြီးမှ ပြောလို့"
+      ],
+      "answer": 2,
+      "explain": "Async က မြန်ပေမယ့် data ပျောက်နိုင်တယ်။",
+      "optionExplains": [
+        "Read/write speed က ဒီလို မပြောင်းဘူး။ Read replica case မှာတော့ read က မြန်နိုင်တယ်။",
+        "Replica က primary ဖြစ်နိုင်ပေမယ့် မရောက်တဲ့ write က မပါဘူး။ Failover case မှာ ဒါကို သတိထားရတယ်။",
+        "Primary က replica အတည်ပြုချက်ကို မစောင့်လို့ နောက်ဆုံး write က ပျောက်နိုင်တယ်။",
+        "အဲဒါက sync replication ပါ။ Data မပျောက်ဖို့ အရေးကြီးတဲ့ case မှာ sync က အဖြေပါ။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Sync Replication",
+      "question": "East-West sync replication ထားရင် network ပြတ်တဲ့အခါ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Network ပြတ်တာကို sync က အလိုအလျောက် ပြင်ပေးမယ်",
+        "Write တွေ ရပ်ပြီး availability ကျသွားမယ်",
+        "Write တွေ ပိုမြန်လာပြီး data လည်း မပျောက်ဘူး",
+        "Read တွေ ပိုမြန်လာပြီး write က ပုံမှန် ဆက်သွားမယ်"
+      ],
+      "answer": 1,
+      "explain": "CAP trade-off ရဲ့ လက်တွေ့ပါ။",
+      "optionExplains": [
+        "Sync က network ကို မပြင်ဘူး။ Redundant network case မှာတော့ ပြတ်တာ နည်းတယ်။",
+        "Replica အတည်ပြုချက် မရရင် write ကို အတည်မပြုနိုင်ဘူး။",
+        "Sync က နှေးတယ်။ အနီးကပ် replica case မှာတော့ နှေးတာ နည်းတယ်။",
+        "Read က သီးခြားပါ။ Read replica case မှာတော့ read က မြန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Replication Lag",
+      "question": "User က post တင်ပြီး refresh လုပ်တော့ ကိုယ့် post ကို မမြင်ရဘူး၊ သူများကတော့ မြင်ရတယ်။ အဖြစ်နိုင်ဆုံးက?",
+      "options": [
+        "Post က ပျက်သွားပြီး database က ဖျက်လိုက်တာ",
+        "Browser cache က အဟောင်းကို ပြနေပြီး server က မှန်နေတာ",
+        "User က login ပြုတ်ကျပြီး တခြား account နဲ့ ကြည့်နေတာ",
+        "Read replica က နောက်ကျနေပြီး stale data ပြနေတာ"
+      ],
+      "answer": 3,
+      "explain": "'Read your own writes' ပြဿနာပါ။",
+      "optionExplains": [
+        "Post ပျက်ရင် သူများလည်း မမြင်ရဘူး။ Data loss case မှာတော့ ပျက်တာ ဖြစ်နိုင်တယ်။",
+        "Browser cache ကလည်း ဒီလို ဖြစ်နိုင်ပေမယ့် replica lag က classic ပါ။ Static page case မှာတော့ cache က အဓိကပါ။",
+        "Account ကွာရင် မြင်ရတာ ကွာနိုင်တယ်။ Permission case မှာတော့ ဒါကို စစ်ရတယ်။",
+        "Write က primary မှာ ရှိပေမယ့် read က နောက်ကျတဲ့ replica ဆီ သွားတယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Fail Forward",
+      "question": "West က write မိနစ် ၄၀ လက်ခံပြီးပြီ၊ East မှာ write 954 ခု ကွဲနေတယ်။ ဘာလို့ West ကို canonical ထားတာလဲ?",
+      "options": [
+        "West ရဲ့ write တွေ ပျောက်မှာမို့",
+        "East က လုံးဝ ပျက်သွားပြီး data အကုန် ပျောက်သွားလို့",
+        "Backup က West မှာပဲ ရှိပြီး East မှာ မရှိလို့",
+        "West က East ထက် ပိုမြန်လို့ အမြဲ ကောင်းတယ်လို့ ယူဆလို့"
+      ],
+      "answer": 0,
+      "explain": "Fail forward က data မပျောက်ဖို့ ရွေးချယ်မှုပါ။",
+      "optionExplains": [
+        "နည်းတဲ့ ကွဲလွဲမှုကို manually reconcile လုပ်ပြီး များတာကို ထိန်းတယ်။",
+        "East က အသက်ရှင်နေတယ်။ Data center ပျက်တဲ့ case မှာတော့ ပြန်သွားလို့ မရဘူး။",
+        "Backup က cloud မှာ ရှိတယ်။ Backup တစ်နေရာတည်း ရှိတဲ့ case မှာတော့ ဒါက သက်ဆိုင်တယ်။",
+        "Speed က ဆုံးဖြတ်ချက် မဟုတ်ဘူး။ Latency case မှာတော့ region ရွေးတာ သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Data vs Speed",
+      "question": "Recovery ကို မြန်အောင် data အချို့ စွန့်လို့ရတယ်၊ ဒါပေမယ့် GitHub က 24 နာရီ ယူတယ်။ ဘာကို ဦးစားပေးတာလဲ?",
+      "options": [
+        "Data မပျောက်ဖို့ — နှေးတဲ့ recovery ကို လက်ခံတာ",
+        "Engineer တွေ အနားရဖို့ — ဖြည်းဖြည်းချင်း လုပ်တာ",
+        "Cost လျှော့ဖို့ — မြန်တဲ့ recovery က ပိုက်ဆံ ပိုကုန်လို့",
+        "User ကို မပြောဖို့ — တိတ်တိတ်လေး ပြင်နေတာ"
+      ],
+      "answer": 0,
+      "explain": "Data loss က degradation ထက် ပိုဆိုးတယ်။",
+      "optionExplains": [
+        "User data လုံးဝ မပျောက်ဘဲ အချိန်ကို စွန့်ခဲ့တယ်။",
+        "Engineer တွေက အလုပ်လုပ်နေတာပါ။ On-call rotation case မှာတော့ အနားက သက်ဆိုင်တယ်။",
+        "Cost က အဓိက မဟုတ်ဘူး။ Budget case မှာတော့ cost က ဆုံးဖြတ်ချက် ဖြစ်နိုင်တယ်။",
+        "GitHub က status ကို ပွင့်လင်းစွာ ပြတယ်။ Security incident မှာတော့ အချက်အလက် ကန့်သတ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "RTO",
+      "question": "Backup က ၄ နာရီတိုင်း ယူတယ်၊ restore က ၁၀ နာရီ ကြာတယ်။ RTO က ဘာလဲ၊ ဘာကို ပြတာလဲ?",
+      "options": [
+        "၄ နာရီ — backup ယူတဲ့ အကြိမ်ရေ ကြားကာလ",
+        "၁၄ နာရီ — backup နဲ့ restore ကို ပေါင်းထားတာ",
+        "၀ နာရီ — backup ရှိရင် ချက်ချင်း ပြန်ကောင်းလို့",
+        "၁၀ နာရီလောက် — ပြန်ကောင်းဖို့ ကြာမယ့် အချိန်"
+      ],
+      "answer": 3,
+      "explain": "RTO က recovery time ပါ၊ backup interval မဟုတ်ဘူး။",
+      "optionExplains": [
+        "၄ နာရီက RPO နဲ့ ဆိုင်တယ်။ Data loss ပမာဏ မေးရင် အဲဒါက အဖြေပါ။",
+        "ပေါင်းတာ မဟုတ်ဘူး။ စုစုပေါင်း downtime တွက်တဲ့ case မှာတော့ ပေါင်းနိုင်တယ်။",
+        "Backup ရှိရုံနဲ့ ချက်ချင်း မကောင်းဘူး။ Hot standby case မှာတော့ မြန်နိုင်တယ်။",
+        "Restore စမ်းမထားရင် RTO ကို မသိနိုင်ဘူး။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Backup Restore Test",
+      "question": "Backup က နေ့တိုင်း အောင်မြင်တယ်လို့ log ပြတယ်၊ restore ကို တစ်ခါမှ မစမ်းဖူးဘူး။ Risk က?",
+      "options": [
+        "Log က မှားပြီး backup က တကယ် မရှိတာ သေချာတာ",
+        "Restore ပြဿနာကို incident မှ သိရတာ",
+        "Restore စမ်းရင် production data က ပျက်သွားတာ",
+        "Backup က အရမ်း ကြီးပြီး storage က ပြည့်သွားတာ"
+      ],
+      "answer": 1,
+      "explain": "Restore စမ်းမထားတဲ့ backup က backup မဟုတ်ဘူး။",
+      "optionExplains": [
+        "Log က အောင်မြင်တယ်လို့ ပြနေတယ်။ Monitoring မှားတဲ့ case မှာတော့ ဒါကို စစ်ရတယ်။",
+        "Download speed/permission/format ပြဿနာက စမ်းမှ ပေါ်တယ်။",
+        "Restore ကို သီးခြား environment မှာ စမ်းရတယ်။ Production မှာ တိုက်ရိုက် စမ်းရင်တော့ အန္တရာယ်ရှိတယ်။",
+        "Storage ပြည့်တာကလည်း risk ပါ။ Retention case မှာတော့ အဲဒါကို စစ်ရတယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Failover Threshold",
+      "question": "Threshold ကို ၁၀ စက္ကန့် ထားတယ်၊ network blip က ၁၅ စက္ကန့် ကြာတယ်။ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Data က ပိုလုံခြုံလာပြီး write တွေ မပျောက်တော့ဘူး",
+        "Recovery က မြန်လာပြီး ပြဿနာ လုံးဝ မရှိဘူး",
+        "မလိုအပ်တဲ့ failover ဖြစ်ပြီး split-brain အန္တရာယ် တက်မယ်",
+        "Blip က threshold ကို ကျော်လို့ အလိုအလျောက် ပြန်ကောင်းမယ်"
+      ],
+      "answer": 2,
+      "explain": "Threshold တိုရင် blip တိုင်းက failover ဖြစ်စေတယ်။",
+      "optionExplains": [
+        "Split-brain က data ကို ပိုအန္တရာယ် ဖြစ်စေတယ်။ Fencing ရှိတဲ့ case မှာတော့ လုံခြုံတယ်။",
+        "တကယ် ကျတဲ့ case မှာတော့ မြန်မြန် failover က ကောင်းတယ်။ Blip case မှာတော့ အန္တရာယ်ပါ။",
+        "43 စက္ကန့် partition က ဒီပြဿနာရဲ့ ဥပမာပါ။",
+        "Failover ဖြစ်ပြီးရင် ပြန်ကောင်းတာ မရိုးရှင်းဘူး။ Stateless app case မှာတော့ ပြန်ကောင်းတာ လွယ်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Availability Math",
+      "question": "99.9% uptime ဆိုရင် တစ်နှစ်မှာ ကျခွင့် ဘယ်လောက်လဲ၊ 24 နာရီ incident က ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "24 နာရီ — incident က အတိအကျ budget အတွင်း ရှိတယ်",
+        "3.65 ရက် — incident က budget ရဲ့ သုံးပုံတစ်ပုံပဲ ရှိတယ်",
+        "52 မိနစ် — incident က budget ကို အများကြီး ကျော်တယ်",
+        "8.7 နာရီ — budget ကို ကျော်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Availability ကို နံပါတ်နဲ့ စဉ်းစားရတယ်။",
+      "optionExplains": [
+        "24 နာရီက 99.73% လောက်ပါ။ SLA တွက်တဲ့ case မှာ ကိန်းကို စစ်ရတယ်။",
+        "3.65 ရက်က 99% ပါ။ 99% SLA case မှာတော့ ဒါက အဖြေပါ။",
+        "52 မိနစ်က 99.99% ပါ။ Four nines case မှာတော့ ဒါက အဖြေပါ။",
+        "99.9% က 8.7 နာရီ ဖြစ်ပြီး 24 နာရီက ၃ ဆ ကျော်တယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "SPOF Hunt",
+      "question": "VPN စနစ်မှာ Singapore VPS တစ်လုံး၊ Cloudflare account တစ်ခု၊ domain တစ်ခု ရှိတယ်။ SPOF ရှာနည်းက?",
+      "options": [
+        "'ဒါ ကျရင် ဘာဖြစ်မလဲ' လို့ မေးတာ",
+        "User အရေအတွက်ကို ရေတွက်ပြီး SPOF ကို ဆုံးဖြတ်တာ",
+        "Logo/domain နာမည်ကို ပြောင်းပြီး SPOF ကို ရှောင်တာ",
+        "Server ကို ပိုကြီးအောင် လုပ်ပြီး SPOF ကို ဖယ်တာ"
+      ],
+      "answer": 0,
+      "explain": "SPOF က တစ်ခုတည်းရှိပြီး ကျရင် အကုန် ကျတဲ့ နေရာပါ။",
+      "optionExplains": [
+        "VPS/account/domain တစ်ခုချင်းက SPOF ဖြစ်နိုင်တယ်။",
+        "User အရေအတွက်က ထိခိုက်မှုကို ပြပေမယ့် SPOF ကို မရှာပေးဘူး။ Impact တွက်တဲ့ case မှာ အသုံးဝင်တယ်။",
+        "နာမည်က SPOF နဲ့ မဆိုင်ဘူး။ Branding case မှာတော့ နာမည်က အရေးကြီးတယ်။",
+        "ကြီးတာက SPOF ကို မဖယ်ဘူး။ Capacity case မှာတော့ ကြီးတာ ကူတယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Queue TTL",
+      "question": "Webhook ၅ သန်း queue ထဲမှာ စောင့်နေတယ်၊ recovery က ၂၄ နာရီ ကြာတယ်။ ဘာပျောက်နိုင်လဲ?",
+      "options": [
+        "Database က queue ကို စားသွားပြီး data က ပြန်ရတာ",
+        "Queue က အကုန်လုံးကို အမြဲ သိမ်းထားပြီး ဘာမှ မပျောက်တာ",
+        "Payload တချို့က TTL ကုန်ပြီး expire ဖြစ်သွားတာ",
+        "Webhook တွေက အလိုအလျောက် ပို့ပြီးသား ဖြစ်သွားတာ"
+      ],
+      "answer": 2,
+      "explain": "Queue ထဲက အလုပ်တွေကလည်း သက်တမ်း ရှိတယ်။",
+      "optionExplains": [
+        "DB က queue ကို မစားဘူး။ Queue က DB မှာ ရှိတဲ့ design မှာတော့ ဆက်စပ်နိုင်တယ်။",
+        "TTL မရှိတဲ့ queue case မှာတော့ မပျောက်ဘူး။ ဒီမှာက TTL ရှိတယ်။",
+        "၂ သိန်းလောက် payload က TTL ကုန်ပြီး ပျောက်ခဲ့တယ်။",
+        "ရပ်ထားတဲ့ webhook က မပို့ရသေးဘူး။ Delivery ပြန်စတဲ့ case မှာတော့ ပို့တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Automated Failover Risk",
+      "question": "Automated failover က မြန်တယ်၊ ဒါပေမယ့် ဘာအန္တရာယ် ရှိပြီး ဘာထည့်ရမလဲ?",
+      "options": [
+        "နှေးလို့ manual failover ကို အမြဲ သုံးသင့်တာ",
+        "Threshold/fencing လိုတာ",
+        "Cost ကြီးလို့ failover ကို လုံးဝ ပိတ်ထားသင့်တာ",
+        "လူ လိုလို့ automation ရဲ့ အကျိုး မရှိတာ"
+      ],
+      "answer": 1,
+      "explain": "Automation က မှားရင် မြန်မြန် ပျက်တယ်။",
+      "optionExplains": [
+        "Manual က ည ၃ နာရီမှာ နှေးတယ်။ အန္တရာယ် အရမ်း ကြီးတဲ့ DB case မှာတော့ manual က စဉ်းစားရတယ်။",
+        "Guardrail ပါမှ automated failover က လုံခြုံတယ်။",
+        "Cost က အဓိက မဟုတ်ဘူး။ Budget case မှာတော့ cost က ဆုံးဖြတ်ချက် ဖြစ်နိုင်တယ်။",
+        "Automation က လူ မလိုဘဲ စတယ်။ Approval လိုတဲ့ case မှာတော့ လူ ပါရတယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Partition Behavior",
+      "question": "Network partition မှာ အပိုင်းနှစ်ပိုင်းက အချင်းချင်း မမြင်ရဘူး။ ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "တစ်ဖက်က အလိုအလျောက် အရှုံးပေးပြီး read-only ဖြစ်သွားမှာ",
+        "နှစ်ဖက်လုံး primary ကြေညာနိုင်တာ",
+        "Data က အလိုအလျောက် ညီသွားပြီး ပြဿနာ မရှိဘူး",
+        "နှစ်ဖက်လုံးက အလိုအလျောက် ရပ်ပြီး စောင့်နေမှာ"
+      ],
+      "answer": 1,
+      "explain": "Partition က split-brain ရဲ့ အရင်းပါ။",
+      "optionExplains": [
+        "အရှုံးပေးတာက quorum ရှိမှ ဖြစ်တယ်။ Quorum case မှာတော့ အနည်းစုဘက်က ရပ်တယ်။",
+        "Quorum/fencing မရှိရင် နှစ်ဖက်လုံး ကြေညာနိုင်တယ်။",
+        "Data က မညီဘူး၊ ကွဲသွားတယ်။ Async replication case မှာတော့ ပြန်ညီနိုင်တယ်။",
+        "ရပ်တာက consistency ကို ရွေးတဲ့ design မှာပဲ ဖြစ်တယ်။ CP system case မှာတော့ ရပ်တယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Read Replica Purpose",
+      "question": "Read replica ထားတာက write ကို မြန်စေလား၊ read ကို scale လုပ်စေလား?",
+      "options": [
+        "Read load ကို ခွဲပေးပြီး primary ပေါ် load လျော့စေတာ",
+        "Security ကို တိုးပြီး permission ကို ထိန်းပေးတာ",
+        "Write ကို replica တွေဆီ ခွဲပြီး write ကို မြန်စေတာ",
+        "Backup ကို အစားထိုးပြီး restore ကို မလိုအောင် လုပ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Read-heavy workload မှာ replica က scale လုပ်ပေးတယ်။",
+      "optionExplains": [
+        "Write က primary တစ်ခုတည်းမှာ ဖြစ်ပြီး read က ခွဲလို့ရတယ်။",
+        "Security က IAM နဲ့ ဆိုင်တယ်။ Access control case မှာတော့ permission က အဓိကပါ။",
+        "Write ခွဲတာက sharding ပါ။ Write-heavy case မှာတော့ sharding က အဖြေပါ။",
+        "Replica က backup မဟုတ်ဘူး၊ မှားဖျက်ရင် ကူးသွားတယ်။ Backup case မှာ သီးခြား လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Stop the Bleeding",
+      "question": "Incident မှာ webhook/Pages ကို ရပ်ထားတာ ဘာလို့ လုပ်တာလဲ?",
+      "options": [
+        "Server ကို ချွေတာပြီး cost ကို လျှော့ချဖို့",
+        "User တွေကို စိတ်ဆိုးစေပြီး complaint ကို စုဖို့",
+        "Code ကို ပြင်ဖို့ အချိန် ရအောင် လုပ်တာ",
+        "Metadata write ပိုမပွားအောင် reconcile ကို မခက်စေဖို့"
+      ],
+      "answer": 3,
+      "explain": "ပိုမပျက်အောင် အရင် ရပ်ပါ။",
+      "optionExplains": [
+        "Cost က အဓိက မဟုတ်ဘူး။ Resource case မှာတော့ ချွေတာတာ သက်ဆိုင်တယ်။",
+        "User ထိခိုက်မှုကို လျှော့ဖို့ပါ။ Communication case မှာတော့ complaint ကို ကိုင်တွယ်ရတယ်။",
+        "Code ပြင်တာက နောက်မှာပါ။ Bug fix case မှာတော့ အချိန် လိုတယ်။",
+        "Write တွေ ပွားလာရင် ကွဲလွဲမှုက ပိုကြီးလာမယ်။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "CAP Choice",
+      "question": "Partition ဖြစ်နေတယ်၊ write ကို လက်ခံရင် consistency ပျက်နိုင်တယ်၊ ငြင်းရင် availability ပျက်တယ်။ CAP က ဘာပြောတာလဲ?",
+      "options": [
+        "Database မသုံးရင် ပြဿနာ လုံးဝ ပျောက်သွားတာ",
+        "Partition က မဖြစ်နိုင်လို့ ရွေးစရာ မလိုတာ",
+        "နှစ်ခုလုံး အပြည့် မရနိုင်ဘဲ တစ်ခုကို ရွေးရတာ",
+        "နှစ်ခုလုံး ရနိုင်ပြီး cache က အဖြေဖြစ်တာ"
+      ],
+      "answer": 2,
+      "explain": "GitHub case က CAP ရဲ့ လက်တွေ့ပါ။",
+      "optionExplains": [
+        "DB မသုံးတဲ့ app မှာတော့ ပြဿနာ နည်းတယ်။ Stateful app case မှာတော့ ရွေးရတယ်။",
+        "Partition က ဖြစ်တတ်တယ်။ Single server case မှာတော့ မဖြစ်ဘူး။",
+        "Sync က consistency၊ async က availability/latency ကို ရွေးတာပါ။",
+        "Cache က partition ပြဿနာကို မဖြေရှင်းဘူး။ Static content case မှာတော့ cache က ကူတယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Recovery Duration",
+      "question": "43 စက္ကန့် ပြဿနာက 24 နာရီ recovery ဖြစ်တာ ဘာကြောင့်လဲ?",
+      "options": [
+        "Restore/replication က နာရီချီ ကြာလို့",
+        "DNS က ပြန့်ဖို့ 24 နာရီ ကြာပြီး စောင့်နေရလို့",
+        "Engineer တွေက နှေးပြီး အလုပ်ကို နောက်ရွှေ့နေလို့",
+        "User တွေ များလို့ server က ပြန်မတက်နိုင်လို့"
+      ],
+      "answer": 0,
+      "explain": "Trigger က သေးပေမယ့် recovery က ကြီးတယ်။",
+      "optionExplains": [
+        "Prevention က recovery မြန်အောင် လုပ်တာထက် တန်ဖိုး ရှိတတ်တယ်။",
+        "DNS TTL က ဒီလောက် မကြာတတ်ဘူး။ DNS ပြောင်းတဲ့ case မှာတော့ စောင့်ရတယ်။",
+        "Engineer နှေးတာ မဟုတ်ဘူး။ Process case မှာတော့ လူက သက်ဆိုင်နိုင်တယ်။",
+        "User များတာက load ကို တိုးပေမယ့် အရင်း မဟုတ်ဘူး။ Traffic spike case မှာတော့ user က အကြောင်းရင်းပါ။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "HA Design",
+      "question": "Server အရန် ထားထားတယ်၊ ဒါပေမယ့် failover policy/restore/monitoring မရှိဘူး။ HA ရှိလား?",
+      "options": [
+        "ရှိတယ် — အရန် server ရှိရုံနဲ့ HA ရပြီ",
+        "ရှိတယ် — server နှစ်လုံး ရှိရင် အလိုအလျောက် failover ဖြစ်လို့",
+        "မရှိဘူး — policy/consistency/restore အားလုံး လိုလို့",
+        "မရှိဘူး — server ၁၀ လုံး အနည်းဆုံး ရှိမှ HA ရလို့"
+      ],
+      "answer": 2,
+      "explain": "HA က အလုံးရေ မဟုတ်ဘူး၊ စနစ်ပါ။",
+      "optionExplains": [
+        "အရန်က လိုအပ်ချက် တစ်ခုပဲ။ Policy မှန်တဲ့ case မှာတော့ HA ရနိုင်တယ်။",
+        "Failover က config လိုတယ်။ Managed service case မှာတော့ အလိုအလျောက် ဖြစ်နိုင်တယ်။",
+        "Failover မှားရင် အရန် ရှိတာက ပိုဆိုးစေနိုင်တယ်။",
+        "အရေအတွက်က traffic ပေါ် မူတည်တယ်။ ကြီးတဲ့ စနစ်မှာတော့ အများကြီး လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "VPN Recovery Prep",
+      "question": "VPN server ကျသွားရင် အရေးအကြီးဆုံး ပြင်ဆင်မှုက ဘာလဲ?",
+      "options": [
+        "User တွေကို ပိတ်ပြီး server ကို အနားပေးတာ",
+        "Backup/restore ကို စမ်းထားတာ",
+        "Logo အသစ် လုပ်ပြီး user ယုံကြည်မှု တည်ဆောက်တာ",
+        "Server ပိုကြီး ဝယ်ပြီး capacity ကို တိုးထားတာ"
+      ],
+      "answer": 1,
+      "explain": "RTO ကို သိပြီး restore စမ်းထားတာက အဖိုးတန်ဆုံးပါ။",
+      "optionExplains": [
+        "User ပိတ်တာက ဝင်ငွေကို ထိတယ်။ Abuse case မှာတော့ ပိတ်ရတယ်။",
+        "Server အသစ်မှာ ဘယ်လောက် မြန်မြန် ပြန်တက်နိုင်လဲ ဆိုတာ အဓိကပါ။",
+        "Logo က recovery ကို မကူဘူး။ Branding case မှာတော့ အရေးကြီးနိုင်တယ်။",
+        "ကြီးတာက ကျတာကို မတားဘူး။ Capacity ပြဿနာမှာတော့ ကြီးတာ ကူတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Fencing",
+      "question": "Failover လုပ်ပြီးနောက် primary အဟောင်းက write ဆက် လက်ခံနေတယ်။ Fencing က ဘာလုပ်တာလဲ?",
+      "options": [
+        "Server ကို ခြံခတ်ပြီး လူ ဝင်မရအောင် လုပ်တာ",
+        "Backup ကို အလိုအလျောက် ယူပြီး data ကို သိမ်းတာ",
+        "Network ကို ပိတ်ပြီး server အားလုံးကို ရပ်တာ",
+        "အဟောင်းက write မလုပ်နိုင်အောင် တားတာ"
+      ],
+      "answer": 3,
+      "explain": "Fencing က primary အဟောင်းကို တားတာပါ။",
+      "optionExplains": [
+        "Physical security က သီးခြားပါ။ Data center case မှာတော့ ခြံခတ်တာ သက်ဆိုင်တယ်။",
+        "Backup က သီးခြား အလုပ်ပါ။ Data protection case မှာတော့ backup က အဖြေပါ။",
+        "Network အကုန် ပိတ်တာက အလွန်အကျွံပါ။ Security incident မှာတော့ ပိတ်ရနိုင်တယ်။",
+        "အဟောင်း ဆက်ရေးနေရင် data ကွဲသွားမယ်။"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Primary Replica Roles",
+      "question": "Write ကို primary တစ်ခုတည်း၊ read ကို replica တွေ ပို့တာ ဘာလို့ လုပ်တာလဲ?",
+      "options": [
+        "Primary က နှေးလို့ write ကို replica ဆီ လွှဲတာ",
+        "Replica က အမြဲ ပိုမြန်လို့ read ကို အဲဒီ ပို့တာ",
+        "Write တစ်ခုတည်းက conflict မရှိဘဲ read က scale ရလို့",
+        "စည်းကမ်းအရ လုပ်ရပြီး အကျိုး တကယ် မရှိတာ"
+      ],
+      "answer": 2,
+      "explain": "Write တစ်ခုတည်း = consistency၊ read ခွဲတာ = scale ပါ။",
+      "optionExplains": [
+        "Primary နှေးရင် upgrade စဉ်းစားရတယ်။ Read load case မှာတော့ replica က ကူတယ်။",
+        "Replica က အမြဲ မမြန်ဘူး၊ lag ရှိနိုင်တယ်။ အနီးကပ် replica case မှာတော့ မြန်နိုင်တယ်။",
+        "နှစ်နေရာမှာ write လုပ်ရင် conflict ဖြစ်တယ်။",
+        "အကျိုး တကယ် ရှိတယ်။ Small app case မှာတော့ replica မလိုနိုင်ဘူး။"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Postmortem Value",
+      "question": "GitHub က post-incident analysis ကို ပွင့်လင်းစွာ ထုတ်ပြန်တယ်။ အကျိုးက?",
+      "options": [
+        "ဥပဒေအရ ထုတ်ပြန်ရပြီး မထုတ်ရင် ဒဏ်ရိုက်ခံရတာ",
+        "Marketing အတွက် လူတွေ စိတ်ဝင်စားအောင် လုပ်တာ",
+        "Engineer တွေကို အပြစ်တင်ပြီး တာဝန် ခွဲဝေတာ",
+        "တခြား team တွေ သင်ခန်းစာ ရပြီး user ယုံကြည်မှု တက်တာ"
+      ],
+      "answer": 3,
+      "explain": "Blameless post-mortem က industry စံပါ။",
+      "optionExplains": [
+        "ဥပဒေ က အဓိက မဟုတ်ဘူး။ Regulated industry မှာတော့ ထုတ်ပြန်ရနိုင်တယ်။",
+        "Marketing က အကျိုးဆက် ဖြစ်နိုင်ပေမယ့် အဓိက မဟုတ်ဘူး။ PR case မှာတော့ သက်ဆိုင်တယ်။",
+        "အပြစ်တင်တာက blameless မဟုတ်ဘူး။ Accountability case မှာတော့ တာဝန် ရှိတယ်။",
+        "စနစ်ကို ပြင်ဖို့ သင်ခန်းစာကို မျှဝေတာပါ။"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Threshold Decision",
+      "question": "Database failover threshold ကို ဘယ်လို ဆုံးဖြတ်ရမလဲ?",
+      "options": [
+        "ဈေးနှုန်း နှစ်ခုကို ချိန်ဆတာ",
+        "Default ပဲ ထားတာ — vendor က အကောင်းဆုံး သိလို့",
+        "အတိုဆုံး ထားတာ — မြန်မြန် failover က အမြဲ ကောင်းလို့",
+        "အရှည်ဆုံး ထားတာ — မှားတာ လုံးဝ မဖြစ်အောင် လုပ်လို့"
+      ],
+      "answer": 0,
+      "explain": "Database အတွက် မှားတဲ့ failover က အရမ်း ဈေးကြီးတယ်။",
+      "optionExplains": [
+        "Split-brain ဈေးနှုန်းက downtime ဈေးနှုန်းထက် ကြီးနိုင်တယ်။",
+        "Default က ကိုယ့် စနစ်နဲ့ မကိုက်နိုင်ဘူး။ စံ setup case မှာတော့ default က လုံလောက်နိုင်တယ်။",
+        "Stateless app case မှာတော့ တိုတာက ကောင်းတယ်။ DB case မှာတော့ အန္တရာယ်ရှိတယ်။",
+        "ရှည်လွန်းရင် တကယ် ကျတဲ့အခါ recovery ကြာတယ်။ False positive ဈေးကြီးတဲ့ case မှာတော့ ရှည်တာ မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Binary Log Rescue",
+      "question": "East ရဲ့ ကွဲနေတဲ့ write 954 ခုကို ဘယ်ကနေ ကယ်ပြီး reconcile လုပ်တာလဲ?",
+      "options": [
+        "Backup အဟောင်းကနေ — နောက်ဆုံး backup မှာ အကုန် ရှိလို့",
+        "MySQL binary log ကနေ — write မှတ်တမ်း ရှိလို့",
+        "User တွေဆီက — ပြန်တင်ခိုင်းပြီး data ကို စုတာ",
+        "မကယ်နိုင်ဘူး — ကွဲသွားတဲ့ write က အမြဲ ပျောက်တာ"
+      ],
+      "answer": 1,
+      "explain": "Binlog က write မှတ်တမ်းပဲ။",
+      "optionExplains": [
+        "Backup အဟောင်းမှာ နောက်ဆုံး write မပါဘူး။ Data ပျက်တဲ့ case မှာတော့ backup က အဖြေပါ။",
+        "Manually reconcile လုပ်ပြီး user data မပျောက်အောင် လုပ်ခဲ့တယ်။",
+        "User ပြန်တင်ခိုင်းတာ မတည်မြဲဘူး။ User content case မှာတော့ တောင်းနိုင်တယ်။",
+        "Binlog ရှိရင် ကယ်လို့ရတယ်။ Log မရှိတဲ့ case မှာတော့ ပျောက်နိုင်တယ်။"
+      ]
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် VPN စနစ်ရဲ့ SPOF တွေကို စာရင်းချပြီး တစ်ခုချင်း ကျရင် ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ ရေးပါ။",
+      "prompt": "Case Week 20 Q1: SPOF Audit of a VPN System — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Sync replication နဲ့ async replication ရဲ့ trade-off ကို ရှင်းပြပြီး ကိုယ့် စနစ်အတွက် ဘယ်ဟာ ရွေးမလဲ ရေးပါ။",
+      "prompt": "Case Week 20 Q2: Sync vs Async Replication Trade-Off — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Backup restore ကို စမ်းထားဖို့ ဘာလို့ လိုတာလဲ၊ ကိုယ့် စနစ်ရဲ့ RTO ကို ဘယ်လို တိုင်းမလဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 20 Q3: Backup Restore Testing and RTO — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

@@ -1,434 +1,581 @@
 {
- "week": 13,
- "title": "The Backup Existed. The Restore Did Not.",
- "subtitle": "Backup file တွေ ရှိတယ်၊ ဒါပေမယ့် ပြန်ဆယ်လို့ မရဘူး",
- "sourceType": "scenario",
- "sourceName": "Realistic scenario",
- "sourceUrl": "",
- "complexity": "Medium",
- "summary": "Server disk ပျက်သွားတဲ့အခါ admin က backup ရှိတယ်ဆိုပြီး စိတ်ချခဲ့တယ် — cron က နေ့တိုင်း tar file ဆောက်နေတာကိုး။ ဒါပေမယ့် restore လုပ်ကြည့်တော့ archive က ပျက်နေတာ၊ database dump က အလွတ်ဖြစ်နေတာ၊ နောက်ဆုံး ကောင်းတဲ့ backup က ၃ လ ကြာနေပြီ။ မစမ်းထားတဲ့ backup က backup မဟုတ်ဘူးဆိုတာ ဒီ case က သင်ပေးတယ်။",
- "sections": [
-  {
-   "heading": "What Happened",
-   "body": [
-    "ဒါက realistic scenario ပါ။ Small service တစ်ခုက နေ့တိုင်း ည ၂ နာရီမှာ cron နဲ့ backup script run တယ် — config နဲ့ database ကို tar.gz ဆောက်ပြီး folder တစ်ခုထဲ သိမ်းတယ်။ Admin က backup folder ထဲမှာ file တွေ ရှိနေတာ မြင်တိုင်း စိတ်ချတယ်။ တစ်နှစ်လောက် ဘာပြဿနာမှ မရှိခဲ့ဘူး။",
-    "တစ်နေ့ disk ပျက်ပြီး server မတက်တော့ဘူး။ Server အသစ်မှာ restore လုပ်ဖို့ backup file ကို ဖွင့်ကြည့်တော့ — နောက်ဆုံး ၆ ပတ်စာ archive တွေက truncated (တစ်ဝက်တစ်ပျက်) ဖြစ်နေတယ်၊ database dump က 0 byte ဖြစ်နေတယ်။ အကြောင်းရင်းက disk ပြည့်လာတာကြောင့် backup script က fail ဖြစ်နေပေမယ့် error ကို ဘယ်သူမှ မကြည့်ခဲ့ဘူး — cron output ကို /dev/null ပို့ထားလို့ပါ။ နောက်ဆုံး သုံးလို့ရတဲ့ backup က ၃ လ အဟောင်းဖြစ်ပြီး data ၃ လစာ ပျောက်သွားတယ်။"
-   ]
-  },
-  {
-   "heading": "Timeline",
-   "body": [
-    "Month 1–10 — Backup cron က ပုံမှန် အလုပ်လုပ်တယ်၊ ဘယ်သူမှ restore မစမ်းဘူး။ Month 11 — Disk က 95% ပြည့်လာတယ်၊ backup archive တွေ တစ်ဝက်တစ်ပျက် ဖြစ်လာတယ်။",
-    "Month 11–12 — Script က fail ဖြစ်နေပေမယ့် alert မရှိလို့ ဘယ်သူမှ မသိဘူး။ Day 0 06:00 — Disk ပျက်ပြီး server down ဖြစ်တယ်။",
-    "06:30 — Restore စမ်းတော့ archive ပျက်နေတာ သိရတယ်။ 12:00 — ၃ လ အဟောင်း backup ကနေ restore လုပ်တယ်၊ data ၃ လစာ ဆုံးရှုံးတယ်။"
-   ]
-  },
-  {
-   "heading": "How to Approach",
-   "body": [
-    "ပထမဆုံး မေးခွန်းက 'backup ရှိလား' မဟုတ်ဘူး — 'နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ၊ ဘယ်လောက် ကြာခဲ့လဲ' ပါ။ Backup ကို တိုင်းတာက file ရှိတာ မဟုတ်ဘဲ restore အောင်မြင်မှုနဲ့ restore ကြာချိန်ပါ။",
-    "RPO နဲ့ RTO ကို ခွဲပါ — RPO (Recovery Point Objective) က data ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲ (ဥပမာ ၂၄ နာရီ), RTO (Recovery Time Objective) က service ဘယ်လောက် မြန်မြန် ပြန်တက်ရမလဲ (ဥပမာ ၄ နာရီ)။ ဒီနှစ်ခုကို မသတ်မှတ်ဘဲ backup design လုပ်ရင် မျက်စိမှိတ် လုပ်နေတာပဲ။"
-   ]
-  },
-  {
-   "heading": "Study and Investigate",
-   "body": [
-    "Failure mode တွေ စာရင်းချပါ — archive truncated, dump အလွတ်, backup က ပျက်တဲ့ disk ပေါ်မှာပဲ ရှိတာ (offsite မရှိ), encryption key ပျောက်တာ, restore လုပ်ဖို့ လိုတဲ့ config/password မရှိတာ, backup က အောင်ပေမယ့် app version အသစ်နဲ့ မကိုက်တာ။ တစ်ခုချင်းစီက တကယ် ဖြစ်တတ်တယ်။",
-    "3-2-1 rule — copy ၃ ခု, media ၂ မျိုး, offsite ၁ ခု။ Small VPS အတွက် လက်တွေ့ကျတဲ့ ပုံစံက — server ပေါ်မှာ ၁ ခု, တခြား storage (object storage / ကိုယ့်စက်) မှာ ၁ ခု, အနည်းဆုံး တစ်ခု က server ပျက်ရင် မပါသွားတဲ့နေရာမှာ။ Backup ကို ပျက်မယ့် disk ပေါ်မှာပဲ ထားတာက backup မဟုတ်ဘူး။",
-    "Monitoring နဲ့ ချိတ်ပါ — backup script ရဲ့ exit code ကို စစ်ပြီး fail ရင် alert ပို့ပါ။ File size ကို ကြည့်ပါ — မနေ့က 500MB, ဒီနေ့ 0 byte ဆိုရင် တစ်ခုခု မှားနေပြီ။ Silent failure က အန္တရာယ် အကြီးဆုံးပါ — cron output ကို /dev/null ပို့တာက မျက်စိပိတ်ထားတာနဲ့ တူတယ်။"
-   ]
-  },
-  {
-   "heading": "Evaluate the Options",
-   "body": [
-    "Option A — Backup ကို ပိုမကြာခဏ လုပ်တာ (နာရီတိုင်း): RPO တိုသွားတယ် ဒါပေမယ့် restore မစမ်းရင် အလကားပဲ။ Option B — Restore drill ကို လစဉ် လုပ်တာ: အချိန် ၁ နာရီလောက် ကုန်တယ် ဒါပေမယ့် backup တကယ် အလုပ်လုပ်လား သက်သေရတယ်။ Option C — Managed backup service ဝယ်တာ: ပိုက်ဆံကုန်တယ် ဒါပေမယ့် offsite + monitoring ပါပြီးသား။",
-    "Small service အတွက် အကောင်းဆုံး balance က — နေ့တိုင်း backup, offsite copy, fail alert, လစဉ် restore drill ပါ။ ဈေးက အချိန် ၁ နာရီ/လ လောက်ပဲ၊ data ၃ လစာ ဆုံးရှုံးမှုနဲ့ ယှဉ်ရင် အရမ်း ဈေးပေါတယ်။"
-   ]
-  },
-  {
-   "heading": "The Solution",
-   "body": [
-    "အရေးပေါ် restore က ၃ လ အဟောင်း backup ကနေ လုပ်ရတယ် — user data တချို့ ပြန်ရတယ်၊ တချို့ ပျောက်တယ်။ Service က ၆ နာရီကြာမှ ပြန်တက်တယ် (RTO ပျက်တယ်)။",
-    "နောက်ပိုင်း ပြင်ဆင်ချက်တွေ — backup script က exit code စစ်ပြီး fail ရင် Telegram/email alert ပို့တယ်၊ archive ကို `tar -tzf` နဲ့ verify လုပ်တယ်၊ offsite copy ကို object storage ဆီ ပို့တယ်၊ လစဉ် ပထမဆုံး တနင်္လာနေ့မှာ restore drill လုပ်ပြီး ကြာချိန်ကို မှတ်တမ်းတင်တယ်။"
-   ]
-  },
-  {
-   "heading": "Why This Solution",
-   "body": [
-    "Restore drill ရဲ့ ဈေးက ၁ နာရီ/လ၊ အကျိုးက backup ပျက်နေတာကို incident မဖြစ်ခင် သိရတာပါ။ ဒီ case မှာ drill ရှိခဲ့ရင် disk ပြည့်တဲ့ ပထမပတ်မှာပဲ ပြဿနာကို မြင်ပြီး data ဆုံးရှုံးမှု သုည ဖြစ်မယ်။ Numbers က ရှင်းတယ် — ၁၂ နာရီ/နှစ် vs data ၃ လစာ။",
-    "Alert threshold ကိုလည်း ချိန်ပါ — disk 80% မှာ သတိပေး, 90% မှာ အရေးပေါ်။ Alert များလွန်းရင် လူက လျစ်လျူရှုသွားတယ် (alert fatigue), နည်းလွန်းရင် ပြဿနာကို နောက်ကျမှ သိတယ်။ Backup fail alert က အမြဲ ပို့သင့်တဲ့ alert မျိုးပါ — နေ့တိုင်း အောင်နေရင် တစ်ခါမှ မလာဘူး၊ လာရင် တကယ် ပြဿနာ ရှိလို့ပဲ။"
-   ]
-  },
-  {
-   "heading": "Root Cause and Lessons",
-   "body": [
-    "Root cause က backup မရှိတာ မဟုတ်ဘူး — verification မရှိတာပါ။ System က 'backup လုပ်နေတယ်' ဆိုတဲ့ ခံစားချက်ပေးပေမယ့် တကယ့် အာမခံချက် မပေးခဲ့ဘူး။ Lesson ၁ — မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။ Lesson ၂ — silent failure ကို alert နဲ့ ဖမ်းပါ။ Lesson ၃ — offsite copy မရှိရင် disk တစ်ခုက အကုန် ယူသွားနိုင်တယ်။",
-    "Monitoring principle လည်း အတူတူပါ — graph ရှိရုံနဲ့ မလုံလောက်ဘူး၊ baseline သိပြီး alert threshold မှန်မှ အသုံးဝင်တယ်။ Netdata panel ကို internet ဘက် ဖွင့်ထားတာကလည်း အန္တရာယ်ပါ — SSH tunnel နဲ့ပဲ ကြည့်ပါ။"
-   ]
-  },
-  {
-   "heading": "What Would Harry Ask?",
-   "body": [
-    "'နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ?' — ဒီမေးခွန်းကို မဖြေနိုင်ရင် backup မရှိသလောက်ပဲ။",
-    "'RPO နဲ့ RTO က ဘယ်လောက်လဲ — ဘယ်သူ သတ်မှတ်ထားတာလဲ?' — ကိန်းဂဏန်း မရှိရင် design မရှိဘူး။",
-    "'Backup က ဘယ်မှာ ရှိလဲ — server ပျက်ရင် ပါသွားမလား?' — offsite စဉ်းစားခိုင်းတာ။",
-    "'Script fail ရင် ဘယ်သူ သိမလဲ?' — silent failure ကို ဖမ်းခိုင်းတာ။"
-   ]
-  },
-  {
-   "heading": "In Your World",
-   "body": [
-    "William ရဲ့ Singapore VPS config (xray, subscription data) ကို offsite backup ထားပါ — server ပျက်ရင် user တွေရဲ့ key တွေ ပြန်ဆောက်ရတာ အရမ်း ခက်မယ်။ လစဉ် restore drill ကို lab VPS မှာ စမ်းပါ — production config ကို lab မှာ restore လုပ်ကြည့်တာက အကောင်းဆုံး လေ့ကျင့်မှုပါ (secret တွေ သတိထားပါ)။",
-    "School system data (student record) အတွက်လည်း အတူတူပါပဲ — Sheets/Drive မှာ ရှိတယ်ဆိုရုံနဲ့ backup မဟုတ်ဘူး၊ export တစ်ခုကို တခြားနေရာမှာ သိမ်းပြီး ပြန်ဖွင့်ကြည့်ပါ။ UptimeRobot က service down ကို သိစေတယ်၊ backup drill က data ပြန်ရမလား သိစေတယ် — နှစ်ခုလုံး လိုတယ်။"
-   ]
-  }
- ],
- "tests": [
-  {
-   "id": "q1",
-   "type": "mcq",
-   "topic": "Backup Basics",
-   "question": "မစမ်းထားတဲ့ backup ကို ဘာလို့ backup မဟုတ်ဘူးလို့ ပြောတာလဲ?",
-   "options": [
-    "Restore အောင်မလား မသိလို့",
-    "File သေးလို့",
-    "နာမည် မလှလို့",
-    "Cron သုံးလို့"
-   ],
-   "answer": 0,
-   "explain": "Backup ရဲ့ တန်ဖိုးက restore မှာပဲ ရှိတယ် — မစမ်းရင် အာမခံချက် မရှိဘူး။"
-  },
-  {
-   "id": "q2",
-   "type": "mcq",
-   "topic": "RPO/RTO",
-   "question": "RPO ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Disk size",
-    "Data ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲ ဆိုတဲ့ ပမာဏ/အချိန်",
-    "Service ပြန်တက်ဖို့ ကြာချိန်",
-    "CPU speed"
-   ],
-   "answer": 1,
-   "explain": "RPO = recovery point — နောက်ဆုံး backup က ဘယ်လောက် ဟောင်းလဲ။"
-  },
-  {
-   "id": "q3",
-   "type": "mcq",
-   "topic": "RPO/RTO",
-   "question": "RTO ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Network speed",
-    "Data ဆုံးရှုံးမှု",
-    "Service ပြန်တက်ဖို့ ခွင့်ပြုတဲ့ အချိန်",
-    "Backup file size"
-   ],
-   "answer": 2,
-   "explain": "RTO = recovery time — down ဖြစ်နေချိန် ဘယ်လောက် ခံနိုင်လဲ။"
-  },
-  {
-   "id": "q4",
-   "type": "mcq",
-   "topic": "3-2-1",
-   "question": "3-2-1 rule က ဘာလဲ?",
-   "options": [
-    "Server ၃ လုံး, user ၂ ယောက်, admin ၁ ယောက်",
-    "Backup ၃ မိနစ်, restore ၂ မိနစ်",
-    "Password ၃ ခု",
-    "Copy ၃ ခု, media ၂ မျိုး, offsite ၁ ခု"
-   ],
-   "answer": 3,
-   "explain": "တစ်ခုပျက်ရင် ကျန်တာ ရှိအောင် ခွဲထားတဲ့ principle။"
-  },
-  {
-   "id": "q5",
-   "type": "mcq",
-   "topic": "Offsite",
-   "question": "Backup ကို server disk ပေါ်မှာပဲ ထားတဲ့ အန္တရာယ်က?",
-   "options": [
-    "Disk ပျက်ရင် backup ပါ ပါသွားတယ်",
-    "နှေးတယ်",
-    "ဈေးကြီးတယ်",
-    "File ကြီးတယ်"
-   ],
-   "answer": 0,
-   "explain": "Offsite မရှိရင် single point of failure ပဲ။"
-  },
-  {
-   "id": "q6",
-   "type": "mcq",
-   "topic": "Silent Failure",
-   "question": "Cron output ကို /dev/null ပို့ထားတဲ့ ပြဿနာက?",
-   "options": [
-    "လုံခြုံတယ်",
-    "Error ကို ဘယ်သူမှ မမြင်ရဘူး — silent failure",
-    "Disk သက်သာတယ်",
-    "ပိုမြန်တယ်"
-   ],
-   "answer": 1,
-   "explain": "Fail ဖြစ်နေတာ လနဲ့ချီ မသိဘဲ နေနိုင်တယ်။"
-  },
-  {
-   "id": "q7",
-   "type": "mcq",
-   "topic": "Verification",
-   "question": "Tar archive ကောင်းလား စစ်ဖို့ command က?",
-   "options": [
-    "ping",
-    "top",
-    "tar -tzf file.tar.gz",
-    "ls -la"
-   ],
-   "answer": 2,
-   "explain": "-t က list လုပ်ပြီး archive ဖတ်လို့ရလား စစ်တယ်။"
-  },
-  {
-   "id": "q8",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "Backup fail alert က ဘာကြောင့် ကောင်းတဲ့ alert လဲ?",
-   "options": [
-    "နေ့တိုင်း လာတယ်",
-    "အသံ ကျယ်တယ်",
-    "အရောင် လှတယ်",
-    "ပုံမှန် အောင်နေရင် တစ်ခါမှ မလာဘူး၊ လာရင် တကယ့် ပြဿနာ"
-   ],
-   "answer": 3,
-   "explain": "Signal-to-noise ကောင်းတဲ့ alert က လူက လျစ်လျူမရှုဘူး။"
-  },
-  {
-   "id": "q9",
-   "type": "mcq",
-   "topic": "Alert Fatigue",
-   "question": "Alert fatigue ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Alert များလွန်းလို့ လူက လျစ်လျူရှုသွားတာ",
-    "Server ပင်ပန်းတာ",
-    "Disk ပြည့်တာ",
-    "CPU ပူတာ"
-   ],
-   "answer": 0,
-   "explain": "Threshold ချိန်တာ မှားရင် alert က အသုံးမဝင်တော့ဘူး။"
-  },
-  {
-   "id": "q10",
-   "type": "mcq",
-   "topic": "Numbers",
-   "question": "Restore drill ၁ နာရီ/လ က တစ်နှစ်မှာ ဘယ်လောက် ကုန်လဲ?",
-   "options": [
-    "၃၆၅ နာရီ",
-    "၁၂ နာရီ",
-    "၁၂၀ နာရီ",
-    "၁ နာရီ"
-   ],
-   "answer": 1,
-   "explain": "12 × 1h = 12h/year — data ၃ လစာနဲ့ ယှဉ်ရင် ဈေးပေါတယ်။"
-  },
-  {
-   "id": "q11",
-   "type": "mcq",
-   "topic": "Diagnosis",
-   "question": "Backup file size က မနေ့က 500MB, ဒီနေ့ 0 byte ဆိုရင်?",
-   "options": [
-    "Disk သက်သာတယ်",
-    "ပုံမှန်ပဲ",
-    "တစ်ခုခု မှားနေပြီ — investigate လုပ်ရမယ်",
-    "ပိုကောင်းတယ်"
-   ],
-   "answer": 2,
-   "explain": "Size ပြောင်းလဲမှုက failure ရဲ့ သဲလွန်စပါ။"
-  },
-  {
-   "id": "q12",
-   "type": "mcq",
-   "topic": "Exit Code",
-   "question": "Script ရဲ့ exit code ကို စစ်တဲ့ အကျိုးက?",
-   "options": [
-    "ပိုမြန်တယ်",
-    "File သေးတယ်",
-    "Password ရတယ်",
-    "Fail ဖြစ်ရင် alert ပို့နိုင်တယ်"
-   ],
-   "answer": 3,
-   "explain": "Exit code ≠ 0 ဆိုရင် fail — automation က ဒါကို ဖမ်းရမယ်။"
-  },
-  {
-   "id": "q13",
-   "type": "mcq",
-   "topic": "Monitoring Panel",
-   "question": "Netdata panel ကို internet ဘက် ဖွင့်ထားသင့်လား?",
-   "options": [
-    "မဖွင့်သင့်ဘူး — SSH tunnel နဲ့ပဲ ကြည့်ရမယ်",
-    "User တွေကို ပြသင့်တယ်",
-    "အမြဲ ဖွင့်ထား",
-    "ဖွင့်သင့်တယ်"
-   ],
-   "answer": 0,
-   "explain": "Panel က server အချက်အလက် အကုန် ပြတယ် — public ဖွင့်ရင် အန္တရာယ်။"
-  },
-  {
-   "id": "q14",
-   "type": "mcq",
-   "topic": "Baseline",
-   "question": "Monitoring baseline ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Password",
-    "ပုံမှန် အခြေအနေကို သိထားတာ — ပုံမှန်မဟုတ်တာကို မြင်ဖို့",
-    "အနိမ့်ဆုံး တန်ဖိုး",
-    "Backup အမျိုးအစား"
-   ],
-   "answer": 1,
-   "explain": "Baseline မသိရင် graph ကို ဖတ်လို့ မရဘူး။"
-  },
-  {
-   "id": "q15",
-   "type": "tf",
-   "topic": "True/False",
-   "question": "Backup file ရှိနေရင် restore အောင်မယ်လို့ အာမခံနိုင်တယ်။",
-   "options": [
-    "True",
-    "False"
-   ],
-   "answer": 1,
-   "explain": "Truncated/corrupt ဖြစ်နေနိုင်တယ် — စမ်းမှ သိတယ်။"
-  },
-  {
-   "id": "q16",
-   "type": "mcq",
-   "topic": "Rsync",
-   "question": "rsync က backup အတွက် ကောင်းတဲ့ အချက်က?",
-   "options": [
-    "Encryption မရှိဘူး",
-    "Windows ပဲ ရတယ်",
-    "ပြောင်းတာပဲ ကူးလို့ မြန်ပြီး bandwidth သက်သာတယ်",
-    "အကုန် အသစ် ကူးတယ်"
-   ],
-   "answer": 2,
-   "explain": "Incremental copy က အချိန်နဲ့ bandwidth သက်သာတယ်။"
-  },
-  {
-   "id": "q17",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "Disk 95% ပြည့်လာရင် backup ကို ဘာထိခိုက်နိုင်လဲ?",
-   "options": [
-    "ပိုမြန်တယ်",
-    "ဘာမှ မဖြစ်",
-    "Size သေးသွားတယ်",
-    "Archive တစ်ဝက်တစ်ပျက် ဖြစ်နိုင်တယ်"
-   ],
-   "answer": 3,
-   "explain": "နေရာ မလောက်ရင် backup က fail/truncate ဖြစ်တယ်။"
-  },
-  {
-   "id": "q18",
-   "type": "mcq",
-   "topic": "Drill",
-   "question": "Restore drill မှာ မှတ်တမ်းတင်သင့်တာ ဘာလဲ?",
-   "options": [
-    "ကြာချိန် နဲ့ ပြဿနာတွေ — RTO ကို တိုင်းဖို့",
-    "အရောင်",
-    "ရာသီဥတု",
-    "User အရေအတွက်"
-   ],
-   "answer": 0,
-   "explain": "Drill က RTO ကို လက်တွေ့ တိုင်းပေးတယ်။"
-  },
-  {
-   "id": "q19",
-   "type": "mcq",
-   "topic": "Trade-offs",
-   "question": "Managed backup service ရဲ့ trade-off က?",
-   "options": [
-    "Disk ပိုကုန်တယ်",
-    "ပိုက်ဆံကုန်တယ် ဒါပေမယ့် offsite+monitoring ပါပြီးသား",
-    "အခမဲ့ ဒါပေမယ့် နှေးတယ်",
-    "ဘာမှ မကွာ"
-   ],
-   "answer": 1,
-   "explain": "ကိုယ်တိုင် လုပ်တာနဲ့ ဝယ်တာ ချိန်ဆရမယ်။"
-  },
-  {
-   "id": "q20",
-   "type": "mcq",
-   "topic": "Principle",
-   "question": "ဒီ case ရဲ့ အဓိက principle က?",
-   "options": [
-    "Disk မပျက်ဘူး",
-    "Cron က အမြဲ မှန်တယ်",
-    "Backup လုပ်နေတယ် ဆိုတဲ့ ခံစားချက်နဲ့ တကယ့် အာမခံချက် မတူဘူး — verify လုပ်ပါ",
-    "Backup မလိုဘူး"
-   ],
-   "answer": 2,
-   "explain": "There is no magic — restore စမ်းမှ သက်သေရတယ်။"
-  },
-  {
-   "id": "q21",
-   "type": "mcq",
-   "topic": "Encryption",
-   "question": "Encrypted backup ရဲ့ အန္တရာယ် တစ်ခုက?",
-   "options": [
-    "ပိုမြန်တယ်",
-    "Size သေးတယ်",
-    "ဘာမှ မရှိ",
-    "Key ပျောက်ရင် backup က အလကား ဖြစ်သွားတယ်"
-   ],
-   "answer": 3,
-   "explain": "Key ကိုလည်း သီးခြား လုံခြုံအောင် သိမ်းရမယ်။"
-  },
-  {
-   "id": "q22",
-   "type": "mcq",
-   "topic": "Retention",
-   "question": "Backup retention ဆိုတာ ဘာလဲ?",
-   "options": [
-    "Backup အဟောင်း ဘယ်လောက် ကြာကြာ သိမ်းမလဲ ဆိုတဲ့ policy",
-    "Backup speed",
-    "File အရောင်",
-    "User policy"
-   ],
-   "answer": 0,
-   "explain": "Retention မရှိရင် disk ပြည့်မယ်၊ တိုလွန်းရင် အဟောင်း data ပြန်မရဘူး။"
-  },
-  {
-   "id": "q23",
-   "type": "mcq",
-   "topic": "Monitoring",
-   "question": "Disk alert threshold ကို 80%/90% ထားတဲ့ အကြောင်းရင်းက?",
-   "options": [
-    "Network မြန်အောင်",
-    "100% မရောက်ခင် ပြင်ချိန် ရအောင်",
-    "အလှအပ",
-    "CPU သက်သာအောင်"
-   ],
-   "answer": 1,
-   "explain": "ကြိုသတိပေးမှ incident မဖြစ်ခင် ပြင်နိုင်တယ်။"
-  },
-  {
-   "id": "q24",
-   "type": "mcq",
-   "topic": "Scenario",
-   "question": "နောက်ဆုံး ကောင်းတဲ့ backup က ၃ လ ဟောင်းရင် RPO က?",
-   "options": [
-    "သုည",
-    "၂၄ နာရီ",
-    "၃ လ — data ၃ လစာ ဆုံးရှုံးတယ်",
-    "၁ နာရီ"
-   ],
-   "answer": 2,
-   "explain": "RPO က တကယ့် ဆုံးရှုံးမှုနဲ့ တိုင်းရတယ်၊ plan နဲ့ မဟုတ်ဘူး။"
-  }
- ],
- "openQuestions": [
-  {
-   "id": "o1",
-   "question": "ကိုယ့် VPS အတွက် backup plan တစ်ခု ရေးပြပါ — RPO, RTO, offsite, drill အပါအဝင်။",
-   "prompt": "Case Week 13 Q1: Backup plan with RPO and RTO — I will answer in chat, please grade with explanation."
-  },
-  {
-   "id": "o2",
-   "question": "Restore drill ကို lab မှာ ဘယ်လို လုပ်မလဲ အဆင့်လိုက် ရေးပြပါ။",
-   "prompt": "Case Week 13 Q2: Restore drill steps — I will answer in chat, please grade with explanation."
-  }
- ]
+  "week": 13,
+  "title": "The Backup Existed. The Restore Did Not.",
+  "subtitle": "Backup file တွေ ရှိတယ်၊ ဒါပေမယ့် ပြန်ဆယ်လို့ မရဘူး",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "",
+  "complexity": "Medium",
+  "summary": "Server disk ပျက်သွားတဲ့အခါ admin က backup ရှိတယ်ဆိုပြီး စိတ်ချခဲ့တယ် — cron က နေ့တိုင်း tar file ဆောက်နေတာကိုး။ ဒါပေမယ့် restore လုပ်ကြည့်တော့ archive က ပျက်နေတာ၊ database dump က အလွတ်ဖြစ်နေတာ၊ နောက်ဆုံး ကောင်းတဲ့ backup က ၃ လ ကြာနေပြီ။ မစမ်းထားတဲ့ backup က backup မဟုတ်ဘူးဆိုတာ ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "ဒါက realistic scenario ပါ။ Small service တစ်ခုက နေ့တိုင်း ည ၂ နာရီမှာ cron နဲ့ backup script run တယ် — config နဲ့ database ကို tar.gz ဆောက်ပြီး folder တစ်ခုထဲ သိမ်းတယ်။ Admin က backup folder ထဲမှာ file တွေ ရှိနေတာ မြင်တိုင်း စိတ်ချတယ်။ တစ်နှစ်လောက် ဘာပြဿနာမှ မရှိခဲ့ဘူး။",
+        "တစ်နေ့ disk ပျက်ပြီး server မတက်တော့ဘူး။ Server အသစ်မှာ restore လုပ်ဖို့ backup file ကို ဖွင့်ကြည့်တော့ — နောက်ဆုံး ၆ ပတ်စာ archive တွေက truncated (တစ်ဝက်တစ်ပျက်) ဖြစ်နေတယ်၊ database dump က 0 byte ဖြစ်နေတယ်။ အကြောင်းရင်းက disk ပြည့်လာတာကြောင့် backup script က fail ဖြစ်နေပေမယ့် error ကို ဘယ်သူမှ မကြည့်ခဲ့ဘူး — cron output ကို /dev/null ပို့ထားလို့ပါ။ နောက်ဆုံး သုံးလို့ရတဲ့ backup က ၃ လ အဟောင်းဖြစ်ပြီး data ၃ လစာ ပျောက်သွားတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Month 1–10 — Backup cron က ပုံမှန် အလုပ်လုပ်တယ်၊ ဘယ်သူမှ restore မစမ်းဘူး။ Month 11 — Disk က 95% ပြည့်လာတယ်၊ backup archive တွေ တစ်ဝက်တစ်ပျက် ဖြစ်လာတယ်။",
+        "Month 11–12 — Script က fail ဖြစ်နေပေမယ့် alert မရှိလို့ ဘယ်သူမှ မသိဘူး။ Day 0 06:00 — Disk ပျက်ပြီး server down ဖြစ်တယ်။",
+        "06:30 — Restore စမ်းတော့ archive ပျက်နေတာ သိရတယ်။ 12:00 — ၃ လ အဟောင်း backup ကနေ restore လုပ်တယ်၊ data ၃ လစာ ဆုံးရှုံးတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး မေးခွန်းက 'backup ရှိလား' မဟုတ်ဘူး — 'နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ၊ ဘယ်လောက် ကြာခဲ့လဲ' ပါ။ Backup ကို တိုင်းတာက file ရှိတာ မဟုတ်ဘဲ restore အောင်မြင်မှုနဲ့ restore ကြာချိန်ပါ။",
+        "RPO နဲ့ RTO ကို ခွဲပါ — RPO (Recovery Point Objective) က data ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲ (ဥပမာ ၂၄ နာရီ), RTO (Recovery Time Objective) က service ဘယ်လောက် မြန်မြန် ပြန်တက်ရမလဲ (ဥပမာ ၄ နာရီ)။ ဒီနှစ်ခုကို မသတ်မှတ်ဘဲ backup design လုပ်ရင် မျက်စိမှိတ် လုပ်နေတာပဲ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Failure mode တွေ စာရင်းချပါ — archive truncated, dump အလွတ်, backup က ပျက်တဲ့ disk ပေါ်မှာပဲ ရှိတာ (offsite မရှိ), encryption key ပျောက်တာ, restore လုပ်ဖို့ လိုတဲ့ config/password မရှိတာ, backup က အောင်ပေမယ့် app version အသစ်နဲ့ မကိုက်တာ။ တစ်ခုချင်းစီက တကယ် ဖြစ်တတ်တယ်။",
+        "3-2-1 rule — copy ၃ ခု, media ၂ မျိုး, offsite ၁ ခု။ Small VPS အတွက် လက်တွေ့ကျတဲ့ ပုံစံက — server ပေါ်မှာ ၁ ခု, တခြား storage (object storage / ကိုယ့်စက်) မှာ ၁ ခု, အနည်းဆုံး တစ်ခု က server ပျက်ရင် မပါသွားတဲ့နေရာမှာ။ Backup ကို ပျက်မယ့် disk ပေါ်မှာပဲ ထားတာက backup မဟုတ်ဘူး။",
+        "Monitoring နဲ့ ချိတ်ပါ — backup script ရဲ့ exit code ကို စစ်ပြီး fail ရင် alert ပို့ပါ။ File size ကို ကြည့်ပါ — မနေ့က 500MB, ဒီနေ့ 0 byte ဆိုရင် တစ်ခုခု မှားနေပြီ။ Silent failure က အန္တရာယ် အကြီးဆုံးပါ — cron output ကို /dev/null ပို့တာက မျက်စိပိတ်ထားတာနဲ့ တူတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Backup ကို ပိုမကြာခဏ လုပ်တာ (နာရီတိုင်း): RPO တိုသွားတယ် ဒါပေမယ့် restore မစမ်းရင် အလကားပဲ။ Option B — Restore drill ကို လစဉ် လုပ်တာ: အချိန် ၁ နာရီလောက် ကုန်တယ် ဒါပေမယ့် backup တကယ် အလုပ်လုပ်လား သက်သေရတယ်။ Option C — Managed backup service ဝယ်တာ: ပိုက်ဆံကုန်တယ် ဒါပေမယ့် offsite + monitoring ပါပြီးသား။",
+        "Small service အတွက် အကောင်းဆုံး balance က — နေ့တိုင်း backup, offsite copy, fail alert, လစဉ် restore drill ပါ။ ဈေးက အချိန် ၁ နာရီ/လ လောက်ပဲ၊ data ၃ လစာ ဆုံးရှုံးမှုနဲ့ ယှဉ်ရင် အရမ်း ဈေးပေါတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အရေးပေါ် restore က ၃ လ အဟောင်း backup ကနေ လုပ်ရတယ် — user data တချို့ ပြန်ရတယ်၊ တချို့ ပျောက်တယ်။ Service က ၆ နာရီကြာမှ ပြန်တက်တယ် (RTO ပျက်တယ်)။",
+        "နောက်ပိုင်း ပြင်ဆင်ချက်တွေ — backup script က exit code စစ်ပြီး fail ရင် Telegram/email alert ပို့တယ်၊ archive ကို `tar -tzf` နဲ့ verify လုပ်တယ်၊ offsite copy ကို object storage ဆီ ပို့တယ်၊ လစဉ် ပထမဆုံး တနင်္လာနေ့မှာ restore drill လုပ်ပြီး ကြာချိန်ကို မှတ်တမ်းတင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "Restore drill ရဲ့ ဈေးက ၁ နာရီ/လ၊ အကျိုးက backup ပျက်နေတာကို incident မဖြစ်ခင် သိရတာပါ။ ဒီ case မှာ drill ရှိခဲ့ရင် disk ပြည့်တဲ့ ပထမပတ်မှာပဲ ပြဿနာကို မြင်ပြီး data ဆုံးရှုံးမှု သုည ဖြစ်မယ်။ Numbers က ရှင်းတယ် — ၁၂ နာရီ/နှစ် vs data ၃ လစာ။",
+        "Alert threshold ကိုလည်း ချိန်ပါ — disk 80% မှာ သတိပေး, 90% မှာ အရေးပေါ်။ Alert များလွန်းရင် လူက လျစ်လျူရှုသွားတယ် (alert fatigue), နည်းလွန်းရင် ပြဿနာကို နောက်ကျမှ သိတယ်။ Backup fail alert က အမြဲ ပို့သင့်တဲ့ alert မျိုးပါ — နေ့တိုင်း အောင်နေရင် တစ်ခါမှ မလာဘူး၊ လာရင် တကယ် ပြဿနာ ရှိလို့ပဲ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က backup မရှိတာ မဟုတ်ဘူး — verification မရှိတာပါ။ System က 'backup လုပ်နေတယ်' ဆိုတဲ့ ခံစားချက်ပေးပေမယ့် တကယ့် အာမခံချက် မပေးခဲ့ဘူး။ Lesson ၁ — မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။ Lesson ၂ — silent failure ကို alert နဲ့ ဖမ်းပါ။ Lesson ၃ — offsite copy မရှိရင် disk တစ်ခုက အကုန် ယူသွားနိုင်တယ်။",
+        "Monitoring principle လည်း အတူတူပါ — graph ရှိရုံနဲ့ မလုံလောက်ဘူး၊ baseline သိပြီး alert threshold မှန်မှ အသုံးဝင်တယ်။ Netdata panel ကို internet ဘက် ဖွင့်ထားတာကလည်း အန္တရာယ်ပါ — SSH tunnel နဲ့ပဲ ကြည့်ပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ?' — ဒီမေးခွန်းကို မဖြေနိုင်ရင် backup မရှိသလောက်ပဲ။",
+        "'RPO နဲ့ RTO က ဘယ်လောက်လဲ — ဘယ်သူ သတ်မှတ်ထားတာလဲ?' — ကိန်းဂဏန်း မရှိရင် design မရှိဘူး။",
+        "'Backup က ဘယ်မှာ ရှိလဲ — server ပျက်ရင် ပါသွားမလား?' — offsite စဉ်းစားခိုင်းတာ။",
+        "'Script fail ရင် ဘယ်သူ သိမလဲ?' — silent failure ကို ဖမ်းခိုင်းတာ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Singapore VPS config (xray, subscription data) ကို offsite backup ထားပါ — server ပျက်ရင် user တွေရဲ့ key တွေ ပြန်ဆောက်ရတာ အရမ်း ခက်မယ်။ လစဉ် restore drill ကို lab VPS မှာ စမ်းပါ — production config ကို lab မှာ restore လုပ်ကြည့်တာက အကောင်းဆုံး လေ့ကျင့်မှုပါ (secret တွေ သတိထားပါ)။",
+        "School system data (student record) အတွက်လည်း အတူတူပါပဲ — Sheets/Drive မှာ ရှိတယ်ဆိုရုံနဲ့ backup မဟုတ်ဘူး၊ export တစ်ခုကို တခြားနေရာမှာ သိမ်းပြီး ပြန်ဖွင့်ကြည့်ပါ။ UptimeRobot က service down ကို သိစေတယ်၊ backup drill က data ပြန်ရမလား သိစေတယ် — နှစ်ခုလုံး လိုတယ်။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Restore Proof",
+      "question": "Backup folder ထဲမှာ file တွေ နေ့တိုင်း ရှိနေတယ်။ ဒါက restore အောင်မယ်လို့ အာမခံလား၊ ဘာကြောင့်လဲ?",
+      "options": [
+        "အာမခံတယ် — file ရှိရင် data ရှိတာ သေချာတယ်",
+        "မအာမခံဘူး — backup file က အမြဲ ပျက်နေတတ်လို့",
+        "မအာမခံဘူး — archive ပျက်နေနိုင်လို့",
+        "အာမခံတယ် — cron run နေရင် exit code က အမြဲ 0 မို့"
+      ],
+      "answer": 2,
+      "explain": "Backup ရဲ့ တန်ဖိုးက restore မှာပဲ ရှိတယ်။",
+      "optionExplains": [
+        "File ရှိတာက အရွယ်အစား/အကြောင်းအရာ ကောင်းကြောင်း မပြဘူး။ Verify လုပ်ပြီးသား backup case မှာတော့ အာမခံချက် ရှိတယ်။",
+        "Backup က ပုံမှန် ကောင်းတတ်ပေမယ့် မစမ်းရင် မသိဘူး။ Managed backup case မှာတော့ provider က verify လုပ်ပေးနိုင်တယ်။",
+        "ဒီ case မှာ file တွေ ရှိပေမယ့် နောက်ဆုံး ၆ ပတ်စာက ပျက်နေခဲ့တယ်။",
+        "Cron run တာနဲ့ script အောင်တာ မတူဘူး။ Exit code စစ်ထားတဲ့ case မှာတော့ အောင်ကြောင်း သိနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "RPO in Practice",
+      "question": "နေ့တိုင်း backup လုပ်ပေမယ့် နောက်ဆုံး ကောင်းတဲ့ backup က ၃ လ ဟောင်းနေတယ်။ တကယ့် RPO က ဘာလဲ?",
+      "options": [
+        "၃ လ — တကယ့် ဆုံးရှုံးမှုနဲ့ တိုင်းရတာ",
+        "၂၄ နာရီ — နေ့တိုင်း backup လုပ်နေလို့",
+        "သုည — backup file ရှိနေလို့",
+        "၆ ပတ် — truncated archive စဖြစ်တဲ့ အချိန်မို့"
+      ],
+      "answer": 0,
+      "explain": "RPO က recovery point ရဲ့ အဟောင်းဆုံးကို တိုင်းတာပါ။",
+      "optionExplains": [
+        "Restore လုပ်နိုင်တဲ့ အသစ်ဆုံး point က ၃ လ ဟောင်းလို့ data ၃ လစာ ဆုံးတယ်။",
+        "Plan RPO က 24h ဖြစ်ပေမယ့် တကယ့် RPO က ပျက်နေတဲ့ backup ကြောင့် ရှည်သွားတယ်။ Backup ကောင်းနေတဲ့ case မှာ 24h က မှန်တယ်။",
+        "File ရှိတိုင်း data မဆုံးဘူးလို့ မဆိုလိုဘူး။ Continuous replication case မှာတော့ RPO သုညနီးပါး ဖြစ်နိုင်တယ်။",
+        "၆ ပတ်က ပျက်စပြုချိန်ဖြစ်ပြီး ကောင်းတဲ့ point က အဲဒီထက် ဟောင်းတယ်။ Timeline စစ်တဲ့ case မှာ ၆ ပတ်က အရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "RTO in Practice",
+      "question": "Service က ၆ နာရီကြာမှ ပြန်တက်ပြီး RTO က ၄ နာရီ သတ်မှတ်ထားတယ်။ ဘာကို ဆိုလိုလဲ၊ ဘာပြင်ရမလဲ?",
+      "options": [
+        "RTO အောင်တယ် — ၆ နာရီက ၄ နာရီထက် ကြီးလို့",
+        "RPO ပျက်တာပဲ ဖြစ်ပြီး RTO နဲ့ မဆိုင်ဘူး",
+        "RTO က data ဆုံးရှုံးမှုကို တိုင်းတာမို့ ၆ နာရီက ကောင်းတယ်",
+        "RTO ပျက်တယ် — drill နဲ့ ကြာချိန် တိုင်းရမယ်"
+      ],
+      "answer": 3,
+      "explain": "RTO က service ပြန်တက်ဖို့ ခွင့်ပြုချိန်ပါ။",
+      "optionExplains": [
+        "၆ နာရီက သတ်မှတ်ချက်ထက် ကြာလို့ ပျက်တာပါ။ RTO က ၈ နာရီ case မှာတော့ အောင်တယ်။",
+        "နှစ်ခုလုံး ပျက်နိုင်ပြီး ဒီမှာ RTO ကို တိုက်ရိုက် ထိတယ်။ Data ဆုံးတဲ့ case မှာ RPO ကို သီးခြား တိုင်းရတယ်။",
+        "RTO က အချိန်ကို တိုင်းပြီး RPO က data ကို တိုင်းတယ်။ နှစ်ခုကို ခွဲတဲ့ case မှာ ဒီ ကွာခြားချက် အရေးကြီးတယ်။",
+        "Drill မှာ ကြာချိန်ကို မှတ်ထားမှ RTO ကို တကယ် ကာမိမလား သိရတယ်။"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "3-2-1 Rule",
+      "question": "Small VPS အတွက် 3-2-1 ကို လက်တွေ့ ဘယ်လို ကျင့်သုံးမလဲ?",
+      "options": [
+        "Server disk ပေါ်မှာ folder ၃ ခု ခွဲထားတာ",
+        "Server ၁ + offsite ၁ အနည်းဆုံး ထားတာ",
+        "Backup ကို ၃ မိနစ်တိုင်း လုပ်ပြီး ၂ နေရာမှာ ထားတာ",
+        "Password ၃ ခု သုံးပြီး media ၂ ခု ထားတာ"
+      ],
+      "answer": 1,
+      "explain": "Copy ၃ ခု၊ media ၂ မျိုး၊ offsite ၁ ခု — တစ်ခုပျက်ရင် ကျန်တာ ရှိအောင် ခွဲထားတာပါ။",
+      "optionExplains": [
+        "Folder ၃ ခုလုံး disk တစ်ခုတည်းမှာမို့ အတူတူ ပျက်မယ်။ Disk သီးခြား ၃ လုံး case မှာတော့ ပိုကောင်းတယ်။",
+        "Disk ပျက်ရင် offsite copy က မပါသွားလို့ restore ရနိုင်တယ်။",
+        "ကြိမ်နှုန်းက RPO ကို ထိပေမယ့် 3-2-1 က copy/media/offsite ကို ပြောတာပါ။ Hourly backup case မှာ frequency က အရေးကြီးတယ်။",
+        "Password က encryption အလွှာဖြစ်ပြီး 3-2-1 နဲ့ မတူဘူး။ Encrypted backup case မှာ key စီမံမှု လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Offsite Failure",
+      "question": "Backup ကို ပျက်သွားတဲ့ disk ပေါ်မှာပဲ ထားခဲ့ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Backup က အလိုအလျောက် offsite ကို ကူးသွားမယ်",
+        "Production ရော backup ပါ အတူ ပါသွားမယ်",
+        "Restore က ပိုမြန်လာမယ် အမြဲပဲ",
+        "Data က အလိုအလျောက် ပြန်ဆောက်လာမယ်"
+      ],
+      "answer": 1,
+      "explain": "Offsite မရှိရင် single point of failure ပဲ ဖြစ်တယ်။",
+      "optionExplains": [
+        "အလိုအလျောက် ကူးဖို့ sync config လိုတယ်။ Object storage sync ထားတဲ့ case မှာတော့ offsite copy ရတယ်။",
+        "ဒီ case မှာ disk ပျက်တာက backup ကိုပါ ယူသွားနိုင်တဲ့ အန္တရာယ် ရှိခဲ့တယ်။",
+        "Local restore က မြန်နိုင်ပေမယ့် disk ပျက်ရင် အသုံးမဝင်ဘူး။ Disk ကောင်းနေတဲ့ accidental delete case မှာ local backup က မြန်တယ်။",
+        "Data ပြန်ဆောက်ဖို့ source လိုတယ်။ Replication ရှိတဲ့ case မှာတော့ တခြား node က ပြန်ရနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Silent Failure",
+      "question": "Cron output ကို /dev/null ပို့ထားပြီး script က လနဲ့ချီ fail ဖြစ်နေတယ်။ ပြဿနာရဲ့ အနှစ်က?",
+      "options": [
+        "/dev/null က disk space ကို စားသွားတာ",
+        "Cron က output ရှိမှ run လို့ ရတာ",
+        "Script က output မရှိရင် အလိုအလျောက် အောင်တာ",
+        "Error မမြင်ရလို့ silent failure ဖြစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Silent failure က အန္တရာယ် အကြီးဆုံးပါ — မသိဘဲ ကြာကြာ ပျက်နေနိုင်တယ်။",
+      "optionExplains": [
+        "/dev/null က ရေးသမျှကို စွန့်ပစ်ပြီး space မစားဘူး။ Log file ကြီးလာတဲ့ case မှာတော့ space ပြဿနာ ဖြစ်တယ်။",
+        "Cron က output မရှိလည်း run တယ်။ Output ကို mail ပို့တဲ့ config case မှာတော့ မြင်ရနိုင်တယ်။",
+        "Output မရှိတာက အောင်ကြောင်း မပြဘူး။ Exit code 0 case မှာပဲ အောင်တယ်လို့ ပြောနိုင်တယ်။",
+        "Exit code စစ်ပြီး alert ပို့မှ fail ကို ချက်ချင်း သိရမယ်။"
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Archive Verification",
+      "question": "Tar archive ကောင်းလား စစ်ဖို့ tar -tzf က ဘာကို သက်သေပြလဲ၊ ဘာကို မပြဘူးလဲ?",
+      "options": [
+        "Archive ဖတ်ရကြောင်း ပြတယ်၊ app သုံးရကြောင်း မပြဘူး",
+        "Restore အပြည့်အစုံ အောင်ကြောင်း အမြဲ ပြတယ်",
+        "Database data က မှန်ကြောင်း ပြတယ်",
+        "Offsite copy ရှိကြောင်း ပြတယ်"
+      ],
+      "answer": 0,
+      "explain": "Verification အလွှာများစွာ ရှိပြီး archive ဖတ်ရတာက ပထမအဆင့်ပဲ ဖြစ်တယ်။",
+      "optionExplains": [
+        "Truncated archive ကို tar -tzf က ဖမ်းနိုင်ပေမယ့် တကယ့် restore drill က ပိုခိုင်မာတယ်။",
+        "App version မကိုက်ရင် archive ကောင်းပေမယ့် restore ပျက်နိုင်တယ်။ File-only backup case မှာတော့ tar test က လုံလောက်နိုင်တယ်။",
+        "Dump အလွတ် ဖြစ်နေတာကို tar list က မပြနိုင်ဘူး။ DB dump size စစ်တဲ့ case မှာ အဲဒါကို ဖမ်းနိုင်တယ်။",
+        "Offsite ရှိမရှိက storage တည်နေရာကို စစ်မှ သိရတယ်။ 3-2-1 audit case မှာ တည်နေရာက အရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Alert Quality",
+      "question": "Backup fail alert က ဘာကြောင့် ကောင်းတဲ့ alert ဖြစ်လဲ?",
+      "options": [
+        "နေ့တိုင်း လာပြီး လူကို သတိပေးနေလို့",
+        "အသံ ကျယ်ပြီး အိပ်ရာက နိုးစေလို့",
+        "လာရင် တကယ့် ပြဿနာ ရှိလို့ signal ကောင်းတာ",
+        "Alert အရေအတွက် များလေ ကောင်းလေမို့"
+      ],
+      "answer": 2,
+      "explain": "ကောင်းတဲ့ alert က လျစ်လျူရှုခံရမှု နည်းပြီး လုပ်ဆောင်ချက် ရှင်းတယ်။",
+      "optionExplains": [
+        "နေ့တိုင်း လာတဲ့ alert က alert fatigue ဖြစ်စေတယ်။ Daily summary case မှာတော့ ပုံမှန် report က အဆင်ပြေနိုင်တယ်။",
+        "အသံက channel ရွေးချယ်မှုဖြစ်ပြီး alert quality နဲ့ မတူဘူး။ On-call paging case မှာတော့ အသံက အရေးကြီးတယ်။",
+        "Fail မှ လာလို့ လူက အလေးထားပြီး ပြင်တယ်။",
+        "Alert များလွန်းရင် လူက လျစ်လျူရှုသွားတယ်။ Incident storm case မှာ alert ပေါင်းစည်းမှု လိုတယ်။"
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Alert Fatigue",
+      "question": "Disk alert က 50% မှာကတည်းက နေ့တိုင်း လာနေလို့ admin က လျစ်လျူရှုထားတယ်။ 95% ရောက်တော့ ဘာဖြစ်မလဲ?",
+      "options": [
+        "အရေးပေါ်ကိုပါ လျစ်လျူရှုမိမယ်",
+        "Alert များလို့ disk က အလိုအလျောက် ရှင်းသွားမယ်",
+        "Admin က ပိုသတိထားလာပြီး အမြဲ ပြင်မယ်",
+        "Threshold က အလိုအလျောက် မှန်သွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "Threshold ချိန်မှားရင် alert က အသုံးမဝင်တော့ဘူး။",
+      "optionExplains": [
+        "80% သတိပေး၊ 90% အရေးပေါ် လို အဆင့်ခွဲမှ လုပ်ဆောင်ချက် ရှင်းတယ်။",
+        "Alert က disk ကို မရှင်းပေးဘူး။ Auto-cleanup script ရှိတဲ့ case မှာတော့ ရှင်းနိုင်တယ်။",
+        "Noise များရင် လူက ယုံကြည်မှု လျော့သွားတယ်။ Alert က တိကျတဲ့ case မှာတော့ သတိထားမှု တိုးတယ်။",
+        "Threshold က လူက ချိန်ရတာဖြစ်ပြီး အလိုအလျောက် မမှန်ဘူး။ Adaptive alerting case မှာတော့ စနစ်က သင်ယူနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Drill Cost-Benefit",
+      "question": "Restore drill က ၁ နာရီ/လ ကုန်တယ်။ ဒီ case နဲ့ ယှဉ်ရင် တန်လား?",
+      "options": [
+        "မတန်ဘူး — drill က backup ကို ပျက်စေလို့",
+        "တန်တယ် — drill လုပ်ရင် disk မပျက်တော့လို့",
+        "တန်တယ် — ၁၂ နာရီ/နှစ် နဲ့ ၃ လ data ကာကွယ်နိုင်လို့",
+        "မတန်ဘူး — backup file ရှိနေရင် လုံလောက်လို့"
+      ],
+      "answer": 2,
+      "explain": "Drill ရဲ့ ဈေးက နည်းပြီး အကျိုးက incident မဖြစ်ခင် ပြဿနာ မြင်ရတာပါ။",
+      "optionExplains": [
+        "Drill က သီးခြား environment မှာ လုပ်ပြီး production ကို မထိဘူး။ Production ပေါ် တိုက်ရိုက် restore စမ်းတဲ့ case မှာတော့ အန္တရာယ်ရှိတယ်။",
+        "Drill က disk ပျက်တာကို မတားဘဲ restore ရကြောင်း သက်သေပြတာပါ။ Hardware monitoring case မှာ disk health ကို စစ်ရတယ်။",
+        "Disk ပြည့်တဲ့ ပထမပတ်မှာ drill ရှိခဲ့ရင် data ဆုံးရှုံးမှု သုည ဖြစ်နိုင်တယ်။",
+        "File ရှိတာက restore အာမခံချက် မဟုတ်ဘူး။ Managed verified backup case မှာတော့ drill ကြိမ်နှုန်း လျှော့နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Size Anomaly",
+      "question": "Backup size က မနေ့က 500MB၊ ဒီနေ့ 0 byte ဖြစ်သွားတယ်။ Script exit code က 0 ပြနေရင်တောင် ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Disk သက်သာသွားလို့ ကောင်းတယ်လို့ မှတ်တာ",
+        "မှားနေပြီလို့ dump/archive စစ်တာ",
+        "Exit code 0 မို့ လုံးဝ စိတ်ချတာ",
+        "Backup ကို ဖျက်ပြီး အသစ် စောင့်တာ"
+      ],
+      "answer": 1,
+      "explain": "Size ပြောင်းလဲမှုက failure ရဲ့ သဲလွန်စပါ။",
+      "optionExplains": [
+        "Size သေးသွားတာ compression ကြောင့် ဖြစ်နိုင်ပေမယ့် 0 byte က ပုံမှန် မဟုတ်ဘူး။ Data နည်းသွားတဲ့ case မှာ size ကျတာ ပုံမှန် ဖြစ်နိုင်တယ်။",
+        "0 byte dump က data မပါတာဖြစ်ပြီး exit code က လွတ်သွားနိုင်လို့ size check က ထပ်ဆင့် ကာကွယ်မှုပါ။",
+        "Exit code က script ရဲ့ အစီရင်ခံချက်ပဲ ဖြစ်ပြီး အမှန်တရား အာမခံချက် မဟုတ်ဘူး။ Verify လုပ်ပြီးသား case မှာတော့ စိတ်ချနိုင်တယ်။",
+        "ဖျက်တာက evidence ပျောက်စေတယ်။ Corrupt file ကို quarantine လုပ်တဲ့ case မှာတော့ ရွှေ့ထားတာ သင့်တော်တယ်။"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Exit Code Automation",
+      "question": "Backup script မှာ set -e / exit code စစ်တာ မပါရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Script က အလိုအလျောက် မြန်လာတာ",
+        "Archive က အလိုအလျောက် verify ဖြစ်သွားတာ",
+        "Cron က အလိုအလျောက် alert ပို့ပေးတာ",
+        "Fail ဖြစ်ပေမယ့် အောင်သလို ပြနိုင်တာ"
+      ],
+      "answer": 3,
+      "explain": "Automation က fail ကို ဖမ်းပြီး alert ပို့နိုင်မှ silent failure မဖြစ်ဘူး။",
+      "optionExplains": [
+        "Error handling က speed ကို မတိုးဘူး။ Parallel backup case မှာတော့ မြန်နိုင်တယ်။",
+        "Verify က သီးခြား အဆင့်ဖြစ်ပြီး exit code က မလုပ်ပေးဘူး။ tar -tzf ထည့်တဲ့ case မှာတော့ verify ဖြစ်တယ်။",
+        "Cron က alert ပို့ဖို့ config လိုတယ်။ MAILTO သတ်မှတ်ထားတဲ့ case မှာတော့ mail ရနိုင်တယ်။",
+        "Dump fail ဖြစ်ပြီး tar က အလွတ်ကို archive လုပ်သွားတာမျိုး ဖြစ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Monitoring Panel Security",
+      "question": "Netdata panel ကို internet ဘက် ဖွင့်ထားရင် ဘာအန္တရာယ်ရှိလဲ၊ အစားထိုး ဘာလုပ်မလဲ?",
+      "options": [
+        "Panel က backup ကို ဖျက်ပစ်လို့ ပိတ်ထားသင့်တယ်",
+        "Internet ဖွင့်ထားရင် monitor က ပိုမြန်လို့ ကောင်းတယ်",
+        "Panel က DNS ကို ပြောင်းပစ်လို့ အန္တရာယ်ရှိတယ်",
+        "Server အချက်အလက် အကုန် ပြလို့ SSH tunnel နဲ့ပဲ ကြည့်သင့်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Monitoring tool ကိုယ်တိုင်က attack surface ဖြစ်နိုင်တယ်။",
+      "optionExplains": [
+        "Panel က အချက်အလက် ပြတာဖြစ်ပြီး backup မဖျက်ဘူး။ Admin action ပါတဲ့ panel case မှာတော့ ပိုအန္တရာယ်ရှိတယ်။",
+        "မြန်တာက လုံခြုံရေးကို မအစားထိုးဘူး။ Auth + IP allowlist ထားတဲ့ case မှာတော့ public ဖွင့်နိုင်တယ်။",
+        "DNS ပြောင်းတာက panel အလုပ် မဟုတ်ဘူး။ DNS management panel case မှာတော့ သက်ဆိုင်တယ်။",
+        "SSH tunnel က authentication ရှိပြီးသား လမ်းကနေ panel ကို ကြည့်စေတယ်။"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Baseline",
+      "question": "CPU graph က 80% ပြနေတယ်။ ဒါက ပြဿနာလား ဆုံးဖြတ်ဖို့ ဘာလိုလဲ?",
+      "options": [
+        "Graph အရောင်ကို ကြည့်ပြီး ဆုံးဖြတ်တာ",
+        "Baseline — ပုံမှန်ကို သိမှ မူမမှန်တာ မြင်နိုင်တာ",
+        "80% က အမြဲ ပြဿနာ ဖြစ်လို့ ချက်ချင်း restart လုပ်တာ",
+        "Disk size ကို ကြည့်ပြီး ဆုံးဖြတ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Baseline မသိရင် graph ကို ဖတ်လို့ မရဘူး။",
+      "optionExplains": [
+        "အရောင်က threshold setting ပဲ ဖြစ်ပြီး context မပေးဘူး။ Dashboard design case မှာ အရောင်က ကူညီနိုင်တယ်။",
+        "ပုံမှန် 75% ရှိတဲ့ server မှာ 80% က ပုံမှန်ဖြစ်ပြီး ပုံမှန် 10% မှာ 80% က incident ပါ။",
+        "Restart က အကြောင်းရင်း မသိဘဲ evidence ဖျက်နိုင်တယ်။ CPU hang သေချာတဲ့ case မှာတော့ restart လိုနိုင်တယ်။",
+        "Disk က CPU ပြဿနာနဲ့ တိုက်ရိုက် မဆိုင်ဘူး။ I/O wait case မှာတော့ disk က သက်ဆိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Rsync Trade-off",
+      "question": "Offsite backup အတွက် rsync သုံးတာရဲ့ အကျိုးက ဘာလဲ၊ ကန့်သတ်ချက်က ဘာလဲ?",
+      "options": [
+        "အကုန် အသစ် ကူးလို့ အမြဲ မြန်တယ်",
+        "Encryption အလိုအလျောက် ပါပြီး key မလိုဘူး",
+        "ပြောင်းတာပဲ ကူးလို့ မြန်ပြီး bandwidth သက်သာတာ",
+        "Windows မှာပဲ ရပြီး Linux မှာ မရဘူး"
+      ],
+      "answer": 2,
+      "explain": "Incremental copy က အချိန်နဲ့ bandwidth သက်သာတယ်။",
+      "optionExplains": [
+        "Rsync က delta transfer လုပ်ပြီး အကုန် မကူးဘူး။ ပထမအကြိမ် sync case မှာတော့ အကုန် ကူးရတယ်။",
+        "SSH ပေါ်က သွားရင် encryption ရပေမယ့် at-rest encryption က သီးခြားပါ။ Encrypted backup case မှာ key စီမံရတယ်။",
+        "နေ့တိုင်း ပြောင်းတာ နည်းရင် rsync က offsite sync ကို မြန်စေတယ်။",
+        "Rsync က Linux မှာ အဓိက သုံးတဲ့ tool ပါ။ Windows case မှာတော့ robocopy လို tool သုံးတတ်တယ်။"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Disk Full Cascade",
+      "question": "Disk 95% ပြည့်လာရင် backup ကို ဘယ်လို ထိခိုက်နိုင်လဲ?",
+      "options": [
+        "နေရာ မလောက်လို့ truncated/fail ဖြစ်တာ",
+        "Backup က အလိုအလျောက် သေးသွားပြီး ပိုကောင်းလာတာ",
+        "Disk ပြည့်လေ backup မြန်လေ ဖြစ်တာ",
+        "ဘာမှ မထိဘူး — backup က RAM ထဲမှာ ရှိလို့"
+      ],
+      "answer": 0,
+      "explain": "Backup ကိုယ်တိုင်က disk space လိုပြီး ပြည့်နေရင် ပျက်တယ်။",
+      "optionExplains": [
+        "ဒီ case မှာ disk ပြည့်လာတာက backup ပျက်ရတဲ့ အစပဲ ဖြစ်ခဲ့တယ်။",
+        "Compression က size လျှော့နိုင်ပေမယ့် နေရာမရှိတာကို မဖြေရှင်းဘူး။ Retention လျှော့တဲ့ case မှာတော့ နေရာ လွတ်လာနိုင်တယ်။",
+        "Disk ပြည့်လာရင် I/O နှေးတတ်တယ်။ SSD performance case မှာတော့ ပြည့်နှုန်းက သက်ရောက်တယ်။",
+        "Backup file က disk ပေါ်မှာ ရေးရတာပါ။ Remote streaming backup case မှာတော့ local disk နည်းနည်း သုံးနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Drill Records",
+      "question": "Restore drill မှာ ဘာကို မှတ်တမ်းတင်သင့်လဲ၊ ဘာကြောင့်လဲ?",
+      "options": [
+        "Drill လုပ်တဲ့နေ့ ရာသီဥတု",
+        "ကြာချိန် နဲ့ ပြဿနာတွေ မှတ်တမ်းတင်တာ",
+        "Backup file အရောင် နဲ့ နာမည် အရှည်",
+        "User အရေအတွက် တစ်ခုတည်း"
+      ],
+      "answer": 1,
+      "explain": "Drill က RTO ကို လက်တွေ့ တိုင်းပေးတယ်။",
+      "optionExplains": [
+        "ရာသီဥတုက restore နဲ့ မဆိုင်ဘူး။ Data center cooling case မှာတော့ အပူချိန်က သက်ဆိုင်တယ်။",
+        "ကြာချိန် မှတ်ထားမှ သတ်မှတ်ထားတဲ့ RTO ကို ကာမိမလား သိရတယ်။",
+        "နာမည်က ရှာဖို့ ကူညီနိုင်ပေမယ့် အဓိက မဟုတ်ဘူး။ Retention audit case မှာ file စာရင်း လိုတယ်။",
+        "User အရေအတွက်က impact ကို ပြပေမယ့် drill ရဲ့ အဓိက တိုင်းတာမှု မဟုတ်ဘူး။ Capacity planning case မှာ user က အရေးကြီးတယ်။"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Managed Backup Trade-off",
+      "question": "Managed backup service ဝယ်တာရဲ့ trade-off က ဘာလဲ?",
+      "options": [
+        "အခမဲ့ ဖြစ်ပြီး ဘာမှ လုပ်စရာ မလိုဘူး",
+        "ပိုက်ဆံကုန်ပြီး restore ကို ဘယ်တော့မှ စမ်းလို့ မရဘူး",
+        "ကိုယ်တိုင် လုပ်တာနဲ့ ဘာမှ မကွာဘူး အမြဲပဲ",
+        "ပိုက်ဆံကုန်ပေမယ့် offsite+monitoring ပါပြီးသား"
+      ],
+      "answer": 3,
+      "explain": "ကိုယ်တိုင် လုပ်တာနဲ့ ဝယ်တာ ချိန်ဆရမယ်။",
+      "optionExplains": [
+        "Managed service က အခမဲ့ မဟုတ်ဘူး။ Free tier case မှာတော့ ကန့်သတ်ချက်တွေ ရှိတယ်။",
+        "Restore စမ်းခွင့် ရှိမရှိက provider အလိုက် ကွဲတယ်။ Vendor ရွေးတဲ့ case မှာ drill support ကို မေးရတယ်။",
+        "ထိန်းသိမ်းမှု တာဝန် ကွာခြားတယ်။ ကိုယ်တိုင် ကျွမ်းကျင်တဲ့ team case မှာတော့ DIY က သက်သာနိုင်တယ်။",
+        "Small team အတွက် အချိန်သက်သာတာက ဈေးထက် တန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Encrypted Backup Risk",
+      "question": "Encrypted offsite backup ထားတယ်၊ ဒါပေမယ့် key ကို server ပေါ်မှာပဲ သိမ်းထားတယ်။ ပြဿနာက?",
+      "options": [
+        "Key ပါ ပါသွားပြီး backup အလကား ဖြစ်မယ်",
+        "Encryption က backup ကို အလိုအလျောက် မြန်စေတာ",
+        "Key ကို server မှာ ထားတာက အကောင်းဆုံး အမြဲပဲ",
+        "Encrypted backup က restore လုပ်လို့ မရတာ အမြဲပဲ"
+      ],
+      "answer": 0,
+      "explain": "Key ကိုလည်း သီးခြား လုံခြုံအောင် သိမ်းရမယ်။",
+      "optionExplains": [
+        "Key ကို password manager/offline မှာ ခွဲထားမှ server ပျက်ရင် restore ရမယ်။",
+        "Encryption က CPU သုံးပြီး နည်းနည်း နှေးနိုင်တယ်။ Hardware acceleration case မှာတော့ သက်ရောက်မှု နည်းတယ်။",
+        "Automation အတွက် key လိုနိုင်ပေမယ့် သီးခြား ကာကွယ်မှု လိုတယ်။ KMS သုံးတဲ့ case မှာတော့ key စီမံမှု ပိုကောင်းတယ်။",
+        "Key ရှိရင် restore ရတယ်။ Key ပျောက်တဲ့ case မှာတော့ တကယ် မရတော့ဘူး။"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Retention Policy",
+      "question": "Backup retention ကို ၇ ရက်ပဲ ထားပြီး corruption က ၁ လ ကြာမှ သိရတယ်။ ဘာဖြစ်မလဲ?",
+      "options": [
+        "Retention တိုလေ လုံခြုံလေ အမြဲ ဖြစ်မယ်",
+        "Corruption က အလိုအလျောက် ပြန်ကောင်းလာမယ်",
+        "ကောင်းတဲ့ backup အားလုံး သက်တမ်းကုန်မယ်",
+        "၇ ရက် backup က ၁ လ data ကို အမြဲ ကာမိမယ်"
+      ],
+      "answer": 2,
+      "explain": "Retention က corruption ရှာတွေ့ချိန်ထက် ရှည်ရမယ်။",
+      "optionExplains": [
+        "Retention တိုတာက disk သက်သာပေမယ့် အန္တရာယ်ရှိတယ်။ Data က ခဏပဲ လိုတဲ့ case မှာတော့ တိုတာ အဆင်ပြေတယ်။",
+        "Corruption က သူ့အလိုလို မပြင်ဘူး။ Replication self-healing case မှာတော့ ပြန်ကောင်းနိုင်တယ်။",
+        "ဒီ case မှာ ၃ လ အဟောင်း backup က ကယ်ခဲ့တာက retention ရှည်လို့ပါ။",
+        "၇ ရက် retention က ၇ ရက်အတွင်း point ပဲ ပေးတယ်။ Daily change နည်းတဲ့ case မှာတော့ ကာမိနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Disk Alert Thresholds",
+      "question": "Disk alert ကို 80% သတိပေး၊ 90% အရေးပေါ် ထားတဲ့ အကြောင်းရင်းက?",
+      "options": [
+        "80% က အမြဲ အရေးပေါ် ဖြစ်လို့",
+        "90% မှာ disk က အလိုအလျောက် ရှင်းသွားလို့",
+        "100% မရောက်ခင် ပြင်ချိန် ရအောင် အဆင့်ခွဲထားတာ",
+        "Alert ကို များများပို့ဖို့"
+      ],
+      "answer": 2,
+      "explain": "ကြိုသတိပေးမှ incident မဖြစ်ခင် ပြင်နိုင်တယ်။",
+      "optionExplains": [
+        "80% က context အလိုက် ပုံမှန် ဖြစ်နိုင်တယ်။ Growth မြန်တဲ့ disk case မှာတော့ 80% က အရေးပေါ် ဖြစ်နိုင်တယ်။",
+        "Disk က သူ့အလိုလို မရှင်းဘူး။ Auto-cleanup ရှိတဲ့ case မှာတော့ ရှင်းနိုင်တယ်။",
+        "80% မှာ စီစဉ်ချိန်ရပြီး 90% မှာ ချက်ချင်း လုပ်ရမယ်လို့ သိရတယ်။",
+        "Alert များတာက fatigue ဖြစ်စေတယ်။ Incident communication case မှာတော့ update များများ ပို့တာ လိုနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Sheets Backup Illusion",
+      "question": "School data က Google Sheets မှာ ရှိလို့ backup ရှိတယ်လို့ ထင်နေတယ်။ ဘာလွဲနေလဲ၊ ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "Export ကို တခြားနေရာ သိမ်းပြီး ပြန်ဖွင့်ကြည့်တာ",
+        "Sheets က အမြဲ backup ဖြစ်ပြီး ဘာမှ မလိုဘူး",
+        "Data ကို ဖျက်ပြီး အသစ် စသင့်တယ်",
+        "Sheet ကို public လုပ်ထားရင် backup ဖြစ်သွားတယ်"
+      ],
+      "answer": 0,
+      "explain": "Backup ဆိုတာ သီးခြား copy + restore စမ်းပြီးသားကို ပြောတာပါ။",
+      "optionExplains": [
+        "Account ပေါက်/ဖျက်ခံရရင် Sheets တစ်ခုတည်းက အကုန် ပါသွားနိုင်တယ်။",
+        "Version history က ကူညီနိုင်ပေမယ့် account-level failure ကို မကာကွယ်ဘူး။ Accidental edit case မှာတော့ version history က လုံလောက်တယ်။",
+        "Data ဖျက်တာက ပြဿနာကို ပိုဆိုးစေတယ်။ Data migration case မှာတော့ အသစ် စတာ ဖြစ်နိုင်တယ်။",
+        "Public လုပ်တာက လုံခြုံရေး အန္တရာယ်ဖြစ်ပြီး backup မဟုတ်ဘူး။ Public data sharing case မှာတော့ ဖွင့်ထားနိုင်တယ်။"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Uptime vs Backup",
+      "question": "UptimeRobot က service down ကို သိစေတယ်။ Backup drill က ဘာကို ထပ်သိစေလဲ?",
+      "options": [
+        "Service က အခု တက်နေလား ဆိုတာ အတူတူပဲ",
+        "DNS record မှန်လား ဆိုတာ",
+        "Certificate သက်တမ်း ကျန်လား ဆိုတာ အမြဲပဲ",
+        "Data ပြန်ရမလား နဲ့ ဘယ်လောက် ကြာမလဲ"
+      ],
+      "answer": 3,
+      "explain": "Monitoring နဲ့ backup verification က မတူတဲ့ မေးခွန်းတွေကို ဖြေတယ်။",
+      "optionExplains": [
+        "Uptime check က အဲဒါကို ပြပြီးသားပါ။ Service health case မှာ uptime က အဓိက ဖြစ်တယ်။",
+        "DNS check က သီးခြား monitor ပါ။ Domain ပျောက်တဲ့ case မှာ DNS monitor က လိုတယ်။",
+        "Cert monitor က သီးခြား check ပါ။ Expiry case မှာ cert alert က လိုတယ်။",
+        "Uptime က အခု အခြေအနေကို ပြပြီး drill က အနာဂတ် recovery ကို သက်သေပြတယ်။"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Scenario Synthesis",
+      "question": "Disk ပြည့်လာတယ်၊ backup truncated ဖြစ်တယ်၊ cron output က /dev/null၊ alert မရှိဘူး၊ disk ပျက်တော့ ၃ လ data ဆုံးတယ်။ Root cause က?",
+      "options": [
+        "Backup လုံးဝ မလုပ်ခဲ့တာ",
+        "Verification မရှိတဲ့ silent failure ဖြစ်တာ",
+        "Disk က အရမ်းသေးလို့ အမြဲ ပျက်မှာ",
+        "User တွေက data ကို ဖျက်ပစ်တာ"
+      ],
+      "answer": 1,
+      "explain": "Root cause က backup မရှိတာ မဟုတ်ဘဲ verification မရှိတာပါ။",
+      "optionExplains": [
+        "Backup cron က run နေခဲ့ပြီး file တွေ ရှိခဲ့တယ်။ Backup မစီစဉ်တဲ့ case မှာတော့ မရှိတာက အကြောင်း ဖြစ်တယ်။",
+        "Alert/drill ရှိခဲ့ရင် disk ပြည့်တဲ့ အချိန်မှာပဲ ပြဿနာကို မြင်ရမယ်။",
+        "Disk size က အကြောင်း တစ်စိတ်တစ်ပိုင်းဖြစ်ပေမယ့် monitoring မရှိတာက အဓိကပါ။ Capacity planning case မှာ size ကို တွက်ရတယ်။",
+        "User ဖျက်တာ သက်သေ မရှိဘူး။ Accidental delete case မှာတော့ user action က အကြောင်း ဖြစ်နိုင်တယ်။"
+      ]
+    }
+  ],
+  "testsVersion": 2,
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် VPS အတွက် backup plan တစ်ခု ရေးပြပါ — RPO, RTO, offsite, drill အပါအဝင်။",
+      "prompt": "Case Week 13 Q1: Backup plan with RPO and RTO — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Restore drill ကို lab မှာ ဘယ်လို လုပ်မလဲ အဆင့်လိုက် ရေးပြပါ။",
+      "prompt": "Case Week 13 Q2: Restore drill steps — I will answer in chat, please grade with explanation."
+    }
+  ]
 }

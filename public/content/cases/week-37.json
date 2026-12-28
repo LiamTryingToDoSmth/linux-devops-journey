@@ -95,391 +95,564 @@
       "id": "q1",
       "type": "mcq",
       "topic": "Pod Networking",
-      "question": "Kubernetes networking model ရဲ့ အခြေခံ စည်းမျဉ်းက?",
+      "question": "Frontend pod က backend pod IP ကို တိုက်ရိုက် ခေါ်ရင် ရပေမယ့် Service နာမည်နဲ့ ခေါ်ရင် fail တယ်။ ဒီ evidence က ဘယ်အလွှာကို ဖယ်ထုတ်ပြီး ဘယ်အလွှာကို ညွှန်းလဲ?",
       "options": [
-        "Pod တွေ ဆက်သွယ်လို့ မရဘူး",
-        "Node တစ်ခုတည်းမှာပဲ ဆက်သွယ်နိုင်တယ်",
-        "Pod တိုင်း ကိုယ်ပိုင် IP ရပြီး pod အချင်းချင်း တိုက်ရိုက် ဆက်သွယ်နိုင်ရမယ်",
-        "Pod တွေ NAT နဲ့ ဆက်သွယ်ရတယ်"
+        "NetworkPolicy က pod IP ကိုပဲ ခွင့်ပြုပြီး နာမည်နဲ့ ခေါ်တာကို သီးခြား ပိတ်ထားတယ်",
+        "Ingress controller က Service နာမည်ကို ပိတ်ထားပြီး host rule ပြင်မှ အတွင်း ဆက်သွယ်မှု ရမယ်။ ဒါက ယခင် အခြေအနေတွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်းဖြစ်ပြီး team က ရင်းနှီးပြီးသားပဲ",
+        "CNI pod network က ကောင်းနေပြီး ပြဿနာက DNS resolution ဒါမှမဟုတ် Service/endpoint အလွှာမှာ ရှိတယ် (လက်ရှိ setup နဲ့ အကိုက်ဆုံး ရွေးချယ်မှု)",
+        "Pod network ကိုယ်တိုင် ပျက်နေပြီး CNI ကို ပြန်တင်မှ Service နာမည်လည်း အလုပ်လုပ်မယ်"
       ],
       "answer": 2,
-      "explain": "ဒီ model ကို တကယ် ဆောက်ပေးတာက CNI plugin ပဲ။ App က pod IP ကို VM IP လို သဘောထားနိုင်တယ်။"
+      "explain": "Pod IP တိုက်ရိုက် ရတာက CNI လမ်းကြောင်း ကောင်းတာကို ပြပြီး နာမည်/Service အလွှာကို သံသယ ထားရမယ်။",
+      "optionExplains": [
+        "Policy က IP/port အဆင့်မှာ စစ်တယ်၊ နာမည်ကို မမြင်ဘူး။ DNS query ကိုတော့ ပိတ်နိုင်လို့ အဲဒီ လမ်းကို စစ်ရမယ်။",
+        "Ingress က အပြင် traffic အတွက်ပဲ၊ cluster အတွင်း Service နာမည်နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — အဆင့်ခွဲစမ်းတာက ပြဿနာကို DNS/Service မှာ ပိတ်မိစေတယ်။",
+        "CNI ပျက်ရင် pod IP တိုက်ရိုက်လည်း fail မယ်။ CNI ပြန်တင်တာက pod အချင်းချင်း လုံးဝ မရောက်တဲ့ case အတွက်ပဲ။"
+      ]
     },
     {
       "id": "q2",
       "type": "mcq",
       "topic": "CNI",
-      "question": "CNI plugin ရဲ့ အလုပ်က?",
+      "question": "Cluster အသစ်မှာ NetworkPolicy နဲ့ database ကို ကာကွယ်ဖို့ စီစဉ်ထားတယ်။ CNI ရွေးတဲ့အခါ မဖြစ်မနေ စစ်ရမယ့် အချက်က?",
       "options": [
-        "User စီမံတာ",
-        "Image build လုပ်တာ",
-        "Pod network ဆောက်ပေးတာ — IP ပေးတာ၊ node တွေကြား လမ်းကြောင်း ဆောက်တာ",
-        "Log သိမ်းတာ"
+        "CNI က pod IP ကို ဘယ်လောက် မြန်မြန် ပေးနိုင်လဲ ဆိုတဲ့ startup အမြန်နှုန်း",
+        "CNI ရဲ့ နာမည်က team ကြားဖူးတဲ့ နာမည် ဖြစ်လား ဆိုတဲ့ ရင်းနှီးမှု အတိုင်းအတာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "CNI က NetworkPolicy ကို တကယ် enforce လုပ်လား — Flannel လို မလုပ်တဲ့ plugin ဆို policy က စာရွက်ပဲ ဖြစ်နေမယ်",
+        "CNI က overlay network သုံးလား routing သုံးလား ဆိုတဲ့ packet လမ်းကြောင်း ပုံစံ (ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ စမ်းနိုင်မယ့် ရွေးချယ်မှု)"
       ],
       "answer": 2,
-      "explain": "Flannel, Calico, Cilium တွေက CNI plugin တွေ။ NetworkPolicy enforce လုပ်မလုပ်က plugin အလိုက် ကွာတယ်။"
+      "explain": "Policy enforce မလုပ်တဲ့ CNI မှာ policy ရေးထားတာက လုံခြုံတယ်လို့ ထင်ရတဲ့ အတုပဲ။",
+      "optionExplains": [
+        "IP ပေးနှုန်းက pod အများကြီး တစ်ပြိုင်နက် တက်တဲ့ scale case မှာ အရေးပါပေမယ့် ဒီ ဆုံးဖြတ်ချက်ရဲ့ အဓိက မဟုတ်ဘူး။",
+        "ရင်းနှီးမှုက သင်ယူချိန် အတွက် အရေးပါပေမယ့် လုံခြုံရေး လိုအပ်ချက်ကို မဖြည့်နိုင်ရင် အသုံးမဝင်ဘူး။",
+        "မှန်တယ် — Calico/Cilium က enforce လုပ်တယ်၊ Flannel က မလုပ်ဘူးဆိုတာ case ရဲ့ အဓိက သတိပေးချက်ပဲ။",
+        "Overlay vs routing က performance/MTU case မှာ အရေးကြီးပေမယ့် policy အလုပ်လုပ်မလုပ်ကို မဆုံးဖြတ်ဘူး။"
+      ]
     },
     {
       "id": "q3",
       "type": "mcq",
       "topic": "Cluster DNS",
-      "question": "Pod ထဲက 'db' လို့ ခေါ်ရင် ဘယ်လို resolve ဖြစ်လဲ?",
+      "question": "Pod ထဲက 'db' လို့ ခေါ်ရင် ရပြီး 'db.other-namespace' လို့ ခေါ်ရင် မရဘူး။ အကြောင်းရင်း အဖြစ်နိုင်ဆုံးက?",
       "options": [
-        "Search domain တွဲပြီး db.<namespace>.svc.cluster.local အဖြစ် CoreDNS ကို မေးတယ်",
-        "Internet ကို မေးတယ်",
-        "Resolve မဖြစ်ဘူး",
-        "Node က ဖြေတယ်"
+        "NetworkPolicy က namespace ကျော် ဆက်သွယ်မှုကို အလိုအလျောက် ပိတ်ထားလို့။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်၊ ဒီချဉ်းကပ်ပုံက ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်ပြီး risk နည်းတယ်လို့ မြင်တယ်",
+        "Search domain က ကိုယ့် namespace ကိုပဲ တွဲပေးလို့ 'db' က db.<ကိုယ့်-ns>.svc.cluster.local ဖြစ်ပြီး တခြား namespace အတွက် FQDN အပြည့် လိုတယ်",
+        "CoreDNS က namespace တစ်ခုတည်းကိုပဲ ဖြေပေးအောင် သတ်မှတ်ထားလို့",
+        "Service က ClusterIP မရှိလို့ နာမည် တိုတိုပဲ resolve ဖြစ်တာ"
       ],
-      "answer": 0,
-      "explain": "Search domain ကြောင့် နာမည် တိုတိုလေး သုံးလို့ ရတာ။ ဒီ convenience ရဲ့ အခွန်က ndots ပြဿနာပဲ။"
+      "answer": 1,
+      "explain": "Search domain က ကိုယ့် namespace အတွက် convenience ပဲ၊ namespace ကျော်ရင် အပြည့် ရေးရတယ်။",
+      "optionExplains": [
+        "Policy က traffic ကို ပိတ်နိုင်ပေမယ့် DNS resolution ကိုယ်တိုင်က policy မတိုင်ခင် ဖြစ်တယ်။ Resolution fail နဲ့ connection fail ကို ခွဲရမယ်။",
+        "မှန်တယ် — db.other-namespace.svc.cluster.local လို့ အပြည့် ရေးရင် ရမယ်။",
+        "CoreDNS က cluster တစ်ခုလုံးကို ဖြေပေးတယ်။ Namespace ကန့်သတ်တာက policy ရဲ့ အလုပ်ပဲ။",
+        "ClusterIP မရှိတဲ့ headless service က pod IP တွေကို ပြန်ပေးတယ်၊ namespace ကျော် မရတာနဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q4",
       "type": "mcq",
       "topic": "ndots",
-      "question": "ndots:5 ဆိုတာ ဘာကို ဆိုလိုလဲ?",
+      "question": "Payment API latency p95 က 180ms၊ မျှော်လင့်တာ 140ms။ Trace မှာ DNS အဆင့်က 30ms ကုန်ပြီး query ၄ ခု ထွက်၊ ၃ ခု NXDOMAIN။ Root cause အကိုက်ဆုံးက?",
       "options": [
-        "DNS server ၅ လုံး ရှိတယ်",
-        "Hostname မှာ dot ၅ လုံးအောက် နည်းရင် search domain တွေကို အရင် တွဲပြီး မေးတယ်",
-        "Cache ၅ မိနစ် ထားတယ်",
-        "Query ၅ ခါ retry လုပ်တယ်"
+        "Pod ရဲ့ CPU limit နည်းလို့ resolver က နှေးနေတာ",
+        "Payment provider ရဲ့ DNS TTL တိုလွန်းလို့ cache မထိန်းနိုင်တာ (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "CoreDNS replica မလောက်လို့ query တွေ queue မှာ စောင့်နေရတာ",
+        "ndots:5 ကြောင့် api.payments.example.com (dot ၃ လုံး) ကို search domain တွေနဲ့ အရင် မေးနေတာ"
       ],
-      "answer": 1,
-      "explain": "External hostname အများစုမှာ dot ၂–၃ လုံးပဲ ရှိလို့ search domain query အပိုတွေ အရင် ထွက်တယ်။"
+      "answer": 3,
+      "explain": "NXDOMAIN ၃ ခုက search domain query အပိုတွေရဲ့ လက်မှတ်ပဲ။",
+      "optionExplains": [
+        "CPU limit က app နှေးစေနိုင်ပေမယ့် DNS query ပုံစံကို မပြောင်းဘူး။",
+        "TTL တိုတာက query အကြိမ် များစေပေမယ့် တစ်ကြိမ်မှာ query ၄ ခု ထွက်တာနဲ့ မဆိုင်ဘူး။",
+        "CoreDNS load က query နှေးစေနိုင်ပေမယ့် NXDOMAIN အပိုတွေ ဘာကြောင့် ထွက်လဲ ဆိုတာကို မရှင်းပြနိုင်ဘူး။ Replica တိုးတာက load case အတွက်ပဲ။",
+        "မှန်တယ် — dot ၅ လုံးအောက် နည်းရင် resolver က internal နာမည်အဖြစ် အရင် မေးတယ်။"
+      ]
     },
     {
       "id": "q5",
       "type": "mcq",
       "topic": "ndots Cost",
-      "question": "api.example.com (dot ၂ လုံး) ကို ndots:5 နဲ့ resolve လုပ်ရင် query ဘယ်နှစ်ခု ထွက်နိုင်လဲ?",
+      "question": "Request 200/s ရှိပြီး ndots ကြောင့် request တစ်ခုကို DNS query ၄ ခု ထွက်နေတယ်။ A+AAAA နှစ်မျိုးလုံး မေးရင် အခြေအနေက?",
       "options": [
-        "Search domain ၃ ခုနဲ့ တကယ့် နာမည် ၁ ခု = ၄ ခု (A+AAAA ဆို ၈ ခု အထိ)",
-        "၁ ခု",
-        "၀ ခု",
-        "၂၀ ခု"
+        "Query က cache ထဲက ဖြေလို့ CoreDNS load က သုည နီးပါး ဖြစ်နေတယ်",
+        "Query စုစုပေါင်း 200/s ပဲ — resolver က တစ်ခုအောင်ရင် ကျန်တာ ရပ်သွားတယ် (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)",
+        "Query စုစုပေါင်း 800/s၊ အလဟဿ 600/s — AAAA ပါ ထည့်ရင် 1,600/s အထိ ဖြစ်နိုင်တယ်",
+        "Query စုစုပေါင်း 400/s — NXDOMAIN တွေက CoreDNS ကို မရောက်ဘူး"
       ],
-      "answer": 0,
-      "explain": "NXDOMAIN ၃ ခုက အလဟဿ အချိန်ကုန်စေတယ်။ Request များရင် CoreDNS load လည်း တက်တယ်။"
+      "answer": 2,
+      "explain": "200 × 4 = 800၊ လိုတာက 200 မို့ အလဟဿ 600။ A+AAAA ဆို နှစ်ဆ။",
+      "optionExplains": [
+        "Cache က TTL အတွင်း ကူညီနိုင်ပေမယ့် NXDOMAIN query တွေလည်း ထွက်နေတုန်းပဲ ဆိုတာ trace က ပြတယ်။",
+        "Resolver က search domain တွေကို အစဉ်လိုက် မေးပြီး NXDOMAIN ရမှ နောက်တစ်ခု သွားတယ်။ ရပ်တာ မဟုတ်ဘူး။",
+        "မှန်တယ် — ဒီကိန်းက ndots ပြင်တာရဲ့ တန်ဖိုးကို ပြတယ်။",
+        "NXDOMAIN ကလည်း CoreDNS က ဖြေရတဲ့ query ပဲ၊ load ထဲ ပါတယ်။"
+      ]
     },
     {
       "id": "q6",
       "type": "mcq",
       "topic": "ndots Fix",
-      "question": "ndots ပြဿနာ ဖြေရှင်းနည်း မဟုတ်တာက?",
+      "question": "External API ခေါ်တဲ့ pod တွေမှာ ndots ပြဿနာ ပြင်ဖို့ ရွေးချယ်စရာ လေးခု ရှိတယ်။ Internal နာမည် တိုတိုလေးတွေလည်း ဆက်သုံးနေရတဲ့ ဒီ case အတွက် အကောင်းဆုံးက?",
       "options": [
-        "dnsConfig နဲ့ ndots လျှော့တာ",
-        "Hostname အဆုံး dot ထည့်တာ (FQDN)",
-        "Node-local DNS cache သုံးတာ",
-        "Pod replica တိုးတာ"
+        "Search domain အားလုံးကို ဖျက်ပြီး internal နာမည်တွေကို FQDN အပြည့် ပြန်ရေးတာ",
+        "CoreDNS ကို ပိတ်ပြီး public DNS 8.8.8.8 ကို တိုက်ရိုက် သုံးခိုင်းတာ",
+        "dnsConfig နဲ့ ndots:2 ချပြီး hot path hostname တွေမှာ trailing dot ပါ ထည့်တာ",
+        "Pod replica ကို တိုးပြီး DNS latency ကို pod အများကြီးနဲ့ ခွဲဝေ ခံခိုင်းတာ"
       ],
-      "answer": 3,
-      "explain": "Replica တိုးတာက DNS query ပိုများစေရုံပဲ။ ကျန်တဲ့ သုံးခုက တကယ့် ဖြေရှင်းနည်းတွေ။"
+      "answer": 2,
+      "explain": "ndots:2 က external နာမည်ကို absolute အဖြစ် အရင် မေးစေပြီး internal တိုတာတွေကလည်း အလုပ်လုပ်နေတုန်းပဲ။",
+      "optionExplains": [
+        "Search domain ဖျက်တာက code အကုန် FQDN ပြောင်းနိုင်တဲ့ case မှာ အလုပ်ဖြစ်ပေမယ့် ဒီမှာ internal နာမည် တိုတာတွေ မှီခိုနေတယ်။",
+        "Public DNS သုံးရင် Service နာမည်တွေ resolve မဖြစ်တော့ဘူး။ External-only workload မှာပဲ စဉ်းစားလို့ ရတယ်။",
+        "မှန်တယ် — နှစ်ထပ် ကာကွယ်မှုက case ရဲ့ solution ပဲ။",
+        "Replica တိုးတာက CPU bottleneck case မှာ အသုံးဝင်ပေမယ့် DNS query အပိုကို ပိုများစေရုံပဲ။"
+      ]
     },
     {
       "id": "q7",
       "type": "mcq",
       "topic": "Trailing Dot",
-      "question": "api.example.com. (အဆုံး dot ပါ) လို့ ရေးတာက ဘာလုပ်ပေးလဲ?",
+      "question": "api.payments.example.com. (trailing dot ပါ) နဲ့ စမ်းတော့ latency ချက်ချင်း ကျသွားတယ်။ ဒီ စမ်းသပ်ချက်က ဘာကို အတည်ပြုလဲ?",
       "options": [
-        "IP ပြောင်းတယ်",
-        "HTTPS ဖြစ်စေတယ်",
-        "FQDN အဖြစ် သတ်မှတ်ပြီး search domain ကျော်သွားတယ်",
-        "Cache လုပ်တယ်"
+        "ပြဿနာက search domain query အပိုတွေပဲ ဆိုတာကို — trailing dot က FQDN အဖြစ် သတ်မှတ်ပြီး search ကျော်သွားတယ် (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)",
+        "CoreDNS cache က ပူနေတာကို — dot က cache key အသစ် ဖြစ်စေတာ",
+        "Payment provider က မြန်လာတာကို — dot က provider ဘက်ကို အချက်ပြပေးတာ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)",
+        "TLS handshake က နှေးနေတာကို — dot ပါရင် certificate စစ်တာ ကျော်သွားတယ် (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)"
       ],
-      "answer": 2,
-      "explain": "Trailing dot က 'ဒါ absolute နာမည်' လို့ resolver ကို ပြောတာ။ Query တစ်ခု တည်းနဲ့ ပြီးတယ်။"
+      "answer": 0,
+      "explain": "Trailing dot စမ်းသပ်ချက်က ndots diagnosis ကို အတည်ပြုတဲ့ အမြန်ဆုံး စမ်းသပ်မှုပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — query တစ်ခု တည်းနဲ့ ပြီးသွားလို့ 30ms ပျောက်သွားတာ။",
+        "Cache ပူတာက ဒုတိယ စမ်းသပ်မှုမှာ မြန်စေနိုင်ပေမယ့် NXDOMAIN ၃ ခု ပျောက်တာက အဓိက evidence ပဲ။",
+        "Provider ဘက်က ဘာမှ မပြောင်းဘူး။ ပြောင်းတာက ကိုယ့် resolver ရဲ့ အပြုအမူပဲ။",
+        "TLS က DNS ပြီးမှ စတယ်။ Dot က TLS ကို မထိဘူး။"
+      ]
     },
     {
       "id": "q8",
       "type": "mcq",
       "topic": "CoreDNS",
-      "question": "CoreDNS ရဲ့ အလုပ်က?",
+      "question": "CoreDNS pod တွေ အကုန် ကျသွားရင် cluster မှာ ဘာဖြစ်မလဲ?",
       "options": [
-        "Certificate ပေးတာ",
-        "Pod scale လုပ်တာ",
-        "Traffic route လုပ်တာ",
-        "Service နာမည်ကို IP အဖြစ် ဖြေပေးပြီး external နာမည်ကို upstream forward လုပ်တာ"
+        "Service နာမည်နဲ့ ခေါ်တဲ့ အရာ အကုန် ပြတ်မယ်၊ pod IP တိုက်ရိုက် ခေါ်တာကတော့ ရနေဦးမယ် (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)",
+        "Pod တွေ အကုန် restart ဖြစ်ပြီး IP အသစ်တွေ ရလာမယ်",
+        "NetworkPolicy တွေ အလိုအလျောက် ပျက်ပြီး အကုန် ပွင့်သွားမယ်။ ဒီနည်းက အခြား အလွှာတွေကို မထိဘဲ ပြဿနာရဲ့ အရင်းကို တိုက်ရိုက် ကိုင်တွယ်နိုင်မယ်",
+        "Ingress က default backend 404 ကို အကုန်လုံးအတွက် ပြန်မယ်"
       ],
-      "answer": 3,
-      "explain": "Cluster DNS server ပဲ။ CoreDNS ကျနေရင် နာမည်နဲ့ ခေါ်တဲ့ အရာ အကုန် ပြတ်တယ် — critical component ပဲ။"
+      "answer": 0,
+      "explain": "CoreDNS က နာမည်→IP ပြောင်းပေးတာပဲ၊ IP တိုက်ရိုက် လမ်းကြောင်းက သီးခြား ရှိတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် CoreDNS replica နဲ့ monitoring က critical ပဲ။",
+        "DNS ကျတာက pod lifecycle ကို မထိဘူး။ Pod restart က liveness/OOM case ပဲ။",
+        "Policy enforcement က CNI ရဲ့ အလုပ်ပဲ၊ CoreDNS နဲ့ မဆိုင်ဘူး။",
+        "Ingress 404 က rule မကိုက်တဲ့ case ပဲ။ Backend နာမည် resolve မရရင် 502/503 ပိုဖြစ်တတ်တယ်။"
+      ]
     },
     {
       "id": "q9",
       "type": "mcq",
       "topic": "kube-proxy",
-      "question": "Service ClusterIP ကနေ တကယ့် pod ဆီ packet ရောက်အောင် ဘယ်သူ လုပ်ပေးလဲ?",
+      "question": "Service ClusterIP ကို ping လုပ်ရင် reply မရပေမယ့် curl လုပ်ရင် အလုပ်လုပ်တယ်။ ရှင်းပြချက်က?",
       "options": [
-        "kube-proxy (iptables/IPVS) ဒါမှမဟုတ် eBPF က DNAT လုပ်ပြီး ပို့ပေးတယ်",
-        "Ingress",
-        "DNS",
-        "etcd"
+        "Ingress controller က curl ကိုပဲ လက်ခံပြီး ping ကို default backend ဆီ ပို့တာ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "ClusterIP က virtual IP ဖြစ်ပြီး kube-proxy/eBPF က TCP packet ကို pod ဆီ DNAT လုပ်ပေးတယ်၊ ICMP အတွက် machine တကယ် မရှိဘူး",
+        "Ping က NetworkPolicy ကြောင့် ပိတ်ထားပြီး curl က policy ကို ကျော်သွားတာ",
+        "DNS က ClusterIP ကို မှားဖြေနေပြီး curl က cache ထဲက IP အမှန်ကို သုံးနေတာ"
       ],
-      "answer": 0,
-      "explain": "ClusterIP က virtual IP ပဲ၊ တကယ့် machine မရှိဘူး။ Packet ကို pod IP အဖြစ် ပြောင်းပြီး ပို့ပေးတဲ့ mechanism လိုတယ်။"
+      "answer": 1,
+      "explain": "ClusterIP နောက်မှာ machine မရှိဘူး၊ packet ပြောင်းပို့တဲ့ mechanism ပဲ ရှိတယ်။",
+      "optionExplains": [
+        "Ingress က HTTP အလွှာပဲ၊ ClusterIP ping နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — ဒါကြောင့် ClusterIP ကို ping နဲ့ စမ်းတာ အဓိပ္ပာယ် မရှိဘူး။",
+        "Policy က ICMP ကို ပိတ်နိုင်ပေမယ့် curl ရနေတာက ClusterIP ရဲ့ သဘာဝနဲ့ ပိုရှင်းတယ်။",
+        "DNS မှားရင် curl လည်း fail မယ်။"
+      ]
     },
     {
       "id": "q10",
       "type": "mcq",
-      "topic": "NetworkPolicy",
-      "question": "NetworkPolicy တစ်ခုက pod ကို ရွေးလိုက်ရင် အဲဒီ direction မှာ ဘာဖြစ်သွားလဲ?",
+      "topic": "NetworkPolicy Default",
+      "question": "App pod တွေအတွက် egress NetworkPolicy တစ်ခု တင်လိုက်တယ် (DB ကိုပဲ ခွင့်ပြု)။ ချက်ချင်း external API ရော DNS ရော ပြတ်သွားတယ်။ ဘာကြောင့်လဲ?",
       "options": [
-        "DNS ပိတ်တယ်",
-        "Pod က restart ဖြစ်တယ်",
-        "အကုန် ပွင့်သွားတယ်",
-        "Default deny ဖြစ်ပြီး ခွင့်ပြုထားတဲ့ လမ်းတွေပဲ ပွင့်တယ်"
+        "Policy YAML မှာ typo ပါလို့ CNI က အကုန် ပိတ်ပစ်လိုက်တာ",
+        "DB policy က DNS server ကို DB အဖြစ် မှားမှတ်ပြီး query တွေကို DB ဆီ ပို့နေလို့ (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "Policy က pod ကို ရွေးလိုက်တာနဲ့ egress direction မှာ default deny ဖြစ်ပြီး ခွင့်ပြုထားတဲ့ လမ်းပဲ ပွင့်လို့ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)",
+        "Pod တွေ restart ဖြစ်ပြီး resolv.conf အသစ်မှာ nameserver မပါလာလို့"
       ],
-      "answer": 3,
-      "explain": "ဒါကြောင့် policy တင်ရင် လိုအပ်တဲ့ လမ်းတိုင်းကို တမင် ဖွင့်ရတယ်။ DNS က အမေ့အများဆုံး လမ်းပဲ။"
+      "answer": 2,
+      "explain": "Policy ရွေးလိုက်တဲ့ pod က အဲဒီ direction မှာ default deny ဖြစ်သွားတာ mechanism ကိုယ်တိုင်ပဲ။",
+      "optionExplains": [
+        "Typo ရှိရင် policy က apply မအောင်တာ များတယ်။ ဒီမှာ policy က အလုပ်လုပ်နေတာပဲ။",
+        "Policy က packet ကို လမ်းကြောင်း မပြောင်းဘူး၊ ခွင့်ပြု/ပိတ် ပဲ လုပ်တယ်။",
+        "မှန်တယ် — လိုအပ်တဲ့ လမ်းတိုင်းကို တမင် ဖွင့်ရတယ်၊ DNS က အမေ့အများဆုံးပဲ။",
+        "resolv.conf က kubelet က ဆောက်ပေးတာ၊ policy တင်တာနဲ့ မပြောင်းဘူး။"
+      ]
     },
     {
       "id": "q11",
       "type": "mcq",
       "topic": "NetworkPolicy DNS",
-      "question": "Default deny egress policy တင်ပြီး service တွေ အကုန် ပြတ်သွားရင် အဖြစ်အများဆုံး အကြောင်းက?",
+      "question": "Default deny egress တင်ပြီး ၅ မိနစ်အတွင်း service အကုန် DNS fail ဖြစ်တယ်။ အမြန်ဆုံး ပြင်နည်းနဲ့ ရေရှည် ကာကွယ်နည်းက?",
       "options": [
-        "Image မှားတာ",
-        "CPU မလောက်တာ",
-        "CoreDNS ကို port 53 egress ဖွင့်ဖို့ မေ့တာ",
-        "Database ကျနေတာ"
+        "DNS egress (kube-system, port 53 UDP/TCP) ကို policy မှာ ဖွင့်ပြီး ဒါကို template အဖြစ် သတ်မှတ်တာ",
+        "CoreDNS ကို namespace တိုင်းမှာ replica တစ်ခု စီ တင်ပြီး policy ကို ကျော်ခိုင်းတာ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "Pod တွေရဲ့ resolv.conf မှာ nameserver ကို IP အစား နာမည်နဲ့ ပြောင်းတာ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Policy ကို ဖျက်ပြီး လုံခြုံရေး audit ကို နောက်မှ ပြန်ညှိတာ"
       ],
-      "answer": 2,
-      "explain": "နာမည် resolve မရရင် ဘာမှ ဆက်သွယ်လို့ မရဘူး။ DNS egress က policy template တိုင်းမှာ ပါရမယ်။"
+      "answer": 0,
+      "explain": "DNS egress က policy template တိုင်းမှာ မဖြစ်မနေ ပါရမယ့် လမ်းပဲ။",
+      "optionExplains": [
+        "မှန်တယ် — UDP ပဲ မဟုတ်ဘူး TCP ပါ ဖွင့်ရတယ်၊ response ကြီးရင် TCP သုံးတတ်လို့။",
+        "CoreDNS ပွားတာက load case မှာ အသုံးဝင်ပေမယ့် egress ပိတ်ထားရင် ဘယ် CoreDNS ဆီမှ မရောက်ဘူး။",
+        "Nameserver ကို နာမည်နဲ့ ရေးရင် အဲဒီ နာမည်ကို resolve လုပ်ဖို့ DNS လိုနေတဲ့ စက်ဝိုင်း ဖြစ်သွားမယ်။",
+        "Policy ဖျက်တာက incident ရပ်ဖို့ အမြန်ဆုံး ဖြစ်နိုင်ပေမယ့် audit လိုအပ်ချက်ကို စွန့်လွှတ်ရပြီး ပြဿနာ ပြန်လာမယ်။ Emergency rollback အဖြစ်တော့ သုံးနိုင်တယ်။"
+      ]
     },
     {
       "id": "q12",
       "type": "mcq",
       "topic": "CNI Enforcement",
-      "question": "Flannel CNI သုံးနေပြီး NetworkPolicy ရေးထားရင် ဘာဖြစ်မလဲ?",
+      "question": "Security audit အတွက် NetworkPolicy တွေ ရေးပြီး apply လုပ်ထားတယ်။ ဒါပေမယ့် frontend က DB ကို တိုက်ရိုက် ခေါ်လို့ ရနေတုန်းပဲ။ ပထမဆုံး စစ်သင့်တာက?",
       "options": [
-        "Pod မတက်ဘူး",
-        "Cluster ကျိုးတယ်",
-        "Policy အလုပ်လုပ်တယ်",
-        "Flannel က policy enforce မလုပ်လို့ ရေးထားလည်း အကျိုး မရှိဘူး — လုံခြုံတယ်လို့ ထင်ရတဲ့ အတု"
+        "CoreDNS က DB နာမည်ကို frontend ကို ဖြေပေးနေလား ဆိုတာ",
+        "CNI က Flannel လို policy enforce မလုပ်တဲ့ plugin ဖြစ်နေလား ဆိုတာနဲ့ policy selector က DB pod ကို တကယ် ရွေးမိလား",
+        "Ingress rule မှာ DB path ပါနေလား ဆိုတာနဲ့ host matching (အမြန်ဆုံး ပြန်တက်မယ်လို့ မျှော်လင့်ချက်)",
+        "DB ရဲ့ password က အားနည်းနေလား ဆိုတာနဲ့ user permission တွေ (အချိန်တိုအတွင်း အကျိုးမြင်ရမယ့် နည်းလမ်း)။ ဒါက အချိန်တိုအတွင်း တည်ငြိမ်မှု ပြန်ရစေပြီး နောက်အဆင့်ကို အေးအေးဆေးဆေး စဉ်းစားနိုင်မယ်"
       ],
-      "answer": 3,
-      "explain": "Policy enforce လုပ်တာက CNI ရဲ့ အလုပ်။ Calico/Cilium လို plugin လိုတယ်။ ဒါကို မစစ်ရင် အန္တရာယ်ပဲ။"
+      "answer": 1,
+      "explain": "Policy ရေးထားပြီး အကျိုးမရှိရင် enforcement နဲ့ selector ကို အရင် စစ်ရမယ်။",
+      "optionExplains": [
+        "DNS က နာမည်ကို ဖြေပေးတာ ပုံမှန်ပဲ။ ပိတ်ရမှာက connection ကိုယ်တိုင်ပဲ။",
+        "မှန်တယ် — enforce မလုပ်တဲ့ CNI မှာ policy က အတုလုံခြုံမှုပဲ ပေးတယ်။",
+        "Ingress က အပြင် HTTP လမ်းကြောင်းပဲ၊ pod-to-pod DB connection နဲ့ မဆိုင်ဘူး။",
+        "Password အားက authentication အလွှာပဲ။ Network လမ်းကြောင်း ပွင့်နေတာက သီးခြား ပြဿနာပဲ။"
+      ]
     },
     {
       "id": "q13",
       "type": "mcq",
       "topic": "Database Protection",
-      "question": "Database ကို app pod တွေပဲ ခေါ်ခွင့်ပေးဖို့ policy က ဘယ်မှာ ထားရမလဲ?",
+      "question": "Audit လိုအပ်ချက်က 'DB ကို app pod တွေပဲ ခေါ်ခွင့် ရှိရမယ်'။ Policy ကို ဘယ်မှာ ဘယ်လို ထားတာ အထိရောက်ဆုံးလဲ?",
       "options": [
-        "Database pod ရဲ့ ingress မှာ — app label ရှိတဲ့ source ပဲ ခွင့်ပြု",
-        "DNS မှာ",
-        "Node မှာ",
-        "App pod ရဲ့ egress မှာ"
+        "App pod ရဲ့ egress မှာ DB ကိုပဲ ခွင့်ပြုပြီး ကျန်တာ ပိတ်တာ",
+        "Namespace တစ်ခုလုံးအတွက် default deny ချပြီး DB ကို ခြွင်းချက် ပေးတာ",
+        "Frontend pod ရဲ့ egress မှာ DB ကို ပိတ်ပြီး ကျန်တာ ဖွင့်ထားတာ",
+        "DB pod ရဲ့ ingress မှာ app label ရှိတဲ့ source ကိုပဲ ခွင့်ပြုတာ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)"
       ],
-      "answer": 0,
-      "explain": "ကာကွယ်ရမယ့် အရာရဲ့ ဝင်ပေါက်မှာ စစ်တာက အထိရောက်ဆုံးပဲ။ Frontend label ကနေ လာရင် ပိတ်ထားတယ်။"
+      "answer": 3,
+      "explain": "ကာကွယ်ရမယ့် အရာရဲ့ ဝင်ပေါက်မှာ စစ်တာက source ဘယ်ကလာလာ ဖမ်းမိတယ်။",
+      "optionExplains": [
+        "App egress က app ရဲ့ အပြင် ဆက်သွယ်မှုကို ထိန်းဖို့ ကောင်းပေမယ့် frontend က DB ကို ခေါ်တာကို မတားနိုင်ဘူး။",
+        "Namespace default deny က အားကောင်းပေမယ့် blast radius ကြီးပြီး DNS လို လမ်းတွေ မေ့ရင် incident ဖြစ်မယ်။ အဆင့်ဆင့် သွားတာ ပိုကောင်းတယ်။",
+        "Frontend egress ပိတ်တာက သိထားတဲ့ source တစ်ခုကိုပဲ တားတာ။ Pod အသစ် တစ်ခုခု ပေါ်လာရင် လမ်းပွင့်နေမယ်။",
+        "မှန်တယ် — label မကိုက်တဲ့ source အကုန် ပိတ်ပြီးသား ဖြစ်တယ်။"
+      ]
     },
     {
       "id": "q14",
       "type": "mcq",
       "topic": "eBPF",
-      "question": "Cilium လို eBPF-based CNI ရဲ့ အားသာချက်က?",
+      "question": "Team က Cilium (eBPF) ကို ပြောင်းဖို့ စဉ်းစားနေတယ်။ Case ရဲ့ trade-off အရ မှန်တဲ့ မျှော်လင့်ချက်က?",
       "options": [
-        "YAML တိုတယ်",
-        "Disk သက်သာတယ်",
-        "kube-proxy iptables chain အစား kernel program နဲ့ မြန်မြန် route/policy လုပ်နိုင်ပြီး observability ကောင်းတယ်",
-        "Windows မှာ ရတယ်"
+        "eBPF က L7/TLS အလုပ်အကုန်လုံးကို kernel ထဲ ရွှေ့ပေးလို့ sidecar လုံးဝ မလိုတော့ဘူး (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "eBPF က DNS query အပိုတွေကို kernel မှာ ဖမ်းပြီး ndots ပြဿနာကို အလိုအလျောက် ပြင်ပေးမယ် (လက်ရှိ အခြေအနေကို အရင် တည်ငြိမ်အောင် လုပ်မယ့် နည်း)",
+        "kube-proxy iptables overhead လျော့ပြီး policy + observability ကောင်းလာမယ်၊ ဒါပေမယ့် debug ခက်ပြီး kernel version လိုအပ်ချက် ရှိတယ်",
+        "Cilium တင်လိုက်ရင် NetworkPolicy ရေးစရာ မလိုတော့ဘဲ အလိုအလျောက် လုံခြုံသွားမယ်"
       ],
       "answer": 2,
-      "explain": "Harry ရဲ့ mesh အမြင်အတိုင်း eBPF က L3/L4 အလုပ်ကို kernel ထဲ ရွှေ့တယ်။ ဒါပေမယ့် L7/TLS က sidecar ဆက်လိုတုန်းပဲ။"
+      "explain": "eBPF က L3/L4 ကို မြန်စေပေမယ့် L7 က sidecar/envoy ဆက်လိုပြီး သင်ယူရတာ ပိုများတယ်။",
+      "optionExplains": [
+        "Harry ရဲ့ အမြင်အတိုင်း L7/TLS က kernel ထဲ ရွှေ့လို့ မရသေးဘူး။ Hybrid အနာဂတ်ပဲ။",
+        "ndots က resolver config ပြဿနာပဲ၊ CNI ပြောင်းတာနဲ့ မပျောက်ဘူး။",
+        "မှန်တယ် — principle အရင်၊ tool နောက်မှ ဆိုတဲ့ သတိပေးချက်နဲ့ အတူတူပဲ။",
+        "Cilium က policy ကို enforce လုပ်ပေးတာပဲ၊ policy ကို ကိုယ်တိုင် ရေးရတုန်းပဲ။"
+      ]
     },
     {
       "id": "q15",
       "type": "mcq",
       "topic": "Service Mesh Tax",
-      "question": "Sidecar proxy (service mesh) ရဲ့ ကုန်ကျစရိတ်က?",
+      "question": "Service mesh sidecar တင်ဖို့ အဆိုပြုထားတယ်။ Pod ၅၀ ရှိတဲ့ cluster မှာ ကုန်ကျစရိတ် တွက်ချက်မှုမှာ ပါရမယ့်အရာက?",
       "options": [
-        "DNS query ပဲ",
-        "သုည",
-        "Disk ပဲ",
-        "Pod တိုင်းမှာ proxy တစ်ခုစာ CPU/RAM နဲ့ latency အပို — mesh tax"
+        "Sidecar တစ်ခုရဲ့ CPU/RAM × pod ၅၀ + request တိုင်းမှာ latency အပို ဆိုတဲ့ mesh tax",
+        "Mesh control plane ရဲ့ license ဖိုး တစ်ခုတည်းပဲ",
+        "Certificate ထုတ်ပေးတဲ့ CA ရဲ့ storage ကုန်ကျစရိတ် ပဲ",
+        "Ingress controller ကို ဖျက်လိုက်လို့ သက်သာသွားတဲ့ resource ပဲ (team က ရင်းနှီးပြီးသား လုပ်ထုံးလုပ်နည်း)"
       ],
-      "answer": 3,
-      "explain": "Mesh ရဲ့ feature တိုင်းက resource နဲ့ latency နဲ့ ပေးရတယ်။ ကိန်းနဲ့ ချိန်တွယ်ပြီးမှ တင်ပါ။"
+      "answer": 0,
+      "explain": "Mesh feature တိုင်းက pod တိုင်းမှာ resource နဲ့ latency နဲ့ ပေးရတယ်။",
+      "optionExplains": [
+        "မှန်တယ် — ကိန်းနဲ့ ချိန်တွယ်ပြီးမှ တင်သင့်မတင်သင့် ဆုံးဖြတ်ရမယ်။",
+        "Control plane ကုန်ကျစရိတ်က တစ်စိတ်တစ်ပိုင်းပဲ၊ data plane tax က ပိုကြီးတတ်တယ်။",
+        "CA storage က မပြောပလောက်ဘူး။ အဓိက ကုန်ကျစရိတ်က sidecar တွေပဲ။",
+        "Ingress က mesh နဲ့ အစားထိုးတာ မဟုတ်ဘူး၊ နှစ်ခု တွဲသုံးတတ်တယ်။"
+      ]
     },
     {
       "id": "q16",
       "type": "mcq",
       "topic": "Latency Diagnosis",
-      "question": "API latency တက်နေရင် အရင်ဆုံး လုပ်သင့်တာက?",
+      "question": "API latency တက်နေပြီး team က server တိုးဖို့၊ provider ပြောင်းဖို့ ငြင်းခုံနေတယ်။ Data မရှိဘဲ ဆုံးဖြတ်တာ ရပ်ဖို့ ပထမအဆင့်က?",
       "options": [
-        "DNS/connect/TLS/server အဆင့်ခွဲပြီး ဘယ်အဆင့်မှာ အချိန် ကုန်လဲ တိုင်းတာ",
-        "Server တိုးတာ",
-        "Code ပြန်ရေးတာ",
-        "Provider ပြောင်းတာ"
+        "Provider ရဲ့ status page ကို ကြည့်ပြီး outage ရှိမရှိ စစ်တာ",
+        "Load test လုပ်ပြီး server က ဘယ်လောက် ခံနိုင်လဲ တိုင်းတာ",
+        "Pod CPU graph ကို ကြည့်ပြီး replica တိုးဖို့ လိုမလို ဆုံးဖြတ်တာ။ ဒီနည်းက အခြား အလွှာတွေကို မထိဘဲ ပြဿနာရဲ့ အရင်းကို တိုက်ရိုက် ကိုင်တွယ်နိုင်မယ်",
+        "DNS/connect/TLS/server အဆင့်ခွဲပြီး curl -w timing ဒါမှမဟုတ် trace နဲ့ အချိန် ဘယ်မှာ ကုန်လဲ တိုင်းတာ (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)"
       ],
-      "answer": 0,
-      "explain": "အဆင့်မခွဲဘဲ optimize လုပ်တာက မှန်းတာပဲ။ Trace/curl timing က အဖြေ ပေးတယ်။"
+      "answer": 3,
+      "explain": "အဆင့်မခွဲဘဲ optimize လုပ်တာက မှန်းတာပဲ။ Case မှာ DNS က 30ms စားနေတာကို trace ကပဲ ပြခဲ့တယ်။",
+      "optionExplains": [
+        "Status page က provider outage case မှာ စစ်သင့်ပေမယ့် ကိုယ့်ဘက် DNS ပြဿနာကို မမြင်နိုင်ဘူး။",
+        "Load test က capacity သိဖို့ ကောင်းပေမယ့် လက်ရှိ latency ဘယ်အဆင့်မှာ ကုန်လဲ ဆိုတာကို မဖြေဘူး။",
+        "CPU graph က app layer ပြဿနာအတွက်ပဲ။ DNS အဆင့်မှာ ကုန်နေရင် CPU က ပုံမှန် ဖြစ်နေမယ်။",
+        "မှန်တယ် — တိုင်းပြီးမှ ဘယ် အဆင့်ကို ပြင်မလဲ ဆုံးဖြတ်ရမယ်။"
+      ]
     },
     {
       "id": "q17",
       "type": "mcq",
       "topic": "resolv.conf",
-      "question": "Pod ရဲ့ DNS အပြုအမူကို သတ်မှတ်တဲ့ file က?",
+      "question": "Pod ထဲမှာ DNS အပြုအမူကို စစ်ချင်တယ်။ /etc/resolv.conf မှာ ဖတ်ရမယ့် သုံးချက်က?",
       "options": [
-        "/etc/hosts",
-        "/var/log/dns",
-        "/etc/passwd",
-        "/etc/resolv.conf — nameserver, search domain, ndots"
+        "Nameserver ဘယ်သူလဲ၊ search domain တွေ ဘာလဲ၊ ndots ဘယ်လောက်လဲ (team ရင်းနှီးပြီးသား လုပ်ထုံး)",
+        "User, group, permission သုံးခု",
+        "Hostname, domain name, IP address သုံးခု (user ထိခိုက်မှု အနည်းဆုံး ဖြစ်မယ့် လမ်းကြောင်း)",
+        "Cache size, TTL, retry အကြိမ် သုံးခု (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)"
       ],
-      "answer": 3,
-      "explain": "ဒီ file သုံးကြောင်းက resolver အားလုံးကို ထိန်းတယ်။ DNS ပြဿနာမှာ အရင် ဖတ်ရမယ့် file ပဲ။"
+      "answer": 0,
+      "explain": "ဒီ file သုံးကြောင်းက resolver အပြုအမူ အားလုံးကို သတ်မှတ်တယ်။",
+      "optionExplains": [
+        "မှန်တယ် — DNS ပြဿနာမှာ အရင် ဖတ်ရမယ့် file ပဲ။",
+        "Permission က file access အတွက်ပဲ၊ DNS နဲ့ မဆိုင်ဘူး။",
+        "Hostname က /etc/hostname မှာ ရှိပြီး resolver အပြုအမူနဲ့ မဆိုင်ဘူး။",
+        "Cache/TTL က CoreDNS ဘက် config ပဲ၊ pod ရဲ့ resolv.conf မှာ မပါဘူး။"
+      ]
     },
     {
       "id": "q18",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "NetworkPolicy မရှိရင် pod တိုင်းက pod တိုင်းကို ခေါ်နိုင်တယ်။",
+      "type": "mcq",
+      "topic": "Default Open",
+      "question": "Cluster အသစ်မှာ NetworkPolicy တစ်ခုမှ မရှိသေးဘူး။ Frontend pod က DB ကို တိုက်ရိုက် ခေါ်နိုင်နေတာ တွေ့တယ်။ ဒါက?",
       "options": [
-        "True",
-        "False"
+        "DNS က DB နာမည်ကို လူတိုင်းကို ဖြေပေးနေလို့ ဖြစ်တာပဲ (လက်ရှိ setup ကို အနည်းဆုံး ထိခိုက်မယ့် ရွေးချယ်မှု)",
+        "Bug တစ်ခုပဲ — Kubernetes က default အနေနဲ့ အကုန် ပိတ်ထားရမှာ (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "CNI ပျက်နေတဲ့ လက္ခဏာပဲ — plugin ကို ပြန်တင်ရမယ်",
+        "ပုံမှန် default ပဲ — policy မရှိရင် pod တိုင်းက pod တိုင်းကို ခေါ်နိုင်ပြီး segmentation ကို တမင် ဆောက်ရတယ် (အဆင့်လိုက် verify လုပ်နိုင်မယ့် နည်း)"
       ],
-      "answer": 0,
-      "explain": "True။ Default က အကုန် ပွင့်နေတယ်။ Segmentation လိုရင် policy တမင် ရေးရတယ်။"
+      "answer": 3,
+      "explain": "Default က အကုန် ပွင့်နေတယ်။ လုံခြုံရေးက တမင် ရေးရတဲ့ အရာပဲ။",
+      "optionExplains": [
+        "DNS ဖြေပေးတာက ပုံမှန်ပဲ။ ပိတ်ရမှာက connection လမ်းကြောင်းပဲ။",
+        "Kubernetes networking model ကိုယ်တိုင်က pod အချင်းချင်း တိုက်ရိုက် ဆက်သွယ်နိုင်ဖို့ ဒီဇိုင်းလုပ်ထားတာ။",
+        "CNI က model အတိုင်း အလုပ်လုပ်နေတာပဲ၊ ပျက်တာ မဟုတ်ဘူး။",
+        "မှန်တယ် — ဒါကြောင့် audit က policy တောင်းတာပဲ။"
+      ]
     },
     {
       "id": "q19",
-      "type": "tf",
-      "topic": "True or False",
-      "question": "ndots:5 က Kubernetes ရဲ့ bug ပဲ။",
+      "type": "mcq",
+      "topic": "ndots Trade-off",
+      "question": "ndots:5 ကို 'bug' လို့ ခေါ်ပြီး ndots:0 ချပစ်ဖို့ အဆိုပြုထားတယ်။ ဒီ အဆိုရဲ့ ပြဿနာက?",
       "options": [
-        "True",
-        "False"
+        "Internal နာမည် တိုတိုလေးတွေ (db, cache) က search domain မှီခိုနေလို့ ndots:0 ဆို အဲဒါတွေ ပျက်သွားနိုင်တာ",
+        "ndots ကို ချလိုက်ရင် DNS query က ပိုများလာပြီး CoreDNS load တက်လာတာ (လက်ရှိ အခြေအနေကို အရင် တည်ငြိမ်အောင် လုပ်မယ့် နည်း)",
+        "External hostname တွေက dot များလို့ ndots ချတာက အကျိုး မရှိတာ",
+        "ndots:0 က Kubernetes မှာ ခွင့်မပြုထားတဲ့ တန်ဖိုး ဖြစ်နေတာ"
       ],
-      "answer": 1,
-      "explain": "False။ Internal နာမည် တိုတိုလေးတွေ အလုပ်လုပ်ဖို့ ရွေးထားတဲ့ trade-off ပဲ။ ကိုယ့် workload နဲ့ မကိုက်ရင် ညှိပါ။"
+      "answer": 0,
+      "explain": "ndots:5 က trade-off ပဲ — internal convenience အတွက် external query အပို ပေးရတာ။",
+      "optionExplains": [
+        "မှန်တယ် — ဒါကြောင့် case က ndots:2 လို အလယ်အလတ် တန်ဖိုးကို ရွေးတာပဲ။",
+        "ndots ချတာက query လျှော့တယ်၊ တိုးတာ မဟုတ်ဘူး။",
+        "External hostname dot ၃ လုံးက ndots:5 အောက် နည်းလို့ အကျိုး တကယ် ရှိတယ်။",
+        "ndots က dnsConfig နဲ့ ညှိလို့ ရတယ်။ ပြဿနာက ခွင့်ပြုချက် မဟုတ်ဘူး။"
+      ]
     },
     {
       "id": "q20",
       "type": "mcq",
       "topic": "Headless Service",
-      "question": "Headless Service (clusterIP: None) က ဘာလုပ်ပေးလဲ?",
+      "question": "StatefulSet ရဲ့ pod တစ်ခုချင်းကို client က တိုက်ရိုက် ရွေးခေါ်ချင်တယ်။ ClusterIP Service က တစ်ခုတည်းသော IP ပဲ ပေးနေတယ်။ သုံးသင့်တာက?",
       "options": [
-        "Replica တိုးတယ်",
-        "Traffic ပိတ်တယ်",
-        "DNS က pod IP တွေကို တိုက်ရိုက် ပြန်ပေးတယ် — client-side load balancing အတွက်",
-        "Certificate ပေးတယ်"
+        "ExternalName Service — ပြင်ပ DNS နာမည်ကို cluster အတွင်း နာမည်အဖြစ် ပြောင်းပေးတာ (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)",
+        "LoadBalancer Service — cloud LB က pod တစ်ခုချင်းကို ရွေးပေးအောင်",
+        "NodePort Service — node IP ကနေ pod ဆီ တိုက်ရိုက် ရောက်အောင်",
+        "Headless Service (clusterIP: None) — DNS က pod IP တွေကို တိုက်ရိုက် ပြန်ပေးလို့ client-side load balancing လုပ်နိုင်တယ်"
       ],
-      "answer": 2,
-      "explain": "StatefulSet နဲ့ client-side LB မှာ သုံးတယ်။ Harry ရဲ့ client-side LB အမြင်နဲ့ ဆက်စပ်တယ်။"
+      "answer": 3,
+      "explain": "Headless က DNS ကနေ pod IP စာရင်း ပြန်ပေးပြီး client က ရွေးတယ်။",
+      "optionExplains": [
+        "ExternalName က ပြင်ပ service ကို နာမည်ပေးတာပဲ၊ pod IP စာရင်း မပေးဘူး။",
+        "Cloud LB က connection ကို ခွဲပေးတာပဲ၊ client က pod ကို မရွေးနိုင်ဘူး။",
+        "NodePort က အပြင်က ဝင်ဖို့ လမ်းဖွင့်တာပဲ၊ pod တစ်ခုချင်း ရွေးတာ မဟုတ်ဘူး။",
+        "မှန်တယ် — StatefulSet နဲ့ client-side LB မှာ ပုံမှန် သုံးတယ်။"
+      ]
     },
     {
       "id": "q21",
       "type": "mcq",
       "topic": "Policy Testing",
-      "question": "NetworkPolicy တင်ပြီးရင် verify လုပ်သင့်တာက?",
+      "question": "NetworkPolicy အသစ် တင်ပြီးပြီ။ Production မထိခင် verify လုပ်ရမယ့် connectivity test စာရင်းက?",
       "options": [
-        "Pod အရေအတွက်",
-        "ခွင့်ပြုထားတဲ့ လမ်း ရလား၊ ပိတ်ထားတဲ့ လမ်း တကယ် ပြတ်လား၊ DNS ရလား ဆိုတဲ့ connectivity test",
-        "Node CPU",
-        "YAML လှမလှ"
+        "ခွင့်ပြုထားတဲ့ လမ်း ရလား (app→DB), ပိတ်ထားတဲ့ လမ်း တကယ် ပြတ်လား (frontend→DB), DNS ရလား",
+        "Pod အရေအတွက် မှန်လား၊ node CPU ပုံမှန်လား၊ YAML format လှလား (ပြဿနာကို အဆင့်တစ်ဆင့်ချင်း ခွဲထုတ်နိုင်မယ့် နည်း)",
+        "Image tag အသစ် ဖြစ်လား၊ replica က desired အတိုင်း ဖြစ်လား",
+        "Ingress host rule မှန်လား၊ certificate Ready ဖြစ်လား"
       ],
-      "answer": 1,
-      "explain": "Policy က ရေးထားတဲ့ အတိုင်း အလုပ်လုပ်မလုပ် စမ်းမှ သိတယ်။ နှစ်ဖက်လုံး စမ်းပါ — ပွင့်ရမယ့်ဟာ ပွင့်၊ ပိတ်ရမယ့်ဟာ ပိတ်။"
+      "answer": 0,
+      "explain": "Policy က နှစ်ဖက်လုံး စမ်းရတယ် — ပွင့်ရမယ့်ဟာ ပွင့်၊ ပိတ်ရမယ့်ဟာ ပိတ်။",
+      "optionExplains": [
+        "မှန်တယ် — case ရဲ့ solution မှာ ဒီ test ကို အလိုအလျောက် run ဖို့ ပါဝင်တယ်။",
+        "Resource အခြေအနေက policy အလုပ်လုပ်မလုပ်ကို မပြောနိုင်ဘူး။",
+        "Deployment အခြေအနေက policy နဲ့ သီးခြား အရာပဲ။",
+        "Ingress/TLS က အပြင် လမ်းကြောင်းပဲ၊ pod-to-pod policy ကို မစစ်နိုင်ဘူး။"
+      ]
     },
     {
       "id": "q22",
       "type": "mcq",
       "topic": "Segmentation",
-      "question": "Frontend pod က database ကို တိုက်ရိုက် ခေါ်နိုင်နေတာက ဘာပြဿနာလဲ?",
+      "question": "Frontend compromise ဖြစ်ရင် DB အထိ တန်းရောက်နိုင်တဲ့ အခြေအနေကို ဘာလို့ အန္တရာယ်ကြီးတယ်လို့ ပြောလဲ?",
       "options": [
-        "Disk ပြဿနာ",
-        "Frontend compromise ဖြစ်ရင် database အထိ တန်းရောက်နိုင်တဲ့ blast radius ကြီးတာ",
-        "DNS ပြဿနာ",
-        "Speed ပြဿနာ"
+        "Certificate က frontend နဲ့ DB ကြားမှာ မျှသုံးနေရလို့",
+        "Frontend က traffic များလို့ DB ကို load ပိုထိုးနိုင်လို့",
+        "DNS query တွေ များလာပြီး CoreDNS က bottleneck ဖြစ်သွားနိုင်လို့။ ဒါက user ထိခိုက်မှု အနည်းဆုံး ဖြစ်စေပြီး နောက်မှ ပြန်ညှိလို့ ရတဲ့ လမ်းကြောင်းပဲ",
+        "Blast radius ကြီးလို့ — အလွှာတစ်ခု ပျက်ရင် အကုန် ပျက်သွားနိုင်ပြီး segmentation က ဒီ နံရံကို ဆောက်ပေးတယ်"
       ],
-      "answer": 1,
-      "explain": "အလွှာခွဲထားတာက တစ်ခု ပျက်ရင် အကုန် မပျက်အောင် ကာတာ။ Policy က ဒီ နံရံကို ဆောက်ပေးတယ်။"
+      "answer": 3,
+      "explain": "Segmentation ရဲ့ ရည်ရွယ်ချက်က တစ်ခု ပျက်ရင် အကုန် မပျက်အောင် ကာတာပဲ။",
+      "optionExplains": [
+        "Certificate မျှသုံးတာက TLS စီမံမှု ပြဿနာပဲ၊ network လမ်းကြောင်း ပွင့်နေတာနဲ့ မတူဘူး။",
+        "Load ပြဿနာက rate limit / capacity case ပဲ၊ လုံခြုံရေး blast radius နဲ့ မတူဘူး။",
+        "CoreDNS load က ndots case ရဲ့ ပြဿနာပဲ၊ ဒီ အခြေအနေနဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — school Wi-Fi ကနေ admin system ပိတ်တာနဲ့ principle အတူတူပဲ။"
+      ]
     },
     {
       "id": "q23",
       "type": "mcq",
       "topic": "DNS Cache",
-      "question": "Node-local DNS cache ရဲ့ အကျိုးက?",
+      "question": "CoreDNS query rate က မြင့်လာပြီး latency လည်း တက်လာတယ်။ ndots ပြင်ပြီးသားပေမယ့် load က ဆက်များနေတယ်။ နောက် အဆင့်က?",
       "options": [
-        "Pod တိုးတယ်",
-        "Policy အလုပ်လုပ်တယ်",
-        "Certificate ရတယ်",
-        "Query ကို node ပေါ်မှာပဲ ဖြေလို့ latency နဲ့ CoreDNS load နှစ်ခုလုံး ကျတယ်"
+        "Search domain တွေကို တိုးပြီး query ကို ပိုခွဲဝေတာ",
+        "CoreDNS ကို ပိတ်ပြီး pod တိုင်းမှာ local resolver တင်တာ",
+        "Pod တွေရဲ့ DNS ကို public resolver ကို ညွှန်းပြီး CoreDNS ကို ကျော်တာ (ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ စမ်းနိုင်မယ့် ရွေးချယ်မှု)",
+        "Node-local DNS cache တင်ပြီး query ကို node ပေါ်မှာပဲ ဖြေကာ CoreDNS load နဲ့ latency နှစ်ခုလုံး လျှော့တာ (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)"
       ],
       "answer": 3,
-      "explain": "CoreDNS က bottleneck ဖြစ်လာရင် cache က ဖြေရှင်းချက်။ Component အပို ထိန်းရတဲ့ trade-off ရှိတယ်။"
+      "explain": "NodeLocal cache က CoreDNS bottleneck အတွက် ပုံမှန် ဖြေရှင်းချက်ပဲ၊ component အပို ထိန်းရတဲ့ trade-off နဲ့။",
+      "optionExplains": [
+        "Search domain တိုးတာက query အပို ပိုဖြစ်စေပြီး ပြဿနာကို ပိုဆိုးစေတယ်။",
+        "Pod တိုင်း resolver က စီမံရတာ များပြီး Service နာမည် resolution ကို ရှုပ်စေတယ်။",
+        "Public resolver က Service နာမည်တွေ မသိလို့ internal ဆက်သွယ်မှု ပျက်မယ်။",
+        "မှန်တယ် — cache က node ပေါ်မှာ ရှိလို့ network hop လည်း လျော့တယ်။"
+      ]
     },
     {
       "id": "q24",
       "type": "mcq",
-      "topic": "Cost Math",
-      "question": "Request 200/s မှာ ndots ကြောင့် query ၄ ဆ ဖြစ်နေရင် အလဟဿ query က တစ်စက္ကန့် ဘယ်နှစ်ခုလဲ?",
+      "topic": "Egress Control",
+      "question": "Ingress policy နဲ့ DB ကို ကာထားပြီးပြီ။ Security က egress ကိုပါ တင်းကျပ်ဖို့ ပြောတယ်။ ထပ်ရမယ့် အကျိုးက?",
       "options": [
-        "600",
-        "800",
-        "0",
-        "200"
+        "Pod startup မြန်လာပြီး image pull အချိန် လျော့သွားမှာ (အခြား အလွှာတွေကို မထိဘဲ ပြင်နိုင်မယ့် နည်း)",
+        "Compromised pod က အပြင်ကို data ပို့တာ / C2 ဆက်သွယ်တာကို ကန့်သတ်နိုင်မှာ (အမြန်ဆုံး အကျိုးမြင်ရမယ့် နည်း)",
+        "Certificate renew က အလိုအလျောက် ပိုစိတ်ချရလာမှာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)",
+        "DNS resolution မြန်လာပြီး latency ကျသွားမှာ"
       ],
-      "answer": 0,
-      "explain": "စုစုပေါင်း 800၊ လိုတာက 200၊ အလဟဿက 600။ CoreDNS က ဒီအလဟဿ အတွက် CPU သုံးနေရတယ်။"
+      "answer": 1,
+      "explain": "Egress ထိန်းတာက data exfiltration ကို ခက်စေတယ်။",
+      "optionExplains": [
+        "Image pull က kubelet ရဲ့ အလုပ်ပဲ၊ pod egress policy နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — ဝင်ပေါက်ကာရုံနဲ့ မလုံလောက်ဘူး၊ ထွက်ပေါက်ပါ ထိန်းရတယ်။",
+        "cert-manager က ကိုယ့် namespace ကနေ အလုပ်လုပ်တာပဲ၊ app egress နဲ့ မဆိုင်ဘူး။",
+        "Egress policy က DNS ကို ဖွင့်ထားရင် latency ကို မပြောင်းဘူး။ မေ့ရင်တော့ ပြတ်သွားမယ်။"
+      ]
     },
     {
       "id": "q25",
       "type": "mcq",
-      "topic": "Default Awareness",
-      "question": "Default setting တိုင်းကို မေးရမယ့် မေးခွန်းက?",
+      "topic": "VPN DNS",
+      "question": "Safe Route VPN မှာ tunnel ကောင်းပေမယ့် user တွေက 'internet မရဘူး' လို့ ပြောလာတယ်။ Case ရဲ့ သင်ခန်းစာအရ သံသယ အရှိဆုံးက?",
       "options": [
-        "ဘယ်သူ ရေးတာလဲ",
-        "ဒီ default က ဘာကြောင့် ဒီလို ထားတာလဲ၊ အခွန်က ဘာလဲ၊ ကိုယ့်အခြေအနေနဲ့ ကိုက်လား",
-        "ပြောင်းလို့ ရလား",
-        "အရောင် ဘာလဲ"
+        "VPN server ရဲ့ bandwidth ပြည့်နေလို့ traffic က queue မှာ ပိတ်နေတာ (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)",
+        "User ရဲ့ phone storage ပြည့်နေလို့ app က crash ဖြစ်နေတာ",
+        "DNS လမ်းကြောင်း ပြတ်နေတာ — နာမည် resolve မရရင် tunnel ကောင်းနေလည်း internet မရသလို ခံစားရတယ်",
+        "Certificate သက်တမ်း ကုန်နေလို့ connection ကို server က ငြင်းနေတာ (နောက်မှ ပြန်ညှိလို့ ရမယ့် ယာယီ ဖြေရှင်းချက်)"
       ],
-      "answer": 1,
-      "explain": "Default က trade-off ဆုံးဖြတ်ချက် တစ်ခုပဲ။ အကြောင်းရင်း သိမှ ညှိသင့်မညှိသင့် ဆုံးဖြတ်နိုင်တယ်။"
+      "answer": 2,
+      "explain": "DNS က မမြင်ရတဲ့ dependency မို့ အမေ့အများဆုံး၊ ထိခိုက်မှု အကြီးဆုံးပဲ။",
+      "optionExplains": [
+        "Bandwidth ပြည့်ရင် နှေးတာပဲ ဖြစ်မယ်၊ လုံးဝ မရတာ မဟုတ်ဘူး။ Speed complaint case မှာ စစ်ရမယ်။",
+        "Storage ပြည့်တာက တစ်ယောက်ချင်း ပြဿနာပဲ၊ user အများကြီး တစ်ပြိုင်နက် ပြောတာနဲ့ မကိုက်ဘူး။",
+        "မှန်တယ် — Xray routing rule မှာ DNS လမ်းကို မေ့ပိတ်မိရင် ဒီ ပုံစံအတိုင်း ဖြစ်တယ်။",
+        "Certificate ကုန်ရင် connection ကိုယ်တိုင် fail မယ်၊ tunnel ကောင်းနေတယ် ဆိုတဲ့ evidence နဲ့ မကိုက်ဘူး။"
+      ]
     },
     {
       "id": "q26",
       "type": "mcq",
-      "topic": "Egress Control",
-      "question": "Egress policy ကို တင်းကျပ်တာရဲ့ လုံခြုံရေး အကျိုးက?",
+      "topic": "Staging First",
+      "question": "NetworkPolicy အသစ်ကို production မှာ တိုက်ရိုက် တင်ဖို့ အဆိုပြုထားတယ်။ Case အရ ဘာကြောင့် staging အရင် စမ်းရမလဲ?",
       "options": [
-        "Compromised pod က အပြင်ကို data ပို့တာ/ C2 ဆက်သွယ်တာ ကန့်သတ်နိုင်တယ်",
-        "DNS မြန်တယ်",
-        "Disk သက်သာတယ်",
-        "Speed တက်တယ်"
+        "Staging မှာ စမ်းရင် policy က အလိုအလျောက် production ကို ကူးသွားလို့",
+        "မေ့တဲ့ လမ်းတစ်ခုက default deny ကြောင့် service အကုန် ချပစ်နိုင်ပြီး blast radius ကြီးလို့",
+        "Production မှာ policy တင်ရင် pod တွေ restart ဖြစ်ပြီး downtime ဖြစ်လို့ (ယခင် incident တွေမှာ အလုပ်ဖြစ်ခဲ့တဲ့ နည်း)",
+        "Kubernetes က production policy ကို staging မစမ်းရင် apply မပေးလို့"
       ],
-      "answer": 0,
-      "explain": "Ingress ကာရုံနဲ့ မလုံလောက်ဘူး။ အပြင် ထွက်တဲ့ လမ်းကို ထိန်းတာက data exfiltration ကို ခက်စေတယ်။"
+      "answer": 1,
+      "explain": "Default deny ရဲ့ blast radius ကြီးလို့ staging + connectivity test က incident ကို ကာကွယ်တယ်။",
+      "optionExplains": [
+        "Policy က အလိုအလျောက် မကူးဘူး။ GitOps နဲ့ promote လုပ်ရတယ်။",
+        "မှန်တယ် — case မှာ ၅ မိနစ်အတွင်း အကုန် ပြတ်သွားခဲ့တယ်။",
+        "Policy တင်တာက pod restart မဖြစ်စေဘူး။ အန္တရာယ်က traffic ပြတ်တာပဲ။",
+        "Kubernetes က အဲဒီလို မတားဘူး။ စည်းကမ်းက team ရဲ့ ကိုယ်ပိုင် guardrail ပဲ။"
+      ]
     },
     {
       "id": "q27",
       "type": "mcq",
-      "topic": "In Your World",
-      "question": "VPN service မှာ DNS လမ်းကို မှားပိတ်မိရင် user က ဘာမြင်ရမလဲ?",
+      "topic": "Dependency List",
+      "question": "Default deny egress မတင်ခင် ချရေးရမယ့် စာရင်းက ဘာလဲ?",
       "options": [
-        "ပိုမြန်လာတယ်",
-        "App crash",
-        "'Internet မရဘူး' လို့ ထင်ရတဲ့ အခြေအနေ — tunnel ကောင်းပေမယ့် နာမည် resolve မရတာ",
-        "Certificate error"
+        "Pod တွေရဲ့ image tag နဲ့ version စာရင်း",
+        "ဒီ pod က ဘယ်သူတွေဆီ သွားဖို့ လိုလဲ — DNS, DB, external API, monitoring ဆိုတဲ့ dependency စာရင်း (risk အနည်းဆုံး ချဉ်းကပ်ပုံ)",
+        "Node တွေရဲ့ IP address နဲ့ zone စာရင်း",
+        "Team member တွေရဲ့ on-call အလှည့်ကျ စာရင်း။ ဒီနည်းက ကုန်ကျစရိတ် အနည်းဆုံးနဲ့ အရင် စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်နိုင်မယ်"
       ],
-      "answer": 2,
-      "explain": "ဒီ case ရဲ့ သင်ခန်းစာ အတိုင်းပဲ — DNS က မမြင်ရတဲ့ dependency မို့ အမေ့အများဆုံး၊ ထိခိုက်မှု အကြီးဆုံး။"
+      "answer": 1,
+      "explain": "Dependency စာရင်း မရှိဘဲ default deny တင်တာက ကိုယ့်ကိုယ်ကို DoS လုပ်တာပဲ။",
+      "optionExplains": [
+        "Image version က deploy case မှာ အရေးကြီးပေမယ့် policy လမ်းကြောင်းနဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — မေ့တဲ့ လမ်းက incident ဖြစ်တယ်၊ DNS က ထိပ်ဆုံးက ဥပမာပဲ။",
+        "Node IP က infrastructure အချက်အလက်ပဲ၊ pod dependency မဟုတ်ဘူး။",
+        "On-call စာရင်းက incident response အတွက် လိုပေမယ့် policy ဒီဇိုင်းနဲ့ မဆိုင်ဘူး။"
+      ]
     },
     {
       "id": "q28",
       "type": "mcq",
-      "topic": "Staging First",
-      "question": "NetworkPolicy ကို production မှာ တိုက်ရိုက် တင်တာ ဘာကြောင့် အန္တရာယ်ရှိလဲ?",
+      "topic": "CoreDNS Scaling",
+      "question": "ndots ပြင်ပြီးနောက် CoreDNS replica ကို ၂ ကနေ ၃ တိုးပြီး query rate စောင့်ကြည့်ဖို့ ဆုံးဖြတ်တယ်။ ဒီ အဆင့်ရဲ့ ရည်ရွယ်ချက်က?",
       "options": [
-        "Kubernetes က တားလို့",
-        "မေ့တဲ့ လမ်းတစ်ခုက service အကုန် ချပစ်နိုင်လို့ — staging မှာ အရင် စမ်းရတယ်",
-        "အချိန် ကြာလို့",
-        "YAML ရှည်လို့"
+        "Query rate ကြည့်ရင် certificate expiry ကို ကြိုသိနိုင်ဖို့",
+        "DNS က critical component မို့ headroom ထားပြီး load ကို တိုင်းကာ နောက် bottleneck ကို ကြိုမြင်ဖို့",
+        "Replica တိုးလိုက်ရင် ndots ပြဿနာ အလိုအလျောက် ပျောက်သွားဖို့",
+        "CoreDNS ကို တိုးရင် NetworkPolicy enforcement ပိုအားကောင်းလာဖို့ (စမ်းကြည့်ပြီး result နဲ့ ဆုံးဖြတ်မယ့် ချဉ်းကပ်ပုံ)"
       ],
       "answer": 1,
-      "explain": "Default deny က blast radius ကြီးတယ်။ Staging test + connectivity check က incident ကို ကာကွယ်တယ်။"
+      "explain": "Critical component ကို headroom နဲ့ monitoring ထားတာက reliability အခြေခံပဲ။",
+      "optionExplains": [
+        "Certificate expiry က cert-manager metric နဲ့ ကြည့်ရတယ်၊ DNS query rate နဲ့ မဆိုင်ဘူး။",
+        "မှန်တယ် — တိုင်းတာမှ နောက် ဆုံးဖြတ်ချက် (node-local cache လိုမလို) ကို data နဲ့ ချနိုင်မယ်။",
+        "Replica တိုးတာက query အပိုကို မဖျောက်ဘူး၊ ခံနိုင်အားပဲ တိုးတယ်။ ndots က root cause ပဲ။",
+        "Policy enforcement က CNI ရဲ့ အလုပ်ပဲ။"
+      ]
     }
   ],
+  "testsVersion": 2,
   "openQuestions": [
     {
       "id": "o1",
