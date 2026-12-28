@@ -1,0 +1,623 @@
+{
+  "week": 16,
+  "title": "Bash Scripts + Cron Automation",
+  "intro": "ဒီအပတ်မှာ ထပ်ခါထပ်ခါ လုပ်ရတဲ့ အလုပ်ကို script ရေးခိုင်းတတ်အောင် သင်မယ်။ Bash variable/if/loop/exit code၊ cron schedule ရေးနည်း (custom DNS job ပုံစံအပါအဝင်)၊ GitHub Actions အခြေခံကို လေ့ကျင့်ပြီး backup script ကို cron နဲ့ နေ့တိုင်း အလိုအလျောက် run အောင် လုပ်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — တကယ့် token/secret ကို lab script ထဲ လုံးဝ မထည့်ရ၊ private repo Actions minute ကိုလည်း သတိထားပါ။",
+  "modules": [
+    {
+      "id": "m1-bash-basics",
+      "title": "Module 1 — Bash Basics: Variables, Quoting, Executable Scripts",
+      "theory": [
+        "**Script ဆိုတာ ဘာလဲ** — terminal မှာ တစ်ခုချင်း ရိုက်နေတဲ့ command တွေကို file ထဲ ရေးထားပြီး တစ်ချက်တည်း run လို့ရအောင် လုပ်ထားတာ။ ထပ်ခါထပ်ခါ လုပ်ရတဲ့ အလုပ်တိုင်းက script ဖြစ်သင့်တယ် — လူက မေ့တတ်တယ်၊ အစဉ် မှားတတ်တယ်၊ script က မမှားဘူး။ Bash က Linux server တိုင်းမှာ ပါတဲ့ shell (Week 1 ကနေ သုံးနေတဲ့ terminal ရဲ့ နောက်ကွယ်)။",
+        "**Shebang နဲ့ executable** — script file ရဲ့ ပထမဆုံးကြောင်းက `#!/bin/bash` (shebang) — \"ဒီ file ကို bash နဲ့ run ပါ\" လို့ OS ကို ပြောတာ။ File ဆောက်ပြီးရင် `chmod +x script.sh` နဲ့ executable လုပ်ရတယ် (Week 4 permissions)၊ ပြီးမှ `./script.sh` လို့ run လို့ရတယ်။ `./` က လက်ရှိ folder ထဲက file လို့ အတိအကျ ညွှန်းတာ — လုံခြုံရေးအတွက် လက်ရှိ folder က PATH ထဲ မပါဘူး။",
+        "**Variable** — `name=\"William\"` လို့ သတ်မှတ်ပြီး `$name` လို့ သုံးတယ်။ သတိထားရမှာက **= ရဲ့ ဘေးမှာ space မပါရ** — `name = \"William\"` ဆိုရင် error ပြမယ် (bash က command လို့ ထင်သွားတာ)။ Variable သုံးတဲ့အခါ **double quote နဲ့ ဝိုင်းပါ** — `\"$name\"`။ Quote မပါရင် space ပါတဲ့ တန်ဖိုးက စကားလုံး အများကြီး ကွဲသွားပြီး bug ဖြစ်တယ်။ ဒါက bash bug အဖြစ်အများဆုံးပဲ။",
+        "**Command output ကို variable ထဲ ထည့်ခြင်း** — `today=$(date +%F)` ဆိုရင် date command ရဲ့ output (ရက်စွဲ) က today ထဲ ဝင်သွားတယ်။ Backup file နာမည်မှာ ရက်စွဲ ထည့်ဖို့ ဒါကို သုံးမယ် (Module 5 lab)။ `$1`, `$2` က script ကို ပေးလိုက်တဲ့ argument တွေ — `./backup.sh /etc/nginx` ဆိုရင် `$1` က `/etc/nginx`။",
+        "**Script ရေးတဲ့ အလေ့အကျင့်ကောင်း** — ၁) အပေါ်မှာ comment နဲ့ script က ဘာလုပ်လဲ ရေးပါ (`#` နဲ့ စတဲ့ ကြောင်း)၊ ၂) variable နာမည် ရှင်းရှင်းပေးပါ၊ ၃) ပထမဆုံး version ကို အသေးဆုံး လုပ်ပြီး စမ်းပါ၊ ပြီးမှ ဖြည်းဖြည်း ထည့်ပါ၊ ၄) ဖျက်တဲ့ command (`rm`) ပါရင် အထူး သတိထားပါ — variable အလွတ်ဖြစ်နေရင် `rm -rf /` လို ဒုက္ခ ဖြစ်နိုင်တယ်။"
+      ],
+      "realLife": "Real life case — admin က backup command တွေကို နေ့တိုင်း လက်နဲ့ ရိုက်နေတယ်။ တစ်ရက် မေ့သွားပြီး အဲဒီနေ့မှာပဲ server ပြဿနာ ဖြစ်တယ်။ Script ရေးပြီး cron နဲ့ အလိုအလျောက် run ခိုင်းထားရင် မေ့စရာ မရှိတော့ဘူး။ ဒီအပတ်ရဲ့ ရည်ရွယ်ချက်က အဲဒါပဲ — ထပ်ခါထပ်ခါ အလုပ်ကို စက်ကို လွှဲပေးတာ။",
+      "commands": [
+        {
+          "cmd": "nano hello.sh",
+          "explain": "Script file ဆောက်ပြီး editor ဖွင့်တယ်။ ပထမကြောင်းမှာ `#!/bin/bash`၊ ဒုတိယကြောင်းမှာ `echo \"Hello, $USER\"` ရေးပါ။ Ctrl+O save, Ctrl+X ထွက်။ Common failure: shebang မေ့ရင် script က ဘယ် shell နဲ့ run ရမလဲ မသိဘဲ error ပြနိုင်တယ်။",
+          "parts": [
+            {
+              "text": "nano",
+              "label": "text editor"
+            },
+            {
+              "text": "hello.sh",
+              "label": "script file နာမည်"
+            }
+          ]
+        },
+        {
+          "cmd": "chmod +x hello.sh",
+          "explain": "Script ကို executable လုပ်တယ်။ Expected output: ဘာမှ မပြဘူး — `ls -l hello.sh` မှာ x ပါလာရမယ်။ Common failure: ဒါ မလုပ်ရင် `./hello.sh` run တဲ့အခါ `Permission denied` ပြမယ်။",
+          "parts": [
+            {
+              "text": "chmod +x",
+              "label": "executable အခွင့် ပေးပါ"
+            },
+            {
+              "text": "hello.sh",
+              "label": "script file"
+            }
+          ]
+        },
+        {
+          "cmd": "./hello.sh",
+          "explain": "Script ကို run တယ်။ Expected output: `Hello, root` (ဒါမှမဟုတ် ကိုယ့် user နာမည်)။ Common failure: `./` မပါဘဲ `hello.sh` ပဲ ရိုက်ရင် `command not found` ပြမယ် — လက်ရှိ folder က PATH ထဲ မပါလို့။",
+          "parts": [
+            {
+              "text": "./",
+              "label": "လက်ရှိ folder ထဲက"
+            },
+            {
+              "text": "hello.sh",
+              "label": "run မယ့် script"
+            }
+          ]
+        },
+        {
+          "cmd": "name=\"William\" && echo \"Hello, $name\"",
+          "explain": "Variable သတ်မှတ်ပြီး သုံးပြတယ်။ Expected output: `Hello, William`။ Common failure: `name = \"William\"` လို့ space ထည့်ရင် error ပြမယ် — = ဘေးမှာ space မပါရ။ Double quote မပါရင် space ပါတဲ့ တန်ဖိုးမှာ bug ဖြစ်တတ်တယ်။",
+          "parts": [
+            {
+              "text": "name=\"William\"",
+              "label": "variable သတ်မှတ်ပါ (space မပါ)"
+            },
+            {
+              "text": "echo \"Hello, $name\"",
+              "label": "variable ကို quote နဲ့ သုံးပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "today=$(date +%F) && echo $today",
+          "explain": "ဒီနေ့ရက်စွဲကို variable ထဲ ထည့်ပြီး ပြတယ်။ Expected output: `2027-04-12` လို ရက်စွဲ။ Backup file နာမည်အတွက် ဒီနည်းကို သုံးမယ်။ Common failure: `$(...)` အစား ကွင်းစကွင်းပိတ် မှားရင် error ပြမယ်။",
+          "parts": [
+            {
+              "text": "today=$(date +%F)",
+              "label": "date output ကို variable ထဲ ထည့်ပါ"
+            },
+            {
+              "text": "echo $today",
+              "label": "တန်ဖိုး ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Script ပထမကြောင်းက #!/bin/bash က ဘာလဲ?",
+          "options": [
+            "Comment သက်သက်",
+            "Shebang — ဒီ file ကို bash နဲ့ run ပါလို့ OS ကို ပြောတာ",
+            "Password",
+            "Version နံပါတ်"
+          ],
+          "answer": 1,
+          "explain": "Shebang မပါရင် ဘယ် shell နဲ့ run ရမလဲ မသိဘဲ ပြဿနာ ဖြစ်နိုင်တယ်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "name = \"William\" လို့ space ထည့်ပြီး ရေးရင်?",
+          "options": [
+            "အလုပ်လုပ်တယ်",
+            "Error ပြမယ် — = ဘေးမှာ space မပါရ",
+            "Variable က space ပါသွားတယ်",
+            "နှေးသွားတယ်"
+          ],
+          "answer": 1,
+          "explain": "Bash က command လို့ ထင်သွားတယ်။ Variable သတ်မှတ်ရင် space လုံးဝ မထည့်ရ။"
+        },
+        {
+          "id": "m1q3",
+          "question": "./hello.sh မှာ ./ က ဘာကြောင့် လိုတာလဲ?",
+          "options": [
+            "အလှဆင်တာ",
+            "လက်ရှိ folder ထဲက file လို့ အတိအကျ ညွှန်းတာ — လက်ရှိ folder က PATH ထဲ မပါလို့",
+            "Permission အတွက်",
+            "Speed အတွက်"
+          ],
+          "answer": 1,
+          "explain": "လုံခြုံရေးအတွက် လက်ရှိ folder က PATH ထဲ မပါဘူး။ ./ နဲ့ အတိအကျ ညွှန်းရတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-if-loops-exit-codes",
+      "title": "Module 2 — Decisions and Loops: if, for, Exit Codes",
+      "theory": [
+        "**Exit code** — command တိုင်းက ပြီးသွားရင် နံပါတ်တစ်ခု ပြန်ပေးတယ်။ **0 = အောင်မြင်တယ်၊ 0 မဟုတ်တာ = ပျက်တယ်**။ `$?` က နောက်ဆုံး command ရဲ့ exit code။ Script ထဲမှာ ဒါကို စစ်ပြီး ဆုံးဖြတ်ချက်ချတယ်။ `&&` (အောင်မြင်မှ ဆက်လုပ်) နဲ့ `||` (ပျက်မှ ဆက်လုပ်) ကလည်း exit code အပေါ် အလုပ်လုပ်တာ — Week 12 ကနေ သုံးနေတာ ဒါပဲ။",
+        "**if — ဆုံးဖြတ်ချက်** — ပုံစံက `if [ condition ]; then ... fi`။ ဥပမာ file ရှိလား စစ်တာ — `if [ -f /etc/nginx/nginx.conf ]; then echo \"exists\"; fi`။ `-f` က file ရှိလား၊ `-d` က folder ရှိလား၊ `-z \"$var\"` က variable အလွတ်လား။ `[` ရဲ့ ဘေးမှာ **space ပါရမယ်** — `[-f file]` ဆိုရင် error။ ဒါက bash မှာ အမှားအများဆုံး နေရာပဲ။",
+        "**for loop — ထပ်ခါထပ်ခါ** — `for f in a.txt b.txt c.txt; do echo \"$f\"; done` ဆိုရင် file တစ်ခုချင်းစီအတွက် echo run တယ်။ Server အများကြီးကို ping စစ်တာ၊ folder ထဲက file အကုန် backup လုပ်တာ စတဲ့ အလုပ်တွေမှာ သုံးတယ်။ Loop ထဲက variable ကို quote နဲ့ ဝိုင်းဖို့ မမေ့ပါနဲ့။",
+        "**`set -euo pipefail` — script ကို တင်းကျပ်စေတာ** — script အပေါ်ပိုင်းမှာ ဒီတစ်ကြောင်း ထည့်ထားရင် — `-e` က command တစ်ခု ပျက်ရင် script တန်းရပ်တယ် (ပျက်နေတာကို ဆက်မလုပ်ဘူး)၊ `-u` က မသတ်မှတ်ထားတဲ့ variable သုံးရင် error ပြတယ် (စာလုံးပေါင်း မှားတာ ဖမ်းမိတယ်)၊ `pipefail` က pipe ထဲက တစ်ခု ပျက်ရင် တစ်ခုလုံး ပျက်တယ်လို့ သတ်မှတ်တယ်။ Production script တိုင်းမှာ ထည့်သင့်တဲ့ တစ်ကြောင်းပဲ။",
+        "**Error ကိုင်တွယ်ခြင်း** — script က ပျက်ရင် ဘာဖြစ်ခဲ့လဲ သိရအောင် message ထုတ်ပါ — `echo \"Backup failed\" >&2` (`>&2` က error output ဘက် ပို့တာ)။ ပြီးရင် `exit 1` နဲ့ ပျက်တယ်လို့ အသိပေးပြီး ထွက်ပါ။ Cron က run တဲ့ script ဆိုရင် log ထဲ ရေးထားမှ နောက်မှ စစ်လို့ရမယ် (Module 3)။ တိတ်တိတ်လေး ပျက်နေတဲ့ script က အန္တရာယ်အရှိဆုံးပဲ — backup script ပျက်နေတာ ၃ လ မသိခဲ့တဲ့ Week 13 case လိုပဲ။"
+      ],
+      "realLife": "Real life case — backup script က disk ပြည့်လို့ ပျက်သွားပေမယ့် script က ဆက်� run ပြီး \"Backup done\" လို့ လိမ်ပြောနေတယ် (exit code မစစ်လို့)။ `set -e` ပါခဲ့ရင် ပျက်တာနဲ့ တန်းရပ်ပြီး log မှာ error မြင်ရမှာ။ Script က အောင်မြင်တယ်လို့ ပြောတိုင်း မယုံပါနဲ့ — exit code နဲ့ log ကို စစ်ပါ။",
+      "commands": [
+        {
+          "cmd": "ls /nonexistent; echo $?",
+          "explain": "မရှိတဲ့ folder ကို ls လုပ်ပြီး exit code ကြည့်တယ်။ Expected output: error စာကြောင်းနဲ့ `2` လို 0 မဟုတ်တဲ့ နံပါတ်။ အောင်မြင်တဲ့ command ဆိုရင် `0` ထွက်မယ်။ Common failure: `$?` ကို တခြား command run ပြီးမှ ကြည့်ရင် အဲဒီ command ရဲ့ code ဖြစ်သွားမယ် — ချက်ချင်း ကြည့်ရတယ်။",
+          "parts": [
+            {
+              "text": "ls /nonexistent",
+              "label": "မရှိတဲ့နေရာကို ls (ပျက်မယ်)"
+            },
+            {
+              "text": "; echo $?",
+              "label": "exit code ပြပါ (0=အောင်မြင်)"
+            }
+          ]
+        },
+        {
+          "cmd": "if [ -f /etc/hosts ]; then echo \"exists\"; fi",
+          "explain": "File ရှိလား စစ်ပြီး ရှိရင် exists လို့ ပြတယ်။ Expected output: `exists`။ Common failure: `[` ဘေးမှာ space မေ့ရင် error ပြမယ် — `[ -f file ]` လို့ space ပါရမယ်။",
+          "parts": [
+            {
+              "text": "if [ -f /etc/hosts ]",
+              "label": "file ရှိလား စစ်ပါ (space သတိထား)"
+            },
+            {
+              "text": "then echo \"exists\"; fi",
+              "label": "ရှိရင် ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "for f in a.txt b.txt c.txt; do echo \"File: $f\"; done",
+          "explain": "File နာမည်သုံးခုကို တစ်ခုချင်း echo ပြတယ်။ Expected output: `File: a.txt` စတဲ့ သုံးကြောင်း။ Common failure: `do`/`done` မေ့ရင် bash က ဆက်စောင့်နေမယ် — Ctrl+C နဲ့ ရပ်ပြီး ပြန်ရေးပါ။",
+          "parts": [
+            {
+              "text": "for f in a.txt b.txt c.txt",
+              "label": "စာရင်းထဲက တစ်ခုချင်း ယူပါ"
+            },
+            {
+              "text": "do echo \"File: $f\"; done",
+              "label": "တစ်ခုချင်းအတွက် run ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "head -5 backup.sh",
+          "explain": "Script အပေါ်ပိုင်း ၅ ကြောင်း ကြည့်တယ် — shebang နဲ့ `set -euo pipefail` ပါလား စစ်ဖို့။ Expected output: `#!/bin/bash` နဲ့ စတဲ့ ကြောင်းတွေ။ Common failure: file မရှိရင် error — script ဆောက်ပြီးမှ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "head -5",
+              "label": "အပေါ်ဆုံး ၅ ကြောင်း ပြပါ"
+            },
+            {
+              "text": "backup.sh",
+              "label": "script file"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Exit code 0 က ဘာအဓိပ္ပာယ်လဲ?",
+          "options": [
+            "ပျက်တယ်",
+            "အောင်မြင်တယ် — 0 မဟုတ်တာက ပျက်တာ",
+            "စောင့်နေတယ်",
+            "Permission မရှိ"
+          ],
+          "answer": 1,
+          "explain": "$? က နောက်ဆုံး command ရဲ့ exit code။ && နဲ့ || က ဒီအပေါ် အလုပ်လုပ်တယ်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "set -euo pipefail က ဘာလုပ်ပေးတာလဲ?",
+          "options": [
+            "Script မြန်စေတယ်",
+            "Command ပျက်ရင် တန်းရပ်၊ မသတ်မှတ်တဲ့ variable သုံးရင် error ပြ — တိတ်တိတ်လေး ပျက်တာ ကာကွယ်တယ်",
+            "အရောင် ထည့်တယ်",
+            "Backup လုပ်တယ်"
+          ],
+          "answer": 1,
+          "explain": "Production script တိုင်းမှာ ထည့်သင့်တဲ့ တစ်ကြောင်းပဲ။"
+        }
+      ]
+    },
+    {
+      "id": "m3-cron",
+      "title": "Module 3 — Cron: Scheduling Jobs by the Clock",
+      "theory": [
+        "**Cron ဆိုတာ** — သတ်မှတ်ထားတဲ့ အချိန်မှာ command/script ကို အလိုအလျောက် run ပေးတဲ့ စနစ်။ Backup နေ့တိုင်း ည ၂ နာရီ၊ log ရှင်းတာ အပတ်စဉ်၊ DNS update ၅ မိနစ်တစ်ခါ — ဒါတွေက cron အလုပ်တွေ။ `crontab -e` နဲ့ ကိုယ့် schedule ကို ပြင်တယ် (ပထမဆုံးအကြိမ် editor ရွေးခိုင်းရင် nano ရွေးပါ)၊ `crontab -l` နဲ့ စာရင်း ကြည့်တယ်။",
+        "**Schedule ပုံစံ — နံပါတ် ၅ လုံး** — `minute hour day-of-month month day-of-week command`။ ဥပမာ `0 2 * * * /home/user/backup.sh` = နေ့တိုင်း ည ၂:၀၀ မှာ backup run။ `*/5 * * * *` = ၅ မိနစ်တစ်ခါ။ `0 3 * * 0` = တနင်္ဂနွေ မနက် ၃:၀၀။ `*` က \"တိုင်း\" (every) လို့ အဓိပ္ပာယ်ရတယ်။ အစဉ်ကို မှတ်ပါ — **မိနစ်၊ နာရီ၊ ရက်၊ လ၊ ရက်သတ္တပတ်နေ့**။ မှားရေးရင် မှားတဲ့ အချိန်မှာ run မယ် — ဥပမာ `2 0 * * *` က ည ၂ နာရီ မဟုတ်ဘူး၊ မနက် ၀:၀၂ ပဲ။",
+        "**Cron ရဲ့ ပတ်ဝန်းကျင် ကန့်သတ်ချက်** — cron က run တဲ့ script က terminal ကနေ run တာနဲ့ မတူဘူး — PATH က အကန့်အသတ် ရှိတယ် (command တွေ မတွေ့တတ်ဘူး)၊ လက်ရှိ folder က home folder ဖြစ်တယ်၊ env variable တွေ မပါဘူး။ ဒါကြောင့် cron script ထဲမှာ **absolute path သုံးပါ** (`/usr/bin/tar` လိုမျိုး ဒါမှမဟုတ် script အပေါ်မှာ PATH သတ်မှတ်ပါ)၊ file path တွေကိုလည်း အပြည့်အစုံ ရေးပါ။ \"Terminal မှာ ရတယ်၊ cron မှာ မရဘူး\" ရဲ့ အကြောင်းရင်း အများစုက ဒါပဲ — Exam case 2။",
+        "**Log ထားခြင်း** — cron job ရဲ့ output ကို file ထဲ ပို့ထားပါ — `0 2 * * * /home/user/backup.sh >> /home/user/backup.log 2>&1` (`>>` က ထပ်ထည့်၊ `2>&1` က error ကိုပါ အဲဒီ file ထဲ ပို့)။ Log မထားရင် job ပျက်နေတာ သိစရာ နည်းလမ်း မရှိဘူး — တိတ်တိတ်လေး ပျက်နေမယ်။ Cron service ကိုယ်တိုင် run နေလား `systemctl status cron` နဲ့ စစ်လို့ရတယ်။",
+        "**Custom DNS job ကို ကိုယ်တိုင် ပြန်ရေးခြင်း** — dynamic DNS update script ပုံစံက ဒီလိုမျိုး — လက်ရှိ public IP ကို ယူ (`curl -s https://api.ipify.org` လို service ကနေ)၊ DNS provider ရဲ့ API ကို token နဲ့ update လုပ်၊ ရလဒ်ကို log ထဲ ရေး။ Token က **secret** — script ထဲ တိုက်ရိုက် မရေးဘဲ env file ကနေ ဖတ်ပါ (Week 14)၊ script ကို chmod 700 လုပ်ထားပါ။ Cron နဲ့ ၅ မိနစ်တစ်ခါ run ခိုင်းထားရင် IP ပြောင်းတိုင်း DNS က အလိုအလျောက် လိုက်ပြောင်းတယ်။ ဒီအပတ်မှာ ပုံစံကို နားလည်ရုံပဲ — တကယ့် token ကို lab script ထဲ လုံးဝ မထည့်ပါနဲ့။"
+      ],
+      "realLife": "Real life case — backup cron job က ၃ လ run မနေဘူး၊ error လည်း မပြဘူး။ စစ်ကြည့်တော့ crontab ထဲက script path က relative path ဖြစ်နေပြီး cron ရဲ့ လက်ရှိ folder က မတူလို့ file မတွေ့တာ၊ log လည်း မထားလို့ ဘယ်သူမှ မသိတာ။ Absolute path + log ထားခဲ့ရင် ပထမနေ့မှာပဲ သိမှာ။ Exam case 1 က ဒါပဲ။",
+      "commands": [
+        {
+          "cmd": "crontab -l",
+          "explain": "ကိုယ့် cron schedule စာရင်း ပြတယ်။ Expected output: schedule ကြောင်းတွေ ဒါမှမဟုတ် `no crontab for root` (မရှိသေးတာ)။ Common failure: မရှိတာက error မဟုတ်ဘူး — `crontab -e` နဲ့ ဆောက်ရမယ်။",
+          "parts": [
+            {
+              "text": "crontab",
+              "label": "cron schedule စီမံတဲ့ command"
+            },
+            {
+              "text": "-l",
+              "label": "စာရင်း ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "crontab -e",
+          "explain": "Cron schedule ကို editor နဲ့ ဖွင့်ပြင်တယ်။ ပထမဆုံးအကြိမ် editor ရွေးခိုင်းရင် nano ရွေးပါ။ ကြောင်းတစ်ကြောင်း ထည့်ပြီး save လုပ်ပါ — ဥပမာ `0 2 * * * /home/user/backup.sh >> /home/user/backup.log 2>&1`။ Common failure: schedule ပုံစံ မှားရင် save လုပ်တဲ့အခါ error ပြပြီး ပြင်ခိုင်းမယ်။",
+          "parts": [
+            {
+              "text": "crontab",
+              "label": "cron schedule"
+            },
+            {
+              "text": "-e",
+              "label": "editor နဲ့ ပြင်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "systemctl status cron",
+          "explain": "Cron service run နေလား စစ်တယ်။ Expected output: `Active: active (running)`။ Common failure: service နာမည်က distro အလိုက် `cron` ဒါမှမဟုတ် `crond`။ မစရင် job တွေ တစ်ခုမှ မ� run ဘူး။",
+          "parts": [
+            {
+              "text": "systemctl status",
+              "label": "service အခြေအနေ"
+            },
+            {
+              "text": "cron",
+              "label": "cron service"
+            }
+          ]
+        },
+        {
+          "cmd": "tail -20 ~/backup.log",
+          "explain": "Backup log ရဲ့ နောက်ဆုံး ၂၀ ကြောင်း ကြည့်တယ် — cron job အောင်မြင်လား စစ်တာ။ Expected output: ရက်စွဲနဲ့ အောင်မြင်/ပျက် စာကြောင်းတွေ။ Common failure: file မရှိရင် job က တစ်ခါမှ မ� run သေးတာ ဒါမှမဟုတ် log path မှားနေတာ။",
+          "parts": [
+            {
+              "text": "tail -20",
+              "label": "နောက်ဆုံး ၂၀ ကြောင်း ပြပါ"
+            },
+            {
+              "text": "~/backup.log",
+              "label": "backup log file"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "0 2 * * * ဆိုတဲ့ cron schedule က ဘယ်အချိန် run မလဲ?",
+          "options": [
+            "၂ မိနစ်တစ်ခါ",
+            "နေ့တိုင်း ည ၂:၀၀",
+            "လ ၂ ရက်နေ့",
+            "၂ နာရီတစ်ခါ"
+          ],
+          "answer": 1,
+          "explain": "အစဉ်က မိနစ်၊ နာရီ၊ ရက်၊ လ၊ ရက်သတ္တပတ်နေ့။ 0 မိနစ်၊ 2 နာရီ = ည ၂:၀၀။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Terminal မှာ ရတဲ့ script က cron မှာ မရဘူး။ အဖြစ်အများဆုံး အကြောင်းရင်းက?",
+          "options": [
+            "Cron ပျက်နေတာ",
+            "PATH ကန့်သတ်ချက်နဲ့ လက်ရှိ folder မတူတာ — absolute path သုံးရမယ်",
+            "RAM မလောက်တာ",
+            "Permission"
+          ],
+          "answer": 1,
+          "explain": "Cron ပတ်ဝန်းကျင်က terminal နဲ့ မတူဘူး။ Absolute path + log ထားပါ။"
+        },
+        {
+          "id": "m3q3",
+          "question": "Cron job နောက်မှာ >> log 2>&1 ထည့်တာ ဘာကြောင့်လဲ?",
+          "options": [
+            "မြန်အောင်",
+            "Output နဲ့ error ကို log file ထဲ သိမ်းဖို့ — မထားရင် ပျက်နေတာ မသိဘူး",
+            "အရောင်အတွက်",
+            "Backup အတွက်"
+          ],
+          "answer": 1,
+          "explain": "Log မရှိတဲ့ cron job က တိတ်တိတ်လေး ပျက်နေနိုင်တယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m4-github-actions-intro",
+      "title": "Module 4 — GitHub Actions Intro: Automation on Every Push",
+      "theory": [
+        "**GitHub Actions ဆိုတာ** — GitHub repo ထဲ code push လုပ်တိုင်း (ဒါမှမဟုတ် schedule အတိုင်း) အလိုအလျောက် အလုပ်လုပ်ပေးတဲ့ စနစ်။ Test run တာ၊ build လုပ်တာ၊ deploy လုပ်တာ စတာတွေကို GitHub ရဲ့ server (runner) ပေါ်မှာ run ပေးတယ် — ကိုယ့်စက် မလိုဘူး။ William ရဲ့ learning website က Workers Builds နဲ့ auto-deploy ဖြစ်နေတာက ဒီအယူအဆပဲ — push လုပ်ရင် အလိုအလျောက် တက်သွားတာ။",
+        "**Workflow file** — repo ထဲက `.github/workflows/` folder ထဲမှာ YAML file တစ်ခု ထားတယ်။ ဖွဲ့စည်းပုံက — `name:` (workflow နာမည်), `on: push` (ဘယ်အချိန် run မလဲ), `jobs:` အောက်မှာ job တွေ၊ job ထဲမှာ `runs-on: ubuntu-latest` (ဘယ် runner), `steps:` အောက်မှာ အဆင့်တွေ — `uses: actions/checkout@v4` (code ကို ချယူ), `run: echo \"Hello\"` (command run)။ YAML indent က compose လိုပဲ space ၂ ခု၊ tab မသုံးရ။",
+        "**Secret ကိုင်တွယ်ခြင်း** — workflow ထဲမှာ password/token လိုရင် repo ရဲ့ Settings → Secrets ထဲမှာ ထည့်ထားပြီး `${{ secrets.MY_TOKEN }}` လို့ သုံးတယ်။ **Workflow file ထဲ secret တိုက်ရိုက် လုံးဝ မရေးရ** — repo ကို မြင်ရတဲ့သူတိုင်း မြင်ရမယ် (Week 14 စည်းကမ်း)။ Log ထဲမှာ secret ပေါ်လာရင် GitHub က အလိုအလျောက် ဖုံးပေးပေမယ့် ကိုယ်တိုင် echo မလုပ်ပါနဲ့။",
+        "**ကုန်ကျစရိတ် သတိပေးချက်** — public repo တွေအတွက် Actions က အခမဲ့ အများကြီး ရတယ်၊ private repo အတွက် လစဉ် အခမဲ့ minute အကန့်အသတ် ရှိပြီး ကျော်ရင် ပိုက်ဆံ ကောက်နိုင်တယ်။ Workflow ကို အဆုံးမရှိ loop ဖြစ်အောင် မလုပ်ပါနဲ့၊ schedule ကို အရမ်းစိပ်စိပ် မထားပါနဲ့။ စမ်းသပ်ဖို့က ကိုယ့် linux-notes repo (private) မှာ echo တစ်ကြောင်းတည်းနဲ့ စပါ — minute သိပ်မကုန်ဘူး။",
+        "**Cron vs Actions** — cron က ကိုယ့် server ပေါ်မှာ run တယ် (server ကျရင် job လည်း ကျတယ်)။ Actions က GitHub server ပေါ်မှာ run တယ် (ကိုယ့် server ကျလည်း run နေမယ် — ဒါကြောင့် uptime check လိုမျိုးအတွက် ကောင်းတယ်)။ Backup လို server data နဲ့ ထိတဲ့ အလုပ်က cron၊ code test/build/deploy က Actions — အလုပ်အလိုက် ရွေးပါ။"
+      ],
+      "realLife": "Real life case — developer က code push လုပ်တိုင်း test ကို လက်နဲ့ run နေတယ်၊ တစ်ခါမေ့ပြီး bug ပါတဲ့ code က production ရောက်သွားတယ်။ Actions နဲ့ push တိုင်း test အလိုအလျောက် run ခိုင်းထားရင် bug က push လုပ်တာနဲ့ တန်းပေါ်တယ်။ Automation ရဲ့ တန်ဖိုးက မေ့တတ်တဲ့ လူ့အစား စက်ကို စစ်ခိုင်းတာပဲ။",
+      "commands": [
+        {
+          "cmd": "mkdir -p .github/workflows",
+          "explain": "ကိုယ့်စက် (own computer) ရဲ့ repo folder ထဲမှာ workflow folder ဆောက်တယ်။ Expected output: ဘာမှ မပြဘူး။ Common failure: repo folder မဟုတ်တဲ့နေရာမှာ ဆောက်မိရင် GitHub က မမြင်ဘူး — `git status` နဲ့ repo ထဲမှာ ရှိလား စစ်ပါ။",
+          "parts": [
+            {
+              "text": "mkdir -p",
+              "label": "folder အဆင့်ဆင့် ဆောက်ပါ"
+            },
+            {
+              "text": ".github/workflows",
+              "label": "workflow folder path"
+            }
+          ]
+        },
+        {
+          "cmd": "nano .github/workflows/hello.yml",
+          "explain": "Workflow file ရေးတယ် — notes ထဲက ပုံစံအတိုင်း (name/on/jobs/steps)။ Secret လုံးဝ မထည့်ရ။ Common failure: YAML indent မှားရင် GitHub က workflow ကို မစဘဲ error ပြမယ် — Actions tab မှာ ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "nano",
+              "label": "text editor"
+            },
+            {
+              "text": ".github/workflows/hello.yml",
+              "label": "workflow file"
+            }
+          ]
+        },
+        {
+          "cmd": "git add .github/workflows/hello.yml && git commit -m \"add hello workflow\" && git push",
+          "explain": "Workflow ကို commit + push လုပ်တယ် — push လုပ်တာနဲ့ GitHub က workflow ကို အလိုအလျောက် စမယ်။ Expected output: push အောင်မြင်တဲ့ စာကြောင်းတွေ။ ပြီးရင် GitHub website ရဲ့ Actions tab မှာ run နေတာ ကြည့်ပါ။ Common failure: push မလုပ်ရင် workflow က မ� run ဘူး — file က ကိုယ့်စက်မှာပဲ ရှိနေသေးတာ။",
+          "parts": [
+            {
+              "text": "git add ... && git commit",
+              "label": "workflow file ကို commit လုပ်ပါ"
+            },
+            {
+              "text": "git push",
+              "label": "GitHub ကို တင်ပါ — workflow စမယ်"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "GitHub Actions workflow file က ဘယ်မှာ ထားရတာလဲ?",
+          "options": [
+            "Repo root မှာ",
+            ".github/workflows/ folder ထဲမှာ YAML file အဖြစ်",
+            "README ထဲမှာ",
+            "Settings ထဲမှာ"
+          ],
+          "answer": 1,
+          "explain": "on: push လို့ ရေးထားရင် push တိုင်း အလိုအလျောက် run တယ်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Workflow ထဲမှာ token လိုရင် ဘယ်လို ထားရမလဲ?",
+          "options": [
+            "File ထဲ တိုက်ရိုက် ရေး",
+            "Repo Settings → Secrets ထဲ ထည့်ပြီး secrets. နာမည်နဲ့ သုံး",
+            "Comment ထဲ ရေး",
+            "README ထဲ ရေး"
+          ],
+          "answer": 1,
+          "explain": "Week 14 စည်းကမ်း — secret ကို code/file ထဲ လုံးဝ မရေးရ။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: A Daily Backup Script on Cron",
+      "theory": [
+        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ Week 13 backup + ဒီအပတ် script/cron ကို ပေါင်းမယ် — backup script ရေးပြီး cron နဲ့ နေ့တိုင်း run အောင် လုပ်မယ်။ အရေးကြီးဆုံး စည်းကမ်း — **cron ထဲ မထည့်ခင် script ကို လက်နဲ့ အရင် run ပြီး အောင်မြင်တာ အတည်ပြုပါ**။ လက်နဲ့ မရတဲ့ script က cron မှာလည်း မရဘူး၊ ဒါပေမယ့် cron မှာ error မြင်ရခက်တယ်။",
+        "Script ပုံစံ (notes ထဲမှာ အပြည့်) — shebang၊ `set -euo pipefail`၊ ရက်စွဲ variable၊ tar နဲ့ backup (absolute path တွေ သုံး)၊ အောင်မြင်ရင် log ထဲ ရက်စွဲနဲ့ ရေး၊ ဟောင်းတဲ့ backup ရှင်း (`find ... -mtime +7 -delete` — ၇ ရက်ထက် ဟောင်းတာ ဖျက်၊ **ဒီ command ကို သတိထားပါ**၊ path မှားရင် တခြားဟာ ဖျက်မိမယ်)။ Backup လုပ်မယ့်ဟာက lab ရဲ့ test-data ဒါမှမဟုတ် /etc/ssh လို သေးတာပဲ ရွေးပါ။",
+        "Cron ထည့်ခြင်း — စမ်းသပ်ဖို့ အရင် ၂ မိနစ်အတွင်း run မယ့် schedule နဲ့ စမ်းပါ (ဥပမာ လက်ရှိမိနစ် + ၂)၊ log ထဲ ရောက်လား စောင့်ကြည့်ပါ၊ အောင်မြင်မှ နေ့တိုင်း ည ၂:၀၀ (`0 2 * * *`) ကို ပြောင်းပါ။ ဒါက cron စမ်းတဲ့ မှန်တဲ့နည်းပဲ — မနက်ဖြန်အထိ စောင့်ပြီး ရမရ မသိတဲ့ အခြေအနေ မလုပ်ပါနဲ့။",
+        "Lab ပြီးရင် script ကို (secret မပါ) linux-notes repo ထဲ ထည့်ပြီး မှတ်တမ်းနဲ့အတူ commit + push လုပ်ပါ။ GitHub Actions အပိုင်းအတွက် hello workflow ကို linux-notes repo မှာ စမ်းပြီး Actions tab မှာ အောင်မြင်တာ ကြည့်ပါ — private repo minute ကို သတိထားပါ၊ echo တစ်ကြောင်းက မကုန်သလောက်ပဲ။"
+      ],
+      "realLife": "Real life case — ဒီ lab က production backup စနစ်ရဲ့ အသေးစား ပုံစံပဲ — script + cron + log + ဟောင်းတာ ရှင်း။ ဒီပုံစံကို ကျွမ်းရင် server တိုင်းမှာ backup automation တင်နိုင်တယ်။ ကွာခြားချက်က production မှာ backup ကို offsite ကူးတာနဲ့ restore စမ်းတာ ထပ်ပါမယ် (Week 13)။",
+      "commands": [
+        {
+          "cmd": "nano ~/backup.sh",
+          "explain": "အဆင့် ၁ — lab server မှာ backup script ရေးပါ (notes ထဲက ပုံစံအတိုင်း — shebang, set -euo pipefail, absolute path တွေ)။ Common failure: relative path သုံးမိရင် cron မှာ ပျက်မယ် — path အကုန် အပြည့်အစုံ ရေးပါ။",
+          "parts": [
+            {
+              "text": "nano",
+              "label": "text editor"
+            },
+            {
+              "text": "~/backup.sh",
+              "label": "backup script file"
+            }
+          ]
+        },
+        {
+          "cmd": "chmod +x ~/backup.sh && ~/backup.sh",
+          "explain": "အဆင့် ၂ — executable လုပ်ပြီး လက်နဲ့ အရင် run စမ်းပါ။ Expected output: script က ထုတ်တဲ့ စာကြောင်းတွေ၊ backup file ဆောက်ပြီးသား ဖြစ်ရမယ် (`ls -lh ~/backups/` နဲ့ စစ်ပါ)။ Common failure: error ပြရင် cron ထဲ မထည့်သေးဘဲ အရင် ပြင်ပါ — ဒါက စည်းကမ်းပဲ။",
+          "parts": [
+            {
+              "text": "chmod +x ~/backup.sh",
+              "label": "executable လုပ်ပါ"
+            },
+            {
+              "text": "&& ~/backup.sh",
+              "label": "လက်နဲ့ run စမ်းပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "crontab -e",
+          "explain": "အဆင့် ၃ — cron schedule ထည့်ပါ။ အရင် ၂ မိနစ်အတွင်း run မယ့် အချိန်နဲ့ စမ်းပါ (ဥပမာ အခု 14:30 ဆိုရင် `32 14 * * * /root/backup.sh >> /root/backup.log 2>&1` — path က ကိုယ့် home အလိုက် ပြင်ပါ)။ Common failure: path မှားရင် တိတ်တိတ်လေး ပျက်မယ် — log ကို စောင့်ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "crontab -e",
+              "label": "cron schedule ပြင်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "tail -f ~/backup.log",
+          "explain": "အဆင့် ၄ — log ကို live စောင့်ကြည့်ပါ (Ctrl+C နဲ့ ထွက်)။ သတ်မှတ်ချိန် ရောက်ရင် backup အောင်မြင်တဲ့ စာကြောင်း ပေါ်လာရမယ်။ Common failure: ဘာမှ မပေါ်ရင် schedule အချိန် မှားတာ၊ path မှားတာ၊ cron service မစတာ — အစဉ်လိုက် စစ်ပါ (exam case 1)။",
+          "parts": [
+            {
+              "text": "tail -f",
+              "label": "log ကို live လိုက်ကြည့်ပါ"
+            },
+            {
+              "text": "~/backup.log",
+              "label": "backup log"
+            }
+          ]
+        },
+        {
+          "cmd": "crontab -l",
+          "explain": "အဆင့် ၅ — စမ်းတာ အောင်မြင်ရင် schedule ကို နေ့တိုင်း ည ၂:၀၀ (`0 2 * * * ...`) ကို ပြင်ပြီး စာရင်း အတည်ပြုပါ။ Expected output: ကိုယ့် schedule ကြောင်း။ Common failure: စမ်းတဲ့ schedule ကို မပြင်ဘဲ ထားခဲ့ရင် နေ့တိုင်း အချိန်မှားမှာ run နေမယ်။",
+          "parts": [
+            {
+              "text": "crontab -l",
+              "label": "schedule စာရင်း အတည်ပြုပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Script ကို cron ထဲ ထည့်မလုပ်ခင် အရင် လုပ်ရမှာက?",
+          "options": [
+            "Server reboot",
+            "လက်နဲ့ run ပြီး အောင်မြင်တာ အတည်ပြု၊ ပြီးရင် အချိန်နီးနီးနဲ့ cron စမ်း",
+            "Password ပြောင်း",
+            "Log ဖျက်"
+          ],
+          "answer": 1,
+          "explain": "လက်နဲ့ မရတဲ့ script က cron မှာလည်း မရဘူး။ အချိန်နီးနီးနဲ့ စမ်းမှ မြန်မြန် သိရတယ်။"
+        },
+        {
+          "id": "m5q2",
+          "question": "find ... -mtime +7 -delete က ဘာလုပ်တာလဲ၊ ဘာသတိထားရမလဲ?",
+          "options": [
+            "File ရှာတာ",
+            "၇ ရက်ထက် ဟောင်းတဲ့ file တွေ ဖျက်တာ — path မှားရင် တခြားဟာ ဖျက်မိမယ်",
+            "Backup လုပ်တာ",
+            "Permission ပြောင်းတာ"
+          ],
+          "answer": 1,
+          "explain": "ဟောင်းတဲ့ backup ရှင်းဖို့ သုံးတယ်။ Path ကို အထူး သတိထားပါ။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "hello.sh ကို executable လုပ်တဲ့ command",
+      "expected": "chmod +x hello.sh",
+      "hint": "chmod +x + file"
+    },
+    {
+      "id": "tp2",
+      "prompt": "နောက်ဆုံး command ရဲ့ exit code ပြတဲ့ command",
+      "expected": "echo $?",
+      "hint": "echo + $?"
+    },
+    {
+      "id": "tp3",
+      "prompt": "Cron schedule စာရင်း ပြတဲ့ command",
+      "expected": "crontab -l",
+      "hint": "crontab + -l"
+    },
+    {
+      "id": "tp4",
+      "prompt": "Cron schedule ပြင်တဲ့ command",
+      "expected": "crontab -e",
+      "hint": "crontab + -e"
+    },
+    {
+      "id": "tp5",
+      "prompt": "နေ့တိုင်း ည ၂:၀၀ backup.sh run တဲ့ cron ကြောင်း (log ပါ)",
+      "expected": "0 2 * * * /home/user/backup.sh >> /home/user/backup.log 2>&1",
+      "hint": "မိနစ် နာရီ * * * command >> log 2>&1"
+    },
+    {
+      "id": "tp6",
+      "prompt": "၅ မိနစ်တစ်ခါ run တဲ့ cron schedule အပိုင်း",
+      "expected": "*/5 * * * *",
+      "hint": "*/5 + * * * *"
+    },
+    {
+      "id": "tp7",
+      "prompt": "ဒီနေ့ရက်စွဲကို today variable ထဲ ထည့်တဲ့ ကြောင်း",
+      "expected": "today=$(date +%F)",
+      "hint": "variable=$(command)"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "script-written",
+      "label": "Shebang + chmod +x နဲ့ script ရေးပြီး run တတ်ပြီ"
+    },
+    {
+      "id": "variables-quoting",
+      "label": "Variable သတ်မှတ်နည်း (space မပါ) နဲ့ quoting သိပြီ"
+    },
+    {
+      "id": "if-loop-exit",
+      "label": "if/for/exit code သုံးတတ်၊ set -euo pipefail ထည့်တတ်ပြီ"
+    },
+    {
+      "id": "cron-schedule",
+      "label": "Cron schedule ၅ လုံး ဖတ်/ရေးတတ်ပြီ"
+    },
+    {
+      "id": "cron-env",
+      "label": "Cron ပတ်ဝန်းကျင် ကန့်သတ်ချက် (absolute path + log) သိပြီ"
+    },
+    {
+      "id": "actions-intro",
+      "label": "GitHub Actions workflow ရေးပြီး push နဲ့ run စမ်းပြီးပြီ"
+    },
+    {
+      "id": "backup-automated",
+      "label": "Backup script ကို cron နဲ့ နေ့တိုင်း run အောင် လုပ်ပြီး log စစ်ပြီးပြီ"
+    },
+    {
+      "id": "notes-committed",
+      "label": "Script (secret မပါ) နဲ့ မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: cron job က run မနေဘူး၊ error လည်း မပြဘူး။ ဘယ်မှာ စစ်မလဲ။",
+      "guide": "Cron service run နေလား၊ schedule ပုံစံ မှန်လား၊ script path က absolute လား၊ log ထားထားလား ဆိုတဲ့ အစဉ်ကို စဉ်းစားပါ။ Log မရှိရင် ဘာကြောင့် တိတ်တိတ်လေး ပျက်နေလဲ ရှင်းပြပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: script က terminal မှာ ကောင်းကောင်း ရတယ်၊ cron က run ရင် ပျက်တယ်။ အကြောင်းရင်း ဘာတွေ ဖြစ်နိုင်လဲ။",
+      "guide": "PATH၊ လက်ရှိ folder၊ env variable ကွာခြားချက်တွေကို စဉ်းစားပါ။ Absolute path သုံးတာ၊ script အပေါ်မှာ PATH သတ်မှတ်တာ စတဲ့ ဖြေရှင်းနည်းတွေ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: GitHub Actions workflow က push တိုင်း ပျက်နေတယ်၊ ဒါပေမယ့် code က ကိုယ့်စက်မှာ ရတယ်။ ဘာတွေ စစ်မလဲ။",
+      "guide": "Actions tab ရဲ့ log ကို အရင် ကြည့်ပုံ စဉ်းစားပါ။ YAML indent၊ runner ပတ်ဝန်းကျင် ကွာခြားချက်၊ secret မထည့်ထားတာ စတာတွေ စဉ်းစားပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-16-study.pdf",
+      "title": "Week 16 Study PDF — Bash Scripts + Cron Automation (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 16 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

@@ -1,0 +1,590 @@
+{
+  "week": 49,
+  "title": "Message Queues + Async Systems",
+  "intro": "ဒီအပတ်မှာ message queue ကို သင်မယ် — အလုပ်တွေကို ချက်ချင်း မလုပ်ဘဲ တန်းစီထားပြီး နောက်ကွယ်မှာ လုပ်ခိုင်းတဲ့ စနစ်။ Email ပို့တာ၊ image process လုပ်တာ၊ report ထုတ်တာလို နှေးတဲ့ အလုပ်တွေကို user ကို စောင့်မခိုင်းဘဲ queue ထဲ ထည့်လိုက်ရင် site က မြန်သွားတယ်။ အပတ်ကုန်ရင် sync vs async ကွာခြားချက် ရှင်းပြတတ်၊ producer/broker/consumer/ack သိ၊ lab server မှာ queue + worker အသေး ကိုယ်တိုင် ဆောက်တတ်၊ RabbitMQ vs Kafka ဘယ်အချိန် သုံးရမလဲ (နဲ့ မသုံးသင့်တဲ့ အချိန်) သိရမယ်။ Lab ကို $1/month lab VPS မှာပဲ လုပ်ပါ — production မှာ မစမ်းရ။",
+  "modules": [
+    {
+      "id": "m1-why-async",
+      "title": "Module 1 — Why Async: Synchronous vs Asynchronous Work",
+      "theory": [
+        "**Synchronous (sync) ဆိုတာ စောင့်နေရတာ။** User က order တင်တယ် → server က database ထဲ သိမ်းတယ် → email ပို့တယ် (၃ စက္ကန့် ကြာတယ်) → ပြီးမှ \"order ရပြီ\" လို့ ပြန်ဖြေတယ်။ User က ၃ စက္ကန့် စောင့်ရတယ်။ Email server နှေးနေရင် site တစ်ခုလုံး နှေးသွားတယ်။ Email ပို့တာ fail ရင် order ပါ fail သလို ဖြစ်သွားတတ်တယ် — တကယ်က order က အောင်မြင်ပြီးသား။",
+        "**Asynchronous (async) ဆိုတာ တန်းစီထားပြီး နောက်မှ လုပ်တာ။** User က order တင်တယ် → server က database ထဲ သိမ်းတယ် → \"email ပို့ရန်\" ဆိုတဲ့ message ကို queue ထဲ ထည့်တယ် → ချက်ချင်း \"order ရပြီ\" လို့ ပြန်ဖြေတယ်။ နောက်ကွယ်က worker က queue က message ကို ယူပြီး email ပို့တယ်။ User က မစောင့်ရဘူး၊ email နှေးလည်း site မနှေးဘူး။ **Queue ဆိုတာ အလုပ်စာရင်း တန်းစီထားတဲ့ နေရာ** — စားသောက်ဆိုင်က order ticket တွေ ချိတ်ထားတဲ့ တန်းလိုပဲ၊ စားဖိုမှူးက တစ်ခု�ျင်း ယူချက်တယ်။",
+        "**ဘယ်အလုပ်တွေကို queue ထဲ ထည့်သင့်လဲ** — နှေးတဲ့အလုပ် (email/SMS ပို့၊ image resize၊ PDF/report ထုတ်၊ video process)၊ fail ရင် ပြန်စမ်းလို့ရတဲ့အလုပ်၊ user က ချက်ချင်း အဖြေ မလိုတဲ့အလုပ်။ **မထည့်သင့်တာ** — user က ချက်ချင်း သိရမယ့်အရာ (login မှန်လား၊ payment အောင်မြင်လား၊ stock ရှိသေးလား)။ ဒါတွေကို queue ထဲ ထည့်ရင် user က အဖြေ မရဘဲ ဖြစ်နေမယ်။ စည်းကမ်း — **user စောင့်စရာ မလိုရင် queue၊ ချက်ချင်း အဖြေလိုရင် sync**။",
+        "**Queue ရဲ့ အကျိုးကျေးဇူး သုံးခု** — (၁) **Speed**: user က မြန်မြန် အဖြေရတယ်။ (၂) **Spike ခံနိုင်မှု**: sale day မှာ order ၁၀ ဆ တက်လာရင် queue က တန်းရှည်သွားရုံပဲ၊ server မကျဘူး — worker တွေက ဖြည်းဖြည်း လိုက်လုပ်တယ်။ ဒါကို **buffering / load leveling** လို့ ခေါ်တယ်။ (၃) **Failure ခွဲခြားမှု**: email service ကျသွားရင် message တွေက queue ထဲမှာ စောင့်နေတယ်၊ service ပြန်တက်ရင် ဆက်ပို့တယ် — data မပျောက်ဘူး။",
+        "**တန်ဖိုးလည်း ရှိတယ် — complexity။** Queue ထည့်ရင် စနစ်အသစ် တစ်ခု ထိန်းရမယ် (broker), worker တွေ run ထားရမယ်, message ပျောက်တာ/ထပ်တာ ကိုင်တွယ်ရမယ်, \"email ရောက်ပြီလား\" ဆိုတာ ချက်ချင်း မသိရတော့ဘူး (eventual consistency)။ ဒါကြောင့် **မလိုအပ်ဘဲ queue မသုံးရ** — တစ်နေ့ကို email ၁၀ စောင်ပဲ ပို့တဲ့ site က sync နဲ့ လုံလောက်တယ်။ ပြဿနာ တကယ်ရှိမှ (နှေးတယ်၊ spike မှာ ကျတယ်) queue ထည့်ပါ။"
+      ],
+      "realLife": "E-commerce site တစ်ခုမှာ order တင်တိုင်း email ပို့တာ ၃ စက္ကန့် ကြာလို့ user တွေ စိတ်ဆိုးနေတယ်။ Email ပို့တာကို queue ထဲ ရွှေ့လိုက်တော့ order page က ချက်ချင်း ပြန်ဖြေတယ်၊ email က စက္ကန့်အနည်းငယ် နောက်ကျပြီး ရောက်တယ် — user က သတိတောင် မထားမိဘူး။ Exam case 1 က ဒါပဲ။",
+      "commands": [
+        {
+          "cmd": "docker --version",
+          "explain": "Lab server မှာ Docker ရှိလား အရင် စစ်ပါ (SSH ဝင်ပြီးမှ run ပါ — `ssh root@203.0.113.10` ဥပမာ IP၊ ကိုယ့် lab IP နဲ့ အစားထိုး)။ Expected output: `Docker version 24.x.x, build ...` လိုမျိုး။ Common failure: `command not found` ဆိုရင် Docker မတင်ရသေးဘူး — Week 15 နည်းအတိုင်း တင်ပါ၊ ဒါမှမဟုတ် `apt update && apt install docker.io -y` နဲ့ တင်ပြီး `systemctl enable --now docker` run ပါ။",
+          "parts": [
+            {
+              "text": "docker",
+              "label": "container engine"
+            },
+            {
+              "text": "--version",
+              "label": "version ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "docker run -d --name lab-redis -p 127.0.0.1:6379:6379 redis:7-alpine",
+          "explain": "Redis container ကို queue broker အဖြစ် စတယ် (lab server မှာ)။ Expected output: container ID ရှည်ရှည် တစ်ကြောင်း။ ပထမဆုံးအကြိမ်မှာ image ကို download လုပ်လို့ ကြာနိုင်တယ်။ Common failure: `port is already allocated` ဆိုရင် 6379 ကို တခြားဟာ သုံးနေတယ် — `docker ps` နဲ့ စစ်ပါ။ သတိ — `127.0.0.1:` ကို မဖြုတ်ရ၊ ဖြုတ်ရင် Redis က internet ကနေ ဝင်လို့ရသွားမယ် (password မရှိလို့ အန္တရာယ်ကြီးတယ်)။",
+          "parts": [
+            {
+              "text": "docker run -d",
+              "label": "background မှာ container စ"
+            },
+            {
+              "text": "--name lab-redis",
+              "label": "နာမည် ပေးထား"
+            },
+            {
+              "text": "-p 127.0.0.1:6379:6379",
+              "label": "localhost မှာပဲ port ဖွင့် (လုံခြုံရေး)"
+            },
+            {
+              "text": "redis:7-alpine",
+              "label": "Redis image (သေးတဲ့ version)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker ps",
+          "explain": "Run နေတဲ့ container စာရင်း ပြတယ်။ Expected output: lab-redis ကြောင်း၊ STATUS က `Up ...`၊ PORTS မှာ `127.0.0.1:6379->6379/tcp`။ Common failure: lab-redis မပါရင် container ကျသွားတာ — `docker logs lab-redis` နဲ့ အကြောင်း ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "docker ps",
+              "label": "run နေတဲ့ container တွေ ပြ"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli PING",
+          "explain": "Redis အသက်ရှင်လား စစ်တယ်။ Expected output: `PONG`။ Common failure: `Connection refused` ဆိုရင် container မတက်သေးတာ ဒါမှမဟုတ် ကျသွားတာ — `docker ps` နဲ့ `docker logs lab-redis` စစ်ပါ။",
+          "parts": [
+            {
+              "text": "docker exec lab-redis",
+              "label": "container ထဲမှာ command run"
+            },
+            {
+              "text": "redis-cli PING",
+              "label": "Redis ကို နှုတ်ဆက် — PONG ပြန်ရမယ်"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Queue ထဲ ထည့်သင့်တဲ့ အလုပ်က?",
+          "options": [
+            "Login စစ်တာ",
+            "Order email ပို့တာ",
+            "Payment အဖြေ",
+            "Stock စစ်တာ"
+          ],
+          "answer": 1,
+          "explain": "နှေးပြီး user စောင့်စရာ မလိုတဲ့ အလုပ်က queue အတွက်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Sale day မှာ traffic ၁၀ ဆ တက်လာရင် queue က ဘာလုပ်ပေးလဲ?",
+          "options": [
+            "Server ကျသွားတယ်",
+            "Message တွေ တန်းစီထားပြီး worker က ဖြည်းဖြည်း လိုက်လုပ်တယ် (buffering)",
+            "User ကို ပယ်တယ်",
+            "Email မပို့တော့ဘူး"
+          ],
+          "answer": 1,
+          "explain": "Load leveling — spike ကို တန်းရှည်အဖြစ် ပြောင်းပစ်တယ်။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Queue မသုံးသင့်တဲ့ အခြေအနေက?",
+          "options": [
+            "Email နှေးနေတယ်",
+            "တစ်နေ့ email ၁၀ စောင်ပဲ၊ ပြဿနာ မရှိဘူး — complexity ပဲ တက်မယ်",
+            "Spike မှာ site ကျတယ်",
+            "Image process နှေးတယ်"
+          ],
+          "answer": 1,
+          "explain": "ပြဿနာ မရှိရင် စနစ်အသစ် မထည့်ရ။"
+        }
+      ]
+    },
+    {
+      "id": "m2-queue-concepts",
+      "title": "Module 2 — Queue Concepts: Producer, Broker, Consumer, Ack",
+      "theory": [
+        "**အခေါ်အဝေါ် လေးခု** — **Producer** = message ကို queue ထဲ ထည့်တဲ့သူ (web server)။ **Broker** = queue ကို သိမ်းထားတဲ့ စနစ် (Redis, RabbitMQ, Kafka)။ **Consumer / Worker** = queue က message ယူပြီး အလုပ်လုပ်တဲ့သူ။ **Message** = အလုပ်အကြောင်း အချက်အလက် (ဥပမာ `{\"type\":\"send_email\",\"to\":\"user@example.com\",\"order\":123}`)။ Message ထဲမှာ အလုပ်လုပ်ဖို့ လိုတဲ့ အချက်အလက်ပဲ ထည့်ပါ — password/secret လုံးဝ မထည့်ရ (queue ထဲမှာ ကြာကြာ ရှိနေတတ်လို့)။",
+        "**Ack (acknowledgement) က အရေးအကြီးဆုံး concept ပဲ။** Worker က message ယူတယ် → အလုပ်လုပ်တယ် → ပြီးမှ broker ကို \"ပြီးပြီ\" (ack) လို့ ပြောတယ် → broker က message ကို ဖျက်တယ်။ Worker က အလုပ်လုပ်နေတုန်း ကျသွားရင် ack မရလို့ broker က message ကို နောက် worker ကို ပြန်ပေးတယ် — အလုပ် မပျောက်ဘူး။ ဒါကို **at-least-once delivery** လို့ ခေါ်တယ် — message က အနည်းဆုံး တစ်ခါ ရောက်မယ်၊ ဒါပေမယ့် **နှစ်ခါ ရောက်နိုင်တယ်** (worker က email ပို့ပြီးမှ ack မပို့ခင် ကျသွားရင် နောက် worker က email ထပ်ပို့မယ်)။",
+        "**Idempotency — နှစ်ခါ လုပ်လည်း ရလဒ် အတူတူ ဖြစ်အောင် လုပ်တာ။** At-least-once ကြောင့် worker က message တစ်ခုတည်းကို နှစ်ခါ ရနိုင်တယ်။ ဒါကြောင့် အလုပ်ကို ထပ်လုပ်လည်း အန္တရာယ် မရှိအောင် design လုပ်ရတယ် — ဥပမာ email ပို့ပြီးရင် database မှာ `email_sent=true` မှတ်ထားပြီး worker က အရင် စစ်တယ်၊ ပို့ပြီးသားဆိုရင် ကျော်သွားတယ်။ Payment လို အလုပ်မှာ idempotency key သုံးတယ်။ **Queue သုံးရင် idempotent worker ရေးရမယ် — ဒါက စည်းကမ်းပဲ။**",
+        "**Queue အမျိုးအစားတွေ** — **FIFO queue** = အရင်ဝင်တာ အရင်ထွက် (ပုံမှန် queue)။ **Priority queue** = အရေးကြီးတာ အရင်လုပ် (password reset email က newsletter ထက် အရင်)။ **Pub/Sub** = message တစ်ခုကို စိတ်ဝင်စားသူ အကုန်လုံး ရတယ် (order တင်ရင် email service ရော analytics ရော သိတယ်)။ **Topic / stream** = message တွေကို မှတ်တမ်းအဖြစ် သိမ်းထားပြီး နောက်မှ ပြန်ဖတ်လို့ရတယ် (Kafka ရဲ့ ပုံစံ)။ အစမှာ FIFO နဲ့ လုံလောက်တယ်။",
+        "**Message ကို ဘယ်မှာ သိမ်းလဲ** — Broker က memory ထဲမှာပဲ သိမ်းရင် broker restart လုပ်ရင် message ပျောက်တယ်။ Disk ပေါ် သိမ်းတဲ့ (persistence/durable) broker က restart ပြီးလည်း message ကျန်တယ်။ Redis က အစမှာ memory ပဲ — lab အတွက် ရပေမယ့် production email queue အတွက်ဆိုရင် persistence ဖွင့်ထားတဲ့ broker (RabbitMQ durable queue, Redis AOF) လိုတယ်။ \"Message ပျောက်လို့ ရလား\" ဆိုတဲ့ မေးခွန်းက broker ရွေးချယ်မှုကို ဆုံးဖြတ်တယ်။"
+      ],
+      "realLife": "Worker က email ပို့ပြီးတာနဲ့ server restart ဖြစ်သွားတယ်၊ ack မရောက်လိုက်ဘူး။ Broker က message ကို ပြန်ပေးတော့ user က email နှစ်စောင် ရတယ်။ ဒါက bug မဟုတ်ဘူး — at-least-once ရဲ့ သဘာဝပဲ။ Idempotent worker (ပို့ပြီးသား စစ်တာ) နဲ့ ကာကွယ်ရတယ်။",
+      "commands": [
+        {
+          "cmd": "docker exec lab-redis redis-cli LPUSH email-queue 'send_email:user@example.com:order-123'",
+          "explain": "Producer အဖြစ် message တစ်ခု queue ထဲ ထည့်တယ် (LPUSH = list ရဲ့ ဘယ်ဘက်က ထည့်)။ Expected output: `(integer) 1` — queue ထဲမှာ message ၁ ခု ရှိတယ်။ Common failure: quote မေ့ရင် shell က စာသားကို ခွဲပစ်မယ် — message ကို single quote နဲ့ ပတ်ပါ။",
+          "parts": [
+            {
+              "text": "LPUSH email-queue",
+              "label": "email-queue ဆိုတဲ့ list ထဲ ထည့်"
+            },
+            {
+              "text": "'send_email:...'",
+              "label": "message အကြောင်းအရာ (ဥပမာ data)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli LLEN email-queue",
+          "explain": "Queue ထဲမှာ message ဘယ်နှစ်ခု စောင့်နေလဲ ကြည့်တယ်။ Expected output: `(integer) 1`။ ဒါက monitoring အတွက် အရေးကြီးဆုံး နံပါတ် — queue ရှည်လာနေရင် worker က မလိုက်နိုင်ဘူး ဆိုတဲ့ အဓိပ္ပာယ်။ Common failure: queue နာမည် မှားရင် 0 ပြမယ် — နာမည် အတိအကျ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "LLEN email-queue",
+              "label": "queue အရှည် (စောင့်နေတဲ့ message အရေအတွက်)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli RPOP email-queue",
+          "explain": "Consumer အဖြစ် message တစ်ခု ယူတယ် (RPOP = ညာဘက်က ထုတ် — LPUSH နဲ့ တွဲရင် FIFO ဖြစ်တယ်)။ Expected output: `\"send_email:user@example.com:order-123\"`။ သတိ — RPOP က ယူတာနဲ့ ဖျက်ပစ်တယ်၊ ack စနစ် မရှိဘူး (worker ကျရင် message ပျောက်မယ်)။ Lab မှာ concept နားလည်ဖို့ပဲ သုံးတာ — production မှာတော့ ack ပါတဲ့ နည်း (Module 3) သုံးရတယ်။ Common failure: queue အလွတ်မှာ RPOP လုပ်ရင် `(nil)` ပြမယ်။",
+          "parts": [
+            {
+              "text": "RPOP email-queue",
+              "label": "အဟောင်းဆုံး message ကို ယူ (FIFO)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli LRANGE email-queue 0 -1",
+          "explain": "Queue ထဲက message အကုန်ကို မယူဘဲ ကြည့်တယ်။ Expected output: message စာရင်း (အလွတ်ဆိုရင် `(empty array)`)။ Common failure: `0 -1` မေ့ရင် syntax error ပြမယ် — 0 က အစ၊ -1 က အဆုံး ဆိုတဲ့ အဓိပ္ပာယ်။",
+          "parts": [
+            {
+              "text": "LRANGE email-queue 0 -1",
+              "label": "အစကနေ အဆုံးထိ ကြည့် (မဖျက်ဘူး)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Ack ဆိုတာ ဘာလဲ?",
+          "options": [
+            "Message ထည့်တာ",
+            "Worker က အလုပ်ပြီးကြောင်း broker ကို ပြောတာ — အဲဒီမှ message ဖျက်တယ်",
+            "Queue နာမည်",
+            "Error"
+          ],
+          "answer": 1,
+          "explain": "Ack မရရင် broker က message ကို ပြန်ပေးတယ် — အလုပ် မပျောက်ဘူး။"
+        },
+        {
+          "id": "m2q2",
+          "question": "At-least-once delivery ရဲ့ အဓိပ္ပာယ်က?",
+          "options": [
+            "တစ်ခါပဲ အတိအကျ ရောက်မယ်",
+            "အနည်းဆုံး တစ်ခါ ရောက်မယ်၊ နှစ်ခါ ရောက်နိုင်တယ် — worker က idempotent ဖြစ်ရမယ်",
+            "မရောက်နိုင်ဘူး",
+            "မြန်တယ်"
+          ],
+          "answer": 1,
+          "explain": "ဒါကြောင့် ထပ်လုပ်လည်း အန္တရာယ် မရှိအောင် design လုပ်ရတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-workers-retries-dlq",
+      "title": "Module 3 — Workers, Retries and the Dead Letter Queue",
+      "theory": [
+        "**Worker ဆိုတာ queue ကို စောင့်ကြည့်နေတဲ့ program ပဲ။** ပုံစံက ရိုးရှင်းတယ် — loop တစ်ခု: message ယူ → အလုပ်လုပ် → ack ပို့ → နောက်တစ်ခု ယူ။ Message မရှိရင် စောင့်နေတယ် (blocking pop — CPU မစားဘူး)။ Worker ကို systemd service ဒါမှမဟုတ် container အဖြစ် run ထားရတယ် (Week 6/15) — ကျသွားရင် အလိုအလျောက် ပြန်တက်အောင်။ Worker ကို လက်နဲ့ terminal မှာ run ထားပြီး SSH ပြတ်သွားရင် worker သေသွားမယ် (Week 5 SIGHUP ကို မှတ်မိလား)။",
+        "**Scale လုပ်တာ လွယ်တယ် — worker တိုးရုံပဲ။** Queue ရှည်လာရင် worker ၁ ခုကနေ ၅ ခု တိုးလိုက်ရင် အလုပ် ၅ ဆ မြန်သွားတယ် (အလုပ်တွေက တစ်ခုနဲ့တစ်ခု မဆိုင်ရင်)။ ဒါက stateless app ကို scale လုပ်တဲ့ ပုံစံနဲ့ အတူတူပဲ (Week 18)။ ဒါပေမယ့် worker အရမ်းများရင် database/email service ကို ဝန်ပိစေတယ် — downstream က ခံနိုင်သလောက်ပဲ တိုးပါ။",
+        "**Retry — fail ရင် ပြန်စမ်းတာ။** Email service ခဏ ကျသွားရင် worker က ချက်ချင်း လက်လျှော့မယ့်အစား ခဏစောင့်ပြီး ပြန်စမ်းသင့်တယ်။ **Exponential backoff** — စောင့်ချိန်ကို တိုးတိုးသွားတာ (၁ စက္ကန့်၊ ၂၊ ၄၊ ၈...)။ ချက်ချင်း အကြိမ်ကြိမ် ပြန်စမ်းရင် ကျပြီးသား service ကို ပိုဝန်ပိစေတယ်။ Retry အကြိမ်ရေကို ကန့်သတ်ထားပါ (ဥပမာ ၅ ကြိမ်) — အဆုံးမရှိ ပြန်စမ်းနေရင် queue ပိတ်သွားမယ်။",
+        "**Dead Letter Queue (DLQ) — အကြိမ်ကြိမ် fail တဲ့ message တွေ သွားတဲ့နေရာ။** Message တစ်ခုက data မှားနေလို့ (ဥပမာ email လိပ်စာ မမှန်) ဘယ်တော့မှ အောင်မြင်မှာ မဟုတ်ဘူး။ ဒါကို **poison message** လို့ ခေါ်တယ်။ Retry ကုန်သွားရင် DLQ ထဲ ရွှေ့ထားပြီး လူက နောက်မှ စစ်ကြည့်တယ် — ဘာကြောင့် fail လဲ၊ ပြင်ပြီး ပြန်ထည့်မလား၊ ဖျက်မလား။ DLQ မရှိရင် poison message က queue ကို ထာဝရ ပိတ်ထားမယ်။ DLQ ထဲ message ဝင်လာရင် alert ပို့အောင် လုပ်ထားပါ။",
+        "**Monitoring — queue ကို စောင့်ကြည့်ရမယ်။** အရေးကြီးတဲ့ metric တွေ — queue depth (စောင့်နေတဲ့ message အရေအတွက်), oldest message age (အဟောင်းဆုံး message က ဘယ်လောက် စောင့်နေပြီလဲ), worker error rate, DLQ size။ Queue depth က ဆက်တိုက် တက်နေရင် worker မလောက်ဘူး ဒါမှမဟုတ် downstream ကျသွားပြီ။ Alert threshold ထားပါ (Week 13/32) — ဥပမာ queue depth 1000 ကျော်ရင် ဒါမှမဟုတ် oldest message ၁၀ မိနစ် ကျော်ရင် အသိပေးပါ။"
+      ],
+      "realLife": "Email worker က ညသန်းခေါင်မှာ ကျသွားတယ်၊ ဘယ်သူမှ မသိဘူး။ မနက်ရောက်တော့ queue ထဲမှာ email ၅၀၀၀ စောင့်နေတယ်။ Queue depth alert ရှိခဲ့ရင် ၁၀ မိနစ်အတွင်း သိခဲ့မှာ။ Queue သုံးရင် monitoring က မရှိမဖြစ်ပဲ။",
+      "commands": [
+        {
+          "cmd": "cat > worker.sh <<'EOF'\n#!/bin/bash\nwhile true; do\n  msg=$(docker exec lab-redis redis-cli --raw BRPOP email-queue 5 | tail -n 1)\n  if [ -n \"$msg\" ]; then echo \"processing: $msg\"; sleep 1; echo \"done: $msg\"; fi\ndone\nEOF",
+          "explain": "Worker script ဆောက်တယ် (lab server မှာ) — BRPOP နဲ့ message စောင့်ယူတယ် (၅ စက္ကန့် timeout), ရရင် process လုပ်တယ် (ဒီနေရာမှာ email ပို့မယ့်အစား echo ပဲ လုပ်ထားတယ်)။ Expected output: ဘာမှ မပြဘူး (file ဆောက်ပြီးသား)။ Common failure: `<<'EOF'` ကို မှားရိုက်ရင် script ပျက်မယ် — တစ်ကြောင်းချင်း သေချာ ကူးပါ။ ဒါက သင်ယူဖို့ ရိုးရှင်းတဲ့ ပုံစံ — production worker က ack/retry/DLQ ပါရမယ်။",
+          "parts": [
+            {
+              "text": "cat > worker.sh <<'EOF'",
+              "label": "script file ဆောက် (EOF အထိ)"
+            },
+            {
+              "text": "BRPOP email-queue 5",
+              "label": "message စောင့်ယူ (blocking, ၅ စက္ကန့်)"
+            },
+            {
+              "text": "while true",
+              "label": "အဆုံးမရှိ loop — worker ပုံစံ"
+            }
+          ]
+        },
+        {
+          "cmd": "chmod +x worker.sh && ./worker.sh",
+          "explain": "Worker ကို run တယ်။ Expected output: message မရှိသေးရင် ဘာမှ မပြဘဲ စောင့်နေမယ်။ တခြား terminal မှာ message ထည့်လိုက်ရင် `processing: ...` နဲ့ `done: ...` ပေါ်လာမယ်။ ရပ်ချင်ရင် Ctrl+C။ Common failure: `Permission denied` ဆိုရင် chmod +x မေ့တာ။ SSH ပြတ်ရင် worker သေမယ် — production မှာ systemd/container နဲ့ run ရတယ်။",
+          "parts": [
+            {
+              "text": "chmod +x worker.sh",
+              "label": "executable လုပ်"
+            },
+            {
+              "text": "./worker.sh",
+              "label": "worker စတင်"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli LPUSH email-queue 'send_email:a@example.com:order-1' 'send_email:b@example.com:order-2' 'send_email:c@example.com:order-3'",
+          "explain": "တခြား terminal တစ်ခုကနေ message ၃ ခု တစ်ပြိုင်တည်း ထည့်တယ် (producer အဖြစ်)။ Expected output: `(integer) 3` ဒါမှမဟုတ် queue ထဲ ရှိပြီးသားနဲ့ ပေါင်းတဲ့ နံပါတ်။ Worker terminal မှာ တစ်ခုချင်း process လုပ်သွားတာ မြင်ရမယ်။ Common failure: worker terminal မှာပဲ ရိုက်မိရင် worker ကို Ctrl+C နဲ့ ရပ်လိုက်မိမယ် — terminal အသစ် ဖွင့်ပါ (SSH session အသစ်)။",
+          "parts": [
+            {
+              "text": "LPUSH ... 'msg1' 'msg2' 'msg3'",
+              "label": "message ၃ ခု တစ်ခါတည်း ထည့်"
+            }
+          ]
+        },
+        {
+          "cmd": "docker exec lab-redis redis-cli LLEN email-queue",
+          "explain": "Queue depth စစ်တယ် — worker လုပ်ပြီးရင် 0 ပြန်ဖြစ်ရမယ်။ Expected output: `(integer) 0`။ Common failure: နံပါတ် ဆက်တိုက် တက်နေရင် worker က မလိုက်နိုင်တာ ဒါမှမဟုတ် သေသွားတာ — worker terminal ကို စစ်ပါ။ ဒါက monitoring ရဲ့ အခြေခံ metric ပဲ။",
+          "parts": [
+            {
+              "text": "LLEN email-queue",
+              "label": "queue depth — monitoring metric"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Poison message ဆိုတာ?",
+          "options": [
+            "Virus",
+            "Data မှားလို့ ဘယ်တော့မှ အောင်မြင်မှာ မဟုတ်တဲ့ message — DLQ ထဲ ရွှေ့ရတယ်",
+            "ကြီးတဲ့ message",
+            "အမြန် message"
+          ],
+          "answer": 1,
+          "explain": "Retry ကုန်ရင် DLQ ထဲ ရွှေ့ပြီး လူက စစ်ရတယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Exponential backoff က ဘာကြောင့် သုံးလဲ?",
+          "options": [
+            "မြန်အောင်",
+            "ကျပြီးသား service ကို ချက်ချင်း အကြိမ်ကြိမ် မထိုးဘဲ စောင့်ချိန် တိုးတိုးသွားဖို့",
+            "CPU သက်သာအောင်",
+            "Message ဖျက်ဖို့"
+          ],
+          "answer": 1,
+          "explain": "၁၊ ၂၊ ၄၊ ၈ စက္ကန့် — downstream ကို အသက်ရှူခွင့် ပေးတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m4-rabbitmq-vs-kafka",
+      "title": "Module 4 — RabbitMQ vs Kafka: Choosing (and Not Using)",
+      "theory": [
+        "**RabbitMQ — classic message queue။** Message ကို queue ထဲ ထည့်တယ်၊ worker က ယူတယ်၊ ack ရရင် ဖျက်တယ်။ Routing က အားကောင်းတယ် — message အမျိုးအစားအလိုက် queue အမျိုးမျိုး ပို့လို့ရတယ် (email queue, image queue သီးသန့်)။ Priority, retry, DLQ အကုန် ပါတယ်။ **အလုပ်တန်းစီဖို့ (task queue)** အတွက် အကောင်းဆုံး ရွေးချယ်မှုပဲ — email, image processing, report ထုတ်တာလို အလုပ်တွေ။",
+        "**Kafka — message stream / event log။** Message ကို ဖျက်မပစ်ဘဲ log အဖြစ် သိမ်းထားတယ် (ရက်သတ္တပတ်ချီ)။ Consumer အများကြီးက ကိုယ့်အရှိန်နဲ့ ကိုယ် ဖတ်လို့ရတယ်၊ အဟောင်းကို ပြန်ဖတ်လို့လည်း ရတယ် (replay)။ တစ်စက္ကန့်ကို message သိန်းချီ ကိုင်တွယ်နိုင်တယ်။ **Event streaming** အတွက် — user activity မှတ်တမ်း၊ analytics၊ စနစ်အများကြီးကို event မျှဝေဖို့။ ဒါပေမယ့် ထိန်းရတာ ခက်တယ်၊ resource စားတယ် — သေးတဲ့ စနစ်အတွက် overkill ပဲ။",
+        "**Redis queue — ရိုးရှင်းတဲ့ ရွေးချယ်မှု။** Redis ကို cache အဖြစ် သုံးပြီးသားဆိုရင် list/stream ကို queue အဖြစ် သုံးလို့ရတယ် — စနစ်အသစ် မထည့်ရဘူး။ ဒါပေမယ့် ack/retry/DLQ ကို ကိုယ်တိုင် ဆောက်ရတယ်၊ persistence ကို သေချာ ပြင်ရတယ်။ သေးတဲ့ အလုပ်အတွက် ရတယ်၊ ကြီးလာရင် RabbitMQ ကို ရွှေ့ပါ။ **Cloud managed queue** (AWS SQS လို) — broker ကို cloud က ထိန်းပေးတယ်၊ ကိုယ် မထိန်းရဘူး၊ သုံးသလောက် ပေးရတယ်။ Cloud ပေါ်မှာ ရှိပြီးသားဆိုရင် ဒါက အလွယ်ဆုံးပဲ (ဒါပေမယ့် vendor lock-in ရှိတယ်)။",
+        "**ရွေးချယ်တဲ့ မေးခွန်းတွေ** — (၁) အလုပ်တန်းစီတာလား (task)၊ event မှတ်တမ်းလား (stream)? Task ဆိုရင် RabbitMQ/SQS၊ stream ဆိုရင် Kafka။ (၂) Message ပျောက်လို့ ရလား? မရရင် durable broker လိုတယ်။ (၃) တစ်စက္ကန့် message ဘယ်နှစ်ခု? ရာဂဏန်းဆိုရင် ဘာသုံးသုံး ရတယ်၊ သိန်းဂဏန်းဆိုရင် Kafka။ (၄) ဘယ်သူ ထိန်းမှာလဲ? အဖွဲ့သေးရင် managed (SQS) ဒါမှမဟုတ် ရိုးရှင်းတာ (Redis/RabbitMQ) ရွေးပါ။",
+        "**အရေးအကြီးဆုံး သင်ခန်းစာ — မလိုအပ်ဘဲ မသုံးရ။** Kafka က နာမည်ကြီးလို့ သေးတဲ့ site မှာ တင်လိုက်ရင် ထိန်းရတဲ့ ဝန်က အကျိုးထက် ကြီးသွားမယ်။ Database table တစ်ခုကို queue အဖြစ် သုံးတာတောင် (job table + worker က poll လုပ်တာ) သေးတဲ့ စနစ်အတွက် လုံလောက်တတ်တယ်။ **Complexity က ရန်သူပဲ** — ပြဿနာနဲ့ ကိုက်တဲ့ အသေးဆုံး ဖြေရှင်းနည်းကို ရွေးပါ။ Interview မှာ ဒီအချက်ကို ပြောနိုင်ရင် အမှတ် ရတယ်။"
+      ],
+      "realLife": "Startup တစ်ခုက user ၁၀၀၀ ပဲ ရှိသေးဘဲ Kafka cluster ဆောက်လိုက်တယ်။ ထိန်းရတာ ခက်ပြီး engineer အချိန် အကုန် အဲဒီမှာ ကုန်သွားတယ်။ တကယ်လိုတာက email queue အသေးတစ်ခုပဲ — RabbitMQ ဒါမှမဟုတ် SQS နဲ့ တစ်ရက်တည်း ပြီးမှာ။ Tool က ပြဿနာထက် ကြီးနေရင် မှားနေပြီ။",
+      "commands": [
+        {
+          "cmd": "docker run -d --name lab-rabbit -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management-alpine",
+          "explain": "RabbitMQ ကို management UI ပါတဲ့ image နဲ့ lab မှာ စတယ်။ Expected output: container ID။ စတက်ဖို့ စက္ကန့် ၃၀ လောက် ကြာနိုင်တယ်။ Common failure: lab VPS RAM နည်းရင် (512MB) RabbitMQ + Redis နှစ်ခု တစ်ပြိုင်တည်း လေးနိုင်တယ် — Redis ကို အရင် ရပ်ပါ (`docker stop lab-redis`)။ Port တွေကို localhost မှာပဲ ချိတ်ထားတယ် — internet ဘက် မဖွင့်ရ (default password က လူတိုင်း သိတယ်)။",
+          "parts": [
+            {
+              "text": "rabbitmq:3-management-alpine",
+              "label": "RabbitMQ + web UI image"
+            },
+            {
+              "text": "-p 127.0.0.1:15672:15672",
+              "label": "management UI port (localhost ပဲ)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker logs lab-rabbit --tail 20",
+          "explain": "RabbitMQ တက်လာပြီလား စစ်တယ်။ Expected output: `Server startup complete` လို စာကြောင်း ပါရမယ်။ Common failure: အဲဒီစာကြောင်း မပါသေးရင် ခဏစောင့်ပြီး ပြန်ကြည့်ပါ — RabbitMQ က စတက်တာ နှေးတယ်။",
+          "parts": [
+            {
+              "text": "docker logs --tail 20",
+              "label": "နောက်ဆုံး log ၂၀ ကြောင်း"
+            }
+          ]
+        },
+        {
+          "cmd": "curl -s -u guest:guest http://127.0.0.1:15672/api/overview | head -c 300",
+          "explain": "Management API ကနေ RabbitMQ အခြေအနေ စစ်တယ် (lab server အတွင်းကနေပဲ — guest account က localhost ကနေပဲ ရတယ်)။ Expected output: JSON အစပိုင်း (`{\"management_version\":...}`)။ Common failure: connection refused ဆိုရင် RabbitMQ မတက်သေးဘူး — log ပြန်ကြည့်ပါ။ Production မှာ guest account ကို ပိတ်ပြီး password အသစ် ထားရတယ်။",
+          "parts": [
+            {
+              "text": "curl -u guest:guest",
+              "label": "default login (lab/localhost ပဲ)"
+            },
+            {
+              "text": "/api/overview",
+              "label": "အခြေအနေ JSON"
+            }
+          ]
+        },
+        {
+          "cmd": "docker stop lab-rabbit && docker rm lab-rabbit",
+          "explain": "Lab ပြီးရင် RabbitMQ container ကို ရပ်ပြီး ဖျက်တယ် — lab VPS resource ပြန်လွတ်အောင်။ Expected output: `lab-rabbit` နှစ်ခါ ပြမယ်။ Common failure: နာမည် မှားရင် error ပြမယ် — `docker ps -a` နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "docker stop",
+              "label": "container ရပ်"
+            },
+            {
+              "text": "docker rm",
+              "label": "container ဖျက် (image ကျန်တယ်)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Email/image task queue အတွက် အကိုက်ဆုံးက?",
+          "options": [
+            "Kafka",
+            "RabbitMQ / SQS",
+            "FTP",
+            "Cron"
+          ],
+          "answer": 1,
+          "explain": "Task queue + ack + DLQ က RabbitMQ/SQS ရဲ့ အားသာချက်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Kafka ကို ဘယ်အချိန် သုံးသင့်လဲ?",
+          "options": [
+            "Site အသေးမှာ email ပို့ဖို့",
+            "Event stream အကြီးကြီး၊ replay လိုတဲ့အခါ",
+            "အမြဲ",
+            "Database အစား"
+          ],
+          "answer": 1,
+          "explain": "Volume ကြီး + မှတ်တမ်း ပြန်ဖတ်ဖို့ လိုမှ Kafka က တန်တယ်။"
+        },
+        {
+          "id": "m4q3",
+          "question": "အသေးဆုံး စနစ်အတွက် queue အဖြစ် သုံးလို့ရတာက?",
+          "options": [
+            "Kafka cluster",
+            "Database job table + worker poll",
+            "ဘာမှ မရ",
+            "Kubernetes"
+          ],
+          "answer": 1,
+          "explain": "Complexity က ရန်သူ — အသေးဆုံး ဖြေရှင်းနည်းကို ရွေးပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Build a Small Queue and Worker",
+      "theory": [
+        "ဒီ lab မှာ **queue + worker အသေး တစ်ခုလုံး ကိုယ်တိုင် ဆောက်မယ်** — lab server မှာ Redis broker, producer script, worker script နှစ်ခု။ ရည်ရွယ်ချက်က concept တွေကို လက်နဲ့ ထိတွေ့ဖို့ပဲ: message ထည့်၊ queue depth ကြည့်၊ worker က တစ်ခုချင်း လုပ်တာ မြင်၊ worker ကို သတ်ပြီး message ကျန်တာ စစ်။ Production မှာ လုံးဝ မလုပ်ရ။",
+        "အဆင့်တွေ — (၁) SSH ဝင်ပြီး lab server ဟုတ်မဟုတ် hostname နဲ့ အတည်ပြု။ (၂) Redis container စပြီး PING စစ်။ (၃) Producer အဖြစ် message ၅ ခု ထည့်၊ LLEN နဲ့ queue depth ၅ ဖြစ်တာ ကြည့်။ (၄) Worker run ပြီး တစ်ခုချင်း process လုပ်သွားတာ ကြည့်။ (၅) Worker ကို ကြားမှာ ရပ်ပြီး (Ctrl+C) queue ထဲ message ကျန်တာ စစ် — ပြန်စရင် ဆက်လုပ်တာ ကြည့်။ (၆) သန့်ရှင်းရေး — container ရပ်/ဖျက်၊ notes commit။",
+        "**Failure စမ်းသပ်ချက်** က lab ရဲ့ အရေးကြီးဆုံး အပိုင်းပဲ — worker ကို message လုပ်နေတုန်း သတ်လိုက်ရင် ဘာဖြစ်လဲ ကိုယ်တိုင် မြင်ရမယ်။ ဒီ ရိုးရှင်းတဲ့ Redis list ပုံစံမှာ BRPOP က ယူတာနဲ့ ဖျက်ပစ်လို့ လုပ်လက်စ message က ပျောက်နိုင်တယ် — ဒါက ack စနစ် ဘာကြောင့် လိုလဲ ဆိုတာကို လက်တွေ့ ပြတာပဲ။ Production broker (RabbitMQ) မှာတော့ ack မရရင် message ပြန်လာတယ်။",
+        "**Scale စမ်းသပ်ချက်** — worker နှစ်ခု တစ်ပြိုင်တည်း run ကြည့်ပါ (terminal နှစ်ခုမှာ)။ Message တွေကို နှစ်ယောက် ခွဲလုပ်သွားတာ မြင်ရမယ်။ ဒါက worker တိုးပြီး scale လုပ်တဲ့ အခြေခံပဲ။ ဒါပေမယ့် message တစ်ခုတည်းကို နှစ်ယောက် တစ်ပြိုင်တည်း မရဘူး — broker က တစ်ယောက်ကိုပဲ ပေးတယ်။",
+        "ပြီးရင် **linux-notes repo ထဲ commit** လုပ်ပါ — queue depth ပြောင်းလဲမှု၊ worker သတ်လိုက်တုန်း ဘာဖြစ်ခဲ့လဲ၊ ack ဘာကြောင့် လိုလဲ ကိုယ့်စကားနဲ့။ ဒါက interview မှာ ပြောပြနိုင်တဲ့ ဇာတ်လမ်း ဖြစ်လာမယ် — \"queue + worker ကိုယ်တိုင် ဆောက်ဖူးတယ်၊ failure ကို စမ်းဖူးတယ်\"။"
+      ],
+      "realLife": "Interview မှာ \"queue သုံးဖူးလား\" မေးရင် \"ဖတ်ဖူးတယ်\" နဲ့ \"lab မှာ ဆောက်ပြီး worker ကို သတ်ကြည့်ဖူးတယ်၊ message ပျောက်တာ မြင်ပြီး ack ရဲ့ အရေးပါမှုကို နားလည်သွားတယ်\" ဆိုတာ အများကြီး ကွာတယ်။ Lab က အဲဒီဇာတ်လမ်းအတွက် ပဲ။",
+      "commands": [
+        {
+          "cmd": "ssh root@203.0.113.10",
+          "explain": "Lab server ထဲ ဝင်တယ် (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုးပါ၊ ကိုယ့် computer က terminal မှာ run ပါ)။ Expected output: lab server ရဲ့ prompt။ ဝင်ပြီးတာနဲ့ `hostname` ရိုက်ပြီး lab ဟုတ်မဟုတ် အတည်ပြုပါ — production နာမည် ဖြစ်နေရင် တန်းထွက်ပါ။ Common failure: connection timeout ဆိုရင် IP/firewall စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ssh root@203.0.113.10",
+              "label": "lab server ထဲ ဝင် (ဥပမာ IP)"
+            }
+          ]
+        },
+        {
+          "cmd": "for i in 1 2 3 4 5; do docker exec lab-redis redis-cli LPUSH email-queue \"send_email:user$i@example.com:order-$i\"; done",
+          "explain": "Producer အဖြစ် message ၅ ခု ထည့်တယ်။ Expected output: `(integer) 1` ကနေ `(integer) 5` အထိ တစ်ကြောင်းချင်း။ ပြီးရင် `LLEN email-queue` က 5 ပြရမယ်။ Common failure: Redis container မရှိရင် error ပြမယ် — Module 1 က docker run command နဲ့ အရင် စပါ။",
+          "parts": [
+            {
+              "text": "for i in 1 2 3 4 5",
+              "label": "၅ ကြိမ် loop"
+            },
+            {
+              "text": "LPUSH email-queue",
+              "label": "message ထည့်"
+            }
+          ]
+        },
+        {
+          "cmd": "./worker.sh",
+          "explain": "Worker ကို run ပြီး queue ကို တစ်ခုချင်း ရှင်းသွားတာ ကြည့်တယ် (Module 3 က script)။ Expected output: `processing:` / `done:` ကြောင်း ၅ စုံ၊ ပြီးရင် စောင့်နေမယ်။ ကြားမှာ Ctrl+C နဲ့ ရပ်ပြီး `LLEN` စစ်ကြည့်ပါ — ကျန်တဲ့ message တွေ ရှိနေရမယ်။ Common failure: worker.sh မရှိရင် Module 3 အဆင့်ကို ပြန်လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "./worker.sh",
+              "label": "worker စ — queue ရှင်းတာ ကြည့်"
+            }
+          ]
+        },
+        {
+          "cmd": "docker stop lab-redis && docker rm lab-redis",
+          "explain": "Lab ပြီးရင် Redis container ကို ရပ်ပြီး ဖျက်တယ်။ Expected output: `lab-redis` နှစ်ခါ။ ပြီးရင် notes ကို linux-notes repo ထဲ commit + push လုပ်ပါ (ကိုယ့် computer က repo မှာ)။ Common failure: container နာမည် မှားရင် `docker ps -a` နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "docker stop / rm",
+              "label": "lab သန့်ရှင်းရေး"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Worker ကို message လုပ်နေတုန်း သတ်လိုက်ရင် ရိုးရှင်းတဲ့ Redis list queue မှာ?",
+          "options": [
+            "Message ပြန်လာတယ်",
+            "လုပ်လက်စ message ပျောက်နိုင်တယ် — ack မရှိလို့",
+            "Queue ပျက်တယ်",
+            "ဘာမှ မဖြစ်"
+          ],
+          "answer": 1,
+          "explain": "ဒါကြောင့် production မှာ ack ပါတဲ့ broker သုံးရတယ်။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Worker နှစ်ခု တစ်ပြိုင်တည်း run ရင်?",
+          "options": [
+            "Message တစ်ခုတည်းကို နှစ်ယောက် ရတယ်",
+            "Broker က message တွေကို ခွဲပေးတယ် — scale လုပ်တဲ့ အခြေခံ",
+            "Error ပြတယ်",
+            "Queue ပိတ်တယ်"
+          ],
+          "answer": 1,
+          "explain": "Worker တိုးတာက queue scale လုပ်တဲ့ နည်းလမ်းပဲ။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Redis အသက်ရှင်လား စစ်တဲ့ command (container ထဲမှာ)",
+      "expected": "docker exec lab-redis redis-cli PING",
+      "hint": "PONG ပြန်ရမယ်"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Queue ထဲ message ထည့်တဲ့ Redis command",
+      "expected": "LPUSH",
+      "hint": "list ရဲ့ ဘယ်ဘက်က ထည့်"
+    },
+    {
+      "id": "tp3",
+      "prompt": "Queue depth ကြည့်တဲ့ Redis command",
+      "expected": "LLEN",
+      "hint": "အရှည်"
+    },
+    {
+      "id": "tp4",
+      "prompt": "Worker က အလုပ်ပြီးကြောင်း broker ကို ပြောတာကို ခေါ်တဲ့ စကားလုံး",
+      "expected": "ack",
+      "hint": "acknowledgement အတို"
+    },
+    {
+      "id": "tp5",
+      "prompt": "အကြိမ်ကြိမ် fail တဲ့ message တွေ သွားတဲ့နေရာ (အတို)",
+      "expected": "DLQ",
+      "hint": "dead letter queue"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Message ကို စောင့်ယူတဲ့ blocking Redis command",
+      "expected": "BRPOP",
+      "hint": "B = blocking"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Lab container တွေ သန့်ရှင်းဖို့ Redis ကို ရပ်တဲ့ command",
+      "expected": "docker stop lab-redis",
+      "hint": "stop + rm"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "sync-async",
+      "label": "Sync vs async ကွာခြားချက်၊ ဘယ်အလုပ် queue ထဲ ထည့်သင့်လဲ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "concepts",
+      "label": "Producer / broker / consumer / ack / at-least-once / idempotency သိပြီ"
+    },
+    {
+      "id": "redis-queue",
+      "label": "Lab မှာ Redis queue ဆောက်ပြီး message ထည့်/ယူ လုပ်ဖူးပြီ"
+    },
+    {
+      "id": "worker-built",
+      "label": "Worker script ရေးပြီး queue ရှင်းတာ ကြည့်ဖူးပြီ"
+    },
+    {
+      "id": "failure-tested",
+      "label": "Worker ကို ကြားမှာ သတ်ပြီး ဘာဖြစ်လဲ စမ်းဖူးပြီ (ack အရေးပါမှု သိပြီ)"
+    },
+    {
+      "id": "retry-dlq",
+      "label": "Retry + exponential backoff + DLQ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "queue-choice",
+      "label": "RabbitMQ vs Kafka vs Redis vs DB table ရွေးတတ်၊ မလိုရင် မသုံးရမှန်း သိပြီ"
+    },
+    {
+      "id": "notes-committed",
+      "label": "Lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: order တင်တိုင်း email ပို့တာ နှေးလို့ site နှေးနေတယ်။ ဘယ်လို ပြင်မလဲ။",
+      "guide": "Email ပို့တာကို sync လမ်းကြောင်းကနေ ခွဲထုတ်ဖို့ စဉ်းစားပါ — order ကို သိမ်းပြီး message ကို queue ထဲ ထည့်၊ user ကို ချက်ချင်း အဖြေပြန်၊ worker က နောက်ကွယ်မှာ email ပို့။ Broker ရွေးချယ်မှု (RabbitMQ/SQS/Redis)၊ ack နဲ့ retry၊ email နှစ်ခါ မပို့အောင် idempotency၊ queue depth monitoring တို့ကို စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: queue ထဲမှာ message ၁၀၀၀၀ စောင့်နေပြီး ဆက်တိုက် တက်လာနေတယ်။ ဘာဖြစ်နိုင်လဲ၊ ဘာလုပ်မလဲ။",
+      "guide": "Worker သေသွားလား၊ downstream (email service/database) ကျသွားလား၊ traffic spike လား ခွဲစစ်ပါ။ Queue depth နဲ့ oldest message age ကို ကြည့်ပါ။ Worker တိုးတာ၊ downstream ပြင်တာ၊ poison message ရှိလား DLQ စစ်တာ စဉ်းစားပါ။ Alert ဘာကြောင့် မလာခဲ့လဲ ဆိုတာကိုပါ ပြန်စစ်ပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: user တစ်ယောက်က order email ကို ၃ စောင် ရတယ်လို့ ပြောတယ်။ ဘာကြောင့် ဖြစ်နိုင်လဲ၊ ဘယ်လို ကာကွယ်မလဲ။",
+      "guide": "At-least-once delivery ကို စဉ်းစားပါ — worker က email ပို့ပြီးမှ ack မရောက်ခင် ကျသွားရင် message ပြန်လာပြီး ထပ်ပို့တယ်။ Idempotency (ပို့ပြီးသား မှတ်ထားပြီး စစ်တာ) နဲ့ ကာကွယ်ပုံ စဉ်းစားပါ။ Producer က message ကို ထပ်ထည့်မိတာလည်း ဖြစ်နိုင်လား စစ်ပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-49-study.pdf",
+      "title": "Week 49 Study PDF — Message Queues + Async Systems (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 49 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

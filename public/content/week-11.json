@@ -1,0 +1,582 @@
+{
+  "week": 11,
+  "title": "Storage — When the Disk Fills Up",
+  "intro": "ဒီအပတ်မှာ disk ပြည့်ပြဿနာကို ကိုင်တွယ်တတ်အောင် သင်မယ် — production မှာ အဖြစ်အများဆုံး ပြဿနာတစ်ခု။ အပတ်ကုန်ရင် df/du လက်မြန်မြန် သုံးတတ်၊ inode ပြဿနာ ရှင်းပြတတ်၊ fstab ဖတ်တတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ။",
+  "modules": [
+    {
+      "id": "m1-checking-disk",
+      "title": "Module 1 — Checking Disk Usage: df and Filesystems",
+      "theory": [
+        "Disk ပြည့်တာက production မှာ အဖြစ်အများဆုံး ပြဿနာတွေထဲက တစ်ခုပဲ — log ကြီးလာတာ, backup တွေ စုလာတာ, database ကြီးလာတာကြောင့်။ Disk 100% ပြည့်ရင် service တွေ log ရေးလို့မရ, database က write လုပ်လို့မရ, အကုန် ကျသွားတတ်တယ်။ ဒီအပတ်မှာ disk စစ်, တရားခံ ရှာ, ရှင်းနည်း သင်မယ်။ **Lab server မှာပဲ လေ့ကျင့်ပါ။**",
+        "**`df -h`** က filesystem တစ်ခုချင်းစီ ဘယ်လောက် ပြည့်နေလဲ ပြတယ် — Size, Used, Avail, Use% column တွေ။ အဓိက ကြည့်ရမှာက `/` (root filesystem) ကြောင်းရဲ့ Use% — 80% ကျော်ရင် သတိထား, 90% ကျော်ရင် အရေးပေါ် ရှင်းရမယ်။ `-h` က human-readable (GB/MB ပုံစံ)။ tmpfs ကြောင်းတွေက RAM ပေါ်က filesystem တွေ — disk ပြဿနာနဲ့ မဆိုင်ဘူး, လျစ်လျူရှုလို့ရတယ်။",
+        "**Filesystem** ဆိုတာ disk ပေါ်မှာ file တွေ စနစ်တကျ သိမ်းတဲ့ စနစ် (Week 2) — Ubuntu မှာ များသောအားဖြင့် ext4။ Disk တစ်ခုကို **partition** တွေ ခွဲပြီး partition တစ်ခုချင်းစီမှာ filesystem တစ်ခု ရှိတယ်။ `lsblk` က disk/partition ပုံစံကို သစ်ပင်ပုံ ပြတယ် — ဘယ် partition က ဘယ်နေရာမှာ mount လုပ်ထားလဲ မြင်ရတယ် (Module 4)။",
+        "Disk စစ်တဲ့ အလေ့အကျင့် — server ထဲဝင်တိုင်း `df -h` တစ်ချက်, `free -h` တစ်ချက် (Week 5), `systemctl --failed` တစ်ချက် (Week 6)။ ဒီသုံးချက်က ၁၀ စက္ကန့်ပဲ ကြာပြီး ပြဿနာ အများစုကို စောစော မြင်စေတယ်။",
+        "Use% ကို ဖတ်တဲ့အခါ Avail column ကိုလည်း ကြည့်ပါ — disk ကြီးရင် 90% ဆိုပေမယ့် GB များများ ကျန်သေးနိုင်တယ်, disk သေးတဲ့ lab VPS (10-20GB လောက်) မှာတော့ 80% ဆိုရင်ကို သတိထားရမယ်။ ရာခိုင်နှုန်းနဲ့ တကယ့် ကျန်တဲ့ ပမာဏ နှစ်ခုလုံး ကြည့်ပါ။"
+      ],
+      "realLife": "Real life case — ည ၂ နာရီ disk 100% ပြည့်ပြီး service တွေ ကျတယ်။ ပထမဆုံး လုပ်ရမှာက `df -h` နဲ့ အတည်ပြု, ပြီးရင် ဘယ် folder က စားနေလဲ `du` နဲ့ ရှာ (Module 2), အရေးပေါ် နေရာလွတ် ရအောင် log အဟောင်း/backup အဟောင်း ရှင်း, service ပြန်စ, ပြီးမှ အမြစ်အကြောင်းရင်း (error storm လား, rotation ပျက်တာလား) ပြင်။ ဒီအပတ် exam case က ဒါပဲ။",
+      "commands": [
+        {
+          "cmd": "df -h",
+          "explain": "Filesystem တစ်ခုချင်းစီ ပြည့်နေတဲ့ ရာခိုင်နှုန်း ပြတယ်။ Expected output: `/` ကြောင်းမှာ Size/Used/Avail/Use% — Use% ကို အဓိက ကြည့်ပါ။ Common failure: tmpfs ကြောင်းတွေ များပြီး ရှုပ်ရင် `df -h /` နဲ့ root ပဲ ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "df",
+              "label": "disk free — ပြည့်နေတဲ့ ပမာဏ"
+            },
+            {
+              "text": "-h",
+              "label": "human-readable (GB/MB)"
+            }
+          ]
+        },
+        {
+          "cmd": "df -h /",
+          "explain": "Root filesystem တစ်ခုတည်းပဲ ပြတယ်။ Expected output: တစ်ကြောင်းတည်း — Use% နဲ့ Avail ကို ကြည့်ပါ။ Common failure: မရှိဘူး။",
+          "parts": [
+            {
+              "text": "df -h /",
+              "label": "root filesystem ပဲ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "lsblk",
+          "explain": "Disk နဲ့ partition ပုံစံကို သစ်ပင်ပုံ ပြတယ်။ Expected output: sda/vda disk အောက်မှာ partition တွေနဲ့ MOUNTPOINT column။ Common failure: မရှိဘူး — ဒါပေမယ့် disk နာမည် (sda/vda/nvme0n1) က provider အလိုက် ကွာတယ်။",
+          "parts": [
+            {
+              "text": "lsblk",
+              "label": "block device (disk) စာရင်း ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "df -h မှာ အဓိက ကြည့်ရမယ့် ကြောင်းက?",
+          "options": [
+            "tmpfs",
+            "/ (root filesystem) ရဲ့ Use% နဲ့ Avail",
+            "/dev ကြောင်း",
+            "အကုန်လုံး အတူတူ"
+          ],
+          "answer": 1,
+          "explain": "Root ပြည့်ရင် service အကုန် ထိခိုက်တယ်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Use% 85% ဖြစ်နေတယ်။ ဘာလုပ်မလဲ?",
+          "options": [
+            "လျစ်လျူရှု",
+            "သတိထားပြီး ဘယ် folder ကြီးလာလဲ စစ်ဆေး, ရှင်းဖို့ စီစဉ် — 100% မရောက်ခင်",
+            "Reboot",
+            "RAM တိုး"
+          ],
+          "answer": 1,
+          "explain": "80% ကျော်ရင် စတင် စောင့်ကြည့်ရမယ်။"
+        },
+        {
+          "id": "m1q3",
+          "question": "tmpfs ကြောင်းတွေက ဘာလဲ?",
+          "options": [
+            "Disk ပျက်နေတာ",
+            "RAM ပေါ်က filesystem — disk ပြဿနာနဲ့ မဆိုင်",
+            "Backup",
+            "Virus"
+          ],
+          "answer": 1,
+          "explain": "tmpfs ကို လျစ်လျူရှုလို့ရတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-finding-big-folders",
+      "title": "Module 2 — Finding the Culprit: du and Large Files",
+      "theory": [
+        "`df` က \"ပြည့်နေတယ်\" လို့ ပြောတယ်, **`du`** က \"ဘယ်သူ စားနေလဲ\" လို့ ပြောတယ်။ `du -sh /var/log` ဆိုရင် အဲဒီ folder ရဲ့ စုစုပေါင်း size ပြတယ် (-s = summary, -h = human-readable)။ Folder တစ်ခုချင်းစီ စစ်ပြီး အကြီးဆုံးကို လိုက်ရှာတာ တရားခံ ရှာနည်းပဲ — အပေါ်ကနေ အောက်ကို တစ်ဆင့်ချင်း ဆင်းသွားပါ။",
+        "အမြန်ဆုံး နည်းက — `sudo du -h --max-depth=1 /var 2>/dev/null | sort -h | tail` လို ပုံစံ။ `--max-depth=1` က တစ်ဆင့်အောက်ပဲ ပြတယ်, `sort -h` က size အလိုက် စီတယ်, `2>/dev/null` က permission error ကြောင်းတွေကို ဖျောက်တယ်။ Root ကနေ စပြီး အကြီးဆုံး folder ထဲ ဝင်ဝင်သွားရင် မိနစ်ပိုင်းအတွင်း တရားခံ တွေ့တယ်။",
+        "အဖြစ်အများဆုံး တရားခံတွေ — **/var/log** (log ကြီးတာ, Week 7), **/var/lib/docker** (Docker image/container တွေ, နောက်ပိုင်း), **backup file တွေ** (မေ့ထားတဲ့ .tar/.zip အဟောင်းတွေ), **database data** (/var/lib/mysql, postgresql), **apt cache** (/var/cache/apt)။ တရားခံ တွေ့ရင် ချက်ချင်း မဖျက်ပါနဲ့ — ဘာလဲ အရင် နားလည်ပါ။ Database data ကို ဖျက်ရင် အကုန် ပျက်မယ်။",
+        "File အကြီးတွေ တိုက်ရိုက် ရှာနည်း — `sudo find /var -type f -size +100M 2>/dev/null` က 100MB ထက် ကြီးတဲ့ file တွေ စာရင်းပြတယ် (Week 3 find)။ `-size +1G` ဆိုရင် 1GB အထက်။ ဒါက folder တစ်ခုချင်း လိုက်စစ်တာထက် မြန်တတ်တယ်။",
+        "ရှင်းနည်း လုံခြုံတဲ့ အစဉ် — ၁) log အဟောင်း (.gz တွေ) နဲ့ journal vacuum (Week 7), ၂) apt cache ရှင်း (`sudo apt clean`), ၃) backup အဟောင်းတွေ (သေချာမှ ဖျက်), ၄) Docker မသုံးတဲ့ image တွေ (နောက်ပိုင်း သင်မယ်)။ **မသိတဲ့ file ကို မဖျက်ပါနဲ့** — နာမည်နဲ့ နေရာကို အရင် ရှာဖတ်ပါ။"
+      ],
+      "realLife": "Real life case — disk ပြည့်နေလို့ du နဲ့ လိုက်ရှာတော့ /var/log အောက်က log file တစ်ခုက 8GB ဖြစ်နေတယ်။ Error တစ်ခု ထပ်ခါထပ်ခါ ဖြစ်ပြီး စက္ကန့်တိုင်း log ရေးနေတာ။ Log ကို ရှင်းပြီး နေရာလွတ် ရအောင် လုပ်တယ်, ပြီးတော့ error ရဲ့ အမြစ်ကို ပြင်တယ် — မဟုတ်ရင် ရက်အနည်းငယ်အတွင်း ပြန်ပြည့်မယ်။ ရှင်းရုံတင် မဟုတ်ဘဲ အကြောင်းရင်းပါ ပြင်ရတယ်။",
+      "commands": [
+        {
+          "cmd": "sudo du -sh /var/log",
+          "explain": "/var/log folder စုစုပေါင်း size ပြတယ်။ Expected output: `1.2G /var/log` လို တစ်ကြောင်း။ Common failure: permission error တွေ ရောပါနိုင်တယ် — sudo နဲ့ ရိုက်ထားလို့ အဆင်ပြေတယ်။",
+          "parts": [
+            {
+              "text": "sudo du",
+              "label": "admin အခွင့်နဲ့ size တိုင်းပါ"
+            },
+            {
+              "text": "-sh",
+              "label": "summary + human-readable"
+            },
+            {
+              "text": "/var/log",
+              "label": "တိုင်းမယ့် folder"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo du -h --max-depth=1 /var 2>/dev/null | sort -h",
+          "explain": "/var အောက်က folder တစ်ခုချင်းစီ size ကို အသေးကနေ အကြီး စီပြတယ်။ Expected output: နောက်ဆုံးကြောင်းက အကြီးဆုံး folder။ Common failure: အချိန်ကြာနိုင်တယ် (file များရင်) — စောင့်ပါ, Ctrl+C နဲ့ ရပ်လို့ရတယ်။",
+          "parts": [
+            {
+              "text": "du -h --max-depth=1 /var",
+              "label": "/var အောက် တစ်ဆင့်ပဲ တိုင်းပါ"
+            },
+            {
+              "text": "2>/dev/null",
+              "label": "permission error ဖျောက်ပါ"
+            },
+            {
+              "text": "| sort -h",
+              "label": "size အလိုက် စီပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo find /var -type f -size +100M 2>/dev/null",
+          "explain": "/var အောက်က 100MB ထက် ကြီးတဲ့ file တွေ စာရင်းပြတယ်။ Expected output: file path ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: အချိန်ကြာနိုင်တယ် — /var လို သတ်မှတ်ထားတဲ့နေရာပဲ ရှာပါ, / တစ်ခုလုံး မရှာပါနဲ့။",
+          "parts": [
+            {
+              "text": "find /var -type f",
+              "label": "/var အောက် file တွေ ရှာပါ"
+            },
+            {
+              "text": "-size +100M",
+              "label": "100MB ထက် ကြီးတာ"
+            },
+            {
+              "text": "2>/dev/null",
+              "label": "error ဖျောက်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo apt clean && df -h /",
+          "explain": "apt cache ရှင်းပြီး disk အခြေအနေ ပြန်စစ်တယ်။ Expected output: apt က တိတ်နေပြီး df ကြောင်း ပြန်ပေါ်လာမယ် — Avail တိုးလာတာ ကြည့်ပါ။ Common failure: မရှိဘူး — apt clean က လုံခြုံတဲ့ ရှင်းနည်းပဲ။",
+          "parts": [
+            {
+              "text": "sudo apt clean",
+              "label": "apt cache ရှင်းပါ"
+            },
+            {
+              "text": "&& df -h /",
+              "label": "disk ပြန်စစ်ပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "df နဲ့ du ကွာခြားချက်က?",
+          "options": [
+            "အတူတူပဲ",
+            "df = filesystem ပြည့်နေတာ, du = folder/file size — တရားခံ ရှာဖို့",
+            "du က ပိုမြန်",
+            "df က file ဖျက်တယ်"
+          ],
+          "answer": 1,
+          "explain": "df က ပြဿနာ ပြောတယ်, du က တရားခံ ပြောတယ်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "အကြီးဆုံး folder တွေ့ပြီ။ ချက်ချင်း ဖျက်လိုက်ရမလား?",
+          "options": [
+            "ဖျက်လိုက်",
+            "မဖျက်ရ — ဘာလဲ အရင် နားလည်ပါ, database data ဆိုရင် အကုန် ပျက်မယ်",
+            "Reboot အရင်",
+            "Move လိုက်"
+          ],
+          "answer": 1,
+          "explain": "မသိတဲ့ file ကို မဖျက်ပါနဲ့။"
+        },
+        {
+          "id": "m2q3",
+          "question": "100MB ထက် ကြီးတဲ့ file ရှာတဲ့ command က?",
+          "options": [
+            "ls -lh",
+            "sudo find /var -type f -size +100M",
+            "df -h",
+            "top"
+          ],
+          "answer": 1,
+          "explain": "find -size က file အကြီးတွေ တိုက်ရိုက် ရှာပေးတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-inodes",
+      "title": "Module 3 — Inodes: Full Disk That Is Not Full",
+      "theory": [
+        "ထူးဆန်းတဲ့ ပြဿနာတစ်ခု — `df -h` မှာ disk က 50% ပဲ ပြည့်နေတယ် ဒါပေမယ့် file အသစ် ဆောက်လို့မရဘူး, \"No space left on device\" error ပြနေတယ်။ အကြောင်းရင်းက **inode** ကုန်သွားတာ ဖြစ်နိုင်တယ်။ Week 2 မှာ သင်ခဲ့တဲ့ inode — file တစ်ခုချင်းစီအတွက် metadata မှတ်တမ်း တစ်ခု လိုတယ်။ Filesystem ဆောက်တဲ့အချိန်မှာ inode အရေအတွက် ပုံသေ သတ်မှတ်ထားတယ်။",
+        "File အသေးလေးတွေ သန်းချီ ရှိရင် disk space မပြည့်သေးပေမယ့် inode ကုန်သွားတယ်။ အဖြစ်များတဲ့ အကြောင်း — session file တွေ, cache file အသေးတွေ, mail queue, ဒါမှမဟုတ် bug ရှိတဲ့ program က file အသေးတွေ အဆုံးမရှိ ဆောက်နေတာ။ စစ်နည်း — **`df -i`** က inode အသုံးပြုမှု ရာခိုင်နှုန်း ပြတယ်။ IUse% က 100% ဆိုရင် ဒါပဲ ပြဿနာ။",
+        "ဘယ် folder မှာ file အများဆုံး ရှိလဲ ရှာနည်း — `sudo find /var -type f | wc -l` က file အရေအတွက် ရေတွက်တယ် (အချိန်ကြာနိုင်တယ်)။ Folder တစ်ခုချင်းစီ ရေတွက်ပြီး အများဆုံးကို လိုက်ရှာပါ။ ရှင်းနည်း — မလိုတဲ့ file အသေးတွေ ဖျက်, ပြီးရင် file ဆောက်နေတဲ့ program ရဲ့ bug ကို ပြင် (မဟုတ်ရင် ပြန်ပြည့်မယ်)။",
+        "နောက်ထပ် ထူးဆန်းတဲ့ အခြေအနေ — **deleted but open file**။ File ကို ဖျက်လိုက်ပေမယ့် process တစ်ခုက အဲဒီ file ကို ဖွင့်ထားတုန်းဆိုရင် disk space က ပြန်မလွတ်ဘူး — process ပိတ်မှ လွတ်တယ်။ Log file ကြီးကို ဖျက်ပြီး df မှာ space မတိုးလာရင် ဒါပဲ — service ကို restart/reload လုပ်ရင် လွတ်သွားတယ်။ `sudo lsof +L1` က ဒီလို file တွေ ပြတယ် (lsof မရှိရင် `sudo apt install lsof -y`)။",
+        "ဒီနှစ်ခုက \"df မှာ space ရှိတယ် ဒါပေမယ့် ပြည့်နေသလို ဖြစ်နေတယ်\" ဆိုတဲ့ ပြဿနာရဲ့ အဖြေတွေ။ စစ်တဲ့ အစဉ် — `df -h` (space), `df -i` (inode), `lsof +L1` (deleted but open)။"
+      ],
+      "realLife": "Real life case — site က file upload လုပ်လို့မရဘူး, error က No space left။ df -h ကြည့်တော့ 60% ပဲ။ df -i ကြည့်တော့ inode 100% — cache folder ထဲမှာ file အသေး သန်းချီ စုနေတာ။ Cache ရှင်းပြီး cache setting ပြင်လိုက်တော့ ပြန်ကောင်းသွားတယ်။ df -i မသိရင် ဒီပြဿနာကို နာရီချီ ရှာနေရမယ်။",
+      "commands": [
+        {
+          "cmd": "df -i",
+          "explain": "Inode အသုံးပြုမှု ပြတယ်။ Expected output: filesystem ကြောင်းတွေနဲ့ IUse% column — / ကြောင်းကို ကြည့်ပါ။ Common failure: မရှိဘူး။",
+          "parts": [
+            {
+              "text": "df -i",
+              "label": "inode အသုံးပြုမှု ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo find /var/log -type f | wc -l",
+          "explain": "/var/log အောက်က file အရေအတွက် ရေတွက်တယ်။ Expected output: နံပါတ်တစ်ခု။ Common failure: folder ကြီးရင် အချိန်ကြာတယ် — သတ်မှတ်ထားတဲ့ folder ပဲ ရေတွက်ပါ။",
+          "parts": [
+            {
+              "text": "find /var/log -type f",
+              "label": "file တွေ စာရင်းပြ"
+            },
+            {
+              "text": "| wc -l",
+              "label": "ကြောင်းအရေအတွက် ရေတွက်"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo lsof +L1",
+          "explain": "ဖျက်ပြီးသား ဒါပေမယ့် process က ဖွင့်ထားတုန်း file တွေ ပြတယ်။ Expected output: process နာမည်, PID, file size ပါတဲ့ ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: lsof မရှိရင် `sudo apt install lsof -y` နဲ့ lab မှာ တင်ပါ။",
+          "parts": [
+            {
+              "text": "sudo lsof",
+              "label": "ဖွင့်ထားတဲ့ file တွေ ပြပါ"
+            },
+            {
+              "text": "+L1",
+              "label": "link count 0 ဖြစ်နေတာ (ဖျက်ပြီးသား)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "df -h မှာ space ရှိတယ် ဒါပေမယ့် No space left error ပြနေတယ်။ ဘာစစ်မလဲ?",
+          "options": [
+            "RAM",
+            "df -i — inode ကုန်သွားတာ ဖြစ်နိုင်တယ်",
+            "DNS",
+            "CPU"
+          ],
+          "answer": 1,
+          "explain": "File အသေးတွေ များရင် inode ကုန်တယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Log file ကြီး ဖျက်လိုက်ပေမယ့် space မတိုးလာဘူး။ ဘာကြောင့်လဲ?",
+          "options": [
+            "Disk ပျက်",
+            "Process က file ကို ဖွင့်ထားတုန်းမို့ space မလွတ်သေးတာ — service restart/reload လုပ်ရမယ်",
+            "Cache",
+            "Permission"
+          ],
+          "answer": 1,
+          "explain": "Deleted but open — lsof +L1 နဲ့ စစ်ပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m4-mounts-swap",
+      "title": "Module 4 — Mounts, fstab and Swap",
+      "theory": [
+        "**Mount** ဆိုတာ disk/partition တစ်ခုကို directory tree ရဲ့ နေရာတစ်ခုမှာ တပ်ဆင်တာ (Week 2)။ ဥပမာ root partition က `/` မှာ mount လုပ်ထားတယ်, တခြား disk တစ်ခုကို `/mnt/data` မှာ mount လုပ်လို့ရတယ်။ `mount` command (option မပါ) က mount လုပ်ထားတာအကုန် ပြတယ်, `lsblk` က ပုံစံ ပြတယ်။ USB drive တပ်တာလည်း mount ပဲ။",
+        "**`/etc/fstab`** က boot တက်တဲ့အခါ ဘယ် partition ကို ဘယ်နေရာ mount လုပ်ရမလဲ ဆိုတဲ့ စာရင်း file။ စာကြောင်းတစ်ကြောင်းမှာ — device (UUID နဲ့ ရေးတာ ပုံမှန်), mount point, filesystem အမျိုးအစား (ext4), option တွေ, dump/pass နံပါတ်တွေ။ **သတိ အရေးကြီးတယ် — fstab ကို မှားပြင်ရင် server boot မတက်တော့ဘူး။** ဒီအပတ်မှာ ဖတ်တတ်ရင် လုံလောက်တယ်, ပြင်ဖို့ မကြိုးစားပါနဲ့ (lab မှာတောင် သတိထားပါ)။",
+        "**Swap** က disk ပေါ်က အရေးပေါ် memory (Week 5)။ RAM ပြည့်ရင် kernel က သိပ်မသုံးတဲ့ memory ကို swap ထဲ ရွှေ့ပြီး RAM လွတ်အောင် လုပ်တယ်။ Swap က disk မို့လို့ RAM ထက် အများကြီး နှေးတယ် — swap အများကြီး သုံးနေရရင် server အရမ်းနှေးမယ်, RAM တိုးဖို့ ဒါမှမဟုတ် memory စားတဲ့ process ရှင်းဖို့ လိုတယ်။ ဒါပေမယ့် swap လုံးဝ မရှိရင် RAM ပြည့်တဲ့အခါ OOM killer က process တန်း သတ်တယ် — swap အနည်းငယ် ရှိတာက အကာအကွယ် တစ်ခုပဲ။",
+        "Swap စစ်နည်း — `free -h` ရဲ့ Swap ကြောင်း (Week 5), `swapon --show` က swap device/file အသေးစိတ် ပြတယ်။ Lab VPS တွေမှာ swap မပါတတ်ဘူး — swap file ဆောက်နည်းကို သိထားသင့်တယ် ဒါပေမယ့် ဒီအပတ်မှာ ဆောက်ဖို့ မလိုဘူး, ဖတ်တတ်ရင် လုံလောက်တယ်။ Disk နေရာ နည်းတဲ့ lab မှာ swap file ကြီးကြီး ဆောက်ရင် disk ပြည့်သွားနိုင်တယ်။",
+        "Mount point နဲ့ disk ပြည့်တာ ဆက်စပ်မှု — `df -h` မှာ filesystem အများကြီး ပေါ်နေတာ partition အများကြီး mount လုပ်ထားလို့။ /var က သီးသန့် partition ဆိုရင် log ကြီးလာရင် /var ပဲ ပြည့်ပြီး root က မထိခိုက်ဘူး — ဒါက partition ခွဲထားတဲ့ ကောင်းကျိုး တစ်ခုပဲ။"
+      ],
+      "realLife": "Real life case — server က RAM 1GB ပဲ ရှိပြီး swap မရှိဘူး။ Traffic တက်လာတော့ RAM ပြည့်ပြီး OOM killer က xray ကို သတ်ပစ်တယ်, user တွေ ကျသွားတယ်။ Swap 1GB ထည့်လိုက်တော့ နောက်တစ်ခါ RAM ပြည့်ရင် နှေးသွားပေမယ့် service က မသေတော့ဘူး — အချိန်ရပြီး ပြဿနာ ပြင်နိုင်တယ်။ Swap က အဖြေ မဟုတ်ဘူး, အကာအကွယ်ပဲ။",
+      "commands": [
+        {
+          "cmd": "mount | grep -E \"^/dev\"",
+          "explain": "တကယ့် disk partition mount တွေပဲ စစ်ထုတ်ပြတယ်။ Expected output: `/dev/vda1 on / type ext4 ...` လို ကြောင်းတွေ။ Common failure: grep ကြောင့် ဘာမှ မထွက်ရင် `mount | head -20` နဲ့ အကုန် ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "mount",
+              "label": "mount လုပ်ထားတာအကုန် ပြပါ"
+            },
+            {
+              "text": "| grep -E \"^/dev\"",
+              "label": "disk partition ပဲ စစ်ထုတ်"
+            }
+          ]
+        },
+        {
+          "cmd": "cat /etc/fstab",
+          "explain": "Boot မှာ mount လုပ်မယ့် စာရင်း ဖတ်တယ်။ Expected output: UUID, mount point, ext4 ပါတဲ့ စာကြောင်း အနည်းငယ် (comment # ကြောင်းတွေ ပါမယ်)။ **ဖတ်ရုံပဲ ဖတ်ပါ, မပြင်ပါနဲ့** — မှားရင် boot မတက်ဘူး။ Common failure: မရှိဘူး။",
+          "parts": [
+            {
+              "text": "cat /etc/fstab",
+              "label": "mount စာရင်း file ဖတ်ပါ (မပြင်ရ)"
+            }
+          ]
+        },
+        {
+          "cmd": "swapon --show",
+          "explain": "Swap device/file အသေးစိတ် ပြတယ်။ Expected output: swap ရှိရင် နာမည်, size, သုံးထားတာ ပြမယ်; မရှိရင် ဘာမှ မထွက်ဘူး။ Common failure: ဘာမှ မထွက်တာ error မဟုတ်ဘူး — swap မရှိတာ။",
+          "parts": [
+            {
+              "text": "swapon --show",
+              "label": "swap အသေးစိတ် ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "free -h",
+          "explain": "RAM နဲ့ swap အခြေအနေ ပြတယ် (Week 5 ပြန်လေ့ကျင့်)။ Expected output: Mem နဲ့ Swap ကြောင်း — swap used များနေရင် RAM မလောက်တာ။ Common failure: မရှိဘူး။",
+          "parts": [
+            {
+              "text": "free -h",
+              "label": "memory + swap ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "/etc/fstab ကို မှားပြင်ရင် ဘာဖြစ်မလဲ?",
+          "options": [
+            "ဘာမှ မဖြစ်",
+            "Server boot မတက်တော့ဘူး — ဖတ်တတ်ရင် လုံလောက်တယ်, သတိထားပြင်ရမယ်",
+            "ပိုမြန်လာတယ်",
+            "Log ပျောက်တယ်"
+          ],
+          "answer": 1,
+          "explain": "fstab က boot အတွက် အရေးကြီးတယ်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Swap က ဘာအတွက်လဲ?",
+          "options": [
+            "Disk အပို",
+            "RAM ပြည့်ရင် အရေးပေါ် memory — နှေးပေမယ့် OOM killer ကနေ ကာကွယ်တယ်",
+            "Backup",
+            "Cache မြန်အောင်"
+          ],
+          "answer": 1,
+          "explain": "Swap က အကာအကွယ်, RAM အစားထိုး မဟုတ်ဘူး။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Fill It, Find It, Clean It",
+      "theory": [
+        "ဒီ lab က lab server မှာပဲ လုပ်ပါ။ ရည်ရွယ်ချက် — disk စားတဲ့ folder အတု ဆောက်ပြီး du နဲ့ ရှာဖျက်ဖို့။ Lab disk က သေးတတ်လို့ file အရွယ်ကို 200MB လောက်ပဲ ထားမယ် — disk တကယ် ပြည့်အောင် မလုပ်ပါနဲ့။",
+        "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ်, `df -h /` နဲ့ baseline မှတ်, ၂) `/tmp/bigtest` folder ဆောက်ပြီး အထဲမှာ 200MB file အတု ဆောက်, ၃) `df -h /` ထပ်ကြည့်ပြီး Used တိုးလာတာ သတိထား, ၄) `sudo du -h --max-depth=1 /tmp 2>/dev/null | sort -h` နဲ့ တရားခံ folder ရှာ, ၅) `find` နဲ့ file အကြီး ရှာ, ၆) folder ဖျက်ပြီး `df -h /` မှာ space ပြန်လွတ်တာ စစ်, ၇) `df -i` နဲ့ inode လည်း စစ်။",
+        "File အတု ဆောက်နည်း — `fallocate -l 200M /tmp/bigtest/bigfile` က 200MB file ကို မြန်မြန် ဆောက်ပေးတယ်။ fallocate မရရင် `dd if=/dev/zero of=/tmp/bigtest/bigfile bs=1M count=200` သုံးပါ (နည်းနည်း ကြာမယ်)။ **သတိ — lab မှာပဲ, အရွယ်ကို 200M ထက် မကြီးပါနဲ့**, lab disk က 10GB လောက်ပဲ ဖြစ်တတ်တယ်။",
+        "ဖျက်တဲ့အခါ သတိ — `rm -rf /tmp/bigtest` က folder တစ်ခုလုံး ဖျက်တာ။ rm -rf က အန္တရာယ် ရှိတယ် (Week 3) — path ကို သေချာ စစ်ပြီးမှ Enter နှိပ်ပါ။ `/tmp/bigtest` လို့ အပြည့်အစုံ ရေးပါ, variable သုံးပြီး မဖျက်ပါနဲ့။",
+        "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — baseline df, file ဆောက်ပြီးနောက် df, du နဲ့ ရှာတွေ့ပုံ, ဖျက်ပြီးနောက် df, ဒီအပတ် cheat-sheet။"
+      ],
+      "realLife": "Real life case — ဒီ lab က ည ၂ နာရီ disk ပြည့်ပြဿနာရဲ့ လေ့ကျင့်ခန်းပဲ။ လက်မြန်အောင် လေ့ကျင့်ထားရင် တကယ့် အရေးပေါ်မှာ df → du → ရှင်း → service ပြန်စ ဆိုတဲ့ အစဉ်ကို စိတ်အေးအေးနဲ့ လုပ်နိုင်မယ်။",
+      "commands": [
+        {
+          "cmd": "mkdir -p /tmp/bigtest && fallocate -l 200M /tmp/bigtest/bigfile && df -h /",
+          "explain": "Folder ဆောက်, 200MB file အတု ဆောက်, disk စစ်တယ် (**lab မှာပဲ**)။ Expected output: df ကြောင်းမှာ Used တိုးလာမယ်။ Common failure: fallocate error ပြရင် dd နည်း သုံးပါ — `dd if=/dev/zero of=/tmp/bigtest/bigfile bs=1M count=200`။",
+          "parts": [
+            {
+              "text": "mkdir -p /tmp/bigtest",
+              "label": "folder ဆောက်ပါ"
+            },
+            {
+              "text": "fallocate -l 200M .../bigfile",
+              "label": "200MB file အတု ဆောက်ပါ"
+            },
+            {
+              "text": "&& df -h /",
+              "label": "disk စစ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo du -h --max-depth=1 /tmp 2>/dev/null | sort -h",
+          "explain": "/tmp အောက်က folder size တွေ စီပြတယ် — bigtest က အကြီးဆုံး ဖြစ်နေရမယ်။ Expected output: နောက်ဆုံးကြောင်းမှာ `200M /tmp/bigtest`။ Common failure: bigtest မပေါ်ရင် file ဆောက်တာ မအောင်မြင်တာ — အပေါ်က အဆင့် ပြန်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "du -h --max-depth=1 /tmp",
+              "label": "/tmp အောက် တစ်ဆင့် တိုင်းပါ"
+            },
+            {
+              "text": "| sort -h",
+              "label": "size အလိုက် စီပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "find /tmp -type f -size +100M 2>/dev/null",
+          "explain": "100MB ထက် ကြီးတဲ့ file ရှာတယ် — bigfile ပေါ်လာရမယ်။ Expected output: `/tmp/bigtest/bigfile` ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် file အရွယ် သေးနေတာ ဒါမှမဟုတ် နေရာ မှားနေတာ။",
+          "parts": [
+            {
+              "text": "find /tmp -type f",
+              "label": "/tmp အောက် file ရှာပါ"
+            },
+            {
+              "text": "-size +100M",
+              "label": "100MB အထက်"
+            }
+          ]
+        },
+        {
+          "cmd": "rm -rf /tmp/bigtest && df -h / && df -i /",
+          "explain": "Folder အတု ဖျက်ပြီး disk + inode ပြန်စစ်တယ်။ Expected output: Used ပြန်ကျသွားမယ်။ **Path ကို သေချာ စစ်ပြီးမှ Enter နှိပ်ပါ** — rm -rf က ပြန်ယူလို့မရဘူး။ Common failure: permission error ဆိုရင် sudo ထည့်ပါ။",
+          "parts": [
+            {
+              "text": "rm -rf /tmp/bigtest",
+              "label": "folder တစ်ခုလုံး ဖျက်ပါ (path စစ်ပြီး)"
+            },
+            {
+              "text": "&& df -h / && df -i /",
+              "label": "disk + inode ပြန်စစ်ပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Disk 100% ပြည့်ပြီး service ကျရင် အစဉ်မှန်တာက?",
+          "options": [
+            "Reboot တန်း",
+            "df -h အတည်ပြု → du နဲ့ တရားခံ ရှာ → လုံခြုံတာ ရှင်း → service ပြန်စ → အမြစ် ပြင်",
+            "File အကုန် ဖျက်",
+            "RAM တိုး"
+          ],
+          "answer": 1,
+          "explain": "အရေးပေါ် နေရာလွတ် အရင်, အမြစ်က နောက်မှ။"
+        },
+        {
+          "id": "m5q2",
+          "question": "rm -rf မလုပ်ခင် ဘာလုပ်ရမလဲ?",
+          "options": [
+            "မြန်မြန် Enter",
+            "Path ကို သေချာ စစ် — ပြန်ယူလို့မရဘူး",
+            "Reboot",
+            "Backup အမြဲ"
+          ],
+          "answer": 1,
+          "explain": "Path မှားရင် အရေးကြီး data ပျက်မယ်။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Filesystem ပြည့်နေတာ ပြတဲ့ command",
+      "expected": "df -h",
+      "hint": "df -h"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Folder size တိုင်းတဲ့ command",
+      "expected": "sudo du -sh /var/log",
+      "hint": "du -sh"
+    },
+    {
+      "id": "tp3",
+      "prompt": "Folder အကြီးဆုံးတွေ စီပြတဲ့ command",
+      "expected": "sudo du -h --max-depth=1 /var 2>/dev/null | sort -h",
+      "hint": "--max-depth=1 + sort -h"
+    },
+    {
+      "id": "tp4",
+      "prompt": "100MB ထက် ကြီးတဲ့ file ရှာတဲ့ command",
+      "expected": "sudo find /var -type f -size +100M 2>/dev/null",
+      "hint": "find -size"
+    },
+    {
+      "id": "tp5",
+      "prompt": "Inode အသုံးပြုမှု ပြတဲ့ command",
+      "expected": "df -i",
+      "hint": "df -i"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Disk/partition ပုံစံ ပြတဲ့ command",
+      "expected": "lsblk",
+      "hint": "lsblk"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Swap အသေးစိတ် ပြတဲ့ command",
+      "expected": "swapon --show",
+      "hint": "swapon --show"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "df-fluent",
+      "label": "df -h ဖတ်တတ်ပြီ (Use% + Avail)"
+    },
+    {
+      "id": "du-hunt",
+      "label": "du နဲ့ တရားခံ folder ရှာတတ်ပြီ"
+    },
+    {
+      "id": "big-files",
+      "label": "find -size နဲ့ file အကြီး ရှာတတ်ပြီ"
+    },
+    {
+      "id": "inode-explained",
+      "label": "Inode ပြဿနာ ရှင်းပြတတ်ပြီ (df -i)"
+    },
+    {
+      "id": "deleted-open",
+      "label": "Deleted but open file အကြောင်း သိပြီ"
+    },
+    {
+      "id": "fstab-read",
+      "label": "/etc/fstab ဖတ်တတ်ပြီ (မပြင်ရ သတိနဲ့)"
+    },
+    {
+      "id": "swap-explained",
+      "label": "Swap က ဘာအတွက်လဲ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "notes-commit",
+      "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: ည ၂ နာရီ disk 100% ပြည့်ပြီး service တွေ ကျတယ်။ ပထမဆုံး ဘာလုပ်မလဲ။",
+      "guide": "df -h အတည်ပြု, du နဲ့ တရားခံ ရှာ, လုံခြုံတာ (log အဟောင်း/apt cache) ရှင်းပြီး နေရာလွတ် ယူ, service ပြန်စ, ပြီးမှ အမြစ် (error storm/rotation) ပြင်တဲ့ အစဉ် စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: df -h မှာ 60% ပဲ ပြည့်တယ် ဒါပေမယ့် No space left error ပြနေတယ်။ ဘာဖြစ်နိုင်လဲ။",
+      "guide": "df -i နဲ့ inode စစ်ပုံ, file အသေး သန်းချီ စုနေတာ ဖြစ်နိုင်ပုံ, deleted but open file လည်း စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: log file ကြီး ဖျက်လိုက်ပေမယ့် disk space မတိုးလာဘူး။ ဘာကြောင့်လဲ။",
+      "guide": "Process က file ဖွင့်ထားတုန်း ဖြစ်နိုင်ပုံ, lsof +L1 နဲ့ စစ်ပုံ, service reload/restart လုပ်မှ လွတ်ပုံ စဉ်းစားပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-11-study.pdf",
+      "title": "Week 11 Study PDF — Storage (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 11 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

@@ -1,0 +1,634 @@
+{
+  "week": 30,
+  "title": "The Full CI/CD Pipeline",
+  "intro": "ဒီအပတ်မှာ code push လိုက်တာနဲ့ test → build → deploy အလိုအလျောက် ဖြစ်တဲ့ pipeline အပြည့် ဆောက်မယ်။ အပတ်ကုန်ရင် pipeline အဆင့်တွေ ရှင်းပြတတ်၊ GitHub Actions workflow ရေးတတ်၊ environment ခွဲပြီး production ကို approval ခံတတ်၊ ပြဿနာရှိရင် rollback လုပ်တတ်ရမယ်။ Lab က ကိုယ့်ကွန်ပျူတာ + GitHub + $1 lab VPS (deploy target) မှာပဲ လုပ်ပါ — production ကို ဒီအပတ် မထိရ။",
+  "modules": [
+    {
+      "id": "m1-pipeline-design",
+      "title": "Module 1 — Pipeline Design: Build, Test, Deploy",
+      "theory": [
+        "**CI/CD ဆိုတာ ဘာလဲ။** CI (Continuous Integration) ဆိုတာ code အသစ် push တိုင်း အလိုအလျောက် build လုပ်ပြီး test run တာပဲ။ CD (Continuous Delivery/Deployment) ဆိုတာ test အောင်တဲ့ version ကို server ပေါ် အလိုအလျောက် (ဒါမှမဟုတ် ခလုတ်တစ်ချက်နှိပ်ရုံနဲ့) တင်တာပဲ။ အရင်အပတ်တွေမှာ GitHub Actions ရဲ့ အခြေခံကို ထိခဲ့တယ် — ဒီအပတ်မှာ အဲဒါကို **pipeline အပြည့်** အဖြစ် ဆက်စပ်မယ်။",
+        "**Pipeline အဆင့်တွေ အစဉ်လိုက်** — (1) Checkout: code ကို runner ပေါ် ယူ၊ (2) Build: Docker image ဆောက် ဒါမှမဟုတ် app compile လုပ်၊ (3) Test: unit test + lint run၊ (4) Push: image ကို registry တင် (tag = git commit SHA)၊ (5) Deploy: server က image အသစ်ကို ဆွဲပြီး restart လုပ်၊ (6) Verify: health check နဲ့ အသက်ရှင်လား စစ်။ အဆင့်တစ်ခု fail ရင် နောက်အဆင့်တွေ **မဆက်ဘူး** — ဒါက pipeline ရဲ့ အရေးကြီးဆုံး စည်းကမ်းပဲ။ Test fail တဲ့ code က production ကို ဘယ်တော့မှ မရောက်ဘူး။",
+        "**Fail fast ဆိုတဲ့ သဘော** — မြန်ပြီး စျေးသက်သာတဲ့ စစ်ဆေးမှုတွေကို အရင်ထား (lint စက္ကန့်ပိုင်း)၊ နှေးတာတွေကို နောက်မှ (integration test မိနစ်များ)။ ဒါမှ အမှားရှိရင် မြန်မြန်သိပြီး runner မိနစ် မကုန်ဘူး။ GitHub Actions free tier က public repo ဆိုရင် အကန့်အသတ်မရှိနီးပါး၊ private repo ဆိုရင် လစဉ် free minutes ရှိတယ် — မလိုအပ်ဘဲ နှေးတဲ့ job တွေ မထည့်ပါနဲ့။",
+        "**Artifact ဆိုတာ** pipeline က ထုတ်တဲ့ ပစ္စည်း — Docker image၊ zip file၊ binary စသဖြင့်။ အရေးကြီးတာ — **build တစ်ခါပဲ လုပ်၊ အဲဒီ artifact တစ်ခုတည်းကိုပဲ environment တိုင်းမှာ သုံး။** Staging မှာ test အောင်တဲ့ image အတိအကျကိုပဲ production တင်ရမယ်၊ production အတွက် ပြန် build လုပ်ရင် test မစစ်ရသေးတဲ့ ပစ္စည်း ဖြစ်သွားတယ်။ Tag ကို `latest` တစ်ခုတည်း မသုံးဘဲ commit SHA ပါ ထည့်ပါ (ဥပမာ `myapp:abc1234`) — ဘယ် code က ဘယ် image လဲ အတိအကျ ပြန်ရှာလို့ရတယ်။",
+        "**Pipeline က code ပဲ** — workflow file (`.github/workflows/ci.yml`) က repo ထဲမှာ ရှိပြီး version control အောက်မှာ ရှိတယ်။ Pipeline ပြောင်းချင်ရင် pull request နဲ့ review လုပ်လို့ရတယ်။ ဒါကို **pipeline as code** လို့ ခေါ်တယ်။ ကိုယ်က Workers Builds auto-deploy ကို သုံးဖူးတယ် — သဘောတရား အတူတူပဲ၊ ဒါပေမယ့် GitHub Actions မှာ အဆင့်တိုင်းကို ကိုယ်တိုင် ထိန်းချုပ်လို့ရတယ်။"
+      ],
+      "realLife": "Real life case — developer တစ်ယောက်က Friday ညနေ code push လိုက်တယ်၊ test မရှိဘဲ တိုက်ရိုက် production ရောက်သွားပြီး site ပျက်တယ်၊ weekend တစ်ခုလုံး ပြင်ရတယ်။ Pipeline ရှိခဲ့ရင် test fail တာနဲ့ deploy ရပ်သွားပြီး production က အဟောင်းအတိုင်း ဆက်ရှိနေမှာ။ Pipeline ဆိုတာ မြန်အောင်လုပ်တာတင် မဟုတ်ဘူး — **အမှားကို production မရောက်ခင် ဖမ်းတာ** ပဲ။",
+      "commands": [
+        {
+          "cmd": "mkdir -p .github/workflows",
+          "explain": "ကိုယ့်ကွန်ပျူတာမှာ (lab server မဟုတ်ဘူး) repo folder ထဲမှာ workflow folder ဆောက်တယ်။ Expected: error မရှိ၊ folder ပေါ်လာတယ်။ Common failure: repo root မဟုတ်တဲ့နေရာမှာ ဆောက်မိရင် GitHub က workflow ကို မမြင်ဘူး — `.github` က repo အပေါ်ဆုံးမှာ ရှိရမယ်။",
+          "parts": [
+            {
+              "text": "mkdir -p",
+              "label": "folder ဆောက်၊ ရှိပြီးသားဆိုလည်း error မပြ"
+            },
+            {
+              "text": ".github/workflows",
+              "label": "GitHub Actions workflow file တွေ ထားတဲ့နေရာ"
+            }
+          ]
+        },
+        {
+          "cmd": "git switch -c feature/pipeline",
+          "explain": "Pipeline ကို branch အသစ်မှာ အရင်စမ်းတယ်၊ main ကို တိုက်ရိုက် မထိဘူး။ Expected: `Switched to a new branch 'feature/pipeline'`။ Common failure: branch ရှိနေပြီးသားဆိုရင် `git switch feature/pipeline` လို့ ရိုက်ပါ။",
+          "parts": [
+            {
+              "text": "git switch -c",
+              "label": "branch အသစ် ဆောက်ပြီး ပြောင်း"
+            },
+            {
+              "text": "feature/pipeline",
+              "label": "branch နာမည် (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "git add .github/workflows/ci.yml && git commit -m \"add CI pipeline\"",
+          "explain": "Workflow file ကို commit လုပ်တယ်။ Expected: commit hash ထွက်လာတယ်။ Common failure: file နာမည် `.yml` ဒါမှမဟုတ် `.yaml` မဟုတ်ရင် GitHub က လျစ်လျူရှုတယ်။",
+          "parts": [
+            {
+              "text": "git add ...",
+              "label": "file ကို staging တင်"
+            },
+            {
+              "text": "git commit -m",
+              "label": "message နဲ့ commit လုပ်"
+            }
+          ]
+        },
+        {
+          "cmd": "git push -u origin feature/pipeline",
+          "explain": "Branch ကို GitHub တင်တယ် — push လိုက်တာနဲ့ Actions tab မှာ workflow run စနေတာ မြင်ရမယ်။ Expected: remote ကနေ PR link ပါတဲ့ message ပြန်လာတယ်။ Common failure: SSH key မချိတ်ထားရင် permission denied — Week 1 က SSH setup ကို ပြန်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "git push",
+              "label": "GitHub ပေါ် တင်"
+            },
+            {
+              "text": "-u origin feature/pipeline",
+              "label": "ဒီ branch ကို origin နဲ့ ချိတ်ထား"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Pipeline မှာ test အဆင့် fail ရင် ဘာဖြစ်မလဲ?",
+          "options": [
+            "Deploy ဆက်လုပ်တယ်",
+            "နောက်အဆင့်တွေ ရပ်သွားတယ်၊ production ကို မထိဘူး",
+            "အစကနေ ပြန် run တယ်",
+            "Email ပဲ ပို့တယ်"
+          ],
+          "answer": 1,
+          "explain": "Fail ရင် ရပ်တာက pipeline ရဲ့ အဓိက စည်းကမ်း — အမှားက production မရောက်ဘူး။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Docker image tag ကို commit SHA ထည့်တာ ဘာကြောင့်လဲ?",
+          "options": [
+            "လှလို့",
+            "ဘယ် code က ဘယ် image လဲ အတိအကျ ပြန်ရှာလို့ရလို့၊ rollback လည်း လွယ်လို့",
+            "Registry က တောင်းလို့",
+            "latest ထက် မြန်လို့"
+          ],
+          "answer": 1,
+          "explain": "latest က ပြောင်းနေတယ်။ SHA tag က မပြောင်းဘူး — rollback ဆိုတာ tag အဟောင်း ပြန်ညွှန်းရုံပဲ။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Staging မှာ test အောင်တဲ့ image ကို production အတွက် ပြန် build လုပ်သင့်လား?",
+          "options": [
+            "လုပ်သင့်တယ်၊ အသစ်က ပိုကောင်းတယ်",
+            "မလုပ်သင့် — test အောင်တဲ့ artifact အတိအကျကိုပဲ တင်ရမယ်",
+            "RAM ရှိရင် လုပ်လို့ရတယ်",
+            "အမြဲ လုပ်ရတယ်"
+          ],
+          "answer": 1,
+          "explain": "Build တစ်ခါ၊ artifact တစ်ခုတည်းကို environment တိုင်းမှာ သုံး။"
+        }
+      ]
+    },
+    {
+      "id": "m2-github-actions",
+      "title": "Module 2 — GitHub Actions: Jobs, Steps, Secrets",
+      "theory": [
+        "**Prerequisite အရင် စစ်ပါ** — (1) GitHub account ရှိရမယ်၊ (2) ကိုယ့်ကွန်ပျူတာမှာ Git install လုပ်ထားပြီး SSH key ကို GitHub နဲ့ ချိတ်ထားရမယ် (Week 1)၊ (3) စမ်းဖို့ repo တစ်ခု (ဥပမာ `pipeline-lab`) ဆောက်ထားရမယ်။ ဒါတွေ မရှိသေးရင် ဒီ module မစခင် အရင် လုပ်ပါ။ Workflow က GitHub ရဲ့ runner (cloud VM အသေး) ပေါ်မှာ run တယ် — ကိုယ့် lab server ပေါ် မဟုတ်ဘူး၊ ဒါကြောင့် lab server ကို မထိခိုက်ဘူး။",
+        "**Workflow file ဖွဲ့စည်းပုံ** — `name` (နာမည်)၊ `on` (ဘယ်အချိန် run မလဲ — push၊ pull_request စသဖြင့်)၊ `jobs` (အလုပ်အုပ်စုတွေ)။ Job တစ်ခုက runner တစ်ခုပေါ်မှာ run ပြီး `steps` အများကြီး ပါတယ်။ Step တစ်ခုက `uses:` (သူများရေးထားတဲ့ action သုံး) ဒါမှမဟုတ် `run:` (shell command run) ဖြစ်တယ်။ Job တွေက default အနေနဲ့ parallel run တယ် — အစဉ်လိုချင်ရင် `needs:` နဲ့ ချိတ်ရတယ် (deploy job က test job ကို needs လုပ်ထားမှ test အောင်မှ deploy လုပ်တယ်)။",
+        "**Secrets ကိုင်တွယ်နည်း** — deploy လုပ်ဖို့ server SSH key ဒါမှမဟုတ် registry password လိုတယ်။ ဒါတွေကို workflow file ထဲ **လုံးဝ မရေးရ** (repo ကို မြင်တဲ့သူ အကုန် မြင်သွားမယ်)။ GitHub repo → Settings → Secrets and variables → Actions → New repository secret မှာ ထည့်ပြီး workflow ထဲမှာ `${{ secrets.DEPLOY_KEY }}` လို့ ခေါ်သုံးတယ်။ Log ထဲမှာ secret တန်ဖိုး ပေါ်လာရင် GitHub က အလိုအလျောက် `***` နဲ့ ဖုံးပေးတယ်။ စည်းကမ်း — **secret ကို echo မလုပ်ရ၊ file ထဲ commit မလုပ်ရ။**",
+        "**Environment variable နဲ့ secret ကွာခြားချက်** — variable က လျှို့ဝှက်စရာ မလိုတဲ့ တန်ဖိုး (ဥပမာ `APP_ENV=staging`)၊ secret က လျှို့ဝှက်ရမယ့်ဟာ (password၊ key)။ နှစ်ခုလုံး Settings ထဲမှာ ထားလို့ရတယ်။ Workflow ထဲမှာ `env:` အောက်မှာ ထားတဲ့ တန်ဖိုးတွေက log မှာ မြင်ရတယ် — အဲဒီထဲ secret မထည့်ပါနဲ့။",
+        "**Runner က တစ်ခါသုံး** — job ပြီးတာနဲ့ runner VM က ပျက်သွားတယ်၊ file တွေ မကျန်ဘူး။ ဒါကြောင့် job တစ်ခုက ဆောက်တဲ့ artifact ကို နောက် job သုံးချင်ရင် registry တင်တာ ဒါမှမဟုတ် `actions/upload-artifact` နဲ့ သိမ်းတာ လုပ်ရတယ်။ Cache (`actions/cache`) သုံးရင် dependency တွေ ပြန် download မလုပ်ရဘဲ build မြန်တယ် — ဒါပေမယ့် cache ကြောင့် ထူးဆန်းတဲ့ bug ဖြစ်တတ်လို့ အရင် cache မပါဘဲ အလုပ်လုပ်အောင် လုပ်ပါ။"
+      ],
+      "realLife": "Real life case — developer က deploy SSH key ကို workflow file ထဲ တိုက်ရိုက် ရေးပြီး public repo တင်မိတယ်။ Bot တွေက မိနစ်ပိုင်းအတွင်း key ကို တွေ့ပြီး server ထဲ ဝင်သွားတယ်။ Secret ကို file ထဲ ရေးတာက အိမ်သော့ကို တံခါးပေါ် ကပ်ထားတာနဲ့ အတူတူပဲ။ GitHub Secrets သုံးပါ၊ key ပေါက်သွားရင် ချက်ချင်း revoke လုပ်ပြီး အသစ် ထုတ်ပါ — history ထဲက ဖျက်ရုံနဲ့ မလုံလောက်ဘူး။",
+      "commands": [
+        {
+          "cmd": "name: CI\non:\n  push:\n    branches: [main]\n  pull_request:",
+          "explain": "Workflow file ရဲ့ အပေါ်ပိုင်း — main ကို push လုပ်ရင် ဒါမှမဟုတ် PR ဖွင့်ရင် run မယ်။ ဒါက terminal command မဟုတ်ဘူး၊ `.github/workflows/ci.yml` file ထဲ ရေးရတဲ့ YAML ပဲ။ Common failure: YAML indentation (space အရေအတွက်) မှားရင် workflow က လုံးဝ မစ ဘဲ Actions tab မှာ error ပြတယ် — tab မသုံးရ၊ space ပဲ သုံးပါ။",
+          "parts": [
+            {
+              "text": "name: CI",
+              "label": "workflow နာမည်"
+            },
+            {
+              "text": "on:",
+              "label": "ဘယ်အချိန် run မလဲ (trigger)"
+            },
+            {
+              "text": "push / pull_request",
+              "label": "trigger အမျိုးအစား"
+            }
+          ]
+        },
+        {
+          "cmd": "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"running tests\"",
+          "explain": "Test job — Ubuntu runner ပေါ်မှာ code ယူပြီး command run တယ်။ Expected: Actions tab မှာ job အစိမ်းရောင် အောင်တယ်။ Common failure: `uses:` action version မရှိရင် job fail တယ် — version ကို အတိအကျ ရေးပါ။",
+          "parts": [
+            {
+              "text": "runs-on:",
+              "label": "ဘယ် runner ပေါ် run မလဲ"
+            },
+            {
+              "text": "uses: actions/checkout@v4",
+              "label": "code ကို runner ပေါ် ယူတဲ့ action"
+            },
+            {
+              "text": "run:",
+              "label": "shell command"
+            }
+          ]
+        },
+        {
+          "cmd": "  deploy:\n    needs: test\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"deploying ${{ secrets.DEPLOY_HOST }}\"",
+          "explain": "Deploy job က test job အောင်မှ run တယ် (`needs: test`)။ Secret ကို ဒီလို ခေါ်သုံးတယ် — တကယ့် secret တန်ဖိုးကို echo လုပ်တာ မလုပ်ပါနဲ့၊ ဒါက ဥပမာ ပုံစံပြတာပဲ။ Common failure: `needs` မထည့်ရင် deploy က test မပြီးခင် parallel run သွားနိုင်တယ်။",
+          "parts": [
+            {
+              "text": "needs: test",
+              "label": "test အောင်မှ ဒီ job စ"
+            },
+            {
+              "text": "${{ secrets.X }}",
+              "label": "GitHub Secrets ကနေ တန်ဖိုးယူ"
+            }
+          ]
+        },
+        {
+          "cmd": "gh run list --limit 5",
+          "explain": "GitHub CLI (`gh`) နဲ့ နောက်ဆုံး workflow run တွေ ကြည့်တယ် — ကိုယ့်ကွန်ပျူတာမှာ run ရတယ်။ Prerequisite: `gh` install လုပ်ပြီး `gh auth login` နဲ့ account ချိတ်ထားရမယ်။ Expected: run စာရင်း status နဲ့တကွ။ Common failure: `gh: command not found` ဆိုရင် browser မှာ Actions tab ကိုပဲ ကြည့်ပါ — လုံလောက်တယ်။",
+          "parts": [
+            {
+              "text": "gh run list",
+              "label": "workflow run စာရင်း"
+            },
+            {
+              "text": "--limit 5",
+              "label": "နောက်ဆုံး ၅ ခုပဲ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Deploy SSH key ကို ဘယ်မှာ ထားရမလဲ?",
+          "options": [
+            "Workflow file ထဲမှာ",
+            "GitHub Secrets ထဲမှာ၊ workflow ကနေ secrets.X နဲ့ ခေါ်သုံး",
+            "README ထဲမှာ",
+            "Commit message ထဲမှာ"
+          ],
+          "answer": 1,
+          "explain": "File ထဲ ရေးရင် repo မြင်တဲ့သူ အကုန် မြင်တယ်။ Secrets ပဲ သုံးပါ။"
+        },
+        {
+          "id": "m2q2",
+          "question": "Deploy job က test အောင်မှ run စေချင်ရင်?",
+          "options": [
+            "Job နာမည်ကို deploy လို့ ပေး",
+            "needs: test ထည့်ထား",
+            "File အောက်ဆုံးမှာ ရေး",
+            "on: deploy လို့ ရေး"
+          ],
+          "answer": 1,
+          "explain": "Job တွေက default parallel — needs နဲ့ အစဉ် သတ်မှတ်ရတယ်။"
+        },
+        {
+          "id": "m2q3",
+          "question": "Secret တစ်ခုက public repo history ထဲ ပေါက်သွားပြီ။ ဘာလုပ်ရမလဲ?",
+          "options": [
+            "File ကို ဖျက်ပြီး commit ပြန်လုပ်",
+            "Key ကို ချက်ချင်း revoke လုပ်ပြီး အသစ် ထုတ်",
+            "ဘာမှ မလုပ်ဘဲ စောင့်ကြည့်",
+            "Repo ကို private ပြောင်း"
+          ],
+          "answer": 1,
+          "explain": "History ထဲ ကျန်နေပြီး bot တွေ တွေ့ပြီးသား ဖြစ်နိုင်တယ်။ Revoke + rotate ပဲ အဖြေ။"
+        }
+      ]
+    },
+    {
+      "id": "m3-environments",
+      "title": "Module 3 — Environments: Dev, Staging, Production",
+      "theory": [
+        "**Environment သုံးခု ဘာကြောင့် ခွဲလဲ** — Dev က ကိုယ့်ကွန်ပျူတာ ဒါမှမဟုတ် lab server၊ စမ်းချင်သလို စမ်းလို့ရတယ်။ Staging က production နဲ့ အတတ်နိုင်ဆုံး တူအောင် ဆောက်ထားတဲ့ စမ်းသပ်နေရာ — user အစစ် မရှိဘူး။ Production က user အစစ်တွေ သုံးနေတဲ့နေရာ — ဒီကို ထိရင် သတိအကြီးဆုံး ထားရတယ်။ Staging မှာ အောင်မှ production တင်တာက **အမှားကို user မမြင်ခင် ဖမ်းတာ** ပဲ။",
+        "**Config က environment အလိုက် ကွာတယ်၊ code က မကွာဘူး။** Database address၊ API key၊ domain name တွေက environment variable ကနေ ယူရတယ် (Week 35 ConfigMap မှာ ပြန်တွေ့မယ်)။ Code ထဲမှာ `if staging then...` လို့ ခွဲရေးရင် staging မှာ စမ်းတာနဲ့ production မှာ run တာ မတူတော့ဘူး — စမ်းထားတာ အလကား ဖြစ်သွားတယ်။ **Image တစ်ခုတည်း + config မတူတာ** က မှန်တဲ့ ပုံစံပဲ။",
+        "**Production deploy ကို approval ခံပါ။** GitHub မှာ repo Settings → Environments → production ဆိုပြီး environment ဆောက်ပြီး Required reviewers ထည့်လို့ရတယ်။ Workflow မှာ `environment: production` လို့ ရေးထားတဲ့ job က လူတစ်ယောက် approve မလုပ်မချင်း စောင့်နေတယ်။ ဒါက Friday ညနေ မတော်တဆ deploy မိတာမျိုး ကာကွယ်တယ်။ တစ်ယောက်တည်း လုပ်နေရင်တောင် approval က \"တကယ် တင်မှာလား\" ဆိုတဲ့ တစ်ချက် စဉ်းစားချိန် ပေးတယ်။",
+        "**Branch နဲ့ environment ဆက်စပ်ပုံ** — ပုံမှန် ပုံစံက PR ဖွင့်ရင် test run၊ main ကို merge ရင် staging အလိုအလျောက် deploy၊ production ကို manual approval နဲ့ deploy။ `workflow_dispatch` trigger ထည့်ရင် Actions tab ကနေ ခလုတ်နှိပ်ပြီး manual run လို့လည်း ရတယ်။ အရေးကြီးတာ — **production deploy က ရည်ရွယ်ချက်ရှိရှိ လုပ်တဲ့ လုပ်ရပ် ဖြစ်ရမယ်၊ မတော်တဆ ဖြစ်တာ မဖြစ်ရ။**",
+        "**ကုန်ကျစရိတ် သတိ** — staging server က production လောက် ကြီးစရာ မလိုဘူး။ Lab အတွက်ဆိုရင် $1 lab VPS ပေါ်မှာ Docker container နှစ်ခု (staging port 8081၊ production-simulation port 8082) ခွဲပြီး လေ့ကျင့်လို့ရတယ် — ပိုက်ဆံ အပို မကုန်ဘူး။ Cloud မှာ staging အတွက် သီးခြား VM ဆောက်ရင် လစဉ် ကုန်ကျစရိတ် ရှိတယ် — မလိုရင် မဆောက်ပါနဲ့၊ ဆောက်ပြီးရင် မသုံးတော့ရင် ဖျက်ဖို့ မမေ့ပါနဲ့။"
+      ],
+      "realLife": "Real life case — အဖွဲ့တစ်ခုက staging မရှိဘဲ တိုက်ရိုက် production deploy လုပ်တယ်။ Database migration အသစ်က production data နဲ့ မကိုက်ဘဲ site ပျက်တယ်။ Staging မှာ production နဲ့ တူတဲ့ data ပုံစံနဲ့ အရင် စမ်းခဲ့ရင် ဒီအမှားကို user မထိခင် တွေ့ခဲ့မှာ။ Staging ဆိုတာ အပိုအလုပ် မဟုတ်ဘူး — **insurance** ပဲ။",
+      "commands": [
+        {
+          "cmd": "on:\n  workflow_dispatch:",
+          "explain": "Manual trigger — Actions tab မှာ Run workflow ခလုတ် ပေါ်လာတယ်။ Production deploy လို ရည်ရွယ်ချက်ရှိရှိ လုပ်ရမယ့် job အတွက် သုံးတယ်။ Common failure: ဒီ trigger က default branch ပေါ်က workflow မှာပဲ ခလုတ် ပေါ်တယ်။",
+          "parts": [
+            {
+              "text": "workflow_dispatch",
+              "label": "လက်နဲ့ ခလုတ်နှိပ်ပြီး run"
+            }
+          ]
+        },
+        {
+          "cmd": "  deploy-prod:\n    environment: production\n    runs-on: ubuntu-latest",
+          "explain": "Job ကို production environment နဲ့ ချိတ်တယ် — Settings မှာ required reviewer ထားရင် approval စောင့်မယ်။ Expected: Actions tab မှာ job က Waiting အခြေအနေနဲ့ ရပ်နေပြီး approve လုပ်မှ ဆက်သွားတယ်။ Common failure: environment ကို Settings မှာ အရင် မဆောက်ထားရင် approval မစောင့်ဘဲ တန်းသွားနိုင်တယ်။",
+          "parts": [
+            {
+              "text": "environment: production",
+              "label": "ဒီ job က production environment သုံး"
+            }
+          ]
+        },
+        {
+          "cmd": "docker run -d --name staging -p 8081:80 myapp:abc1234",
+          "explain": "Lab server ပေါ်မှာ staging container ကို port 8081 နဲ့ စတယ် (myapp:abc1234 က ဥပမာ image tag)။ Expected: container ID ထွက်ပြီး `curl localhost:8081` က အဖြေ ပြန်တယ်။ Common failure: port 8081 သုံးနေပြီးသားဆိုရင် `docker ps` နဲ့ စစ်ပြီး တခြား port ရွေးပါ။",
+          "parts": [
+            {
+              "text": "docker run -d",
+              "label": "background မှာ container စ"
+            },
+            {
+              "text": "--name staging",
+              "label": "နာမည် ပေး"
+            },
+            {
+              "text": "-p 8081:80",
+              "label": "server port 8081 → container port 80"
+            }
+          ]
+        },
+        {
+          "cmd": "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8081/health",
+          "explain": "Health check — staging က အသက်ရှင်လား စစ်တယ်။ Expected: `200`။ Common failure: `000` ထွက်ရင် container မတက်သေးတာ ဒါမှမဟုတ် port မှားနေတာ — `docker logs staging` ကြည့်ပါ။ Deploy ပြီးတိုင်း ဒီ check ကို pipeline ထဲ ထည့်ထားပါ။",
+          "parts": [
+            {
+              "text": "curl -s",
+              "label": "တိတ်တိတ်လေး တောင်းပါ"
+            },
+            {
+              "text": "-w \"%{http_code}\"",
+              "label": "status code ပဲ ပြပါ"
+            },
+            {
+              "text": "/health",
+              "label": "app ရဲ့ health endpoint"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Staging နဲ့ production မှာ run တဲ့ image က?",
+          "options": [
+            "မတူရဘူး",
+            "အတူတူပဲ — config (env var) ပဲ ကွာတယ်",
+            "Production က ပိုကြီးရမယ်",
+            "Staging က latest၊ prod က အဟောင်း"
+          ],
+          "answer": 1,
+          "explain": "Image တစ်ခုတည်း + config မတူတာ။ ဒါမှ staging စမ်းတာ အဓိပ္ပာယ် ရှိတယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Production deploy ကို approval ခံတာ ဘာကြောင့်လဲ?",
+          "options": [
+            "နှေးအောင်လို့",
+            "မတော်တဆ deploy မိတာ ကာကွယ်ပြီး စဉ်းစားချိန် ပေးလို့",
+            "GitHub က တောင်းလို့",
+            "Test အစားထိုးလို့"
+          ],
+          "answer": 1,
+          "explain": "Production deploy က ရည်ရွယ်ချက်ရှိရှိ လုပ်ရမယ့် လုပ်ရပ် ဖြစ်ရမယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m4-rollback",
+      "title": "Module 4 — Rollback: Always Keep a Way Back",
+      "theory": [
+        "**Rollback ဆိုတာ** version အသစ် ပြဿနာရှိရင် အရင် version ကောင်းကို ပြန်ချတာပဲ။ Deploy တိုင်းမှာ မေးရမယ့် မေးခွန်း — **\"ဒါ ပျက်သွားရင် ဘယ်လို ပြန်လှည့်မလဲ၊ ဘယ်လောက် ကြာမလဲ?\"** အဖြေ မရှိရင် deploy မလုပ်သင့်သေးဘူး။ Image tag ကို SHA နဲ့ ထားတာက ဒီအတွက်ပဲ — rollback ဆိုတာ tag အဟောင်း (`myapp:abc1234`) ကို ပြန်ညွှန်းပြီး restart လုပ်ရုံပဲ၊ မိနစ်ပိုင်းအတွင်း ပြီးတယ်။",
+        "**Rollback vs fix forward** — ပြဿနာ တွေ့ရင် ရွေးစရာ နှစ်ခု ရှိတယ်။ Rollback က မြန်တယ်၊ သိပြီးသား ကောင်းတဲ့ အခြေအနေကို ပြန်ရောက်တယ်။ Fix forward (အမှားကို ပြင်ပြီး version အသစ် တင်) က အချိန်ပိုကြာပြီး အသစ်မှာ အမှားအသစ် ပါလာနိုင်တယ်။ စည်းကမ်း — **user ထိခိုက်နေရင် အရင် rollback လုပ်၊ ပြီးမှ အေးအေးဆေးဆေး ပြင်။** Fix က သေးပြီး သေချာရင် fix forward လည်း ရတယ် — ဒါပေမယ့် ဆုံးဖြတ်ချက်က data ပေါ် မူတည်ရမယ် (error rate ဘယ်လောက်၊ user ဘယ်နှစ်ယောက် ထိလဲ)။",
+        "**Database migration က rollback ရဲ့ ခက်တဲ့ အပိုင်း။** Code ကို ပြန်ချလို့ရပေမယ့် database schema ပြောင်းထားတာ (column ဖျက်တာ) ကို ပြန်လှည့်ဖို့ ခက်တယ်၊ data ဆုံးနိုင်တယ်။ ဒါကြောင့် migration ကို **backward compatible** ဖြစ်အောင် ရေးရတယ် — column အသစ် ထည့်တာ အရင် (code အဟောင်းလည်း အလုပ်လုပ်တယ်)၊ code အသစ် တင်၊ နောက်မှ column အဟောင်း ဖျက်။ တစ်ဆင့်တည်းမှာ အကုန် ပြောင်းရင် rollback လမ်း ပိတ်သွားတယ်။",
+        "**Deploy မလုပ်ခင် checklist** — (1) လက်ရှိ production version tag ကို မှတ်ထား၊ (2) rollback command ကို အဆင်သင့် ရေးထား၊ (3) health check endpoint အလုပ်လုပ်လား စစ်၊ (4) deploy ပြီးရင် ဘာတွေ ကြည့်မလဲ (error log၊ response time) ဆုံးဖြတ်ထား။ ဒါကို pipeline ထဲမှာ အလိုအလျောက် လုပ်လို့ရတယ် — deploy step မတိုင်ခင် လက်ရှိ tag ကို သိမ်း၊ health check fail ရင် အလိုအလျောက် rollback။",
+        "**Git revert vs git reset** — main branch ပေါ်က အမှား commit ကို ပြန်လှည့်ချင်ရင် `git revert <commit>` သုံးပါ — အမှားကို ဖျက်တဲ့ commit အသစ် တစ်ခု ဆောက်ပေးပြီး history ကို မဖျက်ဘူး၊ pipeline က အဲဒီ commit ကနေ version ကောင်း ပြန် deploy လုပ်တယ်။ `git reset --hard` + force push က history ကို ပြန်ရေးတာမို့ အဖွဲ့နဲ့ လုပ်နေရင် ပြဿနာ ကြီးတယ် — main ပေါ်မှာ မသုံးပါနဲ့။"
+      ],
+      "realLife": "Real life case — deploy အသစ်တင်ပြီး ၅ မိနစ်မှာ error rate က 0.1% ကနေ 15% တက်သွားတယ်။ အဖွဲ့က ချက်ချင်း rollback လုပ်တယ် (၃ မိနစ် ကြာတယ်)၊ user ထိခိုက်မှု ရပ်သွားတယ်။ ပြီးမှ log ကြည့်ပြီး အမှားကို အေးဆေး ရှာတယ် — config variable နာမည် မှားနေတာ တွေ့တယ်။ Rollback မရှိခဲ့ရင် user တွေ ပျက်နေတဲ့ site ကို နာရီချီ သုံးနေရမှာ။ **အရင် မီးငြှိမ်း၊ ပြီးမှ အကြောင်းရှာ။**",
+      "commands": [
+        {
+          "cmd": "docker ps --format \"{{.Names}} {{.Image}}\"",
+          "explain": "လက်ရှိ run နေတဲ့ container နဲ့ image tag ကို ကြည့်တယ် — deploy မလုပ်ခင် ဒီ tag ကို မှတ်ထားပါ၊ ဒါက rollback target ပဲ။ Expected: `app myapp:abc1234` လိုမျိုး။ Common failure: tag က latest ဖြစ်နေရင် ဘယ် version လဲ မသိတော့ဘူး — SHA tag သုံးတဲ့ အကြောင်း ဒါပဲ။",
+          "parts": [
+            {
+              "text": "docker ps",
+              "label": "run နေတဲ့ container စာရင်း"
+            },
+            {
+              "text": "--format",
+              "label": "နာမည်နဲ့ image ပဲ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "docker pull registry.example.com/myapp:abc1234",
+          "explain": "အရင် version image ကို registry ကနေ ဆွဲတယ် (registry.example.com က ဥပမာ)။ Expected: image layer တွေ download ဖြစ်တယ် ဒါမှမဟုတ် ရှိပြီးသားဆိုရင် မြန်တယ်။ Common failure: tag မှားရိုက်ရင် manifest unknown error — tag ကို deploy မှတ်တမ်းကနေ copy ကူးပါ။",
+          "parts": [
+            {
+              "text": "docker pull",
+              "label": "registry ကနေ image ဆွဲ"
+            },
+            {
+              "text": "myapp:abc1234",
+              "label": "အရင် version tag (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "docker stop app && docker rm app && docker run -d --name app -p 8080:80 registry.example.com/myapp:abc1234",
+          "explain": "Rollback လုပ်တာ — လက်ရှိ container ရပ်၊ ဖျက်၊ အရင် image နဲ့ ပြန်စ။ Expected: container အသစ် တက်လာပြီး health check 200 ပြန်တယ်။ Common failure: `docker rm` မလုပ်ဘဲ run ရင် နာမည် ထပ်နေလို့ error — stop → rm → run အစဉ်ကို မှတ်ထားပါ။",
+          "parts": [
+            {
+              "text": "docker stop app",
+              "label": "လက်ရှိ container ရပ်"
+            },
+            {
+              "text": "docker rm app",
+              "label": "container ဖျက် (image မပျက်ဘူး)"
+            },
+            {
+              "text": "docker run -d ...:abc1234",
+              "label": "အရင် version နဲ့ ပြန်စ"
+            }
+          ]
+        },
+        {
+          "cmd": "git revert HEAD --no-edit",
+          "explain": "နောက်ဆုံး commit ကို ပြန်လှည့်တဲ့ commit အသစ် ဆောက်တယ်။ Expected: revert commit တစ်ခု ပေါ်လာတယ်၊ push လိုက်ရင် pipeline က version ကောင်း ပြန် deploy လုပ်မယ်။ Common failure: conflict ဖြစ်ရင် file ကို လက်နဲ့ ပြင်ပြီး `git revert --continue` လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "git revert HEAD",
+              "label": "နောက်ဆုံး commit ကို ပြန်လှည့်"
+            },
+            {
+              "text": "--no-edit",
+              "label": "message ကို default အတိုင်း ထား"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Deploy အသစ်ကြောင့် error rate 15% တက်သွားတယ်။ ပထမဆုံး ဘာလုပ်မလဲ?",
+          "options": [
+            "အမှားကို ရှာပြီး fix forward လုပ်",
+            "Rollback လုပ်ပြီး user ထိခိုက်မှု အရင် ရပ်",
+            "စောင့်ကြည့်",
+            "Server restart လုပ်"
+          ],
+          "answer": 1,
+          "explain": "အရင် မီးငြှိမ်း (rollback)၊ ပြီးမှ အေးဆေး အကြောင်းရှာ။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Database column ကို deploy တစ်ခုတည်းမှာ ဖျက်ပစ်တာ ဘာကြောင့် အန္တရာယ်ရှိလဲ?",
+          "options": [
+            "Disk ကုန်လို့",
+            "Code rollback လုပ်ရင် code အဟောင်းက မရှိတော့တဲ့ column ကို ရှာပြီး ပျက်မယ်",
+            "နှေးလို့",
+            "Permission လိုလို့"
+          ],
+          "answer": 1,
+          "explain": "Migration က backward compatible ဖြစ်ရမယ် — အဆင့်ဆင့် ပြောင်းမှ rollback လမ်း ပွင့်နေမယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Build the Full Pipeline",
+      "theory": [
+        "ဒီ lab မှာ **pipeline အပြည့်** ဆောက်မယ် — push → test → image build → registry push → lab server deploy → health check။ လိုအပ်တာ — GitHub account၊ ကိုယ့်ကွန်ပျူတာမှာ Git + SSH key ချိတ်ထားတာ၊ $1 lab VPS (deploy target အဖြစ်)၊ Docker က lab server ပေါ်မှာ တင်ထားတာ (အရင်အပတ်တွေ)။ **ကုန်ကျစရိတ် သတိ** — GitHub Actions က private repo ဆိုရင် လစဉ် free minutes ရှိတယ်၊ ဒီ lab က မိနစ်အနည်းငယ်ပဲ ကုန်တယ်။ Registry အတွက် GitHub Container Registry (ghcr.io) ကို သုံးမယ် — GitHub account နဲ့ပဲ ရတယ်၊ အပို account မလိုဘူး။",
+        "**Step 1 — Repo ဆောက်။** GitHub မှာ `pipeline-lab` ဆိုတဲ့ repo အသစ် ဆောက်ပါ (private ရတယ်)။ ကိုယ့်ကွန်ပျူတာမှာ clone လုပ်ပြီး Week 29 က multi-stage Dockerfile နဲ့ app အသေးလေး (health endpoint ပါတဲ့) ထည့်ပါ။ Test အဖြစ် `curl` နဲ့ health စစ်တဲ့ script အသေးလေး ရေးထားပါ — တကယ့် unit test မဟုတ်သေးပေမယ့် pipeline အဆင့် အလုပ်လုပ်တာ မြင်ရဖို့ လုံလောက်တယ်။",
+        "**Step 2 — Workflow ရေးပြီး secrets ထည့်။** `.github/workflows/ci.yml` မှာ test job နဲ့ build-push job ရေးပါ။ Image tag ကို `${{ github.sha }}` သုံးပါ။ Deploy အတွက် lab server SSH key ကို **deploy-only key အသစ်** ထုတ်ပြီး (ကိုယ့် main key မသုံးရ) public key ကို lab server `authorized_keys` ထဲ ထည့်၊ private key ကို GitHub Secrets ထဲ `DEPLOY_KEY` အဖြစ် ထည့်ပါ။ Server IP ကိုလည်း secret အဖြစ် ထည့်ပါ (ဥပမာ ပုံစံက 203.0.113.10 လိုမျိုး — တကယ့် IP ကို file ထဲ မရေးရ)။",
+        "**Step 3 — Push ပြီး ကြည့်။** Main ကို push လိုက်ပြီး Actions tab မှာ job တွေ အစဉ်လိုက် run တာ ကြည့်ပါ။ Fail ရင် log ကို ဖတ်ပါ — error message က ဘယ်အဆင့်မှာ ဘာမှားလဲ ပြောပြတယ်။ **တမင် test ကို fail အောင် လုပ်ကြည့်ပါ** (health script ကို ဖျက်ပြီး push) — deploy job က မစ ဘဲ ရပ်သွားတာ မြင်ရမယ်။ ဒါက pipeline ရဲ့ ကာကွယ်မှု အလုပ်လုပ်တာ သက်သေပဲ။ ပြီးရင် ပြင်ပြီး ပြန် push ပါ။",
+        "**Step 4 — Rollback လေ့ကျင့်။** Version အသစ် တစ်ခု deploy လုပ်ပြီး အရင် tag နဲ့ Module 4 က command တွေသုံးပြီး rollback လုပ်ကြည့်ပါ။ Health check 200 ပြန်လာတာ အတည်ပြုပါ။ နောက်ဆုံးမှာ lab ရလဒ်ကို linux-notes repo ထဲ commit လုပ်ပါ — pipeline diagram ကို စာနဲ့ ရေးပါ၊ ဘယ်အဆင့်က ဘာလုပ်လဲ ကိုယ့်စကားနဲ့ ရှင်းပြပါ။ **Secret တန်ဖိုးတွေ notes ထဲ လုံးဝ မထည့်ရ။**"
+      ],
+      "realLife": "Real life case — ဒီ lab က ကိုယ့် VPN subscription service အတွက် တကယ် သုံးလို့ရတဲ့ ပုံစံပဲ။ အခု လက်နဲ့ deploy လုပ်နေရတာကို pipeline က အလိုအလျောက် လုပ်ပေးပြီး test fail ရင် production ကို မထိဘူး။ ဒါပေမယ့် သတိ — **production pipeline ကို lab မှာ အရင် ကျွမ်းမှ တင်ပါ**၊ production server ကို deploy key ပေးတာက အခွင့်အရေး ကြီးတယ်၊ key ကို deploy-only ဖြစ်အောင် ကန့်သတ်ထားပါ။",
+      "commands": [
+        {
+          "cmd": "git clone git@github.com:YOURNAME/pipeline-lab.git && cd pipeline-lab",
+          "explain": "Repo ကို ကိုယ့်ကွန်ပျူတာပေါ် ယူတယ် (YOURNAME ကို ကိုယ့် GitHub username နဲ့ အစားထိုးပါ)။ Expected: folder ပေါ်လာပြီး အထဲ ဝင်သွားတယ်။ Common failure: permission denied ဆိုရင် SSH key က GitHub နဲ့ မချိတ်ရသေးဘူး — Week 1 setup ပြန်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "git clone",
+              "label": "repo ကို download လုပ်"
+            },
+            {
+              "text": "cd pipeline-lab",
+              "label": "folder ထဲ ဝင်"
+            }
+          ]
+        },
+        {
+          "cmd": "ssh-keygen -t ed25519 -f ~/.ssh/deploy_lab -N \"\"",
+          "explain": "Deploy-only SSH key အသစ် ထုတ်တယ် — ကိုယ့် main key နဲ့ သီးခြား။ Expected: deploy_lab နဲ့ deploy_lab.pub file နှစ်ခု ပေါ်လာတယ်။ Common failure: file ရှိနေပြီးသားဆိုရင် overwrite မေးမယ် — နာမည် ပြောင်းပါ။ Private key (deploy_lab) ကို GitHub Secrets ထဲပဲ ထည့်ရမယ်၊ ဘယ်သူ့ကိုမှ မပို့ရ။",
+          "parts": [
+            {
+              "text": "ssh-keygen -t ed25519",
+              "label": "key pair ဆောက်"
+            },
+            {
+              "text": "-f ~/.ssh/deploy_lab",
+              "label": "file နာမည် သတ်မှတ်"
+            },
+            {
+              "text": "-N \"\"",
+              "label": "passphrase မထား (pipeline က ရိုက်စရာ လူ မရှိလို့)"
+            }
+          ]
+        },
+        {
+          "cmd": "ssh-copy-id -i ~/.ssh/deploy_lab.pub root@203.0.113.10",
+          "explain": "Public key ကို lab server ပေါ် တင်တယ် (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုးပါ)။ Expected: password မေးပြီး key ထည့်ပြီးကြောင်း ပြတယ်။ Common failure: connection timeout ဆိုရင် IP မှားနေတာ ဒါမှမဟုတ် server ပိတ်နေတာ။ Production server မှာ ဒီ lab key ကို မထည့်ပါနဲ့။",
+          "parts": [
+            {
+              "text": "ssh-copy-id",
+              "label": "public key ကို server ပေါ် တင်"
+            },
+            {
+              "text": "-i ...pub",
+              "label": "ဘယ် public key လဲ"
+            }
+          ]
+        },
+        {
+          "cmd": "git add . && git commit -m \"full pipeline\" && git push",
+          "explain": "Workflow အပါအဝင် အကုန် push လုပ်တယ် — Actions tab မှာ pipeline run စနေတာ ကြည့်ပါ။ Expected: test → build → deploy အစဉ်လိုက် အစိမ်းရောင် ဖြစ်သွားတယ်။ Common failure: YAML indentation မှားရင် workflow မစဘူး — Actions tab က error ကို ဖတ်ပြီး space တွေ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "git add .",
+              "label": "ပြောင်းလဲမှု အကုန် staging တင်"
+            },
+            {
+              "text": "git push",
+              "label": "GitHub တင် — pipeline စမယ်"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Deploy key ကို ကိုယ့် main SSH key နဲ့ သီးခြား ထုတ်တာ ဘာကြောင့်လဲ?",
+          "options": [
+            "မြန်လို့",
+            "Pipeline key ပေါက်ရင် အဲဒီ key တစ်ခုပဲ revoke လုပ်ရပြီး ကိုယ့် main access မထိလို့",
+            "GitHub က တောင်းလို့",
+            "Key နှစ်ခု လိုလို့"
+          ],
+          "answer": 1,
+          "explain": "အခွင့်အရေး ကန့်သတ်ထားတာ — ပေါက်ရင် ထိခိုက်မှု နည်းတယ်။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Lab မှာ test ကို တမင် fail အောင် လုပ်ကြည့်တာ ဘာကြောင့်လဲ?",
+          "options": [
+            "အချိန်ဖြုန်းတာ",
+            "Deploy job က ရပ်သွားပြီး production ကို မထိတာ ကိုယ်တိုင် မြင်ရလို့",
+            "GitHub က တောင်းလို့",
+            "Runner စမ်းတာ"
+          ],
+          "answer": 1,
+          "explain": "ကာကွယ်မှု အလုပ်လုပ်တာ သက်သေပြတာ — ဒါက pipeline ရဲ့ အဓိက တန်ဖိုးပဲ။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Workflow run စာရင်း ကြည့်တဲ့ gh command",
+      "expected": "gh run list",
+      "hint": "gh + run + list"
+    },
+    {
+      "id": "tp2",
+      "prompt": "နောက်ဆုံး commit ကို ပြန်လှည့်တဲ့ commit ဆောက်တဲ့ command",
+      "expected": "git revert HEAD --no-edit",
+      "hint": "revert, reset မဟုတ်ဘူး"
+    },
+    {
+      "id": "tp3",
+      "prompt": "Run နေတဲ့ container နဲ့ image tag ကြည့်တဲ့ command",
+      "expected": "docker ps --format \"{{.Names}} {{.Image}}\"",
+      "hint": "rollback target မှတ်ဖို့"
+    },
+    {
+      "id": "tp4",
+      "prompt": "Health endpoint ကို စစ်ပြီး status code ပဲ ပြတဲ့ command",
+      "expected": "curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8081/health",
+      "hint": "200 ထွက်ရမယ်"
+    },
+    {
+      "id": "tp5",
+      "prompt": "Deploy-only SSH key ထုတ်တဲ့ command (file နာမည် deploy_lab)",
+      "expected": "ssh-keygen -t ed25519 -f ~/.ssh/deploy_lab -N \"\"",
+      "hint": "main key နဲ့ သီးခြား"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Branch အသစ် ဆောက်ပြီး ပြောင်းတဲ့ command (feature/pipeline)",
+      "expected": "git switch -c feature/pipeline",
+      "hint": "switch + -c"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Staging container ကို port 8081 နဲ့ စတဲ့ command (image myapp:abc1234)",
+      "expected": "docker run -d --name staging -p 8081:80 myapp:abc1234",
+      "hint": "-d, --name, -p"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "pipeline-stages",
+      "label": "Pipeline အဆင့်တွေ (build/test/push/deploy/verify) နဲ့ fail ရင် ရပ်တာ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "workflow-written",
+      "label": "GitHub Actions workflow ရေးတတ်၊ needs နဲ့ job အစဉ် သတ်မှတ်တတ်ပြီ"
+    },
+    {
+      "id": "secrets-safe",
+      "label": "Secret တွေကို GitHub Secrets ထဲပဲ ထားပြီး file ထဲ မရေးတာ ကျင့်ပြီးပြီ"
+    },
+    {
+      "id": "environments-split",
+      "label": "Dev/staging/production ခွဲတတ်၊ image တစ်ခုတည်း + config မတူတာ နားလည်ပြီ"
+    },
+    {
+      "id": "approval-gate",
+      "label": "Production deploy ကို approval ခံထားပြီးပြီ"
+    },
+    {
+      "id": "rollback-done",
+      "label": "အရင် image tag နဲ့ rollback လက်တွေ့ လုပ်ကြည့်ပြီးပြီ"
+    },
+    {
+      "id": "fail-test-seen",
+      "label": "Test fail ရင် deploy ရပ်သွားတာ ကိုယ်တိုင် မြင်ဖူးပြီ"
+    },
+    {
+      "id": "notes-committed",
+      "label": "Lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ (secret မပါဘဲ)"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: deploy အသစ်တင်ပြီး ၅ မိနစ်မှာ error တက်လာတယ်။ Rollback လား၊ fix forward လား — ဘာကြည့်ပြီး ဆုံးဖြတ်မလဲ။",
+      "guide": "Error rate နဲ့ user ထိခိုက်မှု အရင် ကြည့်ပါ။ ထိခိုက်မှု ကြီးရင် rollback အရင် (အရင် tag သိလား၊ command အဆင်သင့်လား စဉ်းစားပါ)။ Fix က သေးပြီး သေချာရင် fix forward ရနိုင်တယ်။ Database migration ပါခဲ့ရင် rollback ရနိုင်သေးလား စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: pipeline က အမြဲ အစိမ်းရောင် အောင်နေပေမယ့် production မှာ bug တွေ ထွက်နေတယ်။ Pipeline က ဘာကြောင့် မဖမ်းနိုင်တာလဲ၊ ဘာထည့်ရမလဲ?",
+      "guide": "Test တွေက တကယ့် အမှားတွေကို စစ်နေလား စဉ်းစားပါ။ Staging နဲ့ production config/data ကွာနေလား၊ health check ရှိလား၊ deploy ပြီးနောက် verify အဆင့် ရှိလား စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: developer က production deploy ကို pipeline မသုံးဘဲ server ထဲ SSH ဝင်ပြီး လက်နဲ့ လုပ်လိုက်တယ်။ ဘာပြဿနာတွေ ဖြစ်နိုင်လဲ?",
+      "guide": "ဘယ် version run နေလဲ မှတ်တမ်း မရှိတော့တာ၊ test မစစ်ရတာ၊ rollback target မသိတာ၊ နောက်လူက ပြန်လုပ်လို့ မရတာ စဉ်းစားပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-30-study.pdf",
+      "title": "Week 30 Study PDF — The Full CI/CD Pipeline (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 30 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

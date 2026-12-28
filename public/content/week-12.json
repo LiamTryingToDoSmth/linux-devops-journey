@@ -1,0 +1,715 @@
+{
+  "week": 12,
+  "title": "Updates, Time, Security Hardening",
+  "intro": "ဒီအပတ်မှာ server ကို လုံခြုံပြီး update ဖြစ်အောင် ထိန်းသိမ်းတတ်အောင် သင်မယ်။ apt update နဲ့ upgrade ကွာခြားချက်၊ security patch ကို unattended-upgrades နဲ့ autopilot ထားနည်း၊ NTP အချိန်မှန်မှု ဘာကြောင့် အရေးကြီးလဲ၊ SSH key-only + password ပိတ် + fail2ban ဆိုတဲ့ hardening သုံးထပ်ကို လေ့ကျင့်မယ်။ အပတ်ကုန်ရင် fresh lab server တစ်လုံးကို checklist အတိုင်း ကိုယ်တိုင် harden လုပ်တတ်ပြီး ကိုယ်ပိုင် checklist ရှိရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — password ပိတ်တာကို production မှာ ပထမဆုံး မစမ်းရ။",
+  "modules": [
+    {
+      "id": "m1-package-updates",
+      "title": "Module 1 — Package Updates: apt update vs apt upgrade",
+      "theory": [
+        "**`apt update` နဲ့ `apt upgrade` က လုံးဝမတူဘူး။** `apt update` က package စာရင်း (catalog) ကိုပဲ အသစ်ယူတာ — ဆိုင်မှာ ဈေးစာရင်း အသစ်ကြည့်တာလိုပဲ၊ ဘာမှ install မလုပ်ဘူး၊ ဘာမှ မပြောင်းဘူး။ `apt upgrade` ကမှ စာရင်းအသစ်အရ version အသစ်ရှိတဲ့ package တွေကို တကယ် download လုပ်ပြီး တင်တာ။ ဒါကြောင့် အစဉ်က အမြဲ **update အရင်၊ upgrade နောက်**။ Update မလုပ်ဘဲ upgrade လုပ်ရင် စာရင်းဟောင်းအတိုင်းပဲ လုပ်နေလို့ security patch အသစ်တွေ လွတ်သွားမယ်။",
+        "**Security patch ဆိုတာ ဘာလဲ** — program တစ်ခုမှာ အားနည်းချက် (vulnerability) တွေ့ရင် developer က ပြင်ပြီး version အသစ် ထုတ်တယ်။ Update မလုပ်ထားတဲ့ server က အဲဒီအားနည်းချက်နဲ့ internet ပေါ်မှာ ဖွင့်ထားသလို ဖြစ်နေတယ်။ Attacker တွေက patch ထွက်တာနဲ့ အားနည်းချက်အသေးစိတ်ကို သိသွားပြီး patch မလုပ်သေးတဲ့ server တွေကို အလိုအလျောက် scan လုပ်ပြီး ဝင်ဖို့ ကြိုးစားတယ်။ ဒါကြောင့် security update က \"အားမှ လုပ်မယ်\" မဟုတ်ဘူး — ရက်ပိုင်းအတွင်း လုပ်ရမယ့် အလုပ်ပဲ။",
+        "**`apt upgrade` vs `apt full-upgrade`** — `upgrade` က package အသစ် install လုပ်ရမှာ ဒါမှမဟုတ် package ဖျက်ရမှာဆိုရင် အဲဒီ package ကို ကျော်သွားတယ် (လုံခြုံတဲ့ ရွေးချယ်မှု)။ `full-upgrade` က လိုအပ်ရင် package အသစ် တင်တယ်၊ အဟောင်း ဖျက်တယ် — kernel update လိုမျိုးမှာ လိုတတ်တယ်။ နေ့စဉ်သုံးဖို့ `upgrade` က လုံလောက်ပြီး၊ `apt list --upgradable` မှာ package တချို့ ကျန်နေရင် ဘာကြောင့်လဲ စစ်ပြီးမှ `full-upgrade` စဉ်းစားပါ။ ဘာတွေ ပြောင်းမလဲ အရင်ကြည့်ချင်ရင် `apt upgrade --dry-run` (တကယ် မလုပ်ဘဲ စမ်းပြတာ) သုံးပါ။",
+        "**Reboot လိုတဲ့ update တွေ** — kernel update တင်ပြီးရင် kernel အသစ်က reboot လုပ်မှ အသက်ဝင်တယ်။ `/var/run/reboot-required` file ရှိရင် reboot လိုနေပြီ ဆိုတဲ့ အမှတ်အသားပဲ။ Library update တင်ပြီးရင်လည်း အဲဒီ library ကို သုံးနေတဲ့ service တွေက restart လုပ်မှ အသစ်ကို သုံးတယ် — ဒါကြောင့် update ပြီးရင် service တွေ restart ဖြစ်လား၊ ဒါမှမဟုတ် reboot တစ်ခါ လုပ်လိုက်တာ ပိုသန့်လား စဉ်းစားရတယ်။ Production မှာ reboot က user တွေ ခဏ ပြတ်တာမို့ အချိန်ရွေးရတယ် (maintenance window)။",
+        "**Safe update routine** — ၁) အရင် backup/snapshot ရှိလား စစ် (Week 13 မှာ အသေးစိတ်)၊ ၂) `apt update`၊ ၃) `apt list --upgradable` နဲ့ ဘာတွေ ပြောင်းမလဲ ကြည့်၊ ၄) `apt upgrade`၊ ၅) service တွေ ကောင်းသေးလား စစ် (`systemctl status`၊ website ဖွင့်ကြည့်)၊ ၆) reboot လိုရင် အချိန်ရွေးပြီး reboot။ Lab server မှာတော့ ဒီအစဉ်ကို ကြောက်စရာမလိုဘဲ လေ့ကျင့်လို့ရတယ် — ပျက်ရင်တောင် lab ပဲ။"
+      ],
+      "realLife": "Real life case — VPN server ကို ၆ လ update မလုပ်ဘဲ ထားတယ်။ OpenSSH မှာ အားနည်းချက်တစ်ခု ထွက်လာပြီး patch လည်း ထွက်ပြီးသား၊ ဒါပေမယ့် server က version အဟောင်းနဲ့ပဲ ဆက် run နေတယ်။ Attacker ရဲ့ scanner က အဲဒီ version ကို မြင်တာနဲ့ အလိုအလျောက် ဝင်ဖို့ ကြိုးစားတယ်။ Update လုပ်ထားတဲ့ server တွေက လုံခြုံပြီး၊ မလုပ်ထားတာတွေက ပစ်မှတ် ဖြစ်သွားတယ်။ ဒါကြောင့် update က အလှဆင်တာ မဟုတ်ဘူး — တံခါးသော့ လဲတာပဲ။",
+      "commands": [
+        {
+          "cmd": "sudo apt update",
+          "explain": "Package စာရင်းကိုပဲ အသစ်ယူတယ် — ဘာမှ install မလုပ်ဘူး။ Expected output: `Hit:`/`Get:` ကြောင်းတွေနဲ့ `Reading package lists... Done`၊ နောက်ဆုံးမှာ `X packages can be upgraded` လို့ ပြတတ်တယ်။ Root အဖြစ် ဝင်ထားရင် sudo မလိုဘူး။ Common failure: `Failed to fetch` ဆိုရင် internet/DNS ပြဿနာ — server ကနေ အပြင်ထွက်လို့ ရလား အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "sudo",
+              "label": "admin အခွင့်အရေးနဲ့ run ပါ (root ဆိုရင် မလို)"
+            },
+            {
+              "text": "apt",
+              "label": "package manager"
+            },
+            {
+              "text": "update",
+              "label": "စာရင်းပဲ အသစ်ယူ၊ install မလုပ်ဘူး"
+            }
+          ]
+        },
+        {
+          "cmd": "apt list --upgradable",
+          "explain": "Version အသစ်ရှိတဲ့ package စာရင်း ပြတယ်။ Expected output: `openssh-server/...` လို package နာမည် + version အဟောင်း/အသစ် ကြောင်းတွေ။ ဘာမှ မထွက်ရင် အကုန် update ဖြစ်နေပြီ။ Common failure: `apt update` အရင် မလုပ်ထားရင် စာရင်းက အဟောင်းဖြစ်နေပြီး အသစ်တွေ မမြင်ရဘူး။",
+          "parts": [
+            {
+              "text": "apt list",
+              "label": "package စာရင်း ပြပါ"
+            },
+            {
+              "text": "--upgradable",
+              "label": "update လုပ်လို့ရတာတွေပဲ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo apt upgrade --dry-run",
+          "explain": "တကယ် မတင်ဘဲ ဘာတွေ ပြောင်းမလဲ စမ်းပြတယ်။ Expected output: `Inst`/`Conf` ကြောင်းတွေနဲ့ package အရေအတွက် အကျဉ်းချုပ်။ Common failure: မရှိသလောက်ပဲ — ဒါက ကြည့်ရုံပဲ၊ ဘာမှ မပြောင်းဘူး။ Production မှာ upgrade မလုပ်ခင် ဒါ အရင်ကြည့်တာ အလေ့အကျင့်ကောင်းပဲ။",
+          "parts": [
+            {
+              "text": "sudo apt upgrade",
+              "label": "package တွေ update လုပ်ပါ"
+            },
+            {
+              "text": "--dry-run",
+              "label": "တကယ် မလုပ်ဘဲ စမ်းပြရုံ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo apt upgrade -y",
+          "explain": "Package တွေကို တကယ် update လုပ်တယ်။ Expected output: download progress၊ `Setting up ...` ကြောင်းတွေ။ `-y` က yes လို့ ကြိုဖြေထားတာ။ Common failure: config file အဟောင်း/အသစ် ဘယ်ဟာ သုံးမလဲ မေးလာရင် ပုံမှန်အားဖြင့် ကိုယ်ပြင်ထားတဲ့ အဟောင်းကို ထိန်းထားတာ (default) က လုံခြုံတယ် — Enter နှိပ်ပါ။ Disk ပြည့်နေရင် error ပြမယ် — `df -h` နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "sudo apt upgrade",
+              "label": "package တွေ update လုပ်ပါ"
+            },
+            {
+              "text": "-y",
+              "label": "yes လို့ ကြိုဖြေထားပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ls /var/run/reboot-required",
+          "explain": "Reboot လိုနေပြီလား စစ်တယ်။ Expected output: file နာမည် ထွက်လာရင် reboot လိုတယ်၊ `No such file or directory` ဆိုရင် မလိုသေးဘူး။ Common failure: ဒီ file မရှိတာနဲ့ service restart မလိုဘူးလို့ မထင်ပါနဲ့ — library update ဆိုရင် service ကို restart လုပ်မှ အသစ်သုံးတယ်။",
+          "parts": [
+            {
+              "text": "ls",
+              "label": "file ရှိလား ကြည့်ပါ"
+            },
+            {
+              "text": "/var/run/reboot-required",
+              "label": "reboot လိုရင် ပေါ်လာတဲ့ အမှတ်အသား file"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "apt update က ဘာလုပ်တာလဲ?",
+          "options": [
+            "Package တွေ update လုပ်တယ်",
+            "Package စာရင်းကိုပဲ အသစ်ယူတယ်၊ ဘာမှ install မလုပ်ဘူး",
+            "Server restart လုပ်တယ်",
+            "Cache ဖျက်တယ်"
+          ],
+          "answer": 1,
+          "explain": "Update = စာရင်းအသစ်၊ upgrade = တကယ်တင်။ အစဉ်က update အရင်၊ upgrade နောက်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Kernel update တင်ပြီးပြီ၊ ဒါပေမယ့် reboot မလုပ်သေးဘူး။ အခြေအနေက?",
+          "options": [
+            "Kernel အသစ် အသက်ဝင်နေပြီ",
+            "Kernel အဟောင်းပဲ ဆက် run နေတယ် — reboot လုပ်မှ အသစ် အသက်ဝင်မယ်",
+            "Server ပျက်သွားမယ်",
+            "Update က ပျက်သွားတယ်"
+          ],
+          "answer": 1,
+          "explain": "/var/run/reboot-required file ရှိရင် reboot လိုနေပြီ ဆိုတဲ့ အမှတ်အသားပဲ။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Production မှာ upgrade မလုပ်ခင် အရင် လုပ်သင့်တာက?",
+          "options": [
+            "ချက်ချင်း reboot",
+            "apt list --upgradable နဲ့ ဘာပြောင်းမလဲ ကြည့်၊ backup ရှိလား စစ်",
+            "fail2ban ပိတ်",
+            "SSH ပိတ်"
+          ],
+          "answer": 1,
+          "explain": "ဘာပြောင်းမလဲ မသိဘဲ upgrade မလုပ်ရ။ Dry-run နဲ့ အရင်ကြည့်လို့လည်း ရတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-unattended-upgrades",
+      "title": "Module 2 — Unattended Upgrades: Security Patches on Autopilot",
+      "theory": [
+        "**ပြဿနာက လူပဲ** — security patch က ရက်ပိုင်းအတွင်း တင်ရမယ် ဆိုပေမယ့် လူက မေ့တတ်တယ်၊ အလုပ်များတတ်တယ်၊ ခရီးသွားတတ်တယ်။ **Unattended-upgrades** က security update တွေကို အလိုအလျောက် တင်ပေးတဲ့ စနစ်ပဲ — ကိုယ်အိပ်နေတုန်းမှာတောင် patch တင်ပေးတယ်။ Default အနေနဲ့ security update တွေကိုပဲ တင်ပြီး feature update အကြီးစားတွေကို မတင်ဘူး — ဒါကြောင့် အန္တရာယ် နည်းတယ်။",
+        "**တင်နည်း** — `sudo apt install unattended-upgrades -y` ပြီးရင် `sudo dpkg-reconfigure -plow unattended-upgrades` နဲ့ ဖွင့်ပါ (Yes ရွေးပါ)။ ဒါမှမဟုတ် `/etc/apt/apt.conf.d/20auto-upgrades` file ထဲမှာ `APT::Periodic::Update-Package-Lists \"1\";` နဲ့ `APT::Periodic::Unattended-Upgrade \"1\";` နှစ်ကြောင်း ရှိရမယ်။ ဖွင့်ပြီးရင် နေ့တိုင်း အလိုအလျောက် စစ်ပြီး security patch ရှိရင် တင်ပေးတယ်။",
+        "**ဘာတွေ အလိုအလျောက် မလုပ်ဘူးလဲ** — reboot ကို default အနေနဲ့ အလိုအလျောက် မလုပ်ဘူး (kernel patch တင်ပြီးရင် reboot က ကိုယ်တိုင် အချိန်ရွေးပြီး လုပ်ရတယ်)။ Feature version အသစ်ကြီးတွေ (ဥပမာ Ubuntu 22.04 ကနေ 24.04) ကို မတင်ဘူး။ ဒါကြောင့် unattended-upgrades ဖွင့်ထားလည်း တစ်ပတ်တစ်ခါလောက် ဝင်စစ်ပြီး reboot လိုလား ကြည့်ရသေးတယ်။ Log က `/var/log/unattended-upgrades/` ထဲမှာ ရှိတယ်။",
+        "**အလိုအလျောက် update ရဲ့ အန္တရာယ်** — patch တစ်ခုက service ကို ပျက်စေနိုင်ခြေ အလွန်နည်းပေမယ့် သုည မဟုတ်ဘူး။ ဒါပေမယ့် patch မတင်ဘဲ အားနည်းချက်နဲ့ ဖွင့်ထားတဲ့ အန္တရာယ်က အများကြီး ပိုကြီးတယ်။ Production အတွက် အကောင်းဆုံးက — security patch က အလိုအလျောက်၊ ကျန်တဲ့ update နဲ့ reboot က ကိုယ်တိုင် အချိန်ရွေးပြီး လုပ်တာ။ Lab မှာ အရင် ဖွင့်ပြီး log ကို ကြည့်တတ်အောင် လေ့ကျင့်ပါ။",
+        "**Update ကို ဘယ်တော့မှ မလုပ်ရ** ဆိုတဲ့ အချိန်လည်း ရှိတယ် — user အများကြီး သုံးနေတဲ့ အချိန်၊ backup မရှိသေးတဲ့အချိန်၊ ပြဿနာတစ်ခု စုံစမ်းနေဆဲ အချိန် (update လုပ်လိုက်ရင် အကြောင်းရင်း ရှာရခက်သွားမယ်)။ Maintenance window ဆိုတာ user နည်းတဲ့အချိန်ကို ရွေးပြီး ကြိုအသိပေးတာ — VPN service ဆိုရင် ညသန်းခေါင်လို အချိန်မျိုး။"
+      ],
+      "realLife": "Real life case — admin က ခရီးသွားနေတုန်း OpenSSH security patch ထွက်တယ်။ Unattended-upgrades ဖွင့်ထားတဲ့ server က ညအတွင်း အလိုအလျောက် patch တင်သွားတယ်။ မဖွင့်ထားတဲ့ server ကတော့ admin ပြန်လာတဲ့ တစ်ပတ်လုံး အားနည်းချက်နဲ့ ဖွင့်ထားသလို ဖြစ်နေတယ်။ Autopilot က လူ့မှတ်ဉာဏ်ထက် စိတ်ချရတယ်။",
+      "commands": [
+        {
+          "cmd": "sudo apt install unattended-upgrades -y",
+          "explain": "အလိုအလျောက် security update စနစ်ကို တင်တယ်။ Expected output: `Setting up unattended-upgrades ...` ကြောင်း။ Common failure: package နာမည် စာလုံးပေါင်း မှားရင် `Unable to locate package` ပြမယ် — `apt update` အရင် လုပ်ထားလား စစ်ပါ။",
+          "parts": [
+            {
+              "text": "sudo apt install",
+              "label": "package တင်ပါ"
+            },
+            {
+              "text": "unattended-upgrades",
+              "label": "အလိုအလျောက် update စနစ်"
+            },
+            {
+              "text": "-y",
+              "label": "yes ကြိုဖြေထားပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo dpkg-reconfigure -plow unattended-upgrades",
+          "explain": "အလိုအလျောက် update ကို ဖွင့်တဲ့ မေးခွန်း ပြတယ် — Yes ရွေးပြီး Enter နှိပ်ပါ။ Expected output: အပြာရောင် dialog box တစ်ခု။ Common failure: dialog မပေါ်ဘဲ တန်းပြီးသွားရင် config file ကို တိုက်ရိုက် စစ်ပါ (နောက် command)။",
+          "parts": [
+            {
+              "text": "dpkg-reconfigure",
+              "label": "package ကို ပြန် configure လုပ်ပါ"
+            },
+            {
+              "text": "-plow",
+              "label": "မေးခွန်းအကုန် ပြပါ"
+            },
+            {
+              "text": "unattended-upgrades",
+              "label": "configure လုပ်မယ့် package"
+            }
+          ]
+        },
+        {
+          "cmd": "cat /etc/apt/apt.conf.d/20auto-upgrades",
+          "explain": "အလိုအလျောက် update ဖွင့်ထားလား စစ်တယ်။ Expected output: `APT::Periodic::Update-Package-Lists \"1\";` နဲ့ `APT::Periodic::Unattended-Upgrade \"1\";` နှစ်ကြောင်း — \"1\" က နေ့တိုင်း လုပ်ပါ ဆိုတဲ့ အဓိပ္ပာယ်။ \"0\" ဖြစ်နေရင် ပိတ်ထားတာ။ Common failure: file မရှိရင် dpkg-reconfigure အရင် run ပါ။",
+          "parts": [
+            {
+              "text": "cat",
+              "label": "file အကြောင်းအရာ ပြပါ"
+            },
+            {
+              "text": "/etc/apt/apt.conf.d/20auto-upgrades",
+              "label": "auto-update config file"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo unattended-upgrade --dry-run --debug",
+          "explain": "အလိုအလျောက် update က ဘာတွေ တင်မလဲ တကယ် မတင်ဘဲ စမ်းပြတယ်။ Expected output: ရှည်တဲ့ debug စာတွေ — `Packages that will be upgraded:` ကြောင်းကို ရှာကြည့်ပါ။ Common failure: output ရှည်လို့ မျက်စိလည်ရင် `| grep -i upgrade` နဲ့ စစ်ထုတ်ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "unattended-upgrade",
+              "label": "auto-update ကို လက်နဲ့ run ပါ"
+            },
+            {
+              "text": "--dry-run",
+              "label": "တကယ် မတင်ဘဲ စမ်းပြ"
+            },
+            {
+              "text": "--debug",
+              "label": "အသေးစိတ် ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ls /var/log/unattended-upgrades/",
+          "explain": "Auto-update log တွေ ကြည့်တယ်။ Expected output: `unattended-upgrades.log` စတဲ့ file တွေ။ `tail` နဲ့ နောက်ဆုံး ဘာတင်ခဲ့လဲ ကြည့်လို့ရတယ်။ Common failure: folder အလွတ်ဖြစ်နေရင် auto-update က တစ်ခါမှ မ� run သေးတာ — config ဖွင့်ထားလား ပြန်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ls",
+              "label": "စာရင်း ပြပါ"
+            },
+            {
+              "text": "/var/log/unattended-upgrades/",
+              "label": "auto-update log folder"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Unattended-upgrades က default အနေနဲ့ ဘာတွေ တင်ပေးလဲ?",
+          "options": [
+            "အကုန်လုံး အလိုအလျောက်",
+            "Security update တွေပဲ — feature အကြီးစားနဲ့ reboot က ကိုယ်တိုင် လုပ်ရတယ်",
+            "ဘာမှ မတင်ဘူး",
+            "Kernel ပဲ"
+          ],
+          "answer": 1,
+          "explain": "Security patch က autopilot၊ reboot နဲ့ ကျန်တာက ကိုယ်တိုင် အချိန်ရွေးပြီး လုပ်ရတယ်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "Auto-update ဖွင့်ထားလား ဘယ်မှာ စစ်ရမလဲ?",
+          "options": [
+            "/etc/passwd",
+            "/etc/apt/apt.conf.d/20auto-upgrades မှာ \"1\" ရှိလား",
+            "top",
+            "free -h"
+          ],
+          "answer": 1,
+          "explain": "Update-Package-Lists နဲ့ Unattended-Upgrade နှစ်ကြောင်းလုံး \"1\" ဖြစ်ရမယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-correct-time",
+      "title": "Module 3 — Correct Time: NTP, timedatectl and Why Clocks Matter",
+      "theory": [
+        "**Server နာရီ မှားရင် ဘာပျက်လဲ** — ၁) **TLS certificate** က သက်တမ်းရက်စွဲနဲ့ စစ်တာမို့ နာရီ လွဲနေရင် certificate ကို \"သက်တမ်းကုန်ပြီ\" ဒါမှမဟုတ် \"မစသေးဘူး\" လို့ ငြင်းပစ်တယ် — website/app ချိတ်မရတော့ဘူး။ ၂) **Log တွေ** အချိန် မှားနေရင် ပြဿနာ စုံစမ်းတဲ့အခါ ဘယ်ဟာ အရင်ဖြစ်လဲ မသိတော့ဘူး။ ၃) Login token၊ 2FA code တွေက အချိန်အပေါ် မူတည်တယ် — နာရီလွဲရင် login ဝင်မရဘူး။ ဒါကြောင့် အချိန်မှန်တာက အခြေခံ လုံခြုံရေး အစိတ်အပိုင်းပဲ။",
+        "**NTP ဆိုတာ** — Network Time Protocol၊ server နာရီကို internet ပေါ်က အချိန်မှန်တဲ့ server တွေနဲ့ အလိုအလျောက် ညှိပေးတဲ့ စနစ်။ Ubuntu/Debian မှာ default က **systemd-timesyncd** ဖြစ်ပြီး များသောအားဖြင့် ဖွင့်ထားပြီးသား။ ပိုတိကျချင်ရင် **chrony** ကို သုံးကြတယ်။ အရေးကြီးတာက ဘယ်ဟာ သုံးသုံး၊ ညှိနေလား (synchronized ဖြစ်လား) စစ်တတ်ဖို့ပဲ။",
+        "**`timedatectl`** က အချိန်အခြေအနေ အကုန်ပြတဲ့ command ပဲ — လက်ရှိအချိန်၊ timezone၊ `System clock synchronized: yes/no`၊ `NTP service: active/inactive`။ Synchronized က **yes** ဖြစ်ရမယ်။ No ဖြစ်နေရင် NTP service ရပ်နေတာ ဒါမှမဟုတ် network က NTP server ကို မရောက်တာ။ `timedatectl set-ntp true` နဲ့ NTP ကို ဖွင့်လို့ရတယ်။",
+        "**Timezone vs အချိန်မှန်** — timezone က ပြသတဲ့ ပုံစံပဲ (Yangon ဆိုရင် Asia/Yangon)၊ server အတွင်းမှာ UTC နဲ့ သိမ်းတယ်။ Production server တွေကို UTC ထားတာ များတယ် — log တွေ နိုင်ငံအမျိုးမျိုးက server တွေနဲ့ နှိုင်းရလွယ်လို့။ ကိုယ့် lab ကို Asia/Yangon ထားချင်ရင် `sudo timedatectl set-timezone Asia/Yangon`။ အရေးကြီးတာက timezone ဘာဖြစ်ဖြစ် **synchronized ဖြစ်နေဖို့** ပဲ။",
+        "**နာရီ အများကြီး လွဲနေရင်** — NTP က နည်းနည်းချင်း ညှိပေးတယ် (တစ်ခါတည်း ခုန်မပြောင်းဘူး — program တွေက အချိန် ခုန်သွားရင် ရှုပ်ကုန်လို့)။ မိနစ်များများ လွဲနေရင် ညှိဖို့ အချိန်ကြာမယ်။ VPS အသစ်တင်ပြီးတိုင်း၊ server ပြန်စတိုင်း `timedatectl` နဲ့ စစ်တာ အလေ့အကျင့် လုပ်ပါ — hardening checklist ထဲမှာ ပါရမယ့် အချက်ပဲ။"
+      ],
+      "realLife": "Real life case — website က ရုတ်တရက် \"certificate expired\" error ပြတယ်၊ ဒါပေမယ့် certificate က သက်တမ်း ကျန်သေးတယ်။ စစ်ကြည့်တော့ server နာရီက ၂ လ ရှေ့ရောက်နေတယ် — NTP service ရပ်နေတာ ကြာပြီ။ Certificate က မှန်တယ်၊ server နာရီက မှားနေတာ။ `timedatectl` တစ်ချက်နဲ့ သိနိုင်တဲ့ ပြဿနာကို နာရီများစွာ ရှာခဲ့ရတယ်။",
+      "commands": [
+        {
+          "cmd": "timedatectl",
+          "explain": "အချိန်၊ timezone၊ NTP synchronized ဖြစ်လား ပြတယ်။ Expected output: `Local time:`၊ `Time zone:`၊ `System clock synchronized: yes`၊ `NTP service: active` ကြောင်းတွေ။ Synchronized က yes ဖြစ်ရမယ်။ Common failure: `synchronized: no` ဆိုရင် NTP မညှိနိုင်သေးတာ — နောက် command နဲ့ ဖွင့်ပြီး မိနစ်အနည်းငယ် စောင့်ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "timedatectl",
+              "label": "အချိန်/NTP အခြေအနေ ပြတဲ့ command"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo timedatectl set-ntp true",
+          "explain": "NTP အလိုအလျောက် ညှိတာကို ဖွင့်တယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတတ်တယ်) — `timedatectl` ပြန်ရိုက်ပြီး စစ်ပါ။ Common failure: NTP server ကို network မရောက်ရင် synchronized က no ပဲ ဆက်ဖြစ်နေမယ် — firewall/DNS စစ်ပါ။",
+          "parts": [
+            {
+              "text": "timedatectl set-ntp",
+              "label": "NTP ဖွင့်/ပိတ်"
+            },
+            {
+              "text": "true",
+              "label": "ဖွင့်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "date -u",
+          "explain": "UTC အချိန်ကို ပြတယ်။ Expected output: `Mon Mar 15 09:00:00 UTC 2027` လိုမျိုး။ ကိုယ့်ဖုန်းနာရီ (Yangon) က UTC ထက် ၆ နာရီခွဲ ရှေ့ရောက်နေရမယ်။ Common failure: ရက်စွဲက လုံးဝ လွဲနေရင် (ဥပမာ ၂၀၂၅) NTP က အလုပ်မလုပ်တာ သေချာတယ်။",
+          "parts": [
+            {
+              "text": "date",
+              "label": "လက်ရှိအချိန် ပြပါ"
+            },
+            {
+              "text": "-u",
+              "label": "UTC ပုံစံနဲ့ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo timedatectl set-timezone Asia/Yangon",
+          "explain": "Timezone ကို Yangon ထားတယ် (lab အတွက်၊ production က UTC ထားတာ များတယ်)။ Expected output: ဘာမှ မပြဘူး — `timedatectl` နဲ့ အတည်ပြုပါ။ Common failure: timezone နာမည် စာလုံးပေါင်း မှားရင် error ပြမယ် — `timedatectl list-timezones | grep Yangon` နဲ့ အရင်ရှာပါ။",
+          "parts": [
+            {
+              "text": "timedatectl set-timezone",
+              "label": "timezone ပြောင်းပါ"
+            },
+            {
+              "text": "Asia/Yangon",
+              "label": "Yangon timezone နာမည်"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Server နာရီ အများကြီး လွဲနေရင် ဘာပျက်နိုင်လဲ?",
+          "options": [
+            "ဘာမှ မပျက်ဘူး",
+            "TLS certificate ငြင်းခံရ၊ log အချိန် မှား၊ token/2FA login ပျက်",
+            "Disk ပြည့်မယ်",
+            "CPU တက်မယ်"
+          ],
+          "answer": 1,
+          "explain": "အချိန်မှန်တာက လုံခြုံရေး အခြေခံပဲ — certificate နဲ့ token တွေက အချိန်အပေါ် မူတည်တယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "timedatectl မှာ အရေးအကြီးဆုံး ကြည့်ရမယ့် ကြောင်းက?",
+          "options": [
+            "Local time",
+            "System clock synchronized: yes ဖြစ်လား",
+            "RTC time",
+            "Time zone"
+          ],
+          "answer": 1,
+          "explain": "Synchronized yes + NTP service active ဖြစ်ရမယ်။ Timezone က ပြသပုံစံပဲ။"
+        }
+      ]
+    },
+    {
+      "id": "m4-ssh-hardening-fail2ban",
+      "title": "Module 4 — Full Hardening: SSH Keys, No Passwords, fail2ban",
+      "theory": [
+        "**Internet ပေါ်က server တိုင်း အတိုက်ခံနေရတယ်** — SSH port (22) ဖွင့်ထားတဲ့ server ကို စက္ကန့်ပိုင်းအတွင်း bot တွေက ရှာတွေ့ပြီး username/password ခန့်မှန်းပြီး ဝင်ဖို့ အဆက်မပြတ် ကြိုးစားတယ် (brute force)။ `/var/log/auth.log` မှာ `Failed password` ကြောင်းတွေ အများကြီး တွေ့ရင် အဲဒါပဲ။ ဒါက ကိုယ့်ကို ပစ်မှတ်ထားတာ မဟုတ်ဘူး — internet ပေါ်က server အကုန်လုံးကို လုပ်နေတာ။ ကာကွယ်နည်းက သုံးထပ်ပဲ — **key-only login၊ password ပိတ်၊ fail2ban**။",
+        "**SSH key login** က Week 1 မှာ လုပ်ခဲ့ပြီးသား — private key က ကိုယ့်စက်ထဲမှာပဲ ရှိပြီး password လို ခန့်မှန်းလို့ မရဘူး။ Hardening ရဲ့ အဓိကက **password login ကို လုံးဝ ပိတ်ပစ်တာ** — `/etc/ssh/sshd_config` ထဲမှာ `PasswordAuthentication no` နဲ့ `PermitRootLogin prohibit-password` (root က key နဲ့ပဲ ဝင်လို့ရမယ်) ထားပြီး sshd ကို restart လုပ်ရတယ်။ ဒါဆိုရင် bot တွေ password ဘယ်လောက် ခန့်မှန်းခန့်မှန်း ဝင်လို့ကို မရတော့ဘူး။",
+        "**⚠️ အရေးအကြီးဆုံး သတိပေးချက် — ကိုယ့်ကိုယ်ကို lock out မလုပ်မိစေနဲ့။** Password ပိတ်မလုပ်ခင် key နဲ့ ဝင်လို့ရတာ **အရင် စမ်းပါ** — terminal အသစ်ဖွင့်ပြီး key နဲ့ ဝင်ကြည့်ပါ၊ ရမှ config ပြောင်းပါ။ Config ပြောင်းပြီးရင် `sudo sshd -t` နဲ့ syntax စစ်ပါ (error မပြမှ ကောင်းတာ)၊ ပြီးမှ restart လုပ်ပါ။ **လက်ရှိ session ကို မပိတ်ပါနဲ့** — terminal အသစ်နဲ့ ဝင်လို့ရတာ အတည်ပြုပြီးမှ အဟောင်းကို ပိတ်ပါ။ Lock out ဖြစ်သွားရင် provider ရဲ့ console/rescue mode ကနေ ပြန်ဝင်ရတယ် — ခက်ပြီး အချိန်ကုန်တယ်။",
+        "**fail2ban** က log ကို စောင့်ကြည့်ပြီး password မှားတာ များတဲ့ IP ကို firewall နဲ့ ခဏ ပိတ်ပစ်တဲ့ စနစ် — ဥပမာ ၅ ကြိမ် မှားရင် ၁၀ မိနစ် ban။ Password login ပိတ်ထားပြီးရင်တောင် fail2ban က အပိုကာကွယ်မှု ပေးတယ် (log တွေ မပြည့်အောင်၊ တခြား service တွေအတွက်ပါ)။ `sudo apt install fail2ban -y` နဲ့ တင်ပြီး `sudo fail2ban-client status sshd` နဲ့ အခြေအနေ ကြည့်လို့ရတယ်။ ကိုယ့် IP ကို ကိုယ်တိုင် ban မိရင် စောင့်ရမယ် ဒါမှမဟုတ် provider console ကနေ unban လုပ်ရမယ် — password မှားမရိုက်မိအောင် သတိထားပါ။",
+        "**Hardening checklist အကျဉ်းချုပ်** (Module 5 lab မှာ အပြည့် လုပ်မယ်) — ၁) update အကုန်လုပ် + unattended-upgrades ဖွင့်၊ ၂) NTP synchronized စစ်၊ ၃) SSH key login စမ်း၊ ၄) password login ပိတ် + `sshd -t` စစ်၊ ၅) fail2ban တင်၊ ၆) မလိုတဲ့ port တွေ ပိတ်ထား (firewall — နောက်အပတ်တွေမှာ အသေးစိတ်)၊ ၇) ပုံမှန် user နဲ့ sudo သုံး၊ root တိုက်ရိုက် မသုံး။ Fresh VPS တိုင်းမှာ ဒီ checklist ကို အစဉ်လိုက် လုပ်တာ အလေ့အကျင့် ဖြစ်ရမယ်။"
+      ],
+      "realLife": "Real life case — admin က VPS အသစ် တင်ပြီး password login နဲ့ ထားခဲ့တယ်၊ password က ခန့်မှန်းရလွယ်တဲ့ စကားလုံး။ တစ်ညတည်းနဲ့ bot က ဝင်သွားပြီး server ကို crypto mining အတွက် သုံးပစ်တယ် — CPU 100%၊ provider က bill ပိုကောက်တယ်။ Key-only + fail2ban ထားခဲ့ရင် ဒါ မဖြစ်ဘူး။ Exam case 1 က ဒီအခြေအနေပဲ။",
+      "commands": [
+        {
+          "cmd": "sudo grep -E 'PasswordAuthentication|PermitRootLogin' /etc/ssh/sshd_config",
+          "explain": "SSH config မှာ password login နဲ့ root login setting လက်ရှိ ဘာဖြစ်နေလဲ ကြည့်တယ်။ Expected output: setting ကြောင်းတွေ (ရှေ့မှာ `#` ပါရင် comment — default သုံးနေတာ)။ Common failure: ဘာမှ မထွက်ရင် setting တွေ file ထဲ မရှိသေးဘူး — ကိုယ်တိုင် ထည့်ရမယ်။",
+          "parts": [
+            {
+              "text": "grep -E",
+              "label": "pattern နှစ်ခု ရှာပါ"
+            },
+            {
+              "text": "'PasswordAuthentication|PermitRootLogin'",
+              "label": "ရှာမယ့် setting နာမည်တွေ"
+            },
+            {
+              "text": "/etc/ssh/sshd_config",
+              "label": "SSH server config file"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo sshd -t",
+          "explain": "SSH config syntax မှန်လား စစ်တယ် — restart မလုပ်ခင် အမြဲ run ရမယ်။ Expected output: ဘာမှ မပြရင် syntax မှန်တယ်။ Common failure: `Bad configuration option` လို့ ပြရင် စာလုံးပေါင်း မှားနေတာ — ပြင်ပြီးမှ restart လုပ်ပါ၊ မဟုတ်ရင် sshd က ပြန်မတက်ဘဲ lock out ဖြစ်မယ်။",
+          "parts": [
+            {
+              "text": "sshd",
+              "label": "SSH server program"
+            },
+            {
+              "text": "-t",
+              "label": "config စမ်းစစ်ပါ (test mode)"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo systemctl restart ssh",
+          "explain": "SSH service ကို restart လုပ်ပြီး config အသစ် အသက်သွင်းတယ်။ Expected output: ဘာမှ မပြဘူး။ **လက်ရှိ session ကို မပိတ်ဘဲ terminal အသစ်နဲ့ key login စမ်းပါ။** Common failure: service နာမည်က distro အလိုက် `ssh` ဒါမှမဟုတ် `sshd` — တစ်ခုမရရင် နောက်တစ်ခု စမ်းပါ။",
+          "parts": [
+            {
+              "text": "systemctl restart",
+              "label": "service ကို restart လုပ်ပါ"
+            },
+            {
+              "text": "ssh",
+              "label": "SSH service နာမည်"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo apt install fail2ban -y",
+          "explain": "fail2ban ကို တင်တယ်။ Expected output: `Setting up fail2ban ...` ကြောင်း။ တင်ပြီးရင် service က အလိုအလျောက် စတယ်။ Common failure: တင်ပြီးပေမယ့် မစရင် `sudo systemctl enable --now fail2ban` နဲ့ ဖွင့်ပါ။",
+          "parts": [
+            {
+              "text": "sudo apt install",
+              "label": "package တင်ပါ"
+            },
+            {
+              "text": "fail2ban",
+              "label": "login တိုက်ခိုက်တဲ့ IP တွေကို ban တဲ့ စနစ်"
+            },
+            {
+              "text": "-y",
+              "label": "yes ကြိုဖြေထားပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo fail2ban-client status sshd",
+          "explain": "fail2ban ရဲ့ sshd jail အခြေအနေ ပြတယ်။ Expected output: `Currently failed`၊ `Total banned`၊ ban ထားတဲ့ IP စာရင်း။ Common failure: `Failed to access socket` ဆိုရင် fail2ban service မစသေးတာ — `systemctl status fail2ban` နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "fail2ban-client status",
+              "label": "fail2ban အခြေအနေ ပြပါ"
+            },
+            {
+              "text": "sshd",
+              "label": "SSH အတွက် jail"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo grep 'Failed password' /var/log/auth.log | tail -5",
+          "explain": "Password မှားပြီး ဝင်ဖို့ ကြိုးစားခဲ့တဲ့ နောက်ဆုံး ၅ ကြောင်း ကြည့်တယ်။ Expected output: ရက်စွဲ၊ user နာမည်၊ IP ပါတဲ့ ကြောင်းတွေ — bot တွေ ကြိုးစားနေတာ မြင်ရမယ်။ Common failure: file မရှိရင် distro အလိုက် log နေရာ ကွာနိုင်တယ် — `journalctl -u ssh` နဲ့ ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "grep 'Failed password'",
+              "label": "password မှားတဲ့ ကြောင်းတွေ ရှာပါ"
+            },
+            {
+              "text": "/var/log/auth.log",
+              "label": "login log file"
+            },
+            {
+              "text": "| tail -5",
+              "label": "နောက်ဆုံး ၅ ကြောင်းပဲ ယူပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Password login ပိတ်မလုပ်ခင် အရင် လုပ်ရမှာက?",
+          "options": [
+            "Server reboot",
+            "Key နဲ့ ဝင်လို့ရတာ terminal အသစ်နဲ့ အရင် စမ်းပြီး လက်ရှိ session ကို ဖွင့်ထားပါ",
+            "fail2ban ပိတ်",
+            "Password ပြောင်း"
+          ],
+          "answer": 1,
+          "explain": "Lock out က အဖြစ်အများဆုံး ကိုယ်တိုင်လုပ်တဲ့ ဒုက္ခပဲ။ Key အရင်စမ်း၊ session မပိတ်နဲ့။"
+        },
+        {
+          "id": "m4q2",
+          "question": "fail2ban က ဘာလုပ်တာလဲ?",
+          "options": [
+            "Password ပြောင်းပေးတယ်",
+            "Login မှားတာ များတဲ့ IP ကို firewall နဲ့ ခဏ ban ပစ်တယ်",
+            "SSH port ပြောင်းတယ်",
+            "Update လုပ်ပေးတယ်"
+          ],
+          "answer": 1,
+          "explain": "Log ကို စောင့်ကြည့်ပြီး brute force လုပ်တဲ့ IP တွေကို အလိုအလျောက် ပိတ်တယ်။"
+        },
+        {
+          "id": "m4q3",
+          "question": "sshd config ပြောင်းပြီးရင် restart မလုပ်ခင် run ရမယ့် command က?",
+          "options": [
+            "top",
+            "sudo sshd -t",
+            "free -h",
+            "uptime"
+          ],
+          "answer": 1,
+          "explain": "Syntax မှားရင် sshd ပြန်မတက်ဘဲ lock out ဖြစ်မယ် — sshd -t နဲ့ အရင်စစ်ပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Harden a Fresh Lab Server",
+      "theory": [
+        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ — production မှာ ပထမဆုံးအကြိမ် မစမ်းပါနဲ့။ Fresh VPS တစ်လုံးကို hardening checklist အတိုင်း အစကနေ ကိုယ်တိုင် harden လုပ်မယ်။ Lab server က အခုရှိပြီးသားဆိုရင်လည်း ဒီအစဉ်အတိုင်း ပြန်စစ်ပြီး လိုတာ ဖြည့်ပါ — checklist ကို ကိုယ်ပိုင် ဖြစ်အောင် လုပ်တာက ရည်ရွယ်ချက်ပဲ။",
+        "အစဉ် — ၁) SSH ဝင်ပြီး hostname စစ် (lab ဟုတ်လား အတည်ပြု)၊ ၂) `apt update && apt upgrade`၊ ၃) unattended-upgrades တင် + ဖွင့်၊ ၄) `timedatectl` — synchronized yes ဖြစ်လား၊ ၅) ကိုယ့်စက်ကနေ key login စမ်း (terminal အသစ်)၊ ၆) password login ပိတ် + `sshd -t` + restart + terminal အသစ်နဲ့ ပြန်စမ်း၊ ၇) fail2ban တင် + status စစ်၊ ၈) checklist ကို linux-notes repo ထဲ ရေး commit။",
+        "**အဆင့် ၅-၆ က အန္တရာယ်အရှိဆုံး** — လက်ရှိ session ကို လုံးဝ မပိတ်ပါနဲ့။ Terminal အသစ်ဖွင့်ပြီး key နဲ့ ဝင်လို့ရမှ ဆက်လုပ်ပါ။ Password login ပိတ်ပြီးရင် password နဲ့ ဝင်ဖို့ ကြိုးစားကြည့်ပါ — ငြင်းခံရရင် အောင်မြင်ပြီ။ Lock out ဖြစ်သွားရင် provider console ကနေ ပြန်ဝင်ပြီး config ပြင်ပါ — lab မှာ ဒါကြုံဖူးတာက production မှာ မကြုံအောင် သင်ခန်းစာပဲ။",
+        "Lab ပြီးရင် ကိုယ့် hardening checklist ကို ကိုယ့်စကားနဲ့ linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ။ နောက်တစ်ခါ fresh VPS တင်တိုင်း ဒီ checklist ကို ဖွင့်ပြီး အစဉ်လိုက် လုပ်ရမယ် — မှတ်ဉာဏ်ကို မယုံဘဲ checklist ကို ယုံပါ။"
+      ],
+      "realLife": "Real life case — အတွေ့အကြုံရှိတဲ့ admin တွေတောင် checklist သုံးတယ်။ လေယာဉ်မှူးတွေလိုပဲ — အရေးကြီးတဲ့ အဆင့်ကို မေ့သွားရင် ဒုက္ခရောက်တယ်။ Fresh server ကို ၁၀ မိနစ်အတွင်း checklist အတိုင်း harden လုပ်တတ်တာက production confidence ရဲ့ အခြေခံပဲ။",
+      "commands": [
+        {
+          "cmd": "ssh root@203.0.113.10",
+          "explain": "အဆင့် ၁ — lab server ထဲ SSH ဝင်ပါ (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုးပါ)။ ဝင်ပြီးရင် `hostname` နဲ့ lab ဟုတ်လား အတည်ပြုပါ။ Common failure: hostname က production ဖြစ်နေရင် တန်းထွက်ပါ။",
+          "parts": [
+            {
+              "text": "ssh",
+              "label": "SSH နဲ့ ဝင်ပါ"
+            },
+            {
+              "text": "root@203.0.113.10",
+              "label": "user@lab-server-IP (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo apt update && sudo apt upgrade -y",
+          "explain": "အဆင့် ၂ — စာရင်းအသစ်ယူပြီး package အကုန် update လုပ်ပါ။ Expected output: download + setting up ကြောင်းတွေ၊ မိနစ်အနည်းငယ် ကြာနိုင်တယ်။ Common failure: config မေးခွန်းပေါ်လာရင် default (Enter) က လုံခြုံတယ်။",
+          "parts": [
+            {
+              "text": "apt update",
+              "label": "စာရင်းအသစ်ယူ"
+            },
+            {
+              "text": "&&",
+              "label": "အောင်မြင်မှ ဆက်လုပ်"
+            },
+            {
+              "text": "apt upgrade -y",
+              "label": "package အကုန် update လုပ်"
+            }
+          ]
+        },
+        {
+          "cmd": "timedatectl",
+          "explain": "အဆင့် ၄ — NTP synchronized ဖြစ်လား စစ်ပါ။ Expected output: `System clock synchronized: yes`။ No ဆိုရင် `sudo timedatectl set-ntp true` ဖွင့်ပြီး စောင့်ကြည့်ပါ။ Common failure: ချက်ချင်း yes မဖြစ်သေးရင် မိနစ်အနည်းငယ် စောင့်ပြီး ပြန်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "timedatectl",
+              "label": "အချိန်/NTP အခြေအနေ စစ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo nano /etc/ssh/sshd_config",
+          "explain": "အဆင့် ၆ — SSH config ကို ဖွင့်ပြီး `PasswordAuthentication no` နဲ့ `PermitRootLogin prohibit-password` ကြောင်းတွေ ထည့်/ပြင်ပါ (ရှေ့မှာ # ရှိရင် ဖြုတ်ပါ)။ **ဒီအဆင့်မလုပ်ခင် key login စမ်းပြီးသား ဖြစ်ရမယ်။** Common failure: ကြောင်းနှစ်ကြောင်း ထပ်နေရင် နောက်ဆုံးကြောင်းက အသက်ဝင်တတ်တယ် — တစ်ခုတည်းပဲ ထားပါ။",
+          "parts": [
+            {
+              "text": "nano",
+              "label": "text editor"
+            },
+            {
+              "text": "/etc/ssh/sshd_config",
+              "label": "SSH server config file"
+            }
+          ]
+        },
+        {
+          "cmd": "sudo sshd -t && sudo systemctl restart ssh",
+          "explain": "အဆင့် ၆ (ဆက်) — syntax စစ်ပြီး အောင်မြင်မှ sshd restart လုပ်ပါ။ Expected output: ဘာမှ မပြရင် ကောင်းတယ်။ ပြီးရင် **terminal အသစ်**နဲ့ key login စမ်းပါ၊ password login ငြင်းခံရလား စမ်းပါ။ Common failure: syntax error ပြရင် restart မဖြစ်ဘူး — config ပြင်ပြီး ပြန်စမ်းပါ၊ လက်ရှိ session ကို မပိတ်ပါနဲ့။",
+          "parts": [
+            {
+              "text": "sshd -t",
+              "label": "config syntax စစ်"
+            },
+            {
+              "text": "&&",
+              "label": "မှန်မှ ဆက်လုပ်"
+            },
+            {
+              "text": "systemctl restart ssh",
+              "label": "SSH service restart"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Hardening checklist ရဲ့ မှန်တဲ့ အစဉ်က?",
+          "options": [
+            "Password ပိတ် → key စမ်း → update",
+            "Update → NTP စစ် → key login စမ်း → password ပိတ် → fail2ban",
+            "fail2ban → reboot → password ပိတ်",
+            "အစဉ် မလိုဘူး"
+          ],
+          "answer": 1,
+          "explain": "Key login အရင်စမ်းပြီးမှ password ပိတ်ရတယ် — မဟုတ်ရင် lock out ဖြစ်မယ်။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Password login ပိတ်ပြီးနောက် အောင်မြင်လား ဘယ်လို အတည်ပြုမလဲ?",
+          "options": [
+            "Server restart လုပ်ကြည့်",
+            "Terminal အသစ်နဲ့ key login ရပြီး password login ငြင်းခံရတာ စမ်းကြည့်",
+            "top ကြည့်",
+            "မစစ်ဘဲ ထားလိုက်"
+          ],
+          "answer": 1,
+          "explain": "လက်ရှိ session မပိတ်ဘဲ terminal အသစ်နဲ့ စမ်းတာ အလုံခြုံဆုံး အတည်ပြုနည်းပဲ။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Package စာရင်းကိုပဲ အသစ်ယူတဲ့ command (install မလုပ်ဘူး)",
+      "expected": "sudo apt update",
+      "hint": "apt + update"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Update လုပ်လို့ရတဲ့ package စာရင်း ပြတဲ့ command",
+      "expected": "apt list --upgradable",
+      "hint": "apt list + option"
+    },
+    {
+      "id": "tp3",
+      "prompt": "NTP synchronized ဖြစ်လား စစ်တဲ့ command",
+      "expected": "timedatectl",
+      "hint": "time + date + ctl"
+    },
+    {
+      "id": "tp4",
+      "prompt": "SSH config syntax စစ်တဲ့ command",
+      "expected": "sudo sshd -t",
+      "hint": "sshd + -t"
+    },
+    {
+      "id": "tp5",
+      "prompt": "fail2ban ရဲ့ sshd jail အခြေအနေ ကြည့်တဲ့ command",
+      "expected": "sudo fail2ban-client status sshd",
+      "hint": "fail2ban-client status + jail"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Reboot လိုနေပြီလား စစ်တဲ့ command",
+      "expected": "ls /var/run/reboot-required",
+      "hint": "/var/run/ ထဲက အမှတ်အသား file"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Auto-update ဖွင့်ထားလား စစ်တဲ့ config file ကြည့်တဲ့ command",
+      "expected": "cat /etc/apt/apt.conf.d/20auto-upgrades",
+      "hint": "20auto-upgrades file"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "update-vs-upgrade",
+      "label": "apt update vs upgrade ကွာခြားချက် ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "safe-update",
+      "label": "Safe update routine (list → dry-run → upgrade → စစ်) လုပ်တတ်ပြီ"
+    },
+    {
+      "id": "unattended-on",
+      "label": "Unattended-upgrades တင်ပြီး ဖွင့်ထားပြီ၊ log ကြည့်တတ်ပြီ"
+    },
+    {
+      "id": "ntp-checked",
+      "label": "timedatectl နဲ့ NTP synchronized စစ်တတ်ပြီ"
+    },
+    {
+      "id": "key-login-tested",
+      "label": "Password မပိတ်ခင် key login အရင်စမ်းတဲ့ စည်းကမ်း သိပြီ"
+    },
+    {
+      "id": "password-disabled",
+      "label": "PasswordAuthentication no လုပ်ပြီး sshd -t နဲ့ စစ်ပြီးပြီ (lab မှာ)"
+    },
+    {
+      "id": "fail2ban-on",
+      "label": "fail2ban တင်ပြီး status ကြည့်တတ်ပြီ"
+    },
+    {
+      "id": "checklist-committed",
+      "label": "ကိုယ့် hardening checklist ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: SSH login ကို တစ်ယောက်ယောက် အကြိမ်ကြိမ် ကြိုးစားနေတယ်။ ဘယ်လို သိပြီး ဘယ်လို ကာကွယ်မလဲ။",
+      "guide": "ဘယ် log file မှာ Failed password ကြောင်းတွေ ကြည့်ရမလဲ စဉ်းစားပါ။ ဒါက ပစ်မှတ်ထားတဲ့ တိုက်ခိုက်မှုလား၊ internet ပေါ်က server တိုင်း ကြုံရတာလား စဉ်းစားပါ။ ကာကွယ်မှု သုံးထပ် — key-only၊ password ပိတ်၊ fail2ban — အစဉ်လိုက် ဘယ်လို လုပ်မလဲ၊ lock out မဖြစ်အောင် ဘာတွေ အရင်စမ်းမလဲ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: apt upgrade လုပ်ပြီးနောက် website က မတက်တော့ဘူး။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ၊ နောက်တစ်ခါ မဖြစ်အောင် update routine ကို ဘယ်လို ပြင်မလဲ။",
+      "guide": "Service status နဲ့ log ကို အရင် ကြည့်ပုံ စဉ်းစားပါ။ Config file အဟောင်း/အသစ် ရွေးချယ်မှုက ပြဿနာ ဖြစ်နိုင်လား စဉ်းစားပါ။ နောက်တစ်ခါအတွက် dry-run၊ backup၊ maintenance window တို့ကို ဘယ်လို ထည့်မလဲ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: TLS certificate က သက်တမ်း ကျန်သေးပေမယ့် browser က expired လို့ ပြနေတယ်။ ဘာကို အရင် စစ်မလဲ။",
+      "guide": "Certificate ကိုယ်တိုင် မှားတာလား၊ server နာရီ မှားတာလား ခွဲခြားပုံ စဉ်းစားပါ။ timedatectl မှာ ဘယ်ကြောင်းကို ကြည့်ရမလဲ၊ NTP က ဘာကြောင့် ရပ်နေနိုင်လဲ စဉ်းစားပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-12-study.pdf",
+      "title": "Week 12 Study PDF — Updates, Time, Security Hardening (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 12 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

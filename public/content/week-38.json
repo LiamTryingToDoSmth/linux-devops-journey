@@ -1,0 +1,646 @@
+{
+ "week": 38,
+ "title": "Helm + GitOps",
+ "intro": "ဒီအပတ်မှာ Kubernetes app ကို package လုပ်ပြီး Git ကနေ deploy လုပ်တဲ့ နည်းလမ်းကို သင်မယ် — Helm chart ရေးတာ၊ values နဲ့ environment ခွဲတာ၊ release ပြန်ချတာ၊ GitOps သဘောတရားနဲ့ Argo CD က Git အတိုင်း cluster ကို အလိုအလျောက် ညှိပေးတာ။ အပတ်ကုန်ရင် ✅ Helm chart ရေးတတ်၊ ✅ GitOps ရှင်းပြတတ်၊ ✅ release ပြန်ချတတ် ရမယ်။ Lab က ကိုယ့် capstone app အတွက် chart ရေးပြီး Argo CD နဲ့ deploy လုပ်တာပဲ။",
+ "modules": [
+  {
+   "id": "m1-helm-concepts",
+   "title": "Module 1 — Helm Concepts: Charts, Values, Releases",
+   "theory": [
+    "**ပြဿနာကနေ စမယ်။** App တစ်ခုကို Kubernetes ပေါ် တင်ဖို့ YAML file တွေ အများကြီး လိုတယ် — Deployment, Service, Ingress, ConfigMap, Secret...။ Environment သုံးခု (dev/staging/production) ဆိုရင် file တွေကို သုံးစုံ copy ကူးပြီး replica အရေအတွက်၊ domain၊ image tag တွေ လိုက်ပြင်ရတယ်။ Copy ကူးတာ များလာရင် တစ်ခုပြင်ဖို့ မေ့တာမျိုး ဖြစ်လာတယ်။ **Helm** က Kubernetes အတွက် **package manager** ပဲ (apt/yum လိုမျိုး) — app ရဲ့ YAML အကုန်လုံးကို **chart** ဆိုတဲ့ ပုံစံခွက်တစ်ခုအဖြစ် ထုပ်ပိုးပြီး environment အလိုက် ကွဲပြားတာတွေကို **values** ဆိုတဲ့ သတ်မှတ်ချက်တွေနဲ့ ခွဲထားတယ်။",
+    "**စကားလုံး သုံးလုံးကို အရင် ရှင်းမယ်။** **Chart** = app ရဲ့ ပုံစံခွက် (template YAML တွေ + default values)။ **Values** = ပုံစံခွက်ထဲ ထည့်မယ့် တန်ဖိုးတွေ (replica ဘယ်နှစ်ခု၊ image tag ဘာလဲ၊ domain ဘာလဲ)။ **Release** = chart ကို values တစ်ခုခုနဲ့ cluster မှာ တကယ် တင်ထားတဲ့ အရာ — chart တစ်ခုတည်းကို values မတူဘဲ release နှစ်ခု (dev နဲ့ staging) တင်လို့ရတယ်။ ဥပမာ — ကိတ်မုန့် ပုံစံခွက်က chart၊ သကြား ဘယ်လောက်ထည့်မလဲက values၊ တကယ် ဖုတ်ထားတဲ့ ကိတ်က release ပဲ။",
+    "**Chart folder ရဲ့ ဖွဲ့စည်းပုံ** — `Chart.yaml` (chart နာမည်၊ version၊ ဖော်ပြချက်)၊ `values.yaml` (default တန်ဖိုးတွေ)၊ `templates/` folder (YAML template တွေ — Deployment, Service စတာ)၊ `templates/_helpers.tpl` (ထပ်ခါထပ်ခါ သုံးတဲ့ အပိုင်းအစတွေ)၊ `templates/NOTES.txt` (install ပြီးရင် ပြမယ့် မှတ်ချက်)။ Template တွေထဲမှာ `{{ .Values.replicaCount }}` လို နေရာလွတ်တွေ ပါတယ် — Helm က values တွေကို အဲဒီနေရာတွေမှာ အစားထိုးပြီး တကယ့် YAML ထုတ်ပေးတယ်။ ဒါကို **templating** လို့ ခေါ်တယ်၊ Go template language ကို သုံးတယ်။",
+    "**Prerequisite — Helm တင်ပုံ အဆင့်ဆင့် (ကိုယ့် computer မှာ၊ cluster ပေါ်မှာ မဟုတ်ဘူး)။** Helm က ကိုယ့် computer ကနေ run တဲ့ command-line tool ပဲ၊ kubeconfig ကို သုံးပြီး cluster နဲ့ စကားပြောတယ်။ Linux ဆိုရင် — `curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash` (official install script)။ Windows ဆိုရင် — `winget install Helm.Helm` ဒါမှမဟုတ် helm.sh ကနေ `.zip` download လုပ်ပြီး PATH ထဲ ထည့်ပါ။ တင်ပြီးရင် `helm version` နဲ့ စစ်ပါ။ **သတိ** — internet က script ကို တိုက်ရိုက် pipe လုပ်ပြီး run တာ အဆင်ပြေပေမယ့် ဘယ် script ကိုမဆို မဖတ်ဘဲ run တဲ့ အလေ့အကျင့် မလုပ်ပါနဲ့၊ official site ကနေ ရတာလား အမြဲ စစ်ပါ။",
+    "**Helm က cluster ထဲမှာ ဘာတွေ သိမ်းထားလဲ။** Release တစ်ခုချင်းစီရဲ့ အချက်အလက် (chart, values, YAML အပြည့်) ကို Kubernetes Secret တွေအဖြစ် သိမ်းထားတယ် — ဒါကြောင့် `helm history` နဲ့ အရင် version တွေ ကြည့်လို့ရပြီး `helm rollback` နဲ့ ပြန်ချနိုင်တာ။ Helm 3 မှာ cluster ထဲ သီးသန့် server component (Tiller) မလိုတော့ဘူး — ကိုယ့် computer က helm command က Kubernetes API ကို တိုက်ရိုက် ခေါ်တယ်၊ ကိုယ့် kubeconfig permission အတိုင်းပဲ လုပ်လို့ရတယ်။"
+   ],
+   "realLife": "Real life case — အဖွဲ့တစ်ခုမှာ dev/staging/production YAML တွေ သုံးစုံ ရှိနေပြီး production မှာ resource limit ထည့်ဖို့ မေ့သွားလို့ pod က node တစ်ခုလုံးရဲ့ memory စားပစ်ပြီး တခြား app တွေ ကျသွားတယ်။ Chart တစ်ခုတည်းနဲ့ values ဖိုင် သုံးဖိုင် (values-dev.yaml, values-staging.yaml, values-prod.yaml) သုံးခဲ့ရင် limit က template ထဲမှာ တစ်နေရာတည်း ရှိပြီး environment တိုင်းမှာ ပါပြီးသား ဖြစ်နေမှာ။ **Copy ကူးထားတဲ့ YAML က အချိန်ကြာလာရင် အချင်းချင်း ကွဲသွားတယ်** — Helm က ဒါကို ဖြေရှင်းပေးတယ်။",
+   "commands": [
+    {
+     "cmd": "helm version",
+     "explain": "Helm တင်ထားပြီးလား၊ version ဘာလဲ စစ်တယ် (ကိုယ့် computer terminal မှာ)။ Expected output: `version.BuildInfo{Version:\"v3.x.x\", ...}`။ Common failure: `command not found` ဆိုရင် Helm မတင်ရသေးတာ ဒါမှမဟုတ် PATH ထဲ မရောက်သေးတာ — Module theory က install အဆင့်တွေ ပြန်လုပ်ပြီး terminal အသစ် ဖွင့်ပါ။",
+     "parts": [
+      {
+       "text": "helm version",
+       "label": "Helm version ပြပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "helm create capstone-chart",
+     "explain": "Chart အသစ် တစ်ခု ပုံစံခွက်အတိုင်း ဆောက်ပေးတယ် — folder ထဲမှာ Chart.yaml, values.yaml, templates/ အကုန် ပါပြီးသား။ Expected output: `Creating capstone-chart`။ Common failure: folder ရှိပြီးသားဆိုရင် error ပြမယ် — နာမည်ပြောင်းပါ ဒါမှမဟုတ် အဟောင်းကို ရှင်းပါ။ ဆောက်ပြီးရင် `ls capstone-chart` နဲ့ ဖွဲ့စည်းပုံ ကြည့်ပါ။",
+     "parts": [
+      {
+       "text": "helm create",
+       "label": "chart ပုံစံခွက် ဆောက်ပါ"
+      },
+      {
+       "text": "capstone-chart",
+       "label": "chart folder နာမည်"
+      }
+     ]
+    },
+    {
+     "cmd": "helm template capstone ./capstone-chart",
+     "explain": "Chart ကို values တွေနဲ့ ပေါင်းပြီး တကယ့် YAML တွေ ထုတ်ပြတယ် — cluster ထဲ ဘာမှ မထည့်ဘူး၊ screen မှာပဲ ပြတယ်။ Expected output: Deployment, Service စတဲ့ YAML အပြည့်အစုံ။ Common failure: template syntax မှားရင် error မှာ file နဲ့ line နံပါတ် ပြမယ် — အဲဒီနေရာကို ပြင်ပါ။ **Install မလုပ်ခင် template ထုတ်ကြည့်တာ အလေ့အကျင့်ကောင်းပဲ။**",
+     "parts": [
+      {
+       "text": "helm template",
+       "label": "YAML ထုတ်ပြပါ (cluster မထိ)"
+      },
+      {
+       "text": "capstone",
+       "label": "release နာမည်"
+      },
+      {
+       "text": "./capstone-chart",
+       "label": "chart folder လမ်းကြောင်း"
+      }
+     ]
+    },
+    {
+     "cmd": "helm lint ./capstone-chart",
+     "explain": "Chart မှာ အမှားရှိလား စစ်ပေးတယ် — Chart.yaml မှန်လား၊ template တွေ render ရလား။ Expected output: `1 chart(s) linted, 0 chart(s) failed`။ Common failure: warning တွေ ပေါ်လာရင် ဖတ်ပြီး ပြင်ပါ — icon မရှိတာ လို အသေးအဖွဲကနေ template error ထိ ပါနိုင်တယ်။",
+     "parts": [
+      {
+       "text": "helm lint",
+       "label": "chart အမှား စစ်ပါ"
+      },
+      {
+       "text": "./capstone-chart",
+       "label": "chart folder"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "m1q1",
+     "question": "Chart, values, release သုံးခုရဲ့ ဆက်နွယ်မှုက ဘာလဲ?",
+     "options": [
+      "Chart = တကယ် run နေတာ၊ release = ပုံစံခွက်",
+      "Chart = ပုံစံခွက်၊ values = တန်ဖိုးတွေ၊ release = cluster မှာ တကယ် တင်ထားတာ",
+      "သုံးခုလုံး အတူတူပဲ",
+      "Values က cluster ထဲမှာ run နေတယ်"
+     ],
+     "answer": 1,
+     "explain": "Chart က template အစု၊ values က environment အလိုက် တန်ဖိုး၊ release က တင်ပြီးသား အရာ။"
+    },
+    {
+     "id": "m1q2",
+     "question": "Helm က ဘယ်မှာ run တာလဲ?",
+     "options": [
+      "Cluster ရဲ့ node တိုင်းမှာ",
+      "ကိုယ့် computer က command-line tool အဖြစ် — kubeconfig နဲ့ cluster ကို ခေါ်တယ်",
+      "Database ထဲမှာ",
+      "Browser ထဲမှာ"
+     ],
+     "answer": 1,
+     "explain": "Helm 3 က local CLI ပဲ၊ cluster ထဲ သီးသန့် component မလိုဘူး။"
+    }
+   ]
+  },
+  {
+   "id": "m2-writing-chart",
+   "title": "Module 2 — Writing Your First Chart: Values and Upgrades",
+   "theory": [
+    "**Chart ကို ကိုယ့် app နဲ့ ကိုက်အောင် ပြင်ပုံ။** `helm create` က nginx ဥပမာ chart ဆောက်ပေးတယ်။ ကိုယ့် capstone app အတွက် ပြင်ရမှာတွေက — `Chart.yaml` မှာ name နဲ့ version၊ `values.yaml` မှာ `image.repository` (ကိုယ့် image နာမည်)၊ `image.tag`၊ `replicaCount`၊ `service.port`၊ `ingress.enabled` နဲ့ host။ Templates ထဲက Deployment က ဒီ values တွေကို `{{ .Values.image.repository }}:{{ .Values.image.tag }}` လို နေရာတွေမှာ သုံးထားတယ်။ **စည်းကမ်း — environment အလိုက် ကွဲမယ့် တန်ဖိုးတိုင်းကို values ထဲ ထုတ်ထားပါ၊ template ထဲမှာ တိုက်ရိုက် မရေးပါနဲ့။**",
+    "**Values ပြောင်းပုံ သုံးမျိုး** — (၁) `values.yaml` ထဲက default ကို ပြင်တာ (chart ပိုင်ရှင်က လုပ်တာ)၊ (၂) `-f values-prod.yaml` နဲ့ environment file သီးသန့် ပေးတာ (အသုံးအများဆုံး)၊ (၃) `--set replicaCount=3` နဲ့ command line ကနေ တစ်ခုချင်း ပြောင်းတာ (အမြန်စမ်းဖို့ ကောင်းတယ်၊ ဒါပေမယ့် မှတ်တမ်း မကျန်လို့ production မှာ မသုံးပါနဲ့)။ ဦးစားပေးအစဉ်က --set > -f file > values.yaml default။ Production မှာ သုံးတဲ့ values ကို **Git ထဲမှာ သိမ်းထားပါ** — ဘာတန်ဖိုးနဲ့ တင်ထားလဲ မှတ်တမ်းရှိမှ ပြန်လုပ်လို့ရတယ်။",
+    "**Install / upgrade / rollback အစဉ်။** ပထမဆုံး တင်တာ `helm install capstone ./capstone-chart -n capstone --create-namespace`။ ပြင်ပြီးရင် `helm upgrade capstone ./capstone-chart -n capstone -f values-prod.yaml` — Helm က အရင် YAML နဲ့ အသစ်ကို နှိုင်းပြီး ပြောင်းတာပဲ apply လုပ်တယ်။ **အရေးကြီး အလေ့အကျင့်** — upgrade မလုပ်ခင် `helm template` ဒါမှမဟုတ် `helm upgrade --dry-run` နဲ့ ဘာပြောင်းမလဲ အရင် ကြည့်ပါ။ Upgrade မှားသွားရင် `helm history capstone -n capstone` နဲ့ version စာရင်း ကြည့်ပြီး `helm rollback capstone 1 -n capstone` နဲ့ အရင် version ကို ပြန်ချနိုင်တယ် — ဒါက Helm ရဲ့ အားအကောင်းဆုံး အချက်တွေထဲက တစ်ခုပဲ။",
+    "**Chart version နဲ့ app version က မတူဘူး။** `Chart.yaml` မှာ `version` (chart ကိုယ်တိုင်ရဲ့ version — template/values ပြောင်းတိုင်း တိုးရတယ်) နဲ့ `appVersion` (app ရဲ့ version — image tag နဲ့ ကိုက်အောင် ထားတတ်တယ်) နှစ်ခု ပါတယ်။ Chart ကို သူများနဲ့ မျှဝေတဲ့အခါ version က အရေးကြီးတယ် — ဘယ် chart version နဲ့ တင်ထားလဲ သိမှ ပြဿနာ လိုက်လို့ရတယ်။ Semantic versioning (1.2.3) သုံးပါ — အသေးအဖွဲ ပြင်ရင် နောက်ဆုံး နံပါတ်၊ feature ထပ်ထည့်ရင် အလယ် နံပါတ်၊ ကြီးကြီးမားမား ပြောင်းရင် ပထမ နံပါတ် တိုးပါ။",
+    "**Secret တွေကို values ထဲ မထည့်ပါနဲ့။** Values file ကို Git ထဲ သိမ်းရမှာမို့ password/API key တွေကို values ထဲ တိုက်ရိုက် ရေးရင် Git ထဲ ပါသွားမယ် — ဒါက အန္တရာယ်အကြီးဆုံး အမှားတွေထဲက တစ်ခုပဲ။ မှန်တဲ့ နည်းက — Secret ကို cluster ထဲမှာ သီးသန့် ဆောက်ထားပြီး (ဒါမှမဟုတ် external secrets tool သုံးပြီး) chart က `existingSecret` ဆိုတဲ့ နာမည်နဲ့ပဲ ညွှန်းတာ။ Week 35 မှာ သင်ခဲ့တဲ့ Secret စည်းကမ်းအတိုင်းပဲ — **လျှို့ဝှက်ချက်က Git ထဲ လုံးဝ မရောက်ရ**။"
+   ],
+   "realLife": "Real life case — developer တစ်ယောက်က production upgrade လုပ်ရင်း `--set image.tag=latest` လို့ ရိုက်မိတယ်။ `latest` က ဘယ် version အတိအကျလဲ မသိရလို့ ပြဿနာ ဖြစ်လာတဲ့အခါ ဘယ် code run နေလဲ လိုက်လို့ မရဘူး၊ rollback လုပ်တော့လည်း `latest` က အသစ်ကိုပဲ ညွှန်းနေတုန်းပဲ။ သင်ခန်းစာ — image tag ကို အတိအကျ version (ဥပမာ v1.4.2) သုံးပါ၊ production values ကို Git ထဲ သိမ်းပါ၊ `--set` ကို စမ်းသပ်ဖို့ပဲ သုံးပါ။ Helm history နဲ့ rollback က ကောင်းပေမယ့် tag မတိကျရင် အဲဒါလည်း မကယ်နိုင်ဘူး။",
+   "commands": [
+    {
+     "cmd": "helm install capstone ./capstone-chart -n capstone --create-namespace",
+     "explain": "Chart ကို ပထမဆုံး တင်တယ် (lab cluster မှာ၊ ကိုယ့် computer ကနေ)။ Expected output: `STATUS: deployed` နဲ့ NOTES.txt က မှတ်ချက်တွေ။ Common failure: `cannot re-use a name that is still in use` ဆိုရင် release ရှိပြီးသား — `helm upgrade` သုံးပါ ဒါမှမဟုတ် နာမည်ပြောင်းပါ။ Pod မတက်ရင် Week 36 debugging အစဉ်နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "text": "helm install capstone",
+       "label": "capstone release တင်ပါ"
+      },
+      {
+       "text": "./capstone-chart",
+       "label": "chart folder"
+      },
+      {
+       "text": "-n capstone --create-namespace",
+       "label": "namespace ဆောက်ပြီး အဲဒီထဲ တင်ပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "helm upgrade capstone ./capstone-chart -n capstone --set replicaCount=3",
+     "explain": "Release ကို ပြင်တယ် — ဒီဥပမာမှာ replica ၃ ခု ပြောင်းတာ။ Expected output: `Release \"capstone\" has been upgraded` နဲ့ revision နံပါတ် တိုးသွားမယ်။ `kubectl get pods -n capstone` နဲ့ pod ၃ ခု ဖြစ်သွားလား စစ်ပါ။ Common failure: values နာမည် မှားရင် (replicaCount vs replicas) ဘာမှ မပြောင်းဘဲ တိတ်နေမယ် — values.yaml က နာမည်အတိုင်း ရေးပါ။",
+     "parts": [
+      {
+       "text": "helm upgrade capstone",
+       "label": "release ပြင်ပါ"
+      },
+      {
+       "text": "--set replicaCount=3",
+       "label": "တန်ဖိုး တစ်ခုချင်း ပြောင်းပါ (စမ်းဖို့ပဲ)"
+      }
+     ]
+    },
+    {
+     "cmd": "helm history capstone -n capstone",
+     "explain": "Release ရဲ့ version မှတ်တမ်း ပြတယ်။ Expected output: REVISION, STATUS (deployed/superseded), CHART, APP VERSION ကော်လံတွေ။ Common failure: namespace မှားရင် `release: not found` ပြမယ် — `-n` ကို စစ်ပါ။",
+     "parts": [
+      {
+       "text": "helm history capstone",
+       "label": "version မှတ်တမ်း ပြပါ"
+      },
+      {
+       "text": "-n capstone",
+       "label": "capstone namespace ထဲမှာ"
+      }
+     ]
+    },
+    {
+     "cmd": "helm rollback capstone 1 -n capstone",
+     "explain": "Release ကို revision 1 ကို ပြန်ချတယ်။ Expected output: `Rollback was a success`။ Pod တွေ အရင် အခြေအနေ ပြန်ဖြစ်သွားလား စစ်ပါ။ Common failure: revision နံပါတ် မရှိရင် error ပြမယ် — `helm history` နဲ့ အရင် ကြည့်ပါ။ သတိ — rollback က YAML ကိုပဲ ပြန်ချတာ၊ database data ကို ပြန်မချဘူး။",
+     "parts": [
+      {
+       "text": "helm rollback capstone",
+       "label": "release ပြန်ချပါ"
+      },
+      {
+       "text": "1",
+       "label": "ပြန်ချမယ့် revision နံပါတ်"
+      },
+      {
+       "text": "-n capstone",
+       "label": "capstone namespace ထဲမှာ"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "m2q1",
+     "question": "Production upgrade မှာ `--set` အစား values file (-f) သုံးသင့်တဲ့ အကြောင်းက?",
+     "options": [
+      "--set က ပိုနှေးလို့",
+      "Values file ကို Git ထဲ သိမ်းထားလို့ ဘာတန်ဖိုးနဲ့ တင်ထားလဲ မှတ်တမ်းရှိလို့",
+      "--set က အလုပ်မလုပ်လို့",
+      "File က ပိုလှလို့"
+     ],
+     "answer": 1,
+     "explain": "--set က command history မှာပဲ ကျန်တယ်။ Values file က Git ထဲ သိမ်းပြီး ပြန်လုပ်လို့ရတယ်။"
+    },
+    {
+     "id": "m2q2",
+     "question": "Upgrade မှားသွားလို့ အရင် version ပြန်ချချင်တယ်။ အစဉ်မှန်က ဘာလဲ?",
+     "options": [
+      "helm delete ပြီးမှ install ပြန်လုပ်",
+      "helm history နဲ့ revision ကြည့်၊ ပြီးရင် helm rollback <release> <revision>",
+      "kubectl delete pods",
+      "Node restart လုပ်"
+     ],
+     "answer": 1,
+     "explain": "History မှာ revision စာရင်း ကြည့်ပြီး rollback နဲ့ ပြန်ချပါ။"
+    },
+    {
+     "id": "m2q3",
+     "question": "Database password ကို chart ရဲ့ values.yaml ထဲ ထည့်ထားတာ ဘာပြဿနာ ရှိလဲ?",
+     "options": [
+      "ဘာပြဿနာမှ မရှိဘူး",
+      "Values file ကို Git ထဲ သိမ်းရင် password က Git ထဲ ပါသွားမယ်",
+      "Helm က နှေးသွားမယ်",
+      "Pod မတက်ဘူး"
+     ],
+     "answer": 1,
+     "explain": "Secret က Git ထဲ လုံးဝ မရောက်ရ။ existingSecret နာမည်နဲ့ပဲ ညွှန်းပါ။"
+    }
+   ]
+  },
+  {
+   "id": "m3-public-charts",
+   "title": "Module 3 — Using Public Charts Safely",
+   "theory": [
+    "**အကုန်လုံး ကိုယ်တိုင် ရေးစရာ မလိုဘူး။** Prometheus, Grafana, cert-manager, ingress-nginx လို နာမည်ကြီး software တွေအတွက် official Helm chart တွေ ရှိပြီးသား။ Week 32 မှာ Prometheus/Grafana တင်ခဲ့တာ မှတ်မိလား — အဲဒါတွေကို Helm chart နဲ့ တင်တာက ပုံမှန် နည်းလမ်းပဲ။ Chart တွေကို **Helm repository** (chart တွေ စုထားတဲ့ နေရာ) ကနေ ရတယ် — `helm repo add` နဲ့ repo ထည့်၊ `helm search repo` နဲ့ ရှာ၊ `helm install` နဲ့ တင်။ OCI registry ကနေလည်း chart ဆွဲလို့ရတယ် (အခုခေတ် နည်းလမ်း)။",
+    "**Repo ထည့်ပုံ အဆင့်ဆင့်** — (၁) software ရဲ့ **official docs** မှာ Helm install ညွှန်ကြားချက် ရှာပါ (Google က တွေ့တဲ့ random blog က repo URL ကို မယုံပါနဲ့)၊ (၂) `helm repo add <name> <url>` နဲ့ ထည့်ပါ၊ (၃) `helm repo update` နဲ့ စာရင်း အသစ်ယူပါ၊ (၄) `helm search repo <name>` နဲ့ chart version တွေ ကြည့်ပါ၊ (၅) `helm show values <repo>/<chart>` နဲ့ default values တွေ ဖတ်ပါ — **မတင်ခင် values ကို ဖတ်တာ အရေးကြီးတယ်**၊ default က production အတွက် မသင့်တော်တာ များတယ် (password default ထားတာ၊ resource limit မပါတာ)။",
+    "**Version ကို အတိအကျ သတ်မှတ်ပါ (pin လုပ်ပါ)။** `helm install` မှာ `--version 1.2.3` မထည့်ရင် နောက်ဆုံး version ကို ယူတယ် — ဒီနေ့ တင်တာ အဆင်ပြေပေမယ့် နောက်လ ပြန်တင်ရင် version အသစ် ရောက်လာပြီး values ပုံစံ ပြောင်းသွားလို့ ပျက်သွားနိုင်တယ်။ Production မှာ chart version ကို အတိအကျ ရေးပြီး Git ထဲ မှတ်ထားပါ၊ upgrade လုပ်ချင်ရင် version နံပါတ် ပြောင်းပြီး တမင် လုပ်ပါ။ ဒါက image tag pin လုပ်တာနဲ့ သဘောတရား အတူတူပဲ — **ပြန်လုပ်လို့ရတဲ့ (reproducible) deploy က ကောင်းတဲ့ deploy ပဲ**။",
+    "**Supply chain လုံခြုံရေး** — Chart ဆိုတာ သူများရေးထားတဲ့ YAML template တွေ၊ install လုပ်လိုက်ရင် ကိုယ့် cluster ထဲမှာ pod တွေ run မယ်၊ RBAC permission တွေ တောင်းနိုင်တယ်။ မသိတဲ့ chart ကို မတင်ခင် — (၁) official repo ကလား စစ်ပါ၊ (၂) `helm template` နဲ့ ဘာ YAML ထွက်မလဲ ကြည့်ပါ (ClusterRoleBinding လို ကြီးတဲ့ permission တောင်းထားလား)၊ (၃) image တွေက official image လား ကြည့်ပါ။ Week 28 မှာ သင်ခဲ့တဲ့ policy/review သဘောတရားအတိုင်းပဲ — **cluster ထဲ ဝင်မယ့် ပစ္စည်းတိုင်းကို စစ်ပြီးမှ ထည့်ပါ**။",
+    "**Chart ကို ကိုယ့် values နဲ့ တင်ပုံ** — default values ကို မပြင်ဘဲ ကိုယ့် values file သီးသန့် ဆောက်ပြီး `-f my-values.yaml` နဲ့ ပေးပါ။ ကိုယ့် file ထဲမှာ ပြောင်းချင်တာပဲ ရေးရတယ်၊ ကျန်တာ default အတိုင်း နေတယ်။ ဒီ file ကို Git ထဲ သိမ်းထားရင် \"ငါတို့ Prometheus ကို ဘယ်လို တင်ထားလဲ\" ဆိုတဲ့ မေးခွန်းကို အမြဲ ဖြေနိုင်တယ်။ Chart upgrade လုပ်တိုင်း `helm show values` အသစ်နဲ့ ကိုယ့် file ကို တိုက်စစ်ပါ — values နာမည် ပြောင်းသွားတတ်တယ်။"
+   ],
+   "realLife": "Real life case — အဖွဲ့တစ်ခုက Grafana chart ကို default values နဲ့ တင်ပြီး admin password ကို မပြောင်းဘဲ ထားခဲ့တယ်။ Default password က chart docs မှာ လူတိုင်း သိနေတဲ့ `admin` ပဲ ဖြစ်နေလို့ အပြင်လူက dashboard ထဲ ဝင်ကြည့်လို့ရသွားတယ်။ နောက်တစ်မျိုး — chart version pin မလုပ်ထားလို့ CI က ပြန် deploy လုပ်တဲ့အခါ chart အသစ် ရောက်လာပြီး Ingress values ပုံစံ ပြောင်းသွားလို့ site ကျသွားတယ်။ **Default values ကို ဖတ်ပါ၊ password ပြောင်းပါ၊ version pin လုပ်ပါ** — သုံးချက်လုံး လွယ်ပေမယ့် မေ့တတ်တယ်။",
+   "commands": [
+    {
+     "cmd": "helm repo add prometheus-community https://prometheus-community.github.io/helm-charts",
+     "explain": "Prometheus community ရဲ့ official Helm repo ကို ထည့်တယ် (ကိုယ့် computer မှာ)။ Expected output: `\"prometheus-community\" has been added to your repositories`။ Common failure: URL မှားရင် error ပြမယ် — official docs က URL ကို copy ကူးပါ၊ လက်နဲ့ မရိုက်ပါနဲ့။",
+     "parts": [
+      {
+       "text": "helm repo add",
+       "label": "repo ထည့်ပါ"
+      },
+      {
+       "text": "prometheus-community",
+       "label": "repo နာမည် (ကိုယ်ပေးတာ)"
+      },
+      {
+       "text": "https://prometheus-community.github.io/helm-charts",
+       "label": "repo URL (official docs က ယူပါ)"
+      }
+     ]
+    },
+    {
+     "cmd": "helm repo update",
+     "explain": "Repo တွေက chart စာရင်း အသစ် ယူတယ်။ Expected output: repo တိုင်းအတွက် `Successfully got an update`။ Common failure: internet မရရင် fail ဖြစ်မယ် — chart ရှာမတွေ့ရင် ဒါကို အရင် run ပါ။",
+     "parts": [
+      {
+       "text": "helm repo update",
+       "label": "chart စာရင်း အသစ်ယူပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "helm search repo prometheus-community/kube-prometheus-stack --versions | head",
+     "explain": "Chart ရဲ့ ရနိုင်တဲ့ version တွေ ပြတယ်။ Expected output: CHART VERSION နဲ့ APP VERSION ကော်လံတွေ။ Common failure: repo update မလုပ်ရသေးရင် version အဟောင်းပဲ ပေါ်မယ်။ Pin လုပ်မယ့် version ကို ဒီကနေ ရွေးပါ။",
+     "parts": [
+      {
+       "text": "helm search repo",
+       "label": "chart ရှာပါ"
+      },
+      {
+       "text": "--versions",
+       "label": "version အကုန် ပြပါ"
+      },
+      {
+       "text": "| head",
+       "label": "အစောပိုင်းပဲ ကြည့်ပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "helm show values prometheus-community/kube-prometheus-stack | head -50",
+     "explain": "Chart ရဲ့ default values တွေကို ကြည့်တယ် — တင်ခင် မဖြစ်မနေ ဖတ်ရမယ့် အဆင့်။ Expected output: values.yaml အပြည့်အစုံ (comment တွေနဲ့)။ Common failure: output အရမ်းရှည်တယ် — `| grep -i password` လို စစ်ထုတ်ကြည့်ပါ၊ default password ရှိလား အရင် ရှာပါ။",
+     "parts": [
+      {
+       "text": "helm show values",
+       "label": "default values ပြပါ"
+      },
+      {
+       "text": "| head -50",
+       "label": "ပထမ ၅၀ ကြောင်းပဲ"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "m3q1",
+     "question": "Public chart တင်ခါနီး အရင်ဆုံး လုပ်သင့်တာက ဘာလဲ?",
+     "options": [
+      "တန်းတင်ပြီး အဆင်ပြေလား ကြည့်",
+      "Official repo ကလား စစ်၊ default values ဖတ်၊ version pin လုပ်",
+      "Cluster ကို restart လုပ်",
+      "Namespace အသစ် ဆောက်"
+     ],
+     "answer": 1,
+     "explain": "Source စစ်၊ values ဖတ် (default password!), version အတိအကျ သတ်မှတ် — ပြီးမှ တင်ပါ။"
+    },
+    {
+     "id": "m3q2",
+     "question": "Chart version pin မလုပ်ရင် ဘာဖြစ်နိုင်လဲ?",
+     "options": [
+      "ဘာမှ မဖြစ်ဘူး",
+      "နောက်တစ်ခါ deploy ရင် chart အသစ် အလိုအလျောက် ရောက်လာပြီး values ပုံစံ ပြောင်းလို့ ပျက်နိုင်တယ်",
+      "Helm က ရပ်သွားမယ်",
+      "Pod တွေ များလာမယ်"
+     ],
+     "answer": 1,
+     "explain": "Pin မလုပ်ရင် deploy တိုင်း ရလဒ် မတူနိုင်ဘူး — reproducible မဖြစ်ဘူး။"
+    }
+   ]
+  },
+  {
+   "id": "m4-gitops-argocd",
+   "title": "Module 4 — GitOps with Argo CD: Git Is the Source of Truth",
+   "theory": [
+    "**GitOps ဆိုတာ ဘာလဲ။** အခုထိ deploy လုပ်ပုံက — ကိုယ့် computer ကနေ `kubectl apply` ဒါမှမဟုတ် `helm upgrade` ရိုက်ပြီး cluster ကို ပြောင်းတာ (**push model**)။ ပြဿနာက — ဘယ်သူ ဘာပြောင်းခဲ့လဲ မှတ်တမ်း မရှိဘူး၊ cluster အခြေအနေက Git ထဲက YAML နဲ့ တူသေးလား မသိဘူး၊ လူတစ်ယောက်က လက်နဲ့ ပြင်လိုက်ရင် ဘယ်သူမှ မသိဘူး။ **GitOps** က ဒါကို ပြောင်းပြန်လှန်တယ် — **Git repo က အမှန်တရား (source of truth)**၊ cluster က Git ထဲက အတိုင်း ဖြစ်နေရမယ်။ **Argo CD** ဆိုတဲ့ tool က cluster ထဲမှာ run နေပြီး Git repo ကို အမြဲ စောင့်ကြည့်ကာ ကွာခြားချက် ရှိရင် cluster ကို Git အတိုင်း ပြန်ညှိပေးတယ် (**pull model / reconciliation**)။",
+    "**Reconciliation loop ကို နားလည်ပါ။** Argo CD က မိနစ်အနည်းငယ်တိုင်း (ဒါမှမဟုတ် webhook နဲ့ ချက်ချင်း) Git ထဲက YAML နဲ့ cluster ထဲက တကယ့် အခြေအနေကို နှိုင်းယှဉ်တယ်။ ကွာနေရင် **OutOfSync** လို့ ပြတယ်။ Auto-sync ဖွင့်ထားရင် သူကိုယ်တိုင် apply လုပ်ပြီး ညှိပေးတယ်။ **Self-heal** ဖွင့်ထားရင် တစ်ယောက်ယောက်က `kubectl` နဲ့ လက်နဲ့ ပြင်လိုက်တာကိုတောင် Git အတိုင်း ပြန်ပြင်ပေးတယ်။ **Prune** ဖွင့်ထားရင် Git ကနေ ဖျက်လိုက်တဲ့ resource ကို cluster ကနေလည်း ဖျက်ပေးတယ်။ ဒီသုံးခုက GitOps ရဲ့ အဓိက ခလုတ်တွေပဲ — production မှာ ဖွင့်သင့်ပေမယ့် prune ကို သတိထားပါ၊ Git ကနေ file မှားဖျက်မိရင် cluster ကပါ ပျောက်သွားမယ်။",
+    "**Argo CD တင်ပုံ အဆင့်ဆင့် (lab cluster မှာ၊ အခမဲ့)။** (၁) `kubectl create namespace argocd`၊ (၂) `kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml` (official install YAML)၊ (၃) `kubectl get pods -n argocd -w` နဲ့ pod တွေ Running ဖြစ်အောင် စောင့်ပါ (၂-၃ မိနစ် ကြာတတ်တယ်၊ lab cluster က RAM နည်းရင် ပိုကြာမယ်)၊ (၄) admin password ကို `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath=\"{.data.password}\" | base64 -d` နဲ့ ယူပါ၊ (၅) UI ကို `kubectl port-forward svc/argocd-server -n argocd 8080:443` နဲ့ ဖွင့်ပြီး browser မှာ https://localhost:8080 ဝင်ပါ (self-signed cert warning ကို lab မှာ လက်ခံပါ)။ **သတိ** — Argo CD က resource တော်တော် စားတယ်၊ $1 lab VPS က RAM အရမ်းနည်းရင် kind cluster (ကိုယ့် computer) မှာ စမ်းတာ ပိုအဆင်ပြေတယ်။",
+    "**Application ဆိုတာ Argo CD ရဲ့ အဓိက object ပဲ။** Application YAML မှာ — ဘယ် Git repo၊ ဘယ် path (ဒါမှမဟုတ် Helm chart)၊ ဘယ် cluster/namespace ကို deploy မလဲ၊ sync policy ဘာလဲ ဆိုတာ ရေးထားတယ် (အပြည့် notes Lab Files မှာ)။ Argo CD က အဲဒီ repo ကို ဆွဲယူ၊ YAML/Helm ကို render လုပ်၊ cluster နဲ့ နှိုင်း၊ sync လုပ်ပေးတယ်။ Helm chart ကိုလည်း GitOps နဲ့ deploy လို့ရတယ် — chart ကို Git ထဲ ထည့်ထားပြီး values file ကို Git ထဲကနေ ပေးတာ ပုံမှန် ပုံစံပဲ။ **Deploy လုပ်ချင်ရင် Git မှာ commit လုပ်ရုံပဲ** — kubectl ရိုက်စရာ မလိုတော့ဘူး။",
+    "**GitOps ရဲ့ အကျိုးကျေးဇူးနဲ့ ကန့်သတ်ချက်။** ကောင်းတာက — ပြောင်းလဲမှုတိုင်းက Git commit အဖြစ် မှတ်တမ်းရှိတယ် (ဘယ်သူ၊ ဘယ်တော့၊ ဘာလို့)၊ rollback က `git revert` ပဲ၊ cluster ပျက်သွားရင် Git ကနေ အကုန် ပြန်ဆောက်လို့ရတယ်၊ လက်နဲ့ ပြင်တာတွေ အလိုအလျောက် ပြန်ညှိခံရတယ်။ ကန့်သတ်ချက်က — Git repo ဖွဲ့စည်းပုံကို စည်းကမ်းရှိရှိ ထားရတယ်၊ Secret တွေကို Git ထဲ တိုက်ရိုက် ထည့်လို့မရလို့ sealed-secrets/external-secrets လို tool ထပ်လိုတယ်၊ အရေးပေါ် ပြင်ချင်ရင်တောင် Git ကနေပဲ သွားရလို့ အစပိုင်းမှာ နှေးသလို ခံစားရတယ်။ ဒါပေမယ့် production အဖွဲ့အများစုက ဒီလမ်းကို သွားနေကြပြီ။"
+   ],
+   "realLife": "Real life case — ညသန်းခေါင်မှာ production ပြဿနာ ဖြစ်လို့ engineer တစ်ယောက်က `kubectl edit deployment` နဲ့ replica ကို လက်နဲ့ တိုးလိုက်တယ်၊ ပြဿနာ ပြေသွားတယ်။ ဒါပေမယ့် Git ထဲက YAML က အဟောင်းပဲ ဖြစ်နေလို့ နောက်တစ်ပတ် ပုံမှန် deploy လုပ်တဲ့အခါ replica က အဟောင်းအတိုင်း ပြန်ကျသွားပြီး ပြဿနာ ပြန်ဖြစ်လာတယ် — ဘယ်သူမှ ဘာကြောင့်လဲ မသိဘူး။ GitOps ရှိခဲ့ရင် လက်နဲ့ ပြင်တာက မိနစ်ပိုင်းအတွင်း Git အတိုင်း ပြန်ညှိခံရပြီး engineer က Git မှာ commit လုပ်ဖို့ အတင်း ဖြစ်သွားမှာ — မှတ်တမ်းလည်း ကျန်မယ်။ ဒီအပတ် exam case က ဒီအဖြစ်ပဲ။",
+   "commands": [
+    {
+     "cmd": "kubectl create namespace argocd",
+     "explain": "Argo CD အတွက် namespace ဆောက်တယ် (lab cluster မှာ)။ Expected output: `namespace/argocd created`။ Common failure: ရှိပြီးသားဆိုရင် error ပြမယ် — ဆက်လုပ်လို့ရတယ်။",
+     "parts": [
+      {
+       "text": "kubectl create namespace",
+       "label": "namespace ဆောက်ပါ"
+      },
+      {
+       "text": "argocd",
+       "label": "namespace နာမည်"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+     "explain": "Argo CD ကို official install YAML နဲ့ တင်တယ်။ Expected output: CRD, deployment, service တွေ created ဆိုပြီး ကြောင်းများများ။ Common failure: internet မရရင် download မရဘူး။ တင်ပြီးရင် `kubectl get pods -n argocd -w` နဲ့ Running ဖြစ်အောင် စောင့်ပါ — lab RAM နည်းရင် pod တွေ Pending ဖြစ်နေတတ်တယ်။",
+     "parts": [
+      {
+       "text": "kubectl apply -n argocd -f",
+       "label": "argocd namespace ထဲ apply လုပ်ပါ"
+      },
+      {
+       "text": "install.yaml",
+       "label": "Argo CD official install file"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl port-forward svc/argocd-server -n argocd 8080:443",
+     "explain": "Argo CD UI ကို ကိုယ့် computer ရဲ့ port 8080 ကနေ ဖွင့်တယ် — browser မှာ https://localhost:8080 ဝင်ပါ (lab self-signed warning ကို လက်ခံပါ)။ Expected output: `Forwarding from 127.0.0.1:8080 -> 8080`။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: port 8080 သုံးနေပြီးသားဆိုရင် တခြား port (8081) ပြောင်းပါ။",
+     "parts": [
+      {
+       "text": "kubectl port-forward",
+       "label": "port လမ်းလွှဲပါ"
+      },
+      {
+       "text": "svc/argocd-server -n argocd",
+       "label": "Argo CD Service"
+      },
+      {
+       "text": "8080:443",
+       "label": "ကိုယ့် 8080 ကို cluster 443 ဆီ"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl apply -f argocd-app.yaml",
+     "explain": "Argo CD Application ကို ဆောက်တယ် — Git repo နဲ့ deploy မယ့် namespace ကို ညွှန်းထားတဲ့ file (အပြည့် notes Lab Files မှာ၊ repo URL ကို ကိုယ့် repo နဲ့ အစားထိုးပါ)။ Expected output: `application.argoproj.io/capstone created`။ Common failure: repo က private ဆိုရင် Argo CD က ဝင်လို့မရဘူး — lab အတွက် public repo သုံးပါ ဒါမှမဟုတ် repo credential ချိတ်ပါ (UI Settings မှာ)။",
+     "parts": [
+      {
+       "text": "kubectl apply -f",
+       "label": "YAML apply လုပ်ပါ"
+      },
+      {
+       "text": "argocd-app.yaml",
+       "label": "Application သတ်မှတ်ချက် file"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "m4q1",
+     "question": "GitOps မှာ source of truth က ဘာလဲ?",
+     "options": [
+      "Cluster ထဲက လက်ရှိ အခြေအနေ",
+      "Git repo ထဲက YAML/chart",
+      "Engineer ရဲ့ terminal history",
+      "Argo CD UI"
+     ],
+     "answer": 1,
+     "explain": "Git က အမှန်တရား၊ cluster က Git အတိုင်း ဖြစ်နေရမယ်။ Argo CD က ညှိပေးသူ။"
+    },
+    {
+     "id": "m4q2",
+     "question": "Self-heal ဖွင့်ထားတဲ့ Argo CD မှာ တစ်ယောက်က kubectl နဲ့ replica လက်နဲ့ ပြောင်းလိုက်ရင် ဘာဖြစ်မလဲ?",
+     "options": [
+      "ပြောင်းထားတာ ကျန်နေမယ်",
+      "Argo CD က Git အတိုင်း ပြန်ညှိပစ်မယ်",
+      "Cluster ရပ်သွားမယ်",
+      "Git repo က အလိုအလျောက် ပြောင်းသွားမယ်"
+     ],
+     "answer": 1,
+     "explain": "Self-heal က လက်နဲ့ ပြင်တာကို Git အတိုင်း ပြန်ပြင်ပေးတယ်။ ပြောင်းချင်ရင် Git မှာ commit လုပ်ပါ။"
+    },
+    {
+     "id": "m4q3",
+     "question": "Prune ဖွင့်ထားရင် ဘာဖြစ်မလဲ?",
+     "options": [
+      "Git ကနေ ဖျက်လိုက်တဲ့ resource ကို cluster ကနေလည်း ဖျက်ပေးမယ်",
+      "Pod တွေ မြန်လာမယ်",
+      "Log တွေ ရှင်းပေးမယ်",
+      "Image တွေ ဖျက်ပေးမယ်"
+     ],
+     "answer": 0,
+     "explain": "Prune က Git မှာ မရှိတော့တဲ့ resource ကို cluster ကပါ ဖျက်တယ် — အသုံးဝင်ပေမယ့် သတိထားရတယ်။"
+    }
+   ]
+  },
+  {
+   "id": "m5-lab-helm-gitops",
+   "title": "Module 5 — Guided Lab: Chart Your App and Deploy It with GitOps",
+   "theory": [
+    "**Lab ရည်မှန်းချက်** — capstone app အတွက် Helm chart ရေးပြီး Git repo ထဲ တင်၊ Argo CD နဲ့ deploy လုပ်ပြီး Git မှာ values ပြောင်းရုံနဲ့ cluster ပြောင်းသွားတာကို ကိုယ်တိုင် မြင်ရမယ်။ အဆင့်အပြည့်အစုံနဲ့ file တွေက notes Lab Files မှာ ရှိတယ်။ Prerequisite — Helm တင်ထားပြီး (Module 1)၊ GitHub account ရှိပြီး (Week 1 ကနေ ရှိပြီးသား)၊ lab cluster (kind ဒါမှမဟုတ် k3s) run နေရမယ်။ **Argo CD က RAM စားလို့ kind cluster (ကိုယ့် computer) ကို အကြံပြုတယ်** — $1 lab VPS မှာ RAM မလောက်ရင် pod တွေ Pending ဖြစ်နေမယ်။",
+    "**အဆင့် ၁-၂: Chart ဆောက်ပြီး စမ်းတင်။** `helm create capstone-chart` နဲ့ စပြီး values.yaml မှာ ကိုယ့် image/replica/port ပြင်ပါ။ `helm template` နဲ့ YAML စစ်၊ `helm lint` နဲ့ အမှားစစ်၊ ပြီးရင် lab cluster မှာ `helm install` နဲ့ တိုက်ရိုက် တင်ကြည့်ပါ — အလုပ်လုပ်မှ GitOps ဘက် ဆက်သွားပါ။ **အဆင့် ၃: Git ထဲ တင်။** Chart folder ကို repo အသစ် (ဥပမာ capstone-gitops) ထဲ ထည့်ပြီး push လုပ်ပါ — `git init`၊ `git add .`၊ `git commit -m \"capstone chart v1\"`၊ GitHub မှာ repo ဆောက်၊ `git remote add origin <repo-url>`၊ `git push -u origin main`။ Lab အတွက် public repo က လွယ်တယ် (Secret မပါတာ သေချာပါစေ)။",
+    "**အဆင့် ၄-၅: Argo CD ချိတ်ပြီး sync လုပ်။** Argo CD တင် (Module 4 အဆင့်တွေ)၊ Application YAML မှာ ကိုယ့် repo URL ထည့်ပြီး apply လုပ်ပါ။ UI မှာ app က OutOfSync ပြနေမယ် — Sync နှိပ်လိုက်ရင် Argo CD က chart ကို render လုပ်ပြီး deploy လုပ်ပေးမယ်၊ app က Healthy + Synced ဖြစ်သွားရမယ်။ Auto-sync + self-heal ဖွင့်ထားရင် နောက်ပိုင်း Git commit တိုင်းက အလိုအလျောက် deploy ဖြစ်မယ်။ **အဆင့် ၆: Git ကနေ ပြောင်းကြည့်။** values.yaml မှာ replicaCount ကို 1 ကနေ 3 ပြောင်း၊ commit + push လုပ်ပြီး Argo CD UI မှာ sync ဖြစ်သွားတာ၊ pod ၃ ခု ဖြစ်လာတာ စောင့်ကြည့်ပါ — kubectl လုံးဝ မရိုက်ဘဲ deploy ဖြစ်သွားတာကို မြင်ရမယ်။",
+    "**အဆင့် ၇: Drift စမ်းကြည့်။** `kubectl scale deployment capstone -n capstone --replicas=5` နဲ့ လက်နဲ့ ပြောင်းကြည့်ပါ။ Self-heal ဖွင့်ထားရင် မိနစ်ပိုင်းအတွင်း replica က Git အတိုင်း 3 ကို ပြန်ကျသွားမယ်။ ဒါက GitOps ရဲ့ အနှစ်သာရပဲ — **cluster ကို လက်နဲ့ ပြင်တာ မခံဘူး၊ Git ကပဲ ပြောင်းလို့ရတယ်**။ Rollback စမ်းချင်ရင် `git revert HEAD` + push လုပ်ပါ — Argo CD က အရင် အခြေအနေကို ပြန်ညှိပေးမယ်။",
+    "**Lab ပြီးရင် ရှင်းလင်းပါ။** kind cluster ဆိုရင် `kind delete cluster --name <name>`။ k3s lab ဆိုရင် Argo CD namespace နဲ့ capstone namespace ကို ဖျက်ပါ (`kubectl delete namespace argocd capstone`) — Argo CD က resource စားနေလို့ lab ကို နှေးစေတယ်။ Repo ကိုတော့ မဖျက်ပါနဲ့ — နောက်အပတ်တွေမှာ ပြန်သုံးလို့ရတယ်၊ portfolio အဖြစ်လည်း ကောင်းတယ်။ ရလဒ်တွေကို linux-notes မှာ မှတ်တမ်းတင်ပါ — chart structure၊ sync screenshot မှတ်ချက်၊ drift စမ်းသပ်မှု ရလဒ်။"
+   ],
+   "realLife": "Real life case — အဖွဲ့ငယ်တစ်ခုက GitOps ပြောင်းပြီးနောက် \"production မှာ ဘာပြောင်းခဲ့လဲ\" ဆိုတဲ့ မေးခွန်းကို Git log ကြည့်ရုံနဲ့ ဖြေနိုင်သွားတယ်။ အရင်က deploy ဆိုတာ လူတစ်ယောက်ရဲ့ terminal ကနေ ရိုက်တာမို့ မှတ်တမ်း မရှိဘူး။ အခု ပြောင်းလဲမှုတိုင်းက pull request အဖြစ် review လုပ်ခံရတယ်၊ rollback က revert commit တစ်ခုပဲ။ စတင်ဖို့ တစ်ရက်လောက် အချိန်ယူရပေမယ့် နောက်ပိုင်း အချိန်ကုန် အများကြီး သက်သာသွားတယ်။",
+   "commands": [
+    {
+     "cmd": "helm install capstone ./capstone-chart -n capstone --create-namespace --dry-run",
+     "explain": "တကယ် မတင်ဘဲ install ကို စမ်းကြည့်တယ် (--dry-run) — YAML မှန်လား၊ cluster က လက်ခံလား စစ်တာ။ Expected output: တကယ့် install လိုပဲ output ထွက်ပေမယ့် cluster မှာ ဘာမှ မဖြစ်ဘူး။ Common failure: dry-run မှာတောင် error ပြရင် values/template ပြင်ရမယ်။ **Production မှာ dry-run အရင် လုပ်တာ အလေ့အကျင့်ကောင်းပဲ။**",
+     "parts": [
+      {
+       "text": "helm install capstone ./capstone-chart",
+       "label": "chart တင်ပါ"
+      },
+      {
+       "text": "-n capstone --create-namespace",
+       "label": "namespace ထဲ တင်ပါ"
+      },
+      {
+       "text": "--dry-run",
+       "label": "တကယ် မတင်ဘဲ စမ်းကြည့်ပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"capstone chart v1\" && git push",
+     "explain": "Chart ကို Git repo ထဲ တင်တယ် (chart folder ထဲကနေ run ပါ၊ remote ချိတ်ထားပြီးသား ဖြစ်ရမယ်)။ Expected output: commit ဖြစ်ပြီး push အောင်မြင်ကြောင်း။ Common failure: remote မချိတ်ရသေးရင် `git remote add origin <repo-url>` အရင် လုပ်ပါ။ Push မလုပ်ခင် Secret/password ပါမပါ နှစ်ခါ စစ်ပါ။",
+     "parts": [
+      {
+       "text": "git add .",
+       "label": "file အကုန် stage လုပ်ပါ"
+      },
+      {
+       "text": "git commit -m \"...\"",
+       "label": "commit လုပ်ပါ"
+      },
+      {
+       "text": "git push",
+       "label": "GitHub ဆီ တင်ပါ"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get application -n argocd",
+     "explain": "Argo CD Application အခြေအနေ ပြတယ် — SYNC STATUS နဲ့ HEALTH STATUS ကော်လံတွေ ကြည့်ပါ။ Expected output: `Synced` နဲ့ `Healthy` ဖြစ်ရမယ်။ Common failure: `OutOfSync` ဆိုရင် Git နဲ့ cluster ကွာနေတာ — auto-sync မဖွင့်ထားရင် UI မှာ Sync နှိပ်ပါ။ `Degraded` ဆိုရင် pod ပြဿနာ — Week 36 debugging နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "text": "kubectl get application",
+       "label": "Argo CD app စာရင်း ပြပါ"
+      },
+      {
+       "text": "-n argocd",
+       "label": "argocd namespace ထဲမှာ"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl scale deployment capstone -n capstone --replicas=5",
+     "explain": "Drift စမ်းသပ်မှု — လက်နဲ့ replica ပြောင်းကြည့်တယ်။ Expected output: `deployment.apps/capstone scaled` ပြီးရင် pod ၅ ခု ဖြစ်လာမယ်၊ ဒါပေမယ့် self-heal ဖွင့်ထားရင် မိနစ်ပိုင်းအတွင်း Git အတိုင်း ပြန်ကျသွားမယ်။ Common failure: ပြန်မကျရင် self-heal မဖွင့်ထားတာ — Application YAML ရဲ့ syncPolicy ကို စစ်ပါ။",
+     "parts": [
+      {
+       "text": "kubectl scale deployment capstone",
+       "label": "deployment အရွယ်ပြောင်းပါ"
+      },
+      {
+       "text": "-n capstone",
+       "label": "capstone namespace ထဲမှာ"
+      },
+      {
+       "text": "--replicas=5",
+       "label": "replica ၅ ခု ထားပါ (လက်နဲ့ drift)"
+      }
+     ]
+    }
+   ],
+   "quiz": [
+    {
+     "id": "m5q1",
+     "question": "GitOps မှာ app version အသစ် deploy လုပ်ချင်ရင် ဘာလုပ်ရမလဲ?",
+     "options": [
+      "kubectl apply ရိုက်ပါ",
+      "Git မှာ values/image tag ပြောင်းပြီး commit + push လုပ်ပါ — Argo CD က sync လုပ်ပေးမယ်",
+      "Node ကို restart လုပ်ပါ",
+      "Argo CD ကို reinstall လုပ်ပါ"
+     ],
+     "answer": 1,
+     "explain": "GitOps မှာ deploy = Git commit။ Argo CD က ကျန်တာ လုပ်ပေးတယ်။"
+    },
+    {
+     "id": "m5q2",
+     "question": "GitOps မှာ rollback လုပ်ပုံက ဘာလဲ?",
+     "options": [
+      "helm rollback ပဲ သုံးရတယ်",
+      "git revert နဲ့ အရင် commit ကို ပြန်သွားပြီး push လုပ်ပါ — Argo CD က ပြန်ညှိပေးမယ်",
+      "Cluster ကို ဖျက်ပြီး ပြန်ဆောက်ပါ",
+      "Pod တွေ delete လုပ်ပါ"
+     ],
+     "answer": 1,
+     "explain": "Git history က မှတ်တမ်းပဲ — revert commit က rollback ပဲ။"
+    }
+   ]
+  }
+ ],
+ "terminalPractice": [
+  {
+   "id": "tp1",
+   "prompt": "Chart အသစ် ပုံစံခွက် ဆောက်တဲ့ command (နာမည်: capstone-chart)",
+   "expected": "helm create capstone-chart",
+   "hint": "helm create"
+  },
+  {
+   "id": "tp2",
+   "prompt": "Cluster မထိဘဲ chart က ထုတ်မယ့် YAML ကြည့်တဲ့ command",
+   "expected": "helm template capstone ./capstone-chart",
+   "hint": "helm template"
+  },
+  {
+   "id": "tp3",
+   "prompt": "Chart အမှား စစ်တဲ့ command",
+   "expected": "helm lint ./capstone-chart",
+   "hint": "helm lint"
+  },
+  {
+   "id": "tp4",
+   "prompt": "Release ကို replica 3 ပြောင်းပြီး upgrade လုပ်တဲ့ command",
+   "expected": "helm upgrade capstone ./capstone-chart -n capstone --set replicaCount=3",
+   "hint": "helm upgrade + --set"
+  },
+  {
+   "id": "tp5",
+   "prompt": "Release version မှတ်တမ်း ကြည့်တဲ့ command",
+   "expected": "helm history capstone -n capstone",
+   "hint": "helm history"
+  },
+  {
+   "id": "tp6",
+   "prompt": "Release ကို revision 1 ပြန်ချတဲ့ command",
+   "expected": "helm rollback capstone 1 -n capstone",
+   "hint": "helm rollback"
+  },
+  {
+   "id": "tp7",
+   "prompt": "Argo CD Application sync/health အခြေအနေ ကြည့်တဲ့ command",
+   "expected": "kubectl get application -n argocd",
+   "hint": "get application -n argocd"
+  }
+ ],
+ "checklist": [
+  {
+   "id": "helm-concepts",
+   "label": "Chart / values / release ကွာခြားချက် ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "helm-installed",
+   "label": "ကိုယ့် computer မှာ Helm တင်ပြီး helm version စစ်ပြီးပြီ"
+  },
+  {
+   "id": "chart-written",
+   "label": "Capstone app အတွက် chart ရေးပြီး template/lint စစ်တတ်ပြီ"
+  },
+  {
+   "id": "values-env",
+   "label": "Values file နဲ့ environment ခွဲတတ်၊ --set ကို စမ်းဖို့ပဲ သုံးတတ်ပြီ"
+  },
+  {
+   "id": "upgrade-rollback",
+   "label": "helm upgrade / history / rollback သုံးတတ်ပြီ"
+  },
+  {
+   "id": "public-chart-safety",
+   "label": "Public chart တင်ခင် official repo, default values, version pin စစ်တတ်ပြီ"
+  },
+  {
+   "id": "gitops-explained",
+   "label": "GitOps, reconciliation, self-heal, prune ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "argocd-lab",
+   "label": "Argo CD နဲ့ Git ကနေ deploy လုပ်ပြီး drift စမ်းသပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "id": "exam1",
+   "case": "Case: တစ်ယောက်က kubectl နဲ့ လက်နဲ့ ပြင်လိုက်တယ်။ GitOps စနစ်မှာ ဘာဖြစ်မလဲ။",
+   "guide": "Argo CD က Git နဲ့ cluster ကွာနေတာ (OutOfSync/drift) ကို တွေ့မယ်။ Self-heal ဖွင့်ထားရင် လက်နဲ့ ပြင်ထားတာကို Git အတိုင်း ပြန်ညှိပစ်မယ် — ပြင်ထားတာ ပျောက်သွားမယ်။ ဒါက bug မဟုတ်ဘူး၊ GitOps ရဲ့ ရည်ရွယ်ချက်ပဲ — ပြောင်းချင်ရင် Git မှာ commit လုပ်ရမယ်၊ ဒါမှ မှတ်တမ်းကျန်ပြီး review လုပ်လို့ရတယ်။ Self-heal မဖွင့်ထားရင် OutOfSync အဖြစ်ပဲ ပြနေပြီး နောက် sync မှာ ပြန်ညှိခံရမယ် ဆိုတာပါ ရှင်းပြပါ။"
+  },
+  {
+   "id": "exam2",
+   "case": "Case: helm upgrade လုပ်ပြီးနောက် app က error ပေးနေတယ်။ အမြန်ဆုံး ဘာလုပ်မလဲ၊ ပြီးရင် ဘာဆက်လုပ်မလဲ။",
+   "guide": "အမြန်ဆုံးက `helm history` ကြည့်ပြီး `helm rollback` နဲ့ အရင် revision ကို ပြန်ချတာ — user impact ကို အရင် ရပ်ပါ။ ပြီးမှ ဘာကြောင့် ပျက်လဲ လိုက်ပါ — values ပြောင်းတာ မှားလား၊ image tag မှားလား၊ template အသစ်က ပြဿနာလား။ `helm template` နဲ့ နှစ်ခု version ရဲ့ YAML နှိုင်းကြည့်ပါ။ Rollback က database data ကို ပြန်မချဘူးဆိုတာလည်း သတိထားပါ။"
+  },
+  {
+   "id": "exam3",
+   "case": "Case: Argo CD မှာ app က OutOfSync + Degraded ပြနေတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
+   "guide": "OutOfSync က Git နဲ့ cluster ကွာနေတာ၊ Degraded က pod/resource ကျန်းမာရေး မကောင်းတာ — နှစ်ခု သီးသန့် ပြဿနာ ဖြစ်နိုင်တယ်။ UI မှာ diff ကြည့်ပြီး ဘာကွာလဲ စစ်ပါ၊ sync error ရှိလား ကြည့်ပါ (repo ဝင်မရ၊ YAML မှား)။ Degraded အတွက် pod status/describe/logs (Week 36 အစဉ်) နဲ့ စစ်ပါ။ Auto-sync ဖွင့်ထားလား၊ self-heal က လက်နဲ့ ပြင်တာကို ပြန်ညှိနေတာလား ဆိုတာပါ စဉ်းစားပါ။"
+  }
+ ],
+ "resources": [
+  {
+   "type": "pdf",
+   "file": "week-38-study.pdf",
+   "title": "Week 38 Study PDF — Helm + GitOps (complete theory)"
+  },
+  {
+   "type": "notes",
+   "tab": "notes",
+   "title": "Week 38 Notes (also readable in the Notes tab)"
+  }
+ ]
+}

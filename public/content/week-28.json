@@ -1,0 +1,609 @@
+{
+  "week": 28,
+  "title": "Secrets + Policy + Review",
+  "intro": "ဒီအပတ်မှာ လုံခြုံရေးကို စနစ်အဖြစ် တည်ဆောက်မယ် — secret ကို store ထဲထားပြီး rotate လုပ်တာ၊ IAM policy ကို least-privilege နဲ့ ဖတ်/ရေးတာ၊ Terraform + Ansible ပေါင်းပြီး စနစ်တစ်ခုလုံးကို code ကနေ ပြန်ဆောက်ပြတာ။ အပတ်ကုန်ရင် secret ဘယ်မှာ ထားရမလဲ ရှင်းပြတတ်၊ IAM policy ဖတ်တတ်၊ အကုန်ဖျက်ပြီး code ကနေပဲ ပြန်ဆောက်တတ်ရမယ်။ ⚠️ Secret တန်ဖိုးအစစ်ကို code/Git/chat ထဲ လုံးဝ မထည့်ရ — ဥပမာတန်ဖိုးတွေပဲ သုံးပါ။",
+  "modules": [
+    {
+      "id": "m1-secrets-management",
+      "title": "Module 1 — Secrets Management: Where Passwords Belong",
+      "theory": [
+        "**Secret** ဆိုတာ password, API key, access key, private key, DB credential လို ပေါက်ကြားရင် အန္တရာယ်ရှိတဲ့ တန်ဖိုးတွေ။ Week 14 မှာ env variable နဲ့ Git ထဲ မထည့်ရတာ သင်ခဲ့တယ်, Week 25 မှာ access key ကို code ထဲ မထည့်ရတာ တွေ့ခဲ့တယ်။ ဒီအပတ်မှာ စနစ်အဖြစ် တည်ဆောက်မယ် — secret ကို **ဘယ်မှာ သိမ်း, ဘယ်သူ ယူလို့ရ, ဘယ်လို ပြောင်း (rotate)** ဆိုတဲ့ မေးခွန်းသုံးခုကို ဖြေနိုင်ရမယ်။",
+        "**Secret ထားလို့မရတဲ့ နေရာတွေ** — Git repo (public ဖြစ်ဖြစ် private ဖြစ်ဖြစ် — private repo ကို ဝင်ခွင့်ရတဲ့သူ အကုန် မြင်ရတယ်, history ထဲမှာ ထာဝရ ကျန်တယ်), code file, chat/email, screenshot, Terraform state ကို public ထားတာ, Docker image ထဲ bake လုပ်တာ။ တစ်ခုခု ပေါက်သွားရင် **ဖျက်ရုံနဲ့ မလုံလောက်ဘူး** — Git history ထဲမှာ ကျန်နေတတ်လို့ secret ကိုယ်တိုင်ကို rotate (အသစ်ပြောင်း) ရတယ်။ ဒါက အရေးကြီးဆုံး သင်ခန်းစာပဲ။",
+        "**Secret store / Vault concept** — secret တွေကို သီးခြား လုံခြုံတဲ့ စနစ်မှာ သိမ်းပြီး လိုတဲ့သူ/လိုတဲ့ app ကိုပဲ ယူခွင့်ပေးတာ။ AWS မှာ **Secrets Manager** နဲ့ **SSM Parameter Store**, HashiCorp **Vault** က သီးခြား product, GitHub Actions မှာ **Actions secrets** ရှိတယ်။ အတွေးအခေါ် အတူတူပဲ: (၁) encrypted ဖြစ်တယ်, (၂) ဘယ်သူ ယူသွားလဲ မှတ်တမ်း (audit log) ရှိတယ်, (၃) permission နဲ့ ကန့်သတ်လို့ရတယ်, (၄) rotate လုပ်လို့ရတယ်။ App က runtime မှာ secret store ကနေ ယူတယ်, code ထဲမှာ မရှိဘူး။",
+        "**Rotation** — secret ကို ပုံမှန် ပြောင်းပေးတာ။ ဘာကြောင့်လဲ: ပေါက်ကြားသွားတာကို မသိလိုက်ရင်တောင် အဟောင်း secret က သက်တမ်းကုန်သွားတယ်။ ဝန်ထမ်း ထွက်သွားရင် သူသိတဲ့ secret အကုန် rotate လုပ်ရတယ် (exam case)။ Rotation က လက်နဲ့လုပ်ရင် အလုပ်ရှုပ်ပြီး app တွေ ပျက်တတ်လို့ secret store က အလိုအလျောက် rotate လုပ်ပေးတဲ့ feature က တန်ဖိုးရှိတယ် — DB password ကို Secrets Manager က အလိုအလျောက် ပြောင်းပေးပြီး app က အသစ်ကို ယူသုံးတယ်။",
+        "**Least-privilege နဲ့ secret** — app တစ်ခုက သူ့ DB password ပဲ ယူလို့ရရမယ်, တခြား app ရဲ့ secret ကို မယူရဘူး။ လူတစ်ယောက်က production secret ကို နေ့တိုင်း ယူစရာမလိုရင် ယူခွင့် မပေးရဘူး။ Secret ယူခွင့်က IAM policy နဲ့ ထိန်းတယ် (နောက် module)။ မှတ်ထားပါ — **secret လုံခြုံရေးက သိမ်းတဲ့နေရာ တစ်ခုတည်း မဟုတ်ဘူး, ယူခွင့် + မှတ်တမ်း + rotation သုံးခု ပေါင်းမှ စနစ်ဖြစ်တယ်**။"
+      ],
+      "realLife": "Real life case — ဝန်ထမ်းတစ်ယောက် ထွက်သွားတယ်, သူက production DB password, AWS key, Cloudflare token အကုန် သိတယ်။ Secret store + rotation စနစ်ရှိရင် အဲဒီ secret တွေ အကုန် rotate လုပ်ပြီး သူ့ IAM account ပိတ်လိုက်ရုံပဲ။ စနစ်မရှိရင် ဘယ် secret တွေ ဘယ်မှာ ရှိလဲ လိုက်ရှာရပြီး တစ်ခုခု မေ့ကျန်ရင် အပေါက် ကျန်ခဲ့တယ်။",
+      "commands": [
+        {
+          "cmd": "aws secretsmanager list-secrets --query 'SecretList[].Name'",
+          "explain": "Secrets Manager ထဲက secret နာမည်စာရင်း ပြတယ် (တန်ဖိုး မပြဘူး)။ Expected output: secret နာမည်တွေ စာရင်း, ဒါမှမဟုတ် empty။ Common failure: permission မရှိရင် AccessDenied — ဒါက least-privilege အလုပ်လုပ်နေတာ ဖြစ်နိုင်တယ်, ကိုယ့် IAM policy စစ်ပါ။",
+          "parts": [
+            {
+              "text": "aws secretsmanager",
+              "label": "Secrets Manager service"
+            },
+            {
+              "text": "list-secrets",
+              "label": "Secret စာရင်း ပြပါ (တန်ဖိုး မပါ)"
+            }
+          ]
+        },
+        {
+          "cmd": "aws ssm get-parameter --name /lab/app/db-host --with-decryption",
+          "explain": "Parameter Store က တန်ဖိုး ယူတယ် (နာမည်က ဥပမာ)။ Expected output: parameter တန်ဖိုး JSON။ **သတိ**: တန်ဖိုးက terminal မှာ ပေါ်လာတယ် — screenshot/chat ထဲ မထည့်ရ။ Common failure: parameter မရှိရင် ParameterNotFound, permission မရှိရင် AccessDenied။",
+          "parts": [
+            {
+              "text": "aws ssm get-parameter",
+              "label": "Parameter ယူပါ"
+            },
+            {
+              "text": "--name /lab/app/db-host",
+              "label": "Parameter နာမည် (ဥပမာ)"
+            },
+            {
+              "text": "--with-decryption",
+              "label": "Encrypted တန်ဖိုးကို ဖြည်ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "git log -p -S \"password\" --oneline | head",
+          "explain": "Git history ထဲမှာ password စာသား ပါခဲ့ဖူးလား စစ်တယ် (ကိုယ့် repo ထဲမှာ)။ Expected output: တွေ့ရင် commit နဲ့ diff ပြမယ် — တွေ့ရင် အဲဒီ secret ကို rotate လုပ်ရမယ်, file ကနေ ဖယ်ရုံနဲ့ မလုံလောက်ဘူး။ Common failure: output ရှည်နိုင်တယ် — head နဲ့ ကန့်သတ်ထားတယ်။ ဒါက စစ်ဆေးရုံပဲ, secret အစစ်ကို chat ထဲ မကူးရ။",
+          "parts": [
+            {
+              "text": "git log -p",
+              "label": "History diff ပါ ပြပါ"
+            },
+            {
+              "text": "-S \"password\"",
+              "label": "Password စာသား ပါတဲ့ commit ရှာပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "aws secretsmanager describe-secret --secret-id lab/app/db-password",
+          "explain": "Secret ရဲ့ metadata (နာမည်, နောက်ဆုံး rotate လုပ်တဲ့အချိန်, rotation setting) ပြတယ် — တန်ဖိုး မပါဘူး (နာမည်က ဥပမာ)။ Expected output: Name, LastRotatedDate, RotationEnabled စတဲ့ အချက်အလက်။ Rotation မဖွင့်ထားရင် ဒီမှာ မြင်ရတယ်။ Common failure: secret မရှိရင် ResourceNotFoundException။",
+          "parts": [
+            {
+              "text": "describe-secret",
+              "label": "Metadata ပြပါ (တန်ဖိုး မပါ)"
+            },
+            {
+              "text": "--secret-id lab/app/db-password",
+              "label": "Secret နာမည် (ဥပမာ)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Secret ကို Git repo ထဲ တင်မိသွားတယ်။ ဘာလုပ်ရမလဲ?",
+          "options": [
+            "File ကို ဖျက်လိုက်ရုံ",
+            "Secret ကို rotate (အသစ်ပြောင်း) ရမယ် — history ထဲမှာ ကျန်နေတတ်လို့ ဖျက်ရုံနဲ့ မလုံလောက်",
+            "Repo ကို private လုပ်",
+            "Commit message ပြင်"
+          ],
+          "answer": 1,
+          "explain": "ပေါက်ပြီးသား secret ကို သေပြီးသားလို့ သဘောထားပြီး အသစ်ထုတ်ရတယ်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Vault/secret store ရဲ့ အားသာချက်က?",
+          "options": [
+            "အခမဲ့",
+            "Encrypted + ယူခွင့် ကန့်သတ် + audit log + rotation",
+            "Code တိုတာ",
+            "Git အစားထိုး"
+          ],
+          "answer": 1,
+          "explain": "သိမ်းရုံမဟုတ် — ယူခွင့်, မှတ်တမ်း, rotation ပေါင်းမှ စနစ်။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Rotation ဘာကြောင့် လုပ်ရလဲ?",
+          "options": [
+            "Password မေ့လို့",
+            "ပေါက်ကြားတာ မသိလိုက်ရင်တောင် အဟောင်း secret သက်တမ်းကုန်အောင်, ဝန်ထမ်းထွက်ရင် သူသိတာ အကုန် ပြောင်းဖို့",
+            "App မြန်အောင်",
+            "Bill သက်သာအောင်"
+          ],
+          "answer": 1,
+          "explain": "Secret သက်တမ်းတိုလေ အန္တရာယ် နည်းလေ။"
+        }
+      ]
+    },
+    {
+      "id": "m2-iam-policy",
+      "title": "Module 2 — IAM Policy: Least Privilege in Practice",
+      "theory": [
+        "**IAM policy** က JSON document တစ်ခု — ဘယ်သူက ဘယ် resource ပေါ်မှာ ဘယ် action လုပ်လို့ရလဲ သတ်မှတ်တယ်။ အခြေခံ အပိုင်းတွေ: `Effect` (Allow/Deny), `Action` (ဥပမာ `s3:GetObject`), `Resource` (ဥပမာ bucket ARN)။ Week 21 မှာ least-privilege concept သင်ခဲ့တယ်, ဒီအပတ်မှာ policy ကို ဖတ်ပြီး ရေးတတ်အောင် လုပ်မယ်။ Policy ဖတ်တတ်တာက cloud security ရဲ့ အခြေခံ ကျွမ်းကျင်မှုပဲ။",
+        "**Wildcard အန္တရာယ်** — `Action: \"*\"`, `Resource: \"*\"` ဆိုတာ အကုန်လုံး လုပ်လို့ရတယ်လို့ ပြောတာ (admin)။ Beginner တွေ အလုပ်မြန်အောင် admin policy ပေးလိုက်တတ်တယ် ဒါပေမယ့် အဲဒီ credential ပေါက်သွားရင် attacker က အကုန်လုပ်လို့ရတယ် — server ဆောက်, data ဖျက်, bill တက်အောင်လုပ်။ စည်းကမ်း: **လိုတဲ့ action ကိုပဲ, လိုတဲ့ resource ပေါ်မှာပဲ** ခွင့်ပြုပါ။ `s3:*` ထက် `s3:GetObject` က ပိုလုံခြုံ, `Resource: \"*\"` ထက် bucket တစ်ခုတည်း ARN က ပိုလုံခြုံတယ်။",
+        "**Policy အမျိုးအစားတွေ** — Identity-based policy က user/role မှာ တပ်တယ် (\"ဒီလူ ဘာလုပ်လို့ရလဲ\")။ Resource-based policy က resource မှာ တပ်တယ် (\"ဒီ bucket ကို ဘယ်သူ ဝင်လို့ရလဲ\", ဥပမာ S3 bucket policy)။ **Role** က လူ မဟုတ်ဘဲ service/app က ယူသုံးတဲ့ identity — EC2 instance က S3 ယူချင်ရင် access key ကို server ပေါ် မထားဘဲ IAM role တပ်ပေးတယ်, credential က အလိုအလျောက် rotate ဖြစ်တယ်။ ဒါက server ပေါ် key ထားတာထက် အများကြီး ပိုလုံခြုံတယ်။",
+        "**Deny က Allow ကို နိုင်တယ်** — policy တစ်ခုခုမှာ explicit Deny ရှိရင် တခြား policy မှာ Allow ရှိလည်း မရဘူး။ ဒါကို guardrail အဖြစ် သုံးတယ် — ဥပမာ \"production DB ကို ဖျက်တာ လုံးဝ မရ\" ဆိုတဲ့ Deny ကို အဖွဲ့တစ်ခုလုံးအတွက် ထားတာ။ Policy ဖတ်တဲ့အခါ Deny ကို အရင်ရှာပါ — အဲဒါက အဆုံးအဖြတ်ပေးတယ်။",
+        "**Policy စစ်ဆေးပုံ** — AWS console မှာ IAM Access Analyzer က policy မှာ အန္တရာယ်ရှိတဲ့ ခွင့်ပြုချက် (public access, wildcard) ရှိလား စစ်ပေးတယ်။ `aws iam list-attached-user-policies` နဲ့ user မှာ ဘာတွေ တပ်ထားလဲ ကြည့်လို့ရတယ်။ ပုံမှန် စစ်ဆေးတဲ့ အလေ့အကျင့်: ဘယ် user က admin ဖြစ်နေလဲ, ဘယ် key က မသုံးတာ ကြာပြီလဲ, ထွက်သွားတဲ့ ဝန်ထမ်းရဲ့ account ကျန်နေသေးလား။"
+      ],
+      "realLife": "Real life case — app server တစ်ခုမှာ admin access key ထားထားတယ်။ App မှာ အပေါက်တစ်ခုကနေ attacker က key ကို ရသွားပြီး တခြား server တွေ ဆောက်, DB ဖျက်ပစ်တယ်။ Role + least-privilege သုံးထားရင် app က သူ့ bucket တစ်ခုတည်းပဲ ယူလို့ရမှာ, ပေါက်သွားလည်း ထိခိုက်မှု ကန့်သတ်ထားပြီးသား ဖြစ်မှာ။",
+      "commands": [
+        {
+          "cmd": "aws iam list-attached-user-policies --user-name lab-user",
+          "explain": "User မှာ တပ်ထားတဲ့ policy စာရင်း ပြတယ် (နာမည်က ဥပမာ)။ Expected output: policy နာမည်နဲ့ ARN တွေ။ `AdministratorAccess` တွေ့ရင် တကယ် လိုလား မေးခွန်းထုတ်ပါ။ Common failure: user မရှိရင် NoSuchEntity error။",
+          "parts": [
+            {
+              "text": "aws iam",
+              "label": "IAM service"
+            },
+            {
+              "text": "list-attached-user-policies",
+              "label": "တပ်ထားတဲ့ policy စာရင်း"
+            },
+            {
+              "text": "--user-name lab-user",
+              "label": "User နာမည် (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "aws iam get-policy-version --policy-arn arn:aws:iam::123456789012:policy/lab-readonly --version-id v1",
+          "explain": "Policy document အသေးစိတ် ဖတ်တယ် (ARN/account က ဥပမာ — တကယ့် တန်ဖိုး သုံးပါ)။ Expected output: Effect/Action/Resource ပါတဲ့ JSON။ Wildcard (*) တွေ ရှာဖတ်ပါ။ Common failure: version-id မှားရင် error — list-policy-versions နဲ့ အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "get-policy-version",
+              "label": "Policy စာရွက် ဖတ်ပါ"
+            },
+            {
+              "text": "--policy-arn ...",
+              "label": "Policy ARN (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "aws sts get-caller-identity",
+          "explain": "ကိုယ် ဘယ် identity နဲ့ AWS ကို ခေါ်နေလဲ စစ်တယ် — account, user/role ARN ပြတယ်။ Expected output: Account, Arn, UserId JSON။ ဘာမှ မလုပ်ခင် \"ငါ ဘယ်သူလဲ, ဘယ် account မှာလဲ\" စစ်တဲ့ အလေ့အကျင့် ကောင်းတယ် — prod account မှာ dev ထင်ပြီး လုပ်မိတာ ကာကွယ်တယ်။ Common failure: credential မရှိရင် error။",
+          "parts": [
+            {
+              "text": "aws sts get-caller-identity",
+              "label": "ကိုယ့် identity စစ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "aws iam list-access-keys --user-name lab-user",
+          "explain": "User ရဲ့ access key တွေ ဘယ်တော့က ဆောက်ထားလဲ, active ဖြစ်လား ပြတယ် (နာမည်က ဥပမာ)။ Expected output: AccessKeyId (အပြည့်မပြဘူး), Status, CreateDate။ မသုံးတာ ကြာတဲ့ key, ထွက်သွားတဲ့ ဝန်ထမ်းရဲ့ key ကို ဒီလို ရှာတယ်။ Common failure: permission မရှိရင် AccessDenied။",
+          "parts": [
+            {
+              "text": "list-access-keys",
+              "label": "Access key စာရင်း ပြပါ"
+            },
+            {
+              "text": "--user-name lab-user",
+              "label": "User နာမည် (ဥပမာ)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Least-privilege ဆိုတာ ဘာလဲ?",
+          "options": [
+            "Permission မပေးတာ",
+            "လိုတဲ့ action ကိုပဲ လိုတဲ့ resource ပေါ်မှာပဲ ခွင့်ပြုတာ",
+            "Admin ပေးတာ",
+            "Password ရှည်တာ"
+          ],
+          "answer": 1,
+          "explain": "Wildcard က အန္တရာယ် — ကျဉ်းကျဉ်းလေး ခွင့်ပြုလေ လုံခြုံလေ။"
+        },
+        {
+          "id": "m2q2",
+          "question": "EC2 app က S3 ယူချင်ရင် အကောင်းဆုံး နည်းက?",
+          "options": [
+            "Access key ကို server ပေါ် file အဖြစ် ထား",
+            "IAM role တပ်ပေး — credential အလိုအလျောက် rotate ဖြစ်တယ်",
+            "Root key သုံး",
+            "Bucket ကို public လုပ်"
+          ],
+          "answer": 1,
+          "explain": "Server ပေါ် key ထားတာက ပေါက်ရင် အန္တရာယ်ကြီးတယ် — role က အဖြေ။"
+        },
+        {
+          "id": "m2q3",
+          "question": "Policy တစ်ခုမှာ Allow, နောက်တစ်ခုမှာ explicit Deny ရှိတယ်။ ရလဒ်က?",
+          "options": [
+            "Allow နိုင်တယ်",
+            "Deny နိုင်တယ် — လုပ်လို့မရဘူး",
+            "အရင်ဟာ နိုင်တယ်",
+            "Error"
+          ],
+          "answer": 1,
+          "explain": "Explicit Deny က အမြဲ နိုင်တယ် — guardrail အဖြစ် သုံးတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-iac-review",
+      "title": "Module 3 — IaC Review: Rebuild Everything from Code",
+      "theory": [
+        "ဒီ module က Week 25–27 ပြန်လည်သုံးသပ်ချက်နဲ့ ပေါင်းစပ်မှုပဲ — **Terraform က ဆောက်, Ansible က configure, secret က store ထဲ, permission က least-privilege**။ ဒီလေးခု ပေါင်းရင် စနစ်တစ်ခုလုံးကို code ကနေ ပြန်ဆောက်လို့ရတယ်။ Lab မှာ ဒါကို လက်တွေ့ သက်သေပြမယ်: အကုန်ဖျက်ပြီး code ကနေပဲ ပြန်ဆောက်ပြတာ။",
+        "**စနစ်ပုံစံ ပြန်ကြည့်ပါ** — Git repo ထဲမှာ: Terraform code (module + environment), Ansible playbook (hardening + app config), inventory, README (ဘယ်လို run ရမလဲ)။ Git ထဲမှာ **မရှိတာ**: secret, state file, private key, tfvars ထဲက secret။ Secret က Secrets Manager/Parameter Store ထဲမှာ, state က S3 မှာ, credential က IAM role/configure မှာ။ ဒီခွဲခြားမှုက စနစ်ရဲ့ လုံခြုံရေး အခြေခံပဲ။",
+        "**Rebuild စမ်းသပ်ချက် ဘာကြောင့် အရေးကြီးလဲ** — \"code ကနေ ပြန်ဆောက်လို့ရတယ်\" လို့ ထင်ထားပေမယ့် တကယ် မစမ်းဖူးရင် မသေချာဘူး (Week 13 backup restore သင်ခန်းစာ အတူတူပဲ — မစမ်းတဲ့ backup က backup မဟုတ်)။ Lab မှာ destroy လုပ်ပြီး ပြန်ဆောက်ကြည့်ရင် ဘာတွေ လက်နဲ့ လုပ်ခဲ့မိလဲ ပေါ်လာတယ် — console မှာ ပြင်ခဲ့တာ, README မှာ မရေးထားတဲ့ အဆင့်, secret ဘယ်က ယူရမလဲ မသိတာ။ ဒါတွေကို ပြင်ပြီးမှ စနစ်က တကယ် code ကနေ ပြန်ဆောက်လို့ရတာ ဖြစ်တယ်။",
+        "**Documentation** — README မှာ ရေးထားရမယ့်အရာတွေ: prerequisite (Terraform/Ansible version, AWS credential setup), ဆောက်ပုံ အစဉ် (init → plan → apply → playbook), environment ခွဲပုံ, secret ဘယ်မှာ ရှိလဲ (တန်ဖိုး မဟုတ်, နေရာ), destroy လုပ်ပုံ, cost သတိပေးချက်။ နောက်လူ (ဒါမှမဟုတ် ၆ လကြာမှ ကိုယ်) က README ဖတ်ပြီး ဆောက်နိုင်ရင် documentation ကောင်းတယ်။",
+        "**Review checklist** — ကိုယ့် IaC ကို ဒီမေးခွန်းတွေနဲ့ စစ်ပါ: secret code/Git ထဲ ရှိလား, state remote + lock ရှိလား, plan မဖတ်ဘဲ apply လုပ်တဲ့ အလေ့အကျင့် ရှိလား, playbook idempotent ဖြစ်လား, IAM wildcard ရှိလား, dev/prod ခွဲထားလား, destroy လုပ်ပြီး ပြန်ဆောက်ဖူးလား။ ဒီ checklist က interview မှာ \"IaC ကို ဘယ်လို လုံခြုံအောင် လုပ်လဲ\" ဆိုတဲ့ မေးခွန်းရဲ့ အဖြေလည်း ဖြစ်တယ်။"
+      ],
+      "realLife": "Real life case — server တွေ ပျက်သွားတဲ့ company တစ်ခုက IaC repo ကနေ စနစ်တစ်ခုလုံးကို နာရီပိုင်းအတွင်း ပြန်ဆောက်နိုင်ခဲ့တယ်။ နောက် company တစ်ခုက လက်နဲ့ဆောက်ထားတာမို့ ရက်နဲ့ချီ ကြာပြီး ဘာတွေ ရှိခဲ့လဲ မှတ်မိသလောက် ပြန်လုပ်ရတယ်။ Rebuild စမ်းဖူးထားတဲ့ စနစ်က disaster မှာ အသက်ကယ်တယ်။",
+      "commands": [
+        {
+          "cmd": "git ls-files | grep -E \"tfstate|tfvars|pem|key\"",
+          "explain": "Git ထဲ ဝင်သွားတဲ့ အန္တရာယ်ရှိတဲ့ file တွေ ရှာတယ်။ Expected output: ဘာမှ မပြရင် ကောင်းတယ်။ တစ်ခုခု ပြရင် အဲဒီ file ထဲက secret ကို rotate လုပ်ပြီး Git ကနေ ဖယ်ရမယ်။ Common failure: grep က ဘာမှ မတွေ့ရင် exit code 1 ပြတယ် — အဲဒါက ကောင်းတဲ့ အဖြေပဲ။",
+          "parts": [
+            {
+              "text": "git ls-files",
+              "label": "Git ထဲက file စာရင်း"
+            },
+            {
+              "text": "grep -E \"tfstate|tfvars|pem|key\"",
+              "label": "အန္တရာယ်ရှိတဲ့ နာမည်တွေ စစ်ထုတ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform -chdir=environments/dev plan",
+          "explain": "Rebuild မလုပ်ခင် dev plan ကြည့်တယ် — ဘာတွေ ဆောက်မလဲ အတည်ပြုဖို့။ Expected output: resource တွေ အကုန် `+` နဲ့ ဆောက်မယ့် plan (destroy ပြီးသားဆိုရင်)။ Common failure: state ကျန်နေသေးရင် plan က ထင်သလို မပြဘူး — destroy ပြီးလား စစ်ပါ။",
+          "parts": [
+            {
+              "text": "-chdir=environments/dev",
+              "label": "Dev folder"
+            },
+            {
+              "text": "plan",
+              "label": "ကြိုကြည့်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml --check",
+          "explain": "Rebuild ပြီးနောက် playbook dry-run နဲ့ configure အခြေအနေ စစ်တယ်။ Expected output: task တွေရဲ့ ခန့်မှန်း changed/ok။ Server အသစ်ဆိုရင် changed များမယ်, configure ပြီးသားဆိုရင် ok များမယ်။ Common failure: inventory IP တွေက server အသစ် IP နဲ့ မကိုက်ရင် UNREACHABLE — inventory update လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "Playbook"
+            },
+            {
+              "text": "--check",
+              "label": "Dry-run စစ်ပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Git repo ထဲမှာ ရှိရမယ့်အရာနဲ့ မရှိရမယ့်အရာ မှန်တာက?",
+          "options": [
+            "အကုန် ရှိရမယ်",
+            "Code/playbook/README ရှိရမယ်, secret/state/private key မရှိရ",
+            "Secret ပဲ ရှိရမယ်",
+            "State ပဲ ရှိရမယ်"
+          ],
+          "answer": 1,
+          "explain": "ဒီခွဲခြားမှုက IaC လုံခြုံရေးရဲ့ အခြေခံပဲ။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Rebuild စမ်းသပ်ချက် ဘာကြောင့် လိုလဲ?",
+          "options": [
+            "အချိန်ဖြုန်းဖို့",
+            "မစမ်းဖူးရင် code ကနေ တကယ် ပြန်ဆောက်လို့ရလား မသေချာဘူး — လက်နဲ့လုပ်ခဲ့တာတွေ ပေါ်လာတယ်",
+            "Bill တက်အောင်",
+            "Git စစ်ဖို့"
+          ],
+          "answer": 1,
+          "explain": "မစမ်းတဲ့ backup က backup မဟုတ် ဆိုတဲ့ သင်ခန်းစာ အတူတူပဲ။"
+        }
+      ]
+    },
+    {
+      "id": "m4-policy-as-code-intro",
+      "title": "Module 4 — Policy Checks and Guardrails (Intro)",
+      "theory": [
+        "**Policy as code** ဆိုတာ စည်းကမ်းတွေကိုလည်း code အဖြစ် ရေးပြီး အလိုအလျောက် စစ်ဆေးတာပဲ။ ဥပမာ \"S3 bucket ကို public မလုပ်ရ\", \"SG မှာ 0.0.0.0/0 SSH မဖွင့်ရ\", \"instance size က t3.small ထက် မကြီးရ (cost)\" ဆိုတဲ့ စည်းကမ်းတွေကို tool က plan အချိန်မှာ စစ်ပြီး ချိုးဖောက်ရင် apply ကို ရပ်ပစ်တယ်။ လူက မှတ်မိဖို့ မလိုတော့ဘူး — စနစ်က ကာကွယ်ပေးတယ်။",
+        "**Tool တွေ အခြေခံ** — `terraform validate` က syntax ပဲ စစ်တယ်။ `tflint` က Terraform code အရည်အသွေး စစ်တယ်။ `checkov`/`tfsec` လို scanner တွေက လုံခြုံရေး ပြဿနာ (public bucket, open SG, encryption မပါ) ရှာပေးတယ်။ ဒီအပတ်မှာ tool အသေးစိတ် မသင်ဘူး — concept ကို သိပြီး scanner တစ်ခု run ကြည့်ရုံ လုံလောက်တယ်။ Week 30 CI/CD မှာ ဒီစစ်ဆေးမှုတွေကို pipeline ထဲ ထည့်မယ် — code push တိုင်း အလိုအလျောက် စစ်ပေးအောင်။",
+        "**Guardrail အဆင့်တွေ** — (၁) **Prevent**: apply မလုပ်ခင် ရပ်ပစ် (policy check, IAM Deny), (၂) **Detect**: ဖြစ်ပြီးမှ ရှာတွေ့ (drift check, Access Analyzer, bill alert), (၃) **Correct**: အလိုအလျောက် ပြင် (playbook ထပ် run, auto-remediation)။ Prevent က အကောင်းဆုံး ဒါပေမယ့် အကုန် prevent လုပ်လို့မရဘူး — သုံးဆင့်လုံး ရှိမှ စနစ်က ခိုင်တယ်။ ဒါက Week 13 monitoring/alert နဲ့ ဆက်စပ်တယ်။",
+        "**Cost guardrail** — budget alert (Week 21), instance size ကန့်သတ်ချက်, tag မပါတဲ့ resource ကို သတိပေးတာ — ဒါတွေက bill အံ့အားသင့်စရာ မဖြစ်အောင် ကာကွယ်တယ်။ Lab လုပ်တိုင်း destroy လုပ်တဲ့ အလေ့အကျင့်က ကိုယ်ပိုင် guardrail ပဲ။ အဖွဲ့မှာဆိုရင် ဒါကို စနစ်အဖြစ် လုပ်ရတယ် — လူ့အလေ့အကျင့်အပေါ် မမှီခိုဘဲ။",
+        "**ဒီအပတ် လက်တွေ့** — checkov ကို pip နဲ့ တင်ပြီး ကိုယ့် Terraform code ကို scan ကြည့်ပါ။ Finding တွေ ပေါ်လာရင် တစ်ခုချင်း ဖတ်ပြီး တကယ် ပြင်သင့်တာလား, lab အတွက် လက်ခံလို့ရတာလား ဆုံးဖြတ်ပါ။ Scanner က ပြောတိုင်း အကုန်ပြင်စရာမလိုဘူး — အန္တရာယ်ကို နားလည်ပြီး ဆုံးဖြတ်တာက ကျွမ်းကျင်မှုပဲ။ ဒါပေမယ့် public SG/bucket လို finding ကိုတော့ အမြဲ အလေးထားပါ။"
+      ],
+      "realLife": "Real life case — developer တစ်ယောက် S3 bucket ကို public လုပ်ပြီး apply လုပ်ဖို့ ကြိုးစားတယ်, policy check က ရပ်ပစ်ပြီး \"bucket public မလုပ်ရ\" လို့ ပြတယ်။ Data ပေါက်ကြားမှုတစ်ခု မဖြစ်ခင် ကာကွယ်လိုက်နိုင်တယ်။ Guardrail မရှိရင် ဒါက နောက်မှ သိရပြီး data က ပေါက်ပြီးသား ဖြစ်မှာ။",
+      "commands": [
+        {
+          "cmd": "pip install checkov",
+          "explain": "Checkov scanner ကို တင်တယ် (ကိုယ့် computer မှာ, Python/pip လိုတယ်)။ Expected output: install ပြီးတဲ့ စာကြောင်းတွေ။ Common failure: pip မရှိရင် Python install အရင်လုပ်ပါ, ဒါမှမဟုတ် ဒီအဆင့်ကို ကျော်ပြီး concept ပဲ မှတ်ထားလို့ရတယ် — lab အတွက် မဖြစ်မနေ မဟုတ်ဘူး။",
+          "parts": [
+            {
+              "text": "pip install",
+              "label": "Python package တင်ပါ"
+            },
+            {
+              "text": "checkov",
+              "label": "IaC security scanner"
+            }
+          ]
+        },
+        {
+          "cmd": "checkov -d environments/dev",
+          "explain": "Dev Terraform code ကို လုံခြုံရေး scan လုပ်တယ်။ Expected output: passed/failed check စာရင်း, fail တစ်ခုချင်းမှာ ဘာကြောင့်လဲ ရှင်းပြချက်။ Common failure: finding များလို့ စိတ်ဓာတ်ကျစရာမလို — အရေးကြီးဆုံး (public access, open SG) ကနေ စဖတ်ပါ။ Lab code မှာ finding တချို့ လက်ခံလို့ရတယ်။",
+          "parts": [
+            {
+              "text": "checkov -d",
+              "label": "Folder ကို scan လုပ်ပါ"
+            },
+            {
+              "text": "environments/dev",
+              "label": "Scan မယ့် code"
+            }
+          ]
+        },
+        {
+          "cmd": "tflint --init && tflint",
+          "explain": "TFLint နဲ့ Terraform code အရည်အသွေး စစ်တယ် (tflint တင်ထားမှ ရမယ်, မရှိရင် ကျော်လို့ရတယ်)။ Expected output: warning/error စာရင်း ဒါမှမဟုတ် တိတ်နေတာ (ပြဿနာမရှိရင်)။ Common failure: tflint မတင်ထားရင် command not found — ဒီအပတ်အတွက် မဖြစ်မနေ မဟုတ်ဘူး။",
+          "parts": [
+            {
+              "text": "tflint --init",
+              "label": "Plugin ပြင်ဆင်ပါ"
+            },
+            {
+              "text": "tflint",
+              "label": "Code စစ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "aws accessanalyzer list-findings --analyzer-arn arn:aws:access-analyzer:ap-southeast-1:123456789012:analyzer/lab",
+          "explain": "Access Analyzer finding တွေ ပြတယ် — public access ရနေတဲ့ resource တွေ ရှိလား (ARN/account က ဥပမာ)။ Expected output: finding စာရင်း, ဒါမှမဟုတ် empty (ကောင်းတဲ့ အဖြေ)။ Common failure: analyzer မဆောက်ထားရင် error — console IAM မှာ အရင် ဆောက်ရတယ်။",
+          "parts": [
+            {
+              "text": "aws accessanalyzer",
+              "label": "Access Analyzer"
+            },
+            {
+              "text": "list-findings",
+              "label": "Finding စာရင်း ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Policy as code ဆိုတာ ဘာလဲ?",
+          "options": [
+            "Policy စာရွက်",
+            "စည်းကမ်းကို code အဖြစ် ရေးပြီး အလိုအလျောက် စစ်/ရပ်ပစ်တာ",
+            "IAM policy ပဲ",
+            "README"
+          ],
+          "answer": 1,
+          "explain": "လူ မှတ်မိဖို့ မလိုဘဲ စနစ်က ကာကွယ်ပေးတယ်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Guardrail အဆင့် သုံးခု မှန်တာက?",
+          "options": [
+            "Prevent, detect, correct",
+            "Plan, apply, destroy",
+            "Dev, staging, prod",
+            "Read, write, execute"
+          ],
+          "answer": 0,
+          "explain": "မဖြစ်ခင် ကာကွယ်, ဖြစ်ရင် ရှာ, ပြီးရင် ပြင် — သုံးဆင့်လုံး လိုတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Rebuild from Code Only",
+      "theory": [
+        "ဒီ lab က IaC phase ရဲ့ အနှစ်ချုပ်ပဲ — **အကုန်ဖျက်ပြီး code ကနေပဲ ပြန်ဆောက်ပြမယ်**။ Cost warning: EC2 ပြန်ဆောက်ရင် ကုန်ကျမယ်, အသေးဆုံး size သုံး, lab ပြီးတာနဲ့ destroy လုပ်ပါ။ Secret ကို code ထဲ မထည့်ဘဲ Parameter Store/Secrets Manager ကနေ ယူတဲ့ ပုံစံ တစ်ခု ပါအောင် လုပ်ပါ။",
+        "**Step 1: Review checklist စစ်ပါ။** `git ls-files | grep -E \"tfstate|tfvars|pem|key\"` နဲ့ secret file မပါတာ စစ်, IAM policy မှာ wildcard ရှိလား ကြည့်, README ရှိလား စစ်။ Checkov scan run ကြည့်ပြီး finding အရေးကြီးတာတွေ မှတ်ထားပါ။",
+        "**Step 2: Destroy လုပ်ပါ။** Dev environment ကို destroy လုပ်ပြီး console မှာ resource မကျန်တာ စစ်ပါ။ Ansible target server လည်း ဖျက်ပါ (lab server ဆိုရင်)။ ဒီအဆင့်က ကြောက်စရာကောင်းသလို ထင်ရပေမယ့် lab မို့ လုံခြုံတယ် — rebuild က အလုပ်လုပ်ကြောင်း သက်သေပြဖို့ လိုအပ်တယ်။",
+        "**Step 3: Code ကနေ ပြန်ဆောက်ပါ။** README အတိုင်း လိုက်လုပ်ပါ: terraform init → plan (ဖတ်) → apply → inventory IP update → ansible ping → hardening playbook → SSH စစ် → playbook ထပ် run (changed=0 စစ်)။ README မှာ မပါတဲ့ အဆင့် လုပ်ရရင် README ကို ပြင်ရေးပါ — ဒါက lab ရဲ့ အစိတ်အပိုင်းပဲ။",
+        "**Step 4: Secret rotation လေ့ကျင့်ပါ။** Lab secret တစ်ခု (ဥပမာ Parameter Store ထဲက တန်ဖိုး) ကို ပြောင်းကြည့်ပြီး app/playbook က အသစ်ကို ယူသုံးလား စစ်ပါ။ ဝန်ထမ်းထွက်တဲ့ scenario ကို စိတ်ကူးနဲ့ လေ့ကျင့်ပါ: ဘယ် secret တွေ rotate လုပ်ရမလဲ စာရင်းချပါ။",
+        "**Step 5: Cleanup and commit။** Destroy လုပ်ပါ, bill စစ်ပါ, README အပြည့်အစုံနဲ့ code ကို commit + push လုပ်ပါ။ ဒီ repo က မင်းရဲ့ IaC portfolio အပိုင်းတစ်ခု ဖြစ်သွားပြီ — နောက် phase (CI/CD) မှာ ဒီ code ကို pipeline နဲ့ အလိုအလျောက် run အောင် လုပ်မယ်။"
+      ],
+      "realLife": "Real life case — ဒီ lab ကို ပြီးသွားရင် \"စနစ်ပျက်ရင် ဘယ်လို ပြန်ဆောက်မလဲ\" ဆိုတဲ့ မေးခွန်းကို အဖြေ အဆင်သင့် ရှိသွားပြီ: repo clone, README လိုက်, apply, playbook — ပြီးပြီ။ ဒါက DevOps အလုပ်ရဲ့ အဓိက တန်ဖိုးပဲ။",
+      "commands": [
+        {
+          "cmd": "terraform -chdir=environments/dev destroy",
+          "explain": "Dev စနစ်အကုန် ဖျက်တယ် — rebuild စမ်းသပ်ချက်ရဲ့ ပထမအဆင့်။ Expected output: Destroy complete။ Console မှာ ကျန်တာ စစ်ပါ။ Common failure: folder မှားရင် မှားတဲ့ env ဖျက်မိမယ် — destroy plan ကို ဖတ်ပါ။",
+          "parts": [
+            {
+              "text": "-chdir=environments/dev",
+              "label": "Dev folder"
+            },
+            {
+              "text": "destroy",
+              "label": "အကုန် ဖျက်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform -chdir=environments/dev apply",
+          "explain": "Code ကနေ ပြန်ဆောက်တယ် — plan ကို ဖတ်ပြီး yes ရိုက်ပါ။ Expected output: resource တွေ ဆောက်ပြီး output (IP) တွေ။ IP အသစ် ရလာရင် Ansible inventory ကို update လုပ်ပါ။ Common failure: secret ကို code ထဲ ထည့်ထားမိရင် ဒီအဆင့်မှာ ပေါ်လာမယ် — store ကနေ ယူတဲ့ ပုံစံ ဖြစ်ရမယ်။",
+          "parts": [
+            {
+              "text": "-chdir=environments/dev",
+              "label": "Dev folder"
+            },
+            {
+              "text": "apply",
+              "label": "ပြန်ဆောက်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml",
+          "explain": "Server အသစ်ကို hardening playbook နဲ့ configure လုပ်တယ်။ Expected output: changed များပြီး PLAY RECAP failed=0။ ပြီးရင် ထပ် run ပြီး changed=0 စစ်ပါ။ Common failure: inventory IP ဟောင်းနေရင် UNREACHABLE — IP အသစ်နဲ့ ပြင်ပါ။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "Playbook run"
+            },
+            {
+              "text": "hardening.yml",
+              "label": "Hardening playbook"
+            }
+          ]
+        },
+        {
+          "cmd": "aws ssm put-parameter --name /lab/app/db-host --value db2.example.internal --type String --overwrite",
+          "explain": "Parameter Store တန်ဖိုးကို ပြောင်းပြီး rotation လေ့ကျင့်တယ် (နာမည်/တန်ဖိုး ဥပမာ)။ Expected output: version နံပါတ် ပြတယ်။ App/playbook က တန်ဖိုးအသစ် ယူသုံးလား စစ်ပါ။ Common failure: permission မရှိရင် AccessDenied — IAM policy စစ်ပါ။ တကယ့် secret ကို command history ထဲ မထည့်ရ — ဒါက lab ဥပမာတန်ဖိုးပဲ။",
+          "parts": [
+            {
+              "text": "aws ssm put-parameter",
+              "label": "Parameter ရေးပါ"
+            },
+            {
+              "text": "--overwrite",
+              "label": "ရှိပြီးသားကို အစားထိုးပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Rebuild lab မှာ README မှာ မပါတဲ့ အဆင့် လုပ်ရတယ်။ ဘာလုပ်ရမလဲ?",
+          "options": [
+            "မေ့ပစ်လိုက်",
+            "README ကို ပြင်ရေးပါ — နောက်တစ်ခါ အဲဒီအဆင့် မမေ့အောင်",
+            "Code ဖျက်",
+            "Secret ထည့်"
+          ],
+          "answer": 1,
+          "explain": "Documentation ပြင်တာက lab ရဲ့ အစိတ်အပိုင်းပဲ။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Server အသစ် IP ရလာတယ်။ Ansible အတွက် ဘာလုပ်ရမလဲ?",
+          "options": [
+            "Playbook ပြင်ရေး",
+            "Inventory မှာ IP update လုပ်ပြီး ping စစ်",
+            "Ansible ပြန်တင်",
+            "SSH key အသစ်ဆောက်"
+          ],
+          "answer": 1,
+          "explain": "Inventory က လက်ရှိ server စာရင်းနဲ့ ကိုက်နေရမယ်။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Secret နာမည်စာရင်း ကြည့်တဲ့ command (တန်ဖိုး မပါ)",
+      "expected": "aws secretsmanager list-secrets",
+      "hint": "list-secrets"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Parameter Store က တန်ဖိုး ယူတဲ့ command အစ",
+      "expected": "aws ssm get-parameter",
+      "hint": "get-parameter"
+    },
+    {
+      "id": "tp3",
+      "prompt": "ကိုယ့် AWS identity စစ်တဲ့ command",
+      "expected": "aws sts get-caller-identity",
+      "hint": "get-caller-identity"
+    },
+    {
+      "id": "tp4",
+      "prompt": "User policy စာရင်း ကြည့်တဲ့ command အစ",
+      "expected": "aws iam list-attached-user-policies",
+      "hint": "list-attached-user-policies"
+    },
+    {
+      "id": "tp5",
+      "prompt": "Git ထဲက အန္တရာယ်ရှိတဲ့ file ရှာတဲ့ command",
+      "expected": "git ls-files | grep -E \"tfstate|tfvars|pem|key\"",
+      "hint": "git ls-files + grep"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Terraform code security scan command (dev folder)",
+      "expected": "checkov -d environments/dev",
+      "hint": "checkov -d"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Dev destroy command (chdir နဲ့)",
+      "expected": "terraform -chdir=environments/dev destroy",
+      "hint": "-chdir + destroy"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "secrets-store",
+      "label": "Secret ကို store ထဲ ထားပြီး code/Git ထဲ မထည့်တာ သိပြီ"
+    },
+    {
+      "id": "rotation-known",
+      "label": "Rotation ဘာကြောင့်/ဘယ်အချိန် လုပ်ရလဲ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "iam-read",
+      "label": "IAM policy ကို Effect/Action/Resource ခွဲဖတ်တတ်ပြီ, wildcard အန္တရာယ် သိပြီ"
+    },
+    {
+      "id": "role-known",
+      "label": "EC2 မှာ key အစား IAM role သုံးရတာ သိပြီ"
+    },
+    {
+      "id": "guardrails",
+      "label": "Prevent/detect/correct guardrail သုံးဆင့် ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "scan-done",
+      "label": "Checkov scan run ကြည့်ပြီး finding တွေ ဖတ်ပြီးပြီ"
+    },
+    {
+      "id": "rebuild-done",
+      "label": "Lab: အကုန်ဖျက်ပြီး code ကနေပဲ ပြန်ဆောက်ပြီးပြီ, README ပြင်ပြီးပြီ"
+    },
+    {
+      "id": "cleanup-done",
+      "label": "Destroy + bill စစ် + commit ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: ဝန်ထမ်းတစ်ယောက် ထွက်သွားတယ်၊ သူသိတဲ့ password တွေ အကုန် ရှိသေးတယ်။ ဘာလုပ်မလဲ?",
+      "guide": "သူ့ IAM account ပိတ်/ဖျက်, သူသိတဲ့ secret အကုန် rotate (DB, API key, token), SSH key တွေ ဖယ်, audit log မှာ မသင်္ကာစရာ ရှိလား စစ် — အစဉ်အတိုင်း စဉ်းစားပါ။ Secret store ရှိရင် ဘာတွေ လွယ်သွားလဲ ထည့်ပြောပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: app server ပေါ်မှာ admin access key ထားထားတာ တွေ့တယ်။ ဘာမှားပြီး ဘယ်လို ပြင်မလဲ?",
+      "guide": "Key ပေါက်ရင် အကုန်လုပ်လို့ရတဲ့ အန္တရာယ် ရှင်းပြပါ။ IAM role + least-privilege policy ပြောင်းပုံ, အဟောင်း key ကို deactivate လုပ်ပုံ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: စနစ်တစ်ခုလုံး ပျက်သွားရင် ဘယ်လို ပြန်ဆောက်မလဲ interview မှာ မေးတယ်။ ဘယ်လို ဖြေမလဲ?",
+      "guide": "Git repo clone, README လိုက်, Terraform apply, Ansible playbook, secret က store ကနေ — အဆင့်တွေ ရှင်းပြပါ။ Rebuild စမ်းဖူးထားကြောင်း, state remote မှာ ရှိကြောင်း ထည့်ပြောပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-28-study.pdf",
+      "title": "Week 28 Study PDF — Secrets + Policy + Review (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 28 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

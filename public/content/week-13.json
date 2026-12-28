@@ -1,0 +1,675 @@
+{
+  "week": 13,
+  "title": "Monitoring + Backup",
+  "intro": "ဒီအပတ်မှာ ပြဿနာ မဖြစ်ခင် သိအောင်၊ ဖြစ်ရင် ပြန်ဆယ်လို့ရအောင် သင်မယ်။ Netdata monitoring panel တင်ပြီး CPU/RAM/disk/network graph ဖတ်နည်း၊ alert threshold ချိန်နည်း (alert fatigue မဖြစ်အောင်)၊ tar/rsync နဲ့ backup လုပ်ပြီး restore ကို တကယ် စမ်းတဲ့ golden rule ကို လေ့ကျင့်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — panel ကို internet ဘက် လုံးဝ မဖွင့်ရ၊ SSH tunnel နဲ့ပဲ ကြည့်ပါ။",
+  "modules": [
+    {
+      "id": "m1-monitoring-panel",
+      "title": "Module 1 — Monitoring Panel: Seeing Your Server's Health",
+      "theory": [
+        "**Monitoring ဆိုတာ ဘာလဲ** — server ရဲ့ CPU၊ RAM၊ disk၊ network အခြေအနေကို အချိန်နဲ့အမျှ မှတ်တမ်းတင်ပြီး graph နဲ့ ပြပေးတဲ့ စနစ်။ `top` က အခုလက်ရှိကိုပဲ ပြတယ်၊ monitoring က **မနေ့ညက ဘာဖြစ်ခဲ့လဲ** ဆိုတာကိုပါ ပြတယ်။ ပြဿနာ ဖြစ်ပြီးမှ \"ဘာဖြစ်ခဲ့လဲ\" လို့ မေးရင် graph မရှိရင် ခန့်မှန်းရုံပဲ။ Monitoring ရှိရင် \"ည ၂ နာရီမှာ disk က ၉၅% ရောက်ပြီး CPU တက်သွားတယ်\" လို့ အတိအကျ ပြောနိုင်တယ်။",
+        "**Tool ရွေးချယ်မှု** — **Netdata** က တင်ရလွယ်ပြီး graph အသေးစိတ် ပြတယ်၊ ဒါပေမယ့် RAM စားတယ် (100–200MB လောက်) — $1 lab VPS က RAM နည်းလို့ သတိထားရမယ်။ **Uptime Kuma** က website/service တက်နေလား စစ်တဲ့ tool (up/down + alert)၊ Docker နဲ့ တင်တာ များတယ် (Docker က Week 15 မှ သင်မယ်)။ ဒီအပတ်မှာ lab မှာ Netdata ကို တင်ပြီး graph ဖတ်တာ လေ့ကျင့်မယ်၊ Uptime Kuma ကို Docker သင်ပြီးမှ ပြန်တင်မယ်။ Production မှာ monitoring တင်ရင် RAM/CPU အပိုကုန်တာကို ထည့်တွက်ပါ။",
+        "**⚠️ Panel ကို internet ဘက် လုံးဝ မဖွင့်ရ** — Netdata panel (port 19999) ကို public ဖွင့်ထားရင် ကိုယ့် server အချက်အလက် အကုန်လုံးကို လူတိုင်း မြင်ရတယ်၊ အားနည်းချက် ရှိရင် ဝင်လို့ပါ ရနိုင်တယ်။ မှန်တဲ့နည်းက — panel ကို localhost မှာပဲ နားထောင်ခိုင်းပြီး ကိုယ့်စက်ကနေ **SSH tunnel** နဲ့ ဝင်ကြည့်တာ။ SSH tunnel ဆိုတာ ကိုယ့်စက်ရဲ့ port ကို SSH ကနေတစ်ဆင့် server ရဲ့ port ဆီ လုံခြုံစွာ ချိတ်ပေးတာ — Week 1 SSH အသိနဲ့ ဆက်စပ်တယ်။",
+        "**တင်နည်း အဆင့်ဆင့် (lab server မှာ)** — ၁) SSH ဝင်ပြီး hostname စစ်၊ ၂) `sudo apt update && sudo apt install netdata -y`၊ ၃) `systemctl status netdata` နဲ့ run နေလား စစ်၊ ၄) `ss -tlnp | grep 19999` နဲ့ ဘယ် address မှာ နားထောင်နေလဲ စစ်၊ ၅) ကိုယ့်စက်ကနေ SSH tunnel ဖွင့်ပြီး browser မှာ `http://localhost:19999` ဖွင့်ကြည့်။ RAM အရမ်းနည်းတဲ့ lab မှာ Netdata က နှေးစေရင် lab ပြီးရင် ပြန်ဖြုတ်ပါ (`sudo apt remove netdata`) — လေ့ကျင့်ဖို့ပဲ တင်တာ။",
+        "**Baseline ဆိုတဲ့ အယူအဆ** — graph ဖတ်တတ်ဖို့က ပုံမှန်အခြေအနေ (baseline) ကို သိရမယ်။ ကိုယ့် server ပုံမှန် CPU က 5% လား 50% လား၊ RAM က ဘယ်လောက် သုံးနေကျလဲ၊ network က ညနေပိုင်း တက်နေကျလား။ Baseline သိမှ ပုံမှန်မဟုတ်တာကို မြင်တယ်။ ဒါကြောင့် monitoring ကို ပြဿနာ မဖြစ်ခင် တင်ထားရတာ — ဖြစ်ပြီးမှ တင်ရင် နှိုင်းစရာ baseline မရှိဘူး။"
+      ],
+      "realLife": "Real life case — VPN user တွေ ညနေတိုင်း လိုင်းနှေးတယ်လို့ ပြောတယ်။ Monitoring graph ကြည့်တော့ ညနေ ၇ နာရီတိုင်း CPU က 100% ရောက်ပြီး network လည်း အပြည့် ဖြစ်နေတယ် — user အများဆုံးအချိန်မှာ server က မနိုင်တာ။ Graph မရှိရင် \"လိုင်းနှေးတယ်\" ဆိုတဲ့ ခံစားချက်နဲ့ပဲ ခန့်မှန်းနေရမယ်။ Graph ရှိရင် အချိန်၊ ပမာဏ၊ အကြောင်းရင်း အတိအကျ မြင်ရတယ်။",
+      "commands": [
+        {
+          "cmd": "sudo apt update && sudo apt install netdata -y",
+          "explain": "Lab server မှာ Netdata monitoring panel တင်တယ်။ Expected output: `Setting up netdata ...` ကြောင်း။ RAM နည်းတဲ့ lab မှာ နှေးသွားနိုင်တယ် — lab ပြီးရင် ပြန်ဖြုတ်လို့ရတယ်။ Common failure: package မတွေ့ရင် `apt update` အရင် လုပ်ထားလား စစ်ပါ။",
+          "parts": [
+            {
+              "text": "apt update",
+              "label": "စာရင်းအသစ်ယူ"
+            },
+            {
+              "text": "&&",
+              "label": "အောင်မြင်မှ ဆက်လုပ်"
+            },
+            {
+              "text": "apt install netdata -y",
+              "label": "Netdata တင်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "systemctl status netdata",
+          "explain": "Netdata service run နေလား စစ်တယ်။ Expected output: `Active: active (running)` ကြောင်း။ Common failure: `inactive (dead)` ဆိုရင် `sudo systemctl start netdata` နဲ့ စပြီး log ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "systemctl status",
+              "label": "service အခြေအနေ ပြပါ"
+            },
+            {
+              "text": "netdata",
+              "label": "monitoring service နာမည်"
+            }
+          ]
+        },
+        {
+          "cmd": "ss -tlnp | grep 19999",
+          "explain": "Netdata က ဘယ် address/port မှာ နားထောင်နေလဲ စစ်တယ်။ Expected output: `127.0.0.1:19999` ဆိုရင် localhost ပဲ (လုံခြုံတယ်)၊ `0.0.0.0:19999` ဆိုရင် internet ဘက် ဖွင့်ထားတာ — firewall နဲ့ ပိတ်ရမယ်။ Common failure: ဘာမှ မထွက်ရင် Netdata မစသေးတာ — status အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ss -tlnp",
+              "label": "နားထောင်နေတဲ့ port တွေ ပြပါ"
+            },
+            {
+              "text": "| grep 19999",
+              "label": "Netdata port ပဲ စစ်ထုတ်"
+            }
+          ]
+        },
+        {
+          "cmd": "ssh -L 19999:localhost:19999 root@203.0.113.10",
+          "explain": "ကိုယ့်စက် (own computer) ကနေ SSH tunnel ဖွင့်တယ် — browser မှာ `http://localhost:19999` ဖွင့်ရင် lab server ရဲ့ Netdata panel ကို လုံခြုံစွာ မြင်ရမယ် (203.0.0.113.10 က ဥပမာ IP)။ ဒီ command ကို **ကိုယ့်စက်မှာ** run ရမှာ၊ server ပေါ်မှာ မဟုတ်ဘူး။ Common failure: `Address already in use` ဆိုရင် ကိုယ့်စက်ရဲ့ 19999 port ကို တခြားဟာ သုံးနေတာ — `ssh -L 19998:localhost:19999 ...` လို port ပြောင်းသုံးပါ။",
+          "parts": [
+            {
+              "text": "ssh -L",
+              "label": "SSH tunnel ဖွင့်ပါ"
+            },
+            {
+              "text": "19999:localhost:19999",
+              "label": "ကိုယ့်စက် port 19999 → server localhost 19999"
+            },
+            {
+              "text": "root@203.0.113.10",
+              "label": "lab server (ဥပမာ IP)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Monitoring က top ထက် ဘာပိုပေးလဲ?",
+          "options": [
+            "အရောင် ပိုလှတယ်",
+            "အချိန်နဲ့အမျှ မှတ်တမ်းနဲ့ graph — မနေ့ညက ဘာဖြစ်ခဲ့လဲ ပြန်ကြည့်လို့ရတယ်",
+            "CPU ပိုမြန်တယ်",
+            "ဘာမှ မပိုဘူး"
+          ],
+          "answer": 1,
+          "explain": "top က အခုလက်ရှိပဲ၊ monitoring က သမိုင်းမှတ်တမ်းပါ ပြတယ်။ Baseline သိမှ ပုံမှန်မဟုတ်တာ မြင်တယ်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Netdata panel ကို ဘယ်လို ကြည့်ရမလဲ?",
+          "options": [
+            "Port 19999 ကို internet ဘက် ဖွင့်ပြီး",
+            "Localhost မှာပဲ ထားပြီး SSH tunnel နဲ့ ဝင်ကြည့်",
+            "Password မပါဘဲ public ဖွင့်",
+            "မကြည့်ရ"
+          ],
+          "answer": 1,
+          "explain": "Panel ကို public ဖွင့်ရင် server အချက်အလက် အကုန် လူတိုင်း မြင်ရတယ်။ SSH tunnel က မှန်တဲ့နည်းပဲ။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Baseline ဆိုတာ ဘာလဲ?",
+          "options": [
+            "အနိမ့်ဆုံး ဈေးနှုန်း",
+            "Server ရဲ့ ပုံမှန်အခြေအနေ — ဒါ သိမှ ပုံမှန်မဟုတ်တာကို မြင်တယ်",
+            "Disk အရွယ်အစား",
+            "အမြန်နှုန်း"
+          ],
+          "answer": 1,
+          "explain": "ပုံမှန် CPU/RAM/network ပုံစံကို သိထားမှ ထူးခြားတာကို သတိထားမိတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-reading-graphs",
+      "title": "Module 2 — Reading Graphs: CPU, RAM, Disk, Network",
+      "theory": [
+        "**CPU graph** — CPU က 100% နားမှာ ကြာကြာ ရှိနေရင် server က မနိုင်တော့တာ (saturation)။ ခဏတက်ပြီး ပြန်ကျတာက ပုံမှန် (update လုပ်တာ၊ user ခဏများတာ)။ ကြည့်ရမှာက **ဘယ်လောက် ကြာကြာ မြင့်နေလဲ** နဲ့ **ဘယ်အချိန်မှာ တက်လဲ** — နေ့တိုင်း အချိန်တူ တက်ရင် cron job ဒါမှမဟုတ် user အများဆုံးအချိန် ဖြစ်နိုင်တယ်။ Load average graph ကိုလည်း core အရေအတွက်နဲ့ နှိုင်းဖတ်ရတယ် (Week 5)။",
+        "**RAM graph** — RAM သုံးတာ တဖြည်းဖြည်း တက်လာပြီး ပြန်မကျရင် **memory leak** ဖြစ်နိုင်တယ် (program က memory ကို ပြန်မလွှတ်တာ)။ Swap သုံးတာ တက်လာရင် RAM မလောက်တော့တဲ့ လက္ခဏာ — server အရမ်းနှေးလာမယ်၊ OOM killer လာနိုင်တယ် (Week 5)။ Cache ကြောင့် RAM ပြည့်သလို မြင်ရတာက ပုံမှန် — available ကို ကြည့်ပါ။",
+        "**Disk graph နှစ်မျိုး** — ၁) **Disk space** (ဘယ်လောက် ပြည့်နေလဲ) — 80% ကျော်ရင် သတိထားရမယ်၊ 100% ပြည့်ရင် service တွေ ရပ်ကုန်တယ် (log ရေးမရ၊ database ရေးမရ)။ Log file တွေ ကြီးလာတာက disk ပြည့်တဲ့ အဖြစ်အများဆုံး အကြောင်းရင်း။ ၂) **Disk I/O** (ဖတ်/ရေး အမြန်နှုန်း) — I/O wait မြင့်ရင် disk က bottleneck ဖြစ်နေတာ။ `df -h` နဲ့ space ကို၊ `du -sh` နဲ့ ဘယ် folder ကြီးနေလဲ စစ်လို့ရတယ်။",
+        "**Network graph** — အဝင် (inbound) နဲ့ အထွက် (outbound) traffic ကို ပြတယ်။ VPN server ဆိုရင် user များတဲ့အချိန် traffic တက်တာ ပုံမှန်။ ရုတ်တရက် traffic အများကြီး တက်လာရင် — user များလာတာလား၊ တိုက်ခိုက်ခံနေရတာလား (DDoS)၊ server ကို တစ်ယောက်ယောက် အလွဲသုံးနေတာလား စစ်ရမယ်။ Bandwidth limit ရှိတဲ့ VPS ဆိုရင် traffic က bill ကိုပါ ထိတယ်။",
+        "**Graph ဖတ်တဲ့ စည်းကမ်း** — တစ်ခုတည်းကို မကြည့်ဘဲ ဆက်စပ်ကြည့်ပါ။ CPU တက်တယ် + network တက်တယ် = user များလာတာ။ CPU တက်တယ် + network မတက်ဘူး = server အတွင်း program တစ်ခုခု ပြဿနာ။ Disk ပြည့်လာတယ် + log ကြီးလာတယ် = log rotation ပြဿနာ။ အချိန်ကို အမြဲ မှတ်ပါ — ပြဿနာ စတဲ့အချိန်မှာ ဘာပြောင်းသွားလဲ ဆိုတာက အဖြေရဲ့ တစ်ဝက်ပဲ။"
+      ],
+      "realLife": "Real life case — server က တစ်ပတ်လောက် တဖြည်းဖြည်း နှေးလာတယ်။ Graph ကြည့်တော့ RAM က နေ့တိုင်း နည်းနည်းစီ တက်လာပြီး swap စသုံးနေပြီ — memory leak ပဲ။ Service restart လုပ်လိုက်တော့ RAM ပြန်ကျသွားတယ်။ ရေရှည်ဖြေရှင်းချက်က leak ဖြစ်တဲ့ program ကို update လုပ်တာ၊ ရေတိုက ပုံမှန် restart schedule ထားတာ။ Graph မရှိရင် \"နှေးတယ်\" ဆိုတာပဲ သိပြီး အကြောင်းရင်း မသိဘူး။",
+      "commands": [
+        {
+          "cmd": "df -h",
+          "explain": "Disk space ဘယ်လောက် ပြည့်နေလဲ ပြတယ်။ Expected output: filesystem စာရင်းနဲ့ `Use%` column — 80% ကျော်ရင် သတိထားပါ။ Common failure: မရှိသလောက်ပဲ။ Graph မှာ disk တက်နေရင် ဒီ command နဲ့ အရင် အတည်ပြုပါ။",
+          "parts": [
+            {
+              "text": "df",
+              "label": "disk space ပြပါ"
+            },
+            {
+              "text": "-h",
+              "label": "MB/GB ပုံစံနဲ့ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "du -sh /var/log",
+          "explain": "/var/log folder အရွယ်အစား ပြတယ် — log ကြီးပြီး disk ပြည့်နေလား စစ်တာ။ Expected output: `1.2G /var/log` လိုမျိုး။ Common failure: permission error တချို့ ထွက်နိုင်တယ် — `sudo du -sh /var/log` သုံးပါ။",
+          "parts": [
+            {
+              "text": "du -sh",
+              "label": "folder အရွယ်အစား အကျဉ်းချုပ် ပြပါ"
+            },
+            {
+              "text": "/var/log",
+              "label": "log folder"
+            }
+          ]
+        },
+        {
+          "cmd": "free -h",
+          "explain": "RAM နဲ့ swap အခြေအနေ ပြတယ် (Week 5) — graph မှာ RAM တက်နေရင် available နဲ့ swap ကို ဒီနဲ့ အတည်ပြုပါ။ Expected output: Mem/Swap ကြောင်းတွေ။ Common failure: free နည်းတာကို လန့်တာ — available ကို ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "free",
+              "label": "memory အခြေအနေ"
+            },
+            {
+              "text": "-h",
+              "label": "MB/GB ပုံစံ"
+            }
+          ]
+        },
+        {
+          "cmd": "uptime",
+          "explain": "Load average ပြတယ် (Week 5) — graph ရဲ့ CPU အပိုင်းနဲ့ နှိုင်းကြည့်ပါ။ Expected output: load average နံပါတ်သုံးခု။ Common failure: core အရေအတွက်နဲ့ မနှိုင်းဘဲ ဆုံးဖြတ်တာ — `nproc` နဲ့ တွဲကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "uptime",
+              "label": "load average ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "RAM က နေ့တိုင်း တဖြည်းဖြည်း တက်လာပြီး ပြန်မကျဘူး။ ဖြစ်နိုင်တာက?",
+          "options": [
+            "ပုံမှန်ပဲ",
+            "Memory leak — program က memory ပြန်မလွှတ်တာ",
+            "Disk ပြည့်နေတာ",
+            "Network ပြဿနာ"
+          ],
+          "answer": 1,
+          "explain": "Swap စသုံးလာရင် RAM မလောက်တော့ဘူး။ Restart က ရေတို၊ update/fix က ရေရှည်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "Disk 100% ပြည့်သွားရင် ဘာဖြစ်မလဲ?",
+          "options": [
+            "ဘာမှ မဖြစ်",
+            "Log/database ရေးမရတော့ဘဲ service တွေ ရပ်ကုန်နိုင်တယ်",
+            "CPU တက်မယ်",
+            "Network ပြတ်မယ်"
+          ],
+          "answer": 1,
+          "explain": "80% ကျော်ရင် သတိထားပြီး log ကြီးနေလား စစ်ပါ။ ပြည့်မှ ရှင်းရင် နောက်ကျပြီ။"
+        }
+      ]
+    },
+    {
+      "id": "m3-alerts",
+      "title": "Module 3 — Alerts: Knowing Before Your Users Do",
+      "theory": [
+        "**Alert ဆိုတာ** — အခြေအနေတစ်ခု threshold (သတ်မှတ်တန်ဖိုး) ကျော်သွားရင် ကိုယ့်ဆီ အသိပေးပို့တဲ့ စနစ်။ ရည်ရွယ်ချက်က **user တွေ မပြောခင် ကိုယ် အရင်သိဖို့**။ Website ကျသွားတာကို user က လာပြောမှ သိရင် နောက်ကျနေပြီ။ Alert ကောင်းရင် ပြဿနာ စပြီး မိနစ်ပိုင်းအတွင်း သိပြီး ပြင်နိုင်တယ်။",
+        "**Threshold ချိန်နည်း** — အရမ်းနိမ့်ရင် alert အများကြီး လာပြီး လူက လျစ်လျူရှုသွားတယ် (**alert fatigue**) — တကယ့် ပြဿနာ လာရင်လည်း မကြည့်တော့ဘူး။ အရမ်းမြင့်ရင် ပြဿနာ ကြီးမှ သိတယ်။ ဥပမာ disk alert ကို 80% မှာ ထားတာ ကောင်းတယ် (ရှင်းဖို့ အချိန်ရသေးတယ်)၊ CPU alert ကို 90% ကျော်ပြီး ၅ မိနစ်ကြာမှ ပို့တာ ကောင်းတယ် (ခဏတက်တာကို မပို့ဘူး)။ **ကြာချိန် ထည့်စဉ်းစားပါ** — ခဏတာ တက်တာနဲ့ ကြာကြာ မြင့်နေတာ မတူဘူး။",
+        "**Uptime check** — အပြင်ကနေ website/service ကို ပုံမှန် စစ်ပြီး မတုံ့ပြန်ရင် alert ပို့တာ။ အရေးကြီးတဲ့ အချက်က စစ်တဲ့သူက **server အပြင်မှာ** ရှိရမယ် — server ကိုယ်တိုင် ကျသွားရင် သူ့ကိုယ်သူ alert ပို့နိုင်မှာ မဟုတ်ဘူး။ Uptime Kuma ကို တခြား server မှာ တင်တာ ဒါမှမဟုတ် external service သုံးတာက ဒီအကြောင်းကြောင့်ပဲ။ စစ်တဲ့ အကြိမ်ရေက ၁ မိနစ် တစ်ခါလောက် ကောင်းတယ်။",
+        "**Alert ပို့တဲ့ နေရာ** — email၊ Telegram bot၊ ဒါမှမဟုတ် ကိုယ်အမြဲကြည့်တဲ့ app တစ်ခုခု။ အရေးကြီးတာက **ကိုယ် တကယ် မြင်မယ့်နေရာ** ဖြစ်ဖို့နဲ့ **စမ်းပို့ကြည့်ဖို့** ပဲ။ Alert စနစ် တင်ထားပေမယ့် တစ်ခါမှ မစမ်းဖူးရင် တကယ့် ပြဿနာမှာ အလုပ်မလုပ်တာကို အဲဒီအချိန်မှ သိရမယ်။ Telegram bot token လို secret တွေကို config ထဲမှာ လုံခြုံအောင် ထားပါ (Week 14 secrets) — Git ထဲ မထည့်ရ။",
+        "**Alert ကို ဘာတွေ ထားရမလဲ (အခြေခံ)** — ၁) Website/service down (uptime check)၊ ၂) Disk 80% ကျော်၊ ၃) RAM/swap အရမ်းမြင့်၊ ၄) CPU ကြာကြာ 90% ကျော်၊ ၅) TLS certificate သက်တမ်းကုန်ခါနီး (၁၄ ရက် အလို)။ ဒီ ငါးခုက ပြဿနာ အများစုကို ကြိုသိစေတယ်။ Alert တိုင်းမှာ **ဘာလုပ်ရမလဲ** ဆိုတဲ့ အရိပ်အမြွက် ပါရင် ပိုကောင်းတယ် — ည ၂ နာရီ အိပ်ရာက ထလာတဲ့အခါ စဉ်းစားရသက်သာတယ်။"
+      ],
+      "realLife": "Real life case — admin တစ်ယောက်က alert threshold ကို အရမ်းနိမ့် ထားမိလို့ တစ်နေ့ကို alert ၅၀ လောက် လာတယ်။ တဖြည်းဖြည်း မကြည့်တော့ဘဲ notification ပိတ်ထားလိုက်တယ်။ တကယ့် disk ပြည့်တဲ့ alert လာတော့ မမြင်ဘဲ server ကျသွားတယ်။ Alert များလွန်းတာက alert မရှိတာနဲ့ အတူတူပဲ။ နည်းနည်း၊ တိတိကျကျ၊ လုပ်ဆောင်လို့ရတဲ့ alert ကမှ အသုံးဝင်တယ်။",
+      "commands": [
+        {
+          "cmd": "curl -I https://example.com",
+          "explain": "Website တုံ့ပြန်လား စစ်တယ် — uptime check က ဒီလိုမျိုး အလိုအလျောက် လုပ်နေတာ။ Expected output: `HTTP/2 200` လို status ကြောင်း။ 200 က ကောင်းတယ်၊ 500 က server error၊ တုံ့ပြန်မှုမရှိရင် down ဖြစ်နေတာ။ Common failure: DNS မရရင် `Could not resolve host` ပြမယ် — domain/DNS ပြဿနာ ဖြစ်နိုင်တယ်။",
+          "parts": [
+            {
+              "text": "curl -I",
+              "label": "header ပဲ တောင်းပြီး စစ်ပါ"
+            },
+            {
+              "text": "https://example.com",
+              "label": "စစ်မယ့် website (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "df -h / | tail -1",
+          "explain": "Root disk ရဲ့ Use% ကိုပဲ ပြတယ် — disk alert threshold နဲ့ နှိုင်းစစ်ဖို့။ Expected output: `/dev/... 20G 16G 4G 80% /` လိုမျိုး။ Common failure: မရှိသလောက်ပဲ။",
+          "parts": [
+            {
+              "text": "df -h /",
+              "label": "root disk space"
+            },
+            {
+              "text": "| tail -1",
+              "label": "နောက်ဆုံးကြောင်းပဲ ယူ"
+            }
+          ]
+        },
+        {
+          "cmd": "systemctl is-active nginx",
+          "explain": "Service run နေလား တစ်လုံးတည်း ဖြေတယ်။ Expected output: `active` ဒါမှမဟုတ် `inactive`။ Script/alert ထဲမှာ သုံးဖို့ ကောင်းတယ်။ Common failure: service နာမည် မှားရင် `inactive` ပဲ ပြနေမယ် — နာမည် အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "systemctl is-active",
+              "label": "run နေလား ဖြေပါ"
+            },
+            {
+              "text": "nginx",
+              "label": "စစ်မယ့် service"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Alert fatigue ဆိုတာ ဘာလဲ?",
+          "options": [
+            "Alert စနစ် ပျက်တာ",
+            "Alert များလွန်းလို့ လူက လျစ်လျူရှုသွားပြီး တကယ့် ပြဿနာကိုပါ လွတ်သွားတာ",
+            "Server ပင်ပန်းတာ",
+            "Threshold မြင့်လွန်းတာ"
+          ],
+          "answer": 1,
+          "explain": "Threshold အရမ်းနိမ့်ရင် alert များပြီး အသုံးမဝင်တော့ဘူး။ နည်းနည်း တိတိကျကျ ထားပါ။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Uptime check ကို ဘာကြောင့် server အပြင်ကနေ လုပ်ရတာလဲ?",
+          "options": [
+            "ပိုမြန်လို့",
+            "Server ကိုယ်တိုင် ကျသွားရင် သူ့ကိုယ်သူ alert မပို့နိုင်လို့",
+            "ဈေးသက်သာလို့",
+            "စည်းကမ်းမို့လို့"
+          ],
+          "answer": 1,
+          "explain": "စစ်တဲ့သူက အပြင်မှာ ရှိမှ server တစ်ခုလုံး ကျတာကို သိနိုင်တယ်။"
+        },
+        {
+          "id": "m3q3",
+          "question": "Disk alert threshold အကောင်းဆုံးက?",
+          "options": [
+            "50%",
+            "80% လောက် — ရှင်းဖို့ အချိန်ရသေးတယ်",
+            "99%",
+            "100%"
+          ],
+          "answer": 1,
+          "explain": "100% ရောက်မှ သိရင် နောက်ကျပြီ။ 80% မှာ သတိပေးရင် ကြိုရှင်းနိုင်တယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m4-backup-restore",
+      "title": "Module 4 — Backup and Restore: tar, rsync and the Golden Rule",
+      "theory": [
+        "**Golden rule — မစမ်းဖူးတဲ့ backup က backup မဟုတ်ဘူး။** Backup file ရှိတယ်ဆိုရုံနဲ့ မလုံလောက်ဘူး — restore လုပ်ကြည့်ပြီး တကယ် ပြန်ရလား စမ်းထားမှ စိတ်ချရတယ်။ Backup က ပျက်နေတာ၊ အရေးကြီးတဲ့ file မပါတာ၊ password မေ့သွားတာ — ဒါတွေကို ပြဿနာ ဖြစ်တဲ့နေ့မှ သိရရင် နောက်ကျပြီ။ ဒီအပတ် lab မှာ backup လုပ်ပြီး restore ကို တကယ် စမ်းမယ်။",
+        "**ဘာတွေ backup လုပ်ရမလဲ** — config file တွေ (`/etc` အောက်က ကိုယ်ပြင်ထားတာတွေ)၊ app data၊ database dump၊ certificate တွေ။ OS ကိုယ်တိုင်ကို backup လုပ်စရာ မလိုဘူး (fresh တင်လို့ရတယ်) — **ပြန်ဖန်တီးလို့ မရတာတွေကို** backup လုပ်ရမှာ။ ကိုယ့်ကိုယ်ကို မေးပါ — \"ဒီ server မနက်ဖြန် ပျောက်သွားရင် ဘာတွေ ပြန်ရဖို့ လိုလဲ\"။ အဲဒီစာရင်းက backup စာရင်းပဲ။",
+        "**`tar` နဲ့ backup** — `tar -czf backup.tar.gz /etc/nginx` ဆိုရင် folder ကို ဖိသိပ်ထားတဲ့ file တစ်ခု ဖြစ်သွားတယ် (c=create, z=gzip ဖိသိမ်း, f=file နာမည်)။ Restore က `tar -xzf backup.tar.gz -C /tmp/restore-test` (x=extract)။ File နာမည်မှာ ရက်စွဲ ထည့်ပါ — `backup-2027-03-22.tar.gz` လိုမျိုး၊ မဟုတ်ရင် ဘယ်ဟာ အသစ်လဲ မသိတော့ဘူး။",
+        "**`rsync` နဲ့ backup** — rsync က ပြောင်းသွားတဲ့ file တွေကိုပဲ ကူးပေးတယ် — ဒုတိယအကြိမ်ကနေ အရမ်းမြန်တယ်။ `rsync -av /etc/nginx/ ~/backups/nginx/` (a=archive — permission/အချိန် ထိန်းထား, v=verbose ပြပြ)။ သတိ — source နောက်မှာ `/` ပါတာ မပါတာ အဓိပ္ပာယ် ကွာတယ် (`/etc/nginx/` = အထဲက အရာတွေ၊ `/etc/nginx` = folder ကိုယ်တိုင်)။ `--delete` option က destination မှာ ပိုနေတာ ဖျက်ပစ်တယ် — အသုံးဝင်ပေမယ့် မှားသုံးရင် backup ကိုပါ ဖျက်ပစ်နိုင်လို့ သတိထားပါ။",
+        "**3-2-1 rule** — backup **၃ စုံ**၊ မီဒီယာ **၂ မျိုး**၊ **၁ စုံက တခြားနေရာ** (offsite)။ အဓိပ္ပာယ်က — server ပေါ်မှာပဲ backup ထားရင် server ပျက်ရင် backup ပါ ပျောက်တယ်။ အနည်းဆုံးတော့ backup တစ်ခုကို ကိုယ့်စက် ဒါမှမဟုတ် cloud storage ဆီ ကူးထားပါ (`scp` နဲ့ ချနိုင်တယ်)။ Backup အကြိမ်ရေက data ပြောင်းတဲ့ အမြန်နှုန်းအပေါ် မူတည်တယ် — config ဆိုရင် အပတ်စဉ်၊ database ဆိုရင် နေ့စဉ် ဒါမှမဟုတ် ပိုစိပ်စိပ်။ ဟောင်းတဲ့ backup တွေကို ရှင်းဖို့လည်း မမေ့ပါနဲ့ — disk ပြည့်သွားမယ်။"
+      ],
+      "realLife": "Real life case — server ပျက်ပြီး data ပျောက်သွားတယ်၊ backup ကြည့်တော့ ၃ လဟောင်းနေတယ်။ Backup လုပ်တဲ့ script က လွန်ခဲ့တဲ့ ၃ လက ပျက်သွားပြီး ဘယ်သူမှ သတိမထားမိဘူး။ သင်ခန်းစာ နှစ်ခု — ၁) backup ကို အလိုအလျောက် လုပ်ပြီး အောင်မြင်လား alert ထားရမယ်၊ ၂) restore ကို ပုံမှန် စမ်းရမယ်။ Exam case 1 က ဒါပဲ။",
+      "commands": [
+        {
+          "cmd": "tar -czf ~/nginx-backup-2027-03-22.tar.gz /etc/nginx",
+          "explain": "nginx config folder ကို ရက်စွဲပါတဲ့ backup file အဖြစ် ဖိသိမ်းတယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတတ်တယ်) — `ls -lh ~/nginx-backup*` နဲ့ အရွယ်အစား စစ်ပါ။ Common failure: `Removing leading /` ဆိုတဲ့ သတိပေးချက်က ပုံမှန်ပဲ (absolute path ရဲ့ / ကို ဖြုတ်တာ)။ Permission error ဆိုရင် sudo သုံးပါ။",
+          "parts": [
+            {
+              "text": "tar",
+              "label": "archive လုပ်တဲ့ command"
+            },
+            {
+              "text": "-czf",
+              "label": "create + gzip ဖိသိမ်း + file နာမည်"
+            },
+            {
+              "text": "~/nginx-backup-2027-03-22.tar.gz",
+              "label": "backup file (ရက်စွဲပါ)"
+            },
+            {
+              "text": "/etc/nginx",
+              "label": "backup လုပ်မယ့် folder"
+            }
+          ]
+        },
+        {
+          "cmd": "tar -tzf ~/nginx-backup-2027-03-22.tar.gz | head",
+          "explain": "Backup file ထဲမှာ ဘာတွေ ပါလဲ မထုတ်ဘဲ စာရင်းကြည့်တယ်။ Expected output: file path စာရင်း။ Common failure: စာရင်း အလွတ်ဖြစ်နေရင် backup က ပျက်နေတာ — ပြန်လုပ်ပါ။ Restore မလုပ်ခင် ဒါ အရင်ကြည့်တာ အလေ့အကျင့်ကောင်းပဲ။",
+          "parts": [
+            {
+              "text": "tar -tzf",
+              "label": "archive ထဲက စာရင်း ပြပါ (t=list)"
+            },
+            {
+              "text": "~/nginx-backup-2027-03-22.tar.gz",
+              "label": "backup file"
+            },
+            {
+              "text": "| head",
+              "label": "အပေါ်ဆုံး ၁၀ ကြောင်းပဲ"
+            }
+          ]
+        },
+        {
+          "cmd": "mkdir -p /tmp/restore-test && tar -xzf ~/nginx-backup-2027-03-22.tar.gz -C /tmp/restore-test",
+          "explain": "Backup ကို စမ်းတဲ့နေရာ (/tmp/restore-test) မှာ restore လုပ်ကြည့်တယ် — တကယ့် config ကို မထိဘူး။ Expected output: ဘာမှ မပြဘူး — `ls /tmp/restore-test/etc/nginx` နဲ့ file တွေ ရောက်လား စစ်ပါ။ Common failure: `-C` နောက်က folder မရှိရင် error ပြမယ် — `mkdir -p` အရင် လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "mkdir -p /tmp/restore-test",
+              "label": "restore စမ်းမယ့် folder ဆောက်"
+            },
+            {
+              "text": "tar -xzf",
+              "label": "archive ကို ထုတ်ပါ (x=extract)"
+            },
+            {
+              "text": "-C /tmp/restore-test",
+              "label": "အဲဒီ folder ထဲ ထုတ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "rsync -av /etc/nginx/ ~/backups/nginx/",
+          "explain": "nginx config ကို backup folder ဆီ ကူးတယ် — ပြောင်းသွားတာပဲ ကူးလို့ နောက်အကြိမ်တွေ မြန်တယ်။ Expected output: ကူးတဲ့ file စာရင်းနဲ့ အကျဉ်းချုပ်။ Common failure: source နောက်က `/` မေ့ရင် folder ဖွဲ့စည်းပုံ ကွာသွားမယ်။ ပထမအကြိမ်မှာ `~/backups/nginx/` folder ကို rsync က ဆောက်ပေးတယ်။",
+          "parts": [
+            {
+              "text": "rsync",
+              "label": "ပြောင်းတာပဲ ကူးတဲ့ command"
+            },
+            {
+              "text": "-av",
+              "label": "archive (permission ထိန်း) + verbose"
+            },
+            {
+              "text": "/etc/nginx/",
+              "label": "source (နောက်က / သတိထား)"
+            },
+            {
+              "text": "~/backups/nginx/",
+              "label": "destination"
+            }
+          ]
+        },
+        {
+          "cmd": "scp root@203.0.113.10:~/nginx-backup-2027-03-22.tar.gz .",
+          "explain": "ကိုယ့်စက် (own computer) ကနေ run ပြီး backup ကို server ကနေ ကိုယ့်စက်ဆီ ချတယ် — offsite copy တစ်စုံ ဖြစ်သွားတယ် (IP က ဥပမာ)။ Expected output: download progress 100%။ Common failure: file path မှားရင် `No such file` ပြမယ် — server မှာ `ls ~` နဲ့ အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "text": "scp",
+              "label": "SSH ကနေတစ်ဆင့် file ကူးပါ"
+            },
+            {
+              "text": "root@203.0.113.10:~/nginx-backup-2027-03-22.tar.gz",
+              "label": "server ပေါ်က backup file"
+            },
+            {
+              "text": ".",
+              "label": "ကိုယ့်စက် လက်ရှိ folder ထဲ ချ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Golden rule က ဘာလဲ?",
+          "options": [
+            "Backup နေ့တိုင်း လုပ်ပါ",
+            "မစမ်းဖူးတဲ့ backup က backup မဟုတ်ဘူး — restore စမ်းထားမှ စိတ်ချရတယ်",
+            "Backup ကို server ပေါ်မှာပဲ ထားပါ",
+            "tar ပဲ သုံးပါ"
+          ],
+          "answer": 1,
+          "explain": "Backup file ရှိရုံ မလုံလောက်ဘူး။ Restore လုပ်ကြည့်ပြီး အတည်ပြုထားရမယ်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "3-2-1 rule မှာ \"1\" က ဘာလဲ?",
+          "options": [
+            "၁ ရက်တစ်ခါ",
+            "၁ စုံက တခြားနေရာ (offsite) မှာ ရှိရမယ်",
+            "၁ GB",
+            "၁ ယောက်ပဲ သိရမယ်"
+          ],
+          "answer": 1,
+          "explain": "Server ပေါ်မှာပဲ backup ထားရင် server ပျက်ရင် backup ပါ ပျောက်တယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Panel, Backup and a Real Restore Test",
+      "theory": [
+        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ သုံးပိုင်း ပါတယ် — ၁) Netdata panel တင်ပြီး SSH tunnel နဲ့ ကြည့်၊ ၂) config backup လုပ် (tar + rsync နှစ်မျိုးလုံး)၊ ၃) restore ကို စမ်းတဲ့နေရာမှာ တကယ် လုပ်ပြီး file တွေ မှန်လား နှိုင်းစစ်။ RAM နည်းတဲ့ lab မှာ Netdata က နှေးစေရင် lab ပြီးရင် ပြန်ဖြုတ်ပါ။",
+        "Backup လုပ်ဖို့ nginx config မရှိရင် စိတ်မပူပါနဲ့ — `/etc/ssh` ဒါမှမဟုတ် ကိုယ့် home folder ထဲက test folder တစ်ခု ဆောက်ပြီး အဲဒါကို backup လုပ်ပါ။ အရေးကြီးတာက tool မဟုတ်ဘူး၊ **backup → restore → နှိုင်းစစ်** ဆိုတဲ့ အစဉ်ကို လက်တွေ့ လုပ်ဖူးဖို့ပဲ။ Restore စမ်းတဲ့နေရာက `/tmp/restore-test` — တကယ့် config ကို လုံးဝ မထိပါနဲ့။",
+        "နှိုင်းစစ်နည်း — မူရင်း folder နဲ့ restore လုပ်ထားတဲ့ folder ကို `diff -r` နဲ့ နှိုင်းပါ။ ဘာမှ မထွက်ရင် အတူတူပဲ — backup က ကောင်းတယ်။ ပြီးရင် backup file ကို `scp` နဲ့ ကိုယ့်စက်ဆီ ချပြီး offsite copy ထားပါ။ ဒီ lab ရဲ့ ရလဒ်တွေကို linux-notes repo ထဲ ရေးပြီး commit လုပ်ပါ — ကိုယ့် backup စာရင်း (ဘာတွေ backup လုပ်မယ်၊ ဘယ်လောက် စိပ်စိပ်၊ ဘယ်မှာ ထားမယ်) ပါ ရေးပါ။",
+        "Alert အပိုင်းအတွက် — ဒီအပတ်မှာ threshold စာရင်းကို စာရွက်ပေါ်မှာ ချရေးပြီး Netdata ရဲ့ default alert တွေ ဘာရှိလဲ ကြည့်ပါ။ တကယ့် notification (Telegram/email) ချိတ်တာကို နောက်ပိုင်းမှာ ကိုယ့် production အတွက် သီးသန့် လုပ်ပါ — secret token တွေကို lab config ထဲ မထည့်ပါနဲ့။"
+      ],
+      "realLife": "Real life case — restore စမ်းဖူးတဲ့ admin က server ပျက်တဲ့နေ့မှာ အေးအေးဆေးဆေး backup ကနေ ပြန်တင်တယ် — အဆင့်တွေ သိပြီးသား။ မစမ်းဖူးတဲ့သူက အဲဒီနေ့မှ backup ပျက်နေတာ သိရပြီး အကုန် ဆုံးရှုံးတယ်။ Lab မှာ ၁၀ မိနစ် စမ်းတာက အဲဒီနေ့အတွက် အာမခံပဲ။",
+      "commands": [
+        {
+          "cmd": "ssh root@203.0.113.10",
+          "explain": "အဆင့် ၁ — lab server ထဲ ဝင်ပါ (ဥပမာ IP)။ `hostname` နဲ့ lab ဟုတ်လား အတည်ပြုပါ။ Common failure: production ဖြစ်နေရင် တန်းထွက်ပါ။",
+          "parts": [
+            {
+              "text": "ssh",
+              "label": "SSH နဲ့ ဝင်ပါ"
+            },
+            {
+              "text": "root@203.0.113.10",
+              "label": "user@lab-IP (ဥပမာ)"
+            }
+          ]
+        },
+        {
+          "cmd": "mkdir -p ~/test-data && echo \"hello backup\" > ~/test-data/note.txt",
+          "explain": "အဆင့် ၂ — backup စမ်းဖို့ test folder နဲ့ file ဆောက်ပါ (nginx config ရှိရင် အဲဒါကို သုံးလို့လည်း ရတယ်)။ Expected output: ဘာမှ မပြဘူး — `cat ~/test-data/note.txt` နဲ့ စစ်ပါ။ Common failure: `>` က file ကို အစားထိုးရေးတာ သတိထားပါ — ရှိပြီးသား file ဆိုရင် အဟောင်း ပျောက်မယ်။",
+          "parts": [
+            {
+              "text": "mkdir -p ~/test-data",
+              "label": "test folder ဆောက်"
+            },
+            {
+              "text": "echo \"hello backup\" > ~/test-data/note.txt",
+              "label": "test file ထဲ စာရေး"
+            }
+          ]
+        },
+        {
+          "cmd": "tar -czf ~/test-backup.tar.gz ~/test-data",
+          "explain": "အဆင့် ၃ — test folder ကို backup လုပ်ပါ။ Expected output: `Removing leading /` သတိပေးချက် ပါနိုင်တယ် (ပုံမှန်)။ `ls -lh ~/test-backup.tar.gz` နဲ့ အရွယ်အစား စစ်ပါ။ Common failure: file အရွယ်အစား 0 ဖြစ်နေရင် backup ပျက်နေတာ — ပြန်လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "tar -czf",
+              "label": "backup archive ဆောက်"
+            },
+            {
+              "text": "~/test-backup.tar.gz",
+              "label": "backup file"
+            },
+            {
+              "text": "~/test-data",
+              "label": "backup လုပ်မယ့် folder"
+            }
+          ]
+        },
+        {
+          "cmd": "mkdir -p /tmp/restore-test && tar -xzf ~/test-backup.tar.gz -C /tmp/restore-test",
+          "explain": "အဆင့် ၄ — backup ကို စမ်းတဲ့နေရာမှာ restore လုပ်ပါ။ Expected output: ဘာမှ မပြဘူး။ Common failure: path က `home/...` ပုံစံနဲ့ ထွက်လာတတ်တယ် — `find /tmp/restore-test -name note.txt` နဲ့ ရှာပါ။",
+          "parts": [
+            {
+              "text": "mkdir -p /tmp/restore-test",
+              "label": "restore folder ဆောက်"
+            },
+            {
+              "text": "tar -xzf ~/test-backup.tar.gz",
+              "label": "backup ကို ထုတ်"
+            },
+            {
+              "text": "-C /tmp/restore-test",
+              "label": "စမ်းတဲ့နေရာထဲ ထုတ်"
+            }
+          ]
+        },
+        {
+          "cmd": "diff -r ~/test-data /tmp/restore-test$HOME/test-data",
+          "explain": "အဆင့် ၅ — မူရင်းနဲ့ restore လုပ်ထားတာ နှိုင်းစစ်ပါ (path က ကိုယ့် home အလိုက် ကွာနိုင်တယ် — `find` နဲ့ အရင်ရှာပြီး path ပြင်ပါ)။ Expected output: ဘာမှ မထွက်ရင် အတူတူပဲ — backup ကောင်းတယ်။ Common failure: `No such file` ဆိုရင် restore path မှားနေတာ — `ls -R /tmp/restore-test` နဲ့ ဖွဲ့စည်းပုံ ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "diff -r",
+              "label": "folder နှစ်ခု နှိုင်းစစ်ပါ"
+            },
+            {
+              "text": "~/test-data",
+              "label": "မူရင်း"
+            },
+            {
+              "text": "/tmp/restore-test$HOME/test-data",
+              "label": "restore လုပ်ထားတာ (path ပြင်ပါ)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Restore ကို ဘယ်မှာ စမ်းရမလဲ?",
+          "options": [
+            "တကယ့် config နေရာမှာ တိုက်ရိုက်",
+            "/tmp/restore-test လို စမ်းတဲ့နေရာမှာ — တကယ့် config ကို မထိဘဲ",
+            "Production မှာ",
+            "မစမ်းရ"
+          ],
+          "answer": 1,
+          "explain": "စမ်းတဲ့နေရာမှာ restore လုပ်ပြီး diff နဲ့ နှိုင်းစစ်တာ အလုံခြုံဆုံး နည်းပဲ။"
+        },
+        {
+          "id": "m5q2",
+          "question": "diff -r မှာ ဘာမှ မထွက်ရင် အဓိပ္ပာယ်က?",
+          "options": [
+            "Error",
+            "Folder နှစ်ခု အတူတူပဲ — backup က ကောင်းတယ်",
+            "File မရှိဘူး",
+            "Permission မရှိဘူး"
+          ],
+          "answer": 1,
+          "explain": "ဘာမှ မထွက်တာက Linux မှာ အောင်မြင်တဲ့ လက္ခဏာ ဖြစ်တတ်တယ်။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Disk space ဘယ်လောက် ပြည့်နေလဲ ပြတဲ့ command",
+      "expected": "df -h",
+      "hint": "df + -h"
+    },
+    {
+      "id": "tp2",
+      "prompt": "/etc/nginx ကို backup.tar.gz အဖြစ် ဖိသိမ်းတဲ့ command",
+      "expected": "tar -czf backup.tar.gz /etc/nginx",
+      "hint": "tar -czf + file + folder"
+    },
+    {
+      "id": "tp3",
+      "prompt": "backup.tar.gz ကို /tmp/restore-test ထဲ ထုတ်တဲ့ command",
+      "expected": "tar -xzf backup.tar.gz -C /tmp/restore-test",
+      "hint": "tar -xzf + -C"
+    },
+    {
+      "id": "tp4",
+      "prompt": "Netdata service run နေလား စစ်တဲ့ command",
+      "expected": "systemctl status netdata",
+      "hint": "systemctl status + service"
+    },
+    {
+      "id": "tp5",
+      "prompt": "နားထောင်နေတဲ့ port တွေထဲက 19999 ကို စစ်ထုတ်ကြည့်တဲ့ command",
+      "expected": "ss -tlnp | grep 19999",
+      "hint": "ss -tlnp + grep"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Website တုံ့ပြန်လား header ပဲ တောင်းစစ်တဲ့ command",
+      "expected": "curl -I https://example.com",
+      "hint": "curl -I + URL"
+    },
+    {
+      "id": "tp7",
+      "prompt": "/etc/nginx/ ကို ~/backups/nginx/ ဆီ rsync ကူးတဲ့ command",
+      "expected": "rsync -av /etc/nginx/ ~/backups/nginx/",
+      "hint": "rsync -av + source/ + destination/"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "panel-installed",
+      "label": "Netdata ကို lab မှာ တင်ပြီး SSH tunnel နဲ့ ကြည့်တတ်ပြီ (public မဖွင့်ဘူး)"
+    },
+    {
+      "id": "graphs-read",
+      "label": "CPU/RAM/disk/network graph ဖတ်တတ်၊ baseline အယူအဆ သိပြီ"
+    },
+    {
+      "id": "thresholds-known",
+      "label": "Alert threshold ချိန်နည်း နဲ့ alert fatigue ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "uptime-external",
+      "label": "Uptime check ကို အပြင်ကနေ လုပ်ရတဲ့ အကြောင်း သိပြီ"
+    },
+    {
+      "id": "backup-made",
+      "label": "tar နဲ့ rsync နှစ်မျိုးလုံးနဲ့ backup လုပ်တတ်ပြီ"
+    },
+    {
+      "id": "restore-tested",
+      "label": "Restore ကို စမ်းတဲ့နေရာမှာ လုပ်ပြီး diff နဲ့ နှိုင်းစစ်ပြီးပြီ"
+    },
+    {
+      "id": "offsite-copy",
+      "label": "Backup တစ်ခုကို scp နဲ့ ကိုယ့်စက်ဆီ ချထားပြီ (offsite copy)"
+    },
+    {
+      "id": "notes-committed",
+      "label": "Backup စာရင်း/အစီအစဉ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: server ပျက်ပြီး data ပျောက်သွားတယ်၊ backup က ၃ လဟောင်းနေတယ်။ စနစ် ဘယ်လို ပြင်မလဲ။",
+      "guide": "Backup script က ဘာကြောင့် တိတ်တိတ်လေး ပျက်သွားနိုင်လဲ စဉ်းစားပါ။ Backup အောင်မြင်လား alert ဘယ်လို ထားမလဲ၊ restore ကို ဘယ်လောက် စိပ်စိပ် စမ်းမလဲ၊ 3-2-1 rule ကို ဘယ်လို အသုံးချမလဲ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: disk 80% alert လာတယ်၊ ဒါပေမယ့် admin က လျစ်လျူရှုထားလိုက်တယ်။ တစ်ပတ်ကြာတော့ server ကျသွားတယ်။ ဘာတွေ မှားခဲ့လဲ၊ ဘယ်လို ကာကွယ်မလဲ။",
+      "guide": "Alert fatigue က ဘယ်လို ဖြစ်လာလဲ စဉ်းစားပါ။ Disk ပြည့်ရင် service တွေ ဘာဖြစ်မလဲ၊ log ကြီးလာတာကို ဘယ်လို စစ်ပြီး ရှင်းမလဲ (df/du) စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: monitoring panel ကို လွယ်အောင် port 19999 public ဖွင့်ထားလိုက်တယ်။ ဘာအန္တရာယ် ရှိလဲ၊ မှန်တဲ့နည်းက ဘာလဲ။",
+      "guide": "Panel က ဘာ အချက်အလက်တွေ ပြလဲ၊ attacker က အဲဒါကို ဘယ်လို အသုံးချနိုင်လဲ စဉ်းစားပါ။ Localhost + SSH tunnel နည်းကို ရှင်းပြပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-13-study.pdf",
+      "title": "Week 13 Study PDF — Monitoring + Backup (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 13 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

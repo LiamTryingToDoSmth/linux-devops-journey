@@ -1,0 +1,554 @@
+{
+  "week": 25,
+  "title": "Terraform Intro",
+  "intro": "ဒီအပတ်မှာ server ကို လက်နဲ့နှိပ်မဆောက်ဘဲ code နဲ့ ဆောက်တဲ့ Infrastructure as Code ကို စသင်မယ် — Terraform နဲ့။ Week 24 မှာ လက်နဲ့ဆောက်ခဲ့တဲ့ VPC/EC2 ကို code ပြောင်းပြီး plan/apply/destroy workflow ကို လေ့ကျင့်မယ်။ အပတ်ကုန်ရင် IaC ဘာကြောင့်လိုလဲ ရှင်းပြတတ်၊ Terraform install လုပ်တတ်၊ provider/resource/state သိတတ်၊ plan ကို သေချာဖတ်ပြီး apply လုပ်တတ်၊ destroy နဲ့ သန့်ရှင်းတတ်ရမယ်။ ⚠️ Cost warning: ဆောက်တဲ့ EC2 က ပိုက်ဆံကုန်နိုင်တယ် — budget alert စစ်၊ lab ပြီးတာနဲ့ destroy လုပ်ပါ။ Access key ကို code/Git ထဲ လုံးဝ မထည့်ရ။",
+  "modules": [
+    {
+      "id": "m1-what-iac-is",
+      "title": "Module 1 — What Infrastructure as Code Is",
+      "theory": [
+        "**Infrastructure as Code (IaC)** ဆိုတာ server, network, database တွေကို console မှာ လက်နဲ့နှိပ်ဆောက်မယ့်အစား **code file ထဲမှာ ရေးပြီး** အဲဒီ code ကနေ ဆောက်တာပဲ။ Week 24 မှာ 3-tier ကို လက်နဲ့ ဆောက်ခဲ့တယ် — အဆင့်တွေ အများကြီး, တစ်ခုမေ့ရင် ပျက်တယ်, နောက်တစ်ခါ အတူတူ ပြန်ဆောက်ဖို့ မှတ်မိဖို့ခက်တယ်။ IaC မှာတော့ code က မှတ်တမ်းပဲ — ဘာဆောက်ထားလဲ file ကိုဖတ်ရင် သိတယ်, Git ထဲထားရင် ဘယ်သူ ဘာပြင်ခဲ့လဲ history ရှိတယ်။",
+        "**ဘာကြောင့် IaC လိုလဲ** — (၁) **Repeatable**: dev, staging, prod ကို ပုံစံတူ ဆောက်လို့ရတယ်, လက်နဲ့ဆောက်ရင် environment တိုင်း နည်းနည်းစီ ကွဲသွားတယ် (\"ငါ့စက်မှာ အလုပ်လုပ်တယ်\" ပြဿနာ)။ (၂) **Reviewable**: ပြောင်းလဲမှုကို Git pull request မှာ အရင်ကြည့်ပြီး approve လုပ်လို့ရတယ်။ (၃) **Recoverable**: server တွေ ပျက်သွားရင် code ကနေ အကုန် ပြန်ဆောက်လို့ရတယ်။ (၄) **Documented**: code ကိုယ်တိုင်က documentation ပဲ, ဟောင်းသွားတဲ့ wiki စာမျက်နှာ မဟုတ်ဘူး။",
+        "**Declarative vs imperative** — Bash script (Week 16) က imperative: \"ဒါလုပ်, ပြီးရင် ဒါလုပ်\" လို့ အဆင့်တွေ ပြောတယ်။ Terraform က **declarative**: \"နောက်ဆုံး အခြေအနေက ဒီလိုဖြစ်ရမယ်\" လို့ ရလဒ်ကို ပြောတယ်, ဘယ်လိုရောက်အောင် လုပ်ရမလဲ ဆိုတာ Terraform က စဉ်းစားတယ်။ ဥပမာ \"EC2 နှစ်လုံး ရှိရမယ်\" လို့ ရေးထားပြီး လက်ရှိ တစ်လုံးပဲ ရှိရင် Terraform က တစ်လုံး ထပ်ဆောက်တယ်, သုံးလုံး ရှိနေရင် တစ်လုံး ဖျက်တယ်။ ဒီ \"လိုချင်တဲ့ အခြေအနေ vs လက်ရှိ အခြေအနေ\" နှိုင်းယှဉ်တာက Terraform ရဲ့ အဓိက အလုပ်ပဲ။",
+        "**Terraform vs Ansible (ကြိုသိထား)** — Terraform က infrastructure **ဆောက်**တာ (VPC, EC2, RDS ရှိလာအောင်), Ansible (Week 27) က ဆောက်ပြီးသား server ထဲမှာ **configure** လုပ်တာ (package တင်, config ပြင်)။ နှစ်ခု ပေါင်းသုံးတာ ပုံမှန်ပဲ။ CloudFormation က AWS သီးသန့် IaC, Terraform က AWS/Azure/GCP/Cloudflare အကုန်ရလို့ လူသုံးများတယ် — မင်းရဲ့ Cloudflare DNS ကိုတောင် Terraform နဲ့ စီမံလို့ရတယ်။",
+        "**ဒီအပတ် ဘယ်မှာ လုပ်မလဲ** — Terraform က ကိုယ့် computer (Windows) မှာ run တယ်, cloud ကို API ကနေ လှမ်းဆောက်တာ။ Lab server မှာ run စရာမလိုဘူး။ Cost warning: ဒီအပတ် ဆောက်မယ့် EC2/VPC က ပိုက်ဆံကုန်နိုင်တယ် — budget alert စစ်, အသေးဆုံး size သုံး, lab အဆုံးမှာ `terraform destroy` နဲ့ အကုန်ဖျက်ပါ။ Destroy က IaC ရဲ့ အားသာချက်ပဲ — လက်နဲ့ဆောက်ရင် ဖျက်ဖို့ မေ့ကျန်တတ်တယ်, code နဲ့ဆောက်ရင် တစ်ချက်တည်းနဲ့ သန့်ရှင်းတယ်။"
+      ],
+      "realLife": "Real life case — admin တစ်ယောက် ထွက်သွားတော့ production server တွေ ဘယ်လို ဆောက်ထားလဲ ဘယ်သူမှ မသိတော့ဘူး, console မှာ တစ်ခုချင်း လိုက်ကြည့်ရတယ်။ IaC ရှိရင် repo ကို ဖတ်ရုံနဲ့ စနစ်တစ်ခုလုံး မြင်ရတယ်။ ဒါက exam case ရဲ့ အဖြေပဲ — မှတ်ဉာဏ်အပေါ် မမှီခိုဘဲ code အပေါ် မှီခိုတာ။",
+      "commands": [
+        {
+          "cmd": "terraform version",
+          "explain": "Terraform install လုပ်ပြီးလား စစ်တယ် (ကိုယ့် computer terminal မှာ)။ Expected output: `Terraform v1.x.x` လိုမျိုး version တစ်ကြောင်း။ Common failure: `command not found` ဆိုရင် install မလုပ်ရသေးတာ ဒါမှမဟုတ် PATH ထဲ မပါတာ — Module 2 install အဆင့်ကို ကြည့်ပါ။",
+          "parts": [
+            {
+              "text": "terraform",
+              "label": "Terraform CLI"
+            },
+            {
+              "text": "version",
+              "label": "Version ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "git status",
+          "explain": "IaC code ကို Git ထဲ ထားဖို့ repo အခြေအနေ စစ်တယ် (project folder ထဲမှာ)။ Expected output: branch နာမည်နဲ့ ပြောင်းထားတဲ့ file စာရင်း, ဒါမှမဟုတ် `nothing to commit, working tree clean`။ Common failure: `not a git repository` ဆိုရင် `git init` အရင်လုပ်ပါ။",
+          "parts": [
+            {
+              "text": "git status",
+              "label": "Repo အခြေအနေ ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "IaC ရဲ့ အဓိက အားသာချက်က?",
+          "options": [
+            "ပိုမြန်တယ်",
+            "Infrastructure ကို code အဖြစ် Git ထဲထားလို့ repeat/review/recover လုပ်လို့ရတယ်",
+            "အခမဲ့ ဖြစ်တယ်",
+            "Console မလိုတော့ဘူး"
+          ],
+          "answer": 1,
+          "explain": "Code က မှတ်တမ်း, history နဲ့ ပြန်ဆောက်နိုင်မှု — ဒါတွေက IaC ရဲ့ တန်ဖိုး။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Terraform က declarative ဆိုတာ ဘာအဓိပ္ပာယ်လဲ?",
+          "options": [
+            "အဆင့်တွေ တစ်ခုချင်း ပြောရတယ်",
+            "လိုချင်တဲ့ နောက်ဆုံး အခြေအနေကို ပြောတယ်, ဘယ်လိုရောက်မလဲ Terraform က စဉ်းစားတယ်",
+            "Comment များများ ရေးရတယ်",
+            "Bash နဲ့ တူတယ်"
+          ],
+          "answer": 1,
+          "explain": "Desired state vs current state နှိုင်းပြီး ကွာခြားချက်ကိုပဲ ပြင်တယ်။"
+        },
+        {
+          "id": "m1q3",
+          "question": "Terraform နဲ့ Ansible ကွာခြားချက်က?",
+          "options": [
+            "အတူတူပဲ",
+            "Terraform က infrastructure ဆောက်, Ansible က server ထဲ configure လုပ်",
+            "Ansible က cloud ဆောက်",
+            "Terraform က package တင်"
+          ],
+          "answer": 1,
+          "explain": "နှစ်ခု ပေါင်းသုံးတာ ပုံမှန်ပဲ — Week 27 မှာ Ansible လာမယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-install-and-first-config",
+      "title": "Module 2 — Install Terraform and Write Your First Config",
+      "theory": [
+        "**Install အဆင့်တွေ (ကိုယ့် Windows computer မှာ)** — (၁) terraform.io/downloads ကနေ Windows amd64 zip ကို download လုပ်, (၂) zip ကို ဖြည်ပြီး `terraform.exe` ကို folder တစ်ခုထဲ ထား (ဥပမာ `C:\\terraform`), (၃) အဲဒီ folder ကို PATH environment variable ထဲ ထည့် (Settings → search \"environment variables\" → Path → New), (၄) terminal အသစ်ဖွင့်ပြီး `terraform version` ရိုက်စစ်။ Package manager သုံးတတ်ရင် `winget install Hashicorp.Terraform` က ပိုလွယ်တယ်။ Mac/Linux ဆိုရင် package manager ဒါမှမဟုတ် zip နည်းလမ်း အတူတူပဲ။",
+        "**AWS credential ချိတ်ခြင်း** — Terraform က AWS API ကို ခေါ်ဖို့ credential လိုတယ်။ Week 21 မှာ `aws configure` လုပ်ပြီးသားဆိုရင် Terraform က အဲဒီ credential ကို အလိုအလျောက် သုံးတယ် (`~/.aws/credentials`)။ မလုပ်ရသေးရင် AWS console → IAM → user → security credentials ကနေ access key ဆောက်ပြီး `aws configure` နဲ့ ထည့်ပါ။ **သတိ: access key ကို code/Git/chat ထဲ လုံးဝ မထည့်ရ** — file ထဲမှာ မဟုတ်ဘဲ credential store ထဲမှာပဲ ထားရတယ်။ Root account key ကို မသုံးပါနဲ့, IAM user key သုံးပါ (least-privilege, Week 21)။",
+        "**Project folder ဆောက်ပါ** — `mkdir tf-lab && cd tf-lab`, ပြီးရင် `main.tf` file ဆောက်ပါ။ Terraform file တွေက `.tf` extension နဲ့ **HCL** language နဲ့ ရေးတယ်။ အခြေခံ အပိုင်းနှစ်ခု: `terraform { required_providers { ... } }` က ဘယ် provider သုံးမလဲ ပြောတာ, `provider \"aws\" { region = \"ap-southeast-1\" }` က region သတ်မှတ်တာ။ ဒီနှစ်ခုက project တိုင်းရဲ့ အစပဲ။",
+        "**Provider ဆိုတာ ဘာလဲ** — Provider က Terraform ကို cloud API နဲ့ စကားပြောတတ်အောင် လုပ်ပေးတဲ့ plugin ပဲ။ AWS provider က EC2/VPC/RDS resource တွေ သိတယ်, Cloudflare provider က DNS record တွေ သိတယ်။ `terraform init` ရိုက်ရင် provider ကို download လုပ်ပြီး `.terraform` folder ထဲ ထည့်တယ်။ ဒီ folder ကို Git ထဲ **မထည့်ရ** (`.gitignore` ထဲ ထည့်ပါ) — ကြီးပြီး ပြန်� download လုပ်လို့ရတယ်။ `.terraform.lock.hcl` ကိုတော့ Git ထဲ ထည့်ပါ — provider version ကို lock ချထားတာ။",
+        "**`.gitignore` အရင် ဆောက်ပါ** — Terraform project မှာ Git ထဲ မထည့်ရမယ့် file တွေ: `.terraform/`, `*.tfstate`, `*.tfstate.backup`, `*.tfvars` (secret ပါနိုင်လို့)။ State file အကြောင်း Module 3 မှာ အသေးစိတ် လာမယ် — အခုမှတ်ထားရမှာက **state နဲ့ secret ပါတဲ့ file ကို Git ထဲ မထည့်ရ** ဆိုတာပဲ။ Week 14 secret သင်ခန်းစာ အတူတူပဲ။"
+      ],
+      "realLife": "Real life case — beginner တစ်ယောက် access key ကို main.tf ထဲ တိုက်ရိုက်ရေးပြီး GitHub public repo တင်မိတယ်, မိနစ်အတွင်း bot တွေက key ကို တွေ့ပြီး crypto mining server တွေ ဆောက်ပစ်လို့ bill အကြီးကြီး တက်လာတယ်။ Credential ကို code ထဲ ဘယ်တော့မှ မထည့်ရ — ဒါက IaC ရဲ့ ပထမဆုံး စည်းကမ်း။",
+      "commands": [
+        {
+          "cmd": "winget install Hashicorp.Terraform",
+          "explain": "Windows မှာ Terraform install လုပ်တယ် (ကိုယ့် computer မှာ; winget မရရင် terraform.io က zip download ပြီး PATH ထဲ ထည့်ပါ)။ Expected output: download + install ပြီးတဲ့ စာကြောင်းတွေ။ Common failure: install ပြီးပေမယ့် terminal အဟောင်းမှာ `terraform` မတွေ့ရင် terminal အသစ် ဖွင့်ပါ (PATH က အသစ်မှ အသက်ဝင်တယ်)။",
+          "parts": [
+            {
+              "text": "winget install",
+              "label": "Windows package manager နဲ့ တင်ပါ"
+            },
+            {
+              "text": "Hashicorp.Terraform",
+              "label": "Terraform package နာမည်"
+            }
+          ]
+        },
+        {
+          "cmd": "aws configure",
+          "explain": "AWS credential ထည့်တယ် (ကိုယ့် computer မှာ; access key ID, secret key, region, output format မေးမယ်)။ Expected output: မေးခွန်းလေးခု ဖြေပြီးရင် prompt ပြန်ရတယ်။ Common failure: secret key ကို တစ်ခါပဲ ပြတယ် — console မှာ ဆောက်တုန်းက ကူးထားပါ။ Key ကို chat/code ထဲ မထည့်ရ။",
+          "parts": [
+            {
+              "text": "aws configure",
+              "label": "Credential setup စပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "mkdir tf-lab && cd tf-lab",
+          "explain": "Project folder ဆောက်ပြီး ဝင်တယ်။ Expected output: ဘာမှ မပြဘူး, prompt မှာ folder နာမည် ပြောင်းသွားမယ်။ Common failure: folder ရှိပြီးသားဆိုရင် error ပြမယ် — `cd tf-lab` ပဲ ရိုက်ပါ။",
+          "parts": [
+            {
+              "text": "mkdir tf-lab",
+              "label": "Folder ဆောက်ပါ"
+            },
+            {
+              "text": "&&",
+              "label": "အောင်မြင်မှ နောက်ဟာ လုပ်ပါ"
+            },
+            {
+              "text": "cd tf-lab",
+              "label": "Folder ထဲ ဝင်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform init",
+          "explain": "Project ကို စတင်ပြီး provider plugin download လုပ်တယ် (tf-lab folder ထဲမှာ, main.tf ရေးပြီးမှ)။ Expected output: `Terraform has been successfully initialized!`။ Common failure: internet မရရင် provider download fail မယ်; main.tf syntax မှားရင် ဘယ် line မှားလဲ ပြမယ် — error ကို ဖတ်ပြီး ပြင်ပါ။",
+          "parts": [
+            {
+              "text": "terraform init",
+              "label": "Project စတင်, provider download လုပ်ပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "AWS access key ကို ဘယ်မှာ ထားရမလဲ?",
+          "options": [
+            "main.tf ထဲမှာ",
+            "Git repo ထဲမှာ",
+            "~/.aws/credentials ထဲမှာ (aws configure နဲ့), code ထဲ မထည့်ရ",
+            "README ထဲမှာ"
+          ],
+          "answer": 2,
+          "explain": "Code ထဲက key က Git တင်မိရင် bot တွေ မိနစ်အတွင်း တွေ့တယ်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "terraform init က ဘာလုပ်လဲ?",
+          "options": [
+            "Server ဆောက်တယ်",
+            "Provider plugin download လုပ်ပြီး project ပြင်ဆင်တယ်",
+            "State ဖျက်တယ်",
+            "AWS login ဝင်တယ်"
+          ],
+          "answer": 1,
+          "explain": "Init က ပြင်ဆင်မှုပဲ — ဘာမှ မဆောက်သေးဘူး။"
+        },
+        {
+          "id": "m2q3",
+          "question": "Git ထဲ မထည့်ရမယ့် file က?",
+          "options": [
+            "main.tf",
+            ".terraform.lock.hcl",
+            "*.tfstate နဲ့ .terraform/ folder",
+            "README.md"
+          ],
+          "answer": 2,
+          "explain": "State မှာ secret ပါနိုင်တယ်, .terraform က ပြန် download လို့ရတယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-provider-resource-state",
+      "title": "Module 3 — Provider, Resource and State",
+      "theory": [
+        "**Resource block** က ဆောက်ချင်တဲ့ အရာတစ်ခုချင်းကို ဖော်ပြတယ်။ ပုံစံ: `resource \"aws_instance\" \"lab\" { ami = \"ami-0abc123\"; instance_type = \"t3.micro\" }` — ပထမ string က resource အမျိုးအစား, ဒုတိယက ကိုယ်ပေးတဲ့ နာမည် (label), block ထဲမှာ setting တွေ။ AMI ID က region အလိုက် ကွဲတယ် — console ဒါမှမဟုတ် data source နဲ့ ရှာပါ, ဥပမာ ID ကို အတိအကျ ကူးမသုံးပါနဲ့။ Tag ထည့်ပါ (`tags = { Name = \"tf-lab\" }`) — bill နဲ့ console မှာ ရှာရလွယ်အောင်။",
+        "**State file (`terraform.tfstate`)** က Terraform ရဲ့ မှတ်ဉာဏ်ပဲ — \"ငါ ဘာတွေ ဆောက်ထားလဲ, သူတို့ရဲ့ တကယ့် ID တွေက ဘာလဲ\" ဆိုတာ ဒီမှာ သိမ်းတယ်။ Code မှာ `aws_instance.lab` လို့ ရေးထားတာက တကယ့် `i-0abc123` နဲ့ ဘယ်လိုချိတ်လဲ ဆိုတာ state က သိတယ်။ State မရှိရင် Terraform က ရှိပြီးသား server ကို မမှတ်မိဘဲ အသစ်ထပ်ဆောက်ပစ်မယ်။ ဒါကြောင့် **state ကို လက်နဲ့ မပြင်ရ, မဖျက်ရ**။",
+        "**State ထဲမှာ secret ပါနိုင်တယ်** — DB password လို တန်ဖိုးတွေက state ထဲမှာ plain text နဲ့ ရှိနေတတ်တယ်။ ဒါကြောင့် state ကို Git public repo ထဲ မထည့်ရ, လုံခြုံတဲ့နေရာမှာ သိမ်းရတယ်။ အခုအပတ်မှာ local state နဲ့ စမယ်, Week 26 မှာ S3 remote state + lock ကို သင်မယ် — အဖွဲ့နဲ့ အလုပ်လုပ်ရင် state ကို မျှဝေပြီး တစ်ပြိုင်နက် ပြင်တာကို ကာကွယ်ဖို့။",
+        "**Reference တွေ** — resource တစ်ခုက နောက်တစ်ခုရဲ့ တန်ဖိုးကို သုံးလို့ရတယ်: `aws_vpc.main.id` လိုမျိုး။ ဥပမာ subnet က VPC ရဲ့ ID ကို `vpc_id = aws_vpc.main.id` လို့ ညွှန်းတယ်။ Terraform က ဒီ reference တွေကနေ **dependency graph** ဆောက်ပြီး ဘယ်ဟာ အရင် ဆောက်ရမလဲ ကိုယ်တိုင် စီစဉ်တယ် — VPC အရင်, ပြီးမှ subnet, ပြီးမှ EC2။ ဖျက်တဲ့အခါ အစဉ်ပြောင်းပြန် ဖျက်တယ်။ လက်နဲ့ဆောက်ရင် ကိုယ်စဉ်းစားရတဲ့ အစဉ်ကို Terraform က အလိုအလျောက် လုပ်ပေးတာ။",
+        "**Output block** — ဆောက်ပြီးရင် သိချင်တဲ့ တန်ဖိုးတွေ (ဥပမာ server public IP, ALB DNS name) ကို `output \"server_ip\" { value = aws_instance.lab.public_ip }` လို့ ထုတ်ပြခိုင်းလို့ရတယ်။ Console မှာ လိုက်ရှာစရာမလိုဘဲ terminal မှာတင် မြင်ရတယ်။ Output မှာ secret ပါရင် `sensitive = true` ထည့်ပါ — screen မှာ မပြတော့ဘူး။"
+      ],
+      "realLife": "Real life case — admin တစ်ယောက် state file ကို \"အမှိုက်ဖိုင်\" ထင်ပြီး ဖျက်ပစ်လိုက်တယ်။ နောက် apply မှာ Terraform က server အသစ်တွေ ထပ်ဆောက်ပြီး အဟောင်းတွေက console မှာ ကျန်နေပြီး bill နှစ်ဆ ဖြစ်သွားတယ်။ State က အမှိုက်မဟုတ်ဘူး — စနစ်ရဲ့ မှတ်ဉာဏ်ပဲ။",
+      "commands": [
+        {
+          "cmd": "cat main.tf",
+          "explain": "ကိုယ် ရေးထားတဲ့ config ကို ပြန်ဖတ်တယ်။ Expected output: provider + resource block တွေ။ ဆောက်ခါနီးတိုင်း တစ်ခေါက် ပြန်ဖတ်တဲ့ အလေ့အကျင့် ကောင်းတယ် — region မှန်လား, size အသေးဆုံးလား, tag ပါလား စစ်ပါ။ Common failure: file မရှိရင် folder မှားနေတာ — `pwd` နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "cat main.tf",
+              "label": "Config file ဖတ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform fmt",
+          "explain": "Code ကို စံပုံစံနဲ့ အလိုအလျောက် စီပေးတယ် (indent, alignment)။ Expected output: ပြင်လိုက်တဲ့ file နာမည်တွေ, ဒါမှမဟုတ် ဘာမှ မပြဘူး (ပြီးသားဆိုရင်)။ Common failure: syntax မှားနေရင် fmt က error ပြမယ် — အဲဒီ error ကိုပဲ အရင်ပြင်ပါ။ Commit မလုပ်ခင် fmt ရိုက်တာ အလေ့အကျင့်ကောင်း။",
+          "parts": [
+            {
+              "text": "terraform fmt",
+              "label": "Code ပုံစံ စီပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform validate",
+          "explain": "Config syntax နဲ့ reference တွေ မှန်လား စစ်တယ် — cloud ကို မထိဘူး, ပိုက်ဆံမကုန်ဘူး။ Expected output: `Success! The configuration is valid.`။ Common failure: resource နာမည် စာလုံးပေါင်း မှားရင် ဘယ်နေရာလဲ ပြမယ်။ Plan မလုပ်ခင် validate အရင်ရိုက်ပါ။",
+          "parts": [
+            {
+              "text": "terraform validate",
+              "label": "Config မှန်လား စစ်ပါ (cloud မထိ)"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform state list",
+          "explain": "State ထဲမှာ မှတ်ထားတဲ့ resource စာရင်း ပြတယ်။ Expected output: `aws_instance.lab` လိုမျိုး တစ်ကြောင်းစီ။ ဘာမှ မဆောက်ရသေးရင် ဘာမှ မပြဘူး။ Common failure: state file မရှိရင် error/empty ပြမယ် — apply မလုပ်ရသေးလို့ပဲ။",
+          "parts": [
+            {
+              "text": "terraform state list",
+              "label": "State ထဲက resource စာရင်း ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "State file က ဘာအတွက် လိုလဲ?",
+          "options": [
+            "Code backup",
+            "Code ထဲက resource နဲ့ တကယ့် cloud resource ID ကို ချိတ်မှတ်ထားဖို့",
+            "Log သိမ်းဖို့",
+            "Provider download လုပ်ဖို့"
+          ],
+          "answer": 1,
+          "explain": "State မရှိရင် Terraform က ရှိပြီးသားကို မမှတ်မိဘဲ ထပ်ဆောက်ပစ်မယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "Subnet က vpc_id = aws_vpc.main.id လို့ ရေးထားတယ်။ Terraform က ဘာလုပ်မလဲ?",
+          "options": [
+            "Error ပြမယ်",
+            "Dependency သိပြီး VPC ကို subnet ထက် အရင် ဆောက်မယ်",
+            "နှစ်ခု တစ်ပြိုင်နက် ဆောက်မယ်",
+            "ID ကို လက်နဲ့ ထည့်ခိုင်းမယ်"
+          ],
+          "answer": 1,
+          "explain": "Reference ကနေ dependency graph ဆောက်ပြီး အစဉ် စီစဉ်တယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m4-plan-and-apply",
+      "title": "Module 4 — Plan, Apply, and Reading the Diff",
+      "theory": [
+        "**`terraform plan`** က \"apply လုပ်ရင် ဘာဖြစ်မလဲ\" ကြိုပြတဲ့ command ပဲ — **ဘာမှ မဆောက်/မဖျက်ဘူး**, လုံခြုံတယ်။ Output မှာ သင်္ကေတတွေ: `+` ဆောက်မယ်, `-` ဖျက်မယ်, `~` ပြင်မယ်, `-/+` ဖျက်ပြီး ပြန်ဆောက်မယ် (replace)။ နောက်ဆုံးမှာ `Plan: 2 to add, 0 to change, 0 to destroy.` လို အနှစ်ချုပ် ပြတယ်။ **Plan ကို မဖတ်ဘဲ apply မလုပ်ရ** — ဒါက Terraform ရဲ့ ရွှေစည်းကမ်း။ အထူးသဖြင့် destroy/replace ပါရင် ဘာကြောင့်လဲ နားလည်မှ ဆက်လုပ်ပါ။",
+        "**`terraform apply`** က plan ကို ပြပြီး `yes` ရိုက်မှ တကယ် ဆောက်တယ်။ ဆောက်နေတုန်း resource တစ်ခုချင်း ပြီးသွားတာ ပြတယ်, နောက်ဆုံးမှာ output တွေ ပြတယ်။ Apply က တစ်ဝက်မှာ fail ရင် (ဥပမာ permission မရှိ) ဆောက်ပြီးသားတွေက state ထဲ မှတ်ပြီးသား ဖြစ်တယ် — ပြင်ပြီး apply ထပ်ရိုက်ရင် ကျန်တာပဲ ဆက်ဆောက်တယ်, အစက ပြန်မစဘူး။ ဒါက declarative ရဲ့ အားသာချက်ပဲ။",
+        "**ပြင်ဆင်မှု လုပ်ပုံ** — code မှာ instance_type ကို t3.micro ကနေ t3.small ပြောင်းပြီး plan ရိုက်ရင် `~` နဲ့ ဘာပြောင်းမလဲ ပြမယ်။ တချို့ ပြောင်းလဲမှုက replace လိုတယ် (ဥပမာ AMI ပြောင်းရင် server အသစ် ဆောက်ပြီး အဟောင်း ဖျက်တယ် — downtime ရှိနိုင်တယ်)။ Plan output မှာ `# forces replacement` လို့ ရေးထားရင် သတိထားဖတ်ပါ။ Production မှာ replace က အန္တရာယ်ရှိတဲ့ အပြောင်းအလဲပဲ။",
+        "**`terraform destroy`** က ဆောက်ထားသမျှ အကုန် ဖျက်တယ် — plan လိုပဲ ဘာဖျက်မလဲ အရင်ပြပြီး `yes` တောင်းတယ်။ Lab အဆုံးမှာ ဒါကို မဖြစ်မနေ ရိုက်ပါ။ Destroy ပြီးရင် console/billing မှာ ကျန်တာ ရှိလား စစ်ပါ။ သတိ: destroy က state ထဲမှာ ရှိတာပဲ ဖျက်တယ် — လက်နဲ့ ဆောက်ထားတာတွေကို မထိဘူး။",
+        "**အလုပ်လုပ်ပုံ အစဉ် (workflow)** — code ပြင် → `terraform fmt` → `terraform validate` → `terraform plan` (သေချာဖတ်) → `terraform apply` → စစ်ဆေး → Git commit။ ဒီအစဉ်ကို အပတ်တိုင်း လိုက်ပါ။ Plan output ကို PR မှာ ကပ်ပြတာက အဖွဲ့နဲ့ အလုပ်လုပ်တဲ့ ပုံစံပဲ — reviewer က ဘာပြောင်းမလဲ မြင်ရတယ်။"
+      ],
+      "realLife": "Real life case — engineer တစ်ယောက် plan ကို မဖတ်ဘဲ apply လုပ်လိုက်တာ, code မှာ AMI ပြောင်းထားမိလို့ production DB server က replace ဖြစ်ပြီး downtime ဖြစ်သွားတယ်။ Plan မှာ `-/+` နဲ့ forces replacement လို့ ရှင်းရှင်း ပြထားခဲ့တာ။ Plan ဖတ်တာက တစ်မိနစ်, downtime က နာရီနဲ့ချီ — ဘယ်ဟာ ရွေးမလဲ ရှင်းပါတယ်။",
+      "commands": [
+        {
+          "cmd": "terraform plan",
+          "explain": "Apply လုပ်ရင် ဘာဖြစ်မလဲ ကြိုကြည့်တယ် — ဘာမှ မဆောက်/မဖျက်ဘူး။ Expected output: `+`/`~`/`-` သင်္ကေတတွေနဲ့ နောက်ဆုံးမှာ `Plan: X to add, Y to change, Z to destroy.`။ Common failure: credential မရှိရင် AWS error ပြမယ် — `aws configure` စစ်ပါ။ Destroy ပါလာရင် ဘာကြောင့်လဲ မသိဘဲ apply မလုပ်ပါနဲ့။",
+          "parts": [
+            {
+              "text": "terraform plan",
+              "label": "ဘာဖြစ်မလဲ ကြိုပြပါ (လုံခြုံ)"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform apply",
+          "explain": "Plan ပြပြီး yes ရိုက်မှ တကယ် ဆောက်တယ်။ Expected output: resource တွေ ဆောက်နေတာ တစ်ခုချင်း ပြပြီး `Apply complete! Resources: X added...` နဲ့ output တွေ။ Common failure: `yes` အစား Enter ပဲ နှိပ်ရင် cancel ဖြစ်တယ် (လုံခြုံရေးအတွက်)။ တစ်ဝက် fail ရင် ပြင်ပြီး apply ထပ်ရိုက်ပါ — ကျန်တာပဲ ဆက်လုပ်တယ်။",
+          "parts": [
+            {
+              "text": "terraform apply",
+              "label": "Plan အတိုင်း တကယ် ဆောက်ပါ (yes လို)"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform output",
+          "explain": "Output block တွေရဲ့ တန်ဖိုး ပြတယ် (ဥပမာ server IP)။ Expected output: `server_ip = \"203.0.113.10\"` လိုမျိုး (IP က ဥပမာ)။ Common failure: output block မရေးထားရင် ဘာမှ မပြဘူး။ Sensitive output ကို ဒီ command နဲ့ သီးခြား တောင်းမှ ပြတယ်။",
+          "parts": [
+            {
+              "text": "terraform output",
+              "label": "Output တန်ဖိုးတွေ ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform destroy",
+          "explain": "ဆောက်ထားသမျှ အကုန် ဖျက်တယ် — ဘာဖျက်မလဲ အရင်ပြပြီး yes တောင်းတယ်။ Expected output: `Destroy complete! Resources: X destroyed.`။ Lab အဆုံးမှာ မဖြစ်မနေ ရိုက်ပြီး console မှာ ကျန်တာ စစ်ပါ။ Common failure: state ထဲ မရှိတဲ့ resource ကို မဖျက်ဘူး — လက်နဲ့ဆောက်ထားတာ ရှိရင် ကိုယ်တိုင် ဖျက်ပါ။",
+          "parts": [
+            {
+              "text": "terraform destroy",
+              "label": "အကုန်ဖျက်ပါ (yes လို)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Plan output မှာ `-/+` နဲ့ forces replacement တွေ့တယ်။ အဓိပ္ပာယ်က?",
+          "options": [
+            "ဘာမှ မဖြစ်ဘူး",
+            "Resource ကို ဖျက်ပြီး အသစ် ပြန်ဆောက်မယ် — downtime ရှိနိုင်တယ်, သတိထားဖတ်ရမယ်",
+            "နာမည်ပဲ ပြောင်းမယ်",
+            "Tag ပဲ ပြောင်းမယ်"
+          ],
+          "answer": 1,
+          "explain": "Replace က အန္တရာယ်အရှိဆုံး အပြောင်းအလဲ — production မှာ အထူးသတိထား။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Apply တစ်ဝက်မှာ fail သွားတယ်။ ဘာလုပ်ရမလဲ?",
+          "options": [
+            "အစက ပြန်စ",
+            "Error ပြင်ပြီး apply ထပ်ရိုက် — ဆောက်ပြီးသားက state မှာ ရှိပြီး ကျန်တာပဲ ဆက်လုပ်တယ်",
+            "State ဖျက်ပစ်",
+            "Destroy လုပ်ပစ်"
+          ],
+          "answer": 1,
+          "explain": "Declarative မို့ လိုတဲ့ ကွာခြားချက်ကိုပဲ ဆက်ပြင်တယ်။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Build a Server with Code",
+      "theory": [
+        "ဒီ lab မှာ VPC + subnet + security group + EC2 တစ်လုံးကို Terraform နဲ့ ဆောက်ပြီး, ပြင်ကြည့်ပြီး, destroy နဲ့ ဖျက်မယ်။ Cost warning: EC2 t3.micro က free tier မှာ ပါနိုင်ပေမယ့် ကျော်ရင် ကုန်တယ် — budget alert စစ်, lab ပြီးတာနဲ့ destroy လုပ်ပါ။ အဆင့်တိုင်းမှာ plan ကို ဖတ်ပါ — ဒါက ဒီအပတ်ရဲ့ အဓိက ကျွမ်းကျင်မှုပဲ။",
+        "**Step 1: Project ပြင်ဆင်။** `mkdir tf-lab && cd tf-lab && git init`။ `.gitignore` မှာ `.terraform/`, `*.tfstate*`, `*.tfvars` ထည့်။ `main.tf` မှာ terraform block (aws provider), provider block (region), VPC resource (`10.0.0.0/16`), public subnet (`10.0.1.0/24`), IGW + route, SG (SSH ကို ကိုယ့် IP ကနေပဲ — `203.0.113.10/32` က ဥပမာ, ကိုယ့် တကယ့် public IP သုံးပါ, 0.0.0.0/0 မဖွင့်ရ), EC2 (t3.micro, tag ပါ) ရေးပါ။ AMI ID ကို console ကနေ ကိုယ့် region အတွက် ရှာထည့်ပါ။",
+        "**Step 2: Init, fmt, validate, plan။** `terraform init` → `terraform fmt` → `terraform validate` → `terraform plan`။ Plan မှာ `Plan: 6 to add, 0 to change, 0 to destroy` လိုမျိုး မြင်ရမယ် (resource အရေအတွက် အတိအကျက ကိုယ့် code အပေါ် မူတည်တယ်)။ `+` တွေချည်းပဲ ဖြစ်ရမယ် — destroy ပါနေရင် တစ်ခုခု မှားနေပြီ။",
+        "**Step 3: Apply and verify.** `terraform apply`, yes ရိုက်။ Output မှာ server IP မြင်ရရင် SSH ဝင်ကြည့်ပါ (`ssh -i key.pem ec2-user@203.0.113.10` ပုံစံ — IP/key က ဥပမာ, key pair ကို code မှာ သတ်မှတ်ထားမှ ရမယ်, မသတ်မှတ်ထားရင် console မှာ instance run နေတာ စစ်ရုံနဲ့ လုံလောက်တယ်)။ `terraform state list` နဲ့ state ထဲက resource တွေ ကြည့်ပါ။",
+        "**Step 4: Change and destroy.** Tag တစ်ခု ပြင်ကြည့်ပြီး plan မှာ `~` မြင်ရတာ ကြည့်ပါ, apply လုပ်ပါ။ ပြီးရင် `terraform destroy` နဲ့ အကုန်ဖျက်ပြီး console မှာ ကျန်တာ မရှိတာ စစ်ပါ။ Code ကို Git commit + push လုပ်ပါ (state နဲ့ .terraform မပါတာ စစ်ပြီး)။ ဒီ lab က Week 24 လက်နဲ့ဆောက်ခဲ့တာကို code နဲ့ ပြန်လုပ်တာပဲ — ဘယ်ဟာ ပိုမြန်/ပိုစိတ်ချရလဲ ကိုယ်တိုင် နှိုင်းကြည့်ပါ။"
+      ],
+      "realLife": "Real life case — ဒီ lab ကို ပြီးသွားရင် \"server ဆောက်တာ\" က console နှိပ်တဲ့ အလုပ်ကနေ code ရေးတဲ့ အလုပ် ဖြစ်သွားပြီ။ နောက်အပတ်မှာ ဒီ code ကို module ပြောင်းပြီး dev/prod နှစ်ခု ဆောက်မယ်, state ကို S3 မှာ သိမ်းမယ် — အဖွဲ့နဲ့ အလုပ်လုပ်တဲ့ အဆင့်ကို တက်သွားမယ်။",
+      "commands": [
+        {
+          "cmd": "terraform init && terraform fmt && terraform validate",
+          "explain": "Lab Step 2 ရဲ့ ပြင်ဆင်မှု သုံးခု တစ်ခါတည်း (tf-lab folder ထဲမှာ)။ Expected output: init success, fmt က file နာမည် (ဒါမှမဟုတ် တိတ်), validate success။ Common failure: တစ်ခု� fail ရင် && ကြောင့် နောက်ဟာ မလုပ်ဘူး — error ကို အရင်ပြင်ပါ။",
+          "parts": [
+            {
+              "text": "terraform init",
+              "label": "Provider download"
+            },
+            {
+              "text": "terraform fmt",
+              "label": "Code စီ"
+            },
+            {
+              "text": "terraform validate",
+              "label": "Syntax စစ်"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform plan -out=lab.tfplan",
+          "explain": "Plan ကို file အဖြစ် သိမ်းတယ် — apply မှာ ဒီ plan အတိအကျကိုပဲ သုံးဖို့။ Expected output: plan အနှစ်ချုပ်နဲ့ file သိမ်းပြီးကြောင်း။ Common failure: plan file ကို Git ထဲ မထည့်ရ (secret ပါနိုင်တယ်) — .gitignore ထဲ ထည့်ပါ။",
+          "parts": [
+            {
+              "text": "terraform plan",
+              "label": "ကြိုကြည့်ပါ"
+            },
+            {
+              "text": "-out=lab.tfplan",
+              "label": "Plan ကို file သိမ်းပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "terraform apply lab.tfplan",
+          "explain": "သိမ်းထားတဲ့ plan အတိုင်း apply လုပ်တယ် — yes ထပ်မမေးဘူး (plan ကို အတည်ပြုပြီးသားမို့)။ Expected output: ဆောက်နေတာ ပြပြီး Apply complete + output တွေ။ ဒါက CI/CD မှာ သုံးတဲ့ ပုံစံပဲ (Week 30)။ Common failure: plan သိမ်းပြီးနောက် code ပြင်ထားရင် plan က ဟောင်းနေမယ် — plan အသစ် ပြန်လုပ်။",
+          "parts": [
+            {
+              "text": "terraform apply lab.tfplan",
+              "label": "သိမ်းထားတဲ့ plan အတိုင်း ဆောက်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "git add . && git commit -m \"week 25 terraform lab\" && git push",
+          "explain": "Code ကို Git ထဲ သိမ်းတယ်။ Expected output: commit + push success။ Push မလုပ်ခင် `git status` နဲ့ tfstate/.terraform မပါတာ စစ်ပါ — ပါသွားရင် .gitignore ပြင်ပြီး commit ကနေ ဖယ်ပါ။ Common failure: secret ပါသွားရင် key ကို rotate လုပ်ရမယ် (Week 28)။",
+          "parts": [
+            {
+              "text": "git add .",
+              "label": "File တွေ stage လုပ်ပါ"
+            },
+            {
+              "text": "git commit -m ...",
+              "label": "Snapshot သိမ်းပါ"
+            },
+            {
+              "text": "git push",
+              "label": "GitHub တင်ပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Lab SG မှာ SSH ကို ဘယ်လို ဖွင့်သင့်လဲ?",
+          "options": [
+            "0.0.0.0/0 လူတိုင်း",
+            "ကိုယ့် public IP /32 ကနေပဲ",
+            "VPC CIDR တစ်ခုလုံး",
+            "မဖွင့်ရဘူး"
+          ],
+          "answer": 1,
+          "explain": "SSH ကို လူတိုင်းဖွင့်ထားတာက brute-force ဖိတ်ခေါ်တာပဲ (Week 12)။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Destroy ပြီးနောက် လုပ်ရမယ့် စစ်ဆေးချက်က?",
+          "options": [
+            "ဘာမှ မလို",
+            "Console/billing မှာ ကျန်နေတဲ့ resource ရှိလား စစ်",
+            "State ဖျက်",
+            "Code ဖျက်"
+          ],
+          "answer": 1,
+          "explain": "State ထဲ မရှိတာ ကျန်နေနိုင်တယ် — bill ကို အမြဲ စစ်ပါ။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Terraform version စစ်တဲ့ command",
+      "expected": "terraform version",
+      "hint": "terraform + version"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Provider download လုပ်ပြီး project စတင်တဲ့ command",
+      "expected": "terraform init",
+      "hint": "init"
+    },
+    {
+      "id": "tp3",
+      "prompt": "Config syntax စစ်တဲ့ command (cloud မထိ)",
+      "expected": "terraform validate",
+      "hint": "validate"
+    },
+    {
+      "id": "tp4",
+      "prompt": "ဘာဖြစ်မလဲ ကြိုကြည့်တဲ့ command (လုံခြုံ)",
+      "expected": "terraform plan",
+      "hint": "plan"
+    },
+    {
+      "id": "tp5",
+      "prompt": "တကယ် ဆောက်တဲ့ command (yes တောင်းတယ်)",
+      "expected": "terraform apply",
+      "hint": "apply"
+    },
+    {
+      "id": "tp6",
+      "prompt": "ဆောက်ထားသမျှ အကုန် ဖျက်တဲ့ command",
+      "expected": "terraform destroy",
+      "hint": "destroy"
+    },
+    {
+      "id": "tp7",
+      "prompt": "State ထဲက resource စာရင်း ပြတဲ့ command",
+      "expected": "terraform state list",
+      "hint": "state list"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "iac-explained",
+      "label": "IaC ဘာကြောင့် လိုလဲ, declarative ဆိုတာ ဘာလဲ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "installed",
+      "label": "ကိုယ့် computer မှာ Terraform install လုပ်ပြီး version စစ်ပြီးပြီ"
+    },
+    {
+      "id": "credentials-safe",
+      "label": "AWS credential ကို aws configure နဲ့ ထားပြီး code/Git ထဲ မထည့်တာ သိပြီ"
+    },
+    {
+      "id": "first-config",
+      "label": "main.tf မှာ provider + resource ရေးတတ်ပြီ, .gitignore ဆောက်ပြီးပြီ"
+    },
+    {
+      "id": "plan-read",
+      "label": "Plan output ကို +/~/-/−/+ သင်္ကေတတွေနဲ့ ဖတ်တတ်ပြီ"
+    },
+    {
+      "id": "state-understood",
+      "label": "State file က ဘာလဲ, ဘာကြောင့် မဖျက်ရ/ Git မထည့်ရလဲ သိပြီ"
+    },
+    {
+      "id": "lab-done",
+      "label": "Lab: VPC+EC2 ကို code နဲ့ ဆောက်, ပြင်, destroy လုပ်ပြီးပြီ, bill စစ်ပြီးပြီ"
+    },
+    {
+      "id": "committed",
+      "label": "Terraform code ကို Git commit + push ပြီးပြီ (state မပါ)"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: လက်နဲ့ ပြင်ထားတဲ့ config တွေ ဘယ်သူမှ မမှတ်မိတော့ဘူး။ IaC က ဘယ်လို ကူညီမလဲ?",
+      "guide": "Infrastructure က code ဖြစ်သွားရင် Git history မှာ ဘယ်သူ ဘာပြင်ခဲ့လဲ မြင်ရတယ်, PR မှာ review လုပ်လို့ရတယ်, environment တိုင်း ပုံစံတူ ဆောက်လို့ရတယ်, ပျက်ရင် code ကနေ ပြန်ဆောက်လို့ရတယ် ဆိုတဲ့ အချက်တွေကို ဥပမာနဲ့ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: plan မှာ production DB က `-/+` forces replacement ပြနေတယ်။ ဘာလုပ်မလဲ?",
+      "guide": "Apply မလုပ်ဘဲ ဘာကြောင့် replace လိုလဲ code diff ကို စစ်ပါ။ Downtime နဲ့ data ဆုံးရှုံးမှု အန္တရာယ်ကို စဉ်းစားပါ။ ပြောင်းလဲမှုကို ခွဲလုပ်လို့ရလား, maintenance window လိုလား, backup ရှိလား စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: access key ကို main.tf ထဲ ရေးပြီး GitHub public repo တင်မိသွားတယ်။ အခု ဘာလုပ်ရမလဲ?",
+      "guide": "Key ကို ချက်ချင်း deactivate/delete လုပ်ပြီး အသစ်ထုတ်ပါ (rotate)။ Bill နဲ့ CloudTrail မှာ မသိတဲ့ resource ရှိလား စစ်ပါ။ Code ကနေ key ဖယ်ပြီး credential store သုံးပါ။ Git history ထဲမှာလည်း ကျန်နေတတ်တာ သတိရပါ။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-25-study.pdf",
+      "title": "Week 25 Study PDF — Terraform Intro (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 25 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

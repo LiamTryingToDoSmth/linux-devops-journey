@@ -1,0 +1,600 @@
+{
+  "week": 27,
+  "title": "Ansible — Configure Many Servers",
+  "intro": "ဒီအပတ်မှာ server အများကြီးကို တစ်ပုံစံတည်း အလိုအလျောက် configure လုပ်တဲ့ Ansible ကို သင်မယ်။ Terraform က server ဆောက်တယ်၊ Ansible က server ထဲမှာ ပြင်တယ်။ Week 12 hardening checklist ကို playbook ပြောင်းပြီး lab server နှစ်လုံးမှာ run မယ်။ အပတ်ကုန်ရင် inventory/playbook ရေးတတ်၊ idempotency ရှင်းပြတတ်၊ server အများကြီးကို တစ်ပြိုင်နက် လုံခြုံစွာ ပြင်တတ်ရမယ်။ Lab server မှာပဲ စမ်းပါ — production မှာ hardening playbook ကို ပထမဆုံး မစမ်းရ၊ lockout သတိထားပါ။",
+  "modules": [
+    {
+      "id": "m1-ansible-basics",
+      "title": "Module 1 — Ansible Basics: Inventory and Playbook",
+      "theory": [
+        "**Ansible** က server အများကြီးကို တစ်ပုံစံတည်း configure လုပ်ပေးတဲ့ tool ပဲ။ Terraform (Week 25–26) က server ဆောက်တယ်, Ansible က ဆောက်ပြီးသား server ထဲမှာ package တင်, config ပြင်, service စတဲ့ အလုပ်တွေ လုပ်တယ်။ ဥပမာ server ၂၀ လုံးမှာ nginx တင်ပြီး config တူအောင် ထားချင်ရင် တစ်လုံးချင်း SSH ဝင်ပြင်မယ့်အစား playbook တစ်ခု ရေးပြီး တစ်ခါတည်း run လိုက်ရုံပဲ။",
+        "**Agentless** — Ansible ရဲ့ အားသာချက်အကြီးဆုံး။ Server တွေမှာ agent software တင်ထားစရာမလိုဘူး, **SSH ကနေပဲ** အလုပ်လုပ်တယ်။ Control node (ကိုယ့် computer ဒါမှမဟုတ် lab server တစ်လုံး) မှာ Ansible တင်ထားပြီး target server တွေဆီ SSH ဝင်ပြီး command တွေ run ပေးတယ်။ SSH key ချိတ်ထားပြီးသားဆိုရင် (Week 1) အဆင်သင့်ပဲ။ Target မှာ Python ရှိဖို့တော့ လိုတယ် — Ubuntu server တွေမှာ default ပါပြီးသား။",
+        "**Inventory** က server စာရင်း file ပဲ — ဘယ် server တွေကို စီမံမလဲ, ဘယ်လို အုပ်စုခွဲမလဲ ရေးထားတယ်။ ဥပမာ `[web]` အုပ်စုအောက်မှာ web1, web2; `[db]` အောက်မှာ db1။ Server တစ်ခုချင်းအတွက် `ansible_host=203.0.113.10 ansible_user=ubuntu` လို အချက်အလက် ထည့်လို့ရတယ် (IP က ဥပမာ)။ Inventory ကို Git ထဲ ထားလို့ရတယ် ဒါပေမယ့် password/secret မထည့်ရ — SSH key သုံးပါ။",
+        "**Playbook** က လုပ်ရမယ့်အလုပ် စာရင်း — YAML file နဲ့ ရေးတယ်။ ဖွဲ့စည်းပုံ: play တစ်ခုမှာ `hosts:` (ဘယ်အုပ်စုကို), `become: true` (sudo သုံးမလား), `tasks:` (အလုပ်စာရင်း) ပါတယ်။ Task တစ်ခုချင်းမှာ နာမည်နဲ့ **module** တစ်ခုပါတယ် — module ဆိုတာ Ansible ရဲ့ အလုပ်လုပ်တဲ့ အပိုင်း (apt module က package တင်, copy module က file ကူး, service module က service ထိန်း)။ Bash script နဲ့ ကွာတာက task တွေက declarative ဆန်တယ် — \"nginx တင်ထားရမယ်\" လို့ ပြောတာ, \"apt install ရိုက်\" လို့ မဟုတ်ဘူး။",
+        "**Install အဆင့်** — Ansible က Linux/macOS မှာ အကောင်းဆုံး အလုပ်လုပ်တယ်။ Windows မှာဆိုရင် WSL (Windows Subsystem for Linux) ထဲမှာ ဒါမှမဟုတ် lab server ပေါ်မှာ တင်ပါ။ Ubuntu မှာ: `sudo apt update && sudo apt install ansible -y`။ ပြီးရင် `ansible --version` နဲ့ စစ်ပါ။ ဒီအပတ် lab အတွက် lab server နှစ်လုံး လိုတယ် — $1 lab VPS နှစ်လုံး ဒါမှမဟုတ် တစ်လုံးကို control, တစ်လုံးကို target အဖြစ် သုံးလို့ရတယ်။ Production server မှာ လုံးဝ မစမ်းရ။"
+      ],
+      "realLife": "Real life case — server ၂၀ လုံးမှာ security patch တင်ရမယ်။ လက်နဲ့ဝင်ပြင်ရင် တစ်လုံးချင်း မိနစ်များစွာ ကြာပြီး တစ်လုံးမေ့ကျန်တတ်တယ်။ Ansible playbook နဲ့ဆိုရင် တစ်ခါ run ရုံနဲ့ ၂၀ လုံးလုံး ပြီးပြီး ဘယ်အလုံး fail လဲ report မှာ မြင်ရတယ်။ Exam case ရဲ့ အဖြေက ဒါပဲ။",
+      "commands": [
+        {
+          "cmd": "sudo apt update && sudo apt install ansible -y",
+          "explain": "Ansible ကို control node (lab server ဒါမှမဟုတ် WSL) မှာ တင်တယ်။ Expected output: package install ပြီးတဲ့ စာကြောင်းတွေ။ Common failure: Windows PowerShell မှာ တိုက်ရိုက် တင်လို့မရဘူး — WSL ဒါမှမဟုတ် lab server သုံးပါ။ Root အဖြစ် ဝင်ထားရင် sudo မလိုဘူး။",
+          "parts": [
+            {
+              "text": "sudo apt update",
+              "label": "Package စာရင်း update"
+            },
+            {
+              "text": "apt install ansible -y",
+              "label": "Ansible တင်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible --version",
+          "explain": "Ansible version စစ်တယ်။ Expected output: `ansible [core 2.x.x]` လိုမျိုး version အချက်အလက်။ Common failure: command not found ဆိုရင် install မပြီးသေး ဒါမှမဟုတ် terminal အသစ် ဖွင့်ဖို့ လိုတယ်။",
+          "parts": [
+            {
+              "text": "ansible --version",
+              "label": "Version ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible -i inventory.ini all -m ping",
+          "explain": "Inventory ထဲက server အကုန်ကို Ansible ping စမ်းတယ် — SSH ဝင်လို့ရလား, Python ရှိလား စစ်တာ (ICMP ping မဟုတ်ဘူး)။ Expected output: server တစ်ခုချင်းအတွက် `\"ping\": \"pong\"` နဲ့ SUCCESS။ Common failure: UNREACHABLE ဆိုရင် SSH key/IP/user စစ်ပါ — အရင် လက်နဲ့ `ssh` ဝင်ကြည့်ပါ, လက်နဲ့ မရရင် Ansible လည်း မရဘူး။",
+          "parts": [
+            {
+              "text": "ansible -i inventory.ini",
+              "label": "Inventory file သုံးပါ"
+            },
+            {
+              "text": "all",
+              "label": "Server အကုန်"
+            },
+            {
+              "text": "-m ping",
+              "label": "Ping module သုံးပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-inventory -i inventory.ini --list",
+          "explain": "Inventory ကို Ansible ဖတ်ပုံ ပြတယ် — အုပ်စုနဲ့ server တွေ မှန်လား စစ်ဖို့။ Expected output: JSON ပုံစံ အုပ်စုစာရင်း။ Common failure: YAML/INI syntax မှားရင် parse error ပြမယ် — indent နဲ့ bracket စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ansible-inventory",
+              "label": "Inventory စစ်တဲ့ tool"
+            },
+            {
+              "text": "--list",
+              "label": "အကုန် စာရင်းပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Ansible က agentless ဆိုတာ ဘာအဓိပ္ပာယ်လဲ?",
+          "options": [
+            "အခမဲ့ ဖြစ်တာ",
+            "Target server မှာ agent တင်စရာမလိုဘဲ SSH ကနေပဲ အလုပ်လုပ်တာ",
+            "Internet မလိုတာ",
+            "Password မလိုတာ"
+          ],
+          "answer": 1,
+          "explain": "SSH key ရှိရင် အဆင်သင့် — ဒါက Ansible ရဲ့ အားသာချက်။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Inventory နဲ့ playbook ကွာခြားချက်က?",
+          "options": [
+            "အတူတူပဲ",
+            "Inventory = server စာရင်း, playbook = လုပ်ရမယ့်အလုပ် စာရင်း",
+            "Inventory = အလုပ်, playbook = server",
+            "နှစ်ခုလုံး YAML"
+          ],
+          "answer": 1,
+          "explain": "ဘယ်သူတွေကို (inventory) ဘာလုပ်မလဲ (playbook) ခွဲထားတာ။"
+        },
+        {
+          "id": "m1q3",
+          "question": "ansible ping က fail ဖြစ်တယ်။ ပထမဆုံး စစ်ရမှာက?",
+          "options": [
+            "Playbook",
+            "လက်နဲ့ SSH ဝင်လို့ရလား (key/IP/user)",
+            "Ansible version",
+            "Git"
+          ],
+          "answer": 1,
+          "explain": "လက်နဲ့ SSH မရရင် Ansible လည်း မရဘူး — အခြေခံက အရင်။"
+        }
+      ]
+    },
+    {
+      "id": "m2-tasks-and-modules",
+      "title": "Module 2 — Tasks and Modules in Practice",
+      "theory": [
+        "**အသုံးအများဆုံး module တွေ** — `apt` (package တင်/ဖျက်), `copy` (file ကူး), `template` (variable ပါတဲ့ config file ဆောက်), `service`/`systemd` (service စတင်/ရပ်/enable), `user` (user ဆောက်), `file` (folder ဆောက်, permission ပြင်), `lineinfile` (file ထဲက စာကြောင်း တစ်ကြောင်း ပြင်), `ufw` (firewall rule)။ Module တိုင်းမှာ `state` parameter ရှိတတ်တယ် — `state: present` (ရှိရမယ်), `state: absent` (မရှိရဘူး), `state: latest` (အသစ်ဆုံး)။ ဒီ state အတွေးအခေါ်က declarative ပဲ — Terraform လိုပဲ လိုချင်တဲ့ အခြေအနေကို ပြောတာ။",
+        "**YAML သတိထားစရာတွေ** — Ansible playbook က YAML မို့ **indent က အရေးကြီးတယ်** (space နဲ့ indent လုပ်, tab မသုံးရ)။ စာကြောင်း အစမှာ `-` က list item, `key: value` က dictionary။ Colon နောက်မှာ space တစ်ခု လိုတယ်။ YAML error က beginner တွေ အဖြစ်အများဆုံး ပြဿနာ — error message မှာ line နံပါတ် ပြတယ်, အဲဒီ line ရဲ့ indent ကို အရင်စစ်ပါ။ VS Code လို editor က YAML indent ကို မြင်သာအောင် ပြပေးတယ်။",
+        "**Variable နဲ့ facts** — Playbook ထဲမှာ `vars:` နဲ့ variable သတ်မှတ်ပြီး `{{ variable_name }}` လို့ သုံးတယ်။ Ansible က target server အကြောင်း အချက်အလက် (**facts**) ကို အလိုအလျောက် စုပေးတယ် — OS version, IP address, hostname စသဖြင့်, `ansible_facts` ထဲမှာ ရှိတယ်။ ဥပမာ config file ထဲမှာ server hostname ကို အလိုအလျောက် ထည့်ချင်ရင် fact ကို သုံးတယ်။ Template file (`.j2`, Jinja2) က variable/fact တွေကို file ထဲ ဖြည့်ပေးတယ် — server တစ်ခုချင်းအတွက် config မတူတာ ဒီလိုလုပ်တယ်။",
+        "**Handler** — config ပြင်ပြီးရင် service ကို restart လုပ်ဖို့ လိုတတ်တယ် ဒါပေမယ့် config မပြောင်းရင် restart မလုပ်ချင်ဘူး။ Handler က ဒါကို ဖြေရှင်းတယ်: task က `notify: Restart nginx` လို့ ပြောထားရင် အဲဒီ task က **ပြောင်းလဲမှု ရှိမှသာ** handler ကို ခေါ်တယ်, play အဆုံးမှာ တစ်ခါပဲ run တယ်။ Config file ၃ ခု ပြင်ရင်တောင် nginx restart က တစ်ခါပဲ ဖြစ်တယ်။ ဒါက idempotency (နောက် module) နဲ့ ဆက်စပ်တယ်။",
+        "**Ad-hoc command** — playbook မရေးဘဲ တစ်ခါသုံး command ကို server အများကြီးမှာ run လို့ရတယ်: `ansible -i inventory.ini web -a \"uptime\"` လိုမျိုး။ စစ်ဆေးဖို့ အမြန်သုံးလို့ကောင်းတယ် ဒါပေမယ့် ထပ်ခါလုပ်ရမယ့် အလုပ်ဆိုရင် playbook ရေးပါ — ad-hoc က မှတ်တမ်းမကျန်ဘူး, Git ထဲ မရှိဘူး။"
+      ],
+      "realLife": "Real life case — nginx config ကို server ၁၀ လုံးမှာ ပြင်ရတယ်။ Copy module + handler နဲ့ playbook run လိုက်တော့ config ပြောင်းတဲ့ server တွေမှာပဲ nginx restart ဖြစ်ပြီး မပြောင်းတဲ့ server တွေက မထိခိုက်ဘူး။ လက်နဲ့လုပ်ရင် အကုန် restart လုပ်မိပြီး မလိုအပ်တဲ့ downtime ဖြစ်မှာ။",
+      "commands": [
+        {
+          "cmd": "ansible -i inventory.ini web -a \"uptime\"",
+          "explain": "Web အုပ်စုထဲက server အကုန်မှာ uptime ad-hoc run တယ်။ Expected output: server တစ်ခုချင်းရဲ့ uptime စာကြောင်း။ Common failure: အုပ်စုနာမည် မှားရင် \"no hosts matched\" သတိပေးမယ် — inventory စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ansible -i inventory.ini",
+              "label": "Inventory သုံးပါ"
+            },
+            {
+              "text": "web",
+              "label": "Web အုပ်စုကိုပဲ"
+            },
+            {
+              "text": "-a \"uptime\"",
+              "label": "Command run ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini site.yml --check",
+          "explain": "Playbook ကို dry-run လုပ်တယ် — ဘာပြောင်းမလဲ ပြရုံပဲ, တကယ် မပြင်ဘူး။ Expected output: task တစ်ခုချင်းရဲ့ ok/changed အခြေအနေ (ခန့်မှန်း)။ ဒါက Terraform plan လိုပဲ — apply မလုပ်ခင် အရင်ကြည့်တဲ့ အလေ့အကျင့်။ Common failure: တချို့ module က check mode မှာ အတိအကျ မပြနိုင်ဘူး — အနီးစပ်ဆုံး လမ်းညွှန်အဖြစ် သုံးပါ။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "Playbook run ပါ"
+            },
+            {
+              "text": "--check",
+              "label": "Dry-run, တကယ် မပြင်ပါနဲ့"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini site.yml",
+          "explain": "Playbook ကို တကယ် run တယ်။ Expected output: PLAY, TASK တွေ တစ်ခုချင်း, နောက်ဆုံးမှာ PLAY RECAP (ok/changed/failed အရေအတွက် server တစ်ခုချင်း)။ Common failure: failed ရှိရင် အဲဒီ task ရဲ့ error message ကို ဖတ်ပါ — module parameter မှားတာ, permission မရှိတာ (become: true လိုတာ) အဖြစ်များတယ်။",
+          "parts": [
+            {
+              "text": "ansible-playbook -i inventory.ini",
+              "label": "Inventory နဲ့"
+            },
+            {
+              "text": "site.yml",
+              "label": "Playbook file"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-doc apt",
+          "explain": "Apt module ရဲ့ documentation ကို terminal မှာ ပြတယ် — parameter တွေနဲ့ ဥပမာတွေ။ Expected output: module အသေးစိတ် စာမျက်နှာ (q နဲ့ ထွက်)။ Common failure: module နာမည် မှားရင် မတွေ့ဘူးလို့ ပြမယ်။ Internet မရှိလည်း documentation က စက်ထဲမှာ ရှိတယ်။",
+          "parts": [
+            {
+              "text": "ansible-doc",
+              "label": "Module documentation ပြပါ"
+            },
+            {
+              "text": "apt",
+              "label": "Apt module"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "Handler က ဘယ်အချိန် run လဲ?",
+          "options": [
+            "Playbook စတိုင်း",
+            "Notify လုပ်တဲ့ task က ပြောင်းလဲမှု ရှိမှသာ, play အဆုံးမှာ တစ်ခါ",
+            "Task တိုင်းပြီးတိုင်း",
+            "ဘယ်တော့မှ မဟုတ်"
+          ],
+          "answer": 1,
+          "explain": "Config မပြောင်းရင် restart မလုပ်ဘူး — idempotency ရဲ့ အစိတ်အပိုင်း။"
+        },
+        {
+          "id": "m2q2",
+          "question": "YAML playbook error အဖြစ်အများဆုံး အကြောင်းက?",
+          "options": [
+            "Module နာမည်",
+            "Indent မှားတာ (tab သုံးတာ, space မညီတာ)",
+            "File နာမည်",
+            "SSH key"
+          ],
+          "answer": 1,
+          "explain": "YAML မှာ indent က structure ပဲ — error line ရဲ့ indent အရင်စစ်။"
+        },
+        {
+          "id": "m2q3",
+          "question": "--check mode က ဘာလုပ်လဲ?",
+          "options": [
+            "Syntax ပဲ စစ်",
+            "Dry-run — ဘာပြောင်းမလဲ ပြရုံပဲ တကယ် မပြင်",
+            "Server restart လုပ်",
+            "Inventory စစ်"
+          ],
+          "answer": 1,
+          "explain": "Terraform plan လိုပဲ — မပြင်ခင် အရင်ကြည့်။"
+        }
+      ]
+    },
+    {
+      "id": "m3-idempotency",
+      "title": "Module 3 — Idempotency: Run It Twice, Same Result",
+      "theory": [
+        "**Idempotency** ဆိုတာ playbook ကို နှစ်ခါ run လည်း ရလဒ် အတူတူဖြစ်ပြီး ဒုတိယအခါမှာ မလိုအပ်တဲ့ ပြောင်းလဲမှု မရှိတာပဲ။ ဥပမာ \"nginx တင်ထားရမယ်\" ဆိုတဲ့ task က ပထမအခါ တင်ပေးတယ် (changed), ဒုတိယအခါ တင်ပြီးသားမို့ ဘာမှ မလုပ်ဘူး (ok)။ ဒါက Ansible ရဲ့ အဓိက ဒီဇိုင်း အတွေးအခေါ်ပဲ — playbook ကို စိတ်ချလက်ချ ထပ်ခါထပ်ခါ run လို့ရတယ်, server က လိုချင်တဲ့ အခြေအနေဆီ အမြဲ ပြန်ရောက်တယ်။",
+        "**ဘာကြောင့် အရေးကြီးလဲ** — (၁) Playbook တစ်ဝက်မှာ fail ရင် ပြင်ပြီး ထပ်� run လို့ရတယ်, ပြီးသားအလုပ်တွေ ထပ်မဖြစ်ဘူး။ (၂) Server တစ်လုံး drift ဖြစ်သွားရင် (လက်နဲ့ ပြင်ထားတာ) playbook ထပ် run လိုက်ရင် ပုံမှန်ပြန်ဖြစ်တယ်။ (၃) Server အသစ်နဲ့ အဟောင်းကို playbook တစ်ခုတည်းနဲ့ တူအောင် ထားလို့ရတယ်။ PLAY RECAP မှာ ဒုတိယအခါ `changed=0` မြင်ရရင် idempotent ဖြစ်ပြီ ဆိုတဲ့ သက်သေပဲ။",
+        "**Idempotent မဖြစ်တဲ့ အလုပ်တွေ** — `command`/`shell` module နဲ့ တိုက်ရိုက် command ရိုက်ရင် Ansible က အဲဒီ command က ပြောင်းလဲမှု ရှိမရှိ မသိဘူး, အမြဲ changed လို့ ပြတယ်, ထပ် run တိုင်း ထပ်လုပ်တယ်။ ဥပမာ `shell: echo \"x\" >> file` က run တိုင်း စာကြောင်း ထပ်ထည့်တယ်။ ဒါကြောင့် **module ရှိရင် module သုံးပါ**, shell က နောက်ဆုံးနည်းလမ်းပဲ။ Shell သုံးရမယ်ဆိုရင် `creates:` (file ရှိပြီးရင် မလုပ်) ဒါမှမဟုတ် `changed_when:` နဲ့ idempotent ဖြစ်အောင် လုပ်ပါ။",
+        "**State အတွေးအခေါ်** — Idempotency က declarative ဖြစ်ခြင်းကနေ လာတယ်။ \"apt install nginx ရိုက်\" (imperative) က ထပ် run တိုင်း ထပ်ရိုက်တယ်။ \"nginx state: present ဖြစ်ရမယ်\" (declarative) က ရှိပြီးရင် ဘာမှ မလုပ်ဘူး။ Terraform မှာလည်း အတွေးအခေါ် အတူတူပဲ — လိုချင်တဲ့ အခြေအနေကို ပြောပြီး tool က ကွာခြားချက်ကိုပဲ ပြင်တယ်။ ဒါက DevOps တစ်ခုလုံးရဲ့ အဓိက အတွေးအခေါ်ပဲ။",
+        "**စမ်းသပ်ပုံ** — playbook ကို နှစ်ခါ ဆက်တိုက် run ပြီး ဒုတိယအခါ PLAY RECAP မှာ `changed=0` ဖြစ်လား ကြည့်ပါ။ Changed ရှိနေသေးရင် ဘယ် task လဲ ရှာပြီး module သုံးလို့ရလား, creates/changed_when လိုလား စဉ်းစားပါ။ ဒီစမ်းသပ်ချက်က playbook အရည်အသွေး စစ်တဲ့ အလွယ်ဆုံး နည်းလမ်းပဲ — interview မှာလည်း ပြောပြလို့ကောင်းတယ်။"
+      ],
+      "realLife": "Real life case — playbook ကို နေ့တိုင်း cron နဲ့ run ထားတဲ့ team တစ်ခုက server တွေရဲ့ config drift ကို အလိုအလျောက် ပြန်ပြင်နေတယ်။ တစ်ယောက်ယောက် လက်နဲ့ ပြင်လိုက်ရင် နောက်နေ့ playbook က ပုံမှန်ပြန်ဖြစ်အောင် လုပ်ပေးတယ်။ Idempotent မဖြစ်ရင် ဒီလို နေ့တိုင်း run လို့မရဘူး — ထပ် run တိုင်း ပျက်မှာ။",
+      "commands": [
+        {
+          "cmd": "ansible-playbook -i inventory.ini site.yml",
+          "explain": "Playbook ပထမအခါ run တယ် — changed တွေ မြင်ရမယ် (package တင်, config ဆောက်)။ Expected output: PLAY RECAP မှာ changed အရေအတွက် တစ်ခုခု။ Common failure: failed ရှိရင် error ဖတ်ပြီး ပြင်, ပြီးရင် ထပ် run — ပြီးသားတွေ ထပ်မဖြစ်ဘူး။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "Playbook run ပါ"
+            },
+            {
+              "text": "-i inventory.ini site.yml",
+              "label": "Inventory + playbook"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini site.yml",
+          "explain": "အတူတူ command ကို ဒုတိယအခါ run တယ် — idempotency စမ်းသပ်ချက်။ Expected output: PLAY RECAP မှာ `changed=0`, task အကုန် ok။ Changed ရှိနေသေးရင် အဲဒီ task က idempotent မဖြစ်တာ — shell/command သုံးထားလား စစ်ပါ။ Common failure: handler က ဒုတိယအခါမှာ run နေရင် config task က အမြဲ changed ပြနေတာ ဖြစ်နိုင်တယ်။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "ဒုတိယအခါ run ပါ (idempotency စမ်း)"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini site.yml --diff",
+          "explain": "ဘာတွေ ပြောင်းမလဲ အသေးစိတ် diff ပြတယ် (--check နဲ့ တွဲသုံးလို့ကောင်း)။ Expected output: file ပြောင်းလဲမှုတွေရဲ့ before/after စာကြောင်းတွေ။ Common failure: diff မှာ secret ပါနိုင်တယ် — output ကို မမျှပါနဲ့, log ထဲ မသိမ်းပါနဲ့။",
+          "parts": [
+            {
+              "text": "--diff",
+              "label": "ပြောင်းလဲမှု အသေးစိတ် ပြပါ"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "Idempotency ဆိုတာ ဘာလဲ?",
+          "options": [
+            "မြန်တာ",
+            "နှစ်ခါ run လည်း ရလဒ်တူပြီး ဒုတိယအခါ မလိုအပ်တဲ့ ပြောင်းလဲမှု မရှိတာ",
+            "Error မရှိတာ",
+            "SSH သုံးတာ"
+          ],
+          "answer": 1,
+          "explain": "PLAY RECAP မှာ ဒုတိယအခါ changed=0 က သက်သေပဲ။"
+        },
+        {
+          "id": "m3q2",
+          "question": "shell module ကို ဘာကြောင့် ရှောင်ရလဲ?",
+          "options": [
+            "နှေးလို့",
+            "Idempotent မဖြစ်တတ်ဘူး — run တိုင်း ထပ်လုပ်ပြီး အမြဲ changed ပြတယ်",
+            "Permission လိုလို့",
+            "YAML မဟုတ်လို့"
+          ],
+          "answer": 1,
+          "explain": "Module ရှိရင် module သုံး, shell က နောက်ဆုံးနည်းလမ်း။"
+        }
+      ]
+    },
+    {
+      "id": "m4-hardening-playbook",
+      "title": "Module 4 — Automate Hardening from Week 12",
+      "theory": [
+        "Week 12 မှာ fresh VPS ကို hardening checklist အတိုင်း လက်နဲ့ လုပ်ခဲ့တယ် — update, user ဆောက်, SSH key, password login ပိတ်, UFW, fail2ban။ ဒီအပတ်မှာ အဲဒီ checklist ကို **playbook ပြောင်း**မယ်။ အကျိုးက server အသစ်တိုင်း တစ်ပုံစံတည်း လုံခြုံတယ်, တစ်ခုမှ မေ့မကျန်ဘူး, checklist က code ဖြစ်သွားလို့ Git မှာ မှတ်တမ်းကျန်တယ်။ ဒါက roadmap ရဲ့ lab ပဲ။",
+        "**Playbook ဖွဲ့စည်းပုံ စဉ်းစားပုံ** — task တွေကို အစဉ်အတိုင်း စီပါ: (၁) apt update + upgrade, (၂) လိုတဲ့ package တွေ တင် (ufw, fail2ban), (၃) admin user ဆောက် + sudo group + SSH key တင် (authorized_key module), (၄) SSH config ပြင် (PasswordAuthentication no, PermitRootLogin prohibit-password) + handler နဲ့ sshd restart, (၅) UFW rule တွေ (SSH ဖွင့်, ကျန်တာ ပိတ်) + UFW enable, (၆) fail2ban enable + start။ အစဉ်က အရေးကြီးတယ် — SSH key မတင်ဘဲ password login ပိတ်လိုက်ရင် ကိုယ်တိုင် ဝင်မရတော့ဘူး (lockout)။",
+        "**Lockout အန္တရာယ်** — hardening playbook ရဲ့ အကြီးဆုံး အန္တရာယ်က ကိုယ့်ကိုယ်ကို ပိတ်မိတာ။ ကာကွယ်ပုံ: (၁) SSH key တင်ပြီးမှ password ပိတ်, (၂) UFW enable မလုပ်ခင် SSH port rule အရင်ထည့်, (၃) playbook run နေတုန်း ဒုတိယ SSH session တစ်ခု ဖွင့်ထားပြီး playbook ပြီးရင် session အသစ်နဲ့ ဝင်လို့ရလား စစ်, (၄) lab server မှာပဲ အရင်စမ်း။ Production မှာ hardening playbook ကို ပထမဆုံး run တာ လုံးဝ မလုပ်ရ။",
+        "**Variable နဲ့ ခွဲထားပါ** — admin username, SSH port, ဖွင့်မယ့် port တွေကို variable အဖြစ် ထားရင် server အမျိုးအစားအလိုက် ပြောင်းသုံးလို့ရတယ်။ SSH public key ကို file ကနေ ဖတ်ပြီး တင်ပါ (`lookup('file', '~/.ssh/id_ed25519.pub')`) — public key က မျှဝေလို့ရတယ်, private key ကိုတော့ playbook/Git ထဲ လုံးဝ မထည့်ရ။",
+        "**Role အဖြစ် ထုပ်ခြင်း (အဆင့်မြင့်)** — playbook ကြီးလာရင် **role** အဖြစ် ခွဲထုပ်လို့ရတယ် (tasks, handlers, templates, defaults ကို folder တစ်ခုထဲ)။ `ansible-galaxy init hardening` နဲ့ role skeleton ဆောက်လို့ရတယ်။ အခုအပတ်မှာ playbook တစ်ခုတည်းနဲ့ လုံလောက်တယ် ဒါပေမယ့် role ဆိုတဲ့ အတွေးအခေါ်ကို သိထားပါ — Terraform module နဲ့ အတွေးအခေါ် တူတယ်, ပြန်သုံးလို့ရတဲ့ အထုပ်။"
+      ],
+      "realLife": "Real life case — server အသစ်တိုင်းကို လက်နဲ့ harden လုပ်တဲ့ team က တစ်ခါမှာ fail2ban တင်ဖို့ မေ့သွားပြီး အဲဒီ server ကို brute-force တိုက်ခိုက်ခံရတယ်။ Playbook ပြောင်းပြီးနောက် server အသစ်တိုင်း checklist အကုန် အလိုအလျောက် ပြီးတယ်, မေ့စရာ မရှိတော့ဘူး။ Automation ရဲ့ တန်ဖိုးက မြန်တာထက် **မေ့မကျန်တာ**ပဲ။",
+      "commands": [
+        {
+          "cmd": "ansible-galaxy init hardening",
+          "explain": "Hardening role skeleton ဆောက်တယ် (folder ဖွဲ့စည်းပုံ အသင့်ရတယ်)။ Expected output: `hardening was created successfully`။ Common failure: folder ရှိပြီးသားဆိုရင် error — နာမည်ပြောင်း ဒါမှမဟုတ် ရှိပြီးသား folder ထဲ ကြည့်ပါ။ Role မသုံးချင်ရင် playbook တစ်ခုတည်းနဲ့လည်း ရတယ်။",
+          "parts": [
+            {
+              "text": "ansible-galaxy init",
+              "label": "Role skeleton ဆောက်ပါ"
+            },
+            {
+              "text": "hardening",
+              "label": "Role နာမည်"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml --check --diff",
+          "explain": "Hardening playbook ကို dry-run + diff နဲ့ အရင်ကြည့်တယ် — ဘာတွေ ပြောင်းမလဲ အသေးစိတ် မြင်ရတယ်။ Expected output: task တွေရဲ့ ခန့်မှန်း changed နဲ့ file diff တွေ။ SSH config diff ကို အထူးသတိထားဖတ်ပါ — lockout ဖြစ်နိုင်တဲ့ ပြောင်းလဲမှု ပါလား စစ်ပါ။ Common failure: check mode မှာ တချို့ task က skip ဖြစ်တတ်တယ်။",
+          "parts": [
+            {
+              "text": "--check",
+              "label": "Dry-run"
+            },
+            {
+              "text": "--diff",
+              "label": "ပြောင်းလဲမှု အသေးစိတ် ပြပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml --limit lab1",
+          "explain": "Playbook ကို lab1 တစ်လုံးတည်းမှာပဲ အရင် run တယ် — အကုန်လုံးမှာ တစ်ခါတည်း မလုပ်ဘဲ တစ်လုံးစမ်းတာ။ Expected output: lab1 အတွက်ပဲ PLAY RECAP။ ပြီးရင် SSH session အသစ်နဲ့ ဝင်လို့ရလား စစ်ပြီးမှ ကျန်တဲ့ server တွေမှာ run ပါ။ Common failure: limit နာမည် မှားရင် host မတွေ့ဘူး။",
+          "parts": [
+            {
+              "text": "--limit lab1",
+              "label": "Lab1 တစ်လုံးတည်းကိုပဲ ကန့်သတ်ပါ"
+            }
+          ]
+        },
+        {
+          "cmd": "ssh -i ~/.ssh/id_ed25519 admin@203.0.113.10",
+          "explain": "Hardening ပြီးနောက် SSH key နဲ့ ဝင်လို့ရလား စစ်တယ် (user/IP က ဥပမာ — ကိုယ့် lab တန်ဖိုး သုံးပါ)။ Expected output: password မမေးဘဲ ဝင်သွားတယ်။ Common failure: Permission denied ဆိုရင် key တင်တာ ဒါမှမဟုတ် permission (700/600) စစ်ပါ — ဖွင့်ထားတဲ့ ဒုတိယ session ကနေ ပြင်ပါ, အဲဒီ session ကို မပိတ်ပါနဲ့။",
+          "parts": [
+            {
+              "text": "ssh -i ~/.ssh/id_ed25519",
+              "label": "Private key နဲ့ ဝင်ပါ"
+            },
+            {
+              "text": "admin@203.0.113.10",
+              "label": "User@server (ဥပမာ)"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Hardening playbook မှာ အစဉ်အရေးကြီးဆုံး စည်းကမ်းက?",
+          "options": [
+            "Update အရင်",
+            "SSH key တင်ပြီးမှ password login ပိတ်, UFW SSH rule ထည့်ပြီးမှ enable — lockout မဖြစ်အောင်",
+            "Fail2ban အရင်",
+            "User အရင်"
+          ],
+          "answer": 1,
+          "explain": "အစဉ်မှားရင် ကိုယ့်ကိုယ်ကို ပိတ်မိမယ်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "Playbook ကို server အများကြီးမှာ run မလုပ်ခင် လုပ်သင့်တာက?",
+          "options": [
+            "အကုန် တစ်ခါတည်း run",
+            "--check --diff နဲ့ ကြည့်, တစ်လုံးတည်း --limit နဲ့ စမ်း, SSH အသစ် ဝင်ရလား စစ်, ပြီးမှ ကျန်တာ",
+            "Production မှာ အရင်စမ်း",
+            "Backup မလို"
+          ],
+          "answer": 1,
+          "explain": "တစ်လုံးစမ်းပြီး အတည်ပြုမှ အများကြီးမှာ လုပ်တာ လုံခြုံတဲ့ ပုံစံ။"
+        }
+      ]
+    },
+    {
+      "id": "m5-guided-lab",
+      "title": "Module 5 — Guided Lab: Harden Two Lab Servers",
+      "theory": [
+        "ဒီ lab မှာ hardening playbook ရေးပြီး lab server နှစ်လုံးမှာ run မယ်, idempotency စမ်းမယ်။ လိုအပ်ချက်: lab server နှစ်လုံး ($1 VPS နှစ်လုံး ဒါမှမဟုတ် တစ်လုံးကို control + တစ်လုံးကို target — ဒါပေမယ့် နှစ်လုံး target ရရင် ပိုကောင်းတယ်), SSH key ချိတ်ပြီးသား, control node မှာ Ansible တင်ပြီးသား။ Production မှာ လုံးဝ မလုပ်ရ။",
+        "**Step 1: Inventory ဆောက်ပါ။** `inventory.ini` မှာ `[lab]` အုပ်စုအောက် lab1, lab2 ထည့်ပါ (IP/user က ကိုယ့် lab တန်ဖိုး, ဥပမာ IP မသုံးရ)။ `ansible -i inventory.ini all -m ping` နဲ့ နှစ်လုံးလုံး pong ပြန်လား စစ်ပါ။ မပြန်ရင် SSH ကို လက်နဲ့ အရင်ပြင်ပါ။",
+        "**Step 2: Playbook ရေးပါ။** `hardening.yml` မှာ Module 4 အစဉ်အတိုင်း task တွေ ရေးပါ: update, package (ufw/fail2ban), admin user + key, SSH config + handler, UFW, fail2ban။ Variable တွေ: admin_user, ssh_port။ YAML indent ကို သတိထားပါ။",
+        "**Step 3: Check, limit, run။** `--check --diff` နဲ့ အရင်ကြည့်, ပြီးရင် `--limit lab1` နဲ့ တစ်လုံးတည်း run, SSH session အသစ်နဲ့ ဝင်စစ်, ပြီးမှ နှစ်လုံးလုံး run ပါ။ PLAY RECAP ကို ဖတ်ပါ — failed ရှိရင် error ပြင်ပြီး ထပ် run ပါ။",
+        "**Step 4: Idempotency စမ်းပြီး commit လုပ်ပါ။** Playbook ကို ထပ် run ပြီး `changed=0` မြင်ရလား စစ်ပါ။ Changed ရှိနေရင် ဘယ် task လဲ ရှာပြင်ပါ။ ပြီးရင် inventory + playbook ကို Git commit + push လုပ်ပါ (secret/private key မပါတာ စစ်ပြီး)။ ဒီ playbook က နောက် server အသစ်တိုင်းအတွက် ကိုယ့် hardening စံပုံစံ ဖြစ်သွားပြီ။"
+      ],
+      "realLife": "Real life case — ဒီ lab ပြီးရင် server အသစ် ဆောက်တိုင်း hardening က playbook တစ်ခါ run ရုံပဲ ဖြစ်သွားမယ်။ Week 12 မှာ နာရီနဲ့ချီ လက်နဲ့လုပ်ခဲ့တာက မိနစ်ပိုင်း ဖြစ်သွားပြီး မေ့ကျန်စရာ မရှိတော့ဘူး။ ဒါက automation ရဲ့ တကယ့် တန်ဖိုးပဲ။",
+      "commands": [
+        {
+          "cmd": "ansible -i inventory.ini lab -m ping",
+          "explain": "Lab အုပ်စု နှစ်လုံးလုံး ချိတ်မိလား စစ်တယ်။ Expected output: နှစ်လုံးလုံး SUCCESS + pong။ Common failure: တစ်လုံး UNREACHABLE ဆိုရင် အဲဒီအလုံးရဲ့ SSH ကို လက်နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "text": "ansible -i inventory.ini",
+              "label": "Inventory"
+            },
+            {
+              "text": "lab",
+              "label": "Lab အုပ်စု"
+            },
+            {
+              "text": "-m ping",
+              "label": "Ping module"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml --limit lab1",
+          "explain": "Lab1 မှာပဲ အရင် run တယ်။ Expected output: task တွေ run ပြီး PLAY RECAP။ ပြီးရင် SSH အသစ်နဲ့ ဝင်စစ်ပါ။ Common failure: SSH config task ပြီးနောက် handler က sshd restart လုပ်တယ် — session ပြတ်သွားရင် အသစ်ပြန်ဝင်ပါ, key နဲ့ ရရမယ်။",
+          "parts": [
+            {
+              "text": "--limit lab1",
+              "label": "တစ်လုံးတည်း အရင်စမ်း"
+            }
+          ]
+        },
+        {
+          "cmd": "ansible-playbook -i inventory.ini hardening.yml",
+          "explain": "နှစ်လုံးလုံးမှာ run တယ် (lab1 စမ်းပြီးမှ)။ Expected output: နှစ်လုံးလုံး PLAY RECAP, failed=0။ Common failure: တစ်လုံး fail ရင် ကျန်တစ်လုံးက ဆက်လုပ်တယ် — fail တဲ့ အလုံးရဲ့ error ကို ပြင်ပြီး ထပ် run ပါ။",
+          "parts": [
+            {
+              "text": "ansible-playbook",
+              "label": "Playbook run"
+            },
+            {
+              "text": "hardening.yml",
+              "label": "Hardening playbook"
+            }
+          ]
+        },
+        {
+          "cmd": "git add . && git commit -m \"week 27 ansible hardening\" && git push",
+          "explain": "Inventory + playbook ကို commit လုပ်တယ်။ Expected output: push success။ Private key/secret မပါတာ `git status` နဲ့ စစ်ပါ။ Common failure: inventory မှာ password ရေးထားမိရင် ဖယ်ပြီး key သုံးပါ, history ထဲ ပါသွားရင် password ပြောင်းပါ။",
+          "parts": [
+            {
+              "text": "git add .",
+              "label": "Stage"
+            },
+            {
+              "text": "git commit -m ...",
+              "label": "Commit"
+            },
+            {
+              "text": "git push",
+              "label": "Push"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "Lab အစဉ် မှန်တာက?",
+          "options": [
+            "နှစ်လုံးလုံး တစ်ခါတည်း run",
+            "Ping စစ် → check/diff → lab1 limit → SSH စစ် → နှစ်လုံးလုံး → idempotency စမ်း",
+            "Production စမ်း → lab",
+            "Commit → run"
+          ],
+          "answer": 1,
+          "explain": "တစ်ဆင့်ချင်း အတည်ပြုသွားတဲ့ အစဉ်က lockout ကာကွယ်တယ်။"
+        },
+        {
+          "id": "m5q2",
+          "question": "ဒုတိယအခါ run မှာ changed=3 ပြနေတယ်။ အဓိပ္ပာယ်က?",
+          "options": [
+            "ပုံမှန်ပဲ",
+            "Task ၃ ခုက idempotent မဖြစ်သေးဘူး — ရှာပြီး ပြင်ရမယ်",
+            "Server ပျက်နေတယ်",
+            "Ansible bug"
+          ],
+          "answer": 1,
+          "explain": "changed=0 ဖြစ်မှ playbook အရည်အသွေး ပြည့်တယ်။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "Inventory ထဲက server အကုန် ping စမ်းတဲ့ command",
+      "expected": "ansible -i inventory.ini all -m ping",
+      "hint": "-m ping"
+    },
+    {
+      "id": "tp2",
+      "prompt": "Web အုပ်စုမှာ uptime ad-hoc run တဲ့ command",
+      "expected": "ansible -i inventory.ini web -a \"uptime\"",
+      "hint": "-a \"uptime\""
+    },
+    {
+      "id": "tp3",
+      "prompt": "Playbook dry-run command (site.yml)",
+      "expected": "ansible-playbook -i inventory.ini site.yml --check",
+      "hint": "--check"
+    },
+    {
+      "id": "tp4",
+      "prompt": "Playbook တကယ် run တဲ့ command (site.yml)",
+      "expected": "ansible-playbook -i inventory.ini site.yml",
+      "hint": "ansible-playbook + inventory + file"
+    },
+    {
+      "id": "tp5",
+      "prompt": "Apt module documentation ကြည့်တဲ့ command",
+      "expected": "ansible-doc apt",
+      "hint": "ansible-doc + module"
+    },
+    {
+      "id": "tp6",
+      "prompt": "Lab1 တစ်လုံးတည်းမှာပဲ playbook run တဲ့ command (hardening.yml)",
+      "expected": "ansible-playbook -i inventory.ini hardening.yml --limit lab1",
+      "hint": "--limit"
+    },
+    {
+      "id": "tp7",
+      "prompt": "Inventory ကို စာရင်းပြတဲ့ command",
+      "expected": "ansible-inventory -i inventory.ini --list",
+      "hint": "ansible-inventory --list"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "ansible-installed",
+      "label": "Control node မှာ Ansible တင်ပြီး version စစ်ပြီးပြီ"
+    },
+    {
+      "id": "inventory-built",
+      "label": "Lab server နှစ်လုံး inventory ဆောက်ပြီး ping pong ရပြီးပြီ"
+    },
+    {
+      "id": "playbook-written",
+      "label": "Hardening playbook ကို YAML မှန်မှန် ရေးတတ်ပြီ (module/handler ပါ)"
+    },
+    {
+      "id": "check-used",
+      "label": "--check --diff နဲ့ မပြင်ခင် အရင်ကြည့်တဲ့ အလေ့အကျင့် ရှိပြီ"
+    },
+    {
+      "id": "idempotent",
+      "label": "Playbook ဒုတိယအခါ changed=0 ဖြစ်အောင် လုပ်ပြီးပြီ"
+    },
+    {
+      "id": "lockout-safe",
+      "label": "SSH key အရင်, UFW rule အရင် ဆိုတဲ့ lockout ကာကွယ်အစဉ် သိပြီ"
+    },
+    {
+      "id": "lab-done",
+      "label": "Lab server နှစ်လုံးလုံး hardening playbook run ပြီးပြီ, SSH အသစ် ဝင်ရတာ စစ်ပြီးပြီ"
+    },
+    {
+      "id": "committed",
+      "label": "Inventory + playbook commit + push ပြီးပြီ (secret မပါ)"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: server ၂၀ လုံးမှာ package တစ်ခု update လုပ်ရမယ်။ လက်နဲ့ ဝင်မပြင်ဘဲ ဘယ်လိုလုပ်မလဲ?",
+      "guide": "Inventory မှာ server ၂၀ လုံး ထည့်, apt module နဲ့ playbook ရေး, --check နဲ့ အရင်ကြည့်, တစ်လုံး limit စမ်း, ပြီးမှ အကုန် run တဲ့ အစဉ် စဉ်းစားပါ။ Fail တဲ့ အလုံးကို report မှာ ဘယ်လို မြင်ရလဲ ထည့်ပြောပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: playbook run တိုင်း changed ပြနေပြီး service restart ဖြစ်နေတယ်။ ဘာဖြစ်နေပြီး ဘယ်လို ပြင်မလဲ?",
+      "guide": "Idempotent မဖြစ်တဲ့ task (shell/command, template ထဲက timestamp လိုမျိုး) ကို ရှာပါ။ Module သုံးလို့ရလား, creates/changed_when လိုလား, handler က ဘာကြောင့် အမြဲ ခေါ်ခံနေရလဲ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: hardening playbook run ပြီးနောက် SSH ဝင်မရတော့ဘူး။ ဘာဖြစ်နိုင်ပြီး နောက်တစ်ခါ ဘယ်လို ကာကွယ်မလဲ?",
+      "guide": "Key မတင်ဘဲ password ပိတ်မိတာ, UFW မှာ SSH rule မထည့်ဘဲ enable လုပ်မိတာ စဉ်းစားပါ။ ကာကွယ်ပုံ: အစဉ်မှန်, --check --diff, --limit တစ်လုံးစမ်း, ဒုတိယ session ဖွင့်ထား, lab မှာ အရင်စမ်း။"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-27-study.pdf",
+      "title": "Week 27 Study PDF — Ansible (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 27 Notes (also readable in the Notes tab)"
+    }
+  ]
+}

@@ -234,7 +234,7 @@
         "Service ကိုယ်တိုင်ဆောက်တတ်"
       ],
       "examCase": "Case: reboot ပြီးတိုင်း xray ပြန်မတက်ဘူး။ ဘာဖြစ်နိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 7,
@@ -273,7 +273,7 @@
         "Log rotation ရှင်းပြတတ်"
       ],
       "examCase": "Case: user တွေ connect မရဘူး၊ service က running ပြတယ်။ Log မှာ ဘာရှာမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 8,
@@ -312,7 +312,7 @@
         "Listening port ရှာတတ်"
       ],
       "examCase": "Case: domain ဖွင့်ရင် site မတက်ဘူး။ DNS လား၊ port လား၊ service လား — အစဉ်လိုက် စစ်ပြ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 9,
@@ -351,7 +351,7 @@
         "Reverse proxy ဆောက်တတ်"
       ],
       "examCase": "Case: site ဖွင့်ရင် 502 Bad Gateway ပြတယ်။ ဘာဖြစ်နိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 10,
@@ -390,7 +390,7 @@
         "UFW rule ရေးတတ်"
       ],
       "examCase": "Case: မနက်ဖြန် cert သက်တမ်းကုန်မယ်၊ renewal fail ဖြစ်နေတယ်။ ဘာတွေ စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 11,
@@ -429,7 +429,7 @@
         "fstab ဖတ်တတ်"
       ],
       "examCase": "Case: ည ၂ နာရီ disk 100% ပြည့်ပြီး service တွေ ကျတယ်။ ပထမဆုံး ဘာလုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 12,
@@ -468,7 +468,7 @@
         "Hardening checklist ကိုယ်ပိုင်ရှိ"
       ],
       "examCase": "Case: SSH login ကို တစ်ယောက်ယောက် အကြိမ်ကြိမ် ကြိုးစားနေတယ်။ ဘယ်လို သိပြီး ဘယ်လို ကာကွယ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 13,
@@ -507,7 +507,7 @@
         "Backup/restore လုပ်တတ်"
       ],
       "examCase": "Case: server ပျက်ပြီး data ပျောက်သွားတယ်၊ backup က ၃ လဟောင်းနေတယ်။ စနစ် ဘယ်လို ပြင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 14,
@@ -546,7 +546,7 @@
         "Secrets လုံခြုံအောင် ထား"
       ],
       "examCase": "Case: DB password ကို GitHub public repo ထဲ တင်မိသွားတယ်။ အခု ဘာလုပ်ရမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 15,
@@ -585,7 +585,7 @@
         "Compose file ရေးတတ်"
       ],
       "examCase": "Case: container restart လုပ်လိုက်တာ data ပျောက်သွားတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ကာကွယ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 16,
@@ -624,7 +624,7 @@
         "GitHub Actions စသုံးတတ်"
       ],
       "examCase": "Case: cron job က run မနေဘူး၊ error လည်း မပြဘူး။ ဘယ်မှာ စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 17,
@@ -663,7 +663,7 @@
         "Health check ရှင်းပြတတ်"
       ],
       "examCase": "Case: sale day traffic ၁၀ ဆ တက်လာတယ်။ ဘာတွေ အရင်ကျမလဲ၊ ဘယ်လို ပြင်ဆင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 18,
@@ -702,7 +702,7 @@
         "Scaling design စဉ်းစားတတ်"
       ],
       "examCase": "Case: LB တင်ပြီးမှ user တွေ login ခဏခဏ ပြုတ်ကျနေတယ်။ ဘာကြောင့်လဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 19,
@@ -741,7 +741,7 @@
         "CDN အလုပ်လုပ်ပုံသိ"
       ],
       "examCase": "Case: site update လုပ်ပြီးလည်း user တွေ အဟောင်းပဲ မြင်နေတယ်။ ဘာကြောင့်လဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 20,
@@ -780,7 +780,7 @@
         "Replication အခြေခံသိ"
       ],
       "examCase": "Case: Production server တစ်လုံးတည်း ကျသွားရင် မင်းရဲ့ user တွေ ဘာဖြစ်မလဲ။ ဘယ်လို ကာကွယ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 21,
@@ -819,7 +819,7 @@
         "Cost alert ထားတတ်"
       ],
       "examCase": "Case: AWS bill က ပုံမှန်ထက် ၅ ဆ တက်လာတယ်။ ဘာတွေ စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 22,
@@ -858,7 +858,7 @@
         "SG/NACL ခွဲတတ်"
       ],
       "examCase": "Case: private subnet ထဲက server က internet ကို update ဆွဲမရဘူး။ ဘာလိုနေလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 23,
@@ -897,7 +897,7 @@
         "Bastion သုံးတတ်"
       ],
       "examCase": "Case: database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ ဘာမှားပြီး ဘယ်လို ပြင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 24,
@@ -936,7 +936,7 @@
         "Diagram ဆွဲတတ်"
       ],
       "examCase": "Case: interview မှာ 3-tier architecture ကို whiteboard မှာ ဆွဲပြခိုင်းတယ်။ ဘယ်လို ရှင်းပြမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 25,
@@ -975,7 +975,7 @@
         "State ဆိုတာ သိ"
       ],
       "examCase": "Case: လက်နဲ့ ပြင်ထားတဲ့ config တွေ ဘယ်သူမှ မမှတ်မိတော့ဘူး။ IaC က ဘယ်လို ကူညီမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 26,
@@ -1014,7 +1014,7 @@
         "Drift စစ်တတ်"
       ],
       "examCase": "Case: အဖွဲ့သား နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်မိတယ်။ ဘာဖြစ်ပြီး ဘယ်လို ကာကွယ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 27,
@@ -1053,7 +1053,7 @@
         "အများကြီးကို တစ်ပြိုင်နက် ပြင်တတ်"
       ],
       "examCase": "Case: server ၂၀ လုံးမှာ package တစ်ခု update လုပ်ရမယ်။ လက်နဲ့ ဝင်မပြင်ဘဲ ဘယ်လိုလုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 28,
@@ -1092,7 +1092,7 @@
         "IaC အပြည့်အစုံ သုံး"
       ],
       "examCase": "Case: ဝန်ထမ်းတစ်ယောက် ထွက်သွားတယ်၊ သူသိတဲ့ password တွေ အကုန် ရှိသေးတယ်။ ဘာလုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 29,
@@ -1131,7 +1131,7 @@
         "Registry သုံးတတ်"
       ],
       "examCase": "Case: Docker image က 2GB ဖြစ်နေပြီး deploy နှေးတယ်။ ဘယ်လို လျှော့မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 30,
@@ -1170,7 +1170,7 @@
         "Rollback လုပ်တတ်"
       ],
       "examCase": "Case: deploy အသစ်တင်ပြီး ၅ မိနစ်မှာ error တက်လာတယ်။ Rollback လား၊ fix forward လား — ဘာကြည့်ပြီး ဆုံးဖြတ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 31,
@@ -1209,7 +1209,7 @@
         "Canary metric ကြည့်တတ်"
       ],
       "examCase": "Case: user သန်းချီရှိတဲ့ site မှာ ကြီးမားတဲ့ update တင်ရမယ်။ ဘယ် strategy ရွေးပြီး ဘာကြောင့်လဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 32,
@@ -1248,7 +1248,7 @@
         "Log တစ်နေရာမှာ ရှာတတ်"
       ],
       "examCase": "Case: site နှေးနေတယ်လို့ user ပြောတယ်၊ server တွေက ပုံမှန်ပြနေတယ်။ ဘာတွေ ကြည့်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 33,
@@ -1287,7 +1287,7 @@
         "kubectl အခြေခံ သုံး"
       ],
       "examCase": "Case: container ၅ လုံးပဲ ရှိတဲ့ site အသေးကို K8s တင်သင့်လား။ ဘာကြည့်ပြီး ဆုံးဖြတ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 34,
@@ -1326,7 +1326,7 @@
         "Self-healing မြင်ဖူး"
       ],
       "examCase": "Case: pod တစ်ခု သေသွားတယ်၊ user တွေ ထိခိုက်လား။ K8s က ဘာလုပ်ပေးမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 35,
@@ -1365,7 +1365,7 @@
         "Limits ထားတတ်"
       ],
       "examCase": "Case: pod တွေ OOMKilled ဖြစ်နေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 36,
@@ -1404,7 +1404,7 @@
         "Pod debug လုပ်တတ်"
       ],
       "examCase": "Case: pod က CrashLoopBackOff ဖြစ်နေတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 37,
@@ -1443,7 +1443,7 @@
         "Network policy ရေးတတ်"
       ],
       "examCase": "Case: frontend pod က database ကို တိုက်ရိုက် ခေါ်လို့ရနေတယ်။ ဘာပြဿနာလဲ၊ ဘယ်လို ပိတ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 38,
@@ -1482,7 +1482,7 @@
         "Release ပြန်ချတတ်"
       ],
       "examCase": "Case: တစ်ယောက်က kubectl နဲ့ လက်နဲ့ ပြင်လိုက်တယ်။ GitOps စနစ်မှာ ဘာဖြစ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 39,
@@ -1521,7 +1521,7 @@
         "Safe update လုပ်တတ်"
       ],
       "examCase": "Case: traffic တက်ချိန် app က error ပေးတယ်၊ pod အသစ်တွေ တက်လာပေမယ့် မမှီဘူး။ ဘာတွေ ပြင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 40,
@@ -1560,7 +1560,7 @@
         "Cost တွက်တတ်"
       ],
       "examCase": "Case: startup အသေးက EKS သုံးသင့်လား၊ VPS မှာ k3s ပဲ ကောင်းလား။ ဘယ်လို အကြံပေးမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 41,
@@ -1599,7 +1599,7 @@
         "Study plan ရှိ"
       ],
       "examCase": "Case: exam က နောက် ၄ ပတ်မှာ၊ အချိန် တစ်ပတ် ၇ နာရီပဲ ရတယ်။ ဘယ်လို စီစဉ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 42,
@@ -1638,7 +1638,7 @@
         "မှားတာ လျော့လာ"
       ],
       "examCase": "Case: exam မှာ command မေ့သွားတယ်။ အမှတ်ရအောင် ဘယ်လို ဆက်ဖြေမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 43,
@@ -1677,7 +1677,7 @@
         "Postmortem ရေးတတ်"
       ],
       "examCase": "Case: ည သန်းခေါင် production down၊ user တွေ အော်နေပြီ။ ပထမ ၁၅ မိနစ် ဘာလုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 44,
@@ -1716,7 +1716,7 @@
         "နောက်အဆင့် ရှင်းလင်း"
       ],
       "examCase": "Case: exam မအောင်ခဲ့ဘူး။ အလုပ်ရှာတာ ရပ်ရမလား၊ ဘယ်လို ဆက်လုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 45,
@@ -1755,7 +1755,7 @@
         "Demo ပြနိုင်"
       ],
       "examCase": "Case: interviewer က 'မင်းရဲ့ အကောင်းဆုံး project ကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 46,
@@ -1794,7 +1794,7 @@
         "Mock ဖြေဖူး"
       ],
       "examCase": "Case: 'Kubernetes ကို မသုံးဖူးတဲ့ သူကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 47,
@@ -1833,7 +1833,7 @@
         "Diagram ဆွဲတတ်"
       ],
       "examCase": "Case: 'လူ ၁ သန်း သုံးတဲ့ site design လုပ်ပြ' ဆိုရင် ဘယ်က စမလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 48,
@@ -1872,7 +1872,7 @@
         "ဆက်လေ့ကျင့်နေဆဲ"
       ],
       "examCase": "Case: job description မှာ မသိတဲ့ tool တွေ ပါနေတယ်။ လျှောက်သင့်လား၊ ဘယ်လို ပြင်ဆင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 49,
@@ -1911,7 +1911,7 @@
         "Queue ရွေးတတ်"
       ],
       "examCase": "Case: order တင်တိုင်း email ပို့တာ နှေးလို့ site နှေးနေတယ်။ ဘယ်လို ပြင်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 50,
@@ -1950,7 +1950,7 @@
         "Scaling အဆင့် သိ"
       ],
       "examCase": "Case: user တိုးလာပြီး DB CPU 100% ဖြစ်နေတယ်။ အစဉ်လိုက် ဘာတွေ လုပ်မလဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 51,
@@ -1989,7 +1989,7 @@
         "Response plan ရှိ"
       ],
       "examCase": "Case: server မှာ မသိတဲ့ process တစ်ခု run နေတာ တွေ့တယ်။ ဘာလုပ်မလဲ အစဉ်လိုက်။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 52,
@@ -2028,7 +2028,7 @@
         "Demo အသင့်"
       ],
       "examCase": "Case: capstone demo မှာ server တစ်လုံး တမင် ပိတ်ပြခိုင်းတယ်။ ဘာဖြစ်သင့်ပြီး ဘာကြောင့်လဲ။",
-      "status": "coming"
+      "status": "available"
     },
     {
       "week": 53,
@@ -2067,7 +2067,7 @@
         "2028 plan ရှိ"
       ],
       "examCase": "Case: နောက်နှစ် ဒီအချိန်မှာ မင်း ဘယ်နေရာ ရောက်ချင်လဲ။ အဲဒီအတွက် ဘာတွေ လိုမလဲ။",
-      "status": "coming"
+      "status": "available"
     }
   ]
 }
