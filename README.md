@@ -3,8 +3,9 @@
 One website for all 53 weeks of William's Linux / Cloud / DevOps study
 (Week 1 = 28 Dec 2026 – 3 Jan 2027 … Week 53 = 27 Dec 2027 – 2 Jan 2028,
 ~7h/week): dashboard with roadmap + progress, per-week interactive
-lesson / notes / exam / resources, a library (PDFs, cheat sheets,
-glossary) and search. Explanations in Burmese, technical terms in
+lesson / notes / exam / resources, a **Deep Learning** tab (Deep
+Theory notes + Harry Yan Track modules, plus future deep-learn
+collections), a library (PDFs, cheat sheets, glossary) and search. Explanations in Burmese, technical terms in
 English, light theme, mobile-friendly.
 
 **Stack:** Cloudflare Workers + Static Assets, D1 (progress sync),
@@ -28,7 +29,7 @@ learning-website/
 ├── public/
 │   ├── index.html          SPA shell
 │   ├── css/styles.css
-│   ├── js/app.js           router + dashboard/week/library/search
+│   ├── js/app.js           router + dashboard/week/deep-learning/library/search
 │   ├── js/store.js         progress: API-first, localStorage fallback
 │   ├── js/markdown.js      tiny Markdown renderer for notes
 │   └── content/
@@ -36,7 +37,9 @@ learning-website/
 │       ├── week-01.json    Week 1 full interactive lesson
 │       ├── week-02.json    Week 2 full interactive lesson
 │       ├── notes/week-01.md, week-02.md
-│       └── library.json    PDFs, cheat sheets, glossary
+│       └── library.json    PDFs, cheat sheets, glossary, deepTheory,
+│                       harryTrack, deepCollections (Deep Learning tab:
+│                       add a collection = items array + one entry here)
 └── r2-files/               ⚠️ NOT in git (.gitignore) — PDFs for KV upload
     └── week-01-study.pdf
 ```

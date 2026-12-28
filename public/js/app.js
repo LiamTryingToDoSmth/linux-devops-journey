@@ -3,7 +3,9 @@
 // Routes:
 //   #/                          dashboard (53-week roadmap + progress)
 //   #/week/<n>?tab=lesson|notes|exam|resources
-//   #/library                   Deep Theory, PDFs, cheat sheets, glossary
+//   #/deep-learning             Deep Theory + Harry Yan Track (+ future
+//                               collections from library.deepCollections)
+//   #/library                   PDFs, cheat sheets, glossary
 //   #/deep/<id>                 one Deep Theory note (notes/deep-<id>.md)
 //   #/harry/<id>                one Harry Yan Track module (notes/harry-<id>.md)
 //   #/search?q=<query>
@@ -144,6 +146,7 @@
               ${w.status === "available" ? `
                 <div class="progress-track light"><div class="progress-fill" style="width:${wpct}%"></div></div>
                 <div class="dates">${p.done}/${p.total} items · ${wpct}%</div>` : ""}
+              <span class="open-cue">Open Week →</span>
             </a>`;
           }).join("")}
         </div>`).join("")}`;
@@ -314,7 +317,7 @@
           if (r.url) return `<li><a class="pdf-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(r.title)}</span><span class="pdf-open">Open →</span></a></li>`;
           return `<li>${esc(r.title)}</li>`;
         }).join("")}</ul>`
-        : `<p class="muted">ဒီအပတ်အတွက် resource မကြာမီ လာမယ်။ PDF တွေ၊ cheat sheet တွေ အားလုံးကို <a href="#/library">Library</a> မှာလည်း စုထားတယ်။</p>`}
+        : `<p class="muted">ဒီအပတ်အတွက် resource မကြာမီ လာမယ်။ PDF တွေ၊ cheat sheet တွေ အားလုံးကို Library မှာလည်း စုထားတယ်။</p><p><a class="back-btn" href="#/library">Open Library →</a></p>`}
         <h3>Lab</h3>
         <div class="callout blue">${esc(w.lab)}</div>
         <h3>By the End of This Week</h3>
@@ -341,9 +344,9 @@
       </div>
       ${tabBar(n, tab)}
       ${body}
-      <p style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        ${n > 1 ? `<a href="#/week/${n - 1}">← Week ${pad(n - 1)}</a>` : "<span></span>"}
-        ${n < 53 ? `<a href="#/week/${n + 1}">Week ${pad(n + 1)} →</a>` : "<span></span>"}
+      <p class="prev-next">
+        ${n > 1 ? `<a class="btn secondary" href="#/week/${n - 1}">← Week ${pad(n - 1)}</a>` : "<span></span>"}
+        ${n < 53 ? `<a class="btn" href="#/week/${n + 1}">Week ${pad(n + 1)} →</a>` : "<span></span>"}
       </p>`;
 
     wireWeekInteractions(n, content);
@@ -437,37 +440,86 @@
     });
   }
 
+  // ---- deep learning ----------------------------------------------------
+  // Collections are data-driven: library.deepCollections lists each
+  // collection (title, subtitle, items source key in library.json,
+  // route prefix). Add a future deep-learn collection by adding its
+  // items array + one deepCollections entry — no code change needed.
+  function deepCollections() {
+    if (Array.isArray(library.deepCollections) && library.deepCollections.length) {
+      return library.deepCollections;
+    }
+    return [
+      { id: "deep-theory", source: "deepTheory", routePrefix: "deep",
+        title: "Deep Theory — Learn Like the Teachers", cta: "Read Deep Theory", badge: "Deep Theory" },
+      { id: "harry-yan-track", source: "harryTrack", routePrefix: "harry",
+        title: "Harry Yan Track — The Journey to DevOps, In Depth", cta: "Start Module",
+        badge: "Harry Yan Track", numbered: "Module",
+        pdfPattern: "harry-{id}-study.pdf", progressPrefix: "harry" },
+    ];
+  }
+
+  function deepCard(col, item) {
+    const done = col.progressPrefix
+      ? Boolean(Store.get(`${col.progressPrefix}:${item.id}:complete`)) : false;
+    const meta = [
+      item.teacher || null,
+      item.articles ? `${item.articles.length} articles` : null,
+      item.weeks && item.weeks.length ? `Deepens Week ${item.weeks.join(", ")}` : null,
+    ].filter(Boolean).join(" · ");
+    const pdf = col.pdfPattern
+      ? `<a class="card-pdf-btn" href="/files/${col.pdfPattern.replace("{id}", encodeURIComponent(item.id))}" target="_blank" rel="noopener"><span class="pdf-badge">PDF</span> Open PDF →</a>`
+      : "";
+    return `
+      <article class="deep-card${done ? " done" : ""}">
+        <div class="deep-card-top">
+          <span class="badge available">${esc(col.badge || col.title)}</span>
+          ${done ? '<span class="badge done">✓ Complete</span>' : ""}
+        </div>
+        <h3><a class="card-main-link" href="#/${col.routePrefix}/${esc(item.id)}">${col.numbered && item.module ? `${esc(col.numbered)} ${item.module} — ` : ""}${esc(item.title)}</a></h3>
+        <p>${esc(item.summary || "")}</p>
+        ${meta ? `<p class="muted deep-meta">${esc(meta)}</p>` : ""}
+        <div class="deep-card-actions">
+          <span class="open-btn">${esc(col.cta || "Open")} →</span>
+          ${pdf}
+        </div>
+      </article>`;
+  }
+
+  function renderDeepLearning() {
+    const cols = deepCollections();
+    const total = cols.reduce((n, c) => n + (library[c.source] || []).length, 0);
+    app.innerHTML = `
+      <h1 class="page-title">Deep Learning</h1>
+      <p class="muted">Theory ကို အနက်ရှိုင်းဆုံး လေ့လာဖို့ နေရာ — collection ${cols.length} ခု၊ lesson ${total} ခု။ Card ကို နှိပ်လိုက်ရုံနဲ့ ဖွင့်ဖတ်လို့ရတယ်။</p>
+      ${cols.map((col) => {
+        const items = library[col.source] || [];
+        const doneCount = col.progressPrefix
+          ? items.filter((i) => Store.get(`${col.progressPrefix}:${i.id}:complete`)).length : 0;
+        return `
+        <h2 class="phase-title">${esc(col.title)}
+          <span class="muted">· ${items.length} lessons${col.progressPrefix ? ` · ${doneCount}/${items.length} complete` : ""}</span>
+        </h2>
+        ${col.subtitle ? `<p class="muted">${esc(col.subtitle)}</p>` : ""}
+        <div class="lib-grid">
+          ${items.map((item) => deepCard(col, item)).join("")}
+        </div>`;
+      }).join("")}`;
+  }
+
   // ---- library ----------------------------------------------------------
   function renderLibrary() {
     app.innerHTML = `
       <h1 class="page-title">Library</h1>
-      <p class="muted">Deep Theory၊ PDF resource တွေ၊ cheat sheet တွေ၊ glossary — အကုန် တစ်နေရာတည်း။</p>
+      <p class="muted">PDF resource တွေ၊ cheat sheet တွေ၊ glossary — အကုန် တစ်နေရာတည်း။ နှိပ်လို့ရတာတွေကို ခလုတ်ပုံစံနဲ့ ပြထားတယ်။</p>
 
-      <h2 class="phase-title">Deep Theory — Learn Like the Teachers</h2>
-      <p class="muted">Command ရိုက်တတ်ရုံမဟုတ်ဘဲ အတွင်းထဲထိ နားလည်ဖို့ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory နဲ့ real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။</p>
-      <div class="lib-grid">
-        ${(library.deepTheory || []).map((d) => `
-          <div class="card" style="margin:0">
-            <h3 style="margin-top:0"><a href="#/deep/${esc(d.id)}">${esc(d.title)}</a></h3>
-            <p>${esc(d.summary)}</p>
-            <p class="muted">${esc(d.teacher)} · Deepens Week ${(d.weeks || []).join(", ")}</p>
-            <p><a href="#/deep/${esc(d.id)}">Read Deep Theory →</a></p>
-          </div>`).join("")}
-      </div>
+      <a class="deep-banner" href="#/deep-learning">
+        <span><b>Deep Learning</b><span class="pdf-meta">Deep Theory 9 ခုနဲ့ Harry Yan Track module 18 ခုက ဒီ tab အသစ်မှာ ရှိတယ်</span></span>
+        <span class="open-btn">Open Deep Learning →</span>
+      </a>
 
-      <h2 class="phase-title">Harry Yan Track — The Journey to DevOps, In Depth</h2>
-      <p class="muted">Harry Yan ရဲ့ blog article 67 ခုလုံးနဲ့ <i>The Journey to DevOps</i> စာအုပ်ရဲ့ လမ်းကြောင်းကို အခြေခံပြီး theory အနက်ရှိုင်းဆုံး သင်ပေးမယ့် module 18 ခု။ သူ့လို မြင်တတ်၊ စဉ်းစားတတ်အောင် train လုပ်ဖို့။</p>
-      <div class="lib-grid">
-        ${(library.harryTrack || []).map((m) => `
-          <div class="card" style="margin:0">
-            <h3 style="margin-top:0"><a href="#/harry/${esc(m.id)}">Module ${m.module} — ${esc(m.title)}</a></h3>
-            <p>${esc(m.summary)}</p>
-            <p class="muted">Harry Yan blog · ${(m.articles || []).length} articles${Store.get("harry:" + m.id + ":complete") ? " · ✓ Complete" : ""}</p>
-            <p><a href="#/harry/${esc(m.id)}">Start Module →</a> · <a href="/files/harry-${esc(m.id)}-study.pdf" target="_blank" rel="noopener">Open PDF →</a></p>
-          </div>`).join("")}
-      </div>
-
-      <h2 class="phase-title">PDF Resources</h2>
+      <h2 class="phase-title">PDF Resources <span class="muted">· ${library.pdfs.length} PDFs</span></h2>
+      <p class="muted">PDF တစ်ခုချင်းစီကို နှိပ်ရင် browser မှာ ဖွင့်ဖတ်လို့ရတယ်။</p>
       <div class="card">
         ${library.pdfs.length ? `<ul class="pdf-list">${library.pdfs.map((p) =>
           `<li><a class="pdf-link" href="/files/${encodeURIComponent(p.file)}" target="_blank" rel="noopener">
@@ -477,30 +529,50 @@
           : '<p class="muted">PDF မရှိသေးဘူး။</p>'}
       </div>
 
-      <h2 class="phase-title">Cheat Sheets</h2>
-      <div class="lib-grid">
+      <h2 class="phase-title">Cheat Sheets <span class="muted">· ${library.cheatSheets.length} sheets</span></h2>
+      <p class="muted">Cheat sheet နာမည်ကို နှိပ်ရင် အထဲက command တွေ ပွင့်လာမယ်။</p>
+      <div class="cheat-list">
         ${library.cheatSheets.map((cs) => `
-          <div class="card" style="margin:0">
-            <h3 style="margin-top:0">${esc(cs.title)}</h3>
+          <details class="cheat-sheet">
+            <summary><span>${esc(cs.title)}</span><span class="cheat-toggle">Open ▾</span></summary>
             <div class="table-wrap"><table class="cheat-lines"><tbody>
               ${cs.lines.map(([cmd, what]) => `<tr><td>${esc(cmd)}</td><td>${esc(what)}</td></tr>`).join("")}
             </tbody></table></div>
-          </div>`).join("")}
+          </details>`).join("")}
       </div>
 
-      <h2 class="phase-title">Glossary — Technical Terms</h2>
+      <h2 class="phase-title">Glossary — Technical Terms <span class="muted">· ${library.glossary.length} terms</span></h2>
       <div class="card">
-        <dl class="glossary">
-          ${library.glossary.map((g) => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join("")}
+        <input id="glossary-filter" class="glossary-filter" type="search"
+               placeholder="Filter terms — ဥပမာ ssh, docker, dns…" aria-label="Filter glossary terms">
+        <p class="muted" id="glossary-count"></p>
+        <dl class="glossary" id="glossary-list">
+          ${library.glossary.map((g) => `<div class="glossary-item" data-term="${esc((g.term + " " + g.meaning).toLowerCase())}"><dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd></div>`).join("")}
         </dl>
       </div>`;
+
+    const filter = document.getElementById("glossary-filter");
+    const count = document.getElementById("glossary-count");
+    const items = [...app.querySelectorAll(".glossary-item")];
+    const applyFilter = () => {
+      const q = filter.value.trim().toLowerCase();
+      let shown = 0;
+      for (const el of items) {
+        const show = !q || el.dataset.term.includes(q);
+        el.style.display = show ? "" : "none";
+        if (show) shown++;
+      }
+      count.textContent = q ? `${shown} term${shown === 1 ? "" : "s"} တွေ့တယ်` : "";
+    };
+    filter.addEventListener("input", applyFilter);
+    applyFilter();
   }
 
   // ---- deep theory ------------------------------------------------------
   async function renderDeep(id) {
     const entry = (library.deepTheory || []).find((d) => d.id === id);
     if (!entry) {
-      app.innerHTML = `<div class="card"><h2>Deep Theory</h2><p class="muted">ဒီ note ကို မတွေ့ဘူး။ <a href="#/library">Library</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      app.innerHTML = `<div class="card"><h2>Deep Theory</h2><p class="muted">ဒီ note ကို မတွေ့ဘူး။ <a href="#/deep-learning">Deep Learning</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
       return;
     }
     let md = null;
@@ -509,7 +581,7 @@
       if (res.ok) md = await res.text();
     } catch { /* handled below */ }
     app.innerHTML = `
-      <p><a href="#/library">← Library</a></p>
+      <p><a class="back-btn" href="#/deep-learning">← Deep Learning</a></p>
       ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
            : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Note ကို load လုပ်လို့မရဘူး။</p></div>`}`;
   }
@@ -520,7 +592,7 @@
     const idx = track.findIndex((m) => m.id === id);
     const entry = track[idx];
     if (!entry) {
-      app.innerHTML = `<div class="card"><h2>Harry Yan Track</h2><p class="muted">ဒီ module ကို မတွေ့ဘူး။ <a href="#/library">Library</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      app.innerHTML = `<div class="card"><h2>Harry Yan Track</h2><p class="muted">ဒီ module ကို မတွေ့ဘူး။ <a href="#/deep-learning">Deep Learning</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
       return;
     }
     let md = null;
@@ -531,16 +603,15 @@
     const prev = track[idx - 1], next = track[idx + 1];
     const done = Boolean(Store.get(`harry:${entry.id}:complete`));
     app.innerHTML = `
-      <p><a href="#/library">← Library</a></p>
+      <p><a class="back-btn" href="#/deep-learning">← Deep Learning</a></p>
       ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
            : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Module ကို load လုပ်လို့မရဘူး။</p></div>`}
       <div class="card">
         <button type="button" class="btn ${done ? "secondary" : ""}" id="harry-complete-btn">
           ${done ? "Module Complete — Undo" : "Mark Module as Complete"}</button>
-        <p class="muted" style="margin-top:12px">
-          ${prev ? `<a href="#/harry/${esc(prev.id)}">← Module ${prev.module}</a>` : ""}
-          ${prev && next ? " · " : ""}
-          ${next ? `<a href="#/harry/${esc(next.id)}">Module ${next.module} →</a>` : ""}
+        <p class="prev-next">
+          ${prev ? `<a class="btn secondary" href="#/harry/${esc(prev.id)}">← Module ${prev.module}</a>` : "<span></span>"}
+          ${next ? `<a class="btn" href="#/harry/${esc(next.id)}">Module ${next.module} →</a>` : "<span></span>"}
         </p>
       </div>`;
     document.getElementById("harry-complete-btn").addEventListener("click", () => {
@@ -598,13 +669,13 @@
     }
     for (const d of library.deepTheory || []) {
       if (hit(d.title) || hit(d.summary) || hit(d.teacher)) results.push({
-        where: "Library · Deep Theory", title: d.title,
+        where: "Deep Learning · Deep Theory", title: d.title,
         snippet: d.summary, href: "#/deep/" + d.id,
       });
     }
     for (const m of library.harryTrack || []) {
       if (hit(m.title) || hit(m.summary)) results.push({
-        where: "Library · Harry Yan Track · Module " + m.module, title: m.title,
+        where: "Deep Learning · Harry Yan Track · Module " + m.module, title: m.title,
         snippet: m.summary, href: "#/harry/" + m.id,
       });
     }
@@ -635,6 +706,7 @@
           <div class="where">${esc(r.where)}</div>
           <b>${esc(r.title)}</b>
           <div class="muted">${highlight(r.snippet.slice(0, 220))}</div>
+          <span class="open-cue">Open →</span>
         </a>`).join("")
         : `<div class="card"><p>ဘာမှ မတွေ့ဘူး။ စာလုံးပေါင်း စစ်ပြီး ထပ်ရှာကြည့်ပါ။</p></div>`}`;
   }
@@ -658,8 +730,9 @@
       await renderWeek(Number(parts[1]), params.get("tab") || "lesson");
     }
     else if (parts[0] === "library") { setActiveNav("library"); renderLibrary(); }
-    else if (parts[0] === "deep" && parts[1]) { setActiveNav("library"); await renderDeep(parts[1]); }
-    else if (parts[0] === "harry" && parts[1]) { setActiveNav("library"); await renderHarry(parts[1]); }
+    else if (parts[0] === "deep-learning") { setActiveNav("deep"); renderDeepLearning(); }
+    else if (parts[0] === "deep" && parts[1]) { setActiveNav("deep"); await renderDeep(parts[1]); }
+    else if (parts[0] === "harry" && parts[1]) { setActiveNav("deep"); await renderHarry(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }
     else { setActiveNav("home"); await renderDashboard(); }
   }

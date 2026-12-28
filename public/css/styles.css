@@ -337,3 +337,150 @@ mark { background: #f6d9c4; padding: 0 2px; border-radius: 3px; }
   .cmd-head { font-size: 14.5px; }
   .tabs a { padding: 10px 11px; font-size: 15px; }
 }
+
+/* ---------- Clickability: obvious affordances everywhere ---------- */
+.nav-short { display: none; }
+a:focus-visible, button:focus-visible, summary:focus-visible,
+input:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px;
+}
+/* Links inside reading content always look like links */
+.card p a, .notes-body a, .callout a {
+  color: var(--accent-deep); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.card p a:hover, .notes-body a:hover, .callout a:hover { color: var(--accent); }
+
+.open-btn {
+  display: inline-block; flex: none;
+  background: var(--accent); color: #fff; font-weight: 800; font-size: 14.5px;
+  padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+}
+.back-btn {
+  display: inline-block; font-weight: 800; color: var(--secondary);
+  border: 2px solid var(--secondary); border-radius: 999px; padding: 7px 16px;
+  background: var(--surface);
+}
+.back-btn:hover { text-decoration: none; background: var(--secondary-tint-2); color: var(--secondary-deep); }
+.prev-next {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 16px;
+}
+.prev-next a.btn:hover { text-decoration: none; color: #fff; }
+.prev-next a.btn.secondary:hover { color: var(--secondary); }
+
+/* Whole-card clickable Deep Learning cards (stretched main link) */
+.deep-card {
+  position: relative; background: var(--surface);
+  border: 2px solid var(--border); border-radius: var(--radius);
+  padding: 20px; display: flex; flex-direction: column;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.deep-card:hover, .deep-card:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgba(47, 72, 88, .14);
+  transform: translateY(-2px);
+}
+.deep-card:active { transform: translateY(0); }
+.deep-card.done { border-color: var(--secondary); }
+.deep-card-top { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.deep-card-top .badge { margin-left: 0; }
+.deep-card h3 { margin: 8px 0 6px; font-size: 17.5px; line-height: 1.45; }
+.deep-card h3 a { color: var(--secondary-deep); }
+.deep-card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.deep-card h3 a:hover { text-decoration: none; color: var(--accent-deep); }
+.deep-card p { margin: 4px 0; }
+.deep-meta { font-size: 13.5px; }
+.deep-card-actions {
+  margin-top: auto; padding-top: 14px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.deep-card:hover .open-btn { background: var(--accent-deep); }
+.card-pdf-btn {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 7px;
+  font-weight: 800; font-size: 14px; color: var(--accent-deep);
+  border: 2px solid var(--accent); border-radius: 999px; padding: 6px 13px;
+  background: #fdf3ec;
+}
+.card-pdf-btn:hover { text-decoration: none; background: #fbe7d9; }
+
+/* Library banner pointing at the Deep Learning tab */
+.deep-banner {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border: 2px solid var(--accent); border-radius: var(--radius);
+  background: #fdf3ec; color: var(--text); padding: 18px 20px; margin: 18px 0 6px;
+  font-size: 17px;
+}
+.deep-banner:hover { text-decoration: none; background: #fbe7d9; box-shadow: 0 8px 22px rgba(47,72,88,.12); }
+.deep-banner .pdf-meta { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.deep-banner .open-btn { margin-left: auto; }
+
+/* Cheat sheets: collapsible, summary is an obvious button row */
+.cheat-list { display: grid; gap: 10px; }
+.cheat-sheet {
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.cheat-sheet summary {
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+  padding: 14px 18px; font-weight: 800; color: var(--secondary-deep);
+  list-style: none;
+}
+.cheat-sheet summary::-webkit-details-marker { display: none; }
+.cheat-sheet summary:hover { background: var(--secondary-tint-2); }
+.cheat-toggle {
+  margin-left: auto; flex: none; font-size: 13.5px; font-weight: 800;
+  color: var(--accent-deep); border: 2px solid var(--accent);
+  border-radius: 999px; padding: 4px 12px; background: #fdf3ec;
+}
+.cheat-sheet[open] { border-color: var(--secondary); }
+.cheat-sheet[open] .cheat-toggle { background: var(--accent); color: #fff; }
+.cheat-sheet .table-wrap { margin: 0; padding: 0 18px 14px; }
+
+.glossary-filter {
+  width: 100%; font: inherit; font-size: 15px;
+  padding: 11px 16px; border: 2px solid var(--border); border-radius: 999px;
+  background: var(--bg); color: var(--text);
+}
+.glossary-filter:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+/* Week cards + search results: lift on hover so they read as tappable */
+.week-card, .search-result { transition: border-color .15s, box-shadow .15s, transform .15s; }
+.week-card:hover, .search-result:hover {
+  border-color: var(--accent); box-shadow: 0 8px 22px rgba(47,72,88,.13);
+  transform: translateY(-2px);
+}
+.week-card .open-cue, .search-result .open-cue {
+  display: inline-block; margin-top: 12px; font-weight: 800; color: var(--accent-deep);
+}
+.search-result .open-cue { margin-top: 8px; }
+.pdf-link { transition: background .15s, box-shadow .15s; }
+.pdf-link:hover { box-shadow: 0 6px 16px rgba(47,72,88,.12); }
+.pdf-link:active, .deep-banner:active { transform: translateY(1px); }
+
+/* Week page tabs read as buttons, not plain text */
+.tabs { gap: 8px; border-bottom: none; }
+.tabs a {
+  border: 2px solid var(--border); border-radius: 999px; margin-bottom: 0;
+  background: var(--surface); color: var(--secondary);
+}
+.tabs a:hover { border-color: var(--secondary); background: var(--secondary-tint-2); }
+.tabs a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+@media (max-width: 640px) {
+  /* Three tabs + brand + search must stay on ONE line */
+  .nav-full { display: none; }
+  .nav-short { display: inline; }
+  .topbar { gap: 6px; padding: 8px 10px; }
+  .brand { font-size: 13px; }
+  .topnav { gap: 2px; }
+  .topnav a { padding: 5px 7px; font-size: 13px; }
+  .deep-banner .open-btn { margin-left: 0; }
+  .lib-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  /* Very narrow phones: brand mark only, tabs keep full room */
+  .brand-text { display: none; }
+}
