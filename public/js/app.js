@@ -301,13 +301,15 @@
     return `
       <div class="card">
         <h2>Resources</h2>
-        ${items.length ? `<ul>${items.map((r) => {
+        ${items.length ? `<ul class="pdf-list">${items.map((r) => {
           if (r.type === "pdf") {
-            return `<li><a href="/files/${encodeURIComponent(r.file)}" target="_blank" rel="noopener">${esc(r.title)}</a>
-              <span class="muted">— PDF ကို browser မှာ ဖွင့်ဖတ်လို့ရတယ်၊ download လည်း လုပ်လို့ရတယ်</span></li>`;
+            return `<li><a class="pdf-link" href="/files/${encodeURIComponent(r.file)}" target="_blank" rel="noopener">
+              <span class="pdf-badge">PDF</span>
+              <span>${esc(r.title)}<span class="pdf-meta">Browser မှာ ဖွင့်ဖတ်လို့ရတယ်၊ download လည်း လုပ်လို့ရတယ်</span></span>
+              <span class="pdf-open">Open PDF →</span></a></li>`;
           }
-          if (r.tab) return `<li><a href="#/week/${n}?tab=${r.tab}">${esc(r.title)}</a></li>`;
-          if (r.url) return `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a></li>`;
+          if (r.tab) return `<li><a class="pdf-link" href="#/week/${n}?tab=${r.tab}"><span>${esc(r.title)}</span><span class="pdf-open">Open →</span></a></li>`;
+          if (r.url) return `<li><a class="pdf-link" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"><span>${esc(r.title)}</span><span class="pdf-open">Open →</span></a></li>`;
           return `<li>${esc(r.title)}</li>`;
         }).join("")}</ul>`
         : `<p class="muted">ဒီအပတ်အတွက် resource မကြာမီ လာမယ်။ PDF တွေ၊ cheat sheet တွေ အားလုံးကို <a href="#/library">Library</a> မှာလည်း စုထားတယ်။</p>`}
@@ -441,9 +443,11 @@
 
       <h2 class="phase-title">PDF Resources</h2>
       <div class="card">
-        ${library.pdfs.length ? `<ul>${library.pdfs.map((p) =>
-          `<li><a href="/files/${encodeURIComponent(p.file)}" target="_blank" rel="noopener">${esc(p.title)}</a>
-           <span class="muted">(Week ${pad(p.week)})</span></li>`).join("")}</ul>`
+        ${library.pdfs.length ? `<ul class="pdf-list">${library.pdfs.map((p) =>
+          `<li><a class="pdf-link" href="/files/${encodeURIComponent(p.file)}" target="_blank" rel="noopener">
+           <span class="pdf-badge">PDF</span>
+           <span>${esc(p.title)}<span class="pdf-meta">Week ${pad(p.week)}</span></span>
+           <span class="pdf-open">Open PDF →</span></a></li>`).join("")}</ul>`
           : '<p class="muted">PDF မရှိသေးဘူး။</p>'}
       </div>
 

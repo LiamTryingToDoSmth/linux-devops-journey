@@ -290,11 +290,30 @@ th { background: var(--secondary-tint); color: var(--secondary-deep); }
 .search-result .where { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 mark { background: #f6d9c4; padding: 0 2px; border-radius: 3px; }
 
+/* PDF / resource links: obvious tappable buttons */
+.pdf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pdf-link {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px;
+  background: #fdf3ec; color: var(--text); font-weight: 700;
+}
+.pdf-link:hover { text-decoration: none; background: #fbe7d9; }
+.pdf-badge {
+  flex: none; background: var(--accent); color: #fff; font-size: 12px;
+  font-weight: 800; letter-spacing: .04em; padding: 5px 8px; border-radius: 6px;
+}
+.pdf-link .pdf-meta { display: block; font-weight: 500; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.pdf-link .pdf-open { margin-left: auto; flex: none; color: var(--accent); font-weight: 800; white-space: nowrap; }
+
 @media (max-width: 640px) {
-  .topbar { gap: 10px; padding: 12px 14px; }
-  .topnav { margin-left: 0; order: 3; }
-  .searchbox { order: 2; margin-left: auto; }
-  .searchbox input { width: 150px; }
+  .topbar { gap: 8px 10px; padding: 10px 14px; }
+  .brand { font-size: 15px; gap: 8px; }
+  .brand-mark { padding: 4px 7px; font-size: 14px; border-radius: 8px; }
+  .brand-text small { display: none; }
+  .topnav { margin-left: auto; order: 2; }
+  .topnav a { padding: 5px 10px; font-size: 14px; }
+  .searchbox { order: 3; flex: 1 1 100%; }
+  .searchbox input { width: 100%; max-width: none; padding: 7px 14px; font-size: 14px; }
   .container { padding: 24px 14px 48px; }
   .hero { padding: 24px 20px; }
   .hero h1 { font-size: 23px; }
