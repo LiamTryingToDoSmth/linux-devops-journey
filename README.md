@@ -8,14 +8,23 @@ glossary) and search. Explanations in Burmese, technical terms in
 English, light theme, mobile-friendly.
 
 **Stack:** Cloudflare Workers + Static Assets, D1 (progress sync),
-KV (PDF files), Cloudflare Access (private login). No build step —
-plain HTML/CSS/JS in `public/`.
+KV (legacy PDF fallback), Cloudflare Access (private login).
+Plain HTML/CSS/JS in `public/`; the only build step generates the
+week PDFs (see below).
+
+**Design:** 60-30-10 colours — 60% warm ivory `#FAF8F4` background,
+30% slate `#2F4858` (top bar, hero, code blocks, headings),
+10% orange `#D96F32` accent (buttons, active tab, progress).
+All headings/titles in English; body explanations in Burmese with
+English technical terms.
 
 ```
 learning-website/
 ├── wrangler.jsonc          Worker + assets + D1/KV bindings
 ├── schema.sql              D1 schema (progress key/value table)
 ├── src/index.js            Worker: /api/* (D1), /files/* (KV), else assets
+├── scripts/
+│   └── build-pdfs.mjs      build-time PDF generation (Typst)
 ├── public/
 │   ├── index.html          SPA shell
 │   ├── css/styles.css
@@ -25,22 +34,23 @@ learning-website/
 │   └── content/
 │       ├── roadmap.json    all 53 weeks (phases, dates, lessons, labs…)
 │       ├── week-01.json    Week 1 full interactive lesson
-│       ├── notes/week-01.md
+│       ├── week-02.json    Week 2 full interactive lesson
+│       ├── notes/week-01.md, week-02.md
 │       └── library.json    PDFs, cheat sheets, glossary
 └── r2-files/               ⚠️ NOT in git (.gitignore) — PDFs for KV upload
     └── week-01-study.pdf
 ```
 
-> **PDFs are binaries and never go in git.** They live in the KV namespace
-> and are served by the Worker at `/files/<name>`. The local copies to
-> upload sit in `r2-files/` (gitignored). Upload each one, e.g.:
->
-> ```bash
-> npx wrangler kv key put --namespace-id=4876c158ecbb45d8b7a988780005009d \
->   week-01-study.pdf --path=r2-files/week-01-study.pdf
-> ```
->
-> (R2 is not enabled on this account, so PDFs live in KV; the Worker also reassembles chunked uploads <name>.part0… with a <name>.parts count.)
+> **PDFs are generated at build time — never committed, never
+> uploaded by hand.** `npm run build` (scripts/build-pdfs.mjs)
+> downloads Typst + Noto fonts into `.cache-build/`, renders
+> `public/files/week-<nn>-study.pdf` for every available week from
+> its content JSON + notes Markdown, and `wrangler deploy` serves
+> them as static assets. Typst is used because it shapes Myanmar
+> script correctly (pdf-lib/fontkit do not). The Worker `/files/*`
+> route serves the static asset first and falls back to the KV
+> namespace (original Week 1 PDF, chunked <name>.part0… uploads).
+> Generated PDFs are gitignored.
 
 ## Deploy
 
@@ -52,14 +62,11 @@ npx wrangler d1 create learning-progress     # prints database_id
 # KV namespace learning-files already created: 4876c158ecbb45d8b7a988780005009d
 ```
 
-Paste the printed `database_id` into `wrangler.jsonc`
-(replacing `REPLACE_WITH_D1_DATABASE_ID`), then create the table and
-upload the Week 1 PDF:
+Paste the printed `database_id` into `wrangler.jsonc`, then create
+the table:
 
 ```bash
 npm run db:init:remote
-npx wrangler kv key put --namespace-id=4876c158ecbb45d8b7a988780005009d \
-  week-01-study.pdf --path=r2-files/week-01-study.pdf
 ```
 
 Until D1/KV exist the site still works: `/api/*` and `/files/*`
@@ -69,7 +76,8 @@ return 501 and progress falls back to localStorage on each device.
 
 Cloudflare dashboard → Workers & Pages → Create → Workers →
 **Import a repository** → pick this private GitHub repo.
-Build command: *(leave empty — no build step)*.
+Build command: **`npm run build`** (generates the week PDFs —
+this must be set in Workers Builds settings; it was empty before).
 Deploy command: `npx wrangler deploy`.
 Every push to `main` then redeploys automatically.
 
@@ -77,6 +85,7 @@ Every push to `main` then redeploys automatically.
 
 ```bash
 npm install
+npm run build         # generate PDFs into public/files/
 npm run deploy        # npx wrangler deploy
 ```
 
@@ -114,17 +123,20 @@ newer `updated_at` wins. Footer shows "synced (cloud)" or
 2. Create `public/content/notes/week-<nn>.md` (Markdown).
 3. In `public/content/roadmap.json`, set that week's
    `"status": "available"`.
-4. PDF: put the file in `r2-files/`, upload it to KV (command above),
-   add it to the week's `resources` and to `library.json` → `pdfs`.
+4. PDF: nothing to upload — add
+   `{ "type": "pdf", "file": "week-<nn>-study.pdf", ... }` to the
+   week's `resources` and to `library.json` → `pdfs`; the build
+   generates the PDF from the content JSON + notes.
 5. Commit + push → Workers Builds redeploys. Done.
 
 Weeks without full content automatically show a preview (lessons, lab,
-outcomes, exam case) from `roadmap.json`, marked "မကြာမီ" (coming).
+outcomes, exam case) from `roadmap.json`, marked "Coming soon".
 
 ## Content rules
 
 - No secrets, no real server IPs/domains — examples use
   `203.0.113.10` / `example.com` style placeholders.
-- Burmese explanations, English technical terms, light/casual tone,
-  lots of examples, real-world production exam cases.
+- All headings/titles in English. Burmese body explanations,
+  English technical terms, light/casual tone, lots of examples,
+  real-world production exam cases.
 - Commands shown one at a time, large, with part-by-part breakdown.

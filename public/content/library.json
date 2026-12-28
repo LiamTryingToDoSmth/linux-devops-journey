@@ -1,1 +1,262 @@
-{"cheatSheets":[{"id":"ssh","lines":[["ssh-keygen -t ed25519","Key pair ဆောက်"],["ssh root@203.0.113.10","Server ထဲ ဝင် (IP က ဥပမာ)"],["ssh-copy-id root@203.0.113.10","Public key ကို server ပေါ် တင်"],["cat ~/.ssh/id_ed25519.pub","Public key ကြည့် (မျှဝေလို့ရ)"],["ssh -T git@github.com","GitHub ချိတ်မိလား စစ်"]],"title":"SSH Cheat Sheet","week":1},{"id":"terminal","lines":[["hostname","Server နာမည်"],["whoami","ငါ ဘယ် user လဲ"],["pwd","ငါ ဘယ် folder ထဲမှာလဲ"],["ls -la","Folder ထဲက အကုန် အသေးစိတ် (hidden ပါ)"],["cd folder-name","Folder ထဲ ဝင်"],["cd ..","တစ်ဆင့် အပေါ်တက်"]],"title":"Terminal အခြေခံ Cheat Sheet","week":1},{"id":"git","lines":[["git status","ဘာတွေ ပြောင်းထားလဲ ကြည့်"],["git add .","ပြောင်းတာ အကုန် stage လုပ်"],["git commit -m \"message\"","Snapshot သိမ်း"],["git push","GitHub ကို တင်"],["git pull","GitHub က အသစ်တွေ ချ"],["git clone git@github.com:<username>/repo.git","Repo ကို local ကို ချ"]],"title":"Git နေ့စဉ် Cheat Sheet","week":1}],"glossary":[{"meaning":"Hardware နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတဲ့ OS ရဲ့ အဓိက အပိုင်း။ Linux ဆိုတာ kernel နာမည်။","term":"kernel"},{"meaning":"Program တွေ run တဲ့နေရာ။ Hardware ကို တိုက်ရိုက် မထိဘဲ kernel ကို တောင်းရတယ်။","term":"user space"},{"meaning":"စမ်းသပ်ဖို့ သီးသန့် server။ ပျက်လည်း user မထိခိုက်ဘူး။","term":"lab server"},{"meaning":"တကယ့် user တွေ သုံးနေတဲ့ စနစ်။ ဒီမှာ မစမ်းရ။","term":"production"},{"meaning":"Secure Shell — အဝေးက server ကို encrypted လမ်းကြောင်းကနေ ထိန်းချုပ်တဲ့နည်း။ Port 22။","term":"SSH"},{"meaning":"Server ဘက်မှာ SSH connection နားထောင်နေတဲ့ program။","term":"sshd"},{"meaning":"သော့ခလောက်။ Server ပေါ်မှာ ထားတယ်၊ လူတိုင်းမြင်လို့ရတယ်။","term":"public key"},{"meaning":"သော့တံ။ ကိုယ့် computer ထဲမှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ။","term":"private key"},{"meaning":"Server ပေါ် ~/.ssh/authorized_keys — လက်ခံမယ့် public key စာရင်း။","term":"authorized_keys"},{"meaning":"Server ရဲ့ လက်ဗွေရာ။ ပထမဆုံးဝင်တဲ့အခါ တကယ့် server ဟုတ်မဟုတ် စစ်ဖို့။","term":"fingerprint"},{"meaning":"ကြားကနေ ဝင်လိမ်ပြီး အချက်အလက် ခိုးဖမ်းတဲ့ တိုက်ခိုက်မှု။","term":"man-in-the-middle"},{"meaning":"Git မှာ file တွေရဲ့ snapshot တစ်ခု၊ message နဲ့တကွ။","term":"commit"},{"meaning":"Commit ထဲ ပါမယ့် file တွေကို ရွေးထားတဲ့ အဆင့်။","term":"stage (git add)"},{"meaning":"push = local ကနေ GitHub ကို တင်။ clone = GitHub ကနေ local ကို ချ။","term":"push / clone"},{"meaning":"Config/code ကို Git ထဲထားပြီး lab ရော production ပါ အဲဒီကနေ ဆောက်တဲ့နည်း။","term":"configuration as code"},{"meaning":"ပြဿနာရှိရင် အရင် version/commit ကို ပြန်ချတာ။","term":"rollback"}],"pdfs":[{"file":"week-01-study.pdf","title":"Week 1 Study PDF — Lab Setup + SSH (theory အပြည့်အစုံ)","week":1}]}
+{
+ "cheatSheets": [
+  {
+   "id": "ssh",
+   "lines": [
+    [
+     "ssh-keygen -t ed25519",
+     "Key pair ဆောက်"
+    ],
+    [
+     "ssh root@203.0.113.10",
+     "Server ထဲ ဝင် (IP က ဥပမာ)"
+    ],
+    [
+     "ssh-copy-id root@203.0.113.10",
+     "Public key ကို server ပေါ် တင်"
+    ],
+    [
+     "cat ~/.ssh/id_ed25519.pub",
+     "Public key ကြည့် (မျှဝေလို့ရ)"
+    ],
+    [
+     "ssh -T git@github.com",
+     "GitHub ချိတ်မိလား စစ်"
+    ]
+   ],
+   "title": "SSH Cheat Sheet",
+   "week": 1
+  },
+  {
+   "id": "terminal",
+   "lines": [
+    [
+     "hostname",
+     "Server နာမည်"
+    ],
+    [
+     "whoami",
+     "ငါ ဘယ် user လဲ"
+    ],
+    [
+     "pwd",
+     "ငါ ဘယ် folder ထဲမှာလဲ"
+    ],
+    [
+     "ls -la",
+     "Folder ထဲက အကုန် အသေးစိတ် (hidden ပါ)"
+    ],
+    [
+     "cd folder-name",
+     "Folder ထဲ ဝင်"
+    ],
+    [
+     "cd ..",
+     "တစ်ဆင့် အပေါ်တက်"
+    ]
+   ],
+   "title": "Terminal Basics Cheat Sheet",
+   "week": 1
+  },
+  {
+   "id": "git",
+   "lines": [
+    [
+     "git status",
+     "ဘာတွေ ပြောင်းထားလဲ ကြည့်"
+    ],
+    [
+     "git add .",
+     "ပြောင်းတာ အကုန် stage လုပ်"
+    ],
+    [
+     "git commit -m \"message\"",
+     "Snapshot သိမ်း"
+    ],
+    [
+     "git push",
+     "GitHub ကို တင်"
+    ],
+    [
+     "git pull",
+     "GitHub က အသစ်တွေ ချ"
+    ],
+    [
+     "git clone git@github.com:<username>/repo.git",
+     "Repo ကို local ကို ချ"
+    ]
+   ],
+   "title": "Daily Git Cheat Sheet",
+   "week": 1
+  },
+  {
+   "id": "filesystem",
+   "title": "Filesystem Cheat Sheet",
+   "week": 2,
+   "lines": [
+    [
+     "pwd",
+     "ကိုယ် ဘယ် directory ထဲမှာလဲ"
+    ],
+    [
+     "ls -la /etc",
+     "Directory ထဲက အကုန် အသေးစိတ် (hidden ပါ)"
+    ],
+    [
+     "cd /var/log",
+     "Absolute path နဲ့ သွား"
+    ],
+    [
+     "cd ..",
+     "တစ်ဆင့် အပေါ်တက်"
+    ],
+    [
+     "cd ~",
+     "Home directory ကို ပြန်"
+    ],
+    [
+     "ls -i file",
+     "Inode နံပါတ် ကြည့်"
+    ],
+    [
+     "ln -s target link",
+     "Symlink ဆောက်"
+    ],
+    [
+     "readlink link",
+     "Symlink ညွှန်းတဲ့နေရာ ကြည့်"
+    ],
+    [
+     "df -h",
+     "Disk ဘယ်လောက် ပြည့်နေလဲ"
+    ],
+    [
+     "du -sh /var/log",
+     "Folder တစ်ခု အရွယ်အစား"
+    ],
+    [
+     "stat file",
+     "File အသေးစိတ် (inode, size, time)"
+    ],
+    [
+     "file name",
+     "File အမျိုးအစား စစ်"
+    ]
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "meaning": "Hardware နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတဲ့ OS ရဲ့ အဓိက အပိုင်း။ Linux ဆိုတာ kernel နာမည်။",
+   "term": "kernel"
+  },
+  {
+   "meaning": "Program တွေ run တဲ့နေရာ။ Hardware ကို တိုက်ရိုက် မထိဘဲ kernel ကို တောင်းရတယ်။",
+   "term": "user space"
+  },
+  {
+   "meaning": "စမ်းသပ်ဖို့ သီးသန့် server။ ပျက်လည်း user မထိခိုက်ဘူး။",
+   "term": "lab server"
+  },
+  {
+   "meaning": "တကယ့် user တွေ သုံးနေတဲ့ စနစ်။ ဒီမှာ မစမ်းရ။",
+   "term": "production"
+  },
+  {
+   "meaning": "Secure Shell — အဝေးက server ကို encrypted လမ်းကြောင်းကနေ ထိန်းချုပ်တဲ့နည်း။ Port 22။",
+   "term": "SSH"
+  },
+  {
+   "meaning": "Server ဘက်မှာ SSH connection နားထောင်နေတဲ့ program။",
+   "term": "sshd"
+  },
+  {
+   "meaning": "သော့ခလောက်။ Server ပေါ်မှာ ထားတယ်၊ လူတိုင်းမြင်လို့ရတယ်။",
+   "term": "public key"
+  },
+  {
+   "meaning": "သော့တံ။ ကိုယ့် computer ထဲမှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ။",
+   "term": "private key"
+  },
+  {
+   "meaning": "Server ပေါ် ~/.ssh/authorized_keys — လက်ခံမယ့် public key စာရင်း။",
+   "term": "authorized_keys"
+  },
+  {
+   "meaning": "Server ရဲ့ လက်ဗွေရာ။ ပထမဆုံးဝင်တဲ့အခါ တကယ့် server ဟုတ်မဟုတ် စစ်ဖို့။",
+   "term": "fingerprint"
+  },
+  {
+   "meaning": "ကြားကနေ ဝင်လိမ်ပြီး အချက်အလက် ခိုးဖမ်းတဲ့ တိုက်ခိုက်မှု။",
+   "term": "man-in-the-middle"
+  },
+  {
+   "meaning": "Git မှာ file တွေရဲ့ snapshot တစ်ခု၊ message နဲ့တကွ။",
+   "term": "commit"
+  },
+  {
+   "meaning": "Commit ထဲ ပါမယ့် file တွေကို ရွေးထားတဲ့ အဆင့်။",
+   "term": "stage (git add)"
+  },
+  {
+   "meaning": "push = local ကနေ GitHub ကို တင်။ clone = GitHub ကနေ local ကို ချ။",
+   "term": "push / clone"
+  },
+  {
+   "meaning": "Config/code ကို Git ထဲထားပြီး lab ရော production ပါ အဲဒီကနေ ဆောက်တဲ့နည်း။",
+   "term": "configuration as code"
+  },
+  {
+   "meaning": "ပြဿနာရှိရင် အရင် version/commit ကို ပြန်ချတာ။",
+   "term": "rollback"
+  },
+  {
+   "term": "filesystem",
+   "meaning": "File တွေကို disk ပေါ်မှာ စနစ်တကျ သိမ်းတဲ့ စနစ် (ဥပမာ ext4)။ Directory tree တစ်ခုလုံး ဒီအပေါ်မှာ ရှိတယ်။"
+  },
+  {
+   "term": "inode",
+   "meaning": "File တစ်ခုရဲ့ metadata (size, owner, permission, data နေရာ) သိမ်းတဲ့ မှတ်တမ်း။ Filename က inode ကို ညွှန်းတဲ့ နာမည်ပဲ။"
+  },
+  {
+   "term": "hard link",
+   "meaning": "Inode တစ်ခုတည်းကို နာမည်နှစ်ခုနဲ့ ညွှန်းတာ။ တစ်ခုဖျက်လည်း နောက်တစ်ခု ကျန်သေးရင် data မပျောက်ဘူး။"
+  },
+  {
+   "term": "symlink",
+   "meaning": "တခြား path တစ်ခုကို ညွှန်းတဲ့ shortcut file။ Target ရွှေ့လိုက်ရင် link ပျက်တယ် (broken symlink)။"
+  },
+  {
+   "term": "absolute path",
+   "meaning": "/ ကနေ စတဲ့ အပြည့်အစုံ လိပ်စာ။ ဘယ်နေရာကနေ သုံးသုံး အတူတူပဲ။"
+  },
+  {
+   "term": "relative path",
+   "meaning": "လက်ရှိ directory ကနေ စတွက်တဲ့ လိပ်စာ။ နေရာပြောင်းရင် အဓိပ္ပာယ် ပြောင်းနိုင်တယ်။"
+  },
+  {
+   "term": "mount",
+   "meaning": "Disk/partition တစ်ခုကို directory tree ရဲ့ နေရာတစ်ခုမှာ တပ်ဆင်တာ။"
+  },
+  {
+   "term": "/etc",
+   "meaning": "Config file တွေ ထားတဲ့နေရာ။"
+  },
+  {
+   "term": "/var/log",
+   "meaning": "Log file တွေ ထားတဲ့နေရာ။ Disk ပြည့်စေတဲ့ အဓိက တရားခံ။"
+  }
+ ],
+ "pdfs": [
+  {
+   "file": "week-01-study.pdf",
+   "title": "Week 1 Study PDF — Lab Setup + SSH (complete theory)",
+   "week": 1
+  },
+  {
+   "file": "week-02-study.pdf",
+   "title": "Week 2 Study PDF — The Filesystem (complete theory)",
+   "week": 2
+  }
+ ]
+}

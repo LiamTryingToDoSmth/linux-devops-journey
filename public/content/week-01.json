@@ -1,1 +1,608 @@
-{"checklist":[{"id":"lab-created","label":"Lab VPS ဆောက်ပြီးပြီ (Ubuntu၊ အသေးဆုံး plan)"},{"id":"key-created","label":"ကိုယ့် computer မှာ ssh-keygen နဲ့ key pair ဆောက်ပြီးပြီ"},{"id":"ssh-login","label":"Lab server ထဲ SSH key နဲ့ ဝင်လို့ရပြီ"},{"id":"terminal-basics","label":"hostname / whoami / pwd / ls -la ရိုက်ကြည့်ပြီးပြီ"},{"id":"git-installed","label":"Git install လုပ်ပြီး user.name / user.email ထားပြီးပြီ"},{"id":"github-connected","label":"GitHub နဲ့ SSH key ချိတ်ပြီး ssh -T git@github.com စစ်ပြီးပြီ"},{"id":"first-commit","label":"linux-notes repo မှာ ပထမ commit + push ပြီးပြီ"},{"id":"notes-written","label":"ဒီအပတ် သင်တာတွေကို ကိုယ့်စကားနဲ့ notes repo ထဲ ရေးပြီးပြီ"}],"exam":[{"case":"Case: Networking ကို ထိမယ့် command တစ်ခု စမ်းချင်တယ်။ Production မှာလား၊ lab မှာလား။ ဘာကြောင့်လဲ။ ရွေးမှားရင် user တွေ ဘာဖြစ်နိုင်လဲ အတိအကျ ပြောပါ။","guide":"အဖြေကို အစဉ်လိုက် စဉ်းစားပြီး ရေးပါ — exam က အဖြေတစ်ခုတည်း မဟုတ်ဘဲ စဉ်းစားပုံကိုပါ ကြည့်မယ်။","id":"exam1"},{"case":"Case: Lab server အသစ်ဆောက်ပြီး SSH ဝင်ဖို့ လုပ်တယ်၊ Permission denied (publickey) လို့ ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?","guide":"နှစ်ဘက်လုံး စဉ်းစားပါ — computer ဘက်မှာ ဘာရှိရမလဲ၊ server ဘက်မှာ ဘာရှိရမလဲ။","id":"exam2"},{"case":"Case: Private key file ကို မတော်တဆ GitHub repo ထဲ push လုပ်မိသွားတယ်။ အခု ဘာတွေ လုပ်ရမလဲ အစဉ်လိုက် ပြောပါ။","guide":"File ဖျက်ရုံနဲ့ လုံလောက်လား စဉ်းစားပါ။ Key ကို ဘယ်သူတွေ မြင်သွားနိုင်လဲ။","id":"exam3"}],"intro":"ကိုယ်ပိုင် lab မှာ ကြောက်စရာမရှိ စမ်းလို့ရအောင် အရင်ဆောက်မယ်။ ဒီအပတ်ပြီးရင် lab server အသင့်ဖြစ်၊ SSH key နဲ့ ဝင်တတ်၊ GitHub repo မှာ ပထမ commit ပြီးသား ဖြစ်ရမယ်။","modules":[{"commands":[{"cmd":"hostname","explain":"ဒီ server ရဲ့ နာမည်ကို ပြတယ်။ ဘယ် server ထဲ ရောက်နေလဲ အရင်စစ်တဲ့ အလေ့အကျင့်။","parts":[{"label":"command နာမည်","text":"hostname"}]}],"id":"m1-server-lab","quiz":[{"answer":1,"explain":"Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး။ Kernel ကို တောင်းပြီး kernel က စီမံပေးတယ်။","id":"m1q1","options":["Website design ဆွဲပေးတာ","Hardware နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတာ","Password တွေ သိမ်းပေးတာ","Internet မြန်အောင် လုပ်ပေးတာ"],"question":"Kernel ရဲ့ အလုပ်က ဘာလဲ?"},{"answer":1,"explain":"Rule one — production မှာ မစမ်းရ။ Lab က ပျက်လို့ရတဲ့နေရာ၊ အဲဒီမှာပဲ စမ်း။","id":"m1q2","options":["Production server မှာ — တကယ့်အခြေအနေနဲ့ အတူတူမို့","Lab server မှာ — ပျက်လည်း user မထိခိုက်ဘူး","User နည်းတဲ့ အချိန်မှာ production မှာ","စမ်းစရာ မလိုဘူး၊ တန်းသုံး"],"question":"Command အသစ်တစ်ခု စမ်းချင်တယ်။ ဘယ်မှာ စမ်းသင့်လဲ?"}],"realLife":"Real life case — networking ကို ထိမယ့် command တစ်ခု production မှာ စမ်းမိလို့ ကိုယ်ပါ server ထဲ ပြန်ဝင်လို့မရတော့ဘူး။ User တွေလည်း ပြတ်ကျ၊ ပြင်ရတာ ပိုကြာ၊ user ယုံကြည်မှုပါ ကျတယ်။ Lab မှာ စမ်းခဲ့ရင် ဒါတွေ ဘာမှမဖြစ်ဘူး။","theory":["Server ဆိုတာ request တွေကို ဖြေပေးတဲ့ computer တစ်ခုပဲ။ အထဲမှာ **kernel** က hardware (CPU, RAM, disk, network) နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတယ်။ Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး၊ kernel ကို တောင်းရတယ်။ ဒါကို **kernel space vs user space** လို့ ခေါ်တယ်။ Linux ဆိုတာ ဒီ kernel ရဲ့ နာမည်ပဲ။","**Rule one: production ပေါ်မှာ ဘယ်တော့မှ မစမ်းရ။** Firewall rule တစ်ခု မှားထည့်မိပြီး ကိုယ့်ကိုယ်ကိုပါ lockout လုပ်မိတာ၊ config မှားပြီး user အားလုံး တစ်ပြိုင်နက် ပြတ်ကျတာတွေက တကယ်ဖြစ်တတ်တယ်။ Company ကြီးတွေမှာ production, staging, dev ဆိုပြီး environment ခွဲထားတာ ဒါကြောင့်ပဲ။","Lab မှာဆိုရင် ပျက်လည်း ဘာမှမဖြစ်ဘူး။ ဖျက်ပြီး ပြန်ဆောက်လိုက်ရုံပဲ။ သင်ယူဖို့ အကောင်းဆုံးနေရာက ပျက်လို့ရတဲ့နေရာပဲ။ အသေးဆုံး VPS plan (ဥပမာ $1/month) ဆိုရင် Week 1–4 အတွက် လုံးဝလုံလောက်တယ်။","OS image ဆိုတာ ကြိုဆောက်ထားတဲ့ disk snapshot တစ်ခုပဲ။ Server အသစ်က အဲဒီ snapshot ကနေ စတယ်။ Ubuntu LTS ကို ရွေးပါ — community ကြီးပြီး tutorial များတယ်။"],"title":"Module 1 — Server, Kernel နဲ့ Lab ဆောက်ခြင်း"},{"commands":[{"cmd":"ssh-keygen -t ed25519","explain":"ကိုယ့် computer မှာ key pair ဆောက်တယ်။ File နှစ်ခု ထွက်လာမယ် — ~/.ssh/id_ed25519 (private, လျှို့ဝှက်) နဲ့ ~/.ssh/id_ed25519.pub (public, မျှဝေလို့ရ)။","parts":[{"label":"key ဆောက်တဲ့ command","text":"ssh-keygen"},{"label":"key အမျိုးအစား — ed25519 က ခေတ်မီပြီး လုံခြုံတယ်","text":"-t ed25519"}]},{"cmd":"ssh-copy-id root@203.0.113.10","explain":"Server ဆောက်တုန်းက key မထည့်ခဲ့ရင် ဒါနဲ့ public key ကို server ပေါ် တင်ပေးတယ်။ 203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ။","parts":[{"label":"public key ကို server ပေါ် ကူးတင်တဲ့ command","text":"ssh-copy-id"},{"label":"ဝင်မယ့် user","text":"root"},{"label":"user နဲ့ server ကို ခြားတဲ့ သင်္ကေတ","text":"@"},{"label":"server IP (ဥပမာ)","text":"203.0.113.10"}]},{"cmd":"ssh root@203.0.113.10","explain":"Lab server ထဲ SSH နဲ့ ဝင်တယ်။ ပထမဆုံးအကြိမ်မှာ fingerprint မေးရင် yes လို့ ဖြေပါ။","parts":[{"label":"command","text":"ssh"},{"label":"user","text":"root"},{"label":"ခြားတဲ့ သင်္ကေတ","text":"@"},{"label":"server IP (ဥပမာ)","text":"203.0.113.10"}]}],"id":"m2-ssh","quiz":[{"answer":2,"explain":"Private key = သော့တံ။ Computer ထဲမှာပဲ ရှိရမယ်။ ပေါက်သွားရင် key အသစ် ပြန်ဆောက်ရမယ်။","id":"m2q1","options":["GitHub repo ထဲမှာ — ပျောက်မှာစိုးလို့","Server ပေါ်မှာ","ကိုယ့် computer ထဲမှာပဲ၊ ဘယ်သူ့ကိုမှ မပေး","Email နဲ့ ကိုယ့်ကိုယ်ကို ပို့ထား"],"question":"Private key ကို ဘယ်မှာ ထားရမလဲ?"},{"answer":0,"explain":"sshd က ~/.ssh/authorized_keys ထဲက public key တွေကိုပဲ လက်ခံတယ်။","id":"m2q2","options":["~/.ssh/authorized_keys","/etc/passwords","~/public.txt","~/.ssh/id_ed25519"],"question":"Public key က server ပေါ် ဘယ် file ထဲမှာ ရှိရမလဲ?"},{"answer":1,"explain":"Private key ကိုယ်တိုင်က ဘယ်တော့မှ မထွက်ဘူး။ ဒါကြောင့် လမ်းမှာ ခိုးဖမ်းလို့ မရတာ။","id":"m2q3","options":["သွားတယ်၊ encrypted ဖြစ်လို့ လုံခြုံတယ်","မသွားဘူး — server ရဲ့ challenge ကိုပဲ private key နဲ့ ဖြေပေးတယ်","ပထမဆုံးအကြိမ်မှာပဲ သွားတယ်","Password သုံးရင်ပဲ သွားတယ်"],"question":"SSH login မှာ private key က network ပေါ် သွားလား?"}],"realLife":"Real life case — developer တစ်ယောက် private key ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး server ထဲ ဝင်သွားတယ်။ Key ပေါက်ရင် သော့ခလောက် အကုန် လဲရတယ်။","theory":["SSH (Secure Shell) ဆိုတာ အဝေးက server ကို encrypted လမ်းကြောင်းကနေ ထိန်းချုပ်တဲ့နည်း။ ကိုယ့် computer က **client**၊ server ဘက်မှာ နားထောင်နေတာက **SSH server (sshd)**၊ ပုံမှန် **port 22** မှာ နားထောင်တယ်။","ဝင်တဲ့နည်း နှစ်မျိုးရှိတယ် — **password** (အားနည်းတယ်၊ bot တွေက server အသစ် online တက်ပြီး မိနစ်ပိုင်းအတွင်း port 22 ကို scan လုပ်ပြီး password မှန်းဖို့ ကြိုးစားကြတယ်) နဲ့ **SSH key** (သုံးရမယ့်နည်း)။","**Public-key cryptography** — key pair တစ်စုံမှာ နှစ်ခုပါတယ်။ **Public key** = သော့ခလောက်၊ server ပေါ်မှာ တပ်ထားတယ်၊ လူတိုင်းမြင်လို့ရတယ်။ **Private key** = သော့တံ၊ ကိုယ့် computer ထဲမှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ၊ GitHub ပေါ် မတင်ရ။ ဝင်တဲ့အခါ server က challenge ပို့တယ်၊ private key ကပဲ ဖြေနိုင်တယ်။ Private key ကိုယ်တိုင်က network ပေါ် ဘယ်တော့မှ မသွားဘူး။","Setup က **နှစ်ဘက်လုံး** လိုတယ်။ Server ဘက် — sshd run နေရမယ် + ကိုယ့် public key က `~/.ssh/authorized_keys` ထဲမှာ ရှိရမယ်။ Provider အများစုက Ubuntu image မှာ sshd ကြိုတင်ထားပြီး server ဆောက်ချိန်မှာ ရွေးပေးတဲ့ public key ကို ထည့်ပေးတယ်။ Computer ဘက် — private key ကို `ssh-keygen` နဲ့ ကိုယ်တိုင် ဆောက်ရတယ်။ အိမ်သော့ခလောက်က အိမ်မှာ တပ်ထားပြီးသား၊ သော့တံက လက်ထဲမှာ ရှိရမယ် — နှစ်ခုလုံးရှိမှ တံခါး ပွင့်တယ်။","Server ဆောက်တုန်းက key မရွေးခဲ့ရင် password နဲ့ တစ်ခါဝင်ပြီး `ssh-copy-id` နဲ့ public key ကို တင်ပေးလို့ရတယ်။ ပထမဆုံးဝင်တဲ့အခါ **fingerprint** မေးမယ် — ဒါက man-in-the-middle တိုက်ခိုက်မှုကို ကာကွယ်ဖို့ စစ်တာ။ Fingerprint ပြောင်းသွားရင် သတိထားရမယ်။"],"title":"Module 2 — SSH: Theory နဲ့ Setup နှစ်ဘက်လုံး"},{"commands":[{"cmd":"hostname","explain":"ဒီ server ရဲ့ နာမည်။","parts":[{"label":"command","text":"hostname"}]},{"cmd":"whoami","explain":"ငါ ဘယ် user အဖြစ် ဝင်နေလဲ။","parts":[{"label":"who am I — ငါ ဘယ်သူလဲ","text":"whoami"}]},{"cmd":"pwd","explain":"ငါ အခု ဘယ် folder ထဲမှာလဲ (print working directory)။","parts":[{"label":"print working directory","text":"pwd"}]},{"cmd":"ls -la","explain":"ဒီ folder ထဲမှာ ဘာတွေရှိလဲ အသေးစိတ်၊ hidden file တွေပါ။","parts":[{"label":"list — စာရင်းပြ","text":"ls"},{"label":"အသေးစိတ် format","text":"-l"},{"label":"hidden file တွေပါ ပြပါ","text":"-a"}]}],"id":"m3-terminal","quiz":[{"answer":1,"explain":"pwd = print working directory။","id":"m3q1","options":["ls","pwd","whoami","hostname"],"question":"ကိုယ် ဘယ် folder ထဲ ရောက်နေလဲ သိချင်ရင်?"},{"answer":1,"explain":"-a = all။ .ssh လို dot နဲ့ စတဲ့ hidden file/folder တွေပါ မြင်ရတယ်။","id":"m3q2","options":["File တွေ အကုန် ဖျက်တယ်","Hidden file တွေပါ ပြတယ်","အရွယ်အစား ပြတယ်","အရောင်နဲ့ ပြတယ်"],"question":"ls -la မှာ -a က ဘာလုပ်ပေးလဲ?"}],"realLife":"Real life case — server နှစ်လုံး တစ်ပြိုင်နက် ဝင်ထားပြီး မှားတဲ့ server မှာ command run မိတာ အဖြစ်များတယ်။ hostname ကို အရင်စစ်တဲ့ အလေ့အကျင့်က ဒါကို ကာကွယ်တယ်။","theory":["Server ထဲ ဝင်ပြီးရင် ပထမဆုံး သိရမှာက — ငါ ဘယ် server မှာ၊ ဘယ် user အဖြစ်၊ ဘယ် folder ထဲမှာ ရောက်နေလဲ ဆိုတာ။ Command သုံးခုက ဒါကို ဖြေပေးတယ်။","`ls -la` က folder ထဲမှာ ဘာတွေရှိလဲ အသေးစိတ် ပြတယ်။ `-l` က အသေးစိတ် list၊ `-a` က hidden file တွေ (`.` နဲ့ စတဲ့ file တွေ၊ ဥပမာ `.ssh`) ပါ ပြတယ်။"],"title":"Module 3 — Terminal အခြေခံ"},{"commands":[{"cmd":"git --version","explain":"Git ရှိပြီးသားလား အရင်စစ်။ မရှိရင် နောက် command နှစ်ခု run။","parts":[{"label":"command","text":"git"},{"label":"version ပြပါ","text":"--version"}]},{"cmd":"sudo apt update","explain":"Package စာရင်းကို အသစ်ပြန်ဆွဲ။ Install မလုပ်ခင် အမြဲအရင် run။","parts":[{"label":"admin အခွင့်နဲ့ run","text":"sudo"},{"label":"Ubuntu package manager","text":"apt"},{"label":"စာရင်း အသစ်ဆွဲ","text":"update"}]},{"cmd":"sudo apt install git -y","explain":"Git ကို install လုပ်။ -y က မေးခွန်းတွေကို yes လို့ ကြိုဖြေထားတာ။","parts":[{"label":"admin အခွင့်နဲ့ install","text":"sudo apt install"},{"label":"package နာမည်","text":"git"},{"label":"yes လို့ ကြိုဖြေ","text":"-y"}]},{"cmd":"git config --global user.name \"William\"","explain":"Commit တိုင်းမှာ ဘယ်သူလုပ်တာလဲ မှတ်ဖို့ နာမည်ပြောထား။","parts":[{"label":"တစ်စက်လုံးအတွက် setting","text":"git config --global"},{"label":"နာမည် setting","text":"user.name"}]},{"cmd":"git config --global user.email \"your-email@example.com\"","explain":"GitHub account မှာ သုံးတဲ့ email ဖြစ်ရင် commit တွေ profile နဲ့ ချိတ်မိတယ်။","parts":[{"label":"တစ်စက်လုံးအတွက် setting","text":"git config --global"},{"label":"email setting","text":"user.email"}]},{"cmd":"ssh-keygen -t ed25519 -C \"your-email@example.com\"","explain":"GitHub အတွက် key အသစ် သီးသန့်ဆောက်။ ပြီးရင် cat ~/.ssh/id_ed25519.pub နဲ့ public key ကူးပြီး GitHub Settings → SSH and GPG keys → New SSH key မှာ paste လုပ်။","parts":[{"label":"key ဆောက်","text":"ssh-keygen -t ed25519"},{"label":"comment — ဘယ် key လဲ မှတ်ဖို့","text":"-C \"...\""}]},{"cmd":"ssh -T git@github.com","explain":"GitHub နဲ့ ချိတ်မိလား စစ်။ \"Hi <username>! You've successfully authenticated\" ပြရင် ရပြီ။","parts":[{"label":"terminal မဖွင့်ဘဲ စမ်းဝင်","text":"ssh -T"},{"label":"GitHub ရဲ့ SSH လိပ်စာ","text":"git@github.com"}]},{"cmd":"git clone git@github.com:<username>/linux-notes.git","explain":"linux-notes repo ကို SSH လိပ်စာနဲ့ ချ။ <username> နေရာမှာ ကိုယ့် GitHub username ထည့်ပါ။","parts":[{"label":"repo ကို local ကို ကူးချ","text":"git clone"},{"label":"SSH လိပ်စာ အစ","text":"git@github.com:"},{"label":"ဘယ် repo လဲ","text":"<username>/linux-notes.git"}]},{"cmd":"git add .","explain":"ပြောင်းထားတာ အကုန် stage လုပ် — commit ထဲ ပါမယ့်ဟာတွေ ရွေးတာ။","parts":[{"label":"stage လုပ်","text":"git add"},{"label":"ဒီ folder ထဲက အကုန်","text":"."}]},{"cmd":"git commit -m \"first notes\"","explain":"Snapshot သိမ်း၊ message နဲ့တကွ။","parts":[{"label":"snapshot သိမ်း","text":"git commit"},{"label":"commit message","text":"-m \"first notes\""}]},{"cmd":"git push","explain":"Local commit တွေကို GitHub ကို တင်။","parts":[{"label":"remote ကို တင်","text":"git push"}]}],"id":"m4-git-github","quiz":[{"answer":1,"explain":"add = stage၊ commit = snapshot၊ push = GitHub ကို တင်။ အဆင့် သုံးခု ခွဲမှတ်ပါ။","id":"m4q1","options":["GitHub ကို တင်လိုက်တာ","ပြောင်းထားတဲ့ file တွေကို commit ထဲ ပါဖို့ stage လုပ်တာ","File အသစ် ဆောက်တာ","Commit history ဖျက်တာ"],"question":"git add . က ဘာလုပ်တာလဲ?"},{"answer":1,"explain":"GitHub က password push ပိတ်ထားပြီးသား။ SSH key ချိတ်ထားရင် push တိုင်း ဘာမှ ရိုက်စရာ မလိုဘူး။","id":"m4q2","options":["ပိုမြန်လို့","HTTPS ဆိုရင် push တိုင်း personal access token တောင်းလို့","SSH က အခမဲ့မို့","HTTPS က ပိတ်ထားလို့"],"question":"GitHub repo ကို SSH လိပ်စာနဲ့ clone လုပ်တာ ဘာကြောင့် ပိုလွယ်လဲ?"},{"answer":1,"explain":"Key ခွဲထားရင် တစ်ခု ပေါက်ရင် အဲဒီတစ်ခုပဲ လဲရတယ်။ ကျန်တာ လုံခြုံဆဲ။","id":"m4q3","options":["GitHub က key တစ်ခု တစ်ခါပဲ လက်ခံလို့","တစ်နေရာ ပေါက်သွားရင် အကုန် မပေါက်အောင်","Key နှစ်ခု ရှိမှ မြန်လို့","ခွဲစရာ မလိုဘူး"],"question":"GitHub အတွက် SSH key ကို server ဝင်တဲ့ key နဲ့ ခွဲဆောက်သင့်တာ ဘာကြောင့်လဲ?"}],"realLife":"Real life case — ညသန်းခေါင် server ပေါ်မှာ config လက်နဲ့ ပြင်လိုက်တယ်၊ မှတ်တမ်းမရှိဘူး။ နောက်နေ့ site ကျတယ်၊ ဘာပြောင်းခဲ့မှန်း ဘယ်သူမှ မမှတ်မိဘူး။ Git ထဲမှာ config ထားရင် ဘာပြောင်းခဲ့လဲ၊ ဘယ်တုန်းကလဲ အကုန် ပြန်ကြည့်လို့ရတယ်၊ အရင်ပုံစံ ပြန်ချလို့လည်း ရတယ်။","theory":["Git က **version control** — file ပြောင်းလဲမှုတိုင်းကို snapshot အဖြစ် မှတ်ထားပေးတယ်။ Commit တစ်ခုဆိုတာ \"ဒီအချိန်မှာ file တွေက ဒီပုံစံ\" ဆိုတဲ့ save point၊ message နဲ့တကွ။ **Local repo** က ကိုယ့် computer/server ထဲက မိတ္တူ၊ **remote (GitHub)** က အွန်လိုင်းပေါ်က မိတ္တူ။ `push` = local ကနေ GitHub ကို တင်၊ `clone` = GitHub ကနေ local ကို ချ။","Git ကို **notes repo ထားမယ့်နေရာ**မှာ install လုပ်ရတယ် — computer မှာထားရင် computer မှာ၊ lab server မှာထားရင် server မှာ။ ဘယ်နေရာဖြစ်ဖြစ် GitHub account နဲ့ ချိတ်ဖို့ လိုတယ်။","GitHub ချိတ်ဖို့ **SSH key အသစ် သီးသန့်** ဆောက်တာ ကောင်းတယ် — server ဝင်တဲ့ key နဲ့ မတူဘဲ ခွဲထားရင် တစ်နေရာပေါက်ရင် အကုန်မပေါက်ဘူး။ HTTPS လိပ်စာနဲ့ clone ရင် push တိုင်း personal access token တောင်းလိမ့်မယ် (GitHub က password push ပိတ်ထားပြီးသား)၊ ဒါကြောင့် SSH နည်းက ပိုလွယ်တယ်။","**အရေးကြီးတဲ့ အလေ့အကျင့်** — သင်သမျှ command ကို cheat-sheet repo ထဲမှာ ကိုယ့်စကားနဲ့ ရေးပြီး commit လုပ်ပါ။ Chat ထဲက မှတ်စုက ပျောက်သွားတယ်၊ Git ထဲက မှတ်စုက မပျောက်ဘူး။"],"title":"Module 4 — Git install ကနေ GitHub ပထမ push အထိ"},{"commands":[],"id":"m5-lab-to-prod","quiz":[{"answer":1,"explain":"Configuration as code — Git က source of truth၊ နှစ်နေရာလုံး အဲဒီကနေ ထွက်လာတယ်။","id":"m5q1","options":["Lab server disk ကို production ပေါ် ကူးချတယ်","Config/code ကို Git ထဲထားပြီး နှစ်နေရာလုံးကို အဲဒီကနေ ဆောက်တယ်","Step တွေကို မှတ်မိပြီး လက်နဲ့ ပြန်ရိုက်တယ်","Production ကိုပဲ lab အဖြစ် သုံးတယ်"],"question":"Lab နဲ့ production ကို identical ဖြစ်အောင် professional တွေ ဘယ်လို လုပ်ကြလဲ?"},{"answer":2,"explain":"Config/code တူရမယ်။ Data နဲ့ secrets ကတော့ လုံခြုံရေးအတွက် ခွဲထားရမယ်။","id":"m5q2","options":["Config file တွေ","Code version","Data နဲ့ secrets (password/key)","OS version"],"question":"Lab နဲ့ production မှာ ဘာတွေ မတူသင့်ဘူးလဲ?"}],"realLife":"ဥပမာ — VPN config ကို Git repo ထဲထား → lab မှာ deploy လုပ် → ကိုယ်တိုင် connect စမ်း → အဆင်ပြေရင် အဲဒီ commit ကိုပဲ production ကို deploy လုပ်။ Manual step ပြန်ရိုက်စရာ မလိုဘူး၊ မှားရင် အရင် commit ပြန်ချလိုက်ရုံပဲ။","theory":["Professional တွေက server နှစ်လုံးကို လက်နဲ့ တူအောင် မလုပ်ကြဘူး။ **Config နဲ့ code ကို Git ထဲမှာ ထားပြီး၊ အဲဒီ Git ကနေပဲ နှစ်နေရာလုံးကို ဆောက်တယ်။** ဒါကို **configuration as code** လို့ ခေါ်တယ်။","အဆင့်ဆင့် တိုးတက်သွားမယ့် လမ်းကြောင်း — **အခု**: လုပ်သမျှ step ကို script/note ရေးထား၊ lab မှာ run ပြီး အဆင်ပြေရင် အဲဒီ script ကိုပဲ production မှာ run။ **Docker (Week 15)**: app ကို image ထုပ်ပြီး image တစ်ခုတည်းကို နှစ်နေရာလုံး run။ **Terraform/Ansible (Week 25–27)**: server နဲ့ config ကိုယ်တိုင်ကို code နဲ့ ဆောက်။ **CI/CD + GitOps (Week 30, 38)**: Git push လိုက်တာနဲ့ test → lab deploy → production promote အလိုအလျောက်။","သတိထားရမှာ — **data က identical မဖြစ်ဘူး၊ မဖြစ်သင့်ဘူး** (production user data ကို lab မှာ မထားရ)။ **Secrets မတူဘူး** — lab key နဲ့ production key ခွဲထား။ **Server disk ကို တိုက်ရိုက် sync မလုပ်ရ** — code/config ကို Git ကနေ deploy လုပ်တာပဲ လုပ်ကြတယ်၊ ဒါမှ မှတ်တမ်းရှိပြီး rollback ရတယ်။ Production တင်ခါနီး **backup + rollback plan** အမြဲထား။"],"title":"Module 5 — Lab ကနေ Production ကို Push လုပ်တဲ့ Concept"}],"resources":[{"file":"week-01-study.pdf","title":"Week 1 Study PDF (၁၉ စာမျက်နှာ — theory အပြည့်အစုံ)","type":"pdf"},{"tab":"notes","title":"Week 1 Notes (ဒီ website ရဲ့ Notes tab မှာလည်း ဖတ်လို့ရတယ်)","type":"notes"}],"terminalPractice":[{"expected":"ssh-keygen -t ed25519","hint":"ssh-keygen နဲ့ စတယ်၊ -t က type","id":"tp1","prompt":"Key pair ဆောက်တဲ့ command ကို ရိုက်ပါ (ed25519 အမျိုးအစား)"},{"expected":"ssh root@203.0.113.10","hint":"ssh user@ip ပုံစံ","id":"tp2","prompt":"IP 203.0.113.10 ရှိတဲ့ server ကို root user နဲ့ SSH ဝင်တဲ့ command"},{"expected":"pwd","hint":"print working directory ရဲ့ အတိုကောက်","id":"tp3","prompt":"ကိုယ် ဘယ် folder ထဲမှာ ရောက်နေလဲ ကြည့်တဲ့ command"},{"expected":"ls -la","hint":"ls + flag နှစ်ခု","id":"tp4","prompt":"Hidden file တွေပါ folder ထဲက အကုန်လုံးကို အသေးစိတ် ပြတဲ့ command"},{"expected":"git add .","hint":"git add + dot","id":"tp5","prompt":"ပြောင်းထားတာ အကုန် stage လုပ်တဲ့ Git command"},{"expected":"git commit -m \"first notes\"","hint":"git commit -m \"...\"","id":"tp6","prompt":"\"first notes\" ဆိုတဲ့ message နဲ့ commit လုပ်တဲ့ command"},{"expected":"ssh -T git@github.com","hint":"ssh -T + git@github.com","id":"tp7","prompt":"GitHub နဲ့ SSH ချိတ်မိလား စစ်တဲ့ command"}],"title":"Lab Setup + Terminal အစ","week":1}
+{
+ "checklist": [
+  {
+   "id": "lab-created",
+   "label": "Lab VPS ဆောက်ပြီးပြီ (Ubuntu၊ အသေးဆုံး plan)"
+  },
+  {
+   "id": "key-created",
+   "label": "ကိုယ့် computer မှာ ssh-keygen နဲ့ key pair ဆောက်ပြီးပြီ"
+  },
+  {
+   "id": "ssh-login",
+   "label": "Lab server ထဲ SSH key နဲ့ ဝင်လို့ရပြီ"
+  },
+  {
+   "id": "terminal-basics",
+   "label": "hostname / whoami / pwd / ls -la ရိုက်ကြည့်ပြီးပြီ"
+  },
+  {
+   "id": "git-installed",
+   "label": "Git install လုပ်ပြီး user.name / user.email ထားပြီးပြီ"
+  },
+  {
+   "id": "github-connected",
+   "label": "GitHub နဲ့ SSH key ချိတ်ပြီး ssh -T git@github.com စစ်ပြီးပြီ"
+  },
+  {
+   "id": "first-commit",
+   "label": "linux-notes repo မှာ ပထမ commit + push ပြီးပြီ"
+  },
+  {
+   "id": "notes-written",
+   "label": "ဒီအပတ် သင်တာတွေကို ကိုယ့်စကားနဲ့ notes repo ထဲ ရေးပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: Networking ကို ထိမယ့် command တစ်ခု စမ်းချင်တယ်။ Production မှာလား၊ lab မှာလား။ ဘာကြောင့်လဲ။ ရွေးမှားရင် user တွေ ဘာဖြစ်နိုင်လဲ အတိအကျ ပြောပါ။",
+   "guide": "အဖြေကို အစဉ်လိုက် စဉ်းစားပြီး ရေးပါ — exam က အဖြေတစ်ခုတည်း မဟုတ်ဘဲ စဉ်းစားပုံကိုပါ ကြည့်မယ်။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: Lab server အသစ်ဆောက်ပြီး SSH ဝင်ဖို့ လုပ်တယ်၊ Permission denied (publickey) လို့ ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?",
+   "guide": "နှစ်ဘက်လုံး စဉ်းစားပါ — computer ဘက်မှာ ဘာရှိရမလဲ၊ server ဘက်မှာ ဘာရှိရမလဲ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Private key file ကို မတော်တဆ GitHub repo ထဲ push လုပ်မိသွားတယ်။ အခု ဘာတွေ လုပ်ရမလဲ အစဉ်လိုက် ပြောပါ။",
+   "guide": "File ဖျက်ရုံနဲ့ လုံလောက်လား စဉ်းစားပါ။ Key ကို ဘယ်သူတွေ မြင်သွားနိုင်လဲ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ကိုယ်ပိုင် lab မှာ ကြောက်စရာမရှိ စမ်းလို့ရအောင် အရင်ဆောက်မယ်။ ဒီအပတ်ပြီးရင် lab server အသင့်ဖြစ်၊ SSH key နဲ့ ဝင်တတ်၊ GitHub repo မှာ ပထမ commit ပြီးသား ဖြစ်ရမယ်။",
+ "modules": [
+  {
+   "commands": [
+    {
+     "cmd": "hostname",
+     "explain": "ဒီ server ရဲ့ နာမည်ကို ပြတယ်။ ဘယ် server ထဲ ရောက်နေလဲ အရင်စစ်တဲ့ အလေ့အကျင့်။",
+     "parts": [
+      {
+       "label": "command နာမည်",
+       "text": "hostname"
+      }
+     ]
+    }
+   ],
+   "id": "m1-server-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး။ Kernel ကို တောင်းပြီး kernel က စီမံပေးတယ်။",
+     "id": "m1q1",
+     "options": [
+      "Website design ဆွဲပေးတာ",
+      "Hardware နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတာ",
+      "Password တွေ သိမ်းပေးတာ",
+      "Internet မြန်အောင် လုပ်ပေးတာ"
+     ],
+     "question": "Kernel ရဲ့ အလုပ်က ဘာလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Rule one — production မှာ မစမ်းရ။ Lab က ပျက်လို့ရတဲ့နေရာ၊ အဲဒီမှာပဲ စမ်း။",
+     "id": "m1q2",
+     "options": [
+      "Production server မှာ — တကယ့်အခြေအနေနဲ့ အတူတူမို့",
+      "Lab server မှာ — ပျက်လည်း user မထိခိုက်ဘူး",
+      "User နည်းတဲ့ အချိန်မှာ production မှာ",
+      "စမ်းစရာ မလိုဘူး၊ တန်းသုံး"
+     ],
+     "question": "Command အသစ်တစ်ခု စမ်းချင်တယ်။ ဘယ်မှာ စမ်းသင့်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — networking ကို ထိမယ့် command တစ်ခု production မှာ စမ်းမိလို့ ကိုယ်ပါ server ထဲ ပြန်ဝင်လို့မရတော့ဘူး။ User တွေလည်း ပြတ်ကျ၊ ပြင်ရတာ ပိုကြာ၊ user ယုံကြည်မှုပါ ကျတယ်။ Lab မှာ စမ်းခဲ့ရင် ဒါတွေ ဘာမှမဖြစ်ဘူး။",
+   "theory": [
+    "Server ဆိုတာ request တွေကို ဖြေပေးတဲ့ computer တစ်ခုပဲ။ အထဲမှာ **kernel** က hardware (CPU, RAM, disk, network) နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတယ်။ Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး၊ kernel ကို တောင်းရတယ်။ ဒါကို **kernel space vs user space** လို့ ခေါ်တယ်။ Linux ဆိုတာ ဒီ kernel ရဲ့ နာမည်ပဲ။",
+    "**Rule one: production ပေါ်မှာ ဘယ်တော့မှ မစမ်းရ။** Firewall rule တစ်ခု မှားထည့်မိပြီး ကိုယ့်ကိုယ်ကိုပါ lockout လုပ်မိတာ၊ config မှားပြီး user အားလုံး တစ်ပြိုင်နက် ပြတ်ကျတာတွေက တကယ်ဖြစ်တတ်တယ်။ Company ကြီးတွေမှာ production, staging, dev ဆိုပြီး environment ခွဲထားတာ ဒါကြောင့်ပဲ။",
+    "Lab မှာဆိုရင် ပျက်လည်း ဘာမှမဖြစ်ဘူး။ ဖျက်ပြီး ပြန်ဆောက်လိုက်ရုံပဲ။ သင်ယူဖို့ အကောင်းဆုံးနေရာက ပျက်လို့ရတဲ့နေရာပဲ။ အသေးဆုံး VPS plan (ဥပမာ $1/month) ဆိုရင် Week 1–4 အတွက် လုံးဝလုံလောက်တယ်။",
+    "OS image ဆိုတာ ကြိုဆောက်ထားတဲ့ disk snapshot တစ်ခုပဲ။ Server အသစ်က အဲဒီ snapshot ကနေ စတယ်။ Ubuntu LTS ကို ရွေးပါ — community ကြီးပြီး tutorial များတယ်။"
+   ],
+   "title": "Module 1 — Server, Kernel and Building Your Lab"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ssh-keygen -t ed25519",
+     "explain": "ကိုယ့် computer မှာ key pair ဆောက်တယ်။ File နှစ်ခု ထွက်လာမယ် — ~/.ssh/id_ed25519 (private, လျှို့ဝှက်) နဲ့ ~/.ssh/id_ed25519.pub (public, မျှဝေလို့ရ)။",
+     "parts": [
+      {
+       "label": "key ဆောက်တဲ့ command",
+       "text": "ssh-keygen"
+      },
+      {
+       "label": "key အမျိုးအစား — ed25519 က ခေတ်မီပြီး လုံခြုံတယ်",
+       "text": "-t ed25519"
+      }
+     ]
+    },
+    {
+     "cmd": "ssh-copy-id root@203.0.113.10",
+     "explain": "Server ဆောက်တုန်းက key မထည့်ခဲ့ရင် ဒါနဲ့ public key ကို server ပေါ် တင်ပေးတယ်။ 203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ။",
+     "parts": [
+      {
+       "label": "public key ကို server ပေါ် ကူးတင်တဲ့ command",
+       "text": "ssh-copy-id"
+      },
+      {
+       "label": "ဝင်မယ့် user",
+       "text": "root"
+      },
+      {
+       "label": "user နဲ့ server ကို ခြားတဲ့ သင်္ကေတ",
+       "text": "@"
+      },
+      {
+       "label": "server IP (ဥပမာ)",
+       "text": "203.0.113.10"
+      }
+     ]
+    },
+    {
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "Lab server ထဲ SSH နဲ့ ဝင်တယ်။ ပထမဆုံးအကြိမ်မှာ fingerprint မေးရင် yes လို့ ဖြေပါ။",
+     "parts": [
+      {
+       "label": "command",
+       "text": "ssh"
+      },
+      {
+       "label": "user",
+       "text": "root"
+      },
+      {
+       "label": "ခြားတဲ့ သင်္ကေတ",
+       "text": "@"
+      },
+      {
+       "label": "server IP (ဥပမာ)",
+       "text": "203.0.113.10"
+      }
+     ]
+    }
+   ],
+   "id": "m2-ssh",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Private key = သော့တံ။ Computer ထဲမှာပဲ ရှိရမယ်။ ပေါက်သွားရင် key အသစ် ပြန်ဆောက်ရမယ်။",
+     "id": "m2q1",
+     "options": [
+      "GitHub repo ထဲမှာ — ပျောက်မှာစိုးလို့",
+      "Server ပေါ်မှာ",
+      "ကိုယ့် computer ထဲမှာပဲ၊ ဘယ်သူ့ကိုမှ မပေး",
+      "Email နဲ့ ကိုယ့်ကိုယ်ကို ပို့ထား"
+     ],
+     "question": "Private key ကို ဘယ်မှာ ထားရမလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "sshd က ~/.ssh/authorized_keys ထဲက public key တွေကိုပဲ လက်ခံတယ်။",
+     "id": "m2q2",
+     "options": [
+      "~/.ssh/authorized_keys",
+      "/etc/passwords",
+      "~/public.txt",
+      "~/.ssh/id_ed25519"
+     ],
+     "question": "Public key က server ပေါ် ဘယ် file ထဲမှာ ရှိရမလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Private key ကိုယ်တိုင်က ဘယ်တော့မှ မထွက်ဘူး။ ဒါကြောင့် လမ်းမှာ ခိုးဖမ်းလို့ မရတာ။",
+     "id": "m2q3",
+     "options": [
+      "သွားတယ်၊ encrypted ဖြစ်လို့ လုံခြုံတယ်",
+      "မသွားဘူး — server ရဲ့ challenge ကိုပဲ private key နဲ့ ဖြေပေးတယ်",
+      "ပထမဆုံးအကြိမ်မှာပဲ သွားတယ်",
+      "Password သုံးရင်ပဲ သွားတယ်"
+     ],
+     "question": "SSH login မှာ private key က network ပေါ် သွားလား?"
+    }
+   ],
+   "realLife": "Real life case — developer တစ်ယောက် private key ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး server ထဲ ဝင်သွားတယ်။ Key ပေါက်ရင် သော့ခလောက် အကုန် လဲရတယ်။",
+   "theory": [
+    "SSH (Secure Shell) ဆိုတာ အဝေးက server ကို encrypted လမ်းကြောင်းကနေ ထိန်းချုပ်တဲ့နည်း။ ကိုယ့် computer က **client**၊ server ဘက်မှာ နားထောင်နေတာက **SSH server (sshd)**၊ ပုံမှန် **port 22** မှာ နားထောင်တယ်။",
+    "ဝင်တဲ့နည်း နှစ်မျိုးရှိတယ် — **password** (အားနည်းတယ်၊ bot တွေက server အသစ် online တက်ပြီး မိနစ်ပိုင်းအတွင်း port 22 ကို scan လုပ်ပြီး password မှန်းဖို့ ကြိုးစားကြတယ်) နဲ့ **SSH key** (သုံးရမယ့်နည်း)။",
+    "**Public-key cryptography** — key pair တစ်စုံမှာ နှစ်ခုပါတယ်။ **Public key** = သော့ခလောက်၊ server ပေါ်မှာ တပ်ထားတယ်၊ လူတိုင်းမြင်လို့ရတယ်။ **Private key** = သော့တံ၊ ကိုယ့် computer ထဲမှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ၊ GitHub ပေါ် မတင်ရ။ ဝင်တဲ့အခါ server က challenge ပို့တယ်၊ private key ကပဲ ဖြေနိုင်တယ်။ Private key ကိုယ်တိုင်က network ပေါ် ဘယ်တော့မှ မသွားဘူး။",
+    "Setup က **နှစ်ဘက်လုံး** လိုတယ်။ Server ဘက် — sshd run နေရမယ် + ကိုယ့် public key က `~/.ssh/authorized_keys` ထဲမှာ ရှိရမယ်။ Provider အများစုက Ubuntu image မှာ sshd ကြိုတင်ထားပြီး server ဆောက်ချိန်မှာ ရွေးပေးတဲ့ public key ကို ထည့်ပေးတယ်။ Computer ဘက် — private key ကို `ssh-keygen` နဲ့ ကိုယ်တိုင် ဆောက်ရတယ်။ အိမ်သော့ခလောက်က အိမ်မှာ တပ်ထားပြီးသား၊ သော့တံက လက်ထဲမှာ ရှိရမယ် — နှစ်ခုလုံးရှိမှ တံခါး ပွင့်တယ်။",
+    "Server ဆောက်တုန်းက key မရွေးခဲ့ရင် password နဲ့ တစ်ခါဝင်ပြီး `ssh-copy-id` နဲ့ public key ကို တင်ပေးလို့ရတယ်။ ပထမဆုံးဝင်တဲ့အခါ **fingerprint** မေးမယ် — ဒါက man-in-the-middle တိုက်ခိုက်မှုကို ကာကွယ်ဖို့ စစ်တာ။ Fingerprint ပြောင်းသွားရင် သတိထားရမယ်။"
+   ],
+   "title": "Module 2 — SSH: Theory and Setup on Both Sides"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "hostname",
+     "explain": "ဒီ server ရဲ့ နာမည်။",
+     "parts": [
+      {
+       "label": "command",
+       "text": "hostname"
+      }
+     ]
+    },
+    {
+     "cmd": "whoami",
+     "explain": "ငါ ဘယ် user အဖြစ် ဝင်နေလဲ။",
+     "parts": [
+      {
+       "label": "who am I — ငါ ဘယ်သူလဲ",
+       "text": "whoami"
+      }
+     ]
+    },
+    {
+     "cmd": "pwd",
+     "explain": "ငါ အခု ဘယ် folder ထဲမှာလဲ (print working directory)။",
+     "parts": [
+      {
+       "label": "print working directory",
+       "text": "pwd"
+      }
+     ]
+    },
+    {
+     "cmd": "ls -la",
+     "explain": "ဒီ folder ထဲမှာ ဘာတွေရှိလဲ အသေးစိတ်၊ hidden file တွေပါ။",
+     "parts": [
+      {
+       "label": "list — စာရင်းပြ",
+       "text": "ls"
+      },
+      {
+       "label": "အသေးစိတ် format",
+       "text": "-l"
+      },
+      {
+       "label": "hidden file တွေပါ ပြပါ",
+       "text": "-a"
+      }
+     ]
+    }
+   ],
+   "id": "m3-terminal",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "pwd = print working directory။",
+     "id": "m3q1",
+     "options": [
+      "ls",
+      "pwd",
+      "whoami",
+      "hostname"
+     ],
+     "question": "ကိုယ် ဘယ် folder ထဲ ရောက်နေလဲ သိချင်ရင်?"
+    },
+    {
+     "answer": 1,
+     "explain": "-a = all။ .ssh လို dot နဲ့ စတဲ့ hidden file/folder တွေပါ မြင်ရတယ်။",
+     "id": "m3q2",
+     "options": [
+      "File တွေ အကုန် ဖျက်တယ်",
+      "Hidden file တွေပါ ပြတယ်",
+      "အရွယ်အစား ပြတယ်",
+      "အရောင်နဲ့ ပြတယ်"
+     ],
+     "question": "ls -la မှာ -a က ဘာလုပ်ပေးလဲ?"
+    }
+   ],
+   "realLife": "Real life case — server နှစ်လုံး တစ်ပြိုင်နက် ဝင်ထားပြီး မှားတဲ့ server မှာ command run မိတာ အဖြစ်များတယ်။ hostname ကို အရင်စစ်တဲ့ အလေ့အကျင့်က ဒါကို ကာကွယ်တယ်။",
+   "theory": [
+    "Server ထဲ ဝင်ပြီးရင် ပထမဆုံး သိရမှာက — ငါ ဘယ် server မှာ၊ ဘယ် user အဖြစ်၊ ဘယ် folder ထဲမှာ ရောက်နေလဲ ဆိုတာ။ Command သုံးခုက ဒါကို ဖြေပေးတယ်။",
+    "`ls -la` က folder ထဲမှာ ဘာတွေရှိလဲ အသေးစိတ် ပြတယ်။ `-l` က အသေးစိတ် list၊ `-a` က hidden file တွေ (`.` နဲ့ စတဲ့ file တွေ၊ ဥပမာ `.ssh`) ပါ ပြတယ်။"
+   ],
+   "title": "Module 3 — Terminal Basics"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "git --version",
+     "explain": "Git ရှိပြီးသားလား အရင်စစ်။ မရှိရင် နောက် command နှစ်ခု run။",
+     "parts": [
+      {
+       "label": "command",
+       "text": "git"
+      },
+      {
+       "label": "version ပြပါ",
+       "text": "--version"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo apt update",
+     "explain": "Package စာရင်းကို အသစ်ပြန်ဆွဲ။ Install မလုပ်ခင် အမြဲအရင် run။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ run",
+       "text": "sudo"
+      },
+      {
+       "label": "Ubuntu package manager",
+       "text": "apt"
+      },
+      {
+       "label": "စာရင်း အသစ်ဆွဲ",
+       "text": "update"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo apt install git -y",
+     "explain": "Git ကို install လုပ်။ -y က မေးခွန်းတွေကို yes လို့ ကြိုဖြေထားတာ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ install",
+       "text": "sudo apt install"
+      },
+      {
+       "label": "package နာမည်",
+       "text": "git"
+      },
+      {
+       "label": "yes လို့ ကြိုဖြေ",
+       "text": "-y"
+      }
+     ]
+    },
+    {
+     "cmd": "git config --global user.name \"William\"",
+     "explain": "Commit တိုင်းမှာ ဘယ်သူလုပ်တာလဲ မှတ်ဖို့ နာမည်ပြောထား။",
+     "parts": [
+      {
+       "label": "တစ်စက်လုံးအတွက် setting",
+       "text": "git config --global"
+      },
+      {
+       "label": "နာမည် setting",
+       "text": "user.name"
+      }
+     ]
+    },
+    {
+     "cmd": "git config --global user.email \"your-email@example.com\"",
+     "explain": "GitHub account မှာ သုံးတဲ့ email ဖြစ်ရင် commit တွေ profile နဲ့ ချိတ်မိတယ်။",
+     "parts": [
+      {
+       "label": "တစ်စက်လုံးအတွက် setting",
+       "text": "git config --global"
+      },
+      {
+       "label": "email setting",
+       "text": "user.email"
+      }
+     ]
+    },
+    {
+     "cmd": "ssh-keygen -t ed25519 -C \"your-email@example.com\"",
+     "explain": "GitHub အတွက် key အသစ် သီးသန့်ဆောက်။ ပြီးရင် cat ~/.ssh/id_ed25519.pub နဲ့ public key ကူးပြီး GitHub Settings → SSH and GPG keys → New SSH key မှာ paste လုပ်။",
+     "parts": [
+      {
+       "label": "key ဆောက်",
+       "text": "ssh-keygen -t ed25519"
+      },
+      {
+       "label": "comment — ဘယ် key လဲ မှတ်ဖို့",
+       "text": "-C \"...\""
+      }
+     ]
+    },
+    {
+     "cmd": "ssh -T git@github.com",
+     "explain": "GitHub နဲ့ ချိတ်မိလား စစ်။ \"Hi <username>! You've successfully authenticated\" ပြရင် ရပြီ။",
+     "parts": [
+      {
+       "label": "terminal မဖွင့်ဘဲ စမ်းဝင်",
+       "text": "ssh -T"
+      },
+      {
+       "label": "GitHub ရဲ့ SSH လိပ်စာ",
+       "text": "git@github.com"
+      }
+     ]
+    },
+    {
+     "cmd": "git clone git@github.com:<username>/linux-notes.git",
+     "explain": "linux-notes repo ကို SSH လိပ်စာနဲ့ ချ။ <username> နေရာမှာ ကိုယ့် GitHub username ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "repo ကို local ကို ကူးချ",
+       "text": "git clone"
+      },
+      {
+       "label": "SSH လိပ်စာ အစ",
+       "text": "git@github.com:"
+      },
+      {
+       "label": "ဘယ် repo လဲ",
+       "text": "<username>/linux-notes.git"
+      }
+     ]
+    },
+    {
+     "cmd": "git add .",
+     "explain": "ပြောင်းထားတာ အကုန် stage လုပ် — commit ထဲ ပါမယ့်ဟာတွေ ရွေးတာ။",
+     "parts": [
+      {
+       "label": "stage လုပ်",
+       "text": "git add"
+      },
+      {
+       "label": "ဒီ folder ထဲက အကုန်",
+       "text": "."
+      }
+     ]
+    },
+    {
+     "cmd": "git commit -m \"first notes\"",
+     "explain": "Snapshot သိမ်း၊ message နဲ့တကွ။",
+     "parts": [
+      {
+       "label": "snapshot သိမ်း",
+       "text": "git commit"
+      },
+      {
+       "label": "commit message",
+       "text": "-m \"first notes\""
+      }
+     ]
+    },
+    {
+     "cmd": "git push",
+     "explain": "Local commit တွေကို GitHub ကို တင်။",
+     "parts": [
+      {
+       "label": "remote ကို တင်",
+       "text": "git push"
+      }
+     ]
+    }
+   ],
+   "id": "m4-git-github",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "add = stage၊ commit = snapshot၊ push = GitHub ကို တင်။ အဆင့် သုံးခု ခွဲမှတ်ပါ။",
+     "id": "m4q1",
+     "options": [
+      "GitHub ကို တင်လိုက်တာ",
+      "ပြောင်းထားတဲ့ file တွေကို commit ထဲ ပါဖို့ stage လုပ်တာ",
+      "File အသစ် ဆောက်တာ",
+      "Commit history ဖျက်တာ"
+     ],
+     "question": "git add . က ဘာလုပ်တာလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "GitHub က password push ပိတ်ထားပြီးသား။ SSH key ချိတ်ထားရင် push တိုင်း ဘာမှ ရိုက်စရာ မလိုဘူး။",
+     "id": "m4q2",
+     "options": [
+      "ပိုမြန်လို့",
+      "HTTPS ဆိုရင် push တိုင်း personal access token တောင်းလို့",
+      "SSH က အခမဲ့မို့",
+      "HTTPS က ပိတ်ထားလို့"
+     ],
+     "question": "GitHub repo ကို SSH လိပ်စာနဲ့ clone လုပ်တာ ဘာကြောင့် ပိုလွယ်လဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Key ခွဲထားရင် တစ်ခု ပေါက်ရင် အဲဒီတစ်ခုပဲ လဲရတယ်။ ကျန်တာ လုံခြုံဆဲ။",
+     "id": "m4q3",
+     "options": [
+      "GitHub က key တစ်ခု တစ်ခါပဲ လက်ခံလို့",
+      "တစ်နေရာ ပေါက်သွားရင် အကုန် မပေါက်အောင်",
+      "Key နှစ်ခု ရှိမှ မြန်လို့",
+      "ခွဲစရာ မလိုဘူး"
+     ],
+     "question": "GitHub အတွက် SSH key ကို server ဝင်တဲ့ key နဲ့ ခွဲဆောက်သင့်တာ ဘာကြောင့်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — ညသန်းခေါင် server ပေါ်မှာ config လက်နဲ့ ပြင်လိုက်တယ်၊ မှတ်တမ်းမရှိဘူး။ နောက်နေ့ site ကျတယ်၊ ဘာပြောင်းခဲ့မှန်း ဘယ်သူမှ မမှတ်မိဘူး။ Git ထဲမှာ config ထားရင် ဘာပြောင်းခဲ့လဲ၊ ဘယ်တုန်းကလဲ အကုန် ပြန်ကြည့်လို့ရတယ်၊ အရင်ပုံစံ ပြန်ချလို့လည်း ရတယ်။",
+   "theory": [
+    "Git က **version control** — file ပြောင်းလဲမှုတိုင်းကို snapshot အဖြစ် မှတ်ထားပေးတယ်။ Commit တစ်ခုဆိုတာ \"ဒီအချိန်မှာ file တွေက ဒီပုံစံ\" ဆိုတဲ့ save point၊ message နဲ့တကွ။ **Local repo** က ကိုယ့် computer/server ထဲက မိတ္တူ၊ **remote (GitHub)** က အွန်လိုင်းပေါ်က မိတ္တူ။ `push` = local ကနေ GitHub ကို တင်၊ `clone` = GitHub ကနေ local ကို ချ။",
+    "Git ကို **notes repo ထားမယ့်နေရာ**မှာ install လုပ်ရတယ် — computer မှာထားရင် computer မှာ၊ lab server မှာထားရင် server မှာ။ ဘယ်နေရာဖြစ်ဖြစ် GitHub account နဲ့ ချိတ်ဖို့ လိုတယ်။",
+    "GitHub ချိတ်ဖို့ **SSH key အသစ် သီးသန့်** ဆောက်တာ ကောင်းတယ် — server ဝင်တဲ့ key နဲ့ မတူဘဲ ခွဲထားရင် တစ်နေရာပေါက်ရင် အကုန်မပေါက်ဘူး။ HTTPS လိပ်စာနဲ့ clone ရင် push တိုင်း personal access token တောင်းလိမ့်မယ် (GitHub က password push ပိတ်ထားပြီးသား)၊ ဒါကြောင့် SSH နည်းက ပိုလွယ်တယ်။",
+    "**အရေးကြီးတဲ့ အလေ့အကျင့်** — သင်သမျှ command ကို cheat-sheet repo ထဲမှာ ကိုယ့်စကားနဲ့ ရေးပြီး commit လုပ်ပါ။ Chat ထဲက မှတ်စုက ပျောက်သွားတယ်၊ Git ထဲက မှတ်စုက မပျောက်ဘူး။"
+   ],
+   "title": "Module 4 — Git Install to First GitHub Push"
+  },
+  {
+   "commands": [],
+   "id": "m5-lab-to-prod",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Configuration as code — Git က source of truth၊ နှစ်နေရာလုံး အဲဒီကနေ ထွက်လာတယ်။",
+     "id": "m5q1",
+     "options": [
+      "Lab server disk ကို production ပေါ် ကူးချတယ်",
+      "Config/code ကို Git ထဲထားပြီး နှစ်နေရာလုံးကို အဲဒီကနေ ဆောက်တယ်",
+      "Step တွေကို မှတ်မိပြီး လက်နဲ့ ပြန်ရိုက်တယ်",
+      "Production ကိုပဲ lab အဖြစ် သုံးတယ်"
+     ],
+     "question": "Lab နဲ့ production ကို identical ဖြစ်အောင် professional တွေ ဘယ်လို လုပ်ကြလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Config/code တူရမယ်။ Data နဲ့ secrets ကတော့ လုံခြုံရေးအတွက် ခွဲထားရမယ်။",
+     "id": "m5q2",
+     "options": [
+      "Config file တွေ",
+      "Code version",
+      "Data နဲ့ secrets (password/key)",
+      "OS version"
+     ],
+     "question": "Lab နဲ့ production မှာ ဘာတွေ မတူသင့်ဘူးလဲ?"
+    }
+   ],
+   "realLife": "ဥပမာ — VPN config ကို Git repo ထဲထား → lab မှာ deploy လုပ် → ကိုယ်တိုင် connect စမ်း → အဆင်ပြေရင် အဲဒီ commit ကိုပဲ production ကို deploy လုပ်။ Manual step ပြန်ရိုက်စရာ မလိုဘူး၊ မှားရင် အရင် commit ပြန်ချလိုက်ရုံပဲ။",
+   "theory": [
+    "Professional တွေက server နှစ်လုံးကို လက်နဲ့ တူအောင် မလုပ်ကြဘူး။ **Config နဲ့ code ကို Git ထဲမှာ ထားပြီး၊ အဲဒီ Git ကနေပဲ နှစ်နေရာလုံးကို ဆောက်တယ်။** ဒါကို **configuration as code** လို့ ခေါ်တယ်။",
+    "အဆင့်ဆင့် တိုးတက်သွားမယ့် လမ်းကြောင်း — **အခု**: လုပ်သမျှ step ကို script/note ရေးထား၊ lab မှာ run ပြီး အဆင်ပြေရင် အဲဒီ script ကိုပဲ production မှာ run။ **Docker (Week 15)**: app ကို image ထုပ်ပြီး image တစ်ခုတည်းကို နှစ်နေရာလုံး run။ **Terraform/Ansible (Week 25–27)**: server နဲ့ config ကိုယ်တိုင်ကို code နဲ့ ဆောက်။ **CI/CD + GitOps (Week 30, 38)**: Git push လိုက်တာနဲ့ test → lab deploy → production promote အလိုအလျောက်။",
+    "သတိထားရမှာ — **data က identical မဖြစ်ဘူး၊ မဖြစ်သင့်ဘူး** (production user data ကို lab မှာ မထားရ)။ **Secrets မတူဘူး** — lab key နဲ့ production key ခွဲထား။ **Server disk ကို တိုက်ရိုက် sync မလုပ်ရ** — code/config ကို Git ကနေ deploy လုပ်တာပဲ လုပ်ကြတယ်၊ ဒါမှ မှတ်တမ်းရှိပြီး rollback ရတယ်။ Production တင်ခါနီး **backup + rollback plan** အမြဲထား။"
+   ],
+   "title": "Module 5 — The Lab-to-Production Concept"
+  }
+ ],
+ "resources": [
+  {
+   "file": "week-01-study.pdf",
+   "title": "Week 1 Study PDF — Lab Setup + SSH (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 1 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "ssh-keygen -t ed25519",
+   "hint": "ssh-keygen နဲ့ စတယ်၊ -t က type",
+   "id": "tp1",
+   "prompt": "Key pair ဆောက်တဲ့ command ကို ရိုက်ပါ (ed25519 အမျိုးအစား)"
+  },
+  {
+   "expected": "ssh root@203.0.113.10",
+   "hint": "ssh user@ip ပုံစံ",
+   "id": "tp2",
+   "prompt": "IP 203.0.113.10 ရှိတဲ့ server ကို root user နဲ့ SSH ဝင်တဲ့ command"
+  },
+  {
+   "expected": "pwd",
+   "hint": "print working directory ရဲ့ အတိုကောက်",
+   "id": "tp3",
+   "prompt": "ကိုယ် ဘယ် folder ထဲမှာ ရောက်နေလဲ ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "ls -la",
+   "hint": "ls + flag နှစ်ခု",
+   "id": "tp4",
+   "prompt": "Hidden file တွေပါ folder ထဲက အကုန်လုံးကို အသေးစိတ် ပြတဲ့ command"
+  },
+  {
+   "expected": "git add .",
+   "hint": "git add + dot",
+   "id": "tp5",
+   "prompt": "ပြောင်းထားတာ အကုန် stage လုပ်တဲ့ Git command"
+  },
+  {
+   "expected": "git commit -m \"first notes\"",
+   "hint": "git commit -m \"...\"",
+   "id": "tp6",
+   "prompt": "\"first notes\" ဆိုတဲ့ message နဲ့ commit လုပ်တဲ့ command"
+  },
+  {
+   "expected": "ssh -T git@github.com",
+   "hint": "ssh -T + git@github.com",
+   "id": "tp7",
+   "prompt": "GitHub နဲ့ SSH ချိတ်မိလား စစ်တဲ့ command"
+  }
+ ],
+ "title": "Lab Setup + Terminal Basics",
+ "week": 1
+}

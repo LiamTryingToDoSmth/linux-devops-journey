@@ -117,8 +117,8 @@
         <p>တစ်ပတ် ၇ နာရီ၊ production confidence ကနေ certification နဲ့ job-ready အထိ။ အခု <b>Week ${cur}</b> ရောက်နေပြီ။</p>
         <div class="hero-stats">
           <div class="hero-stat"><b>${pct}%</b><span>overall progress (${done}/${total} items)</span></div>
-          <div class="hero-stat"><b>${weeksDone}/53</b><span>weeks ပြီးပြီး</span></div>
-          <div class="hero-stat"><b>Week ${cur}</b><span>ဒီအပတ်</span></div>
+          <div class="hero-stat"><b>${weeksDone}/53</b><span>weeks completed</span></div>
+          <div class="hero-stat"><b>Week ${cur}</b><span>current week</span></div>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       </section>
@@ -133,10 +133,10 @@
             const isDone = Store.get(`week:${pad(w.week)}:complete`);
             return `
             <a class="week-card ${w.status}" href="#/week/${w.week}">
-              <span class="wk">Week ${pad(w.week)}${w.week === cur ? " · ဒီအပတ်" : ""}</span>
-              ${isDone ? '<span class="badge done">✓ ပြီးပြီး</span>'
-                : w.status === "available" ? '<span class="badge available">လေ့လာလို့ရ</span>'
-                : '<span class="badge coming">မကြာမီ</span>'}
+              <span class="wk">Week ${pad(w.week)}${w.week === cur ? " · This week" : ""}</span>
+              ${isDone ? '<span class="badge done">Done</span>'
+                : w.status === "available" ? '<span class="badge available">Available</span>'
+                : '<span class="badge coming">Coming soon</span>'}
               <h3>${esc(w.title)}</h3>
               <div class="dates">${fmtDate(w.start)} – ${fmtDate(w.end)}</div>
               ${w.status === "available" ? `
@@ -162,15 +162,15 @@
   function previewHtml(w) {
     return `
       <div class="card">
-        <h2>ဒီအပတ် လေ့လာရမှာ <span class="badge coming">lesson မကြာမီ လာမယ်</span></h2>
+        <h2>What You Will Study This Week <span class="badge coming">Lesson coming soon</span></h2>
         <p>${esc(w.goal)}</p>
         ${w.lessons.map((l, i) => `
           <h3>Lesson ${i + 1} — ${esc(l.title)}</h3>
           <ul>${l.bullets.map((b) => `<li>${inline(b)}</li>`).join("")}</ul>`).join("")}
         <div class="callout blue"><b>Lab:</b> ${esc(w.lab)}</div>
-        <h3>အပတ်ကုန်ရင် ရရမယ့် အရာ</h3>
-        <ul>${w.outcomes.map((o) => `<li>✅ ${esc(o)}</li>`).join("")}</ul>
-        <h3>Exam case (preview)</h3>
+        <h3>By the End of This Week</h3>
+        <ul>${w.outcomes.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+        <h3>Exam Case (Preview)</h3>
         <blockquote>${esc(w.examCase)}</blockquote>
       </div>`;
   }
@@ -194,7 +194,7 @@
     const chosen = Store.get(`quiz:week${pad(n)}:${q.id}`);
     return `
       <div class="quiz" data-quiz="${q.id}">
-        <div class="q">❓ ${esc(q.question)}</div>
+        <div class="q">${esc(q.question)}</div>
         <div class="quiz-options">
           ${q.options.map((opt, i) => {
             let cls = "";
@@ -231,7 +231,7 @@
         </section>`).join("")}
       ${content.terminalPractice && content.terminalPractice.length ? `
         <section class="card">
-          <h2>⌨️ Terminal Practice — ကိုယ်တိုင် ရိုက်ကြည့်</h2>
+          <h2>Terminal Practice — Type It Yourself</h2>
           <p class="muted">Command ကို မကြည့်ဘဲ ရိုက်နိုင်အောင် လေ့ကျင့်ပါ။ မှန်ရင် အလိုအလျောက် မှတ်ထားပေးမယ်။</p>
           ${content.terminalPractice.map((t) => {
             const solved = Store.get(`term:week${pad(n)}:${t.id}`);
@@ -241,7 +241,7 @@
               <div class="task">${esc(t.prompt)} ${solved ? "✅" : ""}</div>
               <div class="term-row">
                 <input type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-                       placeholder="command ရိုက်ပါ…" aria-label="${esc(t.prompt)}">
+                       placeholder="Type the command…" aria-label="${esc(t.prompt)}">
                 <button type="button" class="btn" data-term-check>Check</button>
               </div>
               <div class="term-feedback ${solved ? "ok" : ""}">${solved ? "✅ မှန်ပြီးသား — ထပ်ရိုက်ပြီး လေ့ကျင့်လို့ရတယ်။" : ""}</div>
@@ -251,7 +251,7 @@
         </section>` : ""}
       ${content.checklist && content.checklist.length ? `
         <section class="card">
-          <h2>✅ ဒီအပတ် Checklist</h2>
+          <h2>This Week's Checklist</h2>
           <ul class="checklist">
             ${content.checklist.map((item) => {
               const checked = Boolean(Store.get(`check:week${pad(n)}:${item.id}`));
@@ -263,7 +263,7 @@
           </ul>
           <p style="margin-top:16px">
             <button type="button" class="btn ${Store.get(`week:${pad(n)}:complete`) ? "secondary" : ""}" id="week-complete-btn">
-              ${Store.get(`week:${pad(n)}:complete`) ? "✓ Week ပြီးပြီးသား (undo)" : "Week ပြီးပြီလို့ မှတ်မယ်"}
+              ${Store.get(`week:${pad(n)}:complete`) ? "Week Complete — Undo" : "Mark Week as Complete"}
             </button>
           </p>
         </section>` : ""}`;
@@ -281,7 +281,7 @@
       : [{ id: "exam1", case: w.examCase, guide: "အဖြေကို အစဉ်လိုက် စဉ်းစားပြီး ရေးပါ။" }];
     return `
       <div class="card">
-        <h2>📝 Exam — Real-world production cases</h2>
+        <h2>Exam — Real-World Production Cases</h2>
         <p class="muted">အဖြေကို ကိုယ့်စကားနဲ့ ရေးပါ။ ရေးနေရင်း အလိုအလျောက် သိမ်းပေးတယ်${Store.apiAvailable ? " (cloud sync ဖြစ်တယ်)" : " (ဒီ device မှာ သိမ်းထားတယ်)"}။</p>
         ${cases.map((e) => {
           const v = Store.get(`exam:week${pad(n)}:${e.id}`) || "";
@@ -289,7 +289,7 @@
           <div class="exam-case">
             <blockquote style="margin-top:0">${esc(e.case)}</blockquote>
             ${e.guide ? `<p class="muted">${esc(e.guide)}</p>` : ""}
-            <textarea data-exam="${e.id}" placeholder="အဖြေ ဒီမှာ ရေးပါ…">${esc(v)}</textarea>
+            <textarea data-exam="${e.id}" placeholder="Write your answer here…">${esc(v)}</textarea>
             <div class="save-note ${v ? "saved" : ""}">${v ? "✓ သိမ်းပြီးသား" : "မရေးရသေးဘူး"}</div>
           </div>`;
         }).join("")}
@@ -300,10 +300,10 @@
     const items = (content && content.resources) || [];
     return `
       <div class="card">
-        <h2>📚 Resources</h2>
+        <h2>Resources</h2>
         ${items.length ? `<ul>${items.map((r) => {
           if (r.type === "pdf") {
-            return `<li><a href="/files/${encodeURIComponent(r.file)}" target="_blank" rel="noopener">📄 ${esc(r.title)}</a>
+            return `<li><a href="/files/${encodeURIComponent(r.file)}" target="_blank" rel="noopener">${esc(r.title)}</a>
               <span class="muted">— PDF ကို browser မှာ ဖွင့်ဖတ်လို့ရတယ်၊ download လည်း လုပ်လို့ရတယ်</span></li>`;
           }
           if (r.tab) return `<li><a href="#/week/${n}?tab=${r.tab}">${esc(r.title)}</a></li>`;
@@ -313,14 +313,14 @@
         : `<p class="muted">ဒီအပတ်အတွက် resource မကြာမီ လာမယ်။ PDF တွေ၊ cheat sheet တွေ အားလုံးကို <a href="#/library">Library</a> မှာလည်း စုထားတယ်။</p>`}
         <h3>Lab</h3>
         <div class="callout blue">${esc(w.lab)}</div>
-        <h3>အပတ်ကုန်ရင် ရရမယ့် အရာ</h3>
-        <ul>${w.outcomes.map((o) => `<li>✅ ${esc(o)}</li>`).join("")}</ul>
+        <h3>By the End of This Week</h3>
+        <ul>${w.outcomes.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
       </div>`;
   }
 
   async function renderWeek(n, tab) {
     const w = roadmap.weeks.find((x) => x.week === n);
-    if (!w) { app.innerHTML = `<div class="card"><h2>Week မတွေ့ဘူး</h2><p><a href="#/">Dashboard ကို ပြန်သွား</a></p></div>`; return; }
+    if (!w) { app.innerHTML = `<div class="card"><h2>Week Not Found</h2><p><a href="#/">Dashboard ကို ပြန်သွား</a></p></div>`; return; }
     const content = w.status === "available" ? await loadWeekContent(n) : null;
     let body;
     if (tab === "notes") body = await notesHtml(n, w, content);
@@ -330,9 +330,8 @@
 
     app.innerHTML = `
       <div class="week-head">
-        <span class="wk" style="font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--accent);text-transform:uppercase">
-          Week ${pad(n)} · ${esc(w.phase)}</span>
-        ${w.status === "available" ? '<span class="badge available">လေ့လာလို့ရ</span>' : '<span class="badge coming">မကြာမီ</span>'}
+        <span class="wk">Week ${pad(n)} · ${esc(w.phase)}</span>
+        ${w.status === "available" ? '<span class="badge available">Available</span>' : '<span class="badge coming">Coming soon</span>'}
         <h1>${esc(w.title)}</h1>
         <div class="muted">${fmtDate(w.start)} – ${fmtDate(w.end)} · ${esc(w.goal)}</div>
       </div>
@@ -351,7 +350,7 @@
     app.querySelectorAll("[data-copy]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied ✓"; }
-        catch { btn.textContent = "Copy မရဘူး"; }
+        catch { btn.textContent = "Copy failed"; }
         setTimeout(() => { btn.textContent = "Copy"; }, 1500);
       });
     });
@@ -437,13 +436,13 @@
   // ---- library ----------------------------------------------------------
   function renderLibrary() {
     app.innerHTML = `
-      <h1 style="margin-top:0">📚 Library</h1>
+      <h1 class="page-title">Library</h1>
       <p class="muted">PDF resource တွေ၊ cheat sheet တွေ၊ glossary — အကုန် တစ်နေရာတည်း။</p>
 
       <h2 class="phase-title">PDF Resources</h2>
       <div class="card">
         ${library.pdfs.length ? `<ul>${library.pdfs.map((p) =>
-          `<li><a href="/files/${encodeURIComponent(p.file)}" target="_blank" rel="noopener">📄 ${esc(p.title)}</a>
+          `<li><a href="/files/${encodeURIComponent(p.file)}" target="_blank" rel="noopener">${esc(p.title)}</a>
            <span class="muted">(Week ${pad(p.week)})</span></li>`).join("")}</ul>`
           : '<p class="muted">PDF မရှိသေးဘူး။</p>'}
       </div>
@@ -534,7 +533,7 @@
     };
 
     app.innerHTML = `
-      <h1 style="margin-top:0">Search: “${esc(query)}”</h1>
+      <h1 class="page-title">Search: “${esc(query)}”</h1>
       <p class="muted">${results.length} result${results.length === 1 ? "" : "s"} တွေ့တယ်။</p>
       ${results.length ? results.map((r) => `
         <a class="search-result" href="${r.href}">
@@ -583,7 +582,7 @@
         fetchJson("/content/library.json"),
       ]);
     } catch (err) {
-      app.innerHTML = `<div class="card"><h2>Content load မရဘူး</h2><p class="muted">${esc(String(err.message || err))}</p></div>`;
+      app.innerHTML = `<div class="card"><h2>Could Not Load Content</h2><p class="muted">${esc(String(err.message || err))}</p></div>`;
       return;
     }
     await Store.init();

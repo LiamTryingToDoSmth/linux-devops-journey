@@ -5,7 +5,8 @@
 //   GET    /api/progress          -> { items: { key: {value, updated_at} } }
 //   PUT    /api/progress          -> { key, value } upsert one item
 //   DELETE /api/progress?key=...  -> delete one item
-//   GET    /files/<name>          -> stream file from KV (PDFs)
+//   GET    /files/<name>          -> PDF: static asset built at deploy
+//                                    time (public/files/), KV fallback
 //   everything else               -> static assets (SPA fallback)
 //
 // Auth is expected to be Cloudflare Access in front of the whole site
@@ -113,13 +114,21 @@ async function handleFile(request, env, pathname) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return json({ error: "method not allowed" }, 405);
   }
-  if (!env.FILES) {
-    return json({ error: "KV binding FILES not configured yet" }, 501);
-  }
   const name = decodeURIComponent(pathname.slice("/files/".length));
   // No directory traversal, no nested tricks: flat file names only.
   if (!name || name.includes("/") || name.includes("..")) {
     return json({ error: "invalid file name" }, 400);
+  }
+  // 1) Build-time generated static asset (scripts/build-pdfs.mjs ->
+  //    public/files/<name>), served by Workers Static Assets.
+  if (env.ASSETS) {
+    const res = await env.ASSETS.fetch(request);
+    const type = res.headers.get("content-type") || "";
+    if (res.status === 200 && !type.includes("text/html")) return res;
+  }
+  // 2) KV fallback (e.g. the original Week 1 PDF uploaded to KV).
+  if (!env.FILES) {
+    return json({ error: "file not found", name }, 404);
   }
   const data = await kvBytes(env, name);
   if (!data) return json({ error: "file not found", name }, 404);

@@ -3,9 +3,11 @@ node_modules/
 .wrangler/
 .dev.vars
 .dev.vars.*
+.cache-build/
 
-# PDF binaries live in KV, never in git.
-# Upload the contents of r2-files/ to the KV namespace instead (see README).
+# PDFs are generated at build time (npm run build -> public/files/)
+# and never committed. r2-files/ holds old local copies only.
+public/files/*.pdf
 r2-files/
 *.pdf
 

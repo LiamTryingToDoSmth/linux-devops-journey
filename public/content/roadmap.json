@@ -5,20 +5,20 @@
   {
    "week": 1,
    "phase": "Linux Foundation",
-   "title": "Lab Setup + Terminal အစ",
+   "title": "Lab Setup + Terminal Basics",
    "goal": "ကိုယ်ပိုင် lab မှာ ကြောက်စရာမရှိ စမ်းလို့ရအောင် အရင်ဆောက်မယ်",
    "start": "2026-12-28",
    "end": "2027-01-03",
    "lessons": [
     {
-     "title": "Lab Server ဆောက်ခြင်း",
+     "title": "Build Your Lab Server",
      "bullets": [
       "VPS provider တစ်ခုမှာ အသေးဆုံး Ubuntu lab VPS တစ်လုံး ဖွင့် (ဥပမာ $1/month plan)",
       "Production server ကို လုံးဝမထိရ — lab မှာပဲ စမ်းမယ်"
      ]
     },
     {
-     "title": "SSH နဲ့ ဝင်ခြင်း",
+     "title": "Log In with SSH",
      "bullets": [
       "SSH key ဆောက်၊ password မဟုတ်ဘဲ key နဲ့ login ဝင်",
       "ssh user@ip ပုံစံကို လက်နဲ့ကိုယ်တိုင် ရိုက်တတ်"
@@ -44,27 +44,27 @@
   {
    "week": 2,
    "phase": "Linux Foundation",
-   "title": "Filesystem လမ်းလျှောက်တတ်ခြင်း",
+   "title": "The Filesystem",
    "goal": "Linux ထဲမှာ ဘယ်နေရာရောက်နေလဲ၊ ဘာတွေရှိလဲ ရှင်းရှင်းသိမယ်",
    "start": "2027-01-04",
    "end": "2027-01-10",
    "lessons": [
     {
-     "title": "လမ်းရှာခြင်း",
+     "title": "Finding Your Way",
      "bullets": [
       "pwd = ငါဘယ်မှာလဲ၊ ls -la = ဘာတွေရှိလဲ၊ cd = နေရာပြောင်း",
       "Absolute path (/etc/nginx) နဲ့ relative path (../) ကွာခြားချက်"
      ]
     },
     {
-     "title": "အရေးကြီး Directory များ",
+     "title": "Important Directories",
      "bullets": [
       "/etc = config တွေ၊ /var/log = log တွေ၊ /home = user တွေ",
       "/root, /usr, /tmp တစ်ခုချင်း ဘာအတွက်လဲ"
      ]
     },
     {
-     "title": "ကိုယ့် Server ကို မြေပုံဆွဲ",
+     "title": "Map Your Own Server",
      "bullets": [
       "nginx config နဲ့ log နေရာ ကိုယ်တိုင်ရှာ",
       "xray config နဲ့ log နေရာ ကိုယ်တိုင်ရှာ"
@@ -78,32 +78,32 @@
     "Config/log နေရာ ရှာတတ်"
    ],
    "examCase": "Case: config ပြင်ဖို့ file ရှာမတွေ့ဘူး။ ဘယ် command တွေနဲ့ ဘယ်နေရာတွေမှာ ရှာမလဲ။",
-   "status": "coming"
+   "status": "available"
   },
   {
    "week": 3,
    "phase": "Linux Foundation",
-   "title": "Files နဲ့ Text ကိုင်တွယ်ခြင်း",
+   "title": "Files and Text",
    "goal": "File ဆောက်၊ ကူး၊ ရွှေ့၊ ရှာ၊ ပြင် — နေ့တိုင်းလုပ်ရမယ့် အလုပ်တွေ",
    "start": "2027-01-11",
    "end": "2027-01-17",
    "lessons": [
     {
-     "title": "File အလုပ်များ",
+     "title": "File Operations",
      "bullets": [
       "touch, mkdir, cp, mv, rm — rm ကို သတိထားသုံးပုံ",
       "cat, less, head, tail နဲ့ file ဖတ်"
      ]
     },
     {
-     "title": "Text Editor",
+     "title": "Text Editors",
      "bullets": [
       "nano နဲ့ config ပြင်၊ save လုပ်",
       "vim အခြေခံ: i, Esc, :wq — ထွက်မရတဲ့ ပြဿနာ မဖြစ်အောင်"
      ]
     },
     {
-     "title": "ရှာဖွေခြင်း + Pipe",
+     "title": "Searching + Pipes",
      "bullets": [
       "grep -r နဲ့ စာရှာ၊ find နဲ့ file ရှာ",
       "Pipe | နဲ့ command ချိတ်၊ > >> နဲ့ output သိမ်း"
@@ -128,14 +128,14 @@
    "end": "2027-01-24",
    "lessons": [
     {
-     "title": "Permission ဖတ်ခြင်း",
+     "title": "Reading Permissions",
      "bullets": [
       "-rw-r--r-- ကို owner/group/others ခွဲဖတ်",
       "600 = ကိုယ်ပဲ၊ 644 = လူတိုင်းဖတ်၊ 755 = program run လို့ရ"
      ]
     },
     {
-     "title": "User နဲ့ Sudo",
+     "title": "Users and Sudo",
      "bullets": [
       "adduser, usermod -aG sudo, id, whoami",
       "sudo က ဘာကြောင့် root တိုက်ရိုက်သုံးတာထက် ကောင်းလဲ"
@@ -161,27 +161,27 @@
   {
    "week": 5,
    "phase": "Services & Networking",
-   "title": "Processes — ဘာတွေ Run နေလဲ",
+   "title": "Processes — What Is Running?",
    "goal": "Server ထဲမှာ ဘာတွေ အလုပ်လုပ်နေလဲ၊ ဘာက CPU စားနေလဲ",
    "start": "2027-01-25",
    "end": "2027-01-31",
    "lessons": [
     {
-     "title": "Process ဆိုတာ",
+     "title": "What a Process Is",
      "bullets": [
       "Program run လိုက်ရင် process ဖြစ်၊ PID နံပါတ်ရတယ်",
       "ps aux နဲ့ process အားလုံးကြည့်"
      ]
     },
     {
-     "title": "Resource ကြည့်ခြင်း",
+     "title": "Watching Resources",
      "bullets": [
       "top / htop နဲ့ CPU, RAM စားနေတာ ရှာ",
       "Load average ဖတ်ပုံ — server ဝန်ပိနေလား"
      ]
     },
     {
-     "title": "Process ရပ်ခြင်း",
+     "title": "Stopping Processes",
      "bullets": [
       "kill နဲ့ ယဉ်ယဉ်ကျေးကျေး ရပ်",
       "kill -9 က နောက်ဆုံးအဆင့်မှ — ဘာကြောင့်လဲ"
@@ -200,27 +200,27 @@
   {
    "week": 6,
    "phase": "Services & Networking",
-   "title": "systemd — Service တွေ ထိန်းချုပ်ခြင်း",
+   "title": "systemd — Controlling Services",
    "goal": "nginx/xray လို service တွေ စတင်၊ ရပ်၊ အလိုအလျောက် run အောင်လုပ်",
    "start": "2027-02-01",
    "end": "2027-02-07",
    "lessons": [
     {
-     "title": "systemctl အခြေခံ",
+     "title": "systemctl Basics",
      "bullets": [
       "status / start / stop / restart / enable",
       "enable = reboot ပြီးလည်း အလိုအလျောက် ပြန်တက်"
      ]
     },
     {
-     "title": "Unit File",
+     "title": "Unit Files",
      "bullets": [
       "Service တစ်ခုရဲ့ setting file ကို ဖတ်တတ်",
       "systemctl cat နဲ့ config ကြည့်"
      ]
     },
     {
-     "title": "ကိုယ်ပိုင် Service",
+     "title": "Your Own Service",
      "bullets": [
       "ရိုးရှင်းတဲ့ script ကို service အဖြစ် ရေး",
       "Reboot လုပ်ပြီး ပြန်တက်လား စမ်း"
@@ -239,20 +239,20 @@
   {
    "week": 7,
    "phase": "Services & Networking",
-   "title": "Logs — Server ပြောတာ နားထောင်ခြင်း",
+   "title": "Logs — Listening to the Server",
    "goal": "Log အရှည်ကြီးထဲက အရေးကြီးတဲ့ စာကြောင်းကို ရှာထုတ်တတ်",
    "start": "2027-02-08",
    "end": "2027-02-14",
    "lessons": [
     {
-     "title": "journalctl သုံးခြင်း",
+     "title": "Using journalctl",
      "bullets": [
       "journalctl -u nginx = service တစ်ခုတည်းရဲ့ log",
       "-f = live ကြည့်၊ --since = အချိန်နဲ့ စစ်"
      ]
     },
     {
-     "title": "Error ရှာခြင်း",
+     "title": "Finding Errors",
      "bullets": [
       "-p err နဲ့ error ပဲ ထုတ်",
       "grep နဲ့ ချိတ်ပြီး လိုတာပဲ ဖတ်"
@@ -284,7 +284,7 @@
    "end": "2027-02-21",
    "lessons": [
     {
-     "title": "IP နဲ့ Subnet",
+     "title": "IP and Subnets",
      "bullets": [
       "Public IP vs private IP, NAT ဆိုတာ",
       "10.0.0.0/24 လို CIDR ဖတ်ပုံ"
@@ -298,7 +298,7 @@
      ]
     },
     {
-     "title": "Port နဲ့ စစ်ဆေးခြင်း",
+     "title": "Ports and Checking",
      "bullets": [
       "ss -tlnp = ဘယ် port မှာ ဘာနားထောင်နေလဲ",
       "curl -I, ping, traceroute နဲ့ လမ်းကြောင်း စစ်"
@@ -323,7 +323,7 @@
    "end": "2027-02-28",
    "lessons": [
     {
-     "title": "HTTP အခြေခံ",
+     "title": "HTTP Basics",
      "bullets": [
       "Request/response, status code 200/404/502/503",
       "Header တွေ ဘာအတွက်လဲ"
@@ -362,14 +362,14 @@
    "end": "2027-03-07",
    "lessons": [
     {
-     "title": "TLS/HTTPS",
+     "title": "TLS / HTTPS",
      "bullets": [
       "Certificate က ဘာကို သက်သေပြလဲ",
       "Let's Encrypt နဲ့ အခမဲ့ cert ယူ"
      ]
     },
     {
-     "title": "Renewal",
+     "title": "Certificate Renewal",
      "bullets": [
       "Cert သက်တမ်းကုန်ရင် site ကျတယ်",
       "Auto-renewal + dry-run စမ်းပုံ"
@@ -395,13 +395,13 @@
   {
    "week": 11,
    "phase": "Production Running",
-   "title": "Storage — Disk ပြည့်ခြင်း",
+   "title": "Storage — When the Disk Fills Up",
    "goal": "Disk ပြည့်တာ production မှာ အဖြစ်အများဆုံး ပြဿနာတစ်ခု",
    "start": "2027-03-08",
    "end": "2027-03-14",
    "lessons": [
     {
-     "title": "Disk ကြည့်ခြင်း",
+     "title": "Checking Disk Usage",
      "bullets": [
       "df -h = ဘယ်လောက် ကျန်လဲ",
       "du -sh = ဘယ် folder က စားနေလဲ"
@@ -415,7 +415,7 @@
      ]
     },
     {
-     "title": "Mount နဲ့ Swap",
+     "title": "Mounts and Swap",
      "bullets": [
       "Mount ဆိုတာ၊ /etc/fstab",
       "Swap က RAM ပြည့်ရင် အကူအညီ"
@@ -447,14 +447,14 @@
      ]
     },
     {
-     "title": "အချိန် မှန်ခြင်း",
+     "title": "Correct Time",
      "bullets": [
       "NTP မမှန်ရင် TLS နဲ့ log တွေ ပျက်တယ်",
       "timedatectl နဲ့ စစ်"
      ]
     },
     {
-     "title": "Hardening အပြည့်အစုံ",
+     "title": "Full Hardening",
      "bullets": [
       "SSH key, password ပိတ်, fail2ban",
       "Fresh VPS ကို အစကနေ harden လုပ်"
@@ -486,7 +486,7 @@
      ]
     },
     {
-     "title": "Alert",
+     "title": "Alerts",
      "bullets": [
       "ဘယ်အချိန် သတိပေးရမလဲ threshold ချိန်",
       "Alert များလွန်းရင် လူက လျစ်လျူရှုသွားတယ်"
@@ -512,20 +512,20 @@
   {
    "week": 14,
    "phase": "Docker & Automation",
-   "title": "Database အခြေခံ + Secrets",
+   "title": "Database Basics + Secrets",
    "goal": "App တိုင်းရဲ့ နောက်မှာ database ရှိတယ်",
    "start": "2027-03-29",
    "end": "2027-04-04",
    "lessons": [
     {
-     "title": "PostgreSQL/MariaDB",
+     "title": "PostgreSQL / MariaDB",
      "bullets": [
       "Install, database/user ဆောက်",
       "Basic query: SELECT, INSERT"
      ]
     },
     {
-     "title": "App ချိတ်ဆက်ခြင်း",
+     "title": "Connecting an App",
      "bullets": [
       "App က DB ကို ဘယ်လို ချိတ်လဲ",
       "DB ကို internet ဘက် မဖွင့်ရ"
@@ -551,7 +551,7 @@
   {
    "week": 15,
    "phase": "Docker & Automation",
-   "title": "Docker အခြေခံ",
+   "title": "Docker Basics",
    "goal": "App ကို container ထဲထည့်ပြီး ဘယ်နေရာမှာမဆို run လို့ရအောင်",
    "start": "2027-04-05",
    "end": "2027-04-11",
@@ -564,7 +564,7 @@
      ]
     },
     {
-     "title": "Ports နဲ့ Volumes",
+     "title": "Ports and Volumes",
      "bullets": [
       "Container port ကို အပြင်ထုတ်",
       "Volume နဲ့ data မပျောက်အောင် သိမ်း"
@@ -590,13 +590,13 @@
   {
    "week": 16,
    "phase": "Docker & Automation",
-   "title": "Bash Script + Cron Automation",
+   "title": "Bash Scripts + Cron Automation",
    "goal": "ထပ်ခါထပ်ခါ လုပ်ရတဲ့ အလုပ်ကို script ရေးခိုင်း",
    "start": "2027-04-12",
    "end": "2027-04-18",
    "lessons": [
     {
-     "title": "Bash အခြေခံ",
+     "title": "Bash Basics",
      "bullets": [
       "Variable, if, loop, exit code",
       "Script ကို executable လုပ်"
@@ -610,7 +610,7 @@
      ]
     },
     {
-     "title": "GitHub Actions အစ",
+     "title": "GitHub Actions Intro",
      "bullets": [
       "Push တိုင်း workflow run",
       "Test/build အလိုအလျောက် စစ်"
@@ -629,7 +629,7 @@
   {
    "week": 17,
    "phase": "Load Balancing & HA",
-   "title": "Load Balancing အခြေခံ",
+   "title": "Load Balancing Basics",
    "goal": "Traffic ကို server အများကြီးဆီ ခွဲပို့ပြီး တစ်လုံးကျလည်း ဆက် run",
    "start": "2027-04-19",
    "end": "2027-04-25",
@@ -642,14 +642,14 @@
      ]
     },
     {
-     "title": "nginx/HAProxy LB",
+     "title": "nginx / HAProxy Load Balancer",
      "bullets": [
       "Upstream server တွေ စာရင်းချ",
       "Round-robin, least-connections"
      ]
     },
     {
-     "title": "Health Check",
+     "title": "Health Checks",
      "bullets": [
       "Server ကောင်းသေးလား စစ်ပြီး မကောင်းရင် မပို့",
       "Fail ဖြစ်တဲ့ server ကို အလိုအလျောက် ဖယ်"
@@ -668,27 +668,27 @@
   {
    "week": 18,
    "phase": "Load Balancing & HA",
-   "title": "Scaling ပြဿနာများ",
+   "title": "Scaling Problems",
    "goal": "Server တိုးလိုက်ရင် ဘာတွေ ပျက်တတ်လဲ ကြိုသိထား",
    "start": "2027-04-26",
    "end": "2027-05-02",
    "lessons": [
     {
-     "title": "Session ပြဿနာ",
+     "title": "Session Problems",
      "bullets": [
       "Login session က server တစ်ခုထဲမှာ ရှိရင် ပြဿနာ",
       "Sticky session vs shared session store"
      ]
     },
     {
-     "title": "Upload နဲ့ Shared State",
+     "title": "Uploads and Shared State",
      "bullets": [
       "File upload က တစ်လုံးထဲမှာ ကျန်ခဲ့တယ်",
       "Shared storage လိုအပ်ချက်"
      ]
     },
     {
-     "title": "Stateless App",
+     "title": "Stateless Apps",
      "bullets": [
       "App ကို state မသိမ်းဘဲ design လုပ်",
       "ဒါမှ အလုံးရေ လွယ်လွယ် တိုးလို့ရ"
@@ -713,7 +713,7 @@
    "end": "2027-05-09",
    "lessons": [
     {
-     "title": "Cache အယူအဆ",
+     "title": "Caching Concepts",
      "bullets": [
       "Cache hit/miss, TTL",
       "Cache invalidation — ခက်တဲ့ ပြဿနာ"
@@ -785,7 +785,7 @@
   {
    "week": 21,
    "phase": "Cloud & Cloud Networking",
-   "title": "Cloud အခြေခံ — AWS",
+   "title": "Cloud Basics — AWS",
    "goal": "VPS ထက် ကြီးတဲ့ cloud စနစ်ကို စတင် နားလည်",
    "start": "2027-05-17",
    "end": "2027-05-23",
@@ -798,14 +798,14 @@
      ]
     },
     {
-     "title": "Region / AZ",
+     "title": "Regions / AZs",
      "bullets": [
       "Region ခွဲ၊ availability zone ခွဲ",
       "တစ်နေရာ ပျက်လည်း ဆက် run ဖို့"
      ]
     },
     {
-     "title": "Cost ထိန်းချုပ်ခြင်း",
+     "title": "Controlling Cost",
      "bullets": [
       "Bill ကြည့်ပုံ၊ budget alert ထား",
       "မေ့ထားတဲ့ resource က ပိုက်ဆံစားတယ်"
@@ -824,27 +824,27 @@
   {
    "week": 22,
    "phase": "Cloud & Cloud Networking",
-   "title": "VPC — Cloud Networking အဓိက",
+   "title": "VPC — The Core of Cloud Networking",
    "goal": "Cloud ထဲမှာ ကိုယ်ပိုင် private network ဆောက်ခြင်း",
    "start": "2027-05-24",
    "end": "2027-05-30",
    "lessons": [
     {
-     "title": "VPC နဲ့ Subnet",
+     "title": "VPC and Subnets",
      "bullets": [
       "Public subnet = internet နဲ့ ချိတ်၊ private = မချိတ်",
       "CIDR နဲ့ subnet ခွဲပုံ လက်တွေ့"
      ]
     },
     {
-     "title": "Route Table",
+     "title": "Route Tables",
      "bullets": [
       "Traffic ဘယ်လမ်းသွားမလဲ ဆုံးဖြတ်",
       "Internet gateway vs NAT gateway"
      ]
     },
     {
-     "title": "Security Group vs NACL",
+     "title": "Security Groups vs NACLs",
      "bullets": [
       "Security group = server အဆင့် firewall",
       "NACL = subnet အဆင့် firewall"
@@ -922,7 +922,7 @@
      ]
     },
     {
-     "title": "VPC Peering အစ",
+     "title": "VPC Peering Intro",
      "bullets": [
       "Network နှစ်ခု ချိတ်ဆက်ပုံ",
       "Transit Gateway concept"
@@ -941,27 +941,27 @@
   {
    "week": 25,
    "phase": "Infrastructure as Code",
-   "title": "Terraform အစ",
+   "title": "Terraform Intro",
    "goal": "Server ကို လက်နဲ့နှိပ်မဆောက်ဘဲ code နဲ့ ဆောက်",
    "start": "2027-06-14",
    "end": "2027-06-20",
    "lessons": [
     {
-     "title": "IaC ဆိုတာ",
+     "title": "What IaC Is",
      "bullets": [
       "Infrastructure ကို code အဖြစ် ရေး၊ Git ထဲထား",
       "ပြန်ဆောက်ရင် အတူတူ ပြန်ရ"
      ]
     },
     {
-     "title": "Terraform အခြေခံ",
+     "title": "Terraform Basics",
      "bullets": [
       "Provider, resource, state",
       "plan = ဘာဖြစ်မလဲ ကြိုကြည့်၊ apply = တကယ်လုပ်"
      ]
     },
     {
-     "title": "ပထမဆုံး Build",
+     "title": "Your First Build",
      "bullets": [
       "VPC + server ကို Terraform နဲ့ ဆောက်",
       "destroy နဲ့ သန့်သန့်ရှင်းရှင်း ဖျက်"
@@ -980,7 +980,7 @@
   {
    "week": 26,
    "phase": "Infrastructure as Code",
-   "title": "Terraform နက်နဲ",
+   "title": "Terraform in Depth",
    "goal": "အဖွဲ့နဲ့ အလုပ်လုပ်လို့ရအောင် စနစ်ချ",
    "start": "2027-06-21",
    "end": "2027-06-27",
@@ -1019,13 +1019,13 @@
   {
    "week": 27,
    "phase": "Infrastructure as Code",
-   "title": "Ansible — Server အများကြီး Configure",
+   "title": "Ansible — Configure Many Servers",
    "goal": "Server ၁၀ လုံးကို တစ်ပုံစံတည်း အလိုအလျောက် ပြင်",
    "start": "2027-06-28",
    "end": "2027-07-04",
    "lessons": [
     {
-     "title": "Ansible အခြေခံ",
+     "title": "Ansible Basics",
      "bullets": [
       "Inventory = server စာရင်း၊ playbook = လုပ်ရမယ့်အလုပ်",
       "SSH ကနေပဲ အလုပ်လုပ်၊ agent မလို"
@@ -1039,7 +1039,7 @@
      ]
     },
     {
-     "title": "Hardening Automate",
+     "title": "Automate Hardening",
      "bullets": [
       "Week 12 hardening ကို playbook ပြောင်း",
       "Server အသစ်တိုင်း တစ်ပုံစံတည်း လုံခြုံ"
@@ -1097,7 +1097,7 @@
   {
    "week": 29,
    "phase": "CI/CD & Observability",
-   "title": "Docker နက်နဲ — Dockerfile ကောင်းကောင်း",
+   "title": "Docker in Depth — Good Dockerfiles",
    "goal": "Image ကို သေးသေး၊ လုံခြုံအောင် ဆောက်",
    "start": "2027-07-12",
    "end": "2027-07-18",
@@ -1110,14 +1110,14 @@
      ]
     },
     {
-     "title": "Multi-stage Build",
+     "title": "Multi-stage Builds",
      "bullets": [
       "Build လုပ်တဲ့ အပိုင်းနဲ့ run တဲ့ အပိုင်း ခွဲ",
       "နောက်ဆုံး image သေးပြီး လုံခြုံ"
      ]
     },
     {
-     "title": "Registry + Scan",
+     "title": "Registry + Scanning",
      "bullets": [
       "Image ကို registry တင်၊ tag ပေး",
       "Vulnerability scan စစ်"
@@ -1136,7 +1136,7 @@
   {
    "week": 30,
    "phase": "CI/CD & Observability",
-   "title": "CI/CD Pipeline အပြည့်အစုံ",
+   "title": "The Full CI/CD Pipeline",
    "goal": "Code push လိုက်တာနဲ့ test → deploy အလိုအလျောက်",
    "start": "2027-07-19",
    "end": "2027-07-25",
@@ -1181,7 +1181,7 @@
    "end": "2027-08-01",
    "lessons": [
     {
-     "title": "Rolling Update",
+     "title": "Rolling Updates",
      "bullets": [
       "တစ်လုံးချင်း အစားထိုး",
       "Capacity လျော့တဲ့ အချိန် သတိထား"
@@ -1253,27 +1253,27 @@
   {
    "week": 33,
    "phase": "Kubernetes",
-   "title": "Kubernetes ဘာကြောင့် လိုလဲ + k3s",
+   "title": "Why Kubernetes + k3s",
    "goal": "Container အများကြီးကို စနစ်တကျ စီမံခြင်း အစ",
    "start": "2027-08-09",
    "end": "2027-08-15",
    "lessons": [
     {
-     "title": "ပြဿနာ",
+     "title": "The Problem",
      "bullets": [
       "Container တွေ များလာရင် လက်နဲ့ မနိုင်တော့ဘူး",
       "K8s က schedule, restart, scale ကို လုပ်ပေး"
      ]
     },
     {
-     "title": "k3s တင်ခြင်း",
+     "title": "Install k3s",
      "bullets": [
       "VPS မှာ k3s cluster အသေး တင်",
       "kubectl နဲ့ cluster ကို ကြည့်"
      ]
     },
     {
-     "title": "အခြေခံ Command",
+     "title": "Basic Commands",
      "bullets": [
       "kubectl get pods / nodes / services",
       "describe နဲ့ အသေးစိတ် ကြည့်"
@@ -1344,7 +1344,7 @@
      ]
     },
     {
-     "title": "Persistent Volume",
+     "title": "Persistent Volumes",
      "bullets": [
       "Pod သေလည်း data မပျောက်အောင်",
       "Storage class concept"
@@ -1370,7 +1370,7 @@
   {
    "week": 36,
    "phase": "Kubernetes",
-   "title": "Ingress + တကယ့် App Deploy",
+   "title": "Ingress + Deploy a Real App",
    "goal": "Domain ကနေ K8s app ထိ လမ်းကြောင်း အပြည့်အစုံ",
    "start": "2027-08-30",
    "end": "2027-09-05",
@@ -1383,14 +1383,14 @@
      ]
     },
     {
-     "title": "Namespace",
+     "title": "Namespaces",
      "bullets": [
       "Environment/project ခွဲထား",
       "Resource quota ချ"
      ]
     },
     {
-     "title": "Debug Pod",
+     "title": "Debugging Pods",
      "bullets": [
       "Pod မတက်ရင် describe, logs, events ကြည့်",
       "CrashLoopBackOff ကို ဖြေရှင်း"
@@ -1429,7 +1429,7 @@
      ]
     },
     {
-     "title": "Network Policy",
+     "title": "Network Policies",
      "bullets": [
       "ဘယ်သူ ဘယ်သူ့ကို ခေါ်လို့ရလဲ ပိတ်/ဖွင့်",
       "DB ကို app ကပဲ ခေါ်လို့ရအောင်"
@@ -1468,7 +1468,7 @@
      ]
     },
     {
-     "title": "Release စီမံ",
+     "title": "Managing Releases",
      "bullets": [
       "Version တင်၊ ပြန်ချ",
       "ဘာပြောင်းသွားလဲ မှတ်တမ်းရှိ"
@@ -1526,7 +1526,7 @@
   {
    "week": 40,
    "phase": "Kubernetes Advanced",
-   "title": "Managed K8s + Cluster စီမံခြင်း",
+   "title": "Managed Kubernetes + Cluster Operations",
    "goal": "EKS/GKE သုံးမလား၊ ကိုယ်တိုင် run မလား",
    "start": "2027-09-27",
    "end": "2027-10-03",
@@ -1539,7 +1539,7 @@
      ]
     },
     {
-     "title": "Cluster Upgrade",
+     "title": "Cluster Upgrades",
      "bullets": [
       "Version တင်ပုံ အဆင့်ဆင့်",
       "Node တွေ တစ်လုံးချင်း အစားထိုး"
@@ -1565,20 +1565,20 @@
   {
    "week": 41,
    "phase": "Certification & SRE",
-   "title": "Certification ရွေး + Gap ရှာ",
+   "title": "Choose a Certification + Find Gaps",
    "goal": "LFCS လား AWS လား — တစ်ခုရွေးပြီး စီစဉ်",
    "start": "2027-10-04",
    "end": "2027-10-10",
    "lessons": [
     {
-     "title": "Exam ရွေးခြင်း",
+     "title": "Choosing the Exam",
      "bullets": [
       "LFCS = Linux လက်တွေ့၊ AWS = cloud",
       "အလုပ်ဈေးကွက်နဲ့ ကိုယ့်ရည်မှန်းချက် နှိုင်း"
      ]
     },
     {
-     "title": "Blueprint ဖတ်ခြင်း",
+     "title": "Reading the Blueprint",
      "bullets": [
       "Exam မှာ ဘာတွေ မေးမလဲ စာရင်းချ",
       "ကိုယ့် အားနည်းချက် မှတ်"
@@ -1610,21 +1610,21 @@
    "end": "2027-10-17",
    "lessons": [
     {
-     "title": "Practice Exam",
+     "title": "Practice Exams",
      "bullets": [
       "အချိန်မှတ်ပြီး တကယ့်လို ဖြေ",
       "မရတဲ့ မေးခွန်းကို ကျော်သွားတတ်"
      ]
     },
     {
-     "title": "Command Drill",
+     "title": "Command Drills",
      "bullets": [
       "အသုံးများတဲ့ command တွေ လက်မြန်အောင်",
       "man page မြန်မြန် ရှာတတ်"
      ]
     },
     {
-     "title": "အားနည်းချက် ဖြည့်",
+     "title": "Fix Weak Spots",
      "bullets": [
       "မှားတဲ့ topic ကို lab နဲ့ ပြန်လေ့ကျင့်",
       "Notes ကို ပြန်ဖတ်၊ commit လုပ်"
@@ -1643,7 +1643,7 @@
   {
    "week": 43,
    "phase": "Certification & SRE",
-   "title": "SRE — Incident ကိုင်တွယ်ခြင်း",
+   "title": "SRE — Handling Incidents",
    "goal": "Production ကျရင် professional လို တုံ့ပြန်",
    "start": "2027-10-18",
    "end": "2027-10-24",
@@ -1656,14 +1656,14 @@
      ]
     },
     {
-     "title": "Runbook ရေးခြင်း",
+     "title": "Writing Runbooks",
      "bullets": [
       "ဖြစ်တတ်တဲ့ ပြဿနာတိုင်းအတွက် အဆင့်ဆင့်",
       "ညသန်းခေါင် အိပ်ချင်မူးတူးနဲ့လည်း လုပ်လို့ရ"
      ]
     },
     {
-     "title": "Postmortem",
+     "title": "Postmortems",
      "bullets": [
       "အပြစ်မတင်၊ စနစ်ကို ပြင်",
       "ဘာဖြစ်ခဲ့လဲ၊ ဘာသင်ယူလဲ၊ ဘာပြင်မလဲ"
@@ -1695,14 +1695,14 @@
      ]
     },
     {
-     "title": "Exam ဖြေခြင်း",
+     "title": "Sit the Exam",
      "bullets": [
       "သေချာတာ အရင်ဖြေ၊ ခက်တာ နောက်ထား",
       "အချိန် စီမံ"
      ]
     },
     {
-     "title": "ရလဒ်အပြီး",
+     "title": "After the Result",
      "bullets": [
       "အောင်ရင် portfolio မှာ တင်",
       "မအောင်ရင် gap ကြည့်ပြီး ပြန်စီစဉ်"
@@ -1721,13 +1721,13 @@
   {
    "week": 45,
    "phase": "Job-Ready",
-   "title": "Portfolio ဆောက်ခြင်း",
+   "title": "Build Your Portfolio",
    "goal": "သင်ထားတာကို သက်သေအဖြစ် ပြနိုင်",
    "start": "2027-11-01",
    "end": "2027-11-07",
    "lessons": [
     {
-     "title": "VPN Project Doc",
+     "title": "Document the VPN Project",
      "bullets": [
       "Architecture diagram ဆွဲ",
       "ပြဿနာနဲ့ ဖြေရှင်းခဲ့တာတွေ ရေး"
@@ -1773,14 +1773,14 @@
      ]
     },
     {
-     "title": "Technical Interview",
+     "title": "Technical Interviews",
      "bullets": [
       "Load balancing, K8s ကို ပါးစပ်နဲ့ ရှင်းပြ လေ့ကျင့်",
       "မသိရင် မသိဘူး ပြောပြီး စဉ်းစားပုံ ပြ"
      ]
     },
     {
-     "title": "Mock Interview",
+     "title": "Mock Interviews",
      "bullets": [
       "အချိန်နဲ့ အမေးအဖြေ လေ့ကျင့်",
       "Feedback ယူပြီး ပြင်"
@@ -1799,27 +1799,27 @@
   {
    "week": 47,
    "phase": "Job-Ready",
-   "title": "System Design အခြေခံ",
+   "title": "System Design Basics",
    "goal": "ကြီးမားတဲ့ စနစ်ကို design လုပ်ပုံ စဉ်းစားနည်း",
    "start": "2027-11-15",
    "end": "2027-11-21",
    "lessons": [
     {
-     "title": "Design အဆင့်များ",
+     "title": "Design Steps",
      "bullets": [
       "Requirement မေး၊ scale ခန့်မှန်း၊ diagram ဆွဲ",
       "Bottleneck ရှာ၊ trade-off ပြော"
      ]
     },
     {
-     "title": "အစိတ်အပိုင်းများ",
+     "title": "Building Blocks",
      "bullets": [
       "LB, cache, queue, DB, CDN",
       "တစ်ခုချင်း ဘာကြောင့် လိုလဲ"
      ]
     },
     {
-     "title": "ဥပမာ Design",
+     "title": "Example Designs",
      "bullets": [
       "URL shortener / chat app design လေ့ကျင့်",
       "ကိုယ့် VPN ကို scale လုပ်ရင် ဘယ်လိုလဲ"
@@ -1838,13 +1838,13 @@
   {
    "week": 48,
    "phase": "Job-Ready",
-   "title": "အလုပ်ရှာခြင်း စတင်",
+   "title": "Start the Job Search",
    "goal": "လျှောက်လွှာတင်၊ ဆက်သွယ်၊ ဆက်လေ့ကျင့်",
    "start": "2027-11-22",
    "end": "2027-11-28",
    "lessons": [
     {
-     "title": "အလုပ်ရှာနည်း",
+     "title": "How to Search",
      "bullets": [
       "DevOps/sysadmin role တွေ ရှာ",
       "Requirement နဲ့ ကိုယ့် skill နှိုင်း"
@@ -1858,7 +1858,7 @@
      ]
     },
     {
-     "title": "ဆက်လေ့ကျင့်",
+     "title": "Keep Practising",
      "bullets": [
       "Interview မေးခွန်းတွေ စုပြီး လေ့ကျင့်",
       "အားနည်းချက် ဆက်ဖြည့်"
@@ -1877,27 +1877,27 @@
   {
    "week": 49,
    "phase": "Big Production",
-   "title": "Message Queue + Async စနစ်",
+   "title": "Message Queues + Async Systems",
    "goal": "အလုပ်တွေကို တန်းစီပြီး နောက်ကွယ်မှာ လုပ်ခိုင်း",
    "start": "2027-11-29",
    "end": "2027-12-05",
    "lessons": [
     {
-     "title": "Queue ဆိုတာ",
+     "title": "What a Queue Is",
      "bullets": [
       "Request ကို ချက်ချင်း မလုပ်ဘဲ တန်းစီထား",
       "Email ပို့၊ image process လို အလုပ်တွေ"
      ]
     },
     {
-     "title": "Worker",
+     "title": "Workers",
      "bullets": [
       "Queue က ယူပြီး လုပ်တဲ့ program",
       "Worker တိုးပြီး scale လုပ်"
      ]
     },
     {
-     "title": "Kafka/RabbitMQ concept",
+     "title": "Kafka / RabbitMQ Concepts",
      "bullets": [
       "ဘယ်အချိန် ဘယ်ဟာ သုံးလဲ",
       "မလိုအပ်ဘဲ မသုံးရ — complexity တက်တယ်"
@@ -1916,13 +1916,13 @@
   {
    "week": 50,
    "phase": "Big Production",
-   "title": "Database Scaling နက်နဲ",
+   "title": "Database Scaling in Depth",
    "goal": "Data ကြီးလာရင် DB ကို ဘယ်လို scale မလဲ",
    "start": "2027-12-06",
    "end": "2027-12-12",
    "lessons": [
     {
-     "title": "Index + Query",
+     "title": "Indexes + Queries",
      "bullets": [
       "Index က ရှာတာ မြန်စေ",
       "Slow query ရှာထုတ်"
@@ -1936,7 +1936,7 @@
      ]
     },
     {
-     "title": "Sharding concept",
+     "title": "Sharding Concepts",
      "bullets": [
       "Data ကို ခွဲသိမ်း — နောက်ဆုံးမှ လုပ်",
       "Complexity အရမ်းတက်တယ်"
@@ -1955,27 +1955,27 @@
   {
    "week": 51,
    "phase": "Big Production",
-   "title": "Security နက်နဲ — Production ကာကွယ်ခြင်း",
+   "title": "Security in Depth — Protecting Production",
    "goal": "တိုက်ခိုက်ခံရရင် သိအောင်၊ ကာကွယ်နိုင်အောင်",
    "start": "2027-12-13",
    "end": "2027-12-19",
    "lessons": [
     {
-     "title": "အဖြစ်များတဲ့ တိုက်ခိုက်မှု",
+     "title": "Common Attacks",
      "bullets": [
       "Brute force, DDoS, credential leak",
       "Cloudflare နဲ့ ကာကွယ်ပုံ"
      ]
     },
     {
-     "title": "Least Privilege ပြန်စစ်",
+     "title": "Least Privilege Review",
      "bullets": [
       "Permission တွေ audit လုပ်",
       "မသုံးတဲ့ account တွေ ပိတ်"
      ]
     },
     {
-     "title": "Incident Security",
+     "title": "Security Incidents",
      "bullets": [
       "ဖောက်ခံရရင် ဘာလုပ်မလဲ",
       "Log သိမ်း၊ password လဲ၊ user ကို အသိပေး"
@@ -1994,7 +1994,7 @@
   {
    "week": 52,
    "phase": "Big Production",
-   "title": "Final Capstone — အစအဆုံး ဆောက်",
+   "title": "Final Capstone — Build End to End",
    "goal": "တစ်နှစ်လုံး သင်ထားတာ အကုန် ပေါင်းပြီး စနစ်တစ်ခု ဆောက်",
    "start": "2027-12-20",
    "end": "2027-12-26",

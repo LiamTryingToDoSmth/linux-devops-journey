@@ -1,7 +1,7 @@
 # Week 01 Notes — Lab Setup + SSH
 28 Dec 2026 – 3 Jan 2027 · Linux, Cloud and DevOps
 
-## ဒီအပတ် ရည်မှန်းချက်
+## This Week's Goal
 ကိုယ်ပိုင် lab မှာ ကြောက်စရာမရှိ စမ်းလို့ရအောင် အရင်ဆောက်မယ်။ အပတ်ကုန်ရင် —
 - ✅ Lab server အသင့်ဖြစ်
 - ✅ SSH key နဲ့ ဝင်တတ်
@@ -9,12 +9,12 @@
 
 ---
 
-## Lesson 1 — Lab Server ဆောက်ခြင်း
+## Lesson 1 — Build Your Lab Server
 
-### Theory: server ဆိုတာ ဘာလဲ
+### Theory: What Is a Server?
 Server ဆိုတာ request တွေကို ဖြေပေးတဲ့ computer တစ်ခုပဲ။ အထဲမှာ **kernel** က hardware (CPU, RAM, disk, network) နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတယ်။ Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး၊ kernel ကို တောင်းရတယ်။ ဒါကို **kernel space vs user space** လို့ ခေါ်တယ်။ Linux က ဒီ kernel ရဲ့ နာမည်ပဲ — ကမ္ဘာ့ server အများစု Linux ပေါ်မှာ run နေတာ ဒါကြောင့်ပဲ။ မင်းရဲ့ VPN server မှာလည်း xray နဲ့ nginx က user space program တွေ၊ အောက်မှာ Linux kernel က အလုပ်လုပ်ပေးနေတာ။
 
-### ဘာကြောင့် lab သီးသန့်လိုလဲ
+### Why a Separate Lab?
 **Rule one: production ပေါ်မှာ ဘယ်တော့မှ မစမ်းရ။**
 
 Real life case တွေ —
@@ -24,16 +24,16 @@ Real life case တွေ —
 
 Lab မှာဆိုရင် ပျက်လည်း ဘာမှမဖြစ်ဘူး။ ဖျက်ပြီး ပြန်ဆောက်လိုက်ရုံပဲ။ သင်ယူဖို့ အကောင်းဆုံးနေရာက ပျက်လို့ရတဲ့နေရာပဲ။
 
-### လုပ်ရမှာ
+### Steps
 - VPS provider တစ်ခုမှာ အသေးဆုံး Ubuntu lab VPS တစ်လုံး ဖွင့် (ဥပမာ $1/month plan)၊ နာမည်ကို `lab` လို့ပေး
 - Region ရွေးရင် ကိုယ်နဲ့ နီးတဲ့နေရာ — latency နည်းအောင်
 - OS image ဆိုတာ ကြိုဆောက်ထားတဲ့ disk snapshot တစ်ခုပဲ၊ server အသစ်က အဲဒီ snapshot ကနေ စတယ်
 
 ---
 
-## Lesson 2 — SSH နဲ့ ဝင်ခြင်း
+## Lesson 2 — Log In with SSH
 
-### Theory: SSH ဆိုတာ ဘာလဲ
+### Theory: What Is SSH?
 SSH (Secure Shell) ဆိုတာ အဝေးက server ကို encrypted လမ်းကြောင်းကနေ ထိန်းချုပ်တဲ့နည်း။ မင်းရဲ့ computer က **client**၊ server ဘက်မှာ နားထောင်နေတာက **SSH server (sshd)**၊ ပုံမှန် **port 22** မှာ နားထောင်တယ်။
 
 ဝင်တဲ့နည်း နှစ်မျိုးရှိတယ် —
@@ -49,7 +49,7 @@ Key pair တစ်စုံမှာ နှစ်ခုပါတယ် —
 
 Real life case — developer တစ်ယောက် private key ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး server ထဲ ဝင်သွားတယ်။ Key ပေါက်ရင် သော့ခလောက် အကုန် လဲရတယ်။
 
-### Server ဘက်မှာ SSH setup လိုလား
+### Does the Server Side Need SSH Setup?
 မေးခွန်းကောင်းပဲ။ အဖြေက — **တစ်ဝက်စီ လိုတယ်။**
 
 | ဘယ်ဘက်မှာ | ဘာရှိရမလဲ | ဘယ်သူ လုပ်ပေးလဲ |
@@ -61,7 +61,7 @@ Real life case — developer တစ်ယောက် private key ကို GitH
 
 ဥပမာ — အိမ်သော့ခလောက်က အိမ်မှာ တပ်ထားပြီးသား (server ဘက်)၊ သော့တံကတော့ မင်းလက်ထဲမှာ ရှိရမယ် (computer ဘက်)။ နှစ်ခုလုံး ရှိမှ တံခါး ပွင့်တယ်။
 
-### Command တွေ
+### Commands
 ကိုယ့် computer မှာ key ဆောက် —
 ```bash
 ssh-keygen -t ed25519
@@ -88,7 +88,7 @@ ls -la     # ဒီ folder ထဲမှာ ဘာတွေရှိလဲ (အ�
 
 ## Lesson 3 — GitHub Cheat-Sheet Repo
 
-### Theory: Git ဆိုတာ ဘာလဲ
+### Theory: What Is Git?
 Git က **version control** — file တွေ ပြောင်းလဲမှုတိုင်းကို snapshot အဖြစ် မှတ်ထားပေးတယ်။ Commit တစ်ခုဆိုတာ "ဒီအချိန်မှာ file တွေက ဒီပုံစံ" ဆိုတဲ့ save point တစ်ခုပဲ၊ message နဲ့တကွ။
 
 Real life case — ညသန်းခေါင် server ပေါ်မှာ config လက်နဲ့ ပြင်လိုက်တယ်၊ မှတ်တမ်းမရှိဘူး။ နောက်နေ့ site ကျတယ်၊ ဘာပြောင်းခဲ့မှန်း ဘယ်သူမှ မမှတ်မိဘူး။ Git ထဲမှာ config ထားရင် ဘာပြောင်းခဲ့လဲ၊ ဘယ်တုန်းကလဲ အကုန် ပြန်ကြည့်လို့ရတယ်၊ အရင်ပုံစံ ပြန်ချလို့လည်း ရတယ်။
@@ -97,7 +97,7 @@ Real life case — ညသန်းခေါင် server ပေါ်မှာ c
 - **Remote (GitHub)** = အွန်လိုင်းပေါ်က မိတ္တူ
 - `push` = local ကနေ GitHub ကို တင်၊ `clone` = GitHub ကနေ local ကို ချ
 
-### Command တွေ
+### Commands
 ```bash
 git clone <repo-url>        # linux-notes repo ကို ချ
 cd linux-notes              # folder ထဲ ဝင်
@@ -111,19 +111,19 @@ git push                    # GitHub ကို တင်
 
 ---
 
-## ဒီအပတ် Lab
+## This Week's Lab
 1. Lab VPS ထဲ SSH key နဲ့ ဝင်
 2. `hostname`, `whoami`, `pwd` ရိုက်ပြ
 3. Notes repo မှာ ဒီအပတ် သင်တာတွေ ရေးပြီး commit + push လုပ်
 
-## Exam Case
+## Exam Cases
 > Networking ကို ထိမယ့် command တစ်ခု စမ်းချင်တယ်။ Production မှာလား၊ lab မှာလား။ ဘာကြောင့်လဲ။ ရွေးမှားရင် user တွေ ဘာဖြစ်နိုင်လဲ အတိအကျ ပြောပါ။
 
 အဖြေကို အစဉ်လိုက် စဉ်းစားပြီး ပြောပြပါ — exam က အဖြေတစ်ခုတည်း မဟုတ်ဘဲ စဉ်းစားပုံကိုပါ ကြည့်မယ်။
 
 ---
 
-## ဖြည့်စွက် — Git install နဲ့ GitHub account ချိတ်ခြင်း (အဆင့်လိုက်)
+## Extra — Install Git and Connect Your GitHub Account (Step by Step)
 
 Notes repo ကို **ဘယ်နေရာမှာ** ထားမလဲပေါ် မူတည်တယ် —
 
@@ -132,14 +132,14 @@ Notes repo ကို **ဘယ်နေရာမှာ** ထားမလဲပေ
 
 ဘယ်နေရာမှာပဲ ဖြစ်ဖြစ် GitHub ကို push လုပ်ဖို့ **GitHub account နဲ့ ချိတ်ဖို့** လိုတယ်။ အဆင့်တွေက —
 
-### အဆင့် ၁ — Git install လုပ် (Ubuntu server မှာ)
+### Step 1 — Install Git (on the Ubuntu Server)
 ```bash
 git --version          # ရှိပြီးသားလား အရင်စစ်
 sudo apt update
 sudo apt install git -y
 ```
 
-### အဆင့် ၂ — ကိုယ့်နာမည်နဲ့ email ပြောထား
+### Step 2 — Set Your Name and Email
 Commit တိုင်းမှာ ဘယ်သူလုပ်တာလဲ မှတ်ဖို့ —
 ```bash
 git config --global user.name "William"
@@ -147,7 +147,7 @@ git config --global user.email "your-email@example.com"
 ```
 Email က GitHub account မှာ သုံးတဲ့ email ဖြစ်ရင် commit တွေ ကိုယ့် profile နဲ့ ချိတ်မိတယ်။
 
-### အဆင့် ၃ — GitHub နဲ့ ချိတ် (SSH key နည်း — အကြံပေးတယ်)
+### Step 3 — Connect to GitHub (SSH Key Method — Recommended)
 ဒါက server ထဲ ဝင်တဲ့ SSH key နဲ့ သဘောတရား အတူတူပဲ၊ ဒါပေမယ့် **key အသစ် သီးသန့်** ဆောက်တာ ကောင်းတယ် (တစ်နေရာပေါက်ရင် အကုန်မပေါက်အောင်) —
 ```bash
 ssh-keygen -t ed25519 -C "your-email@example.com"
@@ -158,10 +158,10 @@ cat ~/.ssh/id_ed25519.pub     # public key ကို ကူး
 ချိတ်မိလား စစ် —
 ```bash
 ssh -T git@github.com
-# "Hi <username>! You've successfully authenticated" လို့ ပြရင် ရပြီ
+# If it says "Hi <username>! You have successfully authenticated", it works
 ```
 
-### အဆင့် ၄ — Repo ကို SSH လိပ်စာနဲ့ clone လုပ်
+### Step 4 — Clone the Repo with the SSH Address
 ```bash
 git clone git@github.com:<username>/linux-notes.git
 ```
@@ -169,9 +169,9 @@ HTTPS လိပ်စာ (`https://github.com/...`) သုံးရင် push �
 
 ---
 
-## ဖြည့်စွက် — Lab နဲ့ Production ကို identical ဖြစ်စေခြင်း၊ lab ကနေ production ကို push လုပ်ခြင်း
+## Extra — Keeping Lab and Production in Sync, Pushing from Lab to Production
 
-### အခြေခံ အယူအဆ
+### The Core Idea
 Professional တွေက server နှစ်လုံးကို လက်နဲ့ တူအောင် မလုပ်ကြဘူး။ **Config နဲ့ code ကို Git ထဲမှာ ထားပြီး၊ အဲဒီ Git ကနေပဲ နှစ်နေရာလုံးကို ဆောက်တယ်။** ဒါကို "configuration as code" လို့ ခေါ်တယ်။
 
 ```
@@ -180,18 +180,18 @@ Git repo (config + code + script)
    └──→ Production       (အဆင်ပြေမှ တင်)
 ```
 
-### Identical ဖြစ်အောင် လုပ်တဲ့ နည်းတွေ (အဆင့်ဆင့်)
+### Ways to Keep Them Identical (Step by Step)
 1. **အစပိုင်း (အခု အဆင့်)** — လုပ်သမျှ step ကို script/note အဖြစ် ရေးထား။ Lab မှာ run ပြီး အဆင်ပြေရင် အဲဒီ script ကိုပဲ production မှာ run။ လက်နဲ့ ပြန်ရိုက်တာ မဟုတ်ဘဲ script ကို run တာ။
 2. **Ansible (Week 27)** — server configure လုပ်တဲ့ step တွေကို playbook အဖြစ် ရေး။ Playbook တစ်ခုတည်းကို lab မှာ အရင် run၊ ပြီးရင် production မှာ run။ နှစ်နေရာလုံး တစ်ပုံစံတည်း ဖြစ်တယ်။
 3. **Docker (Week 15)** — app ကို container image အဖြစ် ထုပ်ထား။ Image တစ်ခုတည်းကို lab မှာ စမ်း၊ အဲဒီ image ကိုပဲ production မှာ run။ "ငါ့စက်မှာ အလုပ်လုပ်တယ်" ဆိုတဲ့ ပြဿနာ ပျောက်သွားတယ်။
 4. **Terraform (Week 25)** — server/network ကိုယ်တိုင်ကို code နဲ့ ဆောက်။ Lab နဲ့ production က code တစ်ခုတည်းကနေ ထွက်လာတယ်။
 5. **CI/CD + GitOps (Week 30, 38)** — Git ကို push လိုက်တာနဲ့ အလိုအလျောက် test လုပ်၊ lab/staging မှာ deploy လုပ်၊ အဆင်ပြေရင် production ကို promote လုပ်။ ဒါက မင်းမေးတဲ့ "lab ကနေ production ကို push" ဆိုတာရဲ့ အပြည့်အစုံ ပုံစံပဲ။
 
-### သတိထားရမှာ
+### Watch Out
 - **Data က identical မဖြစ်ဘူး၊ မဖြစ်သင့်ဘူး** — production user data ကို lab မှာ အတိအကျ မထားရ (လုံခြုံရေး + privacy)။ Config/code ပဲ တူရမယ်၊ data က သီးသန့်။
 - **Secrets မတူဘူး** — lab password/key နဲ့ production password/key ခွဲထားရမယ်။
 - **Server state ကို တိုက်ရိုက် sync မလုပ်ရ** — lab server ရဲ့ disk ကို production ပေါ် ကူးချတာမျိုး မလုပ်ကြဘူး။ Code/config ကို Git ကနေ deploy လုပ်တာပဲ လုပ်ကြတယ်။ ဒါမှ ဘာပြောင်းသွားလဲ မှတ်တမ်းရှိပြီး ပြန်လှည့်လို့ (rollback) ရတယ်။
 - Production ကို တင်ခါနီး **backup + rollback plan** အမြဲထား။
 
-### မင်းရဲ့ VPN အတွက် ဥပမာ
+### Example: Your VPN Setup
 xray config ကို Git repo ထဲထား → lab server မှာ Ansible/script နဲ့ deploy လုပ် → ကိုယ်တိုင် connect စမ်း → အဆင်ပြေရင် အဲဒီ commit ကိုပဲ production server ကို deploy လုပ်။ Manual step တွေ ပြန်ရိုက်စရာ မလိုတော့ဘူး၊ မှားရင် အရင် commit ပြန်ချလိုက်ရုံပဲ။
