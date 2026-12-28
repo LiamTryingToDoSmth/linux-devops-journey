@@ -244,3 +244,9 @@ ss -tlnp | grep 6379   # Redis က localhost ပဲ နားထောင်လ�
 nginx -t && systemctl reload nginx   # Config စစ်ပြီးမှ reload
 systemctl status redis-server --no-pager | head -5   # Redis service အခြေအနေ
 ```
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Data Systems in Depth — Storage, CAP and Scale](#/deep/data-systems)** — Database ရွေးတာက B-Tree vs LSM လို storage mechanism ကနေ စဉ်းစားရတယ်။ Scale ကိစ္စတိုင်းကို ဂဏန်းနဲ့ တွက်ကြည့်တဲ့ အလေ့အကျင့်က senior နဲ့ junior ကွာခြားချက်ပါ။

@@ -234,3 +234,9 @@ git push   # notes ကို GitHub တင်
 - Evidence ဇာတ်လမ်းက tool စာရင်းထက် အားကောင်းတယ်
 - တစ်ပတ် ၅ ခု ကိုက်တာကို လျှောက်၊ tracker မှာ မှတ်၊ rhythm ထိန်း
 - Rejection က ပုံမှန် — JD pattern ကနေ သင်ရမယ့်အရာ ထုတ်ပါ
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Learning How to Learn — From Shallow to Deep](#/deep/learning-how-to-learn)** — 'ငါ မသိသေးဘူး' လို့ သိလာတာက ဆုတ်ယုတ်တာ မဟုတ်ဘူး — competence stage တက်လာတာပါ။ Cognitive load ကို စီမံပြီး deliberate practice လုပ်ရင် နက်ရှိုင်းမှုက စုပုံလာတယ်။

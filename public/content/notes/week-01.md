@@ -195,3 +195,10 @@ Git repo (config + code + script)
 
 ### Example: Your VPN Setup
 xray config ကို Git repo ထဲထား → lab server မှာ Ansible/script နဲ့ deploy လုပ် → ကိုယ်တိုင် connect စမ်း → အဆင်ပြေရင် အဲဒီ commit ကိုပဲ production server ကို deploy လုပ်။ Manual step တွေ ပြန်ရိုက်စရာ မလိုတော့ဘူး၊ မှားရင် အရင် commit ပြန်ချလိုက်ရုံပဲ။
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[How Computers Really Run Your Code](#/deep/how-computers-run)** — Command တစ်ခုရိုက်တိုင်း အောက်ခြေမှာ process တစ်ခု မွေးလာပြီး syscall တွေနဲ့ kernel ကို စကားပြောနေတာပါ။ ဒီ mechanism ကို မြင်ရင် terminal က magic မဟုတ်တော့ဘူး။
+- **[Learning How to Learn — From Shallow to Deep](#/deep/learning-how-to-learn)** — 'ငါ မသိသေးဘူး' လို့ သိလာတာက ဆုတ်ယုတ်တာ မဟုတ်ဘူး — competence stage တက်လာတာပါ။ Cognitive load ကို စီမံပြီး deliberate practice လုပ်ရင် နက်ရှိုင်းမှုက စုပုံလာတယ်။

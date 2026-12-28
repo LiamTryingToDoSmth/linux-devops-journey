@@ -310,3 +310,9 @@ git revert HEAD --no-edit   # အမှား commit ကို ပြန်လ�
 curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/health   # Health check (200 ဖြစ်ရမယ်)
 ```
 
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[DevOps Philosophy — Operate Software with Software](#/deep/devops-philosophy)** — DevOps ရဲ့ အရင်းခံက software ကို software နဲ့ operate လုပ်တာပါ။ SLO/error budget နဲ့ စဉ်းစားရင် 'လုံးဝ မပျက်စေရ' ဆိုတဲ့ မဖြစ်နိုင်တဲ့ ရည်မှန်းချက်အစား တိုင်းတာလို့ရတဲ့ ယုံကြည်မှု ရလာတယ်။
+- **[Programming Mental Models — Beyond Syntax](#/deep/programming-mental-models)** — Syntax တတ်တာက အစပဲ ရှိသေးတယ် — semantics နဲ့ pragmatics ထိ ရောက်မှ language ကို တကယ်ပိုင်တာပါ။ Chauffeur knowledge နဲ့ real knowledge ကွာခြားချက်ကို ဒီမှာ ဖတ်ပါ။

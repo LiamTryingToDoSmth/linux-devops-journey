@@ -264,3 +264,9 @@ yes > /dev/null &               # CPU dummy (LAB မှာပဲ! production မ
 - Memory — RSS/RES က တကယ် RAM၊ VSZ/VIRT က ကြိုတောင်းထားတာ၊ `free -h` မှာ **available** ကို ကြည့်ပါ
 - `kill` (SIGTERM) အရင်၊ စောင့်ကြည့်၊ မရမှ `kill -9` (SIGKILL)
 - ဘယ်သူ စားနေလဲ မသိဘဲ ဘာမှ kill မလုပ်ရ — အရင်ကြည့်၊ ပြီးမှ ဆုံးဖြတ်
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[How Computers Really Run Your Code](#/deep/how-computers-run)** — Command တစ်ခုရိုက်တိုင်း အောက်ခြေမှာ process တစ်ခု မွေးလာပြီး syscall တွေနဲ့ kernel ကို စကားပြောနေတာပါ။ ဒီ mechanism ကို မြင်ရင် terminal က magic မဟုတ်တော့ဘူး။

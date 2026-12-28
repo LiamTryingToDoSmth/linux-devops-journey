@@ -240,3 +240,9 @@ kubectl top pods   # resource သုံးစွဲမှု
 - တစ်ဆင့်ချင်း ဆောက်, တစ်ဆင့်ချင်း စစ်
 - HA ကို စကားနဲ့ မပြောရ — pod သတ်ပြီး သက်သေပြ
 - Demo ပြီးရင် destroy + console စစ် + billing ပြန်ကြည့်
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Software Design — Coupling, Layers and Quality](#/deep/software-design)** — Advanced ဆိုတာ framework အသစ်မဟုတ်ဘူး — coupling နည်းအောင်၊ cohesion မြင့်အောင် design လုပ်နိုင်တာပါ။ ဒီအပတ် ဆောက်တာတွေကို အဲဒီမျက်လုံးနဲ့ ပြန်ကြည့်ပါ။

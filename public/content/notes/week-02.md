@@ -209,3 +209,9 @@ du -sh /var/log                 # directory ဘယ်လောက် စား�
 - File နာမည်က directory စာရင်းမှာ၊ metadata က inode မှာ
 - ဖျက်ပြီးသား file ကို program ကိုင်ထားရင် space မလွတ်ဘူး — service restart လိုတယ်
 - Script/cron ထဲမှာ **absolute path ပဲ** သုံးပါ
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[How Computers Really Run Your Code](#/deep/how-computers-run)** — Command တစ်ခုရိုက်တိုင်း အောက်ခြေမှာ process တစ်ခု မွေးလာပြီး syscall တွေနဲ့ kernel ကို စကားပြောနေတာပါ။ ဒီ mechanism ကို မြင်ရင် terminal က magic မဟုတ်တော့ဘူး။

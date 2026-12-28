@@ -220,3 +220,9 @@ python3 -c "import ipaddress; print(ipaddress.ip_network('10.0.0.0/16').num_addr
 10.0.0.0/16 = VPC, 10.0.1.0/24 = public, 10.0.2.0/24 = private   # Lab design မြေပုံ
 0.0.0.0/0 -> igw = public / 0.0.0.0/0 -> nat = private ထွက်လမ်း   # Route အဓိပ္ပာယ်
 ```
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Networking Internals — Bytes, Latency and Failure](#/deep/networking-internals)** — Network ဆိုတာ byte တွေ အချိန်နဲ့ ပြိုင်ရွေ့နေတာပါ — latency ကို ဂဏန်းနဲ့ တွက်တတ်ရင် 'နှေးတယ်' ဆိုတာ ခံစားချက်မဟုတ်တော့ဘဲ တိုင်းတာလို့ရတဲ့ budget ဖြစ်သွားတယ်။

@@ -3,7 +3,8 @@
 // Routes:
 //   #/                          dashboard (53-week roadmap + progress)
 //   #/week/<n>?tab=lesson|notes|exam|resources
-//   #/library                   PDFs, cheat sheets, glossary
+//   #/library                   Deep Theory, PDFs, cheat sheets, glossary
+//   #/deep/<id>                 one Deep Theory note (notes/deep-<id>.md)
 //   #/search?q=<query>
 //
 // Content: public/content/roadmap.json (all 53 weeks),
@@ -439,7 +440,19 @@
   function renderLibrary() {
     app.innerHTML = `
       <h1 class="page-title">Library</h1>
-      <p class="muted">PDF resource တွေ၊ cheat sheet တွေ၊ glossary — အကုန် တစ်နေရာတည်း။</p>
+      <p class="muted">Deep Theory၊ PDF resource တွေ၊ cheat sheet တွေ၊ glossary — အကုန် တစ်နေရာတည်း။</p>
+
+      <h2 class="phase-title">Deep Theory — Learn Like the Teachers</h2>
+      <p class="muted">Command ရိုက်တတ်ရုံမဟုတ်ဘဲ အတွင်းထဲထိ နားလည်ဖို့ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory နဲ့ real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။</p>
+      <div class="lib-grid">
+        ${(library.deepTheory || []).map((d) => `
+          <div class="card" style="margin:0">
+            <h3 style="margin-top:0"><a href="#/deep/${esc(d.id)}">${esc(d.title)}</a></h3>
+            <p>${esc(d.summary)}</p>
+            <p class="muted">${esc(d.teacher)} · Deepens Week ${(d.weeks || []).join(", ")}</p>
+            <p><a href="#/deep/${esc(d.id)}">Read Deep Theory →</a></p>
+          </div>`).join("")}
+      </div>
 
       <h2 class="phase-title">PDF Resources</h2>
       <div class="card">
@@ -468,6 +481,24 @@
           ${library.glossary.map((g) => `<dt>${esc(g.term)}</dt><dd>${esc(g.meaning)}</dd>`).join("")}
         </dl>
       </div>`;
+  }
+
+  // ---- deep theory ------------------------------------------------------
+  async function renderDeep(id) {
+    const entry = (library.deepTheory || []).find((d) => d.id === id);
+    if (!entry) {
+      app.innerHTML = `<div class="card"><h2>Deep Theory</h2><p class="muted">ဒီ note ကို မတွေ့ဘူး။ <a href="#/library">Library</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      return;
+    }
+    let md = null;
+    try {
+      const res = await fetch(`/content/notes/${entry.file}`);
+      if (res.ok) md = await res.text();
+    } catch { /* handled below */ }
+    app.innerHTML = `
+      <p><a href="#/library">← Library</a></p>
+      ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
+           : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Note ကို load လုပ်လို့မရဘူး။</p></div>`}`;
   }
 
   // ---- search -----------------------------------------------------------
@@ -516,6 +547,12 @@
           });
         }
       }
+    }
+    for (const d of library.deepTheory || []) {
+      if (hit(d.title) || hit(d.summary) || hit(d.teacher)) results.push({
+        where: "Library · Deep Theory", title: d.title,
+        snippet: d.summary, href: "#/deep/" + d.id,
+      });
     }
     for (const cs of library.cheatSheets) {
       const line = cs.lines.find(([cmd, what]) => hit(cmd) || hit(what));
@@ -567,6 +604,7 @@
       await renderWeek(Number(parts[1]), params.get("tab") || "lesson");
     }
     else if (parts[0] === "library") { setActiveNav("library"); renderLibrary(); }
+    else if (parts[0] === "deep" && parts[1]) { setActiveNav("library"); await renderDeep(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }
     else { setActiveNav("home"); await renderDashboard(); }
   }

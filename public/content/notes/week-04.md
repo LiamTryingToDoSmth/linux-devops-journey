@@ -318,3 +318,9 @@ git merge --abort                   # merge ရပ်ပြီး မစခင�
 - sudo = လိုသလောက်ပဲ အခွင့် + အမှားတား + audit trail
 - Branch = commit ကို ညွှန်းတဲ့ **movable pointer**၊ conflict ဆိုရင် ပြင်ပြီး add + commit၊ ရှုပ်ရင် `git merge --abort`
 - Secret file ဆောက်ပြီးတိုင်း **chmod 600 + ls -l အတည်ပြု** ကို လက်စွဲလုပ်ထားပါ
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Programming Mental Models — Beyond Syntax](#/deep/programming-mental-models)** — Syntax တတ်တာက အစပဲ ရှိသေးတယ် — semantics နဲ့ pragmatics ထိ ရောက်မှ language ကို တကယ်ပိုင်တာပါ။ Chauffeur knowledge နဲ့ real knowledge ကွာခြားချက်ကို ဒီမှာ ဖတ်ပါ။

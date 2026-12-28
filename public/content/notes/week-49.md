@@ -252,3 +252,9 @@ docker stop lab-redis && docker rm lab-redis   # lab သန့်ရှင်း
 - At-least-once = နှစ်ခါ ရောက်နိုင်တယ် → worker က idempotent ဖြစ်ရမယ်
 - Retry + exponential backoff + DLQ + queue depth alert မရှိရင် queue က အန္တရာယ်
 - Task ဆိုရင် RabbitMQ/SQS၊ stream ဆိုရင် Kafka၊ မလိုရင် ဘာမှ မသုံး
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Data Systems in Depth — Storage, CAP and Scale](#/deep/data-systems)** — Database ရွေးတာက B-Tree vs LSM လို storage mechanism ကနေ စဉ်းစားရတယ်။ Scale ကိစ္စတိုင်းကို ဂဏန်းနဲ့ တွက်ကြည့်တဲ့ အလေ့အကျင့်က senior နဲ့ junior ကွာခြားချက်ပါ။

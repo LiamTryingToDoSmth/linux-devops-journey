@@ -286,3 +286,9 @@ tail -20 ~/backup.log                    # job log စစ်
 - Cron မှာ **absolute path + log** အမြဲ ထားပါ
 - Script ကို လက်နဲ့ အရင် စမ်း၊ ပြီးမှ အချိန်နီးနီးနဲ့ cron စမ်း၊ ပြီးမှ တကယ့် schedule ထား
 - Secret ကို script/workflow file ထဲ လုံးဝ မရေးရ — env/Secrets ကနေ ဖတ်
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Programming Mental Models — Beyond Syntax](#/deep/programming-mental-models)** — Syntax တတ်တာက အစပဲ ရှိသေးတယ် — semantics နဲ့ pragmatics ထိ ရောက်မှ language ကို တကယ်ပိုင်တာပါ။ Chauffeur knowledge နဲ့ real knowledge ကွာခြားချက်ကို ဒီမှာ ဖတ်ပါ။

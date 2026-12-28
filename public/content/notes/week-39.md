@@ -278,3 +278,9 @@ kubectl get pdb -n capstone   # PDB + ALLOWED DISRUPTIONS ကြည့်
 kubectl drain <node> --ignore-daemonsets --delete-emptydir-data   # Node ရှင်း (node များမှ၊ lab တစ်ခုတည်းမှာ မလုပ်ရ)
 kubectl uncordon <node>   # Drain ပြီးရင် node ပြန်ဖွင့်
 ```
+
+## Deep Theory — Go Deeper This Week
+
+ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
+
+- **[Observability in Depth — Metrics, Logs, Traces](#/deep/observability)** — Average က လိမ်တတ်တယ်၊ percentile က အမှန်ပြောတယ်။ Monitoring ကို အရင်မရှိဘဲ automation လုပ်တာက မျက်စိမှိတ် မောင်းတာနဲ့ တူတယ်။
