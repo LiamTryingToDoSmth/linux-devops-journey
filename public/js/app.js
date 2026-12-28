@@ -737,26 +737,88 @@
   }
 
 
-  // Per-option explanations: why the chosen option fits (or not) THIS
-  // case, plus an expandable "why the other options don't fit here"
-  // (each wrong option is useful in some other case — the explanation
-  // says which). Falls back to the overall explain for older data.
+  // Per-option explanations, laid out for easy reading:
+  //   result banner -> your pick (clean card) -> key point ->
+  //   expandable cards for the other options.
+  // Each wrong option is useful in some other case; when its
+  // explanation ends with a "...case..." sentence, that sentence is
+  // shown as a labelled "Useful when" row and the rest as
+  // "Why not here". Otherwise the text is shown as-is.
+  const OPT_LETTERS = ["A", "B", "C", "D", "E", "F"];
+
+  function splitExplain(text, isAnswer) {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    if (isAnswer) {
+      return `<div class="fb-row"><span class="fb-row-label ok">Why it fits</span><p>${esc(clean)}</p></div>`;
+    }
+    const parts = clean.split("။").map((x) => x.trim()).filter(Boolean);
+    if (parts.length >= 2 && /case/i.test(parts[parts.length - 1])) {
+      const useful = parts.pop() + "။";
+      const whyNot = parts.join("။ ") + "။";
+      return `<div class="fb-row"><span class="fb-row-label no">Why not here</span><p>${esc(whyNot)}</p></div>`
+        + `<div class="fb-row"><span class="fb-row-label alt">Useful when</span><p>${esc(useful)}</p></div>`;
+    }
+    return `<div class="fb-row"><span class="fb-row-label no">Why not here</span><p>${esc(clean)}</p></div>`;
+  }
+
+  function fbOptionCard(t, oi, per, tag, tagCls) {
+    return `
+      <div class="fb-option ${tagCls}">
+        <div class="fb-option-head">
+          <span class="fb-letter">${OPT_LETTERS[oi] || oi + 1}</span>
+          <span class="fb-tag ${tagCls}">${tag}</span>
+        </div>
+        <p class="fb-option-text">${inline(t.options[oi])}</p>
+        ${splitExplain(per[oi], oi === t.answer)}
+      </div>`;
+  }
+
   function caseFeedbackHtml(t, chosen) {
     const right = chosen === t.answer;
     const per = Array.isArray(t.optionExplains) ? t.optionExplains : [];
-    const chosenWhy = per[chosen] || "";
-    let html = `<p>${right ? "✅ မှန်တယ်။" : "❌ မမှန်သေးဘူး။"} ${esc(chosenWhy)}</p>`;
-    if (t.explain && t.explain !== chosenWhy) {
-      html += `<p>${esc(t.explain)}</p>`;
+    let html = `
+      <div class="fb-banner ${right ? "ok" : "no"}">
+        <span class="fb-banner-icon" aria-hidden="true">${right ? "✓" : "✕"}</span>
+        <span class="fb-banner-text">
+          <strong>${right ? "Correct — မှန်တယ်" : "Not quite — မမှန်သေးဘူး"}</strong>
+          <span>${right
+            ? "ဒီ case အတွက် အကောင်းဆုံး အဖြေကို ရွေးလိုက်တာပဲ။"
+            : `အဖြေမှန်က ${OPT_LETTERS[t.answer]} ပါ။ အောက်မှာ ဘာကြောင့်လဲ ကြည့်ပါ။`}</span>
+        </span>
+      </div>`;
+    if (per[chosen]) {
+      html += fbOptionCard(t, chosen, per,
+        right ? "Your pick · Correct for this case" : "Your pick",
+        right ? "is-correct" : "is-wrong");
+    } else if (t.explain) {
+      html += `<div class="fb-option"><div class="fb-row"><p>${esc(t.explain)}</p></div></div>`;
+    }
+    if (t.explain && per[chosen] && t.explain !== per[chosen]) {
+      html += `
+      <div class="fb-keypoint">
+        <span class="fb-row-label key">Key point</span>
+        <p>${esc(t.explain)}</p>
+      </div>`;
     }
     const others = t.options
-      .map((opt, oi) => ({ opt, oi }))
-      .filter(({ oi }) => oi !== chosen && per[oi]);
+      .map((opt, oi) => oi)
+      .filter((oi) => oi !== chosen && per[oi]);
     if (others.length) {
-      html += `<details class="case-why-others">
-        <summary>Why the other options don't fit here — တခြား option တွေ ဘာကြောင့် ဒီ case မှာ မသင့်တော်လဲ</summary>
-        ${others.map(({ opt, oi }) => `
-          <p><strong>${oi === t.answer ? "✓ " : ""}${esc(opt)}</strong><br>${esc(per[oi])}</p>`).join("")}
+      // Correct option first so the right reasoning is easy to find.
+      others.sort((a, b) => (b === t.answer) - (a === t.answer));
+      html += `
+      <details class="case-why-others">
+        <summary>
+          <span>Why the other options don't fit here</span>
+          <span class="fb-count">${others.length} options</span>
+          <span class="fb-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="fb-others">
+          ${others.map((oi) => fbOptionCard(t, oi, per,
+            oi === t.answer ? "Correct for this case" : "Useful elsewhere",
+            oi === t.answer ? "is-correct" : "is-alt")).join("")}
+        </div>
       </details>`;
     }
     return html;
@@ -792,10 +854,16 @@
               if (oi === t.answer) cls = "correct";
               else if (oi === chosen) cls = "wrong";
             }
-            return `<button type="button" class="quiz-option ${cls}" data-case-option="${oi}">${inline(opt)}</button>`;
+            const mark = chosen === undefined ? ""
+              : oi === t.answer ? "✓" : oi === chosen ? "✕" : "";
+            return `<button type="button" class="quiz-option case-option ${cls}${oi === chosen ? " chosen" : ""}" data-case-option="${oi}">
+              <span class="opt-letter">${OPT_LETTERS[oi] || oi + 1}</span>
+              <span class="opt-text">${inline(opt)}</span>
+              ${mark ? `<span class="opt-mark" aria-hidden="true">${mark}</span>` : ""}
+            </button>`;
           }).join("")}
         </div>
-        <div class="quiz-feedback ${chosen !== undefined ? "show " + (chosen === t.answer ? "ok" : "no") : ""}">
+        <div class="quiz-feedback case-feedback ${chosen !== undefined ? "show" : ""}">
           ${chosen !== undefined ? caseFeedbackHtml(t, chosen) : ""}
         </div>
       </div>`;
@@ -904,9 +972,19 @@
           box.querySelectorAll("[data-case-option]").forEach((b, i) => {
             b.classList.toggle("correct", i === t.answer);
             b.classList.toggle("wrong", i === chosen && chosen !== t.answer);
+            b.classList.toggle("chosen", i === chosen);
+            const markEl = b.querySelector(".opt-mark");
+            const mark = i === t.answer ? "✓" : i === chosen ? "✕" : "";
+            if (mark && !markEl) {
+              const span = document.createElement("span");
+              span.className = "opt-mark"; span.setAttribute("aria-hidden", "true");
+              span.textContent = mark; b.appendChild(span);
+            } else if (markEl) {
+              if (mark) markEl.textContent = mark; else markEl.remove();
+            }
           });
           const fb = box.querySelector(".quiz-feedback");
-          fb.className = "quiz-feedback show " + (chosen === t.answer ? "ok" : "no");
+          fb.className = "quiz-feedback case-feedback show";
           fb.innerHTML = caseFeedbackHtml(t, chosen);
           updateScore();
         });
