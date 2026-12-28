@@ -4660,5 +4660,243 @@
    ],
    "summary": "Cognitive load၊ stages of competence၊ T-shaped knowledge၊ deliberate practice — တိမ်တယ်ဆိုတဲ့ ခံစားချက်ကနေ နက်ရှိုင်းမှုဆီ လမ်းပြမြေပုံ။"
   }
+ ],
+ "harryTrack": [
+  {
+   "id": "01-mindset",
+   "file": "harry-01-mindset.md",
+   "module": 1,
+   "title": "Think Like Harry: The DevOps Mindset",
+   "summary": "Operate software with software, SLO/error budget, principles over tools — Harry ရဲ့ အမြင်နဲ့ စဉ်းစားတတ်အောင်။",
+   "articles": [
+    59,
+    50,
+    24
+   ]
+  },
+  {
+   "id": "02-cs-foundations",
+   "file": "harry-02-cs-foundations.md",
+   "module": 2,
+   "title": "Computer Science Foundations the Harry Way",
+   "summary": "Self-taught CS လမ်းကြောင်း၊ 80:20 core၊ algorithm နဲ့ number system အတွင်းပိုင်း။",
+   "articles": [
+    15,
+    8,
+    34,
+    35,
+    30,
+    39
+   ]
+  },
+  {
+   "id": "03-web-internals",
+   "file": "harry-03-web-internals.md",
+   "module": 3,
+   "title": "How the Web Really Works",
+   "summary": "Web app anatomy၊ socket ကနေ browser ထိ၊ declarative UI နဲ့ search engine အတွင်းပိုင်း။",
+   "articles": [
+    13,
+    20,
+    36,
+    37,
+    14,
+    23,
+    21
+   ]
+  },
+  {
+   "id": "04-linux-depth",
+   "file": "harry-04-linux-depth.md",
+   "module": 4,
+   "title": "Linux in Depth: Kernel, Processes, Resources",
+   "summary": "Kernel, memory, cgroup, syscall — server အောက်ခြေမှာ ဘာဖြစ်နေလဲ။",
+   "articles": [
+    26,
+    45
+   ]
+  },
+  {
+   "id": "05-networking-depth",
+   "file": "harry-05-networking-depth.md",
+   "module": 5,
+   "title": "Networking and Performance in Depth",
+   "summary": "Latency budget ဂဏန်းနဲ့၊ TCP/TLS/DNS အတွင်းပိုင်း၊ VPN အတွက် တိုက်ရိုက်အသုံးဝင်။",
+   "articles": [
+    3,
+    43,
+    22
+   ]
+  },
+  {
+   "id": "06-git-collaboration",
+   "file": "harry-06-git-collaboration.md",
+   "module": 6,
+   "title": "Git and Team Collaboration",
+   "summary": "Git အတွင်းပိုင်း model၊ branching၊ PR flow နဲ့ package manager။",
+   "articles": [
+    7,
+    38,
+    10,
+    9,
+    28
+   ]
+  },
+  {
+   "id": "07-cloud-aws",
+   "file": "harry-07-cloud-aws.md",
+   "module": 7,
+   "title": "Cloud Computing: AWS the Harry Way",
+   "summary": "Service model တွေ၊ VPC/IAM/storage — cloud ကို principle နဲ့ နားလည်အောင်။",
+   "articles": [
+    59
+   ]
+  },
+  {
+   "id": "08-containers-depth",
+   "file": "harry-08-containers-depth.md",
+   "module": 8,
+   "title": "Containers in Depth: Namespaces to OCI",
+   "summary": "Namespace/cgroup/rootfs ကနေ image supply chain ထိ။",
+   "articles": [
+    16,
+    62,
+    55
+   ]
+  },
+  {
+   "id": "09-kubernetes-depth",
+   "file": "harry-09-kubernetes-depth.md",
+   "module": 9,
+   "title": "Kubernetes in Depth: The Reconciliation Machine",
+   "summary": "Control plane အတွင်းပိုင်း၊ scheduling၊ probe၊ ဘယ်အချိန် မသုံးသင့်ဘူးလဲ။",
+   "articles": [
+    18,
+    63,
+    49
+   ]
+  },
+  {
+   "id": "10-iac-gitops",
+   "file": "harry-10-iac-gitops.md",
+   "module": 10,
+   "title": "Infrastructure as Code and GitOps",
+   "summary": "Terraform state၊ declarative CRUD၊ GitOps pull model၊ secret rotation toil။",
+   "articles": [
+    19,
+    12,
+    27
+   ]
+  },
+  {
+   "id": "11-cicd-release",
+   "file": "harry-11-cicd-release.md",
+   "module": 11,
+   "title": "CI/CD and Reliable Releases",
+   "summary": "Canary by SLO၊ lean release၊ DORA — Friday deploy ကို မကြောက်တော့အောင်။",
+   "articles": [
+    17,
+    42,
+    61,
+    26,
+    28
+   ]
+  },
+  {
+   "id": "12-prometheus",
+   "file": "harry-12-prometheus.md",
+   "module": 12,
+   "title": "Prometheus and Monitoring in Depth",
+   "summary": "Pull model၊ PromQL၊ cardinality၊ alerting — လက်တွေ့ lab ပါပြီး။",
+   "articles": [
+    41,
+    45,
+    46,
+    47,
+    48
+   ]
+  },
+  {
+   "id": "13-observability-cost",
+   "file": "harry-13-observability-cost.md",
+   "module": 13,
+   "title": "Logs, Traces and Observability Economics",
+   "summary": "Loki/LGTM architecture နဲ့ observability ကုန်ကျစရိတ် ဂဏန်းနဲ့။",
+   "articles": [
+    44,
+    29,
+    49
+   ]
+  },
+  {
+   "id": "14-data-systems",
+   "file": "harry-14-data-systems.md",
+   "module": 14,
+   "title": "Data Systems: Databases in Depth",
+   "summary": "B-Tree vs LSM၊ CAP theorem၊ SQL/PostgreSQL အတွင်းပိုင်း။",
+   "articles": [
+    51,
+    52,
+    58
+   ]
+  },
+  {
+   "id": "15-system-design",
+   "file": "harry-15-system-design.md",
+   "module": 15,
+   "title": "System Design and Scaling Like a Senior",
+   "summary": "Kafka၊ sharding၊ multi-region၊ sizing arithmetic — senior အမြင်။",
+   "articles": [
+    53,
+    56,
+    57,
+    65,
+    66,
+    64
+   ]
+  },
+  {
+   "id": "16-security-depth",
+   "file": "harry-16-security-depth.md",
+   "module": 16,
+   "title": "Security in Depth: Design It In",
+   "summary": "Shift-left၊ seccomp၊ mTLS၊ exploit chain — security ကို design ကတည်းက။",
+   "articles": [
+    2,
+    40,
+    31,
+    60,
+    5
+   ]
+  },
+  {
+   "id": "17-service-mesh",
+   "file": "harry-17-service-mesh.md",
+   "module": 17,
+   "title": "Resilient Networking and Service Mesh",
+   "summary": "Circuit breaker၊ sidecar vs eBPF mesh၊ mesh tax ဂဏန်းနဲ့။",
+   "articles": [
+    4,
+    5,
+    54,
+    63
+   ]
+  },
+  {
+   "id": "18-career-ai",
+   "file": "harry-18-career-ai.md",
+   "module": 18,
+   "title": "Career, Craft and the AI Era",
+   "summary": "Language ရွေးချယ်မှု၊ burnout၊ AI/agent ခေတ်မှာ DevOps career လမ်းကြောင်း။",
+   "articles": [
+    6,
+    25,
+    11,
+    32,
+    33,
+    1,
+    67
+   ]
+  }
  ]
 }

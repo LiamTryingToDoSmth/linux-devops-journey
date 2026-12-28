@@ -5,6 +5,7 @@
 //   #/week/<n>?tab=lesson|notes|exam|resources
 //   #/library                   Deep Theory, PDFs, cheat sheets, glossary
 //   #/deep/<id>                 one Deep Theory note (notes/deep-<id>.md)
+//   #/harry/<id>                one Harry Yan Track module (notes/harry-<id>.md)
 //   #/search?q=<query>
 //
 // Content: public/content/roadmap.json (all 53 weeks),
@@ -454,6 +455,18 @@
           </div>`).join("")}
       </div>
 
+      <h2 class="phase-title">Harry Yan Track — The Journey to DevOps, In Depth</h2>
+      <p class="muted">Harry Yan ရဲ့ blog article 67 ခုလုံးနဲ့ <i>The Journey to DevOps</i> စာအုပ်ရဲ့ လမ်းကြောင်းကို အခြေခံပြီး theory အနက်ရှိုင်းဆုံး သင်ပေးမယ့် module 18 ခု။ သူ့လို မြင်တတ်၊ စဉ်းစားတတ်အောင် train လုပ်ဖို့။</p>
+      <div class="lib-grid">
+        ${(library.harryTrack || []).map((m) => `
+          <div class="card" style="margin:0">
+            <h3 style="margin-top:0"><a href="#/harry/${esc(m.id)}">Module ${m.module} — ${esc(m.title)}</a></h3>
+            <p>${esc(m.summary)}</p>
+            <p class="muted">Harry Yan blog · ${(m.articles || []).length} articles${Store.get("harry:" + m.id + ":complete") ? " · ✓ Complete" : ""}</p>
+            <p><a href="#/harry/${esc(m.id)}">Start Module →</a> · <a href="/files/harry-${esc(m.id)}-study.pdf" target="_blank" rel="noopener">Open PDF →</a></p>
+          </div>`).join("")}
+      </div>
+
       <h2 class="phase-title">PDF Resources</h2>
       <div class="card">
         ${library.pdfs.length ? `<ul class="pdf-list">${library.pdfs.map((p) =>
@@ -499,6 +512,41 @@
       <p><a href="#/library">← Library</a></p>
       ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
            : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Note ကို load လုပ်လို့မရဘူး။</p></div>`}`;
+  }
+
+  // ---- Harry Yan Track --------------------------------------------------
+  async function renderHarry(id) {
+    const track = library.harryTrack || [];
+    const idx = track.findIndex((m) => m.id === id);
+    const entry = track[idx];
+    if (!entry) {
+      app.innerHTML = `<div class="card"><h2>Harry Yan Track</h2><p class="muted">ဒီ module ကို မတွေ့ဘူး။ <a href="#/library">Library</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      return;
+    }
+    let md = null;
+    try {
+      const res = await fetch(`/content/notes/${entry.file}`);
+      if (res.ok) md = await res.text();
+    } catch { /* handled below */ }
+    const prev = track[idx - 1], next = track[idx + 1];
+    const done = Boolean(Store.get(`harry:${entry.id}:complete`));
+    app.innerHTML = `
+      <p><a href="#/library">← Library</a></p>
+      ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
+           : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Module ကို load လုပ်လို့မရဘူး။</p></div>`}
+      <div class="card">
+        <button type="button" class="btn ${done ? "secondary" : ""}" id="harry-complete-btn">
+          ${done ? "Module Complete — Undo" : "Mark Module as Complete"}</button>
+        <p class="muted" style="margin-top:12px">
+          ${prev ? `<a href="#/harry/${esc(prev.id)}">← Module ${prev.module}</a>` : ""}
+          ${prev && next ? " · " : ""}
+          ${next ? `<a href="#/harry/${esc(next.id)}">Module ${next.module} →</a>` : ""}
+        </p>
+      </div>`;
+    document.getElementById("harry-complete-btn").addEventListener("click", () => {
+      Store.set(`harry:${entry.id}:complete`, done ? 0 : 1);
+      renderHarry(id);
+    });
   }
 
   // ---- search -----------------------------------------------------------
@@ -554,6 +602,12 @@
         snippet: d.summary, href: "#/deep/" + d.id,
       });
     }
+    for (const m of library.harryTrack || []) {
+      if (hit(m.title) || hit(m.summary)) results.push({
+        where: "Library · Harry Yan Track · Module " + m.module, title: m.title,
+        snippet: m.summary, href: "#/harry/" + m.id,
+      });
+    }
     for (const cs of library.cheatSheets) {
       const line = cs.lines.find(([cmd, what]) => hit(cmd) || hit(what));
       if (line) results.push({
@@ -605,6 +659,7 @@
     }
     else if (parts[0] === "library") { setActiveNav("library"); renderLibrary(); }
     else if (parts[0] === "deep" && parts[1]) { setActiveNav("library"); await renderDeep(parts[1]); }
+    else if (parts[0] === "harry" && parts[1]) { setActiveNav("library"); await renderHarry(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }
     else { setActiveNav("home"); await renderDashboard(); }
   }

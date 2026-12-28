@@ -247,6 +247,42 @@ function weekTypst(week, content, notesMd) {
   return L.join("\n\n");
 }
 
+function harryTypst(mod, notesMd) {
+  const L = [];
+  L.push(`
+#set document(title: ${JSON.stringify(`Harry Yan Track Module ${mod.module} — ${mod.title}`)})
+#set page(paper: "a4", margin: (x: 1.9cm, y: 2cm),
+  footer: context [
+    #set text(size: 8.5pt, fill: rgb("#71828d"))
+    Harry Yan Track · Module ${mod.module} #h(1fr) #counter(page).display()
+  ])
+#set text(font: ("Noto Sans", "Noto Sans Myanmar"), size: 11pt, fill: rgb("#26363f"))
+#set par(leading: 0.85em, spacing: 1.1em, justify: false)
+#show heading: set text(fill: rgb("#243845"))
+#show heading.where(level: 1): set text(size: 17pt)
+#show heading.where(level: 2): set text(size: 13.5pt)
+#show raw: set text(font: ("Noto Sans Mono", "Noto Sans Myanmar"), size: 9.5pt)
+#show raw.where(block: true): it => block(
+  fill: rgb("#243845"), inset: 12pt, radius: 8pt, width: 100%,
+  text(fill: rgb("#e8f0f4"), it))
+#let callout(body) = block(
+  fill: rgb("#eef3f6"), inset: (x: 14pt, y: 10pt), radius: (right: 8pt),
+  stroke: (left: 3pt + rgb("#d96f32")), width: 100%, body)
+`);
+  L.push(`
+#block(fill: rgb("#2f4858"), inset: 20pt, radius: 12pt, width: 100%)[
+  #text(fill: rgb("#b9c9d3"), size: 10pt, weight: "bold")[HARRY YAN TRACK · MODULE ${mod.module} OF 18] \\
+  #text(fill: white, size: 22pt, weight: "bold")[${esc(mod.title)}] \\
+  #text(fill: rgb("#cfe0e9"), size: 11pt)[Based on Harry Yan's blog (harryyan.uk) and The Journey to DevOps — paraphrased with credit]
+]
+#v(4pt)
+#block(fill: rgb("#d96f32"), height: 4pt, radius: 2pt, width: 64pt)[]
+`);
+  L.push(mdToTypst(notesMd.replace(/^#\s+.*\n/, "")));
+  return L.join("\n\n");
+}
+
+
 async function main() {
   const typstBin = await ensureTooling();
   fs.mkdirSync(outDir, { recursive: true });
@@ -266,6 +302,24 @@ async function main() {
     const typPath = path.join(cache, `week-${pad(week.week)}.typ`);
     const pdfPath = path.join(outDir, `week-${pad(week.week)}-study.pdf`);
     fs.writeFileSync(typPath, weekTypst(week, content, notesMd));
+    execFileSync(typstBin, ["compile", "--font-path", fontsDir, typPath, pdfPath],
+      { stdio: "inherit" });
+    console.log(`built ${path.relative(root, pdfPath)} (${fs.statSync(pdfPath).size} bytes)`);
+    built++;
+  }
+  // Harry Yan Track module PDFs (notes-only, same Typst pipeline)
+  const library = JSON.parse(
+    fs.readFileSync(path.join(root, "public/content/library.json"), "utf8"));
+  for (const mod of library.harryTrack || []) {
+    const notesPath = path.join(root, `public/content/notes/${mod.file}`);
+    if (!fs.existsSync(notesPath)) {
+      console.warn(`skip harry module ${mod.module}: no notes`);
+      continue;
+    }
+    const notesMd = fs.readFileSync(notesPath, "utf8");
+    const typPath = path.join(cache, `harry-${mod.id}.typ`);
+    const pdfPath = path.join(outDir, `harry-${mod.id}-study.pdf`);
+    fs.writeFileSync(typPath, harryTypst(mod, notesMd));
     execFileSync(typstBin, ["compile", "--font-path", fontsDir, typPath, pdfPath],
       { stdio: "inherit" });
     console.log(`built ${path.relative(root, pdfPath)} (${fs.statSync(pdfPath).size} bytes)`);
