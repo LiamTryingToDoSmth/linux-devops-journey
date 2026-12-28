@@ -1,0 +1,689 @@
+{
+  "week": 3,
+  "title": "Files and Text",
+  "intro": "ဒီအပတ်မှာ file တွေကို ကိုယ်တိုင် ဆောက်၊ ကူး၊ ရွှေ့၊ ဖျက်၊ ဖတ်၊ ပြင်၊ ရှာ တတ်အောင် သင်မယ်။ Week 2 မှာ မြေပုံ ရပြီးပြီ — အခု အဲဒီ မြေပုံပေါ်က file တွေကို လက်နဲ့ ကိုင်တွယ်မယ်။ အပတ်ကုန်ရင် notes file တစ်ခု ဆောက်ပြီး nano နဲ့ ပြင်၊ grep နဲ့ ရှာ၊ Git commit လုပ်တတ်ရမယ်။ အရေးအကြီးဆုံးက rm ကို ဘေးကင်းအောင် သုံးတတ်ဖို့ပဲ — Linux မှာ trash can မရှိဘူး။",
+  "modules": [
+    {
+      "id": "m1-file-operations",
+      "title": "Module 1 — File Operations: Create, Copy, Move, Delete Safely",
+      "theory": [
+        "ဒီ module က command အကုန်လုံးကို **lab server ပေါ်မှာ** လုပ်ရမယ် — ကိုယ့် computer ပေါ်မှာ မဟုတ်ဘူး။ အရင် Week 1 အတိုင်း `ssh root@203.0.113.10` (203.0.113.10 က ဥပမာ IP၊ ကိုယ့် lab server IP နဲ့ အစားထိုးပါ) နဲ့ ဝင်၊ `hostname` နဲ့ `pwd` စစ်ပြီးမှ စပါ။ Production server မှာ လေ့ကျင့်ခန်း မလုပ်ရ။ လေ့ကျင့်ဖို့ `~/practice` ဆိုတဲ့ သီးသန့် နေရာထဲမှာပဲ အလုပ်လုပ်မယ် — မှားဖျက်မိရင်တောင် practice file ပဲ ထိမယ်။",
+        "File ဆောက်တာ နှစ်မျိုး — `touch notes.txt` က **ဗလာ file** တစ်ခု ဆောက်ပေးတယ် (ရှိပြီးသား file ဆိုရင် အကြောင်းအရာ မထိဘဲ ပြင်ချိန် timestamp ကိုပဲ အသစ်လုပ်တယ်)။ `mkdir` က **directory** ဆောက်တယ်၊ `-p` ထည့်ရင် ကြားထဲက parent directory တွေပါ တစ်ခါတည်း ဆောက်ပေးပြီး ရှိပြီးသားဆိုရင်လည်း error မပြဘူး။ ဥပမာ `mkdir -p ~/practice/week03/backup` ဆိုရင် week03 ရော backup ရော တစ်ခါတည်း ရတယ်။",
+        "**cp က ကူးတာ၊ mv က ရွှေ့တာ (ဒါမှမဟုတ် နာမည်ပြောင်းတာ)**။ `cp notes.txt notes-backup.txt` ဆိုရင် မူရင်းလည်း ရှိ၊ copy လည်း ရတယ်။ Directory ကို ကူးချင်ရင် `cp -r` လိုတယ် — `-r` = recursive၊ အထဲက file အကုန်ပါ ကူးခိုင်းတာ။ `mv old.txt new.txt` က နာမည်ပြောင်းတာ၊ `mv notes.txt ~/practice/week03/` က နေရာရွှေ့တာ။ mv မှာ `-r` မလိုဘူး။ သတိထားစရာက cp/mv က **ရှိပြီးသား file ကို မေးမနေဘဲ အပေါ်က ထပ်ရေးပစ်တယ် (overwrite)** — config ပြင်ခါနီးတိုင်း အရင် backup ကူးထားတဲ့ အလေ့အကျင့်က ဒါကြောင့်ပဲ။ ဥပမာ nginx config မပြင်ခင် `cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak` လုပ်ထားရင် ပြဿနာဖြစ်ရင် ပြန်ထားလို့ရတယ်။",
+        "အန္တရာယ်အရှိဆုံးက **rm** ပဲ။ Linux မှာ **trash can / recycle bin မရှိဘူး** — `rm` နဲ့ ဖျက်လိုက်ရင် တန်းပျောက်တယ်၊ undo မရှိဘူး (Week 2 က inode သင်ခန်းစာအတိုင်း နာမည်ဖြုတ်၊ link count သုညဖြစ်၊ data လွတ်သွားတာ)။ `rm -r` က directory တစ်ခုလုံးကို အထဲကဟာတွေပါ ဖျက်တယ်၊ `rm -rf` က `-f` = force၊ မေးခွန်းတစ်ခွန်းမှ မမေးဘဲ အကုန်ဖျက်တယ်။ ဒါကြောင့် `rm -rf` ကို လက်လွတ်စပယ် မရိုက်ရ — path တစ်လုံး မှားရင် (ဥပမာ space တစ်ခု ပိုသွားရင်) မဖျက်သင့်တာ ပျောက်သွားနိုင်တယ်။ **ဘေးကင်းတဲ့ အလေ့အကျင့် — rm မရိုက်ခင် အမြဲ `pwd` နဲ့ `ls` အရင်ကြည့်ပါ၊ ဖျက်မယ့် path ကို တစ်လုံးချင်း ပြန်ဖတ်ပါ၊ မသေချာရင် `rm -i` (interactive — တစ်ခုချင်း မေးပေးတယ်) သုံးပါ။**",
+        "နောက်ထပ် ထောင်ချောက်တစ်ခုက **wildcard `*`** ပဲ။ `rm *.log` ဆိုရင် .log နဲ့ ဆုံးတဲ့ file အကုန် ပျောက်တယ်။ `*` က shell က အရင်ဖြန့်ပေးတာ (globbing) ဖြစ်လို့ command မရိုက်ခင် `ls *.log` နဲ့ အရင်ကြည့်ပြီး ဘာတွေ ထိမလဲ အတည်ပြုတဲ့ အလေ့အကျင့် လုပ်ပါ။ စည်းကမ်းက ရှင်းတယ် — **ဖျက်မယ့်ဟာကို အရင် ls နဲ့ မြင်အောင်ကြည့်၊ ပြီးမှ rm**။"
+      ],
+      "realLife": "Real life case — admin တစ်ယောက် log ရှင်းဖို့ `rm -rf /var/log/nginx/*` ရိုက်မလို့ လုပ်ရင်း space မှားပြီး `rm -rf /var/log/nginx/ *` ဖြစ်သွားတယ်။ `*` က ကိုယ်ရောက်နေတဲ့ directory ထဲက file အကုန်ကို ဆိုလိုသွားလို့ မဆိုင်တဲ့ file တွေ ပျောက်ကုန်တယ်။ Trash မရှိတော့ backup ကနေပဲ ပြန်ယူလို့ရတယ်။ သင်ခန်းစာက — rm -rf မရိုက်ခင် pwd/ls စစ်၊ path ကို ပြန်ဖတ်၊ wildcard ပါရင် ls နဲ့ အရင်စမ်းကြည့်။",
+      "commands": [
+        {
+          "cmd": "touch ~/practice/week03/notes.txt",
+          "explain": "ဗလာ notes file တစ်ခု ဆောက်တယ်။ အရင် mkdir -p ~/practice/week03 ဆောက်ထားဖို့ လိုတယ်။ အောင်မြင်ရင် ဘာမှ မပြဘူး (တိတ်တိတ်လေး ပြီးသွားတာ ပုံမှန်ပဲ) — ls ~/practice/week03 နဲ့ စစ်ကြည့်၊ notes.txt တွေ့ရမယ်။ အဖြစ်များတဲ့ failure — No such file or directory ဆိုရင် parent directory မရှိသေးလို့၊ mkdir -p အရင် လုပ်ပါ။",
+          "parts": [
+            {
+              "label": "ဗလာ file ဆောက်တဲ့ command",
+              "text": "touch"
+            },
+            {
+              "label": "ဆောက်မယ့် file ရဲ့ path",
+              "text": "~/practice/week03/notes.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "mkdir -p ~/practice/week03/backup",
+          "explain": "week03 နဲ့ backup directory နှစ်ခုလုံး တစ်ခါတည်း ဆောက်တယ်။ အောင်မြင်ရင် ဘာမှ မပြဘူး။ -p မပါဘဲ mkdir ~/practice/week03/backup ရိုက်ပြီး week03 မရှိသေးရင် No such file or directory error ပြမယ် — ဒါကြောင့် -p ကို အမြဲလိုလို ထည့်ပါ။",
+          "parts": [
+            {
+              "label": "directory ဆောက်တဲ့ command",
+              "text": "mkdir"
+            },
+            {
+              "label": "parent တွေပါ ဆောက်ပါ၊ ရှိပြီးသားလည်း error မပြနဲ့",
+              "text": "-p"
+            },
+            {
+              "label": "ဆောက်မယ့် directory path",
+              "text": "~/practice/week03/backup"
+            }
+          ]
+        },
+        {
+          "cmd": "cp ~/practice/week03/notes.txt ~/practice/week03/backup/notes.txt.bak",
+          "explain": "notes file ကို backup folder ထဲ copy ကူးတယ်။ မူရင်းလည်း ကျန်တယ်။ အောင်မြင်ရင် ဘာမှ မပြဘူး၊ ls ~/practice/week03/backup နဲ့ စစ်ပါ။ အဖြစ်များတဲ့ failure — destination directory မရှိရင် error ပြမယ်။ သတိ — destination မှာ file ရှိပြီးသားဆိုရင် မေးမနေဘဲ ထပ်ရေးပစ်တယ်။ Config မပြင်ခင် ဒီလို .bak backup ကူးတာက production အလေ့အကျင့်ပဲ။",
+          "parts": [
+            {
+              "label": "copy ကူးတဲ့ command",
+              "text": "cp"
+            },
+            {
+              "label": "မူရင်း file (source)",
+              "text": "~/practice/week03/notes.txt"
+            },
+            {
+              "label": "ကူးထားမယ့် နေရာ (destination)",
+              "text": "~/practice/week03/backup/notes.txt.bak"
+            }
+          ]
+        },
+        {
+          "cmd": "mv ~/practice/week03/notes.txt ~/practice/week03/my-notes.txt",
+          "explain": "File နာမည်ပြောင်းတယ် (နေရာတူ၊ နာမည်သစ်)။ နေရာရွှေ့ချင်ရင် destination ကို တခြား directory ပေးရုံပဲ၊ ဥပမာ mv ~/practice/week03/my-notes.txt ~/practice/week03/backup/ ။ အောင်မြင်ရင် ဘာမှ မပြဘူး။ အဖြစ်များတဲ့ failure — source နာမည် မှားရိုက်ရင် cannot stat ... No such file or directory ပြမယ်၊ ls နဲ့ နာမည်အမှန် အရင်စစ်ပါ။",
+          "parts": [
+            {
+              "label": "ရွှေ့/နာမည်ပြောင်းတဲ့ command",
+              "text": "mv"
+            },
+            {
+              "label": "မူရင်း နာမည်/နေရာ",
+              "text": "~/practice/week03/notes.txt"
+            },
+            {
+              "label": "နာမည်သစ်/နေရာသစ်",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "rm -i ~/practice/week03/backup/notes.txt.bak",
+          "explain": "Backup file ကို မေးပြီးမှ ဖျက်တယ် — remove regular file ...? လို့ မေးလာရင် y ရိုက်ပြီး Enter နှိပ်မှ ဖျက်တယ်၊ n ဆိုရင် မဖျက်ဘူး။ အလေ့အကျင့်ရတဲ့အထိ -i နဲ့ ဖျက်ပါ။ Directory ဖျက်ချင်ရင် rm -r လိုတယ်၊ rm -rf က မေးမနေဘဲ အကုန်ဖျက်တာမို့ path ကို pwd/ls နဲ့ စစ်ပြီးမှ၊ ပြန်ဖတ်ပြီးမှ သုံးပါ။ ဖျက်ပြီးရင် ပြန်မရဘူး — trash မရှိဘူး။",
+          "parts": [
+            {
+              "label": "ဖျက်တဲ့ command",
+              "text": "rm"
+            },
+            {
+              "label": "interactive — တစ်ခုချင်း မေးပါ",
+              "text": "-i"
+            },
+            {
+              "label": "ဖျက်မယ့် file",
+              "text": "~/practice/week03/backup/notes.txt.bak"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m1q1",
+          "question": "Linux server မှာ rm နဲ့ ဖျက်လိုက်တဲ့ file ကို ဘယ်ကနေ ပြန်ယူလို့ရလဲ?",
+          "options": [
+            "Trash can ထဲက",
+            "ပုံမှန်အားဖြင့် ပြန်ယူလို့မရဘူး — trash မရှိဘူး၊ backup ကပဲ ပြန်ယူရတယ်",
+            "Ctrl+Z နဲ့ undo လုပ်လို့ရတယ်",
+            "Restart လုပ်ရင် ပြန်ပေါ်တယ်"
+          ],
+          "answer": 1,
+          "explain": "Linux မှာ trash can မရှိဘူး။ rm က တန်းဖျက်တယ်။ ဒါကြောင့် pwd/ls အရင်စစ်၊ rm -i သုံး၊ အရေးကြီးတာ backup အရင်ကူးပါ။"
+        },
+        {
+          "id": "m1q2",
+          "question": "Directory တစ်ခုလုံးကို အထဲက file တွေပါ copy ကူးချင်ရင်?",
+          "options": [
+            "cp folder backup",
+            "cp -r folder backup",
+            "mv -r folder backup",
+            "touch folder backup"
+          ],
+          "answer": 1,
+          "explain": "cp က directory ဆိုရင် -r (recursive) လိုတယ်။ -r မပါရင် omitting directory ဆိုပြီး ကူးမပေးဘူး။ mv ကတော့ -r မလိုဘူး။"
+        },
+        {
+          "id": "m1q3",
+          "question": "rm -rf ရိုက်ခါနီး အကောင်းဆုံး အလေ့အကျင့်က?",
+          "options": [
+            "မြန်မြန်ရိုက်ပြီး Enter နှိပ်လိုက်",
+            "pwd နဲ့ ls အရင်စစ်၊ path ကို တစ်လုံးချင်း ပြန်ဖတ်၊ wildcard ပါရင် ls နဲ့ အရင်စမ်း",
+            "sudo ထည့်ရိုက်လိုက်",
+            "Production server မှာ အရင်စမ်းကြည့်"
+          ],
+          "answer": 1,
+          "explain": "rm -rf က မေးမနေဘဲ အကုန်ဖျက်တယ်။ ဘယ်နေရာရောက်နေလဲ၊ ဘာတွေ ထိမလဲ အရင် မြင်အောင်ကြည့်ပြီးမှ ရိုက်ပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m2-reading-files",
+      "title": "Module 2 — Reading Files Without Drowning: cat, less, head, tail",
+      "theory": [
+        "Config နဲ့ log ဖတ်တာက admin အလုပ်ရဲ့ တစ်ဝက်လောက်ရှိတယ်။ ဒါပေမယ့် log file က MB ရာချီ၊ GB ချီ ကြီးနိုင်တယ် — အကုန်လုံး တစ်ခါတည်း ထုတ်ဖတ်ရင် screen မှာ စာတွေ ရေစီးကြောင်းလို စီးသွားပြီး ဘာမှ မမြင်ရဘူး။ ဒါကြောင့် **file အရွယ်အစားပေါ် မူတည်ပြီး tool ရွေးရတယ်** — file သေးရင် `cat`၊ file ကြီးရင် `less`၊ အစပိုင်းပဲ လိုရင် `head`၊ နောက်ဆုံးပိုင်း (အသစ်ဆုံး log) လိုရင် `tail`။",
+        "`cat notes.txt` က file တစ်ခုလုံးကို screen ပေါ် ထုတ်ပြတယ်။ Config file သေးသေးလေးတွေ၊ notes တွေအတွက် အဆင်ပြေတယ်။ ဒါပေမယ့် log ကြီးကို cat လုပ်ရင် terminal က စာတွေ အများကြီး ထုတ်ရလို့ ကြာတယ်၊ အပေါ်က စာတွေလည်း scroll လုပ်ပြီး ပြန်ရှာရခက်တယ်။ **cat က file သေးအတွက်ပဲ** လို့ မှတ်ထားပါ။",
+        "`less` က **pager** — file ကို တစ်မျက်နှာချင်း ပြပေးတယ်၊ memory ထဲ အကုန်မတင်ဘဲ လိုသလောက် ဖတ်လို့ file ကြီးလည်း မြန်တယ်။ less ထဲမှာ — Space = နောက်တစ်မျက်နှာ၊ b = အရင်မျက်နှာ၊ `/error` လို့ ရိုက်ရင် error ဆိုတဲ့ စာသား ရှာပေးတယ်၊ n = နောက်တစ်ခု ထပ်ရှာ၊ **q = ထွက်**။ q မသိရင် less ထဲ ပိတ်မိသလို ဖြစ်တတ်တယ် — q ကို အရင် မှတ်ထားပါ။ (less မရှိတဲ့ server ဆိုတာ ရှားတယ်၊ မရှိရင် Module 3 က install နည်းအတိုင်း တင်လို့ရတယ်။)",
+        "`head` က အစကနေ၊ `tail` က အဆုံးကနေ ပြတယ် — ပုံမှန် ၁၀ ကြောင်းစီ။ `-n 50` ထည့်ရင် ၅၀ ကြောင်း ပြတယ်။ Log အတွက် tail က အသုံးအဝင်ဆုံးပဲ၊ ဘာကြောင့်လဲဆိုတော့ **log ရဲ့ အသစ်ဆုံး အဖြစ်အပျက်က file အဆုံးမှာ** ရှိလို့။ `tail -n 50 /var/log/nginx/error.log` ဆိုရင် နောက်ဆုံး error ၅၀ ကြောင်း တန်းမြင်ရတယ်။ `tail -f` က file ကို **စောင့်ကြည့်နေပြီး စာကြောင်းအသစ် ဝင်လာတိုင်း တန်းပြပေးတယ်** — service restart လုပ်ရင်း log ကို live ကြည့်ဖို့ အကောင်းဆုံးပဲ။ ရပ်ချင်ရင် **Ctrl+C** နှိပ်ပါ။",
+        "ဘယ် tool သုံးရမလဲ မသေချာရင် အရင် `ls -lh <file>` နဲ့ အရွယ်အစား ကြည့်ပါ။ KB အဆင့်ဆိုရင် cat ရတယ်၊ MB အဆင့်ဆိုရင် less/head/tail ပဲ သုံးပါ။ ဒီ အလေ့အကျင့်က နောက် module က grep နဲ့ ပေါင်းရင် log ရှာတာ အရမ်း မြန်သွားမယ်။"
+      ],
+      "realLife": "Real life case — nginx error log က 2 GB ဖြစ်နေတယ်။ Admin အသစ်က cat နဲ့ ဖွင့်လိုက်တော့ terminal က မိနစ်ပေါင်းများစွာ စာတွေ ထုတ်နေပြီး server လည်း နှေးသွားတယ်။ အတွေ့အကြုံရှိတဲ့သူက tail -n 100 နဲ့ နောက်ဆုံး ၁၀၀ ကြောင်းပဲ ကြည့်ပြီး ပြဿနာကို ချက်ချင်း တွေ့တယ်။ File ကြီးရင် အကုန်မဖတ်ရ — လိုတဲ့ အပိုင်းပဲ ဖတ်ရတယ်။",
+      "commands": [
+        {
+          "cmd": "cat ~/practice/week03/my-notes.txt",
+          "explain": "Notes file တစ်ခုလုံးကို ပြတယ်။ File သေးရင် ဒါက အမြန်ဆုံးပဲ။ Output က file အကြောင်းအရာ အကုန် screen ပေါ် ပေါ်လာမယ်။ အဖြစ်များတဲ့ failure — file မရှိရင် No such file or directory ပြမယ်၊ ls နဲ့ နာမည်စစ်ပါ။ Log ကြီးကို cat မလုပ်ရ — စာတွေ စီးသွားပြီး ဘာမှ မမြင်ရဘူး။",
+          "parts": [
+            {
+              "label": "file တစ်ခုလုံး ထုတ်ပြတဲ့ command",
+              "text": "cat"
+            },
+            {
+              "label": "ဖတ်မယ့် file",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "less /var/log/nginx/error.log",
+          "explain": "Error log ကို တစ်မျက်နှာချင်း ဖတ်တယ်။ Space = နောက်မျက်နှာ၊ b = အရင်မျက်နှာ၊ /error = ရှာ၊ q = ထွက်။ nginx မရှိသေးရင် ကိုယ့် notes file နဲ့ စမ်းပါ (less ~/practice/week03/my-notes.txt)။ အဖြစ်များတဲ့ ပြဿနာ — ထွက်မရဘူး ထင်ရင် q နှိပ်ပါ၊ Ctrl+C က less ကို မပိတ်ဘူး။",
+          "parts": [
+            {
+              "label": "pager — တစ်မျက်နှာချင်း ဖတ်တဲ့ command",
+              "text": "less"
+            },
+            {
+              "label": "ဖတ်မယ့် log file",
+              "text": "/var/log/nginx/error.log"
+            }
+          ]
+        },
+        {
+          "cmd": "head -n 20 /etc/nginx/nginx.conf",
+          "explain": "Config file ရဲ့ အစ ၂၀ ကြောင်းပဲ ပြတယ် — file ထိပ်မှာ ဘာရှိလဲ မြန်မြန် စစ်ဖို့။ nginx မရှိရင် notes file နဲ့ စမ်းပါ။ -n မထည့်ရင် ပုံမှန် ၁၀ ကြောင်း ပြတယ်။",
+          "parts": [
+            {
+              "label": "အစကနေ ပြတဲ့ command",
+              "text": "head"
+            },
+            {
+              "label": "၂၀ ကြောင်း ပြပါ",
+              "text": "-n 20"
+            },
+            {
+              "label": "ဖတ်မယ့် file",
+              "text": "/etc/nginx/nginx.conf"
+            }
+          ]
+        },
+        {
+          "cmd": "tail -n 50 /var/log/nginx/error.log",
+          "explain": "Error log ရဲ့ နောက်ဆုံး ၅၀ ကြောင်း ပြတယ် — အသစ်ဆုံး error တွေ ဒီမှာ ရှိတယ်။ ပြဿနာဖြစ်ရင် ဒီ command က အရင်ဆုံး ရိုက်ရမယ့်ဟာပဲ။ nginx မရှိရင် /var/log အောက်က ရှိတဲ့ log တစ်ခုခုနဲ့ စမ်းပါ (ls -lh /var/log နဲ့ အရင်ကြည့်)။",
+          "parts": [
+            {
+              "label": "အဆုံးကနေ ပြတဲ့ command",
+              "text": "tail"
+            },
+            {
+              "label": "၅၀ ကြောင်း ပြပါ",
+              "text": "-n 50"
+            },
+            {
+              "label": "ဖတ်မယ့် log file",
+              "text": "/var/log/nginx/error.log"
+            }
+          ]
+        },
+        {
+          "cmd": "tail -f /var/log/nginx/error.log",
+          "explain": "Log ကို live စောင့်ကြည့်တယ် — စာကြောင်းအသစ် ဝင်လာတိုင်း တန်းပေါ်လာမယ်။ Service restart လုပ်ရင်း၊ ဒါမှမဟုတ် website ဖွင့်ကြည့်ရင်း error ဝင်လာလား စောင့်ကြည့်ဖို့ သုံးတယ်။ ရပ်ချင်ရင် Ctrl+C နှိပ်ပါ။ မရပ်ဘဲ ထားခဲ့ရင် terminal က အဲဒီမှာ ပိတ်နေမယ် — ဒါက ပုံမှန်ပဲ၊ ပျက်တာ မဟုတ်ဘူး။",
+          "parts": [
+            {
+              "label": "အဆုံးကနေ ပြတဲ့ command",
+              "text": "tail"
+            },
+            {
+              "label": "follow — အသစ်ဝင်လာတိုင်း ဆက်ပြ",
+              "text": "-f"
+            },
+            {
+              "label": "စောင့်ကြည့်မယ့် log file",
+              "text": "/var/log/nginx/error.log"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m2q1",
+          "question": "2 GB ရှိတဲ့ log file ထဲက အသစ်ဆုံး error ကို ကြည့်ချင်ရင် အကောင်းဆုံးက?",
+          "options": [
+            "cat နဲ့ အကုန်ဖတ်",
+            "tail -n 50 နဲ့ နောက်ဆုံး ၅၀ ကြောင်း ကြည့်",
+            "rm နဲ့ ဖျက်ပြီး အသစ်စောင့်",
+            "nano နဲ့ ဖွင့်ပြင်"
+          ],
+          "answer": 1,
+          "explain": "Log အသစ်ဆုံးက file အဆုံးမှာ ရှိတယ်။ tail က လိုတဲ့ အပိုင်းပဲ ဖတ်လို့ မြန်တယ်။ cat က စာတွေ စီးသွားပြီး terminal နှေးသွားမယ်။"
+        },
+        {
+          "id": "m2q2",
+          "question": "less ထဲက ထွက်တဲ့ key က?",
+          "options": [
+            "Ctrl+C",
+            "Esc",
+            "q",
+            "Ctrl+Z"
+          ],
+          "answer": 2,
+          "explain": "less မှာ q = quit။ Space = နောက်မျက်နှာ၊ b = အရင်မျက်နှာ၊ /စာသား = ရှာ။"
+        }
+      ]
+    },
+    {
+      "id": "m3-text-editors",
+      "title": "Module 3 — Text Editors: nano and vim Survival",
+      "theory": [
+        "Server ပေါ်မှာ config ပြင်ရင် **terminal text editor** သုံးရတယ် — mouse နဲ့ click လုပ်လို့ရတဲ့ Notepad လို app မရှိဘူး၊ SSH terminal ထဲမှာပဲ စာရိုက်ပြင်ရတယ်။ အဓိက editor နှစ်ခု — **nano** က beginner-friendly၊ screen အောက်မှာ shortcut တွေ ပြထားတယ်၊ ပုံမှန် စာရိုက်သလို ရိုက်လို့ရတယ်။ **vim** က အစွမ်းထက်ပေမယ့် **mode** တွေ ရှိလို့ အစမှာ ရှုပ်တယ် — ဒါပေမယ့် server တိုင်းလိုလိုမှာ vim (ဒါမှမဟုတ် vi) ပါတတ်လို့ အနည်းဆုံး ထွက်တတ်အောင် သိထားရမယ်။",
+        "အရင် **editor ရှိမရှိ စစ်ပါ** — `command -v nano` နဲ့ `command -v vim` ရိုက်ကြည့်ပါ။ Path ပေါ်လာရင် (ဥပမာ `/usr/bin/nano`) ရှိတယ်၊ ဘာမှ မပေါ်ရင် မရှိဘူး။ မရှိရင် install လုပ်ပါ — Ubuntu/Debian ဆိုရင် `sudo apt update && sudo apt install -y nano vim` (lab server မှာ root အဖြစ် ဝင်ထားရင် sudo မလိုဘဲ `apt install -y nano vim` ဆိုရင် ရတယ်)။ Install က lab server မှာပဲ လုပ်ပါ၊ production မှာ ကိုယ့်သဘောနဲ့ မတင်ရ။",
+        "**nano သုံးနည်း** — `nano ~/practice/week03/my-notes.txt` နဲ့ ဖွင့်၊ ပုံမှန် စာရိုက်သလို ရိုက်၊ **Ctrl+O** = save (file နာမည် မေးရင် Enter နှိပ်)၊ **Ctrl+X** = ထွက်။ Screen အောက်က `^O` ဆိုတာ Ctrl+O ကို ဆိုလိုတယ် (^ = Ctrl)။ Save မလုပ်ဘဲ Ctrl+X နှိပ်ရင် save လုပ်မလား မေးတယ် — Y = save၊ N = မ� save ဘဲ ထွက်။ Config ပြင်ရင် nano က အလွယ်ဆုံးမို့ ဒီအပတ် အဓိက သုံးမယ်။",
+        "**vim ရဲ့ mode theory** — vim မှာ အဓိက mode နှစ်ခု ရှိတယ်။ **Normal mode** (ဖွင့်လိုက်တာနဲ့ ရောက်တဲ့ mode) မှာ စာရိုက်ရင် စာမဝင်ဘူး — key တွေက command တွေ ဖြစ်နေတယ်။ **Insert mode** မှာ ပုံမှန် စာရိုက်လို့ရတယ်။ Normal ကနေ Insert ကို **i** နှိပ်ပြီး ဝင်၊ Insert ကနေ Normal ကို **Esc** နှိပ်ပြီး ပြန်ထွက်။ Save ပြီး ထွက်ချင်ရင် Normal mode မှာ **:wq** ရိုက်ပြီး Enter (w = write/save၊ q = quit)။ Save မလုပ်ဘဲ ထွက်ချင်ရင် **:q!** (! = အတင်းထွက်)။ ဒီ လေးခု — i, Esc, :wq, :q! — သိရင် vim ထဲ ဘယ်တော့မှ ပိတ်မိမနေဘူး။",
+        "အဖြစ်အများဆုံး beginner ပြဿနာက **vim ထဲ ဝင်ပြီး စာရိုက်လို့မရ၊ ထွက်လို့မရ** ဖြစ်တာပဲ။ အကြောင်းက Normal mode မှာ ရှိနေလို့။ ဖြေရှင်းနည်း — **Esc အရင်နှိပ်** (Normal mode သေချာအောင်)၊ ပြီးရင် စာရိုက်ချင်ရင် i၊ ထွက်ချင်ရင် :q! ဒါမှမဟုတ် :wq။ နောက်တစ်ခုက config file ကို **permission မရှိဘဲ** ဖွင့်ပြင်တာ — save လုပ်လို့မရဘူး ဆိုတဲ့ error ပြမယ်။ အဲဒါဆိုရင် file ပိုင်ရှင်နဲ့ permission ပြဿနာ (နောက်အပတ်တွေမှာ သင်မယ်)၊ အခု lab မှာ ကိုယ့် practice file ပဲ ပြင်လို့ ဒီပြဿနာ မရှိဘူး။"
+      ],
+      "realLife": "Real life case — admin တစ်ယောက် production server မှာ config ပြင်ဖို့ vim နဲ့ ဖွင့်လိုက်တယ်၊ စာရိုက်လို့မရ၊ ထွက်လို့မရဘဲ terminal ပိတ်ပစ်လိုက်တယ်။ ပြန်ဝင်တော့ swap file ကျန်နေပြီး config က တစ်ဝက်တစ်ပျက် ဖြစ်နေတယ်။ i / Esc / :wq / :q! လေးခုပဲ သိထားရင် ဒီပြဿနာ မဖြစ်ဘူး။ ဒါကြောင့် vim ကို မကြိုက်ရင်တောင် survival အဆင့် သိထားရမယ်။",
+      "commands": [
+        {
+          "cmd": "command -v nano",
+          "explain": "nano ရှိမရှိ စစ်တယ်။ /usr/bin/nano လို path ပေါ်လာရင် ရှိတယ်။ ဘာမှ မပေါ်ရင် မရှိဘူး — apt install -y nano vim နဲ့ တင်ပါ (root မဟုတ်ရင် sudo ထည့်ပါ)။ vim အတွက်လည်း command -v vim နဲ့ စစ်ပါ။",
+          "parts": [
+            {
+              "label": "command ရှိမရှိ path နဲ့ ပြတဲ့ command",
+              "text": "command -v"
+            },
+            {
+              "label": "စစ်မယ့် editor နာမည်",
+              "text": "nano"
+            }
+          ]
+        },
+        {
+          "cmd": "nano ~/practice/week03/my-notes.txt",
+          "explain": "Notes file ကို nano နဲ့ ဖွင့်တယ်။ ပုံမှန် စာရိုက်ပါ၊ Ctrl+O = save (Enter နဲ့ အတည်ပြု)၊ Ctrl+X = ထွက်။ File မရှိသေးရင် nano က အသစ်ဆောက်ပေးတယ်။ အဖြစ်များတဲ့ failure — nano: command not found ဆိုရင် editor မရှိသေးလို့၊ အပေါ်က install နည်းနဲ့ တင်ပါ။",
+          "parts": [
+            {
+              "label": "beginner-friendly terminal editor",
+              "text": "nano"
+            },
+            {
+              "label": "ဖွင့်ပြင်မယ့် file",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "vim ~/practice/week03/my-notes.txt",
+          "explain": "Notes file ကို vim နဲ့ ဖွင့်တယ်။ ဖွင့်လိုက်တာနဲ့ Normal mode — စာရိုက်ချင်ရင် i နှိပ် (Insert mode)၊ ပြီးရင် Esc နှိပ် (Normal ပြန်ရောက်)၊ :wq + Enter = save ပြီး ထွက်၊ :q! + Enter = save မလုပ်ဘဲ ထွက်။ စာရိုက်လို့မရရင် i မနှိပ်ရသေးလို့၊ ထွက်မရရင် Esc အရင်နှိပ်ပါ။",
+          "parts": [
+            {
+              "label": "mode ပါတဲ့ အစွမ်းထက် editor",
+              "text": "vim"
+            },
+            {
+              "label": "ဖွင့်ပြင်မယ့် file",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m3q1",
+          "question": "vim ဖွင့်လိုက်ပြီး စာရိုက်တာ မဝင်ဘူး။ ဘာကြောင့်လဲ၊ ဘာနှိပ်ရမလဲ?",
+          "options": [
+            "Keyboard ပျက်နေလို့၊ restart လုပ်",
+            "Normal mode မှာ ရှိနေလို့၊ i နှိပ်ပြီး Insert mode ဝင်",
+            "File က read-only မို့",
+            "Ctrl+O နှိပ်ရမယ်"
+          ],
+          "answer": 1,
+          "explain": "vim က Normal mode နဲ့ စဖွင့်တယ်၊ အဲဒီ mode မှာ key တွေက command တွေ။ i နှိပ်မှ Insert mode ရောက်ပြီး စာရိုက်လို့ရတယ်။"
+        },
+        {
+          "id": "m3q2",
+          "question": "nano မှာ save လုပ်ပြီး ထွက်တဲ့ အစဉ်က?",
+          "options": [
+            ":wq ပြီးရင် Enter",
+            "Ctrl+O (save) ပြီးရင် Ctrl+X (ထွက်)",
+            "Esc ပြီးရင် q",
+            "Ctrl+C ပြီးရင် Ctrl+C"
+          ],
+          "answer": 1,
+          "explain": "nano မှာ Ctrl+O = save၊ Ctrl+X = ထွက်။ :wq က vim ရဲ့ နည်းလမ်း။"
+        },
+        {
+          "id": "m3q3",
+          "question": "vim ထဲမှာ save မလုပ်ဘဲ အတင်းထွက်ချင်ရင်? (Normal mode မှာ)",
+          "options": [
+            ":q",
+            ":wq",
+            ":q!",
+            "Ctrl+X"
+          ],
+          "answer": 2,
+          "explain": ":q! က save မလုပ်ဘဲ ထွက်တယ် (! = force)။ ပြင်ထားတာ ရှိရင် :q သက်သက်က ထွက်မပေးဘူး။ Esc အရင်နှိပ်ပြီး Normal mode ရောက်မှ ရိုက်ပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m4-searching",
+      "title": "Module 4 — Searching: grep and find",
+      "theory": [
+        "ရှာတာ နှစ်မျိုး ခွဲမှတ်ပါ — **grep က file အထဲက စာသားကို ရှာတာ**၊ **find က file နာမည်/နေရာကို ရှာတာ** (Week 2 မှာ find ကို စတွေ့ခဲ့ပြီ)။ Config ထဲမှာ setting တစ်ခု ရှာချင်ရင် grep၊ config file ကိုယ်တိုင် ဘယ်မှာလဲ မသိရင် find။ ဒီနှစ်ခု ခွဲတတ်ရင် server ပေါ်မှာ ဘာမှ ပျောက်မနေဘူး။",
+        "`grep error /var/log/nginx/error.log` ဆိုရင် error ဆိုတဲ့ စာသားပါတဲ့ စာကြောင်းတွေပဲ ထုတ်ပြတယ်။ အသုံးဝင် option တွေ — **-i** = အကြီးအသေး မခွဲ (Error, ERROR, error အကုန် ဖမ်း)၊ **-n** = စာကြောင်း နံပါတ် ပြပါ၊ **-r** = directory တစ်ခုလုံးအောက်က file အကုန်ထဲ ရှာ (recursive)။ ဥပမာ `grep -r \"example.com\" /etc/nginx/` ဆိုရင် nginx config အကုန်ထဲမှာ example.com ဘယ်နေရာတွေ ပါလဲ ပြပေးတယ်။ သတိ — grep က **ပုံစံ (pattern)** ရှာတာ၊ `.` လို သင်္ကေတတွေက အထူးအဓိပ္ပာယ် ရှိတယ် (regular expression)၊ အသေးစိတ်က နောက်အပတ်တွေမှာ လာမယ်၊ အခုတော့ ရိုးရိုးစာသားပဲ ရှာပါ။",
+        "grep ရဲ့ output ကို ဖတ်တတ်ဖို့ လိုတယ် — `grep -rn` ဆိုရင် output က `file-path:line-number:စာကြောင်း` ပုံစံနဲ့ လာတယ်။ ဘယ် file ရဲ့ ဘယ်အကြောင်းမှာ တွေ့လဲ တန်းသိရတယ်။ ဘာမှ မတွေ့ရင် grep က **ဘာမှ မပြဘဲ တိတ်တိတ်လေး ပြီးသွားတယ်** — error မဟုတ်ဘူး၊ မတွေ့ဘူး ဆိုတဲ့ အဓိပ္ပာယ်ပဲ။ စာလုံးပေါင်း မှားနေလား၊ -i လိုနေလား ပြန်စစ်ပါ။",
+        "`find` က Week 2 အတိုင်းပဲ — `find /etc -name \"*.conf\"` ဆိုရင် /etc အောက်က .conf file အကုန်။ အခု ထပ်သိရမှာက find ကို **နေရာ ကျဉ်းကျဉ်းကနေ စရှာပါ** ဆိုတာပဲ — `find / -name \"*.conf\"` လို့ root တစ်ခုလုံး ရှာရင် ကြာတယ်၊ permission error တွေလည်း အများကြီး ပေါ်လာမယ်။ Config ဆိုရင် /etc ကနေ၊ log ဆိုရင် /var/log ကနေ စရှာပါ။ Permission error တွေ ဖျောက်ချင်ရင် Week 2 အတိုင်း `2>/dev/null` ထည့်ပါ (အဓိပ္ပာယ် အပြည့်အစုံက Module 5 မှာ လာမယ်)။",
+        "လက်တွေ့ ပေါင်းစပ်ပုံ — xray config ရှာမတွေ့ရင် အရင် `find /etc /usr/local -name \"*xray*\" 2>/dev/null` နဲ့ နေရာရှာ၊ တွေ့ရင် `grep -n \"port\" <config-file>` နဲ့ အထဲက setting ရှာ။ **နေရာကို find၊ အကြောင်းအရာကို grep** — ဒီအစဉ်ပဲ။"
+      ],
+      "realLife": "Real life case — website က example.com အစား domain ဟောင်း ပြနေတယ်။ Admin က config file တွေ တစ်ခုချင်း လိုက်ဖွင့်ဖတ်ရင်း နာရီဝက် ကုန်တယ်။ နောက်တစ်ယောက်က grep -rn \"example.com\" /etc/nginx/ တစ်ကြောင်းတည်း ရိုက်ပြီး ဘယ် file ဘယ်အကြောင်းမှာ domain ဟောင်း ကျန်နေလဲ တန်းတွေ့တယ်။ Directory တစ်ခုလုံး ရှာတဲ့ grep -r က ဒီလို အလုပ်မျိုးအတွက် အချိန်အများကြီး သက်သာစေတယ်။",
+      "commands": [
+        {
+          "cmd": "grep -i error /var/log/nginx/error.log",
+          "explain": "Error log ထဲမှာ error ပါတဲ့ စာကြောင်းတွေပဲ ထုတ်ပြတယ်။ -i ကြောင့် Error/ERROR လည်း ဖမ်းတယ်။ nginx မရှိရင် ကိုယ့် notes file ထဲမှာ စာလုံးတစ်ခု ရှာကြည့်ပါ။ ဘာမှ မပေါ်ရင် မတွေ့ဘူး ဆိုတဲ့ အဓိပ္ပာယ် — error မဟုတ်ဘူး။",
+          "parts": [
+            {
+              "label": "စာသား ရှာတဲ့ command",
+              "text": "grep"
+            },
+            {
+              "label": "အကြီးအသေး မခွဲဘဲ ရှာပါ",
+              "text": "-i"
+            },
+            {
+              "label": "ရှာမယ့် စာသား",
+              "text": "error"
+            },
+            {
+              "label": "ရှာမယ့် file",
+              "text": "/var/log/nginx/error.log"
+            }
+          ]
+        },
+        {
+          "cmd": "grep -rn \"example.com\" /etc/nginx/",
+          "explain": "nginx config directory တစ်ခုလုံးအောက်မှာ example.com ပါတဲ့နေရာ အကုန် ရှာပြီး file နာမည် + စာကြောင်းနံပါတ်နဲ့ ပြတယ်။ Output ပုံစံက /etc/nginx/...:12:...example.com... လိုမျိုး။ nginx မရှိရင် grep -rn \"notes\" ~/practice/ နဲ့ စမ်းပါ။ အဖြစ်များတဲ့ failure — quote မထည့်ဘဲ space ပါတဲ့ စာသား ရှာရင် grep က ရှုပ်သွားတယ်၊ ရှာမယ့်စာသားကို အမြဲ quote ထည့်ပါ။",
+          "parts": [
+            {
+              "label": "စာသား ရှာတဲ့ command",
+              "text": "grep"
+            },
+            {
+              "label": "directory အောက်က file အကုန်ထဲ ရှာ",
+              "text": "-r"
+            },
+            {
+              "label": "စာကြောင်း နံပါတ် ပြပါ",
+              "text": "-n"
+            },
+            {
+              "label": "ရှာမယ့် စာသား (quote ထည့်ပါ)",
+              "text": "\"example.com\""
+            },
+            {
+              "label": "ရှာမယ့် directory",
+              "text": "/etc/nginx/"
+            }
+          ]
+        },
+        {
+          "cmd": "find /etc /usr/local -name \"*xray*\" 2>/dev/null",
+          "explain": "xray နဲ့ ပတ်သက်တဲ့ file/folder တွေကို config နေရာဖြစ်နိုင်တဲ့ နှစ်နေရာမှာ ရှာတယ်။ တွေ့တဲ့ path တွေ တစ်ကြောင်းချင်း ပေါ်လာမယ်။ ဘာမှ မပေါ်ရင် အဲဒီနေရာတွေမှာ မရှိဘူး ဆိုတဲ့ အဓိပ္ပာယ်။ 2>/dev/null က permission error တွေ ဖျောက်ထားတာ (Module 5 မှာ ရှင်းမယ်)။",
+          "parts": [
+            {
+              "label": "file ရှာတဲ့ command",
+              "text": "find"
+            },
+            {
+              "label": "ရှာမယ့် နေရာတွေ",
+              "text": "/etc /usr/local"
+            },
+            {
+              "label": "နာမည်မှာ xray ပါတဲ့ file/folder",
+              "text": "-name \"*xray*\""
+            },
+            {
+              "label": "error message တွေ မပြနဲ့",
+              "text": "2>/dev/null"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m4q1",
+          "question": "Config file ဘယ်မှာရှိလဲ မသိဘူး၊ config ထဲက setting လည်း ရှာချင်တယ်။ အစဉ်မှန်က?",
+          "options": [
+            "grep နဲ့ နေရာရှာ၊ find နဲ့ အကြောင်းအရာရှာ",
+            "find နဲ့ နေရာရှာ၊ grep နဲ့ အကြောင်းအရာရှာ",
+            "cat နဲ့ အကုန်ဖတ်",
+            "rm နဲ့ ဖျက်ပြီး ပြန်ဆောက်"
+          ],
+          "answer": 1,
+          "explain": "find က file နာမည်/နေရာ ရှာတာ၊ grep က file အထဲက စာသား ရှာတာ။ နေရာအရင်၊ အကြောင်းအရာ နောက်။"
+        },
+        {
+          "id": "m4q2",
+          "question": "grep ရိုက်လိုက်တာ ဘာမှ မပေါ်ဘူး။ အဓိပ္ပာယ်က?",
+          "options": [
+            "grep ပျက်နေတယ်",
+            "ရှာတဲ့ စာသား မတွေ့ဘူး — စာလုံးပေါင်း စစ်၊ -i ထည့်စမ်းကြည့်",
+            "Server restart လုပ်ရမယ်",
+            "File က အရမ်းကြီးလို့"
+          ],
+          "answer": 1,
+          "explain": "မတွေ့ရင် grep က တိတ်တိတ်လေး ပြီးသွားတယ်၊ error မဟုတ်ဘူး။ စာလုံးပေါင်း၊ အကြီးအသေး (-i) ပြန်စစ်ပါ။"
+        }
+      ]
+    },
+    {
+      "id": "m5-pipes-redirection-lab",
+      "title": "Module 5 — Pipes, Redirection and the Guided Lab",
+      "theory": [
+        "အခု Linux ရဲ့ အစွမ်းအထက်ဆုံး အတွေးအခေါ်ကို သင်မယ် — **command သေးသေးလေးတွေကို ဆက်ပြီး အလုပ်ကြီး လုပ်တာ**။ အရင် အခြေခံ သုံးခု သိရမယ်။ Program တိုင်းမှာ **stdin** (standard input — အထဲကို ဝင်လာတဲ့ data)၊ **stdout** (standard output — ပုံမှန် output)၊ **stderr** (standard error — error message တွေ) ဆိုပြီး လမ်းကြောင်း သုံးခု ရှိတယ်။ Terminal မှာ ရိုက်တာက stdin၊ screen ပေါ် ပေါ်တဲ့ ပုံမှန် ရလဒ်က stdout၊ error message တွေက stderr။ ဒီသုံးခု ခွဲထားလို့ output ကို file ထဲ သိမ်းတာ၊ error ကို သပ်သပ် ဖျောက်တာ (`2>/dev/null` ဆိုတာ stderr ကို အမှိုက်ပုံး /dev/null ထဲ ပို့တာပဲ) လုပ်လို့ရတယ်။",
+        "**Pipe `|`** က command တစ်ခုရဲ့ stdout ကို နောက် command တစ်ခုရဲ့ stdin အဖြစ် တန်းပို့ပေးတယ်။ ဥပမာ `grep -i error /var/log/nginx/error.log | head -n 20` ဆိုရင် — grep က error စာကြောင်းတွေ ထုတ်တယ်၊ အဲဒီ output က head ဆီ တန်းရောက်ပြီး ပထမ ၂၀ ကြောင်းပဲ ပြတယ်။ ကြားထဲမှာ file ဆောက်စရာ မလိုဘူး။ ဒီလို ဆက်သွားလို့ရတယ် — ရှာ၊ စစ်၊ အရေအတွက်တွက်၊ စီစဉ်။ Exam case က ဒီ pipe အတွေးအခေါ်ပေါ် အခြေခံထားတယ်။",
+        "**Redirection** က output ကို screen အစား file ထဲ ပို့တာ။ **`>` က file ကို အသစ်ရေးတယ် (truncate)** — ရှိပြီးသား အကြောင်းအရာ အကုန် ပျောက်ပြီး အသစ်ပဲ ကျန်တယ်။ **`>>` က အဆုံးမှာ ဆက်ထည့်တယ် (append)** — မူရင်း မပျောက်ဘူး။ ဒီနှစ်ခု မှားရင် notes file တစ်ခုလုံး ပျောက်သွားနိုင်တယ် — `echo \"hello\" > my-notes.txt` ဆိုရင် notes အဟောင်း အကုန်ပျောက်ပြီး hello တစ်ကြောင်းပဲ ကျန်မယ်။ **မသေချာရင် >> သုံးပါ၊ > သုံးခါနီး file အဟောင်း လိုသေးလား အရင်စဉ်းစားပါ။**",
+        "ဒီ module ရဲ့ lab က အပတ်တစ်ခုလုံး သင်ခဲ့တာတွေ ပေါင်းလုပ်ရမှာ — lab server မှာ notes file ဆောက် (touch/mkdir)၊ nano နဲ့ ပြင်၊ grep နဲ့ ရှာ၊ pipe/redirection နဲ့ ရလဒ်ကို file ထဲ သိမ်း၊ နောက်ဆုံး **ကိုယ့် computer ပေါ်က** linux-notes repo ထဲ မှတ်တမ်းရေးပြီး Git commit + push။ သတိထား — server ပေါ်က လေ့ကျင့်ခန်းနဲ့ computer ပေါ်က Git အလုပ်က နေရာမတူဘူး၊ တစ်ဆင့်ချင်း ရေးပေးထားတဲ့အတိုင်း လိုက်လုပ်ပါ။ Production server မှာ မလုပ်ရ။"
+      ],
+      "realLife": "Real life case — log file က 5 GB ဖြစ်နေပြီး error တွေပဲ လိုချင်တယ်။ File တစ်ခုလုံး download လုပ်ပြီး ဖွင့်ဖတ်ရင် အချိန်အများကြီး ကုန်မယ်။ Server ပေါ်မှာတင် grep -i error log | tail -n 100 လို့ pipe ဆက်လိုက်ရင် နောက်ဆုံး error ၁၀၀ ကြောင်းပဲ တန်းရတယ်။ Pipe က data ကြီးကို server ပေါ်မှာတင် စစ်ထုတ်ပြီး လိုတာပဲ ယူတဲ့ နည်းလမ်းပဲ။",
+      "commands": [
+        {
+          "cmd": "grep -i error /var/log/nginx/error.log | tail -n 20",
+          "explain": "အဆင့် — error log ထဲက error စာကြောင်းတွေ ရှာပြီး (grep) အဲဒီထဲက နောက်ဆုံး ၂၀ ကြောင်းပဲ ပြတယ် (tail)။ Pipe | က grep ရဲ့ output ကို tail ဆီ တန်းပို့ပေးတာ။ nginx မရှိရင် ကိုယ့် notes file နဲ့ စမ်းပါ။ Output က error စာကြောင်း ၂၀ ကြောင်းအထိပဲ ပေါ်မယ်။",
+          "parts": [
+            {
+              "label": "error စာကြောင်းတွေ ရှာ",
+              "text": "grep -i error /var/log/nginx/error.log"
+            },
+            {
+              "label": "pipe — output ကို နောက် command ဆီ ပို့",
+              "text": "|"
+            },
+            {
+              "label": "နောက်ဆုံး ၂၀ ကြောင်းပဲ ပြ",
+              "text": "tail -n 20"
+            }
+          ]
+        },
+        {
+          "cmd": "echo \"week 03 done\" >> ~/practice/week03/my-notes.txt",
+          "explain": "Notes file အဆုံးမှာ စာကြောင်းတစ်ကြောင်း ဆက်ထည့်တယ်။ >> မို့ မူရင်း မပျောက်ဘူး။ cat နဲ့ ပြန်စစ်ကြည့် — နောက်ဆုံးမှာ week 03 done တွေ့ရမယ်။ သတိ — > တစ်လုံးတည်း ရေးမိရင် file တစ်ခုလုံး ပျောက်ပြီး ဒီတစ်ကြောင်းပဲ ကျန်မယ်။",
+          "parts": [
+            {
+              "label": "စာသား ထုတ်ပေးတဲ့ command",
+              "text": "echo \"week 03 done\""
+            },
+            {
+              "label": "append — အဆုံးမှာ ဆက်ထည့်",
+              "text": ">>"
+            },
+            {
+              "label": "ထည့်မယ့် file",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "ls -lh /var/log > ~/practice/week03/log-list.txt",
+          "explain": "ls ရဲ့ output ကို screen အစား log-list.txt file ထဲ သိမ်းတယ်။ > မို့ file ရှိပြီးသားဆိုရင် အဟောင်း ပျောက်ပြီး အသစ်ရေးတယ်။ cat ~/practice/week03/log-list.txt နဲ့ စစ်ကြည့်။ ဒါက report သိမ်းတဲ့ အခြေခံ နည်းလမ်းပဲ။",
+          "parts": [
+            {
+              "label": "log စာရင်း ထုတ်တဲ့ command",
+              "text": "ls -lh /var/log"
+            },
+            {
+              "label": "redirection — output ကို file ထဲ ပို့ (အသစ်ရေး)",
+              "text": ">"
+            },
+            {
+              "label": "သိမ်းမယ့် file",
+              "text": "~/practice/week03/log-list.txt"
+            }
+          ]
+        },
+        {
+          "cmd": "grep -i error ~/practice/week03/my-notes.txt",
+          "explain": "Lab အဆင့် — ကိုယ် nano နဲ့ ရေးထားတဲ့ notes ထဲမှာ error ဆိုတဲ့ စာလုံး ရှာကြည့်ပါ။ ရေးထားရင် အဲဒီစာကြောင်း ပေါ်လာမယ်၊ မရေးထားရင် ဘာမှ မပေါ်ဘူး (အဲဒါလည်း အဖြေပဲ)။ ပြီးရင် ကိုယ့် computer ပေါ်က linux-notes repo ထဲ ဒီအပတ် မှတ်တမ်းရေးပြီး git add . ၊ git commit -m \"week 03 files and text notes\" ၊ git push လုပ်ပါ။",
+          "parts": [
+            {
+              "label": "စာသား ရှာတဲ့ command",
+              "text": "grep -i"
+            },
+            {
+              "label": "ရှာမယ့် စာသား",
+              "text": "error"
+            },
+            {
+              "label": "ကိုယ့် notes file",
+              "text": "~/practice/week03/my-notes.txt"
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "id": "m5q1",
+          "question": "echo \"hello\" > notes.txt နဲ့ echo \"hello\" >> notes.txt ကွာခြားချက်က?",
+          "options": [
+            "အတူတူပဲ",
+            "> က file အဟောင်း အကုန်ဖျက်ပြီး အသစ်ရေး၊ >> က အဆုံးမှာ ဆက်ထည့်",
+            ">> က ပိုမြန်တယ်",
+            "> က file ကို ဖျက်ပစ်တယ်"
+          ],
+          "answer": 1,
+          "explain": "> = truncate (အဟောင်းပျောက်)၊ >> = append (ဆက်ထည့်)။ မသေချာရင် >> သုံးပါ။"
+        },
+        {
+          "id": "m5q2",
+          "question": "Pipe | က ဘာလုပ်ပေးတာလဲ?",
+          "options": [
+            "Command နှစ်ခု တစ်ပြိုင်တည်း run တယ်",
+            "ပထမ command ရဲ့ stdout ကို ဒုတိယ command ရဲ့ stdin အဖြစ် ပို့ပေးတယ်",
+            "File နှစ်ခု ဆက်ပေးတယ်",
+            "Error တွေကို ဖျောက်ပေးတယ်"
+          ],
+          "answer": 1,
+          "explain": "Pipe က output ကို နောက် command ရဲ့ input အဖြစ် တန်းဆက်ပေးတယ်။ ကြားထဲ file ဆောက်စရာ မလိုဘူး။"
+        }
+      ]
+    }
+  ],
+  "terminalPractice": [
+    {
+      "id": "tp1",
+      "prompt": "~/practice/week03 directory ကို parent တွေပါ တစ်ခါတည်း ဆောက်တဲ့ command",
+      "expected": "mkdir -p ~/practice/week03",
+      "hint": "mkdir -p + path"
+    },
+    {
+      "id": "tp2",
+      "prompt": "notes.txt ဆိုတဲ့ ဗလာ file ဆောက်တဲ့ command",
+      "expected": "touch notes.txt",
+      "hint": "touch + file နာမည်"
+    },
+    {
+      "id": "tp3",
+      "prompt": "notes.txt ကို notes.txt.bak အဖြစ် copy ကူးတဲ့ command",
+      "expected": "cp notes.txt notes.txt.bak",
+      "hint": "cp + မူရင်း + destination"
+    },
+    {
+      "id": "tp4",
+      "prompt": "notes.txt ကို my-notes.txt လို့ နာမည်ပြောင်းတဲ့ command",
+      "expected": "mv notes.txt my-notes.txt",
+      "hint": "mv + နာမည်ဟောင်း + နာမည်သစ်"
+    },
+    {
+      "id": "tp5",
+      "prompt": "/var/log/nginx/error.log ရဲ့ နောက်ဆုံး ၅၀ ကြောင်း ကြည့်တဲ့ command",
+      "expected": "tail -n 50 /var/log/nginx/error.log",
+      "hint": "tail -n 50 + log path"
+    },
+    {
+      "id": "tp6",
+      "prompt": "/etc/nginx/ အောက်က config အကုန်ထဲမှာ example.com ကို စာကြောင်းနံပါတ်နဲ့တကွ ရှာတဲ့ command",
+      "expected": "grep -rn \"example.com\" /etc/nginx/",
+      "hint": "grep -rn + \"စာသား\" + directory"
+    },
+    {
+      "id": "tp7",
+      "prompt": "my-notes.txt အဆုံးမှာ week 03 done ဆိုတဲ့ စာကြောင်း ဆက်ထည့်တဲ့ command (မူရင်း မပျောက်စေရ)",
+      "expected": "echo \"week 03 done\" >> my-notes.txt",
+      "hint": "echo + >> (နှစ်လုံး) + file"
+    }
+  ],
+  "checklist": [
+    {
+      "id": "file-ops-done",
+      "label": "Lab server မှာ touch / mkdir -p / cp / mv လေ့ကျင့်ပြီးပြီ"
+    },
+    {
+      "id": "rm-safety",
+      "label": "rm မှာ trash မရှိတာ၊ rm -rf အန္တရာယ်၊ pwd/ls အရင်စစ်ရတာ ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "reading-tools",
+      "label": "cat / less / head / tail / tail -f ဘယ်အချိန် ဘယ်ဟာ သုံးရမလဲ သိပြီ"
+    },
+    {
+      "id": "nano-edit",
+      "label": "nano နဲ့ file ပြင်၊ Ctrl+O save၊ Ctrl+X ထွက် လုပ်တတ်ပြီ"
+    },
+    {
+      "id": "vim-survival",
+      "label": "vim မှာ i / Esc / :wq / :q! သုံးပြီး မပိတ်မိဘဲ ထွက်တတ်ပြီ"
+    },
+    {
+      "id": "grep-find",
+      "label": "grep -i / grep -rn နဲ့ find ကွာခြားချက် သိပြီး နှစ်ခုလုံး သုံးတတ်ပြီ"
+    },
+    {
+      "id": "pipes-redirection",
+      "label": "Pipe | နဲ့ > (truncate) vs >> (append) ရှင်းပြတတ်ပြီ"
+    },
+    {
+      "id": "lab-committed",
+      "label": "Notes file ဆောက်/ပြင်/grep လုပ်ပြီး linux-notes repo ထဲ commit + push ပြီးပြီ"
+    }
+  ],
+  "exam": [
+    {
+      "id": "exam1",
+      "case": "Case: nginx error log က 5 GB ဖြစ်နေတယ်။ အထဲမှာ error စာကြောင်းတွေပဲ လိုချင်တယ်၊ file တစ်ခုလုံး ဖွင့်ဖတ်/download လုပ်လို့ မဖြစ်ဘူး။ Error စာကြောင်းတွေပဲ ဘယ်လို ထုတ်ယူမလဲ၊ နောက်ဆုံး အကြောင်း အရေအတွက်ကိုပါ ကန့်သတ်ချင်ရင် ဘယ်လို ဆက်လုပ်မလဲ၊ ရလဒ်ကို file ထဲ သိမ်းချင်ရင်ရော?",
+      "guide": "File အထဲက စာသား ရှာတဲ့ command ကနေ စဉ်းစားပါ။ အကြီးအသေး မခွဲဖို့ ဘယ် option လိုမလဲ? Output ကို နောက် command ဆီ ဆက်ပို့တဲ့ သင်္ကေတနဲ့ နောက်ဆုံးပိုင်းပဲ ယူတဲ့ command ကို ပေါင်းပါ။ File ထဲ သိမ်းရင် > နဲ့ >> ဘယ်ဟာ သင့်တော်လဲ စဉ်းစားပါ။"
+    },
+    {
+      "id": "exam2",
+      "case": "Case: Config ပြင်ခါနီး backup ကူးထားတယ်။ ပြင်ပြီးတော့ service က မတက်တော့ဘူး။ Backup ကနေ ဘယ်လို ပြန်ထားမလဲ၊ ပြန်ထားခါနီး ဘာတွေ အရင်စစ်မလဲ၊ ပြင်ထားတဲ့ version ကို လုံးဝ မပျောက်အောင် ဘယ်လို လုပ်မလဲ?",
+      "guide": "cp နဲ့ mv ကွာခြားချက်ကို စဉ်းစားပါ — backup ကို ကူးပြန်ထားတာနဲ့ ရွှေ့ပြန်ထားတာ ဘာကွာလဲ? Overwrite မလုပ်ခင် ls နဲ့ ဘာစစ်မလဲ? လက်ရှိ ပျက်နေတဲ့ version ကိုပါ သိမ်းထားချင်ရင် အရင် ဘာလုပ်ရမလဲ?"
+    },
+    {
+      "id": "exam3",
+      "case": "Case: Admin တစ်ယောက် notes file ထဲ စာကြောင်းတစ်ကြောင်း ထည့်ဖို့ echo သုံးလိုက်တာ file တစ်ခုလုံး ပျောက်ပြီး စာကြောင်းတစ်ကြောင်းပဲ ကျန်တော့တယ်။ ဘာမှားသွားတာလဲ၊ နောက်တစ်ခါ မဖြစ်အောင် ဘယ်လို လုပ်မလဲ၊ ပျောက်သွားတဲ့ အကြောင်းအရာကို ပြန်ရနိုင်တဲ့ နည်းလမ်းတွေ ဘာရှိလဲ?",
+      "guide": "> နဲ့ >> ကွာခြားချက်ကနေ စပါ။ ထည့်ခါနီး backup ကူးထားတဲ့ အလေ့အကျင့်နဲ့ ဆက်စပ်စဉ်းစားပါ။ Git ထဲ commit လုပ်ထားရင် ဘာဖြစ်မလဲ?"
+    }
+  ],
+  "resources": [
+    {
+      "type": "pdf",
+      "file": "week-03-study.pdf",
+      "title": "Week 3 Study PDF — Files and Text (complete theory)"
+    },
+    {
+      "type": "notes",
+      "tab": "notes",
+      "title": "Week 3 Notes (also readable in the Notes tab)"
+    }
+  ]
+}
