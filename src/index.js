@@ -2,7 +2,12 @@
 //
 // Routes:
 //   GET    /api/health            -> { ok, db, files } capability probe
-//   GET    /api/progress          -> { items: { key: {value, updated_at} } }
+//   GET    /api/progress          -> { user, items: { key: {value, updated_at} } }
+// Progress is per-user: the email Cloudflare Access authenticated
+// (Cf-Access-Authenticated-User-Email header) namespaces every key in
+// D1 as u:<email>:<key>, so each learner sees only their own progress.
+// Unprefixed legacy keys (from before multi-user) belong to OWNER_EMAIL.
+// Without Access (local dev / a fork with no Access), user is "local".
 //   PUT    /api/progress          -> { key, value } upsert one item
 //   DELETE /api/progress?key=...  -> delete one item
 //   GET    /files/<name>          -> PDF: static asset built at deploy
@@ -27,22 +32,42 @@ function json(body, status = 200) {
 
 const KEY_RE = /^[a-z0-9:_-]{1,200}$/i;
 
+const OWNER_EMAIL = "williamtun25204@gmail.com";
+
+function currentUser(request) {
+  const email = (request.headers.get("cf-access-authenticated-user-email") || "")
+    .trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "local";
+}
+
 async function handleProgress(request, env) {
   if (!env.DB) {
     return json({ error: "D1 binding DB not configured yet" }, 501);
   }
+  const user = currentUser(request);
+  const prefix = `u:${user}:`;
+  const isOwner = user === OWNER_EMAIL || user === "local";
 
   if (request.method === "GET") {
     const { results } = await env.DB.prepare(
       "SELECT key, value, updated_at FROM progress"
     ).all();
     const items = {};
-    for (const row of results) {
-      let value;
-      try { value = JSON.parse(row.value); } catch { value = row.value; }
-      items[row.key] = { value, updated_at: row.updated_at };
+    // Legacy unprefixed keys first (owner only), then this user's own
+    // keys override them.
+    for (const pass of ["legacy", "own"]) {
+      for (const row of results) {
+        const own = row.key.startsWith(prefix);
+        const legacy = !row.key.startsWith("u:");
+        if (pass === "own" && !own) continue;
+        if (pass === "legacy" && !(legacy && isOwner)) continue;
+        const key = own ? row.key.slice(prefix.length) : row.key;
+        let value;
+        try { value = JSON.parse(row.value); } catch { value = row.value; }
+        items[key] = { value, updated_at: row.updated_at };
+      }
     }
-    return json({ items });
+    return json({ user, items });
   }
 
   if (request.method === "PUT") {
@@ -63,15 +88,18 @@ async function handleProgress(request, env) {
        VALUES (?, ?, datetime('now'))
        ON CONFLICT(key) DO UPDATE SET value = excluded.value,
                                       updated_at = excluded.updated_at`
-    ).bind(key, encoded).run();
-    return json({ ok: true, key });
+    ).bind(prefix + key, encoded).run();
+    return json({ ok: true, key, user });
   }
 
   if (request.method === "DELETE") {
     const key = new URL(request.url).searchParams.get("key") ?? "";
     if (!KEY_RE.test(key)) return json({ error: "invalid key" }, 400);
-    await env.DB.prepare("DELETE FROM progress WHERE key = ?").bind(key).run();
-    return json({ ok: true, key });
+    await env.DB.prepare("DELETE FROM progress WHERE key = ?").bind(prefix + key).run();
+    if (isOwner) {
+      await env.DB.prepare("DELETE FROM progress WHERE key = ?").bind(key).run();
+    }
+    return json({ ok: true, key, user });
   }
 
   return json({ error: "method not allowed" }, 405);

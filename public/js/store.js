@@ -6,7 +6,10 @@
 // This makes the site fully usable before D1/Access are set up, and
 // syncs across phone/computer once they are.
 (function () {
-  const LS_KEY = "learning-progress-v1";
+  // localStorage is namespaced per signed-in user (email from the API),
+  // so two learners sharing one device never see each other's progress.
+  const LS_BASE = "learning-progress-v1";
+  let LS_KEY = LS_BASE;
   let items = {}; // key -> { value, updated_at }
   let apiAvailable = false;
   let listeners = [];
@@ -59,6 +62,19 @@
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       apiAvailable = true;
+      if (data.user) {
+        const userKey = `${LS_BASE}:${data.user}`;
+        if (userKey !== LS_KEY) {
+          const existing = localStorage.getItem(userKey);
+          if (!existing && localStorage.getItem(LS_BASE)) {
+            // First multi-user load on this device: adopt the old
+            // shared local copy into this user's namespace.
+            localStorage.setItem(userKey, localStorage.getItem(LS_BASE));
+          }
+          LS_KEY = userKey;
+          loadLocal();
+        }
+      }
       const remote = data.items || {};
       const toPush = [];
       for (const [key, entry] of Object.entries(remote)) {
