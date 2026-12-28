@@ -1,0 +1,439 @@
+{
+  "week": 1,
+  "title": "Toy Story 2 and the Delete Command in the Wrong Place",
+  "subtitle": "Command တစ်ကြောင်းက ရုပ်ရှင်တစ်ခုလုံးကို ဖျက်ပစ်လုနီးပါး ဖြစ်ခဲ့တယ် — lab နဲ့ production ဘာကြောင့် ခွဲရလဲ",
+  "sourceType": "famous",
+  "sourceName": "Pixar — Ed Catmull, Creativity, Inc. (retold in linked source)",
+  "sourceUrl": "https://credera.com/en-us/insights/deleting-toy-story-2",
+  "complexity": "Medium",
+  "summary": "1998 ခုနှစ်မှာ Pixar ရဲ့ Toy Story 2 file တွေကို recursive delete command တစ်ကြောင်းက မှားတဲ့နေရာမှာ run မိပြီး ရုပ်ရှင်ရဲ့ ၉၀% ခန့် ပျောက်သွားခဲ့တယ်။ Backup system ကလည်း တိတ်တိတ်လေး ပျက်နေခဲ့လို့ ကယ်နိုင်ခဲ့တာက ဝန်ထမ်းတစ်ယောက်ရဲ့ အိမ်က computer ထဲက copy ပဲ ဖြစ်တယ်။ ဒီ case က terminal ရဲ့ အစွမ်း၊ lab/production ခွဲခြားမှုနဲ့ backup ဆိုတာ စမ်းပြီးမှသာ ယုံရတယ်ဆိုတာကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "1998 ခုနှစ်၊ Toy Story 2 မထွက်ခင် Pixar မှာ technical director Oren Jacob က screen ပေါ်မှာ character file တွေ တစ်ခုပြီးတစ်ခု ပျောက်သွားတာ မြင်ခဲ့ရတယ်။ အကြောင်းက တစ်ယောက်ယောက်က /bin/rm -r -f * ဆိုတဲ့ command ကို မှားတဲ့ directory မှာ run မိတာပါ။ -r က folder အောက်က အရာအားလုံးကို recursively ဆင်းဖျက်တယ်၊ -f က မေးခွန်းမမေးဘဲ force လုပ်တယ်၊ * က လက်ရှိနေရာက အရာအားလုံးကို ဆိုလိုတယ်။ ဆိုလိုတာက command ကိုယ်တိုင်က မှားတာမဟုတ်ဘူး — နေရာမှားတာပါ။",
+        "Jacob က machine room ကို ဖုန်းဆက်ပြီး master machine ကို plug ဖြုတ်ခိုင်းခဲ့ပေမယ့် စက္ကန့်ပိုင်းအတွင်း နှစ်နှစ်စာ အလုပ်၊ ရုပ်ရှင်ရဲ့ ၉၀% ခန့် ပျောက်သွားပြီးသားပါ။ Terminal မှာ undo မရှိဘူး။ GUI မှာ trash can ရှိပေမယ့် rm က file ကို trash ထဲ မပို့ဘူး — directory entry ကို တိုက်ရိုက် ဖျက်ပစ်တယ်။ ဒါကြောင့် Week 1 မှာ pwd (ငါဘယ်မှာလဲ)၊ hostname (ဘယ် machine လဲ)၊ whoami (ငါဘယ်သူအဖြစ် run နေလဲ) ဆိုတဲ့ သုံးခုက အလှဆင်ဖို့ မဟုတ်ဘူး — destructive command မရိုက်ခင် ကိုယ့်နေရာကို အတည်ပြုတဲ့ safety check တွေပါ။",
+        "အဖွဲ့က backup ကနေ restore လုပ်မယ်လို့ မျှော်လင့်ခဲ့ပေမယ့် backup system ကိုယ်တိုင်က အလုပ်မလုပ်ဘဲ ပျက်နေခဲ့တာကို အဲဒီအချိန်မှသာ သိခဲ့ရတယ်။ နောက်ဆုံး ကယ်တင်ခဲ့တာက supervising technical director Galyn Susman ရဲ့ အိမ်က computer ပါ — သူက အိမ်ကနေ အလုပ်လုပ်ဖို့ ရုပ်ရှင် database တစ်ခုလုံးကို တစ်ပတ်တစ်ခါ သူ့အိမ်စက်ဆီ copy လုပ်တဲ့ စနစ် ဆောက်ထားခဲ့တယ်။ အဲဒီ computer ကို ကားနောက်ခန်းမှာ စောင်ပတ်ပြီး studio ကို ပြန်သယ်လာခဲ့ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "1998 — Toy Story 2 production ကာလအတွင်း delete command ကို မှားတဲ့နေရာမှာ run မိတယ်။ Character နဲ့ sequence file တွေ screen ပေါ်မှာ ပျောက်လာတာ Jacob မြင်တယ်။",
+        "စက္ကန့်ပိုင်းအတွင်း — master machine ကို power ဖြုတ်ခိုင်းပေမယ့် ရုပ်ရှင်ရဲ့ ၉၀% ခန့်၊ နှစ်နှစ်စာ အလုပ် ပျောက်သွားပြီးသား။",
+        "နာရီပိုင်းအတွင်း — backup ကနေ restore လုပ်ဖို့ ကြည့်တော့ backup system က အလုပ်မလုပ်ဘဲ ပျက်နေခဲ့တာ တွေ့တယ်။ ပြန်ဆောက်ရင် လူ ၃၀ နဲ့ တစ်နှစ်ခန့် ကြာမယ်လို့ ခန့်မှန်းခဲ့တယ်။",
+        "အစည်းအဝေးအတွင်း — Susman က အိမ်က computer ထဲမှာ တစ်ပတ်တစ်ခါ sync လုပ်ထားတဲ့ copy ရှိတာ သတိရတယ်။ Computer ကို studio ကို သယ်လာပြီး အဲဒီ copy ကနေ ရုပ်ရှင်ကို ပြန်ဆယ်နိုင်ခဲ့တယ်။",
+        "1999 — Toy Story 2 ထွက်ရှိခဲ့တယ်။ ဒီအဖြစ်အပျက်ကို Pixar co-founder Ed Catmull က သူ့စာအုပ် Creativity, Inc. ထဲမှာ ပြန်ပြောပြခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ဒီလို incident မျိုးမှာ ပထမဆုံး အလုပ်က အပြစ်ရှာတာ မဟုတ်ဘူး — ပျက်စီးမှု ဆက်မဖြစ်အောင် ရပ်တန့်တာပါ။ Delete ဆက်ဖြစ်နေရင် process ကို ရပ်၊ machine ကို network/power ကနေ ဖြတ်၊ ဒါပေမယ့် ဘာဖြစ်ခဲ့လဲ သိဖို့ log နဲ့ အခြေအနေကို မဖျက်မိစေနဲ့။ Jacob ရဲ့ plug ဖြုတ်ခိုင်းတဲ့ ဆုံးဖြတ်ချက်က ကြမ်းတမ်းပေမယ့် မှန်တယ် — ဆက်ဖျက်နေတဲ့ command ကို ရပ်ဖို့ စက္ကန့်တိုင်းက file ထောင်ချီ ကွာတယ်။",
+        "ဒုတိယက ကိုယ်ဘာတွေ ဆုံးရှုံးခဲ့လဲ တိုင်းတာပါ — ဘယ် directory၊ ဘယ်လောက် size၊ နောက်ဆုံး ကောင်းတဲ့ copy က ဘယ်မှာလဲ၊ ဘယ်လောက် ဟောင်းနေပြီလဲ။ ဒါကို RPO (Recovery Point Objective — ဘယ်လောက် data ဆုံးရှုံးခံနိုင်လဲ) နဲ့ RTO (Recovery Time Objective — ဘယ်လောက် မြန်မြန် ပြန်ရရမလဲ) လို့ ခေါ်တယ်။ Susman ရဲ့ copy က တစ်ပတ်တစ်ခါ sync ဆိုတော့ အများဆုံး ၇ ရက်စာ အလုပ် ဆုံးရှုံးနိုင်တယ် — backup မရှိတာနဲ့ စာရင် အများကြီး ကောင်းပေမယ့် daily backup ထက်တော့ ဆိုးတယ်။",
+        "တတိယက ပြန်ဖြစ်မလာအောင် စနစ်ကို ပြင်တာပါ။ လူမှားတာကို 'နောက်တစ်ခါ သတိထား' လို့ ပြောရုံနဲ့ မလုံလောက်ဘူး — လူက အမြဲ မှားနိုင်တယ်။ မေးရမှာက ဘာကြောင့် လူတစ်ယောက်ရဲ့ command တစ်ကြောင်းက production data အားလုံးကို ဖျက်နိုင်ခဲ့တာလဲ၊ ဘာကြောင့် backup ပျက်နေတာ ဘယ်သူမှ မသိခဲ့တာလဲ ဆိုတာပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Terminal mechanism ကို နားလည်ဖို့ လိုတယ်။ Shell က command ကို parse လုပ်တယ်၊ * ကို လက်ရှိ directory ထဲက file နာမည်တွေအဖြစ် expand လုပ်တယ် (glob expansion)၊ ပြီးမှ rm program ကို အဲဒီ list နဲ့ run တယ်။ rm က file တစ်ခုချင်းစီအတွက် unlink system call ခေါ်တယ်။ ဒီမှာ magic မရှိဘူး — program က သူ့ကို ပေးတဲ့ list အတိုင်း အလုပ်လုပ်ရုံပဲ။ အန္တရာယ်က list က ကိုယ်ထင်တာထက် ကြီးနေတဲ့အခါ ဖြစ်တယ်။",
+        "ဒါကြောင့် destructive command မတိုင်ခင် dry-run အလေ့အကျင့် လိုတယ်။ rm -rf folder မလုပ်ခင် ls folder ဒါမှမဟုတ် echo folder/* နဲ့ ဘာတွေ ထိမလဲ အရင်ကြည့်။ pwd နဲ့ hostname ကို စစ်။ Path ကို relative (./data) ထက် absolute (/home/william/lab/data) ရေးရင် နေရာမှားနိုင်ခြေ နည်းတယ်၊ ဒါပေမယ့် absolute path မှားရိုက်ရင်လည်း အန္တရာယ်ရှိတာပဲ။ Variable သုံးရင် rm -rf $DIR/ ဆိုတာ $DIR empty ဖြစ်နေရင် rm -rf / ဖြစ်သွားနိုင်တယ် — ဒါက တကယ့် incident တွေမှာ ဖြစ်ဖူးတဲ့ pattern ပါ။",
+        "Backup mechanism ကိုလည်း လေ့လာရမယ်။ Backup job run နေတာနဲ့ backup ရနေတာ မတူဘူး။ Job က fail ဖြစ်ပြီး error ကို ဘယ်သူမှ မဖတ်ရင်၊ ဒါမှမဟုတ် backup file က empty ဖြစ်နေရင်၊ restore လုပ်တဲ့နေ့မှ သိရမယ်။ ဒါကြောင့် 'backup ရှိတယ်' ဆိုတဲ့ စကားကို 'နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ' ဆိုတဲ့ မေးခွန်းနဲ့ အမြဲ စစ်ရတယ်။ မစမ်းထားတဲ့ backup က backup မဟုတ်ဘူး — မျှော်လင့်ချက်ပဲ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option ၁ — Production မှာ တိုက်ရိုက် စမ်းတာ။ မြန်တယ်၊ setup မလိုဘူး၊ ဒါပေမယ့် blast radius က user အားလုံးဆီ ရောက်တယ်။ Command တစ်ကြောင်း မှားရင် ပြန်ပြင်ဖို့ အချိန်က နာရီကနေ ရက်အထိ ကြာနိုင်တယ်။ Pixar မှာ blast radius က ရုပ်ရှင်တစ်ခုလုံး ဖြစ်ခဲ့တယ်။",
+        "Option ၂ — Lab server ခွဲထားတာ။ တစ်လ $1 ခန့် lab VPS ဆိုရင် တစ်နှစ်လုံးမှ $12 ပဲ။ အဲဒီမှာ ဘာဖျက်ဖျက် ပြန်ဆောက်ဖို့ မိနစ်ပိုင်းပဲ ကြာတယ်။ Trade-off က lab က production နဲ့ အတိအကျ မတူဘူး — data ပမာဏ၊ traffic၊ config အသေးစိတ် ကွာနိုင်တယ်။ ဒါပေမယ့် command အလေ့အကျင့်နဲ့ mechanism နားလည်မှုအတွက်တော့ lab က လုံလောက်တယ်။",
+        "Option ၃ — Permission နဲ့ ကာကွယ်တာ။ Production data ကို လူတိုင်း ဖျက်ခွင့် မပေးဘဲ၊ လိုအပ်တဲ့ လူနဲ့ process ပဲ ပေးတာ (least privilege)။ ဒါက lab နဲ့ တွဲသုံးရမယ့် အရာပါ — တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး။ Permission က မှားတဲ့ command ကို တားနိုင်ပေမယ့် root အဖြစ် run ရင် permission က မတားနိုင်တော့ဘူး။ ဒါကြောင့် နေ့တိုင်း root နဲ့ မနေဘဲ sudo ကို လိုမှသာ သုံးတဲ့ အလေ့အကျင့် Week 4 မှာ လာမယ်။",
+        "Option ၄ — Backup + snapshot + restore test။ Backup က RPO ကို ဆုံးဖြတ်တယ် — daily ဆိုရင် အများဆုံး တစ်ရက်စာ ဆုံးရှုံး၊ hourly ဆိုရင် တစ်နာရီစာ။ Storage cost က data size × copy အရေအတွက်ပါ။ ဥပမာ config 100 MB ကို နေ့တိုင်း ၃၀ ရက် သိမ်းရင် 3 GB ပဲ — VPS disk နဲ့ စာရင် ဘာမှ မဟုတ်ဘူး။ စျေးကြီးတာက storage မဟုတ်ဘူး၊ စမ်းမထားလို့ ပျက်နေတာ မသိတာပါ။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Pixar အတွက် အဲဒီနေ့က solution က Susman ရဲ့ အိမ်က copy ပါ — ဒါပေမယ့် ဒါက စနစ်တကျ solution မဟုတ်ဘူး၊ ကံကောင်းမှုပါ။ တကယ့် solution က နောက်ပိုင်းမှာ လာတဲ့ သင်ခန်းစာတွေပါ — backup ကို ပုံမှန် စမ်းဖို့၊ production data ဆီ access ကို ကန့်သတ်ဖို့၊ destructive command အတွက် အကာအကွယ် ထားဖို့ပါ။",
+        "William အတွက် Week 1 solution က ရှင်းတယ် — lab VPS တစ်လုံး သီးသန့် ထားပါ၊ production Singapore VPS မှာ စမ်းသပ်မှု မလုပ်ပါနဲ့။ SSH key နဲ့ ဝင်ပါ၊ terminal မှာ pwd/hostname/whoami ကို အလေ့အကျင့် လုပ်ပါ၊ သင်သမျှ command ကို notes repo မှာ commit လုပ်ပါ။ Git commit က code နဲ့ notes အတွက် backup တစ်မျိုးပဲ — GitHub ပေါ်မှာ copy ရှိတော့ lab ပျက်လည်း notes မပျောက်ဘူး။",
+        "အလေ့အကျင့် သုံးခု ထည့်ပါ။ တစ်ခု — destructive command မရိုက်ခင် pwd နဲ့ ls အရင်။ နှစ်ခု — rm အစား အရင်ဆုံး mv နဲ့ trash folder ထဲ ရွှေ့ပြီး ရက်အနည်းငယ် စောင့်ကြည့်တဲ့ အလေ့အကျင့် (lab မှာ စမ်းလို့ရတယ်)။ သုံးခု — backup လုပ်ပြီးတိုင်း restore ကို lab မှာ တကယ် စမ်းကြည့်တာ။ ဒီသုံးခုက စျေးမကြီးဘူး၊ ဒါပေမယ့် Pixar လို နေ့မျိုးမှာ ကယ်နိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းဂဏန်းနဲ့ ကြည့်ရင် lab က အရမ်းတန်တယ်။ $1/month lab က တစ်နှစ်ကို $12။ Production တစ်ခါ ကျရင် user တွေ connect မရတာ၊ ပြန်ပြင်ရတဲ့ အချိန်၊ ယုံကြည်မှု ဆုံးရှုံးတာတွေက $12 ထက် အများကြီး ကြီးတယ်။ Pixar မှာ ပြန်ဆောက်ရင် လူ ၃၀ × တစ်နှစ် = လူနှစ် ၃၀ စာ အလုပ်။ ကာကွယ်မှုရဲ့ စျေးက ပျက်စီးမှုရဲ့ စျေးနဲ့ စာရင် အမြဲ သေးတယ် — ဒါပေမယ့် ကာကွယ်မှုကို ပျက်မှ သတိရတတ်ကြတယ်။",
+        "Trade-off တွေလည်း ရှိတယ်။ Lab နဲ့ production ကွာခြားမှုကြောင့် lab မှာ အလုပ်ဖြစ်တဲ့ command က production မှာ မဖြစ်နိုင်ဘူး — ဥပမာ disk size၊ package version၊ network rule ကွာတာမျိုး။ ဒါကြောင့် production မှာ လုပ်ရမယ့် အပြောင်းအလဲကို lab မှာ စမ်းပြီးရင်တောင် production မှာ backup အရင်ယူ၊ တစ်ဆင့်ချင်း လုပ်၊ ပြန်လှည့်ဖို့ လမ်း (rollback) ထားရတယ်။ Lab က အန္တရာယ်ကို သုည မလုပ်ပေးဘူး — အများကြီး လျှော့ပေးရုံပဲ။",
+        "Failure mode တွေကို ကြိုစဉ်းစားရမယ်။ Backup job က တိတ်တိတ် fail ဖြစ်နိုင်တယ်။ Sync လုပ်တဲ့ copy က ဖျက်လိုက်တဲ့ အရာကိုပါ sync လုပ်ပြီး copy ပါ ပျောက်နိုင်တယ် (replication က backup မဟုတ်ဘူး — အမှားကိုပါ ကူးပေးတယ်)။ တစ်နေရာတည်းမှာ ထားတဲ့ backup က အဲဒီနေရာ ပျက်ရင် အတူပျက်တယ်။ ဒါကြောင့် ကောင်းတဲ့ backup က copy အများကြီး၊ နေရာခွဲ၊ version အဟောင်းတွေ သိမ်း၊ restore စမ်းထားတာ ဖြစ်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က 'လူတစ်ယောက် command မှားရိုက်တယ်' ဆိုတာထက် နက်တယ်။ စနစ်က လူတစ်ယောက်ရဲ့ အမှားတစ်ခုတည်းနဲ့ production data အားလုံး ပျောက်နိုင်အောင် ဒီဇိုင်းဖြစ်နေခဲ့တယ်၊ backup ပျက်နေတာကို သိအောင် monitoring မရှိခဲ့ဘူး။ Catmull ကိုယ်တိုင်က အပြစ်တင်ဖို့ လူရှာတာထက် စနစ်ကို ပြင်ဖို့ အာရုံစိုက်ခဲ့တယ်လို့ ရေးထားတယ် — ဒါက blameless postmortem ရဲ့ အနှစ်သာရပါ။",
+        "သင်ခန်းစာ သုံးခု။ တစ်ခု — destructive command ကို လေးစားပါ၊ နေရာကို အမြဲ အတည်ပြုပါ။ နှစ်ခု — lab နဲ့ production ကို ခွဲပါ၊ blast radius ကို သေးအောင် လုပ်ပါ။ သုံးခု — backup ကို ယုံမယ့်အစား စမ်းပါ။ 'There is no magic' — rm က magic မဟုတ်ဘူး၊ unlink call တွေပဲ။ Backup ကလည်း magic မဟုတ်ဘူး၊ copy လုပ်တဲ့ job ပဲ — job ပျက်ရင် copy မရှိဘူး။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း production server မှာ rm -rf ရိုက်လိုက်ရင် ဘယ်လောက် data ပျောက်မလဲ၊ ပြန်ရဖို့ ဘယ်လောက် ကြာမလဲ — ကိန်းဂဏန်းနဲ့ ဖြေနိုင်လား?' — RPO/RTO ကို မသိရင် backup strategy က ခန့်မှန်းချက်ပဲ ဖြစ်နေမယ်။",
+        "'Backup နောက်ဆုံး restore စမ်းတာ ဘယ်တုန်းကလဲ?' — စမ်းမထားရင် backup ရှိတယ်လို့ ပြောလို့ မရဘူး။ Harry ရဲ့ ပုံစံအတိုင်း principle က tool ထက် အရေးကြီးတယ် — ဘယ် backup tool သုံးသုံး restore စမ်းတဲ့ principle က အတူတူပဲ။",
+        "'ဘာကြောင့် lab မှာ မစမ်းတာလဲ — lab ရဲ့ တစ်လ စျေးနဲ့ production ကျတဲ့ စျေး နှိုင်းကြည့်ပြီးပြီလား?' — trade-off ကို ကိန်းဂဏန်းနဲ့ ချပြနိုင်မှ ဆုံးဖြတ်ချက်က ခိုင်မာတယ်။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Safe Route VPN production က Singapore VPS တစ်လုံးပေါ်မှာ run နေတယ်။ အဲဒီမှာ xray config ကို မှားဖျက်မိရင် ဒါမှမဟုတ် မှားတဲ့ directory မှာ cleanup command run မိရင် user အားလုံး connect မရတော့ဘူး။ Lab VPS မှာ အရင်စမ်းတဲ့ အလေ့အကျင့်က ဒီအန္တရာယ်ကို တိုက်ရိုက် လျှော့ပေးတယ်။",
+        "School admin system တွေမှာလည်း အတူတူပဲ — student record spreadsheet တစ်ခုကို မှားဖျက်မိရင် ပြန်ရဖို့ copy ရှိလား။ Git repo မှာ notes နဲ့ script တွေ commit လုပ်ထားတာက အဲဒီ copy ပါပဲ။ Week 1 ရဲ့ lab + GitHub notes အလေ့အကျင့်က သေးသေးလေး ထင်ရပေမယ့် Pixar ကို ကယ်ခဲ့တဲ့ principle နဲ့ အတူတူပဲ — copy တစ်ခု တခြားနေရာမှာ ရှိခြင်း။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Destructive Commands",
+      "question": "rm -rf * မှာ -r နဲ့ -f က ဘာကို ဆိုလိုတာလဲ?",
+      "options": [
+        "-r = recursively folder အောက်အားလုံး, -f = မေးခွန်းမမေးဘဲ force",
+        "-r = read-only, -f = file",
+        "-r = restore, -f = folder",
+        "-r = rename, -f = fast"
+      ],
+      "answer": 0,
+      "explain": "-r က directory အောက်က အရာအားလုံးကို ဆင်းဖျက်တယ်၊ -f က confirmation မမေးဘူး။ Rename/read-only/restore ဆိုတာတွေ rm မှာ မရှိဘူး။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Destructive Commands",
+      "question": "Terminal မှာ rm နဲ့ ဖျက်လိုက်ရင် file က ဘယ်ရောက်သွားလဲ?",
+      "options": [
+        "Trash can ထဲ ရောက်တယ်",
+        "30 ရက် သိမ်းထားပြီး ပျောက်တယ်",
+        "Directory entry ပျောက်တယ်၊ undo မရှိဘူး",
+        "Cloud ပေါ် auto upload ဖြစ်တယ်"
+      ],
+      "answer": 2,
+      "explain": "rm က unlink လုပ်တာပါ၊ trash မရှိဘူး။ GUI trash နဲ့ မတူဘူး၊ cloud upload လည်း မဖြစ်ဘူး။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Lab vs Production",
+      "question": "Lab server ခွဲထားရတဲ့ အဓိက အကြောင်းက ဘာလဲ?",
+      "options": [
+        "Lab မှာ internet ပိုမြန်လို့",
+        "Lab က production ထက် မြန်လို့",
+        "Production မှာ terminal မရှိလို့",
+        "အမှားရဲ့ blast radius က user တွေဆီ မရောက်အောင်"
+      ],
+      "answer": 3,
+      "explain": "Lab ရဲ့ တန်ဖိုးက အမှားကို user မထိခိုက်တဲ့ နေရာမှာ ဖြစ်စေတာပါ။ Speed/internet နဲ့ မဆိုင်ဘူး။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Terminal Basics",
+      "question": "Destructive command မရိုက်ခင် စစ်သင့်တဲ့ သုံးခုက ဘာတွေလဲ?",
+      "options": [
+        "top, ps, free",
+        "pwd, hostname, whoami",
+        "ping, dig, curl",
+        "ls, cat, echo"
+      ],
+      "answer": 1,
+      "explain": "pwd က နေရာ၊ hostname က machine၊ whoami က user ကို အတည်ပြုတယ်။ ကျန်တာတွေက တခြား အလုပ်အတွက်ပါ။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Shell Mechanism",
+      "question": "rm -rf * မှာ * ကို ဘယ်သူက file list အဖြစ် ပြောင်းပေးတာလဲ?",
+      "options": [
+        "Shell က glob expansion လုပ်ပေးတယ်",
+        "Filesystem",
+        "rm program ကိုယ်တိုင်",
+        "Kernel"
+      ],
+      "answer": 0,
+      "explain": "Shell က * ကို လက်ရှိ directory ထဲက နာမည်တွေအဖြစ် expand လုပ်ပြီးမှ rm ကို ပေးတယ်။ ဒါကြောင့် နေရာမှားရင် list မှားတယ်။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Backup",
+      "question": "'Backup ရှိတယ်' လို့ ယုံဖို့ အကောင်းဆုံး သက်သေက ဘာလဲ?",
+      "options": [
+        "Backup job schedule ရှိတာ",
+        "Backup folder ရှိတာ",
+        "Backup tool နာမည်ကြီးတာ",
+        "Restore ကို တကယ် စမ်းပြီး အလုပ်ဖြစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "Pixar မှာ job ရှိပေမယ့် အလုပ်မလုပ်ခဲ့ဘူး။ Restore စမ်းတာကသာ သက်သေပါ။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "RPO",
+      "question": "Backup က တစ်ပတ်တစ်ခါ sync ဆိုရင် အများဆုံး data ဆုံးရှုံးနိုင်တာ ဘယ်လောက်လဲ?",
+      "options": [
+        "သုည",
+        "တစ်ရက်",
+        "တစ်နာရီ",
+        "၇ ရက်"
+      ],
+      "answer": 3,
+      "explain": "Sync ကြားကာလအတွင်း အလုပ်အားလုံး ဆုံးရှုံးနိုင်တယ် — တစ်ပတ်တစ်ခါဆိုရင် အများဆုံး ၇ ရက်။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "RTO",
+      "question": "RTO ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Service ပြန်ရဖို့ ဘယ်လောက် ကြာခံနိုင်လဲ",
+        "Server စျေး",
+        "Data ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲ",
+        "Backup size"
+      ],
+      "answer": 0,
+      "explain": "RTO က recovery time — ပြန်ရဖို့ ကြာချိန်။ Data ဆုံးရှုံးမှုက RPO ပါ။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "Toy Story 2 ရဲ့ ဘယ်လောက် ပျောက်သွားခဲ့လဲ?",
+      "options": [
+        "၁၀၀%",
+        "၁၀% ခန့်",
+        "၅၀% ခန့်",
+        "၉၀% ခန့်"
+      ],
+      "answer": 3,
+      "explain": "နှစ်နှစ်စာ အလုပ်၊ ၉၀% ခန့် ပျောက်ခဲ့တယ်။ Plug ဖြုတ်လိုက်လို့ အကုန်တော့ မပျောက်ခဲ့ဘူး။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "ရုပ်ရှင်ကို ကယ်ခဲ့တဲ့ copy က ဘယ်ကလာတာလဲ?",
+      "options": [
+        "Disney server ကနေ",
+        "Internet ကနေ download လုပ်တာ",
+        "Galyn Susman ရဲ့ အိမ်က computer ကနေ",
+        "Tape backup ကနေ"
+      ],
+      "answer": 2,
+      "explain": "အိမ်ကနေ အလုပ်လုပ်ဖို့ sync လုပ်ထားတဲ့ copy က ကယ်ခဲ့တာပါ။ Tape backup က ပျက်နေခဲ့တယ်။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Safe Practice",
+      "question": "rm -rf folder မလုပ်ခင် dry-run အနေနဲ့ ဘာလုပ်သင့်လဲ?",
+      "options": [
+        "ls folder နဲ့ ဘာပါလဲ အရင်ကြည့်",
+        "အမြန်ရိုက်ပြီး Enter နှိပ်",
+        "sudo ထည့်ရိုက်",
+        "Terminal ပိတ်လိုက်"
+      ],
+      "answer": 0,
+      "explain": "ls/echo နဲ့ ထိမယ့် list ကို အရင်မြင်ရင် နေရာမှားတာ သိနိုင်တယ်။ sudo က အန္တရာယ် ပိုကြီးစေတယ်။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Variable Danger",
+      "question": "rm -rf $DIR/ မှာ $DIR empty ဖြစ်နေရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Folder အသစ် ဆောက်မယ်",
+        "ဘာမှ မဖြစ်ဘူး",
+        "rm -rf / နီးပါး ဖြစ်ပြီး root ကနေ ဖျက်နိုင်တယ်",
+        "Error ပြပြီး ရပ်မယ်"
+      ],
+      "answer": 2,
+      "explain": "Variable empty ဆိုရင် path က / ဖြစ်သွားနိုင်တယ်။ ဒါကြောင့် variable ကို စစ်ပြီးမှ destructive command မှာ သုံးရတယ်။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Least Privilege",
+      "question": "Production data ကို လူတိုင်း ဖျက်ခွင့် ပေးထားရင် ပြဿနာက ဘာလဲ?",
+      "options": [
+        "Server နှေးတယ်",
+        "လူတစ်ယောက် အမှားနဲ့ အားလုံး ပျောက်နိုင်တယ်",
+        "Disk ပြည့်တယ်",
+        "SSH ဝင်မရဘူး"
+      ],
+      "answer": 1,
+      "explain": "Blast radius ကြီးသွားတယ်။ Least privilege က လိုအပ်သူပဲ access ပေးတာပါ။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Replication vs Backup",
+      "question": "Replication (sync copy) က backup နဲ့ ဘာကွာလဲ?",
+      "options": [
+        "Replication က အမှား/အဖျက်ကိုပါ ကူးပေးတယ်၊ version အဟောင်း မသိမ်းဘူး",
+        "Replication က စျေးကြီးတယ်",
+        "ဘာမှ မကွာဘူး",
+        "Replication က ပိုမြန်တယ်"
+      ],
+      "answer": 0,
+      "explain": "ဖျက်လိုက်ရင် sync က ဖျက်တာကိုပါ လိုက်လုပ်တယ်။ Backup က အချိန်အလိုက် version သိမ်းထားလို့ ပြန်လှည့်လို့ရတယ်။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Cost Trade-off",
+      "question": "Lab VPS $1/month နဲ့ production တစ်ခါ ကျတဲ့ စျေး နှိုင်းရင်?",
+      "options": [
+        "Lab က ပိုစျေးကြီးတယ်",
+        "အတူတူပဲ",
+        "တွက်လို့ မရဘူး",
+        "Lab တစ်နှစ်စာ $12 က production downtime တစ်ခါထက် အများကြီး နည်းတယ်"
+      ],
+      "answer": 3,
+      "explain": "ကာကွယ်မှုစျေးက ပျက်စီးမှုစျေးထက် အမြဲ သေးတယ် — ဒါက trade-off ရဲ့ အနှစ်ပါ။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Incident Response",
+      "question": "Delete command ဆက်ဖြစ်နေတာ မြင်ရင် ပထမဆုံး လုပ်ရမှာက?",
+      "options": [
+        "Screenshot ရိုက်",
+        "Process ကို ရပ်/ machine ကို ဖြတ်ပြီး ပျက်စီးမှု တား",
+        "Backup အသစ် စလုပ်",
+        "အပြစ်ရှိသူ ရှာ"
+      ],
+      "answer": 1,
+      "explain": "ပျက်စီးမှု ရပ်တာက ပထမ။ အပြစ်ရှာတာနဲ့ screenshot က နောက်မှ။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Blameless Postmortem",
+      "question": "Blameless postmortem ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Manager ကို အပြစ်တင်တာ",
+        "လူကို အပြစ်တင်မယ့်အစား စနစ်က ဘာကြောင့် အမှားကို ခွင့်ပြုခဲ့လဲ ပြင်တာ",
+        "Report မရေးတာ",
+        "ဘယ်သူမှ အမှား မလုပ်ဘူးလို့ ပြောတာ"
+      ],
+      "answer": 1,
+      "explain": "လူက အမြဲ မှားနိုင်တယ် — စနစ်က အမှားတစ်ခုနဲ့ အားလုံး မပျက်အောင် ဒီဇိုင်းလုပ်ရမယ်။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Git as Copy",
+      "question": "Notes ကို GitHub repo မှာ commit လုပ်ထားတာက ဘာကြောင့် backup သဘော ဖြစ်လဲ?",
+      "options": [
+        "Copy က တခြားနေရာမှာ ရှိပြီး version history လည်း ရှိလို့",
+        "Git က terminal မလိုလို့",
+        "GitHub က မြန်လို့",
+        "Commit က file ကို ချုံ့လို့"
+      ],
+      "answer": 0,
+      "explain": "နေရာခွဲ copy + version history က backup ရဲ့ အခြေခံ principle ပါ။"
+    },
+    {
+      "id": "q19",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Lab မှာ အလုပ်ဖြစ်တဲ့ command က production မှာလည်း အမြဲ အလုပ်ဖြစ်မယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "Lab နဲ့ production က disk, version, network ကွာနိုင်တယ်။ Lab က အန္တရာယ် လျှော့ပေးရုံပဲ၊ သုည မလုပ်ပေးဘူး။"
+    },
+    {
+      "id": "q20",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Backup job run နေရင် backup ရနေပြီလို့ သေချာတယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "Job က fail ဖြစ်ပြီး error ကို ဘယ်သူမှ မဖတ်ရင် backup မရှိဘူး။ Pixar မှာ ဒါပဲ ဖြစ်ခဲ့တာ။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "Production မှာ cleanup command ရိုက်တော့မယ်။ မှန်တဲ့ အစဉ်က ဘာလဲ?",
+      "options": [
+        "Enter အရင်နှိပ်",
+        "hostname/pwd စစ် → ls နဲ့ list ကြည့် → backup ရှိ/မရှိ စစ် → မှ ဖျက်",
+        "sudo rm -rf → ပြီးမှ စစ်",
+        "rm -rf → pwd → ls"
+      ],
+      "answer": 1,
+      "explain": "နေရာ အတည်ပြု၊ list ကြည့်၊ backup စစ်၊ ပြီးမှ ဖျက် — ဒီအစဉ်က အမှားကို ကြိုဖမ်းတယ်။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Numbers",
+      "question": "Config 100 MB ကို နေ့တိုင်း ၃၀ ရက် backup သိမ်းရင် storage ဘယ်လောက် လိုလဲ?",
+      "options": [
+        "1 GB ခန့်",
+        "100 MB",
+        "3 GB ခန့်",
+        "30 GB"
+      ],
+      "answer": 2,
+      "explain": "100 MB × 30 = 3,000 MB = 3 GB ခန့်။ Compression ရှိရင် ပိုနည်းမယ်။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "SSH Basics",
+      "question": "SSH key နဲ့ login ဝင်တာက password ထက် ဘာကြောင့် ကောင်းလဲ?",
+      "options": [
+        "Key က အခမဲ့မို့",
+        "Password က terminal မှာ မရလို့",
+        "Key က ခန့်မှန်းရခက်ပြီး server မှာ password မသိမ်းရလို့",
+        "Key က တိုလို့"
+      ],
+      "answer": 2,
+      "explain": "Private key က ကိုယ့်စက်မှာပဲ ရှိတယ်၊ server မှာ public key ပဲ ရှိတယ်။ Brute-force လုပ်ဖို့ အများကြီး ခက်တယ်။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Decision",
+      "question": "Production မှာ အရေးကြီး config ပြင်ရမယ်။ အကောင်းဆုံး နည်းက?",
+      "options": [
+        "User တွေကို အရင် မေး",
+        "Lab မှာ စမ်း → production backup ယူ → တစ်ဆင့်ချင်း ပြင် → စစ်",
+        "မပြင်ဘဲ ထား",
+        "တိုက်ရိုက် ပြင်၊ မြန်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Lab စမ်း + backup + rollback လမ်းထားတာက မြန်နှုန်းနဲ့ လုံခြုံမှု မျှတတယ်။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "William ရဲ့ Singapore VPS အတွက် RPO နဲ့ RTO ကို ကိန်းဂဏန်းနဲ့ သတ်မှတ်ပြီး အဲဒီအတိုင်း backup plan တစ်ခု ရေးပြပါ။ ဘာကြောင့် အဲဒီ ကိန်းဂဏန်းတွေ ရွေးတာလဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 01 Q1: RPO, RTO and a backup plan — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Lab နဲ့ production ကွာခြားမှုကြောင့် lab မှာ အောင်မြင်ပေမယ့် production မှာ ကျရှုံးနိုင်တဲ့ ဥပမာ သုံးခု ပေးပြီး တစ်ခုချင်းစီကို ဘယ်လို ကာကွယ်မလဲ ရေးပါ။",
+      "prompt": "Case Week 01 Q2: Lab versus production gaps — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

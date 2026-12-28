@@ -1,0 +1,531 @@
+{
+ "week": 24,
+ "title": "Flash Sale Design Review: Building a 3-Tier System That Survives Peak",
+ "subtitle": "Traffic ၁၀ ဆ တက်လာမယ့် sale အတွက် 3-tier design ကို နံပါတ်တွေနဲ့ စစ်ဆေးတဲ့ capstone scenario",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "",
+ "complexity": "Long",
+ "summary": "E-commerce flash sale မှာ traffic က 200 rps ကနေ 2,000 rps (၁၀ ဆ) တက်လာမယ်။ ALB (public) → app server တွေ (private၊ AZ နှစ်ခု) → RDS Multi-AZ (private) ဆိုတဲ့ 3-tier design ကို Harry style design review နဲ့ စစ်ဆေးတယ် — capacity တွက်ချက်မှု၊ database bottleneck၊ cache strategy၊ stock consistency၊ failure mode တွေကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက realistic scenario တစ်ခုပါ — design review ပုံစံနဲ့ ရေးထားတယ်။ E-commerce site တစ်ခုက flash sale လုပ်မယ် — ည ၈ နာရီမှာ ၁ နာရီကြာ လျှော့ဈေး ရောင်းမယ်။ ပုံမှန် traffic က 200 rps လောက်၊ sale အချိန်မှာ 2,000 rps (၁၀ ဆ) လာမယ်လို့ ခန့်မှန်းတယ်။ Product page ကြည့်တာ အများစု၊ ဒါပေမယ့် checkout/order က အရေးအကြီးဆုံး — order ပျောက်ရင် ပိုက်ဆံ ဆုံးရှုံးတယ်၊ product page နှေးရင် user စိတ်ဆိုးရုံပဲ။",
+    "Team က 3-tier architecture ကို design လုပ်တယ် — public subnet မှာ ALB၊ private subnet မှာ app server တွေ (AZ နှစ်ခု)၊ private subnet မှာ RDS database (Multi-AZ)။ ဒါက Week 21-23 မှာ သင်ခဲ့တဲ့ EC2၊ VPC၊ ALB၊ RDS အားလုံး ပေါင်းထားတာပဲ။ Design review မှာ မေးခွန်းတွေ တက်လာတယ် — app server ဘယ်နှလုံး လိုလဲ၊ database က write 2,000 rps ရဲ့ အစိတ်အပိုင်းကို ခံနိုင်လား၊ cache ဘယ်မှာ ထားမလဲ၊ AZ တစ်ခု ကျရင် ဘာဖြစ်မလဲ၊ cost က ဘယ်လောက်လဲ။",
+    "Harry ရဲ့ system design style နဲ့ ချဉ်းကပ်ရမယ် — အရင် နံပါတ်တွေ ချပါ (traffic၊ read/write အချိုး၊ data size)၊ ပြီးမှ architecture ဆွဲပါ၊ ပြီးရင် bottleneck နဲ့ failure mode တွေကို တစ်ခုချင်း စစ်ပါ။ Tool နာမည်တွေ အရင် မပြောနဲ့ — ပြဿနာကို အရင် နားလည်ပါ။ 'There is no magic' — အလွှာတိုင်းက ရိုးရှင်းတဲ့ အလုပ်တစ်ခုပဲ လုပ်တယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Sale မတိုင်ခင် ၁ ပတ် — Design review။ Traffic ခန့်မှန်းချက်၊ architecture diagram၊ capacity တွက်ချက်မှု တင်ပြတယ်။",
+    "Sale မတိုင်ခင် ၃ ရက် — Load test လုပ်တယ်။ 2,000 rps ကို စမ်းပြီး bottleneck ရှာတယ်။ Database connection pool က အရင် ပြည့်တာ တွေ့တယ်။",
+    "Sale မတိုင်ခင် ၁ ရက် — Cache ထည့်တယ်၊ connection pool ပြင်တယ်၊ app server အရေအတွက် တိုးတယ်။ Rollback plan နဲ့ monitoring dashboard ပြင်ဆင်တယ်။",
+    "Sale နေ့ 20:00 — Traffic တက်လာတယ်။ 1,800 rps အထိ ရောက်တယ်။ Product page က cache ကနေ ဖြေတယ်၊ checkout က database ကို ထိတယ်။",
+    "20:15 — AZ-a မှာ app server တစ်လုံး ကျသွားတယ်။ ALB health check က ဖယ်လိုက်ပြီး ကျန် server တွေက ဆက် run တယ်၊ user တွေ သတိမထားမိဘူး။ 21:00 မှာ sale ပြီးတယ်၊ order အားလုံး မှတ်တမ်းဝင်တယ်၊ data မပျောက်ဘူး။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Design review ကို Harry style နဲ့ စပါ — ပထမ မေးခွန်းက 'requirement က ဘာလဲ' ပဲ။ Traffic ဘယ်လောက်လဲ (2,000 rps peak)၊ read/write အချိုး (product page ကြည့်တာ 90%၊ checkout 10% လောက်)၊ data consistency က ဘယ်လောက် အရေးကြီးလဲ (order/stock က အတိအကျ လိုတယ်၊ product page က စက္ကန့်ပိုင်း အဟောင်း ရတယ်)၊ latency ပစ်မှတ်၊ budget။ ဒီနံပါတ်တွေ မရှိရင် architecture က ခန့်မှန်းချက်ပဲ ဖြစ်နေမယ်။",
+    "ဒုတိယ — အလွှာတိုင်းရဲ့ အလုပ်ကို ရှင်းရှင်း သတ်မှတ်ပါ။ ALB (presentation tier) က traffic ခွဲတယ်၊ TLS terminate လုပ်တယ်။ App tier က logic run တယ်၊ stateless ဖြစ်ရမယ်။ Data tier က order/stock ကို သိမ်းတယ်၊ consistency ကို ကာကွယ်တယ်။ Cache က product page လို read-heavy data ကို ဖြေတယ်။ အလွှာတစ်ခုက အလုပ်နှစ်ခု လုပ်နေရင် design က ရှုပ်နေပြီ။",
+    "တတိယ — failure ကို ကြိုစဉ်းစားပါ။ AZ တစ်ခု ကျရင်၊ app server တစ်လုံး ကျရင်၊ database primary ကျရင်၊ cache ကျရင် — တစ်ခုချင်းအတွက် 'user က ဘာမြင်ရမလဲ၊ ဘယ်လောက် ကြာမလဲ' လို့ မေးပါ။ Design review ရဲ့ တန်ဖိုးက ဒီမေးခွန်းတွေကို sale မတိုင်ခင် မေးတာပဲ၊ sale အတွင်းမှာ မဟုတ်ဘူး။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Capacity တွက်ချက်မှုကို လေ့လာပါ — traffic 2,000 rps၊ app server တစ်လုံး 400 rps ခံနိုင်ရင် အနည်းဆုံး ၅ လုံး လိုတယ်။ Headroom နဲ့ AZ တစ်ခု ကျတာကို ခံနိုင်ဖို့ ၈ လုံး ထားတယ် (AZ တစ်ခုမှာ ၄ လုံးစီ)။ AZ တစ်ခု ကျရင် ၄ လုံး ကျန်ပြီး 1,600 rps ခံနိုင်တယ် — peak 2,000 ကို အပြည့် မခံနိုင်ပေမယ့် sale ရဲ့ အများစုကို ခံနိုင်ပြီး load shedding နဲ့ ကာကွယ်နိုင်တယ်။ ဒါက trade-off ကို နံပါတ်နဲ့ ဆုံးဖြတ်တာပဲ — ၁၀ လုံး ထားရင် cost တက်တယ်၊ ၅ လုံး ထားရင် AZ ကျရင် site ကျတယ်။",
+    "Database bottleneck ကို လေ့လာပါ — checkout က traffic ရဲ့ 10% ဆိုရင် write 200 rps လောက်။ RDS primary တစ်လုံးက ဒါကို ခံနိုင်တယ်၊ ဒါပေမယ့် connection အရေအတွက်က ပြဿနာ ဖြစ်တတ်တယ်။ App server ၈ လုံး၊ တစ်လုံးက connection pool 50 ထားရင် စုစုပေါင်း 400 connection — database က လက်ခံနိုင်လား စစ်ရတယ်။ Load test မှာ ဒါကို တွေ့ခဲ့တာ။ Read ကို replica ဆီ ပို့ပြီး product data ကို cache လုပ်ရင် database load က အများကြီး လျော့တယ်။",
+    "Cache strategy ကို လေ့လာပါ — product page ကို CDN/Redis မှာ cache လုပ်တယ်၊ TTL 60 စက္ကန့်။ Stock အရေအတွက်က cache မလုပ်ဘူး ဒါမှမဟုတ် အရမ်း တိုတဲ့ TTL ထားတယ် — stock အဟောင်း ပြရင် ကုန်ပြီးသား ပစ္စည်းကို ရောင်းမိမယ်။ Order/checkout က cache လုံးဝ မလုပ်ဘူး။ ဘယ် data က ဘယ်လောက် အဟောင်းခံလဲ ဆိုတာက cache design ရဲ့ အဓိက မေးခွန်းပဲ (Week 19)။",
+    "Stock consistency ကို လေ့လာပါ — ပစ္စည်း 100 ခု ရှိပြီး user 1,000 က တစ်ပြိုင်နက် ဝယ်ဖို့ ကြိုးစားရင် 100 ယောက်ပဲ ရရမယ်၊ 101 ယောက် မဖြစ်ရဘူး။ Database transaction နဲ့ row lock ဒါမှမဟုတ် atomic update (stock = stock - 1 WHERE stock > 0) လိုတယ်။ App server အများကြီးက တစ်ပြိုင်နက် update လုပ်ရင် race condition ဖြစ်နိုင်တယ် — database က consistency ကို ကာကွယ်ရမယ်၊ app က မဟုတ်ဘူး။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "ရွေးစရာ ၁ — App server ပိုများများ ထားတာ။ Cost တက်တယ်၊ ဒါပေမယ့် လုံခြုံတယ်။ Sale က ၁ နာရီပဲ ကြာလို့ cloud မှာ ယာယီ တိုးပြီး ပြီးရင် လျှော့လို့ရတယ် — ဒါက cloud ရဲ့ အားသာချက်ပဲ (elasticity)။ VPS မှာဆိုရင် ဒီလို လုပ်ဖို့ ခက်တယ်။",
+    "ရွေးစရာ ၂ — Cache ပိုသုံးတာ။ Product page ကို CDN မှာ cache လုပ်ရင် app server load က အများကြီး လျော့တယ်။ ဒါပေမယ့် cache invalidation ပြဿနာ ရှိတယ် — ဈေးနှုန်း ပြောင်းရင် cache အဟောင်း ပြနိုင်တယ်။ Sale ဈေးနှုန်းကို ကြိုတင် cache warm လုပ်ထားပြီး TTL တိုထားတာက ဖြေရှင်းနည်းပဲ။",
+    "ရွေးစရာ ၃ — Queue သုံးတာ။ Checkout ကို queue ထဲ ထည့်ပြီး အစဉ်လိုက် လုပ်ရင် database ကို ကာကွယ်နိုင်တယ်၊ ဒါပေမယ့် user က စောင့်ရတယ်၊ complexity တက်တယ်။ ဒီ scale (200 write rps) မှာ queue မလိုသေးဘူး — Harry ရဲ့ 'scale နဲ့ ကိုက်တဲ့ အသေးဆုံး အဖြေ' စည်းကမ်းပဲ။ Over-engineering က ကုန်ကျစရိတ် တစ်မျိုးပဲ။",
+    "ရွေးစရာ ၄ — Multi-region။ Region တစ်ခု ကျရင် ခံနိုင်တယ်၊ ဒါပေမယ့် cost/complexity အများကြီး တက်တယ်၊ data consistency ခက်တယ်။ ဒီ sale အတွက် multi-AZ က လုံလောက်တယ် — region ကျတဲ့ risk ကို လက်ခံတယ်။ Risk ကို သိပြီး လက်ခံတာက design ဆုံးဖြတ်ချက်ပဲ၊ ပေါ့ဆတာ မဟုတ်ဘူး။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "နောက်ဆုံး design — Route 53 (DNS) → ALB (public subnet၊ AZ နှစ်ခု) → app server ၈ လုံး (private subnet၊ AZ တစ်ခုမှာ ၄ လုံး၊ stateless၊ session က Redis မှာ) → RDS Multi-AZ (private subnet၊ primary + standby) + read replica product read အတွက်။ Product page ကို CDN + Redis cache၊ TTL 60s။ Stock/order က database transaction နဲ့ ကာကွယ်တယ်။ Security group chaining — ALB က internet က 443၊ app က ALB ကနေပဲ၊ DB က app ကနေပဲ။",
+    "Load test က design ကို အတည်ပြုတယ် — 2,000 rps စမ်းပြီး connection pool ပြဿနာကို တွေ့ပြီး ပြင်တယ်။ Monitoring dashboard မှာ per-backend error/latency၊ database connection၊ cache hit ratio ကို ကြည့်တယ်။ Rollback plan ရှိတယ် — ပြဿနာ ဖြစ်ရင် sale ကို ရပ်ပြီး ပုံမှန် site ကို ပြန်သွားဖို့။",
+    "Sale အတွင်းမှာ app server တစ်လုံး ကျသွားပေမယ့် ALB health check က ဖယ်လိုက်ပြီး user တွေ သတိမထားမိဘူး။ ဒါက design ရဲ့ အောင်မြင်မှုပဲ — failure က ဖြစ်တယ်၊ ဒါပေမယ့် user က မမြင်ရဘူး။ HA ဆိုတာ failure မဖြစ်အောင် တားတာ မဟုတ်ဘူး၊ failure ဖြစ်ရင် user မထိခိုက်အောင် လုပ်တာပဲ။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — traffic 2,000 rps peak၊ app ၈ လုံး (တစ်လုံး 400 rps) ဆိုရင် capacity 3,200 rps၊ utilization 62% လောက်။ AZ တစ်ခု ကျရင် 1,600 rps ကျန်ပြီး peak ကို အပြည့် မခံနိုင်ပေမယ့် load shedding/cache နဲ့ ကာကွယ်နိုင်တယ်။ Cost က sale ၁ နာရီအတွက် server အပိုတွေကို ယာယီ ငှားတာမို့ နည်းတယ် — cloud elasticity ရဲ့ တန်ဖိုးပဲ။",
+    "Trade-off အနှစ်ချုပ် — server များရင် cost တက်တယ်၊ နည်းရင် risk တက်တယ်။ Cache များရင် မြန်တယ်၊ stale risk တက်တယ်။ Multi-AZ က HA ကောင်းတယ်၊ multi-region က ပိုကောင်းပေမယ့် ဈေးအများကြီး တက်တယ်။ Queue က database ကို ကာကွယ်တယ်၊ complexity တက်တယ်။ Design ဆိုတာ အကောင်းဆုံး အဖြေ ရှာတာ မဟုတ်ဘူး — ကိုယ့် requirement နဲ့ budget အတွက် မှန်တဲ့ trade-off ကို ရွေးတာပဲ။",
+    "Failure mode တွေ — cache ကျရင် database က load အပြည့် ရမယ် (stampede)။ ဒါကြောင့် cache ကို 'မရှိလည်း အလုပ်လုပ်တယ်' design လုပ်ပြီး database ကို အချိန်တို load ခံနိုင်အောင် ထားတယ်။ Database primary ကျရင် Multi-AZ standby က failover လုပ်တယ် — စက္ကန့်/မိနစ်ပိုင်း ကြာပြီး အဲဒီအချိန်မှာ checkout fail ဖြစ်နိုင်တယ်။ ဒါကို လက်ခံတယ် — order ကို retry လုပ်လို့ရအောင် design လုပ်ထားတယ် (idempotency — order ကို နှစ်ခါ ပို့မိရင် နှစ်ခါ မဖြစ်အောင်)။",
+    "Idempotency က အရေးကြီးတဲ့ အယူအဆပဲ — user က checkout button ကို နှစ်ခါ နှိပ်မိရင် ဒါမှမဟုတ် network ကြောင့် retry ဖြစ်ရင် order နှစ်ခု မဖြစ်ရဘူး။ Order ID ကို client က ထုတ်ပြီး server က ထပ်နေရင် ငြင်းတာ ဒါမှမဟုတ် ပထမအဖြေကို ပြန်ပေးတာ။ Payment/order လို write တွေမှာ idempotency က မရှိမဖြစ်ပဲ။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "ဒီ scenario ရဲ့ သင်ခန်းစာက incident ကနေ မဟုတ်ဘူး၊ design process ကနေ လာတယ်။ ၁) နံပါတ်တွေ အရင် ချပါ — traffic၊ read/write၊ consistency လိုအပ်ချက်။ ၂) အလွှာတိုင်းရဲ့ အလုပ်ကို ရှင်းရှင်း သတ်မှတ်ပါ။ ၃) Bottleneck ကို ကြိုရှာပါ — အများအားဖြင့် database ပဲ။ ၄) Load test လုပ်ပါ — စာရွက်ပေါ်က design က လက်တွေ့မှာ ပျက်တတ်တယ်။ ၅) Failure ကို ကြိုစဉ်းစားပါ — AZ ကျရင်၊ server ကျရင် ဘာဖြစ်မလဲ။ ၆) Scale နဲ့ ကိုက်တဲ့ အသေးဆုံး အဖြေကို ရွေးပါ — over-engineering က ကုန်ကျစရိတ်ပဲ။",
+    "3-tier architecture က magic မဟုတ်ဘူး — public LB၊ private app၊ private DB ဆိုတဲ့ ရိုးရှင်းတဲ့ ပုံစံပဲ။ ဒါပေမယ့် အလွှာတိုင်းမှာ Week 17-23 ရဲ့ သင်ခန်းစာတွေ ပါဝင်တယ် — load balancing၊ stateless design၊ caching၊ HA/replication၊ cloud region/AZ၊ VPC/subnet/security group၊ ALB/RDS/Route 53။ Capstone ဆိုတာ အပိုင်းတွေကို တစ်ခုတည်း ပေါင်းတာပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'Traffic နံပါတ်တွေ ပြောပြ — peak rps၊ read/write အချိုး၊ data size' — requirement ကို နံပါတ်နဲ့ သိလား စစ်တာပဲ။",
+    "'Bottleneck က ဘယ်မှာလဲ၊ ဘာကြောင့်လဲ' — database ကို မြင်လား၊ connection pool ကို စဉ်းစားမိလား။",
+    "'AZ တစ်ခု အခုချက်ချင်း ကျရင် user က ဘာမြင်ရမလဲ' — failure mode ကို စဉ်းစားထားလား။",
+    "'ဘာလို့ queue/microservice/multi-region မသုံးတာလဲ' — over-engineering ကို ရှောင်တတ်လား၊ scale နဲ့ ကိုက်တဲ့ အဖြေ ရွေးတတ်လား။",
+    "'Stock ကို ဘယ်လို ကာကွယ်မလဲ၊ user 1,000 က တစ်ပြိုင်နက် ဝယ်ရင်' — race condition/consistency ကို နားလည်လား။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William အတွက် ဒီ capstone က interview နဲ့ လက်တွေ့ နှစ်ခုလုံးအတွက် အရေးကြီးတယ်။ Interview မှာ whiteboard ပေါ် 3-tier diagram ဆွဲပြီး အလွှာတိုင်းကို ရှင်းပြနိုင်ရင် အမှတ်ရတယ်။ အဓိကက tool နာမည်တွေ ရွတ်တာ မဟုတ်ဘူး — ဘာကြောင့် public/private ခွဲတာလဲ၊ ဘာကြောင့် AZ နှစ်ခု ထားတာလဲ၊ bottleneck က ဘယ်မှာလဲ ဆိုတာကို နံပါတ်နဲ့ ရှင်းပြနိုင်တာပဲ။",
+    "VPN service အတွက် ဆက်စပ်ရင် — Safe Route VPN ကို scale လုပ်ရင် ဒီ design ပုံစံက အသုံးဝင်တယ်။ Subscription frontend (public) → app/API (private) → user database (private)။ Server အများကြီး ရှိလာရင် load balancing၊ health check၊ cache (subscription link)၊ database replication — အားလုံး ဒီ case ထဲက အယူအဆတွေပဲ။ ကိုယ့် စနစ်ကို ဒီ diagram နဲ့ ဆွဲကြည့်တာက ကောင်းတဲ့ လေ့ကျင့်ခန်းပဲ။",
+    "School system အတွက်လည်း — exam result ထွက်တဲ့နေ့က flash sale နဲ့ တူတယ်။ Traffic က ရုတ်တရက် တက်တယ်၊ read အများစု၊ data က အတိအကျ လိုတယ်။ Cache လုပ်တာ၊ peak ကို ကြိုပြင်ဆင်တာ၊ load ကို ခွဲတာတွေက ဒီ case ရဲ့ သင်ခန်းစာတွေပဲ။ Scale က company အရွယ်အစားပေါ် မမူတည်ဘူး — peak နဲ့ ပုံမှန် ကွာခြားချက်ပေါ် မူတည်တယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "3-Tier Design",
+   "question": "3-tier architecture ရဲ့ အလွှာ သုံးလွှာက ဘာတွေလဲ?",
+   "options": [
+    "Frontend၊ backend၊ DevOps",
+    "DNS၊ CDN၊ database",
+    "Public၊ private၊ hybrid",
+    "Presentation/web (LB)၊ application (app server)၊ data (database)"
+   ],
+   "answer": 3,
+   "explain": "အလွှာခွဲတာက သီးခြား scale လုပ်ဖို့၊ သီးခြား လုံခြုံအောင် ပိတ်ဖို့ပဲ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Capacity Math",
+   "question": "Traffic 2,000 rps၊ app server တစ်လုံး 400 rps ခံနိုင်ရင် အနည်းဆုံး ဘယ်နှလုံး လိုလဲ?",
+   "options": [
+    "2 လုံး",
+    "5 လုံး",
+    "10 လုံး",
+    "3 လုံး"
+   ],
+   "answer": 1,
+   "explain": "2,000 ÷ 400 = 5 လုံး။ Headroom/AZ failure အတွက် ပိုလိုတယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "HA Design",
+   "question": "App server ၈ လုံးကို AZ တစ်ခုမှာ ၄ လုံးစီ ထားတာ ဘာကြောင့်လဲ?",
+   "options": [
+    "စည်းကမ်း ကြောင့်",
+    "မြန်အောင်",
+    "ဈေးသက်သာလို့",
+    "AZ တစ်ခု ကျရင် ကျန် AZ က ဆက် run နိုင်အောင်"
+   ],
+   "answer": 3,
+   "explain": "AZ တစ်ခုလုံး ကျတာကို ခံနိုင်ဖို့။ Capacity က လျော့သွားပေမယ့် site မကျဘူး။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Bottleneck",
+   "question": "Flash sale မှာ အများဆုံး bottleneck ဖြစ်တတ်တာက ဘာလဲ?",
+   "options": [
+    "Browser",
+    "CDN",
+    "DNS",
+    "Database — write အားလုံးက primary တစ်ခုတည်းဆီ သွားလို့"
+   ],
+   "answer": 3,
+   "explain": "App ကို scale လုပ်ရလွယ်ပေမယ့် database က ခက်တယ်။ Connection pool ကိုလည်း စစ်ရတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Cache Strategy",
+   "question": "Product page နဲ့ stock အရေအတွက်မှာ ဘယ်ဟာကို cache လုပ်သင့်လဲ?",
+   "options": [
+    "Product page ကို TTL 60s cache၊ stock ကို cache မလုပ်/အရမ်းတိုတဲ့ TTL",
+    "ဘာမှ cache မလုပ်ဘူး",
+    "နှစ်ခုလုံး ကြာကြာ cache",
+    "Stock ကို ကြာကြာ cache"
+   ],
+   "answer": 0,
+   "explain": "ဘယ် data က ဘယ်လောက် အဟောင်းခံလဲ ဆိုတာက cache design ရဲ့ အဓိက မေးခွန်းပဲ။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Race Condition",
+   "question": "ပစ္စည်း 100 ခု ရှိပြီး user 1,000 က တစ်ပြိုင်နက် ဝယ်ရင် ဘာကို ကာကွယ်ရမလဲ?",
+   "options": [
+    "Cache ပြည့်ဖို့",
+    "Stock ကို 100 ထက် ပိုမရောင်းမိအောင် — database transaction/atomic update လိုတယ်",
+    "DNS မြန်ဖို့",
+    "Page မြန်ဖို့"
+   ],
+   "answer": 1,
+   "explain": "Race condition — database က consistency ကို ကာကွယ်ရမယ်၊ app က မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Stateless App",
+   "question": "App tier က stateless ဖြစ်ဖို့ ဘာလို့ လိုတာလဲ?",
+   "options": [
+    "Database မလိုအောင်",
+    "Server ထပ်ထည့်/ဖယ်လို့ရပြီး တစ်လုံး ကျလည်း session မပျောက်အောင်",
+    "Code တိုအောင်",
+    "ဈေးသက်သာလို့"
+   ],
+   "answer": 1,
+   "explain": "Session ကို Redis လို shared store မှာ ထားတယ်။ Week 18 သင်ခန်းစာပဲ။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Security Groups",
+   "question": "3-tier မှာ security group chaining က ဘယ်လိုလဲ?",
+   "options": [
+    "ALB က internet က 443၊ app က ALB ကနေပဲ၊ DB က app ကနေပဲ လက်ခံတယ်",
+    "SG မလိုဘူး",
+    "DB က internet က လက်ခံတယ်",
+    "အကုန် internet က လက်ခံတာ"
+   ],
+   "answer": 0,
+   "explain": "Defense in depth — အလွှာတိုင်းမှာ တံခါးတစ်ခု။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Idempotency",
+   "question": "Idempotency ဆိုတာ ဘာလဲ၊ checkout မှာ ဘာလို့ လိုတာလဲ?",
+   "options": [
+    "Request ကို နှစ်ခါ ပို့မိရင် order နှစ်ခု မဖြစ်အောင် ကာကွယ်တာ",
+    "မြန်တာ",
+    "Encryption",
+    "Cache လုပ်တာ"
+   ],
+   "answer": 0,
+   "explain": "Button နှစ်ခါ နှိပ်တာ၊ network retry ကြောင့် order ထပ်ဖြစ်တာကို ကာကွယ်တယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Load Testing",
+   "question": "Load test ကို sale မတိုင်ခင် ဘာလို့ လုပ်တာလဲ?",
+   "options": [
+    "User ကို စမ်းဖို့",
+    "Server ပူအောင်",
+    "စာရွက်ပေါ်က design က လက်တွေ့မှာ ဘယ်မှာ ပျက်လဲ ကြိုရှာဖို့ (ဥပမာ connection pool)",
+    "Marketing အတွက်"
+   ],
+   "answer": 2,
+   "explain": "Design က ခန့်မှန်းချက်ပဲ၊ load test က အတည်ပြုချက်ပဲ။"
+  },
+  {
+   "id": "q11",
+   "type": "tf",
+   "topic": "Over-Engineering",
+   "question": "Scale နဲ့ မကိုက်တဲ့ ရှုပ်ထွေးတဲ့ design (queue/microservice အများကြီး) က ကုန်ကျစရိတ် တစ်မျိုးပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — Harry ရဲ့ စည်းကမ်း၊ အသေးဆုံး အဖြေကို ရွေးပါ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Elasticity",
+   "question": "Cloud elasticity ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Network မြန်တာ",
+    "Server ကြီးတာ",
+    "Database ကြီးတာ",
+    "Sale အချိန်မှာ server ယာယီ တိုးပြီး ပြီးရင် လျှော့လို့ရတာ — သုံးသလောက်ပဲ ပေးရတယ်"
+   ],
+   "answer": 3,
+   "explain": "VPS မှာ ခက်တဲ့ အရာပဲ — peak အတွက် အမြဲ ပေးထားစရာ မလိုဘူး။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Multi-AZ vs Multi-Region",
+   "question": "Multi-AZ နဲ့ multi-region မှာ ဒီ sale အတွက် ဘယ်ဟာ သင့်တော်လဲ?",
+   "options": [
+    "Single AZ",
+    "Multi-region အမြဲ",
+    "Multi-AZ က လုံလောက်တယ် — multi-region က cost/complexity အများကြီး တက်ပြီး region ကျတဲ့ risk ကို လက်ခံတယ်",
+    "နှစ်ခုလုံး မလိုဘူး"
+   ],
+   "answer": 2,
+   "explain": "Risk ကို သိပြီး လက်ခံတာက design ဆုံးဖြတ်ချက်ပဲ။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Connection Pool",
+   "question": "App server ၈ လုံး၊ တစ်လုံး connection pool 50 ဆိုရင် database က connection ဘယ်နှခု ရမလဲ?",
+   "options": [
+    "400",
+    "50",
+    "58",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "8 × 50 = 400။ Database က လက်ခံနိုင်လား စစ်ရတယ် — load test မှာ တွေ့တဲ့ ပြဿနာပဲ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Read/Write Ratio",
+   "question": "Read/write အချိုးကို သိတာ ဘာလို့ အရေးကြီးတာလဲ?",
+   "options": [
+    "မလိုဘူး",
+    "လှအောင်",
+    "Read များရင် cache/replica က အကျိုးရှိတယ်၊ write များရင် database က bottleneck ဖြစ်မယ် ဆိုတာ ဆုံးဖြတ်ဖို့",
+    "Cost အတွက် ပဲ"
+   ],
+   "answer": 2,
+   "explain": "Requirement နံပါတ်တွေက architecture ကို ဆုံးဖြတ်တယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Failure Mode",
+   "question": "Cache ကျသွားရင် ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "Order ပျောက်မယ်",
+    "Site ပိုမြန်လာမယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "Database က load အပြည့် ရပြီး stampede ဖြစ်နိုင်တယ် — 'မရှိလည်း အလုပ်လုပ်တယ်' design လိုတယ်"
+   ],
+   "answer": 3,
+   "explain": "Week 19 သင်ခန်းစာပဲ — cache ကို မှီခိုလွန်းရင် SPOF ဖြစ်တယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "tf",
+   "topic": "HA Meaning",
+   "question": "HA ဆိုတာ failure လုံးဝ မဖြစ်အောင် တားတာ ဖြစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — failure ဖြစ်ရင် user မထိခိုက်အောင် လုပ်တာပဲ။ Server ကျတယ်၊ ALB က ဖယ်တယ်၊ user မသိဘူး။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "VPC Peering",
+   "question": "VPC peering ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server နှစ်လုံး ချိတ်တာ",
+    "DNS ချိတ်တာ",
+    "Database ကူးတာ",
+    "VPC နှစ်ခုကို ချိတ်ဆက်ပြီး private IP နဲ့ ဆက်သွယ်ခွင့် ပေးတာ"
+   ],
+   "answer": 3,
+   "explain": "Network နှစ်ခု ချိတ်တာ။ IP range မထပ်ရဘူး။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Transit Gateway",
+   "question": "Transit Gateway က VPC peering ထက် ဘာပိုကောင်းလဲ?",
+   "options": [
+    "ဈေးသက်သာတယ် အမြဲ",
+    "VPC အများကြီးကို hub တစ်ခုကနေ စီမံနိုင်တယ် — peering က တစ်ခုချင်း ချိတ်ရပြီး အရေအတွက် များရင် ရှုပ်တယ်",
+    "မြန်တယ် အမြဲ",
+    "Security မလိုဘူး"
+   ],
+   "answer": 1,
+   "explain": "VPC နည်းရင် peering လုံလောက်တယ်၊ များရင် Transit Gateway က စီမံရလွယ်တယ်။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Design Review",
+   "question": "Design review မှာ ပထမဆုံး မေးရမယ့် မေးခွန်းက ဘာလဲ?",
+   "options": [
+    "Logo ဘယ်လိုလဲ",
+    "Code ဘယ်လို ရေးမလဲ",
+    "ဘယ် tool သုံးမလဲ",
+    "Requirement က ဘာလဲ — traffic နံပါတ်၊ read/write၊ consistency လိုအပ်ချက်"
+   ],
+   "answer": 3,
+   "explain": "Harry style — ပြဿနာကို အရင် နားလည်ပါ၊ tool က နောက်မှ။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Rollback Plan",
+   "question": "Rollback plan က ဘာလို့ လိုတာလဲ?",
+   "options": [
+    "စာရွက်စာတမ်း အတွက်",
+    "Cost အတွက်",
+    "ပြဿနာ ဖြစ်ရင် အရင် အခြေအနေကို မြန်မြန် ပြန်သွားနိုင်ဖို့",
+    "User ကို ပြောဖို့"
+   ],
+   "answer": 2,
+   "explain": "Sale အတွင်းမှာ ပြဿနာ ဖြစ်ရင် ဆုံးဖြတ်ချက်ကို ကြိုချထားရတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Monitoring",
+   "question": "Sale အတွင်းမှာ ဘာ metric တွေကို ကြည့်သင့်လဲ?",
+   "options": [
+    "Per-backend error/latency၊ database connection၊ cache hit ratio",
+    "CPU ပဲ",
+    "Disk ပဲ",
+    "User အရေအတွက် ပဲ"
+   ],
+   "answer": 0,
+   "explain": "Bottleneck က ဘယ်မှာလဲ မြင်ရတဲ့ metric တွေ လိုတယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "tf",
+   "topic": "Private Subnet",
+   "question": "App server နဲ့ database ကို private subnet မှာ ထားပြီး ALB ကိုပဲ public မှာ ထားတာက စံ design ပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — user က ALB ကိုပဲ မြင်ရတယ်၊ app/DB ကို တိုက်ရိုက် မရောက်ဘူး။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Interview",
+   "question": "Interview မှာ 3-tier architecture ကို ရှင်းပြရာမှာ အမှတ်ရစေတာက ဘာလဲ?",
+   "options": [
+    "Diagram လှလှ ဆွဲတာ",
+    "Code ရေးပြတာ",
+    "ဘာကြောင့် public/private ခွဲတာလဲ၊ AZ နှစ်ခု ထားတာလဲ၊ bottleneck က ဘယ်မှာလဲ ဆိုတာ နံပါတ်နဲ့ ရှင်းပြနိုင်တာ",
+    "Tool နာမည်တွေ အများကြီး ရွတ်တာ"
+   ],
+   "answer": 2,
+   "explain": "Principles over tools — Harry ရဲ့ အတွေးပဲ။"
+  },
+  {
+   "id": "q25",
+   "type": "mcq",
+   "topic": "Queue Decision",
+   "question": "Checkout write 200 rps အတွက် queue လိုလား?",
+   "options": [
+    "မလိုသေးဘူး — database က ခံနိုင်တဲ့ scale မှာ queue က complexity ပဲ တိုးစေတယ်",
+    "အမြဲ လိုတယ်",
+    "Queue မရှိရင် order ပျောက်တယ်",
+    "Queue က အခမဲ့ မို့ သုံးသင့်တယ်"
+   ],
+   "answer": 0,
+   "explain": "Scale နဲ့ ကိုက်တဲ့ အသေးဆုံး အဖြေ — over-engineering ကို ရှောင်ပါ။"
+  },
+  {
+   "id": "q26",
+   "type": "mcq",
+   "topic": "CIDR Plan",
+   "question": "3-tier CIDR plan မှာ subnet တွေကို ဘယ်လို ခွဲသင့်လဲ?",
+   "options": [
+    "အကုန် subnet တစ်ခုတည်း",
+    "/32 သုံးတာ",
+    "Random ခွဲတာ",
+    "AZ နှစ်ခုမှာ public/private app/private DB subnet တွေ သီးခြား ခွဲပြီး IP မထပ်အောင် စီစဉ်တာ"
+   ],
+   "answer": 3,
+   "explain": "စာရွက်ပေါ်မှာ အရင် plan ချပြီးမှ console မှာ ဆောက်ပါ။"
+  },
+  {
+   "id": "q27",
+   "type": "mcq",
+   "topic": "Graceful Degradation",
+   "question": "AZ တစ်ခု ကျပြီး capacity မလုံလောက်ရင် ဘာလုပ်သင့်လဲ?",
+   "options": [
+    "Server အားလုံး restart",
+    "User ကို ပိတ်တာ",
+    "Load shedding — အရေးမကြီးတဲ့ feature/request ကို ငြင်းပြီး checkout ကို ကာကွယ်တာ",
+    "Site ပိတ်တာ"
+   ],
+   "answer": 2,
+   "explain": "အရေးကြီးတာကို ကာကွယ်ပြီး အရေးမကြီးတာကို စွန့်တာ။"
+  },
+  {
+   "id": "q28",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "Exam result ထွက်တဲ့နေ့က flash sale နဲ့ ဘာတူလဲ?",
+   "options": [
+    "User နည်းတယ်",
+    "Traffic က ရုတ်တရက် တက်တယ်၊ read အများစု၊ data က အတိအကျ လိုတယ် — peak ကို ကြိုပြင်ဆင်ရတယ်",
+    "ဘာမှ မတူဘူး",
+    "ပိုက်ဆံ ရတယ်"
+   ],
+   "answer": 1,
+   "explain": "Scale က peak နဲ့ ပုံမှန် ကွာခြားချက်ပေါ် မူတည်တယ်။"
+  },
+  {
+   "id": "q29",
+   "type": "mcq",
+   "topic": "Capstone",
+   "question": "3-tier capstone က ဘာကို ပေါင်းစပ်ထားတာလဲ?",
+   "options": [
+    "Tool အသစ်တွေ",
+    "Database တစ်ခုတည်း",
+    "Week 17-23 ရဲ့ LB၊ stateless၊ cache၊ HA၊ cloud၊ VPC၊ ALB/RDS/Route 53 အားလုံး",
+    "Code အများကြီး"
+   ],
+   "answer": 2,
+   "explain": "အပိုင်းတွေကို တစ်ခုတည်း ပေါင်းတာပဲ — magic မရှိဘူး။"
+  },
+  {
+   "id": "q30",
+   "type": "mcq",
+   "topic": "Cost",
+   "question": "Sale ၁ နာရီအတွက် server အပို ငှားတာရဲ့ cost က ဘာလို့ နည်းတာလဲ?",
+   "options": [
+    "Cloud က သုံးတဲ့ အချိန်အလိုက် ဖြတ်လို့ ယာယီ တိုးပြီး ပြီးရင် လျှော့လို့ရလို့",
+    "Server က အခမဲ့ မို့",
+    "Discount ရလို့",
+    "Bill မလာလို့"
+   ],
+   "answer": 0,
+   "explain": "Elasticity ရဲ့ တန်ဖိုးပဲ — peak အတွက် အမြဲ ပေးထားစရာ မလိုဘူး။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် VPN service ကို 3-tier diagram နဲ့ ဆွဲပြီး အလွှာတိုင်းကို ရှင်းပြပါ။ Bottleneck က ဘယ်မှာလဲ ရေးပါ။",
+   "prompt": "Case Week 24 Q1: 3-Tier Diagram for a VPN Service — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Flash sale design မှာ AZ တစ်ခု ကျသွားရင် ဘာဖြစ်မလဲ နံပါတ်နဲ့ တွက်ပြပြီး load shedding plan ရေးပါ။",
+   "prompt": "Case Week 24 Q2: AZ Failure Capacity Calculation — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Interview မှာ 3-tier architecture ကို ၅ မိနစ်အတွင်း ရှင်းပြမယ့် script ကို ရေးပါ။",
+   "prompt": "Case Week 24 Q3: Whiteboard Explanation Script — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

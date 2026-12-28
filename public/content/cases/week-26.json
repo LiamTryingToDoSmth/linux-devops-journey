@@ -1,0 +1,476 @@
+{
+ "week": 26,
+ "title": "Module Drift and State Surgery",
+ "subtitle": "Code တစ်ကြောင်း ပြောင်းလိုက်တာ production တစ်ခုလုံး အစားထိုးဖို့ ဖြစ်သွားတယ်",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "https://developer.hashicorp.com/terraform/language/modules",
+ "complexity": "Medium",
+ "summary": "Module version pin မလုပ်တာ၊ resource rename နဲ့ console က လက်နဲ့ ပြင်တာတွေကြောင့် code နဲ့ reality ကွဲသွားတဲ့ realistic scenario ပါ။ Import၊ moved block နဲ့ drift detection ကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "What Happened",
+    [
+     "ဒါက realistic scenario ပါ။ အဖွဲ့တစ်ခုမှာ server ဆောက်တဲ့ ပုံစံကို module အဖြစ် ရေးထားပြီး dev၊ staging၊ prod သုံးနေရာမှာ သုံးတယ်။ Module ကို version မချိတ်ဘဲ (unpinned) Git branch ရဲ့ အသစ်ဆုံးကို အမြဲ ယူနေတယ်။ တစ်ရက်မှာ module ထဲက resource နာမည်တစ်ခု ပြောင်းလိုက်တော့ prod plan မှာ server အကုန် destroy ပြီးမှ အသစ်ဆောက်မယ်လို့ ပေါ်လာတယ် — code တစ်ကြောင်း ပြောင်းတာက production တစ်ခုလုံးကို အစားထိုးဖို့ ဖြစ်သွားတာပါ။",
+     "တစ်ချိန်တည်းမှာပဲ နောက်ပြဿနာတစ်ခု ရှိနေတယ် — cloud ပေါ်မှာ လက်နဲ့ ဆောက်ထားတဲ့ resource တွေ (console ကနေ နှိပ်ဆောက်ထားတဲ့ database၊ firewall rule တွေ) ရှိနေပြီး Terraform code ထဲမှာ မပါဘူး။ ဒါတွေကို code ထဲ ထည့်ချင်ပေမယ့် apply လုပ်လိုက်ရင် အသစ်ထပ်ဆောက်မိမှာ ကြောက်နေတယ်။ ဒါက import လုပ်ရမယ့် အခြေအနေပါ။",
+     "တတိယပြဿနာက drift ပါ — တစ်ယောက်က console ကနေ server size ကို လက်နဲ့ တိုးလိုက်တယ်။ Code ထဲမှာ အဟောင်းအတိုင်းပဲ ရှိတော့ နောက် plan မှာ Terraform က size ကို ပြန်လျှော့မယ်လို့ ပြတယ်။ Code နဲ့ reality ဘယ်ဟာ မှန်လဲ ဆုံးဖြတ်ရမယ့် အခြေအနေပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Timeline",
+    [
+     "Day 1 — Module ထဲက resource label ပြောင်းတဲ့ PR merge ဖြစ်တယ်၊ dev မှာ plan မစစ်လိုက်ဘူး",
+     "Day 2 — Prod plan run တော့ '8 to destroy, 8 to add' ပေါ်လာတယ်၊ အဖွဲ့က လန့်ပြီး apply မလုပ်ဘဲ ရပ်ထားတယ်",
+     "Day 2 — စစ်ကြည့်တော့ module version pin မလုပ်ထားလို့ dev/staging/prod က module version မတူတာတွေ သုံးနေမှန်း သိတယ်",
+     "Day 3 — Console ကနေ ဆောက်ထားတဲ့ database ကို import လုပ်ဖို့ ဆုံးဖြတ်တယ်၊ plan မှာ 'no changes' ဖြစ်အောင် code ကို ညှိတယ်",
+     "Day 4 — Drift ဖြစ်နေတဲ့ server size ကိစ္စကို ဆွေးနွေးပြီး code ကို reality အတိုင်း update လုပ်ဖို့ ဆုံးဖြတ်တယ်",
+     "Day 5 — Module ကို version tag ချိတ်ပြီး environment တစ်ခုချင်းစီ တမင် upgrade လုပ်တဲ့ စနစ် စတင်တယ်"
+    ]
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "How to Approach",
+    [
+     "Plan မှာ destroy အများကြီး ပေါ်လာရင် ပထမဆုံး ရပ်ပါ။ Apply လုံးဝ မလုပ်ပါနဲ့။ ဘာကြောင့် destroy ပေါ်လဲဆိုတဲ့ အကြောင်းရင်းကို ရှာပါ — resource address ပြောင်းတာလား၊ module version ပြောင်းတာလား၊ attribute တစ်ခုက force-new ဖြစ်စေတာလား။",
+     "ဒုတိယ၊ state ကို backup ယူပါ။ State surgery (state mv၊ import၊ rm) လုပ်ရင် အမှားဖြစ်နိုင်လို့ မလုပ်ခင် state copy သိမ်းထားတာ အသက်ကယ်နိုင်တယ်။ Remote state မှာ versioning ရှိရင် ဒါက ပိုလွယ်တယ်။",
+     "တတိယ၊ ပြောင်းလဲမှုကို အဆင့်ခွဲပါ — module pin လုပ်တာ၊ import လုပ်တာ၊ drift ပြင်တာ တစ်ခုချင်းစီ သီးခြား plan/apply လုပ်ပါ။ အကုန် တစ်ခါတည်း လုပ်ရင် ဘာက ဘာဖြစ်စေလဲ ခွဲမရတော့ဘူး။"
+    ]
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Study and Investigate",
+    [
+     "Module versioning mechanism ကို နားလည်ရမယ်။ Module source က Git repo ဆိုရင် ?ref=v1.2.0 လို tag ချိတ်မှ version က ပုံသေဖြစ်တယ်။ Pin မလုပ်ရင် terraform init တိုင်းမှာ အသစ်ဆုံး code ရပြီး သင်မသိလိုက်ဘဲ infrastructure ပြောင်းသွားနိုင်တယ်။ ဒါက dependency pinning principle ပါ — software library တွေမှာလည်း အတူတူပဲ။",
+     "Resource address နဲ့ state ရဲ့ ဆက်နွယ်မှုကိုလည်း သိရမယ်။ Terraform က resource ကို address (ဥပမာ module.server.aws_instance.web) နဲ့ မှတ်တယ်။ Label ပြောင်းရင် address ပြောင်းပြီး Terraform က အဟောင်းပျောက်၊ အသစ်ပေါ်တယ်လို့ ထင်တယ်။ moved block (သို့မဟုတ် terraform state mv) က 'ဒါက အရင်ဟာပဲ၊ နာမည်ပဲ ပြောင်းတာ' လို့ ပြောပြပေးတယ်။",
+     "Import mechanism — terraform import (သို့မဟုတ် import block) က existing resource ရဲ့ ID ကို state ထဲ ထည့်ပေးတယ်။ ပြီးရင် code ကို reality နဲ့ ကိုက်အောင် ရေးပြီး plan မှာ no changes ဖြစ်အောင် ညှိရတယ်။ Import က resource ကို မဆောက်ဘူး၊ မှတ်တမ်းထဲ ထည့်ပေးတာပဲ။",
+     "Drift detection — ပုံမှန် plan run ပြီး (ဥပမာ နေ့တိုင်း CI မှာ) code နဲ့ reality ကွဲမကွဲ စစ်တာပါ။ Drift တွေ့ရင် မေးခွန်းက 'code က မှန်လား၊ reality က မှန်လား' ဆိုတာပဲ။ အဖြေပေါ် မူတည်ပြီး code ပြင်မလား၊ apply လုပ်ပြီး reality ကို code အတိုင်း ပြန်ထားမလား ဆုံးဖြတ်ရတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Evaluate the Options",
+    [
+     "Option A — Destroy/add plan ကို apply လုပ်လိုက်တာ။ Server အသစ်တွေ ရမယ်၊ ဒါပေမယ့် downtime ဖြစ်မယ်၊ IP ပြောင်းမယ်၊ data ပျောက်နိုင်တယ်။ နာမည်ပြောင်းတာလေးအတွက် ဒီလောက် အန္တရာယ် မတန်ဘူး။",
+     "Option B — moved block သုံးပြီး address ပြောင်းတာကို Terraform ကို အသိပေးတာ။ Plan မှာ destroy မပါတော့ဘဲ rename သက်သက် ဖြစ်သွားတယ်။ အန္တရာယ် အနည်းဆုံး၊ ဒါပေမယ့် moved block ကို ဘယ်အချိန်မှာ ဖယ်ရမလဲ သိရမယ် (apply ပြီးရင် ဖယ်လို့ရတယ်)။",
+     "Option C — Module ပြောင်းလဲမှုကို revert လုပ်ပြီး အဟောင်းအတိုင်း ပြန်ထားတာ။ အမြန်ဆုံး တည်ငြိမ်မှု ရတယ်၊ ဒါပေမယ့် ပြဿနာကို နောက်ရွှေ့တာပဲ ဖြစ်ပြီး version pin မလုပ်တဲ့ အရင်းခံ ပြဿနာ ကျန်နေတယ်။ ရေတိုအတွက် C၊ ရေရှည်အတွက် B + pinning က မှန်တဲ့ ပေါင်းစပ်မှုပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "The Solution",
+    [
+     "အရင်ဆုံး module version ကို လက်ရှိ prod သုံးနေတဲ့ version အတိုင်း pin လုပ်လိုက်တယ် — ဒါမှ prod က မမျှော်လင့်ဘဲ မပြောင်းတော့ဘူး။ ပြီးမှ moved block ထည့်ပြီး dev မှာ စမ်းတယ်၊ plan မှာ destroy မပါတာ သေချာမှ staging၊ ပြီးမှ prod ကို အဆင့်ဆင့် သွားတယ်။",
+     "Console က ဆောက်ထားတဲ့ database ကို import block နဲ့ ထည့်တယ်။ Code ကို reality နဲ့ တစ်ထပ်တည်း ကိုက်အောင် ရေးပြီး plan 'no changes' ဖြစ်မှ commit လုပ်တယ်။ ဒီနည်းနဲ့ လက်နဲ့ ဆောက်ထားတာတွေကို တဖြည်းဖြည်း code ထဲ သွင်းသွားနိုင်တယ်။",
+     "Drift အတွက် နေ့တိုင်း CI မှာ plan run ပြီး diff ပေါ်ရင် alert ပေးတဲ့ စနစ် ထားတယ်။ Server size တိုးထားတာက တကယ် လိုအပ်လို့ ဆိုရင် code ကို update လုပ်ပြီး မှတ်တမ်းတင်တယ် — reality ကို code ထဲ ပြန်ထည့်တာပါ။ လက်နဲ့ ပြင်တာကို တားမြစ်တာထက် မြင်ရအောင်လုပ်ပြီး မှတ်တမ်းတင်တာက လက်တွေ့ကျတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "Why This Solution",
+    [
+     "Version pinning ရဲ့ တန်ဖိုးက predictability ပါ။ Pin လုပ်ထားရင် upgrade က တမင် လုပ်တဲ့ ဆုံးဖြတ်ချက် ဖြစ်ပြီး dev မှာ အရင် စမ်းနိုင်တယ်။ Pin မလုပ်ရင် upgrade က သင့်ကို လာလုပ်တာ ဖြစ်ပြီး prod မှာ ပထမဆုံး သိရနိုင်တယ်။ ကုန်ကျစရိတ်က tag ချိတ်ရတဲ့ မိနစ်အနည်းငယ်ပဲ။",
+     "Import ကို 'no changes plan' အထိ ညှိတာက အရေးကြီးတယ်။ Import လုပ်ပြီးချင်း plan မှာ diff တွေ ပေါ်နေရင် apply လုပ်လိုက်တာနဲ့ production resource ကို မမျှော်လင့်ဘဲ ပြောင်းမိမယ်။ No-changes ဖြစ်မှ code က reality ကို မှန်မှန်ကန်ကန် ဖော်ပြတယ်လို့ သေချာတယ်။",
+     "State surgery ရဲ့ failure mode က state ပျက်သွားတာပါ။ ဒါကြောင့် မလုပ်ခင် backup၊ dev မှာ အရင် စမ်းတာ၊ တစ်ဆင့်ချင်း လုပ်တာတွေက မဖြစ်မနေ လိုတယ်။ State ကို လက်နဲ့ JSON ပြင်တာမျိုး လုံးဝ မလုပ်ပါနဲ့ — terraform state command တွေကိုပဲ သုံးပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root Cause and Lessons",
+    [
+     "Root cause သုံးခုရှိတယ် — (၁) module version pin မလုပ်တာ၊ (၂) resource rename ရဲ့ state အကျိုးဆက်ကို မသိတာ၊ (၃) console ကနေ လက်နဲ့ ပြင်တာကို မှတ်တမ်း မတင်တာ။ သုံးခုလုံးက 'code က အမှန်တရား တစ်ခုတည်း ဖြစ်ရမယ်' ဆိုတဲ့ principle ကို ချိုးဖောက်တာပါ။",
+     "သင်ခန်းစာများ — dependency တိုင်းကို pin လုပ်ပါ။ Rename လုပ်ရင် moved block စဉ်းစားပါ။ Existing resource ကို import လုပ်ပြီး code ထဲ သွင်းပါ။ Drift ကို ပုံမှန် စစ်ပါ။ ပြီးတော့ plan မှာ destroy ပေါ်လာရင် အမြဲ ရပ်ပြီး အကြောင်းရင်း ရှာပါ — destroy က အမြဲတမ်း မေးခွန်းထုတ်ရမယ့် အရာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "What Would Harry Ask?",
+    [
+     "Module version pin မလုပ်ထားရင် dev မှာ စမ်းတာက prod ကို ဘာအာမခံချက် ပေးလဲ — environment တွေ version မတူရင် testing က အဓိပ္ပာယ် မရှိတော့တာကို မေးတာပါ။",
+     "Resource နာမည်ပြောင်းတာက ဘာကြောင့် server ပျက်ဖို့ ဖြစ်သွားလဲ၊ mechanism ကို ရှင်းပြပါ — address နဲ့ state ဆက်နွယ်မှုကို နားလည်မှု စစ်တာပါ။",
+     "Import လုပ်ပြီးရင် plan က no changes မဖြစ်ရင် ဘာအန္တရာယ် ရှိလဲ — code နဲ့ reality မကိုက်တာရဲ့ အကျိုးဆက်ကို မေးတာပါ။",
+     "Drift တွေ့ရင် code ကို ပြင်မလား reality ကို ပြင်မလား ဘယ်လို ဆုံးဖြတ်မလဲ — principle အခြေခံ ဆုံးဖြတ်ချက်ကို စစ်တာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "In Your World",
+    [
+     "William ရဲ့ VPN infrastructure ကြီးလာရင် server module တစ်ခုရေးပြီး Singapore၊ နောက်ထပ် region တွေမှာ reuse လုပ်နိုင်တယ်။ Module ကို pin လုပ်ထားမှ region တစ်ခုမှာ စမ်းပြီး ကျန်တဲ့ region တွေကို ယုံကြည်စိတ်ချစွာ deploy လုပ်နိုင်မယ်။",
+     "လက်ရှိ လက်နဲ့ ဆောက်ထားတဲ့ Singapore VPS ကို Terraform ထဲ သွင်းချင်ရင် import က နည်းလမ်းပါ — VPS ကို ဖျက်ပြီး ပြန်ဆောက်စရာ မလိုဘူး၊ import လုပ်ပြီး code ကို reality နဲ့ ကိုက်အောင် ညှိရုံပဲ။ User တွေ ထိခိုက်မှု မရှိဘဲ IaC ထဲ ဝင်သွားမယ်။"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Module pinning",
+   "question": "Module version pin လုပ်ရတဲ့ အဓိက အကြောင်းရင်းက?",
+   "options": [
+    "အခမဲ့ ရအောင်",
+    "Code တိုအောင်",
+    "Download မြန်အောင်",
+    "Upgrade ကို တမင် ဆုံးဖြတ်ချက်ဖြစ်အောင်နဲ့ environment တွေ တူညီအောင်"
+   ],
+   "answer": 3,
+   "explain": "Pin မလုပ်ရင် init တိုင်း အသစ်ရပြီး prod မမျှော်လင့်ဘဲ ပြောင်းနိုင်ပါတယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Resource address",
+   "question": "Resource label ပြောင်းရင် Terraform က ဘာထင်လဲ?",
+   "options": [
+    "အဟောင်း ပျောက်ပြီး အသစ် ပေါ်တယ်လို့ ထင်တယ်",
+    "နာမည်ပဲ ပြောင်းတယ်လို့ သိတယ်",
+    "Error တက်တယ်",
+    "ဘာမှ မဖြစ်ဘူး"
+   ],
+   "answer": 0,
+   "explain": "Address ပြောင်းတော့ destroy+add plan ပေါ်ပါတယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "moved block",
+   "question": "moved block ရဲ့ အလုပ်က?",
+   "options": [
+    "Address ပြောင်းတာကို Terraform ကို အသိပေးပြီး destroy မဖြစ်အောင် လုပ်တာ",
+    "Code ကို Git ထဲ ရွှေ့တာ",
+    "State file ကို ရွှေ့တာ",
+    "Server ကို region ပြောင်းတာ"
+   ],
+   "answer": 0,
+   "explain": "Rename ကို rename အဖြစ်ပဲ မြင်အောင် လုပ်ပေးပါတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Import purpose",
+   "question": "terraform import က ဘာလုပ်လဲ?",
+   "options": [
+    "Existing resource ကို state ထဲ ထည့်ပေးတာ",
+    "Resource အသစ် ဆောက်တာ",
+    "Code download လုပ်တာ",
+    "Module install လုပ်တာ"
+   ],
+   "answer": 0,
+   "explain": "Import က မှတ်တမ်းထဲ ထည့်တာပဲ၊ resource မဆောက်ပါ။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Import safety",
+   "question": "Import ပြီးရင် plan က ဘာဖြစ်သင့်လဲ?",
+   "options": [
+    "Add အများကြီး ပေါ်သင့်တယ်",
+    "Destroy ပေါ်သင့်တယ်",
+    "Error ဖြစ်သင့်တယ်",
+    "No changes ဖြစ်သင့်တယ်"
+   ],
+   "answer": 3,
+   "explain": "No changes မှ code က reality ကို မှန်ကန်စွာ ဖော်ပြတာ သေချာပါတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Drift definition",
+   "question": "Drift ဆိုတာ?",
+   "options": [
+    "Bill တက်တာ",
+    "Actual state က code/state နဲ့ ကွဲသွားတာ (လက်နဲ့ ပြင်တာကြောင့်)",
+    "Code version ဟောင်းတာ",
+    "Server နှေးတာ"
+   ],
+   "answer": 1,
+   "explain": "Console က ပြင်လိုက်ရင် drift ဖြစ်ပါတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Drift detection",
+   "question": "Drift ကို ဘယ်လို ရှာမလဲ?",
+   "options": [
+    "ပုံမှန် terraform plan run ပြီး diff ကြည့်တာ",
+    "Server restart လုပ်တာ",
+    "User မေးတာ",
+    "Log ကြည့်တာ သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "Plan diff က drift ကို ပြပါတယ်။ CI မှာ နေ့တိုင်း run နိုင်ပါတယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Variables",
+   "question": "Variable သုံးရတဲ့ အကြောင်းရင်းက?",
+   "options": [
+    "Secret သိမ်းဖို့",
+    "Code ရှုပ်အောင်",
+    "Speed အတွက်",
+    "Environment အလိုက် တန်ဖိုး ခွဲနိုင်ပြီး module reuse လုပ်နိုင်အောင်"
+   ],
+   "answer": 3,
+   "explain": "Dev မှာ server သေး၊ prod မှာ server ကြီး စသဖြင့် ခွဲနိုင်ပါတယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Module reuse",
+   "question": "Module ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server တစ်လုံး",
+    "ထပ်ခါသုံးတဲ့ resource ပုံစံကို ထုပ်ပိုးထားတာ",
+    "Git branch",
+    "Cloud account"
+   ],
+   "answer": 1,
+   "explain": "Module က reusable pattern ပါ။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "State surgery safety",
+   "question": "State surgery မလုပ်ခင် အရင် လုပ်ရမှာက?",
+   "options": [
+    "Apply လုပ်တာ",
+    "Code ဖျက်တာ",
+    "State backup ယူတာ",
+    "Server ပိတ်တာ"
+   ],
+   "answer": 2,
+   "explain": "အမှားဖြစ်ရင် backup က ကယ်နိုင်ပါတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Force-new attribute",
+   "question": "Attribute တစ်ခု ပြောင်းလိုက်လို့ destroy+add ပေါ်ရင် အကြောင်းရင်းက?",
+   "options": [
+    "အဲဒီ attribute က force-new ဖြစ်လို့ resource အစားထိုးရတာ",
+    "Network ပြဿနာ",
+    "State ပျက်တာ",
+    "Terraform bug"
+   ],
+   "answer": 0,
+   "explain": "ဥပမာ image/AMI ပြောင်းရင် server အသစ် ဆောက်ရတတ်ပါတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Environment promotion",
+   "question": "Module upgrade ကို ဘယ်လို လုပ်သင့်လဲ?",
+   "options": [
+    "Dev → staging → prod အဆင့်ဆင့်၊ plan စစ်ပြီးမှ",
+    "အကုန် တစ်ပြိုင်နက်",
+    "Plan မစစ်ဘဲ",
+    "Prod အရင်"
+   ],
+   "answer": 0,
+   "explain": "အဆင့်ဆင့် သွားမှ ပြဿနာကို dev မှာ ဖမ်းမိပါတယ်။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Console changes",
+   "question": "Console ကနေ လက်နဲ့ ပြင်တာရဲ့ ပြဿနာက?",
+   "options": [
+    "Code ထဲ မပါတော့ နောက် apply မှာ ပြန်ပြောင်းသွားနိုင်ပြီး မှတ်တမ်း မရှိတာ",
+    "အခမဲ့ မဟုတ်တာ",
+    "Console နှေးတာ",
+    "Login လိုတာ"
+   ],
+   "answer": 0,
+   "explain": "Drift နဲ့ မှတ်တမ်းမရှိတာက အဓိက ပြဿနာပါ။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Remote state versioning",
+   "question": "State versioning ရှိရင် ဘာအကျိုးရှိလဲ?",
+   "options": [
+    "Code တိုတယ်",
+    "State ပျက်ရင် အရင် version ပြန်ယူလို့ရတယ်",
+    "Bill လျော့တယ်",
+    "Speed မြန်တယ်"
+   ],
+   "answer": 1,
+   "explain": "Version history က state အတွက် backup ပါ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "terraform state mv",
+   "question": "terraform state mv က ဘာအတွက် သုံးလဲ?",
+   "options": [
+    "File ရွှေ့ဖို့",
+    "Server ရွှေ့ဖို့",
+    "Resource address ပြောင်းတာကို state ထဲ မှတ်ပေးဖို့",
+    "Module download ဖို့"
+   ],
+   "answer": 2,
+   "explain": "moved block ရဲ့ command-line နည်းလမ်းပါ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Pinning format",
+   "question": "Git module ကို pin လုပ်တဲ့ ပုံစံက?",
+   "options": [
+    "source မှာ ?ref=v1.2.0 လို tag ချိတ်တာ",
+    "Comment ရေးတာ",
+    "File name ပြောင်းတာ",
+    "Branch ဖျက်တာ"
+   ],
+   "answer": 0,
+   "explain": "Ref က version ကို ပုံသေ ဖြစ်စေပါတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Diagnosis destroy plan",
+   "question": "Plan မှာ မမျှော်လင့်ဘဲ destroy 8 ခု ပေါ်လာရင် ပထမ လုပ်ရမှာက?",
+   "options": [
+    "Code revert သက်သက်",
+    "ရပ်ပြီး အကြောင်းရင်း ရှာတာ (address/version/attribute)",
+    "Apply လုပ်တာ",
+    "State ဖျက်တာ"
+   ],
+   "answer": 1,
+   "explain": "Destroy ပေါ်ရင် အမြဲ ရပ်ပြီး စစ်ရပါတယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "tf",
+   "topic": "True/False import",
+   "question": "Import လုပ်တာက resource ကို အသစ်ဆောက်ပေးတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "Import က state ထဲ မှတ်ပေးတာပဲ၊ resource က ရှိနေပြီးသားပါ။"
+  },
+  {
+   "id": "q19",
+   "type": "tf",
+   "topic": "True/False drift",
+   "question": "Drift တွေ့ရင် အမြဲ apply လုပ်ပြီး reality ကို code အတိုင်း ပြန်ထားရမယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "လက်နဲ့ ပြင်တာက တကယ် လိုအပ်တာဆိုရင် code ကို update လုပ်ရပါတယ်။ ဘယ်ဟာ မှန်လဲ ဆုံးဖြတ်ရတာပါ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Single source of truth",
+   "question": "'Code က အမှန်တရား တစ်ခုတည်း' ဆိုတဲ့ principle က ဘာကို ဆိုလိုလဲ?",
+   "options": [
+    "Infrastructure အခြေအနေကို code ကနေပဲ သိနိုင်ပြီး ပြန်ဆောက်နိုင်တာ",
+    "Code က အမြဲ မှန်တာ",
+    "Git က အကောင်းဆုံး",
+    "Console မသုံးရတာ သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "Code ကနေ ပြန်ဆောက်နိုင်မှ IaC ရဲ့ တန်ဖိုး ရပါတယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Number estimate",
+   "question": "Module pin မလုပ်လို့ prod server 8 လုံး အစားထိုးရရင် downtime ခန့်မှန်း ဘယ်လောက် ဖြစ်နိုင်လဲ?",
+   "options": [
+    "စက္ကန့်ပိုင်း",
+    "လုံးဝ downtime မရှိ",
+    "တစ်နှစ်",
+    "မိနစ်ဆယ်ချီကနေ နာရီချီ၊ IP/data ပြဿနာပါ ပါနိုင်တယ်"
+   ],
+   "answer": 3,
+   "explain": "Server အသစ်ဆောက်၊ data ရွှေ့၊ DNS ပြောင်း — အချိန်နဲ့ အန္တရာယ် ကြီးပါတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "State rm",
+   "question": "terraform state rm က ဘာလုပ်လဲ?",
+   "options": [
+    "Code ဖျက်တယ်",
+    "Module ဖယ်တယ်",
+    "Resource ကို state ကနေ ဖယ်တယ်၊ cloud ပေါ်က resource ကို မဖျက်ဘူး",
+    "Resource ကို cloud က ဖျက်တယ်"
+   ],
+   "answer": 2,
+   "explain": "State ကနေ ဖယ်တာနဲ့ တကယ် ဖျက်တာ မတူပါ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Outputs",
+   "question": "Module output က ဘာအတွက် သုံးလဲ?",
+   "options": [
+    "Log ထုတ်ဖို့",
+    "Module ထဲက တန်ဖိုး (IP, ID) ကို အပြင်က သုံးနိုင်အောင် ထုတ်ပေးတာ",
+    "Error ပြဖို့",
+    "Bill ပြဖို့"
+   ],
+   "answer": 1,
+   "explain": "Output က module ရဲ့ return value လိုပါ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Locking recap",
+   "question": "နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်ရင် locking မရှိရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး",
+    "ပိုမြန်တယ်",
+    "Server နှစ်ဆ ဖြစ်တယ်",
+    "State ရေးတာ ထပ်ပြီး ပျက်သွားနိုင်တယ်"
+   ],
+   "answer": 3,
+   "explain": "Lock က concurrent write ကို ကာကွယ်ပါတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "သင့် Singapore VPS ကို Terraform ထဲ import လုပ်မယ်ဆိုရင် အဆင့်ဆင့် အစီအစဉ်ကို ရေးပါ — ဘာတွေ စစ်မလဲ၊ plan က ဘာဖြစ်ရမလဲ?",
+   "prompt": "Case Week 26 Q1: Importing the Singapore VPS — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Module version pin မလုပ်တဲ့ အန္တရာယ်ကို သင့် VPN server တွေ ဥပမာနဲ့ ရှင်းပြပါ။",
+   "prompt": "Case Week 26 Q2: Module pinning risk — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Drift တွေ့တဲ့အခါ code ပြင်မလား reality ပြင်မလား ဆုံးဖြတ်ဖို့ စံနှုန်းတွေ ရေးပါ။",
+   "prompt": "Case Week 26 Q3: Drift decision criteria — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

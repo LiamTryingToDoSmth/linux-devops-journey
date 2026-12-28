@@ -1,0 +1,439 @@
+{
+  "week": 5,
+  "title": "CPU at 100% on a Small VPS",
+  "subtitle": "Server နှေးသွားတယ်၊ CPU ပြည့်နေတယ် — ဘယ် process က စားနေတာလဲ",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario",
+  "sourceUrl": "https://linuxtastic.com/learn/processes-and-memory/",
+  "complexity": "Medium",
+  "summary": "1 vCPU, 1 GB RAM ရှိတဲ့ VPS တစ်လုံးမှာ ညပိုင်း CPU ၁၀၀% ဖြစ်ပြီး VPN user တွေ နှေးတယ်လို့ တိုင်လာတယ်။ top နဲ့ ကြည့်တော့ load average က 8.0 ဖြစ်နေပြီး process တစ်ခုက CPU အားလုံး စားနေတယ်၊ zombie process တွေလည်း စုနေတယ်။ ဒီ case က process, PID, load average, signal တွေရဲ့ mechanism ကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "ည ၉ နာရီမှာ user တွေ 'VPN နှေးတယ်' လို့ တိုင်လာတယ်။ William က SSH ဝင်တာ ကိုယ်တိုင်က နှေးနေတယ် — command ရိုက်ပြီး အဖြေ ပြန်လာဖို့ စက္ကန့်တွေ ကြာတယ်။ uptime ကြည့်တော့ load average: 8.02, 7.45, 5.10 လို့ ပြတယ်။ Server က 1 vCPU ပဲ ရှိတယ်။ Load 8 ဆိုတာ core တစ်ခုအတွက် process ၈ ခုခန့် run ဖို့ တန်းစီနေတယ်လို့ ဆိုလိုတယ် — ဒါကြောင့် အရာအားလုံး နှေးနေတာပါ။",
+        "top ဖွင့်ကြည့်တော့ python3 process တစ်ခုက %CPU 99% စားနေတယ်။ အဲဒါက မနေ့က စမ်းရေးထားတဲ့ log analysis script ပါ — while loop ထဲမှာ sleep မပါဘဲ file ကို ဆက်တိုက် ဖတ်နေတဲ့ bug ရှိတယ်။ ဒါ့အပြင် ps aux မှာ <defunct> လို့ ပြတဲ့ zombie process ၄၀ ခန့် ရှိတယ်။ Zombie က CPU မစားဘူး — ပြီးသွားတဲ့ process ရဲ့ exit code ကို parent က လာမယူသေးလို့ table entry ကျန်နေတာပါ။ ဒါပေမယ့် zombie များတာက parent process မှာ bug ရှိတယ်ဆိုတဲ့ လက္ခဏာပါ။",
+        "Mechanism ကို နားလည်ရမယ်။ Program က disk ပေါ်က file၊ run လိုက်ရင် process ဖြစ်ပြီး PID နံပါတ် ရတယ်။ Linux က fork (process ကို ပွားတာ) နဲ့ exec (program အသစ် လဲတာ) နဲ့ process အသစ်တွေ ဆောက်တယ်။ Process state တွေ ရှိတယ် — R (running/runnable), S (sleeping, I/O စောင့်နေ), D (uninterruptible sleep, disk စောင့်နေ), Z (zombie), T (stopped)။ Load average က R နဲ့ D state မှာရှိတဲ့ process အရေအတွက်ရဲ့ ပျမ်းမျှပါ — ရာခိုင်နှုန်း မဟုတ်ဘူး။ ဒါကြောင့် load ကို core အရေအတွက်နဲ့ နှိုင်းမှ အဓိပ္ပာယ် ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "21:05 — User တွေ VPN နှေးတယ်လို့ တိုင်တယ်။ SSH ကိုယ်တိုင် နှေးနေတယ်။",
+        "21:08 — uptime: load average 8.02, 7.45, 5.10။ nproc က 1 ပြတယ် — core တစ်ခုမှာ load 8 ဆိုတာ အရမ်း များတယ်။",
+        "21:10 — top မှာ python3 script တစ်ခု %CPU 99% စားနေတာ တွေ့တယ်။ ps aux မှာ zombie ၄၀ ခန့် တွေ့တယ်။",
+        "21:12 — Script ရဲ့ PID ကို kill (SIGTERM) ပို့တယ်။ Process က သန့်သန့်ရှင်းရှင်း ရပ်သွားတယ်။ Load က တဖြည်းဖြည်း ကျလာတယ်။",
+        "21:20 — Load က 0.3 ကို ကျပြီး VPN ပုံမှန် ပြန်ဖြစ်တယ်။ Zombie တွေရဲ့ parent ကို စစ်တော့ script ကိုယ်တိုင်က parent ဖြစ်နေလို့ script ရပ်တာနဲ့ zombie တွေ ရှင်းသွားတယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး load ကို core နဲ့ နှိုင်းပါ။ nproc နဲ့ core သိပြီး uptime ရဲ့ load သုံးခု (1, 5, 15 မိနစ် ပျမ်းမျှ) ကို ကြည့်ပါ။ Load က တက်နေတာလား ကျလာတာလား — ပထမ ကိန်း ကြီးရင် တက်နေတယ်၊ သေးရင် ကျလာနေတယ်။ 1 core မှာ load 1.0 က ပြည့်နေတာ၊ 8.0 က တန်းရှည်နေတာ။ 4 core မှာ load 4.0 က ပြည့်ရုံပဲ၊ အရေးမကြီးသေးဘူး။",
+        "ဒုတိယက top/htop ရဲ့ header ကို ဖတ်ပါ။ %Cpu(s) မှာ us (user code), sy (kernel), wa (I/O wait), st (steal — hypervisor က CPU ပြန်ယူတာ), id (idle) ရှိတယ်။ us မြင့်ရင် app code စားနေတာ၊ wa မြင့်ရင် disk နှေးတာ၊ st မြင့်ရင် VPS provider ရဲ့ တခြား customer နဲ့ CPU လုနေရတာ (noisy neighbor)။ ဒီ case မှာ us က 99% — script code က စားနေတာ ရှင်းတယ်။",
+        "တတိယက process list ကို စီပြီး ကြည့်ပါ။ ps aux --sort=-%cpu | head က CPU အစားဆုံး process တွေကို ပြတယ်။ PID, user, %CPU, %MEM, command ကို ကြည့်ပြီး 'ဒါက ငါသိတဲ့ process လား၊ ဘယ်သူ စခဲ့တာလဲ၊ ဘယ်လောက် ကြာပြီလဲ' မေးပါ။ မသိတဲ့ process က CPU စားနေရင် crypto miner လို malware ဖြစ်နိုင်တယ် — ချက်ချင်း kill မလုပ်ခင် အချက်အလက် စုပါ (command line အပြည့်၊ network connection)၊ ဒါပေမယ့် user ထိခိုက်နေရင် ရပ်တာက ပထမပါ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Signal mechanism ကို နားလည်ရမယ်။ kill command က နာမည်နဲ့ မလိုက်ဘူး — signal ပို့တာပါ။ SIGTERM (15) က 'ကျေးဇူးပြုပြီး ရပ်ပါ' လို့ ပြောတာ — process က ကိုင်တွယ်ပြီး သန့်ရှင်းစွာ ပိတ်နိုင်တယ် (file ပိတ်၊ connection ပိတ်)။ SIGKILL (9) က kernel က process ကို ချက်ချင်း သတ်ပစ်တာ — process က ဘာမှ ပြင်ဆင်ခွင့် မရဘူး၊ data ပျက်နိုင်တယ်။ ဒါကြောင့် အစဉ်က SIGTERM အရင်၊ စောင့်ကြည့်၊ မရပ်မှ SIGKILL ပါ။ D state မှာရှိတဲ့ process က SIGKILL တောင် မရဘူး — disk I/O ပြီးမှ ရပ်မယ်။",
+        "Zombie mechanism — child process ပြီးသွားရင် exit code ကို parent က wait() နဲ့ လာယူရတယ်။ Parent က မယူရင် child က zombie အဖြစ် ကျန်တယ်။ Zombie က RAM/CPU မစားဘူး၊ PID table entry ပဲ ယူတယ်။ အနည်းငယ်က ပြဿနာ မဟုတ်ဘူး၊ ထောင်ချီရင် PID ကုန်သွားနိုင်ပြီး parent bug ကို ပြတယ်။ Zombie ကို kill လုပ်လို့ မရဘူး — သေပြီးသားပါ။ Parent ကို ပြင်တာ/restart လုပ်တာက ဖြေရှင်းနည်းပါ။ Parent သေသွားရင် zombie ကို PID 1 (systemd) က မွေးစားပြီး ရှင်းပေးတယ်။",
+        "Fork bomb pattern ကိုလည်း သိထားရမယ် — process က ကိုယ့်ကိုယ်ကို အဆုံးမရှိ ပွားတဲ့ code ပါ။ စက္ကန့်ပိုင်းအတွင်း process ထောင်ချီ ဖြစ်ပြီး server က တုံ့ပြန်မှု မရှိတော့ဘူး။ Lab မှာ စမ်းကြည့်လို့ရပေမယ့် production မှာ လုံးဝ မစမ်းပါနဲ့။ ကာကွယ်မှုက user တစ်ယောက်ရဲ့ process အရေအတွက်ကို ကန့်သတ်တာ (ulimit -u, systemd TasksMax) ပါ။ ဒီ case ရဲ့ script က fork bomb မဟုတ်ဘူး — loop bug ပါ၊ ဒါပေမယ့် ရလဒ်က ဆင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option ၁ — Process ကို SIGTERM နဲ့ ရပ်တာ။ အမြန်ဆုံး၊ user ထိခိုက်မှု ချက်ချင်း ရပ်တယ်။ အားနည်းချက်က script က ဘာလုပ်နေခဲ့လဲ၊ data ပျက်လား စစ်ရဦးမယ်။ ဒီ case မှာ script က log ဖတ်ရုံပဲမို့ ဘေးကင်းတယ်။",
+        "Option ၂ — renice နဲ့ priority လျှော့တာ။ Process ကို မသတ်ဘဲ CPU နည်းနည်း ပေးတာ။ Script က အရေးကြီး အလုပ် လုပ်နေရင် ဒါက ကောင်းတယ် — ဒါပေမယ့် bug ရှိတဲ့ script အတွက် အချိန် ဖြုန်းတာပဲ ဖြစ်မယ်။ Nice value က -20 (အရေးအကြီးဆုံး) ကနေ 19 (အနည်းဆုံး) အထိ ရှိတယ်။",
+        "Option ၃ — Server ကို upgrade လုပ်တာ (CPU တိုး)။ 1 vCPU ကနေ 2 vCPU ဆိုရင် စျေး နှစ်ဆ ခန့် တက်မယ်။ ဒါပေမယ့် bug ရှိတဲ့ loop က core ဘယ်နှစ်ခု ရှိရှိ စားပစ်မှာပဲ — 2 core မှာ load 8 က ဆက်ရှိနေဦးမယ်။ Hardware တိုးတာက bug ကို မပြင်ဘူး။ ကိန်းနဲ့ ချရင် script ပြင်တာက အခမဲ့၊ upgrade က လစဉ် စျေးပါ။",
+        "Option ၄ — Resource limit ထားတာ။ systemd service ဆိုရင် CPUQuota, MemoryMax, TasksMax ထားလို့ရတယ် — script တစ်ခု runaway ဖြစ်ရင်တောင် server တစ်ခုလုံး မကျဘူး။ ဒါက ရေရှည် ကာကွယ်မှုပါ။ Trade-off က limit တင်းကျပ်လွန်းရင် မှန်တဲ့ အလုပ်ပါ နှေးသွားနိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အရေးပေါ် solution က script ကို SIGTERM ပို့ပြီး ရပ်တာပါ။ Load က မိနစ်ပိုင်းအတွင်း ပုံမှန် ပြန်ဖြစ်ပြီး VPN ပြန်ကောင်းလာတယ်။ Zombie တွေက parent (script) ရပ်တာနဲ့ ရှင်းသွားတယ်။",
+        "အကြောင်းရင်း ပြင်တာက script ထဲက loop မှာ sleep ထည့်တာ ဒါမှမဟုတ် file ကို တစ်ခါပဲ ဖတ်အောင် ပြင်တာပါ။ ပြီးတော့ script ကို lab မှာ အရင် စမ်းပြီးမှ production မှာ run တဲ့ အလေ့အကျင့် — Week 1 သင်ခန်းစာ ပြန်လာတယ်။ Production မှာ စမ်းရေးထားတဲ့ script ကို run တာက lab/production မခွဲတာပါ။",
+        "ရေရှည် ကာကွယ်မှုက — CPU/load alert ထားတာ (load က core ထက် ကျော်ပြီး ၅ မိနစ် ဆက်ဖြစ်ရင် alert)၊ script တွေကို systemd service အဖြစ် resource limit နဲ့ run တာ၊ ပြီးတော့ top/ps ကို လက်မြန်အောင် လေ့ကျင့်ထားတာပါ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းဂဏန်းနဲ့ ကြည့်ရင် 1 vCPU server က အရမ်း သေးတယ်။ VPN traffic ကိုယ်တိုင်က CPU သုံးတယ် — encryption က CPU စားတယ်။ Script တစ်ခုက 99% စားလိုက်ရင် VPN အတွက် 1% ပဲ ကျန်တယ်။ Load 8 ဆိုတာ တောင်းဆိုမှုက supply ရဲ့ ၈ ဆ ဖြစ်နေတာ — queue ကြာချိန်က ၈ ဆ ခန့် တက်သွားတယ်။ ဒါကြောင့် user တွေ နှေးတယ်လို့ ခံစားရတာပါ။",
+        "SIGTERM vs SIGKILL trade-off — SIGTERM က စက္ကန့်အနည်းငယ် စောင့်ရပေမယ့် data ဘေးကင်းတယ်။ SIGKILL က ချက်ချင်း ရပ်ပေမယ့် file ရေးနေရင် ပျက်နိုင်တယ်၊ database ဆိုရင် recovery လိုနိုင်တယ်။ အစဉ်က အမြဲ နူးညံ့တာကနေ ကြမ်းတာဆီ သွားရတယ်။ ဒါက Week 2 ရဲ့ reopen vs restart နဲ့ principle အတူတူပဲ — အနည်းဆုံး ထိခိုက်တဲ့ နည်းကို အရင် သုံးပါ။",
+        "Failure mode တွေလည်း စဉ်းစားရမယ်။ Process ကို kill လုပ်လိုက်ပေမယ့် systemd က Restart=always နဲ့ ပြန်ဖွင့်ပေးနေရင် ပြဿနာ ပြန်လာမယ် (Week 6)။ Script က cron ကနေ ၅ မိနစ်တစ်ခါ ပြန် run နေရင်လည်း အတူတူပဲ။ ဒါကြောင့် process ကို ရပ်ရုံနဲ့ မပြီးဘူး — ဘယ်သူက စခဲ့တာလဲ (parent, cron, systemd) ဆိုတာ ရှာရမယ်။ ps -o ppid= -p <PID> က parent ကို ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က script bug တစ်ခုတည်း မဟုတ်ဘူး — စမ်းမထားတဲ့ script ကို production မှာ run တာ၊ resource limit မရှိတာ၊ CPU alert မရှိတာတွေ ပေါင်းသွားတာပါ။ User တိုင်မှ သိရတာက monitoring အားနည်းချက်ပါ။",
+        "သင်ခန်းစာ — load ကို core နဲ့ နှိုင်းပါ၊ top header ကို ဖတ်ပါ (us/wa/st ခွဲပါ)၊ SIGTERM ကနေ စပါ၊ zombie က parent bug ရဲ့ လက္ခဏာပါ၊ process ကို ရပ်ရုံနဲ့ မပြီးဘဲ ဘယ်သူ စခဲ့လဲ ရှာပါ။ ပြီးတော့ script အသစ်ကို lab မှာ အရင် စမ်းပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Load 8 ဆိုတာ ကောင်းတာလား ဆိုးတာလား — core ဘယ်နှစ်ခု ရှိလဲ မသိဘဲ ဖြေနိုင်လား?' — ကိန်းဂဏန်းက context မရှိရင် အဓိပ္ပာယ် မရှိဘူး။",
+        "'CPU စားနေတာ us လား wa လား st လား — တစ်ခုချင်းစီရဲ့ ဖြေရှင်းနည်း ဘာကွာလဲ?' — bottleneck ကို မှန်မှန် ခွဲခြားနိုင်မှ မှန်တဲ့ ပြင်နည်းရမယ်။",
+        "'Process ကို kill လုပ်ပြီးရင် ပြန်လာနိုင်လား — ဘယ်သူက ပြန်ဖွင့်ပေးမှာလဲ?' — parent/cron/systemd ကို စစ်တဲ့ အလေ့အကျင့်ပါ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Singapore VPS က သေးတဲ့ plan ဖြစ်နိုင်တယ် — CPU headroom နည်းတယ်။ Xray က encryption အတွက် CPU သုံးတော့ တခြား script တစ်ခုက CPU စားရင် VPN user အားလုံး ထိခိုက်တယ်။ Load alert နဲ့ resource limit က ဒီအန္တရာယ်ကို လျှော့ပေးတယ်။",
+        "School system မှာ report ထုတ်တဲ့ script က CPU စားရင် တခြား admin အလုပ်တွေ နှေးသွားနိုင်တယ်။ Principle အတူတူပဲ — အလုပ်ကြီးတွေကို အချိန်ခွဲပြီး run ပါ၊ resource limit ထားပါ၊ ပြီးတော့ စမ်းမထားတဲ့ code ကို production မှာ မ� run ပါနဲ့။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Process Basics",
+      "question": "Program နဲ့ process ကွာခြားချက်က?",
+      "options": [
+        "Program က disk ပေါ်က file၊ process က run နေတဲ့ instance နဲ့ PID ရှိတယ်",
+        "Process က file ဖြစ်တယ်",
+        "Program က PID ရှိတယ်",
+        "အတူတူပဲ"
+      ],
+      "answer": 0,
+      "explain": "Program တစ်ခုက process အများကြီး ဖြစ်နိုင်တယ် — တစ်ခုချင်းစီမှာ PID သီးခြား ရှိတယ်။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Load Average",
+      "question": "1 vCPU server မှာ load average 8.0 ဆိုတာ ဘာလဲ?",
+      "options": [
+        "User ၈ ယောက်",
+        "CPU 8% သုံးနေတယ်",
+        "Core တစ်ခုအတွက် process ၈ ခုခန့် တန်းစီနေတယ်",
+        "RAM 8 GB"
+      ],
+      "answer": 2,
+      "explain": "Load က ရာခိုင်နှုန်း မဟုတ်ဘူး — run ဖို့ စောင့်နေတဲ့ process အရေအတွက်ပါ။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Load Average",
+      "question": "4 core server မှာ load 4.0 ဆိုရင်?",
+      "options": [
+        "CPU 4%",
+        "အရေးကြီးတယ်",
+        "Core တွေ ပြည့်နေပေမယ့် တန်းမရှည်သေးဘူး — ပုံမှန် အလုပ်များတာ",
+        "Server ကျတော့မယ်"
+      ],
+      "answer": 2,
+      "explain": "Load ကို core နဲ့ နှိုင်းရတယ်။ 4/4 က ပြည့်ရုံပဲ။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "top Reading",
+      "question": "top မှာ wa မြင့်နေရင် bottleneck က ဘာလဲ?",
+      "options": [
+        "Disk I/O စောင့်နေတာ",
+        "CPU code",
+        "Network",
+        "RAM"
+      ],
+      "answer": 0,
+      "explain": "wa = I/O wait။ Disk နှေးတာ/ပြည့်တာကို ညွှန်းတယ်။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "top Reading",
+      "question": "st (steal) မြင့်နေရင် ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "User များ",
+        "Malware",
+        "Hypervisor က CPU ကို တခြား customer ဆီ ပေးနေတာ (noisy neighbor)",
+        "Disk ပျက်"
+      ],
+      "answer": 2,
+      "explain": "VPS မှာ physical CPU ကို မျှသုံးရတယ် — st မြင့်ရင် provider ဘက်က ပြဿနာပါ။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Signals",
+      "question": "SIGTERM နဲ့ SIGKILL ကွာခြားချက်က?",
+      "options": [
+        "အတူတူပဲ",
+        "SIGTERM က ပိုမြန်တယ်",
+        "SIGTERM က သန့်ရှင်းစွာ ရပ်ခွင့်ပေးတယ်၊ SIGKILL က kernel က ချက်ချင်း သတ်တယ်",
+        "SIGKILL က နူးညံ့တယ်"
+      ],
+      "answer": 2,
+      "explain": "အစဉ်က SIGTERM အရင်၊ မရပ်မှ SIGKILL ပါ။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Signals",
+      "question": "kill command က တကယ် လုပ်တာက?",
+      "options": [
+        "Process ကို အမြဲ သတ်တယ်",
+        "Server reboot",
+        "Signal ပို့တယ် — ရပ်တာ၊ ဆက်လုပ်တာ စသဖြင့် အမျိုးမျိုး ရှိနိုင်တယ်",
+        "File ဖျက်တယ်"
+      ],
+      "answer": 2,
+      "explain": "နာမည်က kill ဖြစ်ပေမယ့် signal ပို့တာပါ။ SIGSTOP, SIGCONT လည်း ရှိတယ်။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Zombie",
+      "question": "Zombie process က CPU/RAM စားလား?",
+      "options": [
+        "မစားဘူး — exit code စောင့်နေတဲ့ table entry ပဲ",
+        "အများကြီး စားတယ်",
+        "RAM ပဲ စားတယ်",
+        "CPU ပဲ စားတယ်"
+      ],
+      "answer": 0,
+      "explain": "Zombie က သေပြီးသား process ပါ။ Parent က wait() မလုပ်လို့ ကျန်နေတာ။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Zombie",
+      "question": "Zombie တွေကို ရှင်းတဲ့ နည်းက?",
+      "options": [
+        "Parent ကို ပြင်/restart လုပ် — ဒါမှမဟုတ် parent သေရင် PID 1 က ရှင်းပေးတယ်",
+        "Zombie ကို kill -9 လုပ်",
+        "ဘာမှ လုပ်မရဘူး",
+        "Server reboot ပဲ ရတယ်"
+      ],
+      "answer": 0,
+      "explain": "Zombie ကို kill လုပ်လို့ မရဘူး — သေပြီးသားပါ။ Parent က ဖြေရှင်းရမယ့် နေရာပါ။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Process States",
+      "question": "D state ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Deleted",
+        "Debug",
+        "Done",
+        "Uninterruptible sleep — disk I/O စောင့်နေပြီး kill တောင် မရဘူး"
+      ],
+      "answer": 3,
+      "explain": "D state process က I/O ပြီးမှ ရပ်မယ်။ များရင် storage ပြဿနာပါ။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "ps Command",
+      "question": "CPU အစားဆုံး process တွေ ကြည့်တဲ့ command က?",
+      "options": [
+        "ps aux --sort=-%cpu | head",
+        "df -h",
+        "ls -la",
+        "cat /proc/cpuinfo"
+      ],
+      "answer": 0,
+      "explain": "ps ကို %CPU နဲ့ စီပြီး head နဲ့ ထိပ်ဆုံး ကြည့်တာပါ။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Fork/Exec",
+      "question": "Linux က process အသစ် ဆောက်တဲ့ နည်းက?",
+      "options": [
+        "Compile",
+        "Fork (ပွား) ပြီးတော့ exec (program လဲ)",
+        "Download",
+        "Copy-paste"
+      ],
+      "answer": 1,
+      "explain": "Shell က fork လုပ်ပြီး child မှာ execve နဲ့ program အသစ် လဲတယ်။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Fork Bomb",
+      "question": "Fork bomb ဆိုတာ ဘာလဲ?",
+      "options": [
+        "ဗုံး အမျိုးအစား",
+        "Backup နည်း",
+        "Network attack",
+        "Process က ကိုယ့်ကိုယ်ကို အဆုံးမရှိ ပွားပြီး server ကို ရပ်သွားစေတဲ့ code"
+      ],
+      "answer": 3,
+      "explain": "Process ထောင်ချီ ဖြစ်ပြီး တုံ့ပြန်မှု မရှိတော့ဘူး။ Production မှာ လုံးဝ မစမ်းပါနဲ့။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Nice",
+      "question": "Nice value 19 ဆိုတာ ဘာလဲ?",
+      "options": [
+        "အရေးအကြီးဆုံး",
+        "အနည်းဆုံး priority — တခြားသူတွေကို ဦးစားပေးတယ်",
+        "User ၁၉ ယောက်",
+        "CPU 19%"
+      ],
+      "answer": 1,
+      "explain": "Nice က -20 (အရေးကြီး) ကနေ 19 (ယဉ်ကျေး) အထိ ရှိတယ်။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Numbers",
+      "question": "Load 8၊ core 1 ဆိုရင် တောင်းဆိုမှုက supply ရဲ့ ဘယ်နှစ်ဆ ဖြစ်နေလဲ?",
+      "options": [
+        "၄ ဆ",
+        "၂ ဆ",
+        "၁၆ ဆ",
+        "၈ ဆ"
+      ],
+      "answer": 3,
+      "explain": "8 ÷ 1 = ၈ ဆ။ Queue ကြာချိန်လည်း အဲဒီအချိုး တက်သွားတယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Parent Process",
+      "question": "Process ရဲ့ parent ကို ရှာတဲ့ နည်းက?",
+      "options": [
+        "ls /parent",
+        "ps -o ppid= -p <PID>",
+        "df -h",
+        "whoami"
+      ],
+      "answer": 1,
+      "explain": "PPID က parent PID ပါ။ ဘယ်သူ စခဲ့လဲ သိဖို့ အရေးကြီးတယ်။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Cron/Systemd",
+      "question": "Process ကို kill လုပ်ပြီးပေမယ့် ပြန်လာနေရင် အကြောင်းရင်းက?",
+      "options": [
+        "Disk",
+        "Magic",
+        "Network",
+        "Cron ဒါမှမဟုတ် systemd Restart က ပြန်ဖွင့်ပေးနေတာ"
+      ],
+      "answer": 3,
+      "explain": "ရပ်ရုံနဲ့ မပြီးဘူး — စတင်ပေးတဲ့ စနစ်ကို ရှာရမယ်။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Resource Limits",
+      "question": "Runaway script က server တစ်ခုလုံး မကျအောင် ကာကွယ်တဲ့ နည်းက?",
+      "options": [
+        "RAM တိုး",
+        "systemd CPUQuota/MemoryMax/TasksMax limit ထားတာ",
+        "Log ပိတ်",
+        "ဘာမှ မရှိ"
+      ],
+      "answer": 1,
+      "explain": "Limit က blast radius ကို ထိန်းပေးတယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Load average က ရာခိုင်နှုန်း ဖြစ်တယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "Load က process အရေအတွက်ပါ — core နဲ့ နှိုင်းမှ အဓိပ္ပာယ် ရှိတယ်။"
+    },
+    {
+      "id": "q20",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Zombie process ကို kill -9 လုပ်ရင် ရှင်းသွားမယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "Zombie က သေပြီးသားပါ။ Parent ကို ပြင်ရမယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "SSH ကိုယ်တိုင် နှေးနေပြီး load မြင့်နေရင် ပထမ လုပ်ရမှာက?",
+      "options": [
+        "User တွေကို ပိတ်",
+        "uptime + nproc + top နဲ့ ဘာဖြစ်နေလဲ တိုင်း",
+        "Server reboot",
+        "Config ဖျက်"
+      ],
+      "answer": 1,
+      "explain": "တိုင်းပြီးမှ ပြင်ပါ။ Reboot က သက်သေ ဖျက်ပြီး အကြောင်းရင်း မသိဘဲ ပြန်ဖြစ်နိုင်တယ်။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Malware Awareness",
+      "question": "မသိတဲ့ process က CPU 99% စားနေရင် သံသယဝင်သင့်တာက?",
+      "options": [
+        "Update ဖြစ်နေတာ",
+        "Crypto miner malware ဖြစ်နိုင်တယ် — command line နဲ့ connection စစ်",
+        "Backup run နေတာ",
+        "ဘာမှ မဟုတ်ဘူး"
+      ],
+      "answer": 1,
+      "explain": "မသိတဲ့ CPU စားတဲ့ process က လုံခြုံရေး လက္ခဏာ ဖြစ်နိုင်တယ်။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Upgrade Trade-off",
+      "question": "Bug ရှိတဲ့ loop script အတွက် CPU upgrade လုပ်ရင်?",
+      "options": [
+        "Loop က core အသစ်ကိုပါ စားပစ်မယ် — bug ပြင်တာက အခမဲ့၊ upgrade က လစဉ် စျေး",
+        "Load ကျသွားမယ်",
+        "Server မြန်လာမယ်",
+        "ပြဿနာ ပြီးသွားမယ်"
+      ],
+      "answer": 0,
+      "explain": "Hardware က software bug ကို မပြင်ဘူး။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Alert Design",
+      "question": "CPU alert အတွက် ကောင်းတဲ့ threshold က?",
+      "options": [
+        "တစ်လ တစ်ခါ",
+        "Alert မလိုဘူး",
+        "CPU ၁၀% ရောက်ရင်",
+        "Load က core ထက် ကျော်ပြီး ၅ မိနစ် ဆက်ဖြစ်ရင်"
+      ],
+      "answer": 3,
+      "explain": "ခဏတာ တက်တာနဲ့ ဆက်တိုက် ပြဿနာကို ခွဲခြားရမယ်။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် VPS အတွက် CPU incident playbook ရေးပါ — uptime/top/ps ကနေ SIGTERM အထိ အဆင့်ဆင့်၊ တစ်ခုချင်းစီမှာ ဘာကြည့်ပြီး ဘာဆုံးဖြတ်မလဲ ပါပါစေ။",
+      "prompt": "Case Week 05 Q1: CPU incident playbook — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Load average ကို core အရေအတွက် မတူတဲ့ server သုံးလုံးရဲ့ ဥပမာနဲ့ ရှင်းပြပြီး alert threshold တွေ သတ်မှတ်ပါ။",
+      "prompt": "Case Week 05 Q2: Load average interpretation — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

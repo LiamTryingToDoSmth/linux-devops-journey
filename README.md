@@ -5,7 +5,9 @@ One website for all 53 weeks of William's Linux / Cloud / DevOps study
 ~7h/week): dashboard with roadmap + progress, per-week interactive
 lesson / notes / exam / resources, a **Deep Learning** tab (Deep
 Theory notes + Harry Yan Track modules, plus future deep-learn
-collections), a library (PDFs, cheat sheets, glossary) and search. Explanations in Burmese, technical terms in
+collections), a **Case Studies** tab (one case per week in Harry Yan's
+approach, 20–30 interactive tests + open questions to answer in chat),
+a library (PDFs, cheat sheets, glossary) and search. Explanations in Burmese, technical terms in
 English, light theme, mobile-friendly.
 
 **Stack:** Cloudflare Workers + Static Assets, D1 (progress sync),
@@ -29,7 +31,7 @@ learning-website/
 ├── public/
 │   ├── index.html          SPA shell
 │   ├── css/styles.css
-│   ├── js/app.js           router + dashboard/week/deep-learning/library/search
+│   ├── js/app.js           router + dashboard/week/deep-learning/cases/library/search
 │   ├── js/store.js         progress: API-first, localStorage fallback
 │   ├── js/markdown.js      tiny Markdown renderer for notes
 │   └── content/
@@ -37,6 +39,7 @@ learning-website/
 │       ├── week-01.json    Week 1 full interactive lesson
 │       ├── week-02.json    Week 2 full interactive lesson
 │       ├── notes/week-01.md, week-02.md
+│       ├── cases/          week-01..53.json case studies + index.json
 │       └── library.json    PDFs, cheat sheets, glossary, deepTheory,
 │                       harryTrack, deepCollections (Deep Learning tab:
 │                       add a collection = items array + one entry here)

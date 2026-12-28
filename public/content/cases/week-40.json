@@ -1,0 +1,444 @@
+{
+  "week": 40,
+  "title": "The Upgrade That Ate the Weekend",
+  "subtitle": "Cluster version တင်လိုက်တာ add-on တွေ ပျက်၊ node pool rotation က pod တွေ ချသွား — managed vs self-hosted ကို ကိန်းနဲ့ ချိန်ပုံ",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario (reference: EKS pricing and Kubernetes version skew documentation)",
+  "sourceUrl": "https://kubernetes.io/releases/version-skew-policy/",
+  "complexity": "Medium",
+  "summary": "Team တစ်ခုက self-hosted cluster ကို version နှစ်ခု ကျော်ပြီး upgrade လုပ်လိုက်တော့ deprecated API သုံးနေတဲ့ add-on တွေ ပျက်သွားပြီး weekend တစ်ခုလုံး ပြင်ရတယ်။ နောက်မှ managed Kubernetes (EKS) ရဲ့ တကယ့် ကုန်ကျစရိတ်နဲ့ self-hosted ရဲ့ လူအချိန် ကုန်ကျစရိတ်ကို ကိန်းနဲ့ ချိန်တွယ်ကြည့်တော့ ဆုံးဖြတ်ချက် ပြောင်းသွားတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Startup တစ်ခုက VPS တွေပေါ်မှာ kubeadm cluster ကို ကိုယ်တိုင် run နေတာ နှစ်နှစ်ရှိပြီ။ Version က 1.28 မှာ ရပ်နေပြီး အခု 1.31 ကို တင်ဖို့ ဆုံးဖြတ်လိုက်တယ် — သုံးခု ကျော်ပြီး တန်းတင်တာ။ Kubernetes က minor version တစ်ခုချင်းစီ အစဉ်လိုက် တင်ရတယ်၊ ကျော်လို့ မရဘူး။ Control plane ကို တင်ပြီးတော့ ingress controller နဲ့ cert-manager အဟောင်းတွေက deprecated API တွေ သုံးနေလို့ ပျက်သွားတယ်။ API version တွေ ဖယ်ရှားခံရတဲ့ release တွေကို ကျော်သွားတာကိုး။",
+        "Node တွေကို upgrade လုပ်ဖို့ drain လုပ်တဲ့အခါ PodDisruptionBudget မရှိတဲ့ service တွေက pod အကုန် တစ်ပြိုင်နက် ကျသွားတယ်။ StatefulSet ရဲ့ pod က volume detach/attach စောင့်ရလို့ ၁၀ မိနစ် ကြာတယ်။ Weekend တစ်ခုလုံး team က cluster ပြင်နေရပြီး feature အလုပ် ရပ်သွားတယ်။",
+        "Incident ပြီးတော့ team က ထိုင်ပြီး ကိန်းတွက်ကြည့်တယ် — self-hosted က 'အလကား' လို့ ထင်ခဲ့ပေမယ့် engineer အချိန် တစ်လ ၁၀ နာရီလောက် cluster ထိန်းသိမ်းမှုမှာ ကုန်နေတယ်။ EKS control plane က တစ်လ ~$73၊ node ဖိုး ထပ်ပေါင်းရင် စုစုပေါင်း တစ်လ $250 လောက်။ Engineer နာရီ ၁၀ ရဲ့ တန်ဖိုးနဲ့ ယှဉ်ရင် managed က ဈေးပေါတောင် ပေါသေးတယ်။ ဒါပေမယ့် team မှာ Kubernetes သင်ယူနေတဲ့ junior တွေ ရှိပြီး self-hosted က သင်ယူဖို့ တန်ဖိုး ရှိတယ် ဆိုတဲ့ အချက်လည်း ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Saturday 09:00 — Upgrade စတင်။ 1.28 ကနေ 1.31 ကို ကျော်တင်ဖို့ ကြိုးစား။",
+        "Saturday 11:00 — Control plane တက်လာပေမယ့် ingress controller က deprecated API ကြောင့် crash ဖြစ်။",
+        "Saturday 14:00 — Node drain လုပ်တော့ PDB မရှိတဲ့ service တွေ ကျသွား။",
+        "Saturday 20:00 — Add-on တွေကို version အသစ် တင်ပြီး ပြန်တည်။ Site တစ်စိတ်တစ်ပိုင်း ပြန်တက်။",
+        "Sunday 16:00 — အကုန် ပြန်တက်။ စုစုပေါင်း engineer အချိန် နာရီ ၃၀ ကျော် ကုန်။ Monday — Managed vs self-hosted ကို ကိန်းနဲ့ ပြန်ချိန်တဲ့ meeting။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Cluster upgrade ကို project တစ်ခုလို သဘောထားပါ — version skew policy ကို အရင် ဖတ်ပါ (kubelet က API server ထက် နောက်ကျနေလို့ ရတယ်၊ ဒါပေမယ့် ရှေ့ရောက်နေလို့ မရဘူး၊ minor တစ်ခုချင်း တင်ရတယ်)။ Deprecated API တွေ သုံးနေလား စစ်တဲ့ tool (pluto, kubent) နဲ့ အရင် scan လုပ်ပါ။ Add-on တွေရဲ့ compatibility matrix ကို စစ်ပါ။",
+        "Backup ကို upgrade မလုပ်ခင် ယူပြီး restore စမ်းပါ — etcd snapshot က အသက်ကယ်လိမ့်မယ်။ Velero နဲ့ cluster resource + volume backup ယူထားရင် အဆိုးဆုံး အခြေအနေမှာ ပြန်ဆောက်လို့ ရတယ်။",
+        "Managed vs self-hosted ဆုံးဖြတ်ချက်မှာ ကုန်ကျစရိတ် နှစ်မျိုးလုံး တွက်ပါ — ငွေကြေး ကုန်ကျစရိတ် (control plane ဖိုး၊ node ဖိုး၊ load balancer ဖိုး) နဲ့ လူအချိန် ကုန်ကျစရိတ် (upgrade, patch, incident, on-call)။ 'အလကား' ဆိုတာ လူအချိန်ကို သုညလို့ သတ်မှတ်ထားလို့ပဲ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Version skew policy — API server က အမြင့်ဆုံး ဖြစ်ရမယ်၊ kubelet က အများဆုံး minor သုံးခု အထိ နောက်ကျနေလို့ ရတယ် (version အလိုက် ကွာနိုင်တယ်)။ Upgrade အစဉ်က control plane အရင်၊ ပြီးမှ node တွေ တစ်ခုချင်း drain + upgrade + uncordon။ HA cluster မှာ control plane node တွေကိုလည်း တစ်ခုချင်း တင်ရတယ်။",
+        "Managed Kubernetes က ဘာလုပ်ပေးပြီး ဘာမလုပ်ပေးဘူးလဲ — EKS/GKE/AKS က control plane (API server, etcd) ကို စီမံပေးတယ်၊ upgrade ကို ခလုတ်နှိပ်ရုံနဲ့ လုပ်ပေးတယ်၊ ဒါပေမယ့် node pool upgrade, add-on compatibility, workload PDB တွေက ကိုယ့်တာဝန်ပဲ ဆက်ဖြစ်နေတယ်။ EKS control plane က တစ်နာရီ $0.10 (~$73/လ)၊ version က standard support ကျော်သွားရင် extended support က တစ်နာရီ $0.60 (~$438/လ) အထိ တက်သွားတယ် — upgrade မလုပ်ဘဲ ထားတာကလည်း ဈေးကြီးတယ်။",
+        "Velero က cluster backup tool ပဲ — resource YAML တွေကို object storage မှာ သိမ်းပြီး volume snapshot ယူပေးတယ်။ Disaster recovery အတွက်ရော cluster migration အတွက်ပါ သုံးလို့ ရတယ်။ Right-sizing ကလည်း cost လျှော့တဲ့ နည်းပဲ — request တွေ ကြီးလွန်းရင် node တွေ အလဟဿ ကုန်နေတယ်၊ VPA/usage data ကြည့်ပြီး ညှိပါ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A: Self-hosted ဆက်ထား၊ ဒါပေမယ့် upgrade ကို ပုံမှန် လုပ် (၃–၄ လ တစ်ခါ minor တစ်ခု) — ကုန်ကျစရိတ် အနည်းဆုံး ငွေကြေးအရ၊ သင်ယူဖို့ တန်ဖိုး ရှိတယ်၊ ဒါပေမယ့် engineer အချိန် ဆက်ကုန်မယ်၊ on-call တာဝန် ကိုယ့်ဆီမှာပဲ။ Option B: EKS/GKE managed ကို ရွှေ့ — control plane တာဝန် လွှဲပေးလိုက်ရတယ်၊ upgrade လွယ်တယ်၊ ဒါပေမယ့် တစ်လ $250 လောက် ကုန်မယ်၊ cloud lock-in အချို့ ရှိမယ်။ Option C: k3s လို ပေါ့တဲ့ distribution ကို ပြောင်း — upgrade က binary လဲရုံပဲ လွယ်တယ်၊ overhead နည်းတယ်၊ ဒါပေမယ့် HA လိုရင် etcd စီမံရတာ ပြန်လာမယ်။",
+        "Team အရွယ်အစားက ဆုံးဖြတ်ချက် ရဲ့ အဓိက အချက်ပဲ — engineer ၃ ယောက်မှာ cluster ထိန်းသိမ်းမှုက တစ်ယောက်ရဲ့ အချိန် ၂၅% ကုန်နေရင် product က နှေးသွားမယ်။ Engineer ၅၀ ရှိတဲ့ platform team ရှိရင် self-hosted က တန်နိုင်တယ်။ Scale နဲ့ team ကို ကိုက်အောင် ရွေးပါ — Week 33 ရဲ့ သင်ခန်းစာ ပြန်လာတာပဲ။",
+        "Upgrade strategy အတွက် — Blue-green cluster (cluster အသစ် ဆောက်ပြီး traffic ရွှေ့) က အလုံခြုံဆုံး ဒါပေမယ့် ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်တယ်။ In-place upgrade က ဈေးပေါပေမယ့် အန္တရာယ် များတယ်။ Managed မှာ node pool အသစ် ဆောက်ပြီး workload ရွှေ့တာက blue-green ရဲ့ ပုံစံငယ်ပဲ။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Team က EKS ကို ရွှေ့ဖို့ ဆုံးဖြတ်တယ် — ဒါပေမယ့် အကြောင်းပြချက်က 'managed က ခေတ်မီလို့' မဟုတ်ဘူး၊ ကိန်းကြောင့်ပဲ။ Engineer အချိန် တစ်လ ၁၀ နာရီ × နာရီနှုန်း က EKS ကုန်ကျစရိတ် $250 ထက် များနေတယ်။ ရွှေ့တဲ့ အချိန်မှာ Velero backup ယူပြီး cluster အသစ်မှာ restore စမ်းပြီးမှ traffic ရွှေ့တယ်။",
+        "Upgrade စည်းမျဉ်း အသစ် ချတယ် — version ကို standard support အတွင်း အမြဲ ထားမယ်၊ ၃ လ တစ်ခါ upgrade window သတ်မှတ်မယ်၊ deprecated API scan ကို CI မှာ ထည့်မယ်၊ PDB ကို service တိုင်းမှာ မဖြစ်မနေ ထားမယ်။",
+        "Lab cluster ကိုတော့ self-hosted k3s အဖြစ် ဆက်ထားတယ် — junior တွေ သင်ယူဖို့နဲ့ upgrade စမ်းဖို့။ Production က တည်ငြိမ်မှုကို ဝယ်တယ်၊ lab က သင်ယူမှုကို ပေးတယ်။ နှစ်ခုကို ခွဲထားတာက Week 33 ကနေ ဒီအပတ်အထိ သင်ခန်းစာ အတူတူပဲ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းနဲ့ ကြည့်ရအောင်။ Self-hosted: VPS ဖိုး တစ်လ $60 + engineer ၁၀ နာရီ (နာရီ $25 နှုန်းဆို $250) = $310/လ တကယ့် ကုန်ကျစရိတ်။ EKS: control plane $73 + node $150 + LB $18 = $241/လ + engineer ၂ နာရီ ($50) = $291/လ။ နီးစပ်ပေမယ့် EKS က weekend incident အန္တရာယ်ပါ လျှော့ပေးတယ်။ ဒီ weekend တစ်ခုတည်းက engineer နာရီ ၃၀ = $750 တန်တယ်။",
+        "Extended support ထောင်ချောက်ကိုလည်း မှတ်ထားပါ — EKS မှာ upgrade မလုပ်ဘဲ ထားရင် control plane ဖိုး ၆ ဆ တက်သွားတယ် ($73 → $438)။ Managed က upgrade တာဝန်ကို ပျောက်သွားစေတာ မဟုတ်ဘူး၊ လွယ်သွားစေတာပဲ။ ပုံမှန် upgrade လုပ်တဲ့ အကျင့်က ဘယ်မှာနေနေ လိုတယ်။",
+        "Right-sizing က နှစ်ဖက်လုံးမှာ တန်တယ် — request တွေ ၃၀% လျှော့နိုင်ရင် node တစ်လုံး လျှော့နိုင်ပြီး တစ်လ $50 လောက် သက်သာမယ်။ Cost optimization က cluster ရွေးချယ်မှုထက် တစ်ခါတစ်ရံ ပိုတန်တယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က upgrade ကို ရွှေ့ဆိုင်းရင်း version ကွာဟချက် ကြီးလာပြီး တစ်ခါတည်း ကျော်တင်ဖို့ ကြိုးစားတာပဲ။ နည်းနည်းချင်း ပုံမှန် လုပ်ရင် လွယ်တဲ့ အလုပ်က စုထားရင် weekend စားတဲ့ project ဖြစ်သွားတယ်။ Technical debt ရဲ့ အတိုးက ဒါပဲ။",
+        "သင်ခန်းစာ — (၁) Minor version တစ်ခုချင်း အစဉ်လိုက် တင်ပါ၊ ကျော်မတင်နဲ့။ (၂) Deprecated API ကို ကြိုပြီး scan လုပ်ပါ။ (၃) PDB မရှိဘဲ node drain မလုပ်နဲ့။ (၄) Backup + restore test က upgrade မလုပ်ခင် မဖြစ်မနေပဲ။ (၅) 'အလကား' ဆိုတဲ့ self-hosted ရဲ့ တကယ့် ကုန်ကျစရိတ်ကို လူအချိန်နဲ့ တွက်ပါ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Self-hosted က အလကားလို့ ပြောတာ ဘယ်သူ့အချိန်ကို သုညလို့ သတ်မှတ်ထားတာလဲ' — လူအချိန်က ကုန်ကျစရိတ်ပဲ။ မတွက်ရင် ဆုံးဖြတ်ချက် မှားမယ်။",
+        "'Upgrade ကို ဘာကြောင့် နှစ်နှစ် ရွှေ့ထားတာလဲ' — ရွှေ့တိုင်းမှာ အတိုး တက်လာတယ်။ ပုံမှန် နည်းနည်းချင်း လုပ်တာက စုပြီး လုပ်တာထက် အမြဲ ဈေးပေါတယ်။",
+        "'Managed ကို ရွှေ့ရင် ဘယ်တာဝန်တွေ ကိုယ့်ဆီ ကျန်နေသေးလဲ' — node pool, add-on, PDB, workload က ကိုယ့်တာဝန်ပဲ။ Managed က အကုန် ဖြေရှင်းပေးတယ် ထင်ရင် နောက် incident က အဲဒီက လာမယ်။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William အတွက် ဒီ case က တိုက်ရိုက် အသုံးဝင်တယ် — Safe Route VPN ရဲ့ Singapore VPS က self-hosted ပဲ၊ Xray/3x-ui upgrade ကို ပုံမှန် လုပ်ဖို့နဲ့ backup ယူဖို့က ဒီ သင်ခန်းစာပဲ။ Version အဟောင်းမှာ ကြာကြာ နေရင် security patch တွေ လွတ်သွားပြီး တစ်ခါတည်း upgrade လုပ်ရင် ပျက်နိုင်ခြေ ကြီးတယ်။",
+        "EKS လို managed က William ရဲ့ လက်ရှိ scale မှာ မတန်သေးဘူး — control plane $73 က VPS ဖိုးထက် များနေတယ်။ ဒါပေမယ့် ဆုံးဖြတ်ချက်ကို ကိန်းနဲ့ ချိန်တဲ့ နည်းလမ်းက အခုကတည်းက အသုံးဝင်တယ် — ကိုယ့်အချိန် တစ်လ ဘယ်နှစ်နာရီ server ထိန်းသိမ်းမှုမှာ ကုန်နေလဲ တိုင်းကြည့်ပါ။",
+        "Learning website က Cloudflare Workers Builds နဲ့ managed ပုံစံ ဖြစ်နေတာက မှန်တဲ့ ရွေးချယ်မှုပဲ — William ရဲ့ အချိန်ကို lesson content မှာ သုံးရမှာ၊ server ထိန်းသိမ်းမှုမှာ မဟုတ်ဘူး။ ဘယ်အရာကို ကိုယ်တိုင် လုပ်ပြီး ဘယ်အရာကို ဝယ်မလဲ ဆိုတာ engineer ရဲ့ အဓိက ဆုံးဖြတ်ချက်ပဲ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Version Skew",
+      "question": "Kubernetes upgrade မှာ minor version ကျော်တင်လို့ ရလား?",
+      "options": [
+        "Patch ပဲ ကျော်လို့ ရတယ်",
+        "Node ပဲ ကျော်လို့ ရတယ်",
+        "ရတယ်",
+        "မရဘူး — minor တစ်ခုချင်း အစဉ်လိုက် တင်ရတယ်"
+      ],
+      "answer": 3,
+      "explain": "1.28 ကနေ 1.31 ကို တန်းတင်လို့ မရဘူး။ တစ်ခုချင်း တက်ရပြီး add-on compatibility ကိုလည်း စစ်ရတယ်။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Deprecated APIs",
+      "question": "Upgrade မလုပ်ခင် deprecated API သုံးနေလား စစ်ဖို့ နည်းက?",
+      "options": [
+        "မှန်းတာ",
+        "DNS စစ်တာ",
+        "Pod restart လုပ်တာ",
+        "pluto/kubent လို tool နဲ့ scan လုပ်တာ"
+      ],
+      "answer": 3,
+      "explain": "API ဖယ်ရှားခံရတဲ့ release ကို ကျော်သွားရင် add-on တွေ ပျက်တယ်။ ကြိုပြီး scan လုပ်ပါ။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Node Drain",
+      "question": "Node drain လုပ်တဲ့အခါ PDB မရှိရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "ဘာမှ မဖြစ်ဘူး",
+        "Disk သက်သာတယ်",
+        "Service ရဲ့ pod အကုန် တစ်ပြိုင်နက် ကျသွားနိုင်တယ်",
+        "Pod မြန်လာတယ်"
+      ],
+      "answer": 2,
+      "explain": "PDB က အနည်းဆုံး ရနေရမယ့် replica ကို ကာကွယ်ပေးတယ်။ မရှိရင် drain က outage ဖြစ်သွားနိုင်တယ်။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Managed Scope",
+      "question": "EKS/GKE managed က ဘာကို စီမံပေးပြီး ဘာကို မပေးဘူးလဲ?",
+      "options": [
+        "ဘာမှ မစီမံပေးဘူး",
+        "Control plane ကို စီမံပေးတယ်၊ node pool/add-on/workload က ကိုယ့်တာဝန် ဆက်ဖြစ်တယ်",
+        "အကုန် စီမံပေးတယ်",
+        "Node ပဲ စီမံပေးတယ်"
+      ],
+      "answer": 1,
+      "explain": "Managed က တာဝန် လျှော့ပေးတယ်၊ ပျောက်သွားစေတာ မဟုတ်ဘူး။ ဒါကို မသိရင် နောက် incident လာမယ်။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "EKS Cost",
+      "question": "EKS control plane က တစ်နာရီ $0.10 ဆိုရင် တစ်လ ဘယ်လောက်လဲ?",
+      "options": [
+        "~$73",
+        "$7.30",
+        "$730",
+        "$10"
+      ],
+      "answer": 0,
+      "explain": "0.10 × 730 = $73။ Node, load balancer, storage ဖိုး မပါသေးဘူး။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Extended Support",
+      "question": "EKS version က standard support ကျော်သွားရင် ဘာဖြစ်လဲ?",
+      "options": [
+        "အလိုအလျောက် upgrade ဖြစ်တယ်",
+        "အလကား ဖြစ်သွားတယ်",
+        "Cluster ပိတ်သွားတယ်",
+        "Control plane ဖိုး $0.60/hr (~$438/လ) အထိ ၆ ဆ တက်သွားတယ်"
+      ],
+      "answer": 3,
+      "explain": "Upgrade မလုပ်ဘဲ ထားတာကလည်း ဈေးကြီးတယ်။ ပုံမှန် upgrade အကျင့် လိုတယ်။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "True Cost",
+      "question": "Self-hosted cluster ရဲ့ တကယ့် ကုန်ကျစရိတ်မှာ ပါဝင်ရမှာက?",
+      "options": [
+        "သုည",
+        "VPS ဖိုး + engineer အချိန် + incident ကုန်ကျစရိတ်",
+        "လျှပ်စစ်ဖိုးပဲ",
+        "VPS ဖိုးပဲ"
+      ],
+      "answer": 1,
+      "explain": "လူအချိန်ကို သုညလို့ သတ်မှတ်ရင် ဆုံးဖြတ်ချက် မှားမယ်။ 'အလကား' ဆိုတာ အထင်ပဲ။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Velero",
+      "question": "Velero က ဘာလုပ်ပေးလဲ?",
+      "options": [
+        "DNS စီမံတယ်",
+        "Pod scale လုပ်တယ်",
+        "Certificate ပေးတယ်",
+        "Cluster resource နဲ့ volume ကို backup/restore လုပ်ပေးတယ်"
+      ],
+      "answer": 3,
+      "explain": "Disaster recovery နဲ့ cluster migration အတွက် သုံးတယ်။ Upgrade မလုပ်ခင် backup ယူထားပါ။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Upgrade Order",
+      "question": "Cluster upgrade အစဉ်က ဘယ်လိုလဲ?",
+      "options": [
+        "Pod အရင်",
+        "Node အရင်၊ control plane နောက်",
+        "Control plane အရင်၊ ပြီးမှ node တွေ တစ်ခုချင်း drain + upgrade",
+        "အကုန် တစ်ပြိုင်နက်"
+      ],
+      "answer": 2,
+      "explain": "Version skew policy အရ API server က အမြင့်ဆုံး ဖြစ်ရမယ်။ Node တွေက နောက်က လိုက်တက်တယ်။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Blue-Green Cluster",
+      "question": "Blue-green cluster upgrade ရဲ့ trade-off က?",
+      "options": [
+        "DNS လိုတယ်",
+        "နှေးတယ်",
+        "ဈေးပေါပြီး အန္တရာယ် များတယ်",
+        "အလုံခြုံဆုံး ဒါပေမယ့် cluster နှစ်ခု ခဏ run ရလို့ ကုန်ကျစရိတ် နှစ်ဆ ခဏ ကုန်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Cluster အသစ် ဆောက်ပြီး traffic ရွှေ့တာက ပြန်လှည့်ဖို့ လွယ်တယ်။ အစားထိုး ကုန်ကျစရိတ် ပေးရတယ်။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Right-sizing",
+      "question": "Right-sizing က cost ကို ဘယ်လို လျှော့ပေးလဲ?",
+      "options": [
+        "Disk ဖျက်တာ",
+        "Replica လျှော့တာ",
+        "Request တွေကို တကယ် သုံးတာနဲ့ ကိုက်အောင် ညှိပြီး node အလဟဿ ကုန်တာ လျှော့တာ",
+        "DNS ပြောင်းတာ"
+      ],
+      "answer": 2,
+      "explain": "Request ကြီးလွန်းရင် node တွေ ပြည့်နေတယ်လို့ ထင်ရပေမယ့် တကယ် မသုံးဘူး။ Usage data ကြည့်ပြီး ညှိပါ။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Technical Debt",
+      "question": "Upgrade ကို နှစ်နှစ် ရွှေ့ထားတာရဲ့ အကျိုးဆက်က?",
+      "options": [
+        "Version ကွာဟချက် ကြီးလာပြီး တစ်ခါတည်း လုပ်ရင် weekend စားတဲ့ project ဖြစ်သွားတယ်",
+        "အလကား ဖြစ်သွားတယ်",
+        "ပိုလွယ်လာတယ်",
+        "Security တိုးလာတယ်"
+      ],
+      "answer": 0,
+      "explain": "နည်းနည်းချင်း ပုံမှန် လုပ်တာက စုပြီး လုပ်တာထက် အမြဲ ဈေးပေါတယ်။ Debt ရဲ့ အတိုးပဲ။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Team Size",
+      "question": "Managed vs self-hosted ဆုံးဖြတ်ချက်မှာ အဓိက အချက်က?",
+      "options": [
+        "Team အရွယ်အစားနဲ့ engineer အချိန် ကုန်ကျစရိတ် vs managed ဖိုး",
+        "Conference talk",
+        "ခေတ်စားမှု",
+        "Logo"
+      ],
+      "answer": 0,
+      "explain": "Engineer နည်းရင် managed က တန်တတ်တယ်၊ platform team ကြီးရင် self-hosted က တန်နိုင်တယ်။"
+    },
+    {
+      "id": "q14",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Managed Kubernetes သုံးရင် upgrade အကြောင်း စဉ်းစားစရာ မလိုတော့ဘူး။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "False။ Node pool upgrade, add-on compatibility က ကိုယ့်တာဝန်ပဲ၊ version နောက်ကျရင် extended support ဖိုး တက်တယ်။"
+    },
+    {
+      "id": "q15",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Lab cluster ကို self-hosted ထားပြီး production ကို managed ထားတာက မှန်တဲ့ ခွဲခြားမှု ဖြစ်နိုင်တယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explain": "True။ Lab က သင်ယူမှု၊ production က တည်ငြိမ်မှု။ ရည်ရွယ်ချက် မတူရင် ရွေးချယ်မှု မတူနိုင်တယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "etcd Backup",
+      "question": "Self-hosted cluster upgrade မလုပ်ခင် အရေးအကြီးဆုံး ပြင်ဆင်မှုက?",
+      "options": [
+        "Replica တိုးတာ",
+        "DNS ပြောင်းတာ",
+        "Logo ပြောင်းတာ",
+        "etcd snapshot/backup ယူပြီး restore စမ်းတာ"
+      ],
+      "answer": 3,
+      "explain": "Upgrade ပျက်ရင် ပြန်လှည့်ဖို့ လမ်း ရှိရမယ်။ Backup မရှိတဲ့ upgrade က လောင်းကစားပဲ။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Node Pool Rotation",
+      "question": "Managed cluster မှာ node pool upgrade လုပ်တဲ့ မှန်တဲ့ နည်းက?",
+      "options": [
+        "DNS ပြောင်း",
+        "Node pool အသစ် ဆောက်ပြီး workload ကို PDB နဲ့ ဖြည်းဖြည်း ရွှေ့၊ အဟောင်းကို ဖျက်",
+        "Node အကုန် တစ်ပြိုင်နက် ပိတ်",
+        "Pod အကုန် ဖျက်"
+      ],
+      "answer": 1,
+      "explain": "Blue-green ရဲ့ ပုံစံငယ်ပဲ။ PDB က service မကျအောင် ကာပေးတယ်။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Cost Math",
+      "question": "Self-hosted: VPS $60 + engineer ၁၀ နာရီ ($25/hr) = တစ်လ ဘယ်လောက်လဲ?",
+      "options": [
+        "$250",
+        "$85",
+        "$310",
+        "$60"
+      ],
+      "answer": 2,
+      "explain": "60 + 250 = $310။ EKS $241 + engineer ၂ နာရီ $50 = $291 နဲ့ ယှဉ်ရင် managed က ဈေးတောင် ပေါသေးတယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Add-on Compatibility",
+      "question": "Ingress controller/cert-manager လို add-on တွေက upgrade မှာ ဘာကြောင့် ပျက်တတ်လဲ?",
+      "options": [
+        "CPU မလောက်လို့",
+        "Deprecated API သုံးနေပြီး version အသစ်မှာ အဲဒီ API ဖယ်ရှားခံရလို့",
+        "Disk ပြည့်လို့",
+        "DNS ကြောင့်"
+      ],
+      "answer": 1,
+      "explain": "Add-on version ကို cluster version နဲ့ ကိုက်အောင် အတူ upgrade လုပ်ရတယ်။ Compatibility matrix စစ်ပါ။"
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Stateful Drain",
+      "question": "StatefulSet pod ကို node drain လုပ်ရင် ဘာကြောင့် ကြာတတ်လဲ?",
+      "options": [
+        "CPU ကြောင့်",
+        "Volume detach/attach စောင့်ရလို့",
+        "DNS ကြောင့်",
+        "Image ကြီးလို့"
+      ],
+      "answer": 1,
+      "explain": "Cloud disk က node တစ်ခုကနေ ခွာပြီး နောက်တစ်ခုမှာ တပ်ဖို့ မိနစ်ပိုင်း ကြာတယ်။ ဒါကို upgrade plan ထဲ ထည့်တွက်ပါ။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Lock-in",
+      "question": "Managed Kubernetes ရဲ့ အားနည်းချက်က?",
+      "options": [
+        "Pod မရဘူး",
+        "နှေးတယ်",
+        "YAML မရဘူး",
+        "Cloud lock-in အချို့ ရှိပြီး ကုန်ကျစရိတ် ပုံမှန် ပေးရတယ်"
+      ],
+      "answer": 3,
+      "explain": "Trade-off ပဲ — တည်ငြိမ်မှုနဲ့ အချိန် သက်သာတာကို ငွေနဲ့ lock-in နဲ့ လဲတာ။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Upgrade Cadence",
+      "question": "ကျန်းမာတဲ့ upgrade အကျင့်က?",
+      "options": [
+        "ဘယ်တော့မှ မတင်တာ",
+        "နေ့တိုင်း တင်တာ",
+        "၃–၄ လ တစ်ခါ minor တစ်ခု ပုံမှန် တင်တာ",
+        "နှစ်နှစ် တစ်ခါ ကြီးကြီး လုပ်တာ"
+      ],
+      "answer": 2,
+      "explain": "နည်းနည်းချင်း ပုံမှန် လုပ်တာက အန္တရာယ် နည်းပြီး standard support အတွင်း နေနိုင်တယ်။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Buy vs Build",
+      "question": "'ဘယ်အရာကို ကိုယ်တိုင် လုပ်ပြီး ဘယ်အရာကို ဝယ်မလဲ' ဆိုတာ ဘာကြောင့် အရေးကြီးလဲ?",
+      "options": [
+        "Engineer အချိန်က အရှားဆုံး resource မို့ product မှာ သုံးရမယ့် အချိန်ကို infrastructure မှာ မဖြုန်းဖို့",
+        "ငွေ သက်သာဖို့ပဲ",
+        "Manager ကြိုက်လို့",
+        "ခေတ်စားလို့"
+      ],
+      "answer": 0,
+      "explain": "အချိန်ကို ဘယ်မှာ သုံးမလဲ ဆိုတာ architecture decision ရဲ့ အနှစ်ပဲ။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "In Your World",
+      "question": "VPN server upgrade ကို ပုံမှန် လုပ်တာရဲ့ အကျိုးက?",
+      "options": [
+        "Speed တက်တယ်",
+        "Security patch ရပြီး version ကွာဟချက် မကြီးလို့ upgrade တစ်ခုချင်း လွယ်တယ်",
+        "Disk သက်သာတယ်",
+        "User တိုးတယ်"
+      ],
+      "answer": 1,
+      "explain": "ဒီ case ရဲ့ သင်ခန်းစာ အတိုင်းပဲ — ရွှေ့ထားရင် အတိုး တက်လာတယ်။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "Managed Kubernetes နဲ့ self-hosted ကို ကိုယ့် အခြေအနေ (team အရွယ်၊ အချိန်၊ ငွေ) နဲ့ ကိန်းတွက်ပြီး ဘယ်ဟာ ရွေးမလဲ အကြောင်းပြပါ။",
+      "prompt": "Case Week 40 Q1: Managed vs self-hosted with numbers — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Cluster upgrade plan တစ်ခုကို အဆင့်လိုက် ရေးပါ — backup ကနေ deprecated API scan၊ PDB၊ node drain အထိ။",
+      "prompt": "Case Week 40 Q2: Safe cluster upgrade plan — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "'Self-hosted က အလကား' ဆိုတဲ့ အထင်ကို ကိန်းနဲ့ ခွဲခြမ်းပြပြီး ဘယ်အခြေအနေမှာ တကယ် တန်လဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 40 Q3: The true cost of self-hosting — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

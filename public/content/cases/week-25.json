@@ -1,0 +1,475 @@
+{
+ "week": 25,
+ "title": "The Day Terraform Destroyed Production",
+ "subtitle": "yes တစ်ချက် ရိုက်လိုက်တာနဲ့ production တစ်ခုလုံး ပျက်သွားတယ်",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "https://developer.hashicorp.com/terraform/language/state",
+ "complexity": "Medium",
+ "summary": "Engineer တစ်ယောက် directory မှားပြီး terraform destroy လုပ်မိလို့ production ပျက်သွားတဲ့ realistic scenario ပါ။ State file၊ plan review နဲ့ blast radius ကို ဘာကြောင့် system အနေနဲ့ ကာကွယ်ရလဲဆိုတာ လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "What Happened",
+    [
+     "ဒါက realistic scenario တစ်ခုပါ — တကယ့် company တစ်ခုရဲ့ အဖြစ်အပျက် မဟုတ်ဘဲ production မှာ အမှန်တကယ် ဖြစ်လေ့ရှိတဲ့ ပုံစံကို စုစည်းထားတာပါ။ အဖွဲ့ငယ်တစ်ခုက သူတို့ရဲ့ production server တွေကို Terraform နဲ့ စီမံတယ်။ State file ကို laptop ထဲမှာပဲ local အနေနဲ့ ထားပြီး Git ထဲကို မထည့်ဘူး၊ remote backend လည်း မသုံးဘူး။ တစ်ရက်မှာ engineer တစ်ယောက်က dev environment ကို ရှင်းချင်လို့ terminal ဖွင့်ပြီး terraform destroy ကို run လိုက်တယ် — ဒါပေမယ့် သူ ရောက်နေတဲ့ directory က dev မဟုတ်ဘဲ prod directory ဖြစ်နေတယ်။ Plan output ကို သေချာ မဖတ်ဘဲ yes ရိုက်လိုက်တော့ production database နဲ့ server တွေ ပျက်သွားတယ်။",
+     "နောက်ထပ် ပြဿနာတစ်ခုက state file ပျောက်သွားတာပါ။ Laptop ပျက်သွားတော့ state မရှိတော့ဘူး။ Cloud ပေါ်မှာ resource တွေက ဆက်ရှိနေသေးပေမယ့် Terraform က ဘာတွေ သူ ဆောက်ထားလဲဆိုတာ မသိတော့ဘူး။ terraform plan run လိုက်ရင် resource အကုန်လုံးကို အသစ်ဆောက်မယ်လို့ ပြတယ်။ Apply လုပ်လိုက်ရင် duplicate တွေ ဖြစ်မယ်၊ တချို့က name conflict နဲ့ fail မယ်။ State ဆိုတာ Terraform ရဲ့ မှတ်ဉာဏ်ဖြစ်ပြီး အဲဒီ မှတ်ဉာဏ် ပျောက်ရင် code နဲ့ reality ကြားက ဆက်သွယ်မှု ပြတ်သွားတယ်။",
+     "အဓိက သင်ခန်းစာက Terraform က magic မဟုတ်ဘူးဆိုတာပါ။ Terraform ဟာ သုံးခုကို နှိုင်းယှဉ်တဲ့ program တစ်ခုပဲ — code ထဲက desired state၊ state file ထဲက recorded state၊ cloud ပေါ်က actual state။ ဒီသုံးခု ကွဲလွဲသွားရင် ဘာဖြစ်မလဲဆိုတာ plan က ပြတယ်။ Plan ကို မဖတ်ဘဲ apply/destroy လုပ်တာက မျက်စိမှိတ်ပြီး မောင်းတာနဲ့ အတူတူပဲ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Timeline",
+    [
+     "09:10 — Engineer က dev ရှင်းဖို့ terminal ဖွင့်တယ်၊ directory ကို မစစ်ဘူး (တကယ်တော့ prod folder)",
+     "09:12 — terraform destroy run တယ်၊ plan မှာ 'Plan: 0 to add, 0 to change, 14 to destroy' လို့ ပြတယ်",
+     "09:12 — Output ကို scroll မလုပ်ဘဲ yes ရိုက်တယ်၊ database အပါအဝင် prod resource ၁၄ ခု ပျက်သွားတယ်",
+     "09:20 — User တွေ site ဝင်မရတော့မှ အဖွဲ့က သိတယ်၊ backup ရှိမရှိ စစ်တော့ database snapshot က လွန်ခဲ့တဲ့ ၃ ရက်ကဟာ ဖြစ်နေတယ်",
+     "11:00 — Server တွေ ပြန်ဆောက်ပြီးပေမယ့် data ၃ ရက်စာ ပျောက်သွားတယ်၊ state file ကတော့ laptop ထဲမှာပဲ ရှိနေတုန်း",
+     "နောက်တစ်ပတ် — အဲဒီ laptop ပျက်သွားပြီး state file ပါ ပျောက်သွားတယ်၊ resource တွေ cloud မှာ ရှိနေပေမယ့် Terraform က မသိတော့ဘူး"
+    ]
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "How to Approach",
+    [
+     "အရင်ဆုံး panic မဖြစ်ဘဲ ဘာပျက်သွားလဲ၊ ဘာကျန်သေးလဲ စာရင်းလုပ်ရမယ်။ Cloud console ကနေ resource တွေ စစ်ပါ၊ backup/snapshot ရှိမရှိ၊ နောက်ဆုံး backup က ဘယ်အချိန်ကလဲ ကြည့်ပါ။ ပြန်ဆောက်တာက နောက်မှ — အရင် အခြေအနေကို နားလည်ဖို့ လိုတယ်။",
+     "ဒုတိယအနေနဲ့ state file ရဲ့ အခြေအနေကို စစ်ပါ။ State ရှိသေးလား၊ backup state (terraform.tfstate.backup) ရှိလား။ State က Terraform ရဲ့ မှတ်တမ်းဖြစ်လို့ ဒါကို ကာကွယ်တာက infrastructure ကို ကာကွယ်တာနဲ့ အတူတူပဲ။",
+     "တတိယ၊ ပြန်ဆောက်ဖို့ plan ကို ရေးဆွဲပါ — ဘယ် resource ကို အရင် ဆောက်မလဲ (network → server → database → data restore)၊ data ဘယ်လောက် ပျောက်မလဲ (RPO)၊ အချိန် ဘယ်လောက် ကြာမလဲ (RTO) ဆိုတာ ခန့်မှန်းပါ။ နံပါတ်နဲ့ ပြောနိုင်မှ ဆုံးဖြတ်ချက်က မှန်မယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Study and Investigate",
+    [
+     "Terraform ရဲ့ mechanism ကို နားလည်ရမယ်။ Provider က cloud API ကို ခေါ်တဲ့ plugin ပါ။ Resource က ဆောက်ချင်တဲ့ အရာတစ်ခုချင်းစီ။ State က resource တစ်ခုချင်းစီရဲ့ ID နဲ့ attribute တွေကို မှတ်ထားတဲ့ JSON file ပါ။ Plan ဆိုတာ code၊ state၊ actual cloud သုံးခုကို diff လုပ်ပြတာဖြစ်ပြီး apply က အဲဒီ diff ကို အကောင်အထည် ဖော်တာပါ။",
+     "Destroy က ဘာကြောင့် ဒီလောက် အန္တရာယ်များလဲဆိုတော့ Terraform က state ထဲမှာ ရှိတဲ့ resource အားလုံးကို ဖျက်ပစ်လို့ပါ။ Confirmation prompt က တစ်ခုတည်းသော အကာအကွယ်ဖြစ်ပြီး လူက yes ရိုက်ဖို့ အကျင့်ဖြစ်နေရင် အဲဒီ အကာအကွယ်က အလုပ်မလုပ်တော့ဘူး။ ဒါကြောင့် prod မှာ prevent_destroy lifecycle rule၊ deletion protection စတဲ့ အလွှာတွေ ထပ်လိုတယ်။",
+     "State locking ကိုလည်း လေ့လာရမယ်။ လူနှစ်ယောက် တစ်ချိန်တည်း apply လုပ်ရင် state ကို နှစ်ယောက်လုံး ရေးမိပြီး ပျက်သွားနိုင်တယ်။ Remote backend (ဥပမာ S3 + lock) က တစ်ယောက်ပဲ ရေးခွင့်ပေးပြီး ကျန်တဲ့သူကို စောင့်ခိုင်းတယ်။ ဒါက Week 26 မှာ အသေးစိတ် လာမယ်၊ ဒါပေမယ့် concept ကို အခုကတည်းက သိထားရမယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Evaluate the Options",
+    [
+     "Option A — Local state ဆက်သုံးပြီး သတိထားဖို့ မှာတာ။ ကုန်ကျစရိတ် သုည၊ ဒါပေမယ့် လူ့အမှားကို မကာကွယ်နိုင်ဘူး၊ laptop ပျက်ရင် state ပျောက်မယ်၊ အဖွဲ့နဲ့ အလုပ်လုပ်လို့ မရဘူး။ သတိထားဖို့ မှာတာက system မဟုတ်ဘူး၊ ဆုတောင်းတာပဲ။",
+     "Option B — Remote state (S3 backend) + locking + versioning။ State ကို cloud မှာ သိမ်းပြီး version history ရှိတော့ ပျက်ရင်တောင် အရင် version ကို ပြန်ယူလို့ရတယ်။ Lock က concurrent apply ကို ကာကွယ်တယ်။ ကုန်ကျစရိတ်က လစဉ် ဆင့်အနည်းငယ်ပဲ။ အားနည်းချက်က setup အဆင့် နည်းနည်း ပိုများတာနဲ့ state ထဲမှာ secret တွေ ပါနိုင်လို့ bucket ကို လုံခြုံအောင် ထားရတာပါ။",
+     "Option C — Terraform Cloud / managed backend သုံးတာ။ Locking၊ versioning၊ plan review UI အကုန် အသင့်ရတယ်။ ဒါပေမယ့် လစဉ်ကြေးနဲ့ vendor အပေါ် မှီခိုမှု ရှိတယ်။ အဖွဲ့ငယ်အတွက်တော့ Option B က balance အကောင်းဆုံးပဲ — ကိုယ်ပိုင် bucket၊ ကိုယ်ပိုင် control၊ ကုန်ကျစရိတ် နည်းတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "The Solution",
+    [
+     "အရင်ဆုံး prod resource တွေကို ပြန်ဆောက်ပြီး database ကို နောက်ဆုံး snapshot ကနေ restore လုပ်တယ်။ Data ၃ ရက်စာ ပျောက်တာကို user တွေကို ပွင့်ပွင့်လင်းလင်း အသိပေးတယ်။ ဒါက နာကျင်ပေမယ့် ဖုံးကွယ်ထားတာထက် ပိုကောင်းတယ်။",
+     "ပြီးရင် system ကို ပြင်တယ် — state ကို S3 remote backend ပြောင်းတယ်၊ versioning ဖွင့်တယ်၊ locking ထားတယ်။ Prod database မှာ prevent_destroy နဲ့ deletion protection ထည့်တယ်။ Dev နဲ့ prod ကို directory တင်မကဘဲ cloud account / credentials ပါ ခွဲလိုက်တယ် — dev credentials နဲ့ prod ကို destroy လုပ်လို့ မရအောင်ပါ။",
+     "နောက်ဆုံးအနေနဲ့ plan review အကျင့် တည်ဆောက်တယ် — apply မလုပ်ခင် plan output ကို ဖတ်ရမယ်၊ destroy ပါရင် နှစ်ယောက် စစ်ရမယ်၊ CI မှာ plan ကို pull request မှာ ပြပြီး approve လုပ်မှ apply လုပ်ရမယ်။ လူကို သတိထားခိုင်းတာထက် system က အမှားကို ခက်ခဲအောင် လုပ်တာက ပိုထိရောက်တယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "Why This Solution",
+    [
+     "နံပါတ်နဲ့ ကြည့်ရင် — S3 မှာ state သိမ်းတာ လစဉ် $0.10 အောက်ပဲ ကုန်တယ်။ Prod ပျက်ပြီး data ၃ ရက်စာ ပျောက်တာရဲ့ ကုန်ကျစရိတ်က user ယုံကြည်မှုအပါအဝင် အဆမတန် ပိုများတယ်။ အကာအကွယ် အလွှာတိုင်းက စျေးပေါပြီး disaster က စျေးကြီးတယ် — ဒါကြောင့် အလွှာများများ ထည့်တာ တန်တယ်။",
+     "Account ခွဲတာက အရေးကြီးဆုံး အလွှာပါ။ Directory မှားတာက လူတိုင်း ဖြစ်နိုင်တယ်၊ ဒါပေမယ့် dev credentials က prod ကို ထိလို့ မရရင် အမှားက disaster မဖြစ်တော့ဘူး။ ဒါကို blast radius လျှော့ချတယ်လို့ ခေါ်တယ် — အမှားတစ်ခုရဲ့ ထိခိုက်မှု အတိုင်းအတာကို ကန့်သတ်တာပါ။",
+     "Failure mode တွေကိုလည်း စဉ်းစားရမယ်။ Remote backend သုံးရင် bucket ပျက်ရင် ဘာဖြစ်မလဲ — versioning နဲ့ backup ရှိတယ်။ Lock ပိတ်မိနေရင် (stale lock) force-unlock လုပ်လို့ရပေမယ့် တကယ် apply လုပ်နေတဲ့သူ ရှိမရှိ အရင် စစ်ရမယ်။ အကာအကွယ်တိုင်းမှာ သူ့ failure mode ရှိတယ်၊ ဒါပေမယ့် အကာအကွယ် မရှိတာထက် အများကြီး ပိုကောင်းတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root Cause and Lessons",
+    [
+     "Root cause က engineer ရဲ့ အမှားမဟုတ်ဘူး — system က အမှားတစ်ခုတည်းနဲ့ production ပျက်နိုင်အောင် ဒီဇိုင်းလုပ်ထားတာပါ။ Local state၊ account မခွဲတာ၊ deletion protection မရှိတာ၊ plan review မရှိတာ — ဒါတွေက အချိန်ဗုံးတွေပါ။ လူကို အပြစ်တင်ရင် နောက်လူက ထပ်မှားဦးမှာပဲ။",
+     "သင်ခန်းစာတွေက — (၁) State သည် infrastructure ရဲ့ အစိတ်အပိုင်းတစ်ခုဖြစ်ပြီး backup/locking/versioning လိုတယ်။ (၂) Plan output ကို ဖတ်တာက အလေ့အကျင့် မဟုတ်ဘဲ မဖြစ်မနေ လုပ်ရမယ့် အဆင့်ပါ၊ destroy အရေအတွက်ကို အမြဲ ကြည့်ပါ။ (၃) Dev/prod ခွဲခြားမှုက directory နာမည်တင် မဟုတ်ဘဲ credentials အထိ ခွဲရမယ်။ (၄) prevent_destroy လို guardrail တွေက လူ့အမှားကို system က ဖမ်းပေးတာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "What Would Harry Ask?",
+    [
+     "State file ပျောက်သွားရင် ဘာဖြစ်မလဲ၊ ပြန်ရအောင် ဘယ်လိုလုပ်မလဲ — state ရဲ့ တန်ဖိုးကို နားလည်မှ သူ့ကို ကာကွယ်ဖို့ စဉ်းစားမှာမို့ပါ။",
+     "Plan output မှာ destroy 14 ခု ပြနေတာကို ဘာကြောင့် မမြင်တာလဲ၊ နောက်တစ်ခါ မြင်အောင် system ကို ဘယ်လိုပြင်မလဲ — လူကို သတိထားခိုင်းတာနဲ့ system ပြင်တာရဲ့ ကွာခြားချက်ကို မေးတာပါ။",
+     "Dev credentials နဲ့ prod ကို ဖျက်လို့ရနေတာက ဘယ်လောက် အန္တရာယ်များလဲ၊ blast radius ကို ဘယ်လို တိုင်းမလဲ — အမှားရဲ့ ထိခိုက်မှုကို နံပါတ်နဲ့ တွေးတတ်အောင်ပါ။",
+     "Backup snapshot က ၃ ရက်ဟောင်းနေတာ လုံလောက်လား၊ RPO ကို ဘယ်လို သတ်မှတ်မလဲ — data ပျောက်ခံနိုင်တဲ့ ပမာဏကို ကြိုတင် ဆုံးဖြတ်ထားရမယ်ဆိုတဲ့ principle ကို စစ်တာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "In Your World",
+    [
+     "William ရဲ့ Singapore VPS က production ပါ — Safe Route VPN user တွေ အဲဒီအပေါ် မှီခိုနေတယ်။ Terraform နဲ့ စီမံလာတဲ့အခါ state ကို laptop ထဲမှာပဲ မထားပါနဲ့၊ remote backend သုံးပါ။ Lab VPS ($1/month) နဲ့ production VPS ကို credentials ခွဲထားပါ — lab မှာ စမ်းရင်း prod ကို ထိမိတာ မဖြစ်အောင်ပါ။",
+     "ကျောင်း admin system တွေမှာလည်း အလားတူပဲ — student record database ကို destroy လုပ်မိရင် ပြန်ရဖို့ ခက်တယ်။ ဘယ် system မဆို 'ဒါ ပျက်သွားရင် ဘယ်လောက် data ပျောက်မလဲ၊ ဘယ်လောက် အချိန်အတွင်း ပြန်ရမလဲ' ဆိုတဲ့ မေးခွန်းကို ကြိုဖြေထားပါ။ အဲဒီ အဖြေက backup အကြိမ်ရေကို ဆုံးဖြတ်ပေးတယ်။"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "State file role",
+   "question": "Terraform state file ရဲ့ အဓိက အလုပ်က ဘာလဲ?",
+   "options": [
+    "Server တွေကို monitor လုပ်တာ",
+    "Cloud provider ရဲ့ password သိမ်းတာ",
+    "Cloud resource တွေရဲ့ ID နဲ့ attribute ကို မှတ်ပြီး code နဲ့ reality ကို ဆက်သွယ်ပေးတာ",
+    "Terraform code ကို compile လုပ်တာ"
+   ],
+   "answer": 2,
+   "explain": "State က resource ID တွေ မှတ်ထားလို့ Terraform က ဘာဆောက်ထားလဲ သိတာပါ။ Compile၊ password၊ monitoring မဟုတ်ပါ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Plan meaning",
+   "question": "terraform plan က ဘာကို ပြတာလဲ?",
+   "options": [
+    "Git commit history",
+    "Code ကို run ရင် ဘာဖြစ်မလဲ ကြိုပြတာ (diff)",
+    "Cloud bill ခန့်မှန်းချက် သက်သက်",
+    "Server ရဲ့ CPU usage"
+   ],
+   "answer": 1,
+   "explain": "Plan က desired vs recorded vs actual ကို diff လုပ်ပြတာပါ။ တကယ် မပြောင်းသေးပါ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Destroy danger",
+   "question": "terraform destroy က ဘာလုပ်လဲ?",
+   "options": [
+    "State ထဲရှိ resource အားလုံးကို ဖျက်တယ်",
+    "State file ကိုပဲ ဖျက်တယ်",
+    "Server ကို restart လုပ်တယ်",
+    "Code file တွေကို ဖျက်တယ်"
+   ],
+   "answer": 0,
+   "explain": "Destroy က state ထဲက resource အကုန် ဖျက်တာပါ။ Code file မပျက်ပါ။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Three-way comparison",
+   "question": "Terraform က ဘယ်သုံးခုကို နှိုင်းယှဉ်လဲ?",
+   "options": [
+    "CPU, RAM, disk",
+    "Desired (code), recorded (state), actual (cloud)",
+    "Dev, staging, prod",
+    "Git, GitHub, CI"
+   ],
+   "answer": 1,
+   "explain": "ဒီသုံးခု ကွဲရင် plan မှာ diff ပေါ်ပါတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Lost state",
+   "question": "State file ပျောက်သွားရင် plan က ဘာပြမလဲ?",
+   "options": [
+    "ဘာမှ မပြဘဲ error တက်မယ်",
+    "Resource အကုန် အသစ်ဆောက်မယ်လို့ ပြမယ်",
+    "Resource အကုန် destroy လုပ်မယ်လို့ ပြမယ်",
+    "အရင်အတိုင်း ပုံမှန် ပြမယ်"
+   ],
+   "answer": 1,
+   "explain": "State မရှိရင် Terraform က ဘာမှ မဆောက်ရသေးဘူးလို့ ထင်ပြီး အကုန် create ပြပါတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "State locking",
+   "question": "State locking က ဘာကို ကာကွယ်လဲ?",
+   "options": [
+    "Server downtime",
+    "Code bug တွေ",
+    "Password ခိုးခံရတာ",
+    "လူနှစ်ယောက် တစ်ချိန်တည်း apply လုပ်ပြီး state ပျက်တာ"
+   ],
+   "answer": 3,
+   "explain": "Lock က တစ်ယောက်ပဲ state ရေးခွင့်ပေးပါတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Remote backend",
+   "question": "Remote backend (S3) သုံးရတဲ့ အဓိက အကြောင်းရင်းက?",
+   "options": [
+    "Speed ပိုမြန်တာ",
+    "Locking, versioning, အဖွဲ့နဲ့ မျှသုံးနိုင်တာ",
+    "Code မရေးရတော့တာ",
+    "အခမဲ့ ရတာ"
+   ],
+   "answer": 1,
+   "explain": "Remote state က lock + version history + team access ပေးပါတယ်။ Speed က အဓိက မဟုတ်ပါ။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "prevent_destroy",
+   "question": "prevent_destroy lifecycle rule က ဘာလုပ်လဲ?",
+   "options": [
+    "Resource ကို backup လုပ်တယ်",
+    "Apply ကို မြန်စေတယ်",
+    "Resource ကို encrypt လုပ်တယ်",
+    "အဲဒီ resource ကို destroy လုပ်ဖို့ ကြိုးစားရင် Terraform က ရပ်ပြီး error ပြတယ်"
+   ],
+   "answer": 3,
+   "explain": "Guardrail တစ်ခုပါ — database လို အရေးကြီး resource မှာ ထည့်ရပါတယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Blast radius",
+   "question": "Blast radius ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server ရဲ့ network speed",
+    "Code file အရေအတွက်",
+    "အမှားတစ်ခုရဲ့ ထိခိုက်မှု အတိုင်းအတာ",
+    "Cloud region အရွယ်အစား"
+   ],
+   "answer": 2,
+   "explain": "Dev credentials က prod ထိမရရင် blast radius သေးပါတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Dev/prod separation",
+   "question": "Dev နဲ့ prod ကို ခွဲတဲ့အခါ အထိရောက်ဆုံးက?",
+   "options": [
+    "File name ခွဲတာ",
+    "Directory နာမည် ခွဲတာ",
+    "Credentials/account ပါ ခွဲတာ",
+    "Terminal color ခွဲတာ"
+   ],
+   "answer": 2,
+   "explain": "နာမည်ခွဲတာက လူ့သတိအပေါ် မှီခိုတယ်၊ credentials ခွဲတာက system က ကာကွယ်တာပါ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Plan review",
+   "question": "Plan output မှာ အရင်ဆုံး ကြည့်ရမှာက?",
+   "options": [
+    "Output အရှည်",
+    "Destroy အရေအတွက်နဲ့ ဘယ် resource ပျက်မလဲ",
+    "Add အရေအတွက် သက်သက်",
+    "Provider version"
+   ],
+   "answer": 1,
+   "explain": "Destroy က ပြန်မရနိုင်တဲ့ အရာမို့ အရင် စစ်ရပါတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "RPO",
+   "question": "RPO (Recovery Point Objective) ဆိုတာ?",
+   "options": [
+    "Server ပြန်တက်ဖို့ အချိန်",
+    "Data ဘယ်လောက် ပျောက်ခံနိုင်လဲ (အချိန်နဲ့ တိုင်း)",
+    "Backup file size",
+    "CPU limit"
+   ],
+   "answer": 1,
+   "explain": "Snapshot ၃ ရက်ဟောင်းရင် RPO က ၃ ရက်ပါ။ ပြန်တက်ချိန်က RTO ပါ။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "RTO",
+   "question": "RTO ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Network latency",
+    "System ပြန်အလုပ်လုပ်ဖို့ ကြာမယ့် အချိန်",
+    "Deploy အကြိမ်ရေ",
+    "Data ပျောက်ခံနိုင်တဲ့ ပမာဏ"
+   ],
+   "answer": 1,
+   "explain": "RTO = recovery time၊ RPO = data loss window ပါ။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "State secrets",
+   "question": "State file ထဲမှာ secret ပါနိုင်လား?",
+   "options": [
+    "Code ထဲမှာပဲ ပါတယ်",
+    "ပါနိုင်တယ် — database password စတဲ့ attribute တွေ ပါတတ်တယ်",
+    "လုံးဝ မပါဘူး",
+    "Provider ကပဲ သိတယ်"
+   ],
+   "answer": 1,
+   "explain": "ဒါကြောင့် state bucket ကို လုံခြုံအောင် ထားပြီး Git ထဲ မထည့်ရတာပါ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Git and state",
+   "question": "State file ကို Git ထဲ ထည့်သင့်လား?",
+   "options": [
+    "ထည့်သင့်တယ် backup အဖြစ်",
+    "Prod state ပဲ ထည့်သင့်တယ်",
+    "Code နဲ့အတူ အမြဲ ထည့်ရတယ်",
+    "မထည့်သင့်ဘူး — secret ပါပြီး conflict ဖြစ်လွယ်တယ်"
+   ],
+   "answer": 3,
+   "explain": "Remote backend + versioning က မှန်တဲ့ backup နည်းပါ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Confirmation prompt",
+   "question": "'yes' ရိုက်ရတဲ့ confirmation က ဘာကြောင့် မလုံလောက်လဲ?",
+   "options": [
+    "အကျင့်ဖြစ်သွားရင် မဖတ်ဘဲ ရိုက်မိတယ်",
+    "English လိုမို့",
+    "Keyboard ပျက်နိုင်တယ်",
+    "အချိန်ကုန်တယ်"
+   ],
+   "answer": 0,
+   "explain": "လူ့သတိအပေါ် မှီခိုတဲ့ အကာအကွယ်က အားနည်းပါတယ်။ System guardrail လိုပါတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Provider role",
+   "question": "Provider ရဲ့ အလုပ်က?",
+   "options": [
+    "Code ကို သိမ်းတာ",
+    "Dashboard ဆွဲတာ",
+    "Cloud API ကို ခေါ်ပြီး resource ဆောက်/ဖျက်/ပြင် လုပ်တာ",
+    "User login စစ်တာ"
+   ],
+   "answer": 2,
+   "explain": "Provider က Terraform နဲ့ cloud ကြား ဘာသာပြန်ပါ။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Drift intro",
+   "question": "Drift ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server နှေးသွားတာ",
+    "လက်နဲ့ ပြင်လိုက်လို့ actual state က code နဲ့ ကွဲသွားတာ",
+    "Network ပြတ်တာ",
+    "Code version ဟောင်းတာ"
+   ],
+   "answer": 1,
+   "explain": "Plan run ရင် drift က diff အဖြစ် ပေါ်ပါတယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Cost estimate",
+   "question": "S3 မှာ state သိမ်းတာ လစဉ် ဘယ်လောက် ကုန်မလဲ (ခန့်မှန်း)?",
+   "options": [
+    "$500 ခန့်",
+    "ဆင့်အနည်းငယ် ($0.10 အောက်)",
+    "အခမဲ့ မဟုတ်ရင် မသုံးသင့်ဘူး",
+    "$50 ခန့်"
+   ],
+   "answer": 1,
+   "explain": "State file သေးတော့ ကုန်ကျစရိတ် မပြောပလောက်ပါ။ Disaster က အဆမတန် စျေးကြီးပါတယ်။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Force unlock",
+   "question": "Stale lock ကို force-unlock လုပ်ခင် ဘာစစ်ရမလဲ?",
+   "options": [
+    "Git branch",
+    "Cloud bill",
+    "တကယ် apply လုပ်နေတဲ့သူ ရှိ/မရှိ",
+    "Server CPU"
+   ],
+   "answer": 2,
+   "explain": "တကယ် run နေရင် unlock လုပ်တာ state ပျက်စေနိုင်ပါတယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "True/False state",
+   "question": "State file က Terraform ရဲ့ မှတ်ဉာဏ်ဖြစ်ပြီး ပျောက်ရင် code နဲ့ reality ဆက်သွယ်မှု ပြတ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်ပါတယ် — ဒါကြောင့် state ကို infrastructure လို ကာကွယ်ရတာပါ။"
+  },
+  {
+   "id": "q22",
+   "type": "tf",
+   "topic": "True/False plan",
+   "question": "terraform plan က resource တွေကို တကယ် ပြောင်းလဲပစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "Plan က ကြိုပြတာပဲ၊ apply ကမှ တကယ် ပြောင်းတာပါ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "Plan မှာ '14 to destroy' ပြနေပြီး သင်က dev ရှင်းချင်တာဆိုရင် ဘာလုပ်မလဲ?",
+   "options": [
+    "yes ရိုက်မယ်",
+    "Terminal ပိတ်ပြီး ပြန်ဖွင့်မယ်",
+    "Code ဖျက်မယ်",
+    "ရပ်ပြီး directory/credentials စစ်မယ်"
+   ],
+   "answer": 3,
+   "explain": "မျှော်လင့်ထားတာနဲ့ plan မကိုက်ရင် ရပ်ပြီး စစ်ရပါတယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Import concept",
+   "question": "State ပျောက်ပြီး resource တွေ cloud မှာ ကျန်နေရင် ပြန်ဆက်သွယ်ဖို့ နည်းလမ်းက?",
+   "options": [
+    "terraform import နဲ့ resource တွေကို state ထဲ ပြန်ထည့်တာ",
+    "Resource အကုန် ဖျက်ပြီး ပြန်ဆောက်တာ သက်သက်",
+    "Code ပြန်ရေးတာ",
+    "ဘာမှ လုပ်မရဘူး"
+   ],
+   "answer": 0,
+   "explain": "Import က existing resource ကို state ထဲ ထည့်ပေးပါတယ် (Week 26 အသေးစိတ်)။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "သင့် Singapore VPS ကို Terraform နဲ့ စီမံမယ်ဆိုရင် state ကို ဘယ်မှာ ထားမလဲ၊ ဘာကြောင့်လဲ၊ ကုန်ကျစရိတ် ဘယ်လောက် ခန့်မှန်းလဲ?",
+   "prompt": "Case Week 25 Q1: State storage decision for Singapore VPS — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Dev နဲ့ prod ကို ခွဲဖို့ သင့်အတွက် လက်တွေ့ကျတဲ့ အစီအစဉ်ကို ရေးပါ — credentials၊ directory၊ guardrail တွေ ပါရမယ်။",
+   "prompt": "Case Week 25 Q2: Dev/prod separation plan — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Plan review အကျင့်ကို တစ်ယောက်တည်း အလုပ်လုပ်တဲ့သူက ဘယ်လို တည်ဆောက်မလဲ? ဒုတိယလူ မရှိရင် ဘာနဲ့ အစားထိုးမလဲ?",
+   "prompt": "Case Week 25 Q3: Solo plan review habit — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

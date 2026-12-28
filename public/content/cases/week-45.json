@@ -1,0 +1,435 @@
+{
+ "week": 45,
+ "title": "Prove It: A Portfolio That Shows Production Thinking",
+ "subtitle": "'သိပါတယ်' ဆိုတဲ့ စကားက သက်သေ မဟုတ်ဘူး — ဆောက်ထားတာကို ပြပါ",
+ "sourceType": "harry",
+ "sourceName": "Harry Yan blog (career articles)",
+ "sourceUrl": "https://harryyan.uk/article6.html",
+ "complexity": "Medium",
+ "summary": "Harry Yan ရဲ့ 'tool က ခဲတံပဲ၊ ဆွဲထားတာကို ပြပါ' အမြင်နဲ့ portfolio ဆောက်ပုံ — VPN project ကို case study ပုံစံ document လုပ်တာ၊ challenges နဲ့ နံပါတ်တွေက အတန်ဖိုးအရှိဆုံး ဖြစ်ပုံ၊ sanitize လုပ်ပုံနဲ့ သင်ယူမှု မှတ်တမ်းကိုယ်တိုင်က သက်သေ ဖြစ်ပုံကို လေ့လာမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒီ case က Harry Yan ရဲ့ career အမြင်ကို portfolio ဆောက်တဲ့ အလုပ်မှာ သုံးပုံပဲ။ Harry ရဲ့ အဓိက အမြင် — language/tool က ခဲတံပဲ၊ အလုပ်ရတာက ဘာဆွဲနိုင်လဲ ဆိုတာကြောင့် (article 6)။ Portfolio ဆိုတာ အဲဒီ 'ဆွဲထားတာ' ကို ပြတဲ့ နေရာပဲ။ 'Linux သိပါတယ်' ဆိုတဲ့ စကားက သက်သေ မဟုတ်ဘူး — production မှာ လည်နေတဲ့ စနစ်၊ architecture diagram, ပြဿနာနဲ့ ဖြေရှင်းခဲ့တဲ့ မှတ်တမ်းကမှ သက်သေပဲ။",
+    "Harry ကိုယ်တိုင်က ဒါကို လုပ်ပြထားတယ် — harryyan.uk blog မှာ article ၆၇ ပုဒ်ကျော် ရေးထားတယ်၊ 'Why I blog in Burmese' မှာ ရည်ရွယ်ချက်ကို ရှင်းပြထားတယ် — နောက် generation Burmese engineer တွေကို ပြန်မျှဝေတာ။ Blog ကိုယ်တိုင်က portfolio ပဲ — သူ ဘာသိလဲ၊ ဘယ်လို စဉ်းစားလဲ ဆိုတာ ဖတ်ရုံနဲ့ သိတယ်။ William အတွက် သင်ခန်းစာက — သင်ယူမှုကို မှတ်တမ်းတင်တာကိုယ်တိုင်က သက်သေ ဖြစ်လာတယ်။",
+    "Portfolio ရဲ့ ပြဿနာက 'ပြစရာ မရှိဘူး' မဟုတ်ဘူး — William မှာ VPN production, ကျောင်း admin system, linux-notes repo, runbook တွေ ရှိပြီးသား။ ပြဿနာက 'သူစိမ်းတစ်ယောက် ၅ မိနစ်အတွင်း နားလည်အောင် တင်ပြတာ' ပဲ။ ဒီ case က အဲဒီ တင်ပြပုံကို လေ့လာတာ။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "အရင်အခြေအနေ — skill ရှိတယ်၊ production အတွေ့အကြုံ ရှိတယ်၊ ဒါပေမယ့် သက်သေက ခေါင်းထဲမှာပဲ ရှိသေးတယ်  ·  အဆင့် ၁ — VPN project ကို document လုပ်: problem, architecture diagram, tech stack, challenges, results (နံပါတ်နဲ့), သင်ယူခဲ့တာ",
+    "အဆင့် ၂ — Sanitize လုပ်: real IP, domain, secret, user data အကုန် ဖယ်၊ example.com / 203.0.113.10 သုံး",
+    "အဆင့် ၃ — GitHub profile သပ်ရပ်အောင် လုပ်: repo README တွေ၊ pinned repo တွေ၊ notes repo က သင်ယူမှု သက်သေ",
+    "အဆင့် ၄ — Capstone demo ပြင်: ၅ မိနစ်အတွင်း ရှင်းပြနိုင်တဲ့ ပုံစံ",
+    "အဆင့် ၅ — Publish မလုပ်ခင် တစ်ကြောင်းချင်း ပြန်စစ် — public ဖြစ်သွားရင် cache မှာ ကျန်နိုင်တယ်"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Project document ရဲ့ ပုံစံကို သုံးပါ — (၁) Problem: ဘာပြဿနာ ဖြေရှင်းတာလဲ၊ (၂) Architecture: ဘယ်လို ဆောက်ထားလဲ (diagram နဲ့)၊ (၃) Tech stack, (၄) Challenges: ဘာပြဿနာ ကြုံပြီး ဘယ်လို ဖြေရှင်းခဲ့လဲ၊ (၅) Results: နံပါတ်နဲ့ ရလဒ်၊ (၆) What I learned။ ဒီပုံစံက interview မှာလည်း အတူတူ သုံးလို့ရတယ် (Week 46) — document ရေးတာက interview အဖြေ ပြင်တာလည်း ဖြစ်တယ်။",
+    "Challenges အပိုင်းက အတန်ဖိုးအရှိဆုံးပဲ — 'အကုန် အဆင်ပြေတယ်' ဆိုတဲ့ project က ယုံစရာ မကောင်းဘူး။ Server migration လုပ်ခဲ့တာ၊ traffic ကြိုရွှေ့ခဲ့တာ၊ billing ပြဿနာ ကြုံခဲ့တာ — ဒါတွေက production thinking ကို ပြတယ်။ Harry ရဲ့ article တွေမှာလည်း ဒီပုံစံပဲ — Datadog £3,000/month ကြောင့် Loki ကို ပြောင်းခဲ့တာ၊ notification 16% drop ဖြစ်လို့ subsystem ခွဲခဲ့တာ။ နံပါတ်နဲ့ ပြဿနာ၊ နံပါတ်နဲ့ အဖြေ။",
+    "Sanitize ကို အလေးထားပါ — portfolio က public ဖြစ်မယ်။ Real IP, production domain, API key, subscription link ပုံစံ၊ user data — လုံးဝ မထည့်ရ။ Diagram မှာလည်း အတူတူပဲ။ 'Singapore region server' လို ယေဘုယျ ဖော်ပြချက် သုံးပါ။ တစ်ခါ public ဖြစ်သွားရင် ပြန်ဖျက်လည်း cache/archive မှာ ကျန်နိုင်တယ် — publish မလုပ်ခင် စစ်တာက တစ်ခုတည်းသော ကာကွယ်မှုပဲ။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "ကိုယ့် project တွေကို စာရင်းချပြီး တစ်ခုချင်းကို 'ဘာသက်သေပြလဲ' လို့ မေးပါ — VPN က Linux, networking, production operation ကို သက်သေပြတယ်။ ကျောင်း system က automation, data handling ကို သက်သေပြတယ်။ Notes repo က သင်ယူမှု စဉ်ဆက်မပြတ် ရှိတာကို သက်သေပြတယ် (commit history က အချိန်ဇယားပဲ)။ Certificate ရှိရင် အဲဒါက စစ်ဆေးခံထားတဲ့ သက်သေပဲ။",
+    "GitHub profile ကို employer အမြင်နဲ့ ကြည့်ပါ — pinned repo တွေက အကောင်းဆုံး project တွေလား၊ README က ၃၀ စက္ကန့်အတွင်း ဘာလုပ်တာလဲ ရှင်းပြလား၊ commit တွေက ပုံမှန် ရှိလား။ Repo အများကြီး ရှိပြီး အကုန် တစ်ဝက်တစ်ပျက် ဖြစ်နေတာက repo နည်းနည်းနဲ့ ပြီးစီးနေတာထက် ဆိုးတယ်။ Harry ရဲ့ 80:20 — အရေးကြီးဆုံး project တွေကို အရင် သပ်ရပ်အောင် လုပ်ပါ။",
+    "Demo ကို ပြင်ပါ — 'မင်းရဲ့ အကောင်းဆုံး project ကို ရှင်းပြပါ' ဆိုတဲ့ မေးခွန်းက သေချာပေါက် လာမယ်။ ၅ မိနစ် ပုံစံနဲ့ လေ့ကျင့်ပါ: problem (၁ မိနစ်), architecture (၂ မိနစ်), challenge တစ်ခု (၁ မိနစ်), result နံပါတ်နဲ့ (၁ မိနစ်)။ ရှင်းပြနိုင်တာက နားလည်တာရဲ့ သက်သေပဲ။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — Project စာရင်းပဲ တင်တာ: နာမည်နဲ့ tech stack စာရင်း။ အားသာချက် — မြန်တယ်။ အားနည်းချက် — သက်သေ မဖြစ်ဘူး၊ 'သိပါတယ်' ဆိုတဲ့ စကားနဲ့ အတူတူပဲ။",
+    "Option B — Case study ပုံစံ document: problem/architecture/challenges/results နံပါတ်တွေနဲ့။ အားသာချက် — production thinking ကို ပြတယ်၊ interview အဖြေ အဆင်သင့် ဖြစ်တယ်။ အားနည်းချက် — အချိန် ကုန်တယ် (project တစ်ခုကို ၂–၃ နာရီ), sanitize သတိထားရတယ်။",
+    "Option C — Blog/notes ပုံမှန် ရေးတာ: Harry လို သင်ယူမှုကို မှတ်တမ်းတင်တာ။ အားသာချက် — ကြာရှည်မှာ အတန်ဖိုးအရှိဆုံး၊ စဉ်းစားပုံကို ပြတယ်။ အားနည်းချက် — အချိန် ကြာတယ်၊ ချက်ချင်း အလုပ်ရှာဖို့ မလုံလောက်ဘူး။ အဖြေက B + C ပေါင်းတာပဲ — အခုအတွက် case study, ကြာရှည်အတွက် မှတ်တမ်း။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အဖြေက VPN project ကို case study ပုံစံ document လုပ်တာ၊ GitHub profile သပ်ရပ်အောင် လုပ်တာ၊ demo ပြင်တာပဲ။ Architecture diagram မှာ client → Cloudflare → Singapore VPS → Xray ပုံစံကို ယေဘုယျ နာမည်တွေနဲ့ ဆွဲပါ။ Challenges မှာ server migration (Japan ကနေ Singapore ကို traffic ကြိုရွှေ့ပြီး ချခဲ့တာ), billing/uptime စီမံတာ၊ user support ကို ရေးပါ — ဒါတွေက junior တစ်ယောက်မှာ ရှားတဲ့ production အတွေ့အကြုံပဲ။",
+    "Results ကို နံပါတ်နဲ့ ရေးပါ — active user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်၊ ဘယ်လောက် ကြာကြာ လည်နေပြီလဲ။ နံပါတ် အတိအကျ မသိရင် ခန့်မှန်း အပိုင်းအခြား ရေးပါ၊ မလိမ်ပါနဲ့ — interview မှာ follow-up မေးရင် ပြိုမယ်။ Harry ရဲ့ နံပါတ်တွေ (16% drop, £3,000/month, downtime 12→1 min/week) က သူ့ article တွေကို ယုံကြည်ရစေတာ အဲဒါပဲ။",
+    "Notes repo ကို သက်သေအဖြစ် သုံးပါ — အပတ်တိုင်း commit လုပ်ထားတဲ့ history က 'စဉ်ဆက်မပြတ် သင်ယူတယ်' ဆိုတာကို စကားမလိုဘဲ ပြတယ်။ README မှာ သင်ရိုး အကျဉ်းနဲ့ အပတ်အလိုက် topic တွေ ရေးထားပါ။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — employer က portfolio တစ်ခုကို ပထမ ကြည့်ချိန်က စက္ကန့်ပိုင်းပဲ၊ စိတ်ဝင်စားမှ မိနစ်ပိုင်း ဖတ်တယ်။ ဒါကြောင့် ပထမ စာမျက်နှာမှာ problem နဲ့ result ကို အရင် ပြရမယ်၊ အသေးစိတ်က နောက်မှ။ Project document တစ်ခု ရေးတာ ၂–၃ နာရီ ကုန်ပေမယ့် interview အဖြေ ပြင်တာပါ တစ်ပြိုင်နက် ပြီးတယ် — အချိန် နှစ်ဆ အကျိုးရှိတယ်။",
+    "Trade-off တွေ — အသေးစိတ် ရေးလေ သက်သေ ခိုင်လေ၊ ဒါပေမယ့် sanitize risk တက်လေပဲ။ Public လုပ်လေ employer မြင်လွယ်လေ၊ ဒါပေမယ့် security risk တက်လေပဲ။ ချိန်ဆရမယ် — architecture ကို ပြပါ၊ အတိအကျ config ကို မပြနဲ့။ Principle ကို ပြပါ၊ secret ကို မပြနဲ့။",
+    "Failure mode တွေ — (၁) Secret/IP leak ဖြစ်တာ (အဆိုးဆုံး), (၂) Tech stack စာရင်းပဲ ရှိပြီး ပြဿနာ/ရလဒ် မရှိတာ, (၃) နံပါတ် လိမ်ရေးပြီး interview မှာ ပြိုတာ, (၄) Repo အများကြီး တစ်ဝက်တစ်ပျက် ဖြစ်နေတာ, (၅) Document ရေးပြီး demo မလေ့ကျင့်တာ — ရေးထားတာကို ပါးစပ်နဲ့ ရှင်းမပြနိုင်တာ။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က skill မရှိတာ မဟုတ်ဘူး — skill ကို သူစိမ်း မြင်နိုင်တဲ့ ပုံစံ မပြောင်းရသေးတာပဲ။ Portfolio က အဲဒီ ပြောင်းလဲမှုပဲ — ခေါင်းထဲက အတွေ့အကြုံကို ဖတ်လို့ရတဲ့၊ စစ်လို့ရတဲ့ သက်သေ ဖြစ်အောင် လုပ်တာ။",
+    "သင်ခန်းစာ — (၁) Tool က ခဲတံပဲ၊ ဆွဲထားတာကို ပြပါ။ (၂) Challenges နဲ့ နံပါတ်တွေက အတန်ဖိုးအရှိဆုံး အပိုင်းပဲ။ (၃) Sanitize ကို publish မလုပ်ခင် စစ်ပါ — public ဖြစ်ပြီးရင် ပြန်ယူလို့ မရဘူး။ (၄) သင်ယူမှု မှတ်တမ်း (notes/blog) က ကြာရှည် သက်သေပဲ။ (၅) Document က interview အဖြေရဲ့ အခြေခံပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'ဒီ project က ဘာပြဿနာ ဖြေရှင်းတာလဲ၊ နံပါတ်နဲ့ ရလဒ်က ဘာလဲ?' — ဒီနှစ်ခု မဖြေနိုင်ရင် document က မပြီးသေးဘူး။",
+    "'အခက်ဆုံး ပြဿနာက ဘာလဲ၊ ဘယ်လို ဖြေရှင်းခဲ့လဲ?' — challenges က production thinking ရဲ့ သက်သေပဲ။",
+    "'ဒီထဲမှာ public မဖြစ်သင့်တာ ပါလား?' — sanitize စစ်တာက publish မလုပ်ခင် နောက်ဆုံး အဆင့်ပဲ။",
+    "'၅ မိနစ်အတွင်း ပါးစပ်နဲ့ ရှင်းပြနိုင်လား?' — မရရင် demo လေ့ကျင့်ဖို့ လိုသေးတယ်။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ VPN က junior portfolio တွေထဲမှာ ရှားတဲ့ အရာပဲ — တကယ့် user တွေ၊ တကယ့် uptime တာဝန်၊ တကယ့် billing။ ဒါကို case study ပုံစံ ရေးလိုက်ရင် 'tutorial လိုက်လုပ်ထားတာ' နဲ့ 'production လည်ပတ်နေတာ' ကွာခြားချက် ရှင်းသွားတယ်။ ကျောင်း system တွေကလည်း automation သက်သေပဲ — student records, attendance, timetable system တွေက တကယ့် အသုံးဝင်မှုကို ပြတယ်။",
+    "သတိထားစရာ — VPN project document မှာ subscription link ပုံစံ၊ real domain, server IP လုံးဝ မထည့်ရ။ Architecture ကို principle အဆင့်မှာ ပြပါ။ ဒါက security သင်ခန်းစာလည်း ဖြစ်တယ် — ဘာကို ပြရမယ်၊ ဘာကို ဖုံးရမယ် ဆိုတာ သိတာကိုယ်တိုင်က engineer ကျွမ်းကျင်မှုပဲ။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Portfolio Strategy",
+   "question": "Harry ရဲ့ အမြင်အရ အလုပ်ရစေတာက ဘာလဲ?",
+   "options": [
+    "Tool နဲ့ ဘာဆောက်နိုင်လဲ ဆိုတဲ့ သက်သေ",
+    "Tool နာမည်တွေ သိတာ",
+    "Certificate အများကြီး",
+    "Language အများကြီး"
+   ],
+   "answer": 0,
+   "explain": "ခဲတံ ကိုင်တတ်တာမဟုတ်ဘူး၊ ဆွဲထားတာကို ပြရတယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Project Document",
+   "question": "Project document ရဲ့ အတန်ဖိုးအရှိဆုံး အပိုင်းက?",
+   "options": [
+    "Tech stack စာရင်း",
+    "Challenges — ပြဿနာနဲ့ ဖြေရှင်းခဲ့ပုံ နံပါတ်တွေနဲ့",
+    "နာမည်",
+    "Screenshot"
+   ],
+   "answer": 1,
+   "explain": "'အကုန် အဆင်ပြေတယ်' က ယုံစရာ မကောင်းဘူး — ပြဿနာ ဖြေရှင်းပုံက production thinking ပဲ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Sanitize",
+   "question": "Portfolio မှာ လုံးဝ မထည့်ရတာက?",
+   "options": [
+    "Architecture diagram",
+    "Tech stack",
+    "Real IP, production domain, secret, user data",
+    "Results နံပါတ်"
+   ],
+   "answer": 2,
+   "explain": "Public ဖြစ်သွားရင် cache မှာ ကျန်နိုင်တယ် — publish မလုပ်ခင် စစ်ပါ။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Sanitize",
+   "question": "Real IP အစား သုံးသင့်တာက?",
+   "options": [
+    "တခြား လူရဲ့ IP",
+    "IP ကို တစ်ဝက် ဖုံး",
+    "Real IP ပဲ",
+    "203.0.113.10 လို documentation IP နဲ့ example.com"
+   ],
+   "answer": 3,
+   "explain": "Documentation အတွက် သီးသန့် IP range ရှိတယ် — လုံခြုံပြီး ရှင်းတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "tf",
+   "topic": "Portfolio Strategy",
+   "question": "Tech stack စာရင်းပဲ တင်တာက သက်သေ ဖြစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — 'သိပါတယ်' ဆိုတဲ့ စကားနဲ့ အတူတူပဲ။ ပြဿနာ၊ architecture၊ ရလဒ် လိုတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Results",
+   "question": "Results ကို ဘယ်လို ရေးသင့်လဲ?",
+   "options": [
+    "နံပါတ်နဲ့ — user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်",
+    "'User အများကြီး ရှိတယ်'",
+    "မရေးရ",
+    "လိမ်ရေး"
+   ],
+   "answer": 0,
+   "explain": "နံပါတ်က ယုံကြည်မှုကို ဆောက်တယ်။ မသိရင် အပိုင်းအခြား ရေးပါ၊ မလိမ်ပါနဲ့။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "GitHub Profile",
+   "question": "Notes repo ရဲ့ commit history က ဘာသက်သေပြလဲ?",
+   "options": [
+    "Typing မြန်တာ",
+    "စဉ်ဆက်မပြတ် သင်ယူမှု",
+    "Git သိတာ",
+    "ဘာမှ မပြဘူး"
+   ],
+   "answer": 1,
+   "explain": "အပတ်တိုင်း commit က အချိန်ဇယား သက်သေပဲ — စကား မလိုဘူး။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Demo",
+   "question": "၅ မိနစ် demo ရဲ့ ပုံစံက?",
+   "options": [
+    "Tech stack အကုန် ရွတ်",
+    "Code အကုန် ပြ",
+    "Problem, architecture, challenge တစ်ခု, result နံပါတ်နဲ့",
+    "သမိုင်း ပြော"
+   ],
+   "answer": 2,
+   "explain": "ရှင်းပြနိုင်တာက နားလည်တာရဲ့ သက်သေပဲ။"
+  },
+  {
+   "id": "q9",
+   "type": "tf",
+   "topic": "Sanitize",
+   "question": "Publish လုပ်ပြီးမှ secret တွေ့ရင် ဖျက်လိုက်ရုံနဲ့ လုံလောက်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — cache/archive မှာ ကျန်နိုင်တယ်။ Publish မလုပ်ခင် စစ်တာက တစ်ခုတည်းသော ကာကွယ်မှု။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Portfolio Strategy",
+   "question": "Employer က portfolio ကို ပထမ ဘယ်လောက် ကြည့်လဲ?",
+   "options": [
+    "တစ်နာရီ",
+    "တစ်ရက်",
+    "မကြည့်ဘူး",
+    "စက္ကန့်ပိုင်း — စိတ်ဝင်စားမှ မိနစ်ပိုင်း ဖတ်တယ်"
+   ],
+   "answer": 3,
+   "explain": "ပထမ စာမျက်နှာမှာ problem နဲ့ result ကို အရင် ပြပါ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Project Document",
+   "question": "Document ရေးတာက interview အတွက် ဘာကြောင့် အထောက်အကူ ဖြစ်လဲ?",
+   "options": [
+    "'အကောင်းဆုံး project ရှင်းပြပါ' အဖြေ အဆင်သင့် ဖြစ်သွားလို့",
+    "အချိန် ကုန်လို့",
+    "စာရေးတတ်လို့",
+    "ဘာမှ မဖြစ်ဘူး"
+   ],
+   "answer": 0,
+   "explain": "Document ပုံစံနဲ့ interview အဖြေ ပုံစံက အတူတူပဲ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Trade-offs",
+   "question": "အသေးစိတ် ရေးတဲ့ trade-off က?",
+   "options": [
+    "အကုန် ကောင်းတယ်",
+    "သက်သေ ခိုင်တယ်၊ ဒါပေမယ့် sanitize risk တက်တယ်",
+    "အကုန် ဆိုးတယ်",
+    "ဘာမှ မရှိဘူး"
+   ],
+   "answer": 1,
+   "explain": "Architecture ပြပါ၊ အတိအကျ config မပြနဲ့။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "GitHub Profile",
+   "question": "Repo အများကြီး တစ်ဝက်တစ်ပျက် ဖြစ်နေတာနဲ့ repo နည်းနည်း ပြီးစီးနေတာ ဘယ်ဟာ ကောင်းလဲ?",
+   "options": [
+    "အများကြီး တစ်ဝက်",
+    "နှစ်ခု အတူတူ",
+    "နည်းနည်း ပြီးစီး — 80:20 အရ အရေးကြီးတာ အရင် သပ်ရပ်အောင် လုပ်",
+    "Repo မရှိတာ"
+   ],
+   "answer": 2,
+   "explain": "ပြီးစီးမှုက စည်းကမ်းကို ပြတယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Harry Yan",
+   "question": "Harry ရဲ့ blog ကိုယ်တိုင်က ဘာသက်သေပြလဲ?",
+   "options": [
+    "စာရေးတတ်တာ",
+    "အင်တာနက် သိတာ",
+    "ဘာမှ မပြဘူး",
+    "သူ ဘာသိလဲ၊ ဘယ်လို စဉ်းစားလဲ — သင်ယူမှု မှတ်တမ်းကိုယ်တိုင်က portfolio ပဲ"
+   ],
+   "answer": 3,
+   "explain": "Article ၆၇ ပုဒ်ကျော်က စဉ်းစားပုံကို ပြတယ် — မှတ်တမ်းတင်တာကိုယ်တိုင်က သက်သေ။"
+  },
+  {
+   "id": "q15",
+   "type": "tf",
+   "topic": "Results",
+   "question": "နံပါတ် လိမ်ရေးတာက interview မှာ ပြဿနာ မရှိဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — follow-up မေးခွန်းမှာ ပြိုမယ်။ အပိုင်းအခြား ရေးတာ ပိုလုံခြုံတယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Project Document",
+   "question": "Architecture diagram မှာ ဘာတွေ ပြသင့်လဲ?",
+   "options": [
+    "Component တွေနဲ့ data စီးဆင်းပုံ ယေဘုယျ နာမည်တွေနဲ့",
+    "Real IP နဲ့ domain",
+    "Secret တွေ",
+    "User စာရင်း"
+   ],
+   "answer": 0,
+   "explain": "Principle ကို ပြပါ၊ secret ကို မပြနဲ့။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Portfolio Strategy",
+   "question": "William ရဲ့ VPN project က ဘာကြောင့် ရှားတဲ့ သက်သေလဲ?",
+   "options": [
+    "VPN ဆောက်တာ ခက်လို့",
+    "တကယ့် user၊ uptime တာဝန်၊ billing နဲ့ production လည်ပတ်နေလို့",
+    "နာမည် ကောင်းလို့",
+    "Code ရှည်လို့"
+   ],
+   "answer": 1,
+   "explain": "Tutorial လိုက်လုပ်တာနဲ့ production လည်ပတ်တာ ကွာခြားချက်က ဒါပဲ။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "Project document တစ်ခု ရေးတာ အချိန် ဘယ်လောက် ကုန်ပြီး ဘာအကျိုး နှစ်ဆ ရလဲ?",
+   "options": [
+    "၁၀ မိနစ်၊ အကျိုး မရှိ",
+    "တစ်ပတ်၊ တစ်ခုပဲ ရတယ်",
+    "၂–၃ နာရီ၊ portfolio သက်သေနဲ့ interview အဖြေ နှစ်ခု ရတယ်",
+    "အချိန် မကုန်ဘူး"
+   ],
+   "answer": 2,
+   "explain": "အချိန် နှစ်ဆ အကျိုးရှိတဲ့ ရင်းနှီးမြှုပ်နှံမှုပဲ။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Failure Modes",
+   "question": "Portfolio ရဲ့ အဆိုးဆုံး failure mode က?",
+   "options": [
+    "Font မလှတာ",
+    "Repo နည်းတာ",
+    "Diagram မရှိတာ",
+    "Secret/IP leak ဖြစ်တာ"
+   ],
+   "answer": 3,
+   "explain": "Security leak က ပြန်ယူလို့ မရဘူး — အဆိုးဆုံးပဲ။"
+  },
+  {
+   "id": "q20",
+   "type": "tf",
+   "topic": "Demo",
+   "question": "Document ရေးထားရင် demo လေ့ကျင့်ဖို့ မလိုဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — ရေးထားတာကို ပါးစပ်နဲ့ ရှင်းပြနိုင်မှ interview မှာ အလုပ်လုပ်တယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Project Document",
+   "question": "'What I learned' အပိုင်းက ဘာပြလဲ?",
+   "options": [
+    "ပြန်သုံးသပ်နိုင်စွမ်းနဲ့ ကြီးထွားမှု",
+    "အမှားတွေ",
+    "စာရေးတတ်တာ",
+    "ဘာမှ မပြဘူး"
+   ],
+   "answer": 0,
+   "explain": "Engineer က ကိုယ့် အမှားက သင်ယူနိုင်ရမယ် — ဒါကို ပြတာပဲ။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "ကျောင်း admin system တွေက portfolio မှာ ဘာသက်သေပြလဲ?",
+   "options": [
+    "ကျောင်း တက်တာ",
+    "Automation နဲ့ တကယ့် အသုံးဝင်တဲ့ system ဆောက်နိုင်တာ",
+    "Excel သိတာ",
+    "ဘာမှ မပြဘူး"
+   ],
+   "answer": 1,
+   "explain": "Student records, attendance, timetable — တကယ့် ပြဿနာ ဖြေရှင်းထားတဲ့ သက်သေ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Portfolio Strategy",
+   "question": "Case study document နဲ့ blog မှတ်တမ်း ဘယ်ဟာ ရွေးသင့်လဲ?",
+   "options": [
+    "တစ်ခုပဲ",
+    "ဘယ်ဟာမှ မရွေး",
+    "အခုအတွက် case study၊ ကြာရှည်အတွက် မှတ်တမ်း — နှစ်ခု ပေါင်း",
+    "Blog ပဲ"
+   ],
+   "answer": 2,
+   "explain": "အချိန်အပိုင်းအခြား မတူတဲ့ သက်သေ နှစ်မျိုးပဲ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Sanitize",
+   "question": "Publish မလုပ်ခင် နောက်ဆုံး အဆင့်က?",
+   "options": [
+    "Share လုပ်",
+    "Font ပြင်",
+    "အရောင် ရွေး",
+    "တစ်ကြောင်းချင်း ပြန်စစ် — secret/IP/domain ပါလား"
+   ],
+   "answer": 3,
+   "explain": "Public ဖြစ်ပြီးရင် ပြန်ယူလို့ မရဘူး — စစ်တာက နောက်ဆုံး ကာကွယ်မှု။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "မင်း VPN project ရဲ့ challenges အပိုင်းမှာ ဘာတွေ ရေးမလဲ — ပြဿနာ၊ ဖြေရှင်းပုံ၊ နံပါတ် သုံးခု ပါအောင် ပြောပြပါ (secret မပါဘဲ)။",
+   "prompt": "Case Week 45 Q1: Writing the challenges section — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Portfolio မှာ ဘာကို ပြပြီး ဘာကို ဖုံးရမလဲ — architecture နဲ့ secret ကြားက မျဉ်းကို ဘယ်လို ဆွဲမလဲ။",
+   "prompt": "Case Week 45 Q2: Sanitize boundary — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

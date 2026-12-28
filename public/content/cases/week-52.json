@@ -1,0 +1,507 @@
+{
+ "week": 52,
+ "title": "Capstone Design Case: Scaling Safe Route VPN End to End",
+ "subtitle": "ကိုယ့်စနစ်ကိုယ် design ဆွဲပြီး တစ်လုံးကျရင် ဘာဖြစ်မလဲ ကြိုဖြေနိုင်ရမယ်",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario based on William's Safe Route VPN setup (generic facts only)",
+ "sourceUrl": "",
+ "complexity": "Long",
+ "summary": "ဒါက William ရဲ့ Safe Route VPN ကို အခြေခံထားတဲ့ design/operations scenario တစ်ခုပါ — Android app၊ Cloudflare Workers backend၊ subscription service နဲ့ Singapore VPS ပေါ်က VPN server တို့ ပါဝင်တယ်။ User တိုးလာတဲ့အခါ စနစ်တစ်ခုလုံးကို end-to-end ပြန် design ဆွဲပြီး single point of failure တွေ ရှာ၊ monitoring/backup/cost ကို နံပါတ်နဲ့ စီစဉ်တဲ့ capstone လေ့ကျင့်ခန်းပဲ ဖြစ်ပါတယ်။ ဒီ case ထဲက နံပါတ်တွေက လေ့ကျင့်ဖို့ ထားတဲ့ ဥပမာ နံပါတ်တွေပဲ ဖြစ်ပြီး တကယ့် private အချက်အလက် မပါပါဘူး။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "Safe Route VPN ရဲ့ ပုံစံကို အရင် မြင်ယောင်ကြည့်ပါ။ User က Android app ကို သုံးတယ်။ App က subscription key ကို subscription service ကနေ ယူတယ် — အဲဒီ service ကို Cloudflare Workers backend က ရှေ့က ခံထားပြီး တောင်းဆိုမှုတွေကို စစ်ဆေးကာ နောက်ကွယ်က service ဆီ ပို့ပေးတယ်။ တကယ့် VPN traffic ကတော့ Singapore VPS ပေါ်က VPN server (panel နဲ့ စီမံထားတဲ့ Xray) ကနေ ဖြတ်သွားတယ်။ Cloudflare က domain/DNS နဲ့ ကာကွယ်မှု အလွှာကိုလည်း ကိုင်ထားတယ်။",
+    "အခု scenario က ဒီလိုပါ — user အရေအတွက်က လက်ရှိထက် ၁၀ ဆ တိုးလာမယ်လို့ မှန်းထားတယ်။ လက်ရှိ စနစ်က user နည်းနည်းနဲ့ အလုပ်ဖြစ်နေပေမယ့် မေးခွန်းတွေက တန်းစီ ပေါ်လာတယ်။ Singapore VPS တစ်လုံးတည်းက traffic အားလုံးကို ခံနိုင်မှာလား။ VPS ကျသွားရင် user အားလုံး ပြတ်သွားမှာလား။ Subscription service က ဘယ်နေရာမှာ ပိတ်နေလဲ။ Monitoring က ပြဿနာကို user တွေ complaint မလုပ်ခင် သိနိုင်လား။ Backup က ရှိလား၊ restore စမ်းဖူးလား။ ပြီးတော့ ကုန်ကျစရိတ်က user တစ်ယောက်ချင်းစီရဲ့ ဝင်ငွေနဲ့ ကိုက်ညီလား။",
+    "ဒါက Week 52 capstone ရဲ့ အနှစ်သာရပဲ — တစ်နှစ်လုံး သင်ခဲ့တဲ့ Linux၊ networking၊ load balancing၊ cloud၊ IaC၊ CI/CD၊ Kubernetes၊ monitoring၊ security၊ queue၊ database scaling အားလုံးကို စနစ်တစ်ခုတည်းပေါ်မှာ ပေါင်းစပ် အသုံးချတာ။ ဒါပေမယ့် သတိထားရမှာက capstone ဆိုတာ သင်ထားသမျှ tool အားလုံးကို ထည့်သုံးတာ မဟုတ်ဘူး — စနစ်နဲ့ ကိုက်တဲ့ tool ကို ရွေးပြီး မလိုတာကို မထည့်တာလည်း design ကျွမ်းကျင်မှုပဲ။ Kubernetes ကို VPS တစ်လုံးပေါ်မှာ တင်တာက capstone မဟုတ်ဘူး၊ over-engineering ပဲ ဖြစ်နိုင်တယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "အဆင့် ၀ — လက်ရှိ အခြေအနေ တိုင်းတာခြင်း။ VPS ရဲ့ CPU/RAM/bandwidth အသုံးပြုမှု၊ တစ်နေ့ traffic ပမာဏ၊ subscription request အရေအတွက်၊ user complaint အမျိုးအစားတွေကို တစ်ပတ် မှတ်တမ်းတင်တယ်။ နံပါတ်မရှိဘဲ design မဆွဲဘူး။",
+    "အဆင့် ၁ — Design doc ရေးခြင်း။ Architecture diagram၊ SPOF စာရင်း၊ cost ခန့်မှန်းချက်၊ failure mode တစ်ခုချင်းအတွက် အဖြေ။ Code မရေးခင် စာရွက်ပေါ်မှာ အရင် ဆုံးဖြတ်တယ်။",
+    "အဆင့် ၂ — အခြေခံ ပြင်ဆင်မှု။ Monitoring/alert တင်၊ backup ကို အလိုအလျောက် လုပ်ပြီး restore စမ်း၊ hardening checklist ပြန်စစ်၊ dependency/version စာရင်း ထား။ Scale မလုပ်ခင် လက်ရှိ စနစ်ကို မြင်ရအောင်၊ ပြန်ဆယ်လို့ရအောင် အရင် လုပ်တယ်။",
+    "အဆင့် ၃ — ဒုတိယ VPS ထည့်ခြင်း။ နောက် region ဒါမှမဟုတ် Singapore မှာပဲ ဒုတိယအလုံး ထည့်ပြီး subscription က server နှစ်ခုလုံးကို ပေးနိုင်အောင် လုပ်တယ်။ App က server တစ်ခု ကျရင် နောက်တစ်ခုကို ပြောင်းနိုင်အောင် design လုပ်တယ်။",
+    "အဆင့် ၄ — Deploy လုပ်ငန်းစဉ် စနစ်ချခြင်း။ Config ပြောင်းလဲမှုတွေကို Git ထဲ ထားပြီး script/playbook နဲ့ deploy လုပ်တယ်၊ လက်နဲ့ SSH ဝင်ပြင်တာကို လျော့ချတယ်။ Rollback လမ်းကြောင်း ထားတယ်။",
+    "အဆင့် ၅ — Failure စမ်းသပ်ခြင်း (game day အသေး)။ VPS တစ်လုံးကို တမင် ပိတ်ကြည့်တယ်၊ subscription service ကို ရပ်ကြည့်တယ်၊ backup ကနေ restore လုပ်ကြည့်တယ်။ မျှော်လင့်ထားတဲ့အတိုင်း ဖြစ်လား မှတ်တမ်းတင်တယ်။",
+    "အဆင့် ၆ — Cost ပြန်စစ်ခြင်း။ User တစ်ယောက်ချင်းစီရဲ့ ကုန်ကျစရိတ်ကို တွက်ပြီး ဝင်ငွေနဲ့ ယှဉ်တယ်။ Budget alert ထားတယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "ပထမဆုံး စနစ်ကို အလွှာခွဲပါ။ (၁) Control plane — subscription service၊ Workers backend၊ panel၊ DNS။ ဒါက user က key ယူတာ၊ server စာရင်း ရတာ စတဲ့ စီမံခန့်ခွဲမှု အပိုင်း။ (၂) Data plane — တကယ့် VPN traffic ဖြတ်သွားတဲ့ Singapore VPS။ ဒီနှစ်ခု ခွဲမြင်တာက အရေးကြီးတယ်၊ ဘာကြောင့်လဲဆိုတော့ failure ရဲ့ ထိခိုက်မှုက မတူလို့ပဲ။ Subscription service ကျရင် user အသစ်တွေ key မရဘူး၊ ဒါပေမယ့် ချိတ်ထားပြီးသား user တွေက ဆက် သုံးလို့ရနိုင်တယ်။ VPS ကျရင် ချိတ်ထားတဲ့ user အားလုံး ပြတ်သွားတယ်။ ဘယ်ဟာက ပိုအရေးကြီးလဲ၊ ဘယ်ဟာကို အရင် ကာကွယ်ရမလဲ ဆိုတာ ဒီခွဲခြားမှုက ပြောပြတယ်။",
+    "ဒုတိယ SPOF (single point of failure) စာရင်း ထုတ်ပါ။ Singapore VPS တစ်လုံးတည်း — SPOF။ Subscription service တစ်ခု — SPOF ဖြစ်နိုင်တယ်။ DNS/domain တစ်ခု — Cloudflare က ကိုင်ထားလို့ ခံနိုင်ရည် ရှိပေမယ့် account access က SPOF ဖြစ်နိုင်တယ် (2FA၊ recovery)။ ကိုယ်တိုင် တစ်ယောက်တည်း စီမံနေရတာ — လူသား SPOF။ SPOF တစ်ခုချင်းအတွက် \"ကျရင် ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ၊ ဘယ်လို ပြန်ဆယ်မလဲ\" ဆိုတာ ရေးပါ။ SPOF အားလုံးကို ဖယ်ရှားဖို့ မလိုဘူး — ကုန်ကျစရိတ်နဲ့ ထိခိုက်မှုကို ယှဉ်ပြီး ဘယ်ဟာကို အရင် ကိုင်တွယ်မလဲ ရွေးရမှာ။",
+    "တတိယ နံပါတ်နဲ့ စဉ်းစားပါ။ User ၁၀ ဆ တိုးရင် bandwidth က ဘယ်လောက် လိုမလဲ၊ VPS plan က ဘယ်လောက် ပေးထားလဲ၊ ကျော်ရင် ဘာဖြစ်မလဲ (throttle လား၊ အပို ကောက်ခံလား)။ Subscription request က တစ်နေ့ ဘယ်နှစ်ခု၊ Workers ရဲ့ free/paid limit နဲ့ ကိုက်လား။ Harry ရဲ့ နည်းလမ်းအတိုင်းပဲ — payload/traffic ကို နံပါတ်ပြောင်းပြီး ကုန်ကျစရိတ်ကို ကြိုတွက်တာ။ ခံစားချက်နဲ့ scale လုပ်ရင် bill က အံ့အားသင့်စရာ ဖြစ်လာမယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "လက်ရှိ စနစ်ကို အရင် တိုင်းပါ။ VPS မှာ top/htop နဲ့ CPU/RAM၊ vnstat ဒါမှမဟုတ် provider dashboard နဲ့ bandwidth၊ ss နဲ့ connection အရေအတွက်၊ journalctl နဲ့ error pattern တွေ။ Peak အချိန်က ဘယ်အချိန်လဲ (ညနေခင်း user များတတ်တယ်)၊ peak မှာ CPU က ဘယ်လောက် ရောက်လဲ။ User ၁၀ ဆ ဆိုရင် peak CPU က ဘယ်လောက် ဖြစ်လာမလဲ — linear တိုးမယ်လို့ မှန်းလို့ရလား၊ bottleneck က CPU လား bandwidth လား connection limit လား။",
+    "Subscription service ရဲ့ လမ်းကြောင်းကို လိုက်ပါ။ App က key တောင်းရင် Workers က ဘာစစ်လဲ၊ နောက်ကွယ် service က ဘာလုပ်လဲ၊ database က ဘယ်မှာလဲ၊ response ကြာချိန် ဘယ်လောက်လဲ။ Key ထုတ်ပေးတာက idempotent ဖြစ်လား — request ထပ်ရောက်ရင် key နှစ်ခု ထုတ်ပေးမိလား (Week 49 သင်ခန်းစာ)။ Service ကျရင် app က ဘာပြလဲ၊ retry လုပ်လား၊ retry storm ဖြစ်နိုင်လား။",
+    "Backup အခြေအနေကို စစ်ပါ။ VPS config၊ panel data၊ subscription database၊ DNS setting၊ Workers code — တစ်ခုချင်းက ဘယ်မှာ backup ရှိလဲ၊ နောက်ဆုံး backup က ဘယ်တော့လဲ၊ restore ကို စမ်းဖူးလား။ Week 13 သင်ခန်းစာအတိုင်းပဲ — မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။ VPS ကို provider က ပိတ်လိုက်ရင် ဒါမှမဟုတ် disk ပျက်ရင် စနစ်တစ်ခုလုံးကို ဘယ်လောက် အချိန်အတွင်း ပြန်ဆောက်နိုင်မလဲ (RTO)၊ data ဘယ်လောက် ပျောက်နိုင်လဲ (RPO)။ ဒီနှစ်ခုကို နံပါတ်နဲ့ ဖြေနိုင်ရမယ်။",
+    "Cost ကို လေ့လာပါ။ VPS လစဉ်ကြေး၊ bandwidth အပို ကြေး၊ domain ကြေး၊ Workers/Cloudflare plan၊ monitoring tool ကြေး — စုစုပေါင်း လစဉ် ကုန်ကျစရိတ်။ User တစ်ယောက်ချင်းစီအတွက် ကုန်ကျစရိတ် = စုစုပေါင်း ÷ user အရေအတွက်။ User တိုးလာရင် ဒီနံပါတ်က ကျသွားလား တက်သွားလား။ VPS ဒုတိယအလုံး ထည့်ရင် ကုန်ကျစရိတ် နှစ်ဆ ဖြစ်သွားပေမယ့် user ၁၀ ဆ ဆိုရင် တစ်ယောက်ချင်း ကုန်ကျစရိတ်က ကျသွားတယ် — ဒါက scale ရဲ့ စီးပွားရေး သဘောပဲ။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — VPS ကို ပိုကြီးတဲ့ plan ကို upgrade လုပ်တာ (vertical scaling)။ အရိုးရှင်းဆုံး — config ပြောင်းစရာ နည်းတယ်။ ဒါပေမယ့် SPOF က ဒီအတိုင်းပဲ ကျန်နေမယ်၊ plan ကြီးလာတာနဲ့အမျှ ကုန်ကျစရိတ်က အချိုးမညီ တက်တတ်တယ်၊ ပြီးတော့ ceiling ရှိတယ် — အကြီးဆုံး plan ထက် ကြီးလို့ မရဘူး။ Week 53 မတိုင်ခင် သင်ခဲ့တဲ့ horizontal vs vertical trade-off ပဲ။",
+    "Option B — VPS ဒုတိယအလုံး ထည့်ပြီး traffic ခွဲတာ (horizontal scaling)။ SPOF လျော့သွားတယ်၊ တစ်လုံးကျရင် နောက်တစ်လုံးက ဆက်ခံလို့ရတယ်၊ region ခွဲထည့်ရင် user နဲ့ ပိုနီးတဲ့ server ကို ရွေးပေးလို့ရတယ် (latency ကောင်းတယ်)။ အားနည်းချက်က complexity တက်တာ — subscription က server နှစ်ခုလုံးကို ပေးရမယ်၊ app က failover လုပ်တတ်ရမယ်၊ config နှစ်နေရာလုံးမှာ တူညီအောင် ထိန်းရမယ် (Ansible/GitOps သင်ခန်းစာ)၊ monitoring နှစ်ဆ ဖြစ်လာမယ်။",
+    "Option C — Kubernetes cluster ဆောက်တာ။ Capstone အနေနဲ့ သင်ထားတာ ပြဖို့ ကောင်းပေမယ့် VPN traffic က stateful connection တွေ ဖြစ်ပြီး Kubernetes ရဲ့ အားသာချက် (stateless app ကို scale လုပ်တာ) နဲ့ မကိုက်ဘူး။ Cluster ထိန်းသိမ်းမှု ဝန်က user အရေအတွက်နဲ့ မကိုက်ဘဲ ကြီးနေမယ်။ Harry ရဲ့ principle အတိုင်းပဲ — tool က ပြဿနာနဲ့ ကိုက်ရမယ်၊ သင်ထားလို့ သုံးတာ မဟုတ်ဘူး။ Capstone demo အတွက် သီးခြား lab မှာ Kubernetes ဆောက်ပြပြီး production VPN ကို ရိုးရှင်းအောင် ထားတာက ပိုမှန်တဲ့ ဆုံးဖြတ်ချက် ဖြစ်နိုင်တယ်။",
+    "Option D — ဘာမှ မပြောင်းဘဲ စောင့်ကြည့်တာ။ User တိုးလာတာ မှန်းချက်က မှားနိုင်တယ် — ၁၀ ဆ မတိုးဘဲ ၂ ဆ ပဲ တိုးရင် အရင် ရင်းနှီးမြှုပ်နှံမှုက အလဟဿ ဖြစ်မယ်။ ဒါပေမယ့် monitoring နဲ့ backup လို အခြေခံတွေကတော့ user တိုးတိုး မတိုးတိုး လိုအပ်တယ်။ ဆုံးဖြတ်ချက်ကို နှစ်ပိုင်းခွဲပါ — အခုလုပ်ရမယ့် အခြေခံ (monitoring၊ backup၊ hardening) နဲ့ user တိုးလာမှ လုပ်ရမယ့် scale အပိုင်း (ဒုတိယ VPS)။ Trigger point သတ်မှတ်ထားပါ — ဥပမာ peak CPU 70% ကျော်ရင် ဒါမှမဟုတ် bandwidth limit ရဲ့ 80% ရောက်ရင် ဒုတိယအလုံး ထည့်မယ် ဆိုတာမျိုး။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အဆင့် ၁ — မြင်ရအောင် လုပ်ပါ (observability)။ VPS မှာ monitoring တင်ပါ — CPU/RAM/disk/bandwidth/connection count ကို graph နဲ့ ကြည့်နိုင်အောင်၊ threshold ကျော်ရင် alert ရောက်အောင်။ Subscription service နဲ့ Workers ရဲ့ error rate ကို ကြည့်ပါ။ External uptime check ထားပါ — ကိုယ့် server က ကိုယ့်ကိုယ် \"ကောင်းပါတယ်\" လို့ ပြောတာကို မယုံဘဲ အပြင်ကနေ စစ်တာ။ Alert ကို user impact နဲ့ ချိတ်ပါ — \"CPU 90%\" ထက် \"VPN connection fail rate တက်နေတယ်\" က ပိုအရေးကြီးတယ်။ Alert များလွန်းရင် လျစ်လျူရှုသွားမယ် (Week 13 သင်ခန်းစာ) — အရေးကြီးတာပဲ alert ထုတ်ပါ။",
+    "အဆင့် ၂ — ပြန်ဆယ်လို့ရအောင် လုပ်ပါ (backup/restore)။ Config အားလုံးကို Git ထဲ ထားပါ (secret မပါဘဲ)။ Panel data နဲ့ subscription database ကို ပုံမှန် backup လုပ်ပြီး VPS ပြင်ပနေရာမှာ သိမ်းပါ။ Restore ကို lab မှာ စမ်းပါ — fresh VPS တစ်လုံးပေါ်မှာ backup ကနေ စနစ်ကို ပြန်ဆောက်ကြည့်ပြီး ကြာချိန်ကို မှတ်ပါ။ ဒီကြာချိန်က RTO ပဲ။ Runbook ရေးထားပါ — VPS ကျရင် အဆင့်ဆင့် ဘာလုပ်ရမလဲ ဆိုတာ စာနဲ့ ရေးထားရင် panic အချိန်မှာ စဉ်းစားစရာ မလိုဘူး။",
+    "အဆင့် ၃ — SPOF အကြီးဆုံးကို ကိုင်တွယ်ပါ။ ဒုတိယ VPS ထည့်ပြီး subscription က server နှစ်ခုလုံးရဲ့ key/config ကို ပေးနိုင်အောင် လုပ်ပါ။ App မှာ server ရွေးချယ်မှု/failover ထည့်ပါ — တစ်ခု မရရင် နောက်တစ်ခုကို အလိုအလျောက် ပြောင်းတာ ဒါမှမဟုတ် user က လက်နဲ့ ပြောင်းလို့ရတာ။ Config ကို နှစ်နေရာလုံးမှာ တူညီအောင် script/playbook နဲ့ deploy လုပ်ပါ — လက်နဲ့ နှစ်ခါ ပြင်တာက drift ဖြစ်စေတယ် (Week 26/27 သင်ခန်းစာ)။",
+    "အဆင့် ၄ — Control plane ကို ခိုင်မာအောင် လုပ်ပါ။ Subscription activation ကို idempotent လုပ်ပါ (payment ID ကို key အဖြစ်)။ Workers backend မှာ rate limiting ထည့်ပါ — abuse ကာကွယ်ဖို့နဲ့ ကုန်ကျစရိတ် ထိန်းဖို့။ Secret တွေကို rotate လုပ်တဲ့ လုပ်ငန်းစဉ် ထားပါ။ DNS/domain account ကို 2FA နဲ့ recovery code သိမ်းထားပါ — account ပျောက်ရင် စနစ်တစ်ခုလုံး ပျောက်နိုင်တယ်။",
+    "အဆင့် ၅ — စမ်းသပ်ပါ။ Game day အသေးလေး လုပ်ပါ — VPS တစ်လုံးကို ပိတ်ကြည့်ပြီး app က failover လုပ်လား၊ alert ရောက်လား၊ user experience က ဘယ်လိုလဲ မှတ်ပါ။ Subscription service ကို ရပ်ကြည့်ပြီး ချိတ်ထားပြီးသား user တွေ ထိခိုက်လား စစ်ပါ။ Capstone demo မှာ server တစ်လုံး ပိတ်ပြခိုင်းရင် ဒီစမ်းသပ်မှုတွေက အဖြေပဲ — စနစ်က ဆက် run နေပြီး ဘာကြောင့်လဲ ရှင်းပြနိုင်ရမယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်နဲ့ ဥပမာ တွက်ကြည့်ရအောင် (ဒါတွေက လေ့ကျင့်ဖို့ ဥပမာ နံပါတ်တွေပဲ)။ User ၁,၀၀၀ ရှိပြီး တစ်ယောက်ကို တစ်လ ပျမ်းမျှ 20 GB သုံးရင် စုစုပေါင်း bandwidth က တစ်လကို 20 TB။ VPS plan က 20 TB ပါရင် အတိအကျ ပြည့်နေပြီ — user ၁၀ ဆ (၁၀,၀၀၀) ဆိုရင် 200 TB လိုမယ်။ VPS တစ်လုံးတည်းနဲ့ မရတော့ဘူး။ VPS ၅ လုံး × 20 TB = 100 TB တောင် မလောက်ဘူး — bandwidth ကုန်ကျစရိတ်က ဒီစနစ်ရဲ့ အဓိက ကုန်ကျစရိတ် ဖြစ်လာမယ်။ ဒီလို တွက်ချက်မှုက \"VPS ထပ်ထည့်ရုံနဲ့ ရမယ်\" ဆိုတဲ့ အယူအဆကို စစ်ဆေးပေးတယ် — တစ်ခါတလေ အဖြေက provider ပြောင်းတာ ဒါမှမဟုတ် pricing ပြင်တာ ဖြစ်နိုင်တယ်။",
+    "Availability နံပါတ်ကိုလည်း ကြည့်ပါ။ VPS တစ်လုံးတည်းက 99% uptime ဆိုရင် တစ်လကို ၇ နာရီခန့် ကျမယ်။ ဒုတိယအလုံး ထည့်ပြီး failover အလုပ်ဖြစ်ရင် နှစ်လုံးလုံး တစ်ပြိုင်နက် ကျဖို့ အခွင့်အလမ်းက အများကြီး နည်းသွားတယ် — ဒါပေမယ့် failover က တကယ် အလုပ်ဖြစ်မှ၊ app က ပြောင်းတတ်မှ၊ subscription က နှစ်ခုလုံးကို ပေးထားမှ။ HA ဆိုတာ server နှစ်လုံး ရှိတာ မဟုတ်ဘူး၊ တစ်လုံးကျရင် စနစ်က ဆက် အလုပ်လုပ်တာကို စမ်းသပ်ပြီးသား ဖြစ်တာ။",
+    "Trade-off တွေကို ရှင်းရှင်း မြင်ပါ။ ဒုတိယ VPS က ကုန်ကျစရိတ် နှစ်ဆ ဖြစ်စေပေမယ့် SPOF ကို လျော့ပေးတယ်။ Monitoring က အချိန်နဲ့ ကုန်ကျစရိတ် ရှိပေမယ့် ပြဿနာကို user မတိုင်ခင် သိစေတယ်။ Config ကို Git + script နဲ့ deploy လုပ်တာက အစပိုင်းမှာ အလုပ်ပိုများပေမယ့် drift နဲ့ လက်မှားတာကို လျော့ပေးတယ်။ Kubernetes က သင်ထားတာ ပြလို့ကောင်းပေမယ့် ဒီစနစ်အတွက် complexity က အကျိုးထက် ပိုများတယ်။ Design ဆိုတာ ဒီ trade-off တွေကို နံပါတ်နဲ့ ချိန်ဆပြီး ဆုံးဖြတ်တာပဲ။",
+    "Failure mode ကျန်သေးတာတွေကို မှတ်ပါ။ Cloudflare account ပျောက်ရင် DNS နဲ့ Workers နှစ်ခုလုံး ထိခိုက်မယ်။ Provider က VPS ကို ပိတ်လိုက်ရင် (billing ပြဿနာ၊ policy) နှစ်လုံးလုံး တစ်နေရာတည်းမှာ ရှိရင် အတူတူ ကျမယ် — provider/region ခွဲတာက ဒီအတွက်။ App update က bug ပါလာရင် user အားလုံး ထိခိုက်မယ် — staged rollout လိုတယ်။ ကိုယ်တိုင် နေမကောင်းဖြစ်ရင် ဒါမှမဟုတ် အလုပ်များနေရင် incident ကို ဘယ်သူ ကိုင်တွယ်မလဲ — လူသား SPOF ကို runbook နဲ့ automation က လျော့ပေးတယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "ဒီ case မှာ incident မရှိသေးဘူး — ဒါက ကြိုတင် design လုပ်တဲ့ လေ့ကျင့်ခန်းပဲ။ သင်ခန်းစာက အဲဒါပဲ — production ပြဿနာ အများစုက ဖြစ်ပြီးမှ ပြင်ရတာ မဟုတ်ဘဲ design အချိန်မှာ ကြိုမြင်ပြီး ကာကွယ်လို့ရတာတွေ။ SPOF စာရင်း၊ backup/restore စမ်းသပ်မှု၊ monitoring၊ cost တွက်ချက်မှု — ဒါတွေက incident မဖြစ်ခင် လုပ်ရတဲ့ အလုပ်တွေ။",
+    "သင်ခန်းစာ တစ်ခု — control plane နဲ့ data plane ကို ခွဲမြင်ပါ။ ဘယ်အပိုင်း ကျရင် user က ဘယ်လို ခံစားရမလဲ ဆိုတာ သိမှ ဦးစားပေး အစဉ် မှန်မယ်။ Subscription service ကျနေပေမယ့် VPN ဆက် အလုပ်လုပ်နေရင် အဲဒါက အရေးပေါ် အခြေအနေ မဟုတ်ဘူး။ VPS ကျရင်တော့ အရေးပေါ်ပဲ။",
+    "သင်ခန်းစာ နှစ်ခု — tool ကို ပြဿနာနဲ့ ကိုက်အောင် ရွေးပါ။ တစ်နှစ်လုံး သင်ခဲ့တဲ့ Kubernetes၊ Terraform၊ Kafka အားလုံးကို စနစ်တစ်ခုတည်းထဲ ထည့်တာက capstone မဟုတ်ဘူး။ ဘယ်ဟာ လိုတယ်၊ ဘယ်ဟာ မလိုဘူး ဆိုတာ အကြောင်းပြချက်နဲ့ ရှင်းပြနိုင်တာက senior အဆင့် စဉ်းစားမှုပဲ။ Harry ရဲ့ principle အတိုင်းပဲ — အသေးဆုံး၊ အရိုးရှင်းဆုံး ဖြေရှင်းနည်းက scale နဲ့ ကိုက်ရင် အကောင်းဆုံးပဲ။",
+    "သင်ခန်းစာ သုံးခု — စမ်းသပ်မထားတဲ့ HA/backup/failover က ရှိတယ်လို့ မယူဆပါနဲ့။ Server ပိတ်ကြည့်တာ၊ restore လုပ်ကြည့်တာတွေက စာရွက်ပေါ်က design ကို လက်တွေ့ သက်သေ ပြောင်းပေးတယ်။ Capstone demo မှာ အရေးကြီးဆုံးက diagram လှတာ မဟုတ်ဘူး — \"ဒီတစ်လုံး ပိတ်လိုက်ရင် ဘာဖြစ်မလဲ\" ဆိုတဲ့ မေးခွန်းကို စမ်းသပ်မှုရလဒ်နဲ့ ဖြေနိုင်တာပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "\"မင်းစနစ်ရဲ့ SPOF တွေက ဘာတွေလဲ၊ တစ်ခုချင်း ကျရင် user က ဘာခံစားရမလဲ?\" — SPOF စာရင်း မထုတ်နိုင်ရင် design က မပြည့်စုံသေးဘူး။ လူသား SPOF (ကိုယ်တိုင်) ကိုပါ ထည့်စဉ်းစားပါ။",
+    "\"User ၁၀ ဆ တိုးရင် ဘယ်နေရာ အရင် ပိတ်မလဲ — CPU လား၊ bandwidth လား၊ connection limit လား၊ subscription service လား? နံပါတ်နဲ့ ပြပါ။\" — Bottleneck ကို ခန့်မှန်းတာ မဟုတ်ဘဲ တိုင်းပြီး တွက်ပြရမယ်။",
+    "\"Backup ကနေ restore လုပ်ဖူးလား၊ ဘယ်လောက် ကြာလဲ?\" — မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။ RTO/RPO ကို နံပါတ်နဲ့ ဖြေနိုင်ရမယ်။",
+    "\"Kubernetes ကို ဒီစနစ်မှာ ဘာလို့ သုံးမှာလဲ (ဒါမှမဟုတ် မသုံးမှာလဲ)?\" — Tool ရွေးချယ်မှုတိုင်းမှာ အကြောင်းပြချက် ရှိရမယ်။ \"သင်ထားလို့\" ဆိုတာ အကြောင်းပြချက် မဟုတ်ဘူး။",
+    "\"User တစ်ယောက်ချင်းစီရဲ့ ကုန်ကျစရိတ်က ဘယ်လောက်လဲ၊ ဝင်ငွေနဲ့ ကိုက်လား?\" — Engineering ဆုံးဖြတ်ချက်က စီးပွားရေး နံပါတ်နဲ့ တွဲနေတယ်။ Bandwidth ကုန်ကျစရိတ်က VPN စနစ်ရဲ့ အသက်ပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "ဒီ case က William ရဲ့ တကယ့် စနစ်ကို အခြေခံထားတာဖြစ်လို့ \"In Your World\" က ဒီနေရာမှာ လက်တွေ့ လုပ်စရာ စာရင်း ဖြစ်သွားတယ်။ ပထမ — လက်ရှိ VPS ရဲ့ resource အသုံးပြုမှုကို တစ်ပတ် မှတ်တမ်းတင်ပြီး peak pattern ကို သိအောင် လုပ်ပါ။ ဒုတိယ — config နဲ့ data backup ကို အလိုအလျောက် လုပ်ပြီး lab မှာ restore စမ်းပါ။ တတိယ — monitoring/alert ကို တင်ပြီး ကိုယ့်ဖုန်းဆီ alert ရောက်အောင် လုပ်ပါ။ စတုတ္ထ — runbook ရေးပါ — VPS ကျရင်၊ subscription service ကျရင်၊ DNS ပြဿနာ ဖြစ်ရင် အဆင့်ဆင့် ဘာလုပ်မလဲ။",
+    "School system ဘက်မှာလည်း ဒီ design စဉ်းစားမှုက အသုံးဝင်တယ်။ Student record system က ကျရင် ဘာဖြစ်မလဲ၊ backup က ဘယ်မှာလဲ၊ result ထွက်တဲ့နေ့ spike ကို ခံနိုင်လား။ စနစ်နှစ်ခုလုံးအတွက် SPOF စာရင်းနဲ့ backup/restore စမ်းသပ်မှုက တူညီတဲ့ လေ့ကျင့်ခန်းပဲ။",
+    "Capstone အနေနဲ့ နောက်ဆုံး အချက်က — design doc ကို ရေးပြီး portfolio မှာ ထားပါ။ Diagram၊ SPOF စာရင်း၊ cost တွက်ချက်မှု၊ failure စမ်းသပ်မှု ရလဒ်၊ trade-off ဆုံးဖြတ်ချက်တွေနဲ့ အကြောင်းပြချက်တွေ။ ဒါက Week 53 ရဲ့ portfolio အတွက် အကောင်းဆုံး သက်သေပဲ — tool စာရင်း မဟုတ်ဘဲ စဉ်းစားမှု လုပ်ငန်းစဉ်ကို ပြတာ။ Interview မှာ \"စနစ်တစ်ခု design ဆွဲပြပါ\" လို့ မေးရင် ဒီ doc က အဖြေရဲ့ အခြေခံပဲ ဖြစ်လာမယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Control vs data plane",
+   "question": "VPN စနစ်မှာ control plane နဲ့ data plane ကွာခြားချက်က?",
+   "options": [
+    "Control plane က မြန်တယ်",
+    "Data plane က database ပဲ",
+    "Control plane က စီမံခန့်ခွဲမှု (subscription၊ key ထုတ်တာ)၊ data plane က တကယ့် traffic ဖြတ်သွားတဲ့ အပိုင်း",
+    "နှစ်ခု အတူတူပဲ"
+   ],
+   "answer": 2,
+   "explain": "ခွဲမြင်တာက failure ထိခိုက်မှုကို နားလည်စေတယ် — subscription ကျရင် user အသစ် key မရဘူး၊ VPS ကျရင် ချိတ်ထားသူ အားလုံး ပြတ်တယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "SPOF identification",
+   "question": "Safe Route VPN scenario မှာ SPOF ဖြစ်နိုင်တာတွေက?",
+   "options": [
+    "Singapore VPS တစ်လုံးတည်း၊ subscription service၊ Cloudflare account access၊ စီမံသူ တစ်ယောက်တည်း",
+    "Android app icon",
+    "Domain နာမည် အရှည်",
+    "User ဖုန်းတွေ"
+   ],
+   "answer": 0,
+   "explain": "SPOF က ကျရင် စနစ်တစ်ခုလုံး ဒါမှမဟုတ် အဓိက အပိုင်း ရပ်သွားတဲ့ အစိတ်အပိုင်းပဲ။ လူသား SPOF (တစ်ယောက်တည်း စီမံနေရတာ) ကိုပါ ထည့်စဉ်းစားရမယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Vertical vs horizontal",
+   "question": "VPS plan ပိုကြီးတာ ဝယ်တာ (vertical) ရဲ့ အားနည်းချက်က?",
+   "options": [
+    "Bandwidth မရဘူး",
+    "ဈေးပေါလွန်းတယ်",
+    "Config ပြောင်းရတယ်",
+    "SPOF က ကျန်နေပြီး ceiling ရှိတယ်၊ ကုန်ကျစရိတ်က အချိုးမညီ တက်တတ်တယ်"
+   ],
+   "answer": 3,
+   "explain": "Vertical scaling က ရိုးရှင်းပေမယ့် တစ်လုံးတည်း ဖြစ်နေတုန်းပဲ။ Horizontal (ဒုတိယအလုံး) က SPOF လျော့ပေးပေမယ့် complexity တက်တယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Bandwidth arithmetic",
+   "question": "User ၁,၀၀၀၊ တစ်ယောက် တစ်လ 20 GB သုံးရင် စုစုပေါင်း bandwidth က?",
+   "options": [
+    "2 TB",
+    "20 TB",
+    "200 TB",
+    "20 GB"
+   ],
+   "answer": 1,
+   "explain": "1,000 × 20 GB = 20,000 GB = 20 TB။ User ၁၀ ဆ ဆိုရင် 200 TB — bandwidth က VPN စနစ်ရဲ့ အဓိက ကုန်ကျစရိတ် ဖြစ်လာတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "HA definition",
+   "question": "High availability ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server ကြီးကြီး ရှိတာ",
+    "Backup ရှိတာ",
+    "Server နှစ်လုံး ရှိတာ",
+    "တစ်လုံးကျရင် စနစ်က ဆက် အလုပ်လုပ်တာကို စမ်းသပ်ပြီးသား ဖြစ်တာ"
+   ],
+   "answer": 3,
+   "explain": "Server နှစ်လုံး ရှိရုံနဲ့ HA မဟုတ်ဘူး — failover က တကယ် အလုပ်ဖြစ်ကြောင်း စမ်းသပ်ထားမှ HA ပဲ။ မစမ်းတဲ့ failover က မျှော်လင့်ချက်ပဲ။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "RTO/RPO",
+   "question": "RTO နဲ့ RPO ဆိုတာ ဘာတွေလဲ?",
+   "options": [
+    "Cost အမျိုးအစားတွေ",
+    "Server အမျိုးအစားတွေ",
+    "RTO က ပြန်ဆယ်ဖို့ ကြာချိန်၊ RPO က ပျောက်နိုင်တဲ့ data ပမာဏ (အချိန်အားဖြင့်)",
+    "Network protocol တွေ"
+   ],
+   "answer": 2,
+   "explain": "Backup design မှာ ဒီနှစ်ခုကို နံပါတ်နဲ့ သတ်မှတ်ရမယ်။ Restore စမ်းကြည့်မှ RTO အစစ်ကို သိရတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "tf",
+   "topic": "True/false: untested backup",
+   "question": "Backup ဖိုင်တွေ ရှိနေရင် လုံလောက်ပြီ၊ restore စမ်းစရာ မလိုဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မမှန်ဘူး။ မစမ်းတဲ့ backup က backup မဟုတ်ဘူး — ဖိုင်ပျက်နေတာ၊ password မေ့နေတာ၊ အဆင့်တွေ ကျန်နေတာတွေက restore လုပ်မှ သိရတယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Config drift",
+   "question": "VPS နှစ်လုံးရဲ့ config ကို လက်နဲ့ တစ်ခုချင်း ပြင်တာက ဘာပြဿနာ ဖြစ်စေလဲ?",
+   "options": [
+    "မြန်လွန်းတယ်",
+    "Drift — နှစ်နေရာ config မတူတော့ဘဲ ဘယ်ဟာ မှန်လဲ မသိတော့တာ",
+    "Security ကောင်းတယ်",
+    "Cost သက်သာတယ်"
+   ],
+   "answer": 1,
+   "explain": "Script/playbook နဲ့ deploy လုပ်ရင် နှစ်နေရာလုံး တူညီတယ်၊ Git မှာ မှတ်တမ်း ကျန်တယ်၊ rollback လုပ်လို့ရတယ်။ လက်နဲ့ ပြင်တာက drift ရဲ့ အရင်းအမြစ်ပဲ။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Kubernetes fit",
+   "question": "VPN data plane အတွက် Kubernetes က ဘာကြောင့် မကိုက်ညီနိုင်တာလဲ?",
+   "options": [
+    "VPN traffic က stateful connection တွေ ဖြစ်ပြီး K8s ရဲ့ အားသာချက် (stateless app scaling) နဲ့ မကိုက်ဘဲ ထိန်းသိမ်းမှု ဝန်က scale နဲ့ မကိုက်လို့",
+    "Kubernetes က Linux မထောက်ပံ့လို့",
+    "Cost မရှိလို့",
+    "Kubernetes က နှေးလို့"
+   ],
+   "answer": 0,
+   "explain": "Tool က ပြဿနာနဲ့ ကိုက်ရမယ်။ Capstone demo အတွက် lab မှာ K8s ဆောက်ပြပြီး production ကို ရိုးရှင်းအောင် ထားတာက ပိုမှန်နိုင်တယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Trigger point",
+   "question": "ဒုတိယ VPS ထည့်ဖို့ trigger point သတ်မှတ်ထားရတဲ့ အကြောင်းက?",
+   "options": [
+    "App က လိုအပ်လို့",
+    "User တိုးလာမှု မှန်းချက် မှားနိုင်လို့ နံပါတ် threshold (peak CPU 70%၊ bandwidth 80%) ရောက်မှ ရင်းနှီးမြှုပ်နှံဖို့",
+    "အချိန်ဖြုန်းဖို့",
+    "Provider က တောင်းဆိုလို့"
+   ],
+   "answer": 1,
+   "explain": "အခြေခံ (monitoring/backup) က အခုလုပ်၊ scale အပိုင်းက နံပါတ် trigger ရောက်မှ လုပ်။ ဒါက ကုန်ကျစရိတ်နဲ့ အန္တရာယ်ကို ချိန်ဆတာပဲ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Alert design",
+   "question": "Alert ကို ဘယ်လို design လုပ်သင့်လဲ?",
+   "options": [
+    "Metric အားလုံးကို alert ထုတ်",
+    "Alert မထားဘူး",
+    "Email ပဲ ပို့",
+    "User impact နဲ့ ချိတ်ပြီး အရေးကြီးတာပဲ ထုတ် — များလွန်းရင် လျစ်လျူရှုသွားမယ်"
+   ],
+   "answer": 3,
+   "explain": "Alert fatigue က တကယ့် ပြဿနာပဲ။ \"Connection fail rate တက်နေတယ်\" က \"CPU 90%\" ထက် ပိုအရေးကြီးတယ် — user ခံစားရတာကို တိုင်းပါ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Idempotent activation",
+   "question": "Subscription activation ကို idempotent လုပ်ရတဲ့ အကြောင်းက?",
+   "options": [
+    "Request ထပ်ရောက်ရင် key နှစ်ခု ထုတ်ပေးမိတာမျိုး မဖြစ်အောင် payment ID ကို key အဖြစ် သုံးဖို့",
+    "Security အတွက် သက်သက်",
+    "Database သေးအောင်",
+    "မြန်အောင်"
+   ],
+   "answer": 0,
+   "explain": "Week 49 သင်ခန်းစာ — at-least-once delivery/retry ကြောင့် request ထပ်ရောက်နိုင်တယ်။ Payment ID တူရင် ရလဒ် တူရမယ်။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Rate limiting",
+   "question": "Workers backend မှာ rate limiting ထည့်ရတဲ့ အကြောင်းက?",
+   "options": [
+    "Log လျော့ဖို့",
+    "User ကို နှေးစေဖို့",
+    "Abuse ကာကွယ်ဖို့နဲ့ ကုန်ကျစရိတ် ထိန်းဖို့",
+    "SEO အတွက်"
+   ],
+   "answer": 2,
+   "explain": "Subscription endpoint ကို အလွဲသုံးစားလုပ်ရင် ကုန်ကျစရိတ် တက်ပြီး တကယ့် user တွေ ထိခိုက်မယ်။ Rate limit က ကာကွယ်မှု အလွှာတစ်ခု။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Game day",
+   "question": "Failure စမ်းသပ်မှု (game day) ရဲ့ ရည်ရွယ်ချက်က?",
+   "options": [
+    "Server ဖျက်ဖို့",
+    "User တွေကို အံ့အားသင့်စေဖို့",
+    "Design က စာရွက်ပေါ်မှာ မဟုတ်ဘဲ လက်တွေ့မှာ အလုပ်ဖြစ်ကြောင်း သက်သေပြဖို့ — failover၊ alert၊ restore ကို စမ်းတာ",
+    "Cost လျော့ဖို့"
+   ],
+   "answer": 2,
+   "explain": "Capstone demo မှာ server ပိတ်ပြခိုင်းရင် စမ်းသပ်မှု ရလဒ်နဲ့ ဖြေနိုင်ရမယ်။ မစမ်းထားတဲ့ HA က မျှော်လင့်ချက်ပဲ။"
+  },
+  {
+   "id": "q15",
+   "type": "tf",
+   "topic": "True/false: use every tool",
+   "question": "Capstone ဆိုတာ သင်ထားတဲ့ tool အားလုံးကို စနစ်တစ်ခုတည်းထဲ ထည့်သုံးတာပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မမှန်ဘူး။ ဘယ်ဟာ လိုတယ်၊ ဘယ်ဟာ မလိုဘူး ဆိုတာ အကြောင်းပြချက်နဲ့ ရှင်းပြနိုင်တာက capstone ရဲ့ အနှစ်သာရပဲ။ Over-engineering က design ကျွမ်းကျင်မှု မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Cost per user",
+   "question": "User တစ်ယောက်ချင်း ကုန်ကျစရိတ်ကို ဘယ်လို တွက်လဲ?",
+   "options": [
+    "စုစုပေါင်း လစဉ် ကုန်ကျစရိတ် (VPS၊ bandwidth၊ domain၊ Workers၊ monitoring) ÷ user အရေအတွက်",
+    "ဝင်ငွေ ÷ ၂",
+    "Bandwidth ÷ CPU",
+    "VPS ကြေး သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "ကုန်ကျစရိတ်အားလုံးကို ထည့်တွက်မှ ဝင်ငွေနဲ့ ယှဉ်လို့ရတယ်။ User တိုးလာရင် တစ်ယောက်ချင်း ကုန်ကျစရိတ် ဘယ်လို ပြောင်းလဲ ဆိုတာ scale စီးပွားရေးပဲ။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Provider risk",
+   "question": "VPS နှစ်လုံးလုံး provider တစ်ခုတည်းမှာ ထားရင် ဘာအန္တရာယ် ရှိလဲ?",
+   "options": [
+    "Config ရှုပ်မယ်",
+    "ဘာမှ မရှိဘူး",
+    "Speed နှေးမယ်",
+    "Provider က billing/policy ကြောင့် ပိတ်လိုက်ရင် နှစ်လုံးလုံး အတူတူ ကျမယ် — provider/region ခွဲတာက ဒီအတွက်"
+   ],
+   "answer": 3,
+   "explain": "Failure domain ကို ခွဲရမယ်။ တူညီတဲ့ provider၊ တူညီတဲ့ region၊ တူညီတဲ့ account က တူညီတဲ့ failure အကြောင်းရင်း ဖြစ်နိုင်တယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Runbook",
+   "question": "Runbook ဆိုတာ ဘာလဲ၊ ဘာလို့ လိုတာလဲ?",
+   "options": [
+    "Code ဖိုင် တစ်ခု",
+    "Incident ဖြစ်ရင် အဆင့်ဆင့် ဘာလုပ်ရမလဲ ရေးထားတဲ့ စာရွက်စာတမ်း — panic အချိန်မှာ စဉ်းစားစရာ မလိုအောင်၊ လူသား SPOF ကို လျော့ပေးတယ်",
+    "Marketing စာရွက်",
+    "User manual"
+   ],
+   "answer": 1,
+   "explain": "ညသန်းခေါင် incident မှာ မှတ်ဉာဏ်ကို မယုံရဘူး။ ရေးထားတဲ့ အဆင့်တွေက မြန်ပြီး မှားနည်းတယ်၊ တခြားသူကိုလည်း လုပ်ခိုင်းလို့ရတယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "External uptime check",
+   "question": "External uptime check ထားရတဲ့ အကြောင်းက?",
+   "options": [
+    "SEO အတွက်",
+    "Log အတွက်",
+    "Cost တိုးဖို့",
+    "ကိုယ့် server က ကိုယ့်ကိုယ် ကောင်းတယ်ပြောတာကို မယုံဘဲ အပြင်ကနေ user မြင်တဲ့အတိုင်း စစ်ဖို့"
+   ],
+   "answer": 3,
+   "explain": "Server ကိုယ်တိုင် ကျသွားရင် သူ့ရဲ့ monitoring လည်း အတူ ကျသွားနိုင်တယ်။ အပြင်က စစ်တာက user အမြင်နဲ့ အနီးစပ်ဆုံးပဲ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Staged rollout",
+   "question": "App update ကို staged rollout လုပ်ရတဲ့ အကြောင်းက?",
+   "options": [
+    "Cost လျော့ဖို့",
+    "နှေးစေချင်လို့",
+    "Bug ပါတဲ့ update က user အားလုံးကို တစ်ပြိုင်နက် မထိအောင် အနည်းငယ်ကို အရင် ပေးပြီး ကြည့်ဖို့",
+    "Store policy ကြောင့် သက်သက်"
+   ],
+   "answer": 2,
+   "explain": "Canary principle ပဲ (Week 31) — အနည်းငယ်ကို အရင် ပေး၊ metric ကြည့်၊ ပြီးမှ အကုန်ပေး။ ပြဿနာရှိရင် ထိခိုက်မှု ကန့်သတ်ချက် ရှိတယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "True/false: subscription down = VPN down",
+   "question": "Subscription service ကျသွားရင် ချိတ်ထားပြီးသား VPN user အားလုံး ပြတ်သွားမယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "ပုံမှန်အားဖြင့် မမှန်ဘူး — control plane ကျတာက key အသစ် ယူတာကို ထိခိုက်ပေမယ့် data plane (ချိတ်ထားပြီးသား traffic) က ဆက် အလုပ်လုပ်နိုင်တယ်။ ဒီခွဲခြားမှုက ဦးစားပေး အစဉ်ကို ဆုံးဖြတ်ပေးတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Design doc",
+   "question": "Capstone design doc မှာ ပါသင့်တာတွေက?",
+   "options": [
+    "Diagram လှလှ သက်သက်",
+    "Architecture diagram၊ SPOF စာရင်း၊ cost ခန့်မှန်းချက်၊ failure mode တစ်ခုချင်းရဲ့ အဖြေ၊ trade-off ဆုံးဖြတ်ချက်နဲ့ အကြောင်းပြချက်",
+    "Tool စာရင်း",
+    "Code အားလုံး"
+   ],
+   "answer": 1,
+   "explain": "Design doc က စဉ်းစားမှု လုပ်ငန်းစဉ်ကို ပြတာ။ Portfolio/interview အတွက် tool စာရင်းထက် အများကြီး တန်ဖိုးရှိတယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Bottleneck diagnosis",
+   "question": "User တိုးလာရင် ဘယ်နေရာ အရင် ပိတ်မလဲ ဆိုတာ ဘယ်လို သိမလဲ?",
+   "options": [
+    "လက်ရှိ peak အသုံးပြုမှုကို တိုင်းပြီး (CPU/RAM/bandwidth/connection) ၁၀ ဆ အတွက် တွက်ချက် စစ်ဆေးပြီး",
+    "Provider ကို မေးပြီး",
+    "User တွေကို မေးပြီး",
+    "ခန့်မှန်းပြီး"
+   ],
+   "answer": 0,
+   "explain": "နံပါတ်မရှိဘဲ design မဆွဲဘူး။ Peak pattern ကို တိုင်းပြီး bottleneck ကို တွက်ချက်မှုနဲ့ ရှာရမယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Secret in Git",
+   "question": "Config ကို Git ထဲ ထားတဲ့အခါ ဘာကို သတိထားရမလဲ?",
+   "options": [
+    "Branch နာမည်",
+    "Secret (key၊ password၊ token) ကို Git ထဲ မထည့်ဘဲ env/secret store မှာ ထားရမယ်",
+    "ဖိုင်အရွယ်",
+    "Commit message အရှည်"
+   ],
+   "answer": 1,
+   "explain": "Week 14/28 သင်ခန်းစာ — secret က Git history ထဲ ရောက်သွားရင် ဖျက်ရခက်ပြီး rotate လုပ်ရမယ်။ Config က Git ထဲ၊ secret က သီးခြား။"
+  },
+  {
+   "id": "q25",
+   "type": "mcq",
+   "topic": "Failover in app",
+   "question": "App မှာ failover ထည့်ရတဲ့ အကြောင်းက?",
+   "options": [
+    "App ကြီးအောင်",
+    "Store rating အတွက်",
+    "Battery သက်သာအောင်",
+    "Server တစ်ခု ကျရင် နောက်တစ်ခုကို ပြောင်းနိုင်မှ ဒုတိယ VPS ရဲ့ HA အကျိုး ရမှာမို့"
+   ],
+   "answer": 3,
+   "explain": "Server နှစ်လုံး ရှိပေမယ့် app က ပြောင်းမတတ်ရင် HA မဖြစ်ဘူး။ Subscription က နှစ်ခုလုံးကို ပေးတာ၊ app က ပြောင်းတတ်တာ၊ စမ်းသပ်ထားတာ — သုံးခုလုံး လိုတယ်။"
+  },
+  {
+   "id": "q26",
+   "type": "mcq",
+   "topic": "Account SPOF",
+   "question": "Cloudflare account က SPOF ဖြစ်နိုင်တဲ့ အကြောင်းနဲ့ ကာကွယ်နည်းက?",
+   "options": [
+    "DNS နဲ့ Workers နှစ်ခုလုံး account တစ်ခုတည်းမှာ ရှိလို့ account ပျောက်ရင် စနစ်တစ်ခုလုံး ထိခိုက်မယ် — 2FA နဲ့ recovery code သိမ်းထားရမယ်",
+    "Cloudflare က မယုံကြည်ရလို့",
+    "Password ရှည်လို့",
+    "Account က ဈေးကြီးလို့"
+   ],
+   "answer": 0,
+   "explain": "Infrastructure SPOF တင် မဟုတ်ဘူး၊ account/access SPOF ကိုပါ စဉ်းစားရမယ်။ 2FA၊ recovery code၊ backup access လမ်းကြောင်း ထားပါ။"
+  },
+  {
+   "id": "q27",
+   "type": "tf",
+   "topic": "True/false: monitoring after scale",
+   "question": "Monitoring က user တိုးလာမှ တင်သင့်တယ်၊ အခုတော့ မလိုသေးဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မမှန်ဘူး။ Monitoring က အခြေခံပဲ — လက်ရှိ အခြေအနေကို မတိုင်းထားရင် scale ဆုံးဖြတ်ချက်ကို နံပါတ်မရှိဘဲ လုပ်ရမယ်၊ ပြဿနာကိုလည်း user complaint ကနေပဲ သိရမယ်။"
+  },
+  {
+   "id": "q28",
+   "type": "mcq",
+   "topic": "Capstone demo answer",
+   "question": "Capstone demo မှာ \"server တစ်လုံး ပိတ်လိုက်ရင် ဘာဖြစ်မလဲ\" လို့ မေးရင် အကောင်းဆုံး အဖြေက?",
+   "options": [
+    "Kubernetes သုံးထားတယ်လို့ ပြောတာ",
+    "ဘာမှ မဖြစ်ဘူး (မစမ်းဖူးဘဲ)",
+    "စမ်းသပ်ထားတဲ့ ရလဒ်နဲ့ ဖြေတာ — failover က ဘယ်လောက် ကြာတယ်၊ alert ဘယ်လို ရောက်တယ်၊ user experience က ဘယ်လိုလဲ ဆိုတာ နံပါတ်နဲ့ ပြတာ",
+    "Diagram ကို ပြတာ"
+   ],
+   "answer": 2,
+   "explain": "သက်သေနဲ့ ဖြေတာက အကောင်းဆုံးပဲ။ Game day စမ်းသပ်မှုရလဒ်က design ကို လက်တွေ့ သက်သေ ပြောင်းပေးတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "Safe Route VPN အတွက် SPOF စာရင်း အပြည့်အစုံ ထုတ်ပါ — တစ်ခုချင်းအတွက် ကျရင် user ဘာခံစားရမလဲ၊ ဘယ်လောက် ကြာနိုင်လဲ၊ ကာကွယ်နည်း/ပြန်ဆယ်နည်းက ဘာလဲ၊ ကုန်ကျစရိတ် ဘယ်လောက်လဲ ဆိုတာ ဇယားနဲ့ ရေးပြပါ။",
+   "prompt": "Case Week 52 Q1: SPOF inventory for Safe Route VPN — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "User ၁၀ ဆ တိုးလာမယ်ဆိုရင် bandwidth၊ CPU၊ subscription request အတွက် နံပါတ်တွေ မှန်းပြီး တွက်ပြပါ — ဘယ်နေရာ အရင် ပိတ်မလဲ၊ ဘာလုပ်မလဲ၊ ကုန်ကျစရိတ် ဘယ်လောက် တက်လာမလဲ ဆိုတာ design doc ပုံစံနဲ့ ရေးပါ။",
+   "prompt": "Case Week 52 Q2: Capacity and cost estimate for 10x users — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Capstone အတွက် Kubernetes ကို သုံးမလား မသုံးဘူးလား ဆုံးဖြတ်ပြီး အကြောင်းပြချက် ပေးပါ — ဘယ် အပိုင်းမှာ ကိုက်တယ်၊ ဘယ် အပိုင်းမှာ မကိုက်ဘူး၊ အစားထိုး ဘာသုံးမလဲ ဆိုတာ ရှင်းပြပါ။",
+   "prompt": "Case Week 52 Q3: Kubernetes decision for the capstone — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

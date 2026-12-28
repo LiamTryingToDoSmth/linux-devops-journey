@@ -1,0 +1,445 @@
+{
+ "week": 23,
+ "title": "Dyn DNS Attack 2016: The Day the Phone Book Burned",
+ "subtitle": "Site server တွေ ကျန်းမာနေပေမယ့် DNS ကျသွားလို့ Twitter/Netflix ဖွင့်မရ ဖြစ်ခဲ့တယ်",
+ "sourceType": "famous",
+ "sourceName": "Dyn attack record (Wikipedia)",
+ "sourceUrl": "https://en.wikipedia.org/wiki/DDoS_attacks_on_Dyn",
+ "complexity": "Medium",
+ "summary": "2016 October 21 ရက်မှာ Mirai botnet (default password မပြောင်းထားတဲ့ IoT device တွေ) က DNS provider Dyn ကို လှိုင်း ၃ လှိုင်း DDoS တိုက်ခိုက်ခဲ့တယ်။ Twitter၊ Netflix၊ Reddit စတဲ့ site တွေရဲ့ server တွေ ကျန်းမာနေပေမယ့် DNS မရလို့ user တွေ ရောက်မရ ဖြစ်ခဲ့တယ်။ DNS၊ Route 53၊ managed service risk ကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "2016 ခုနှစ် October 21 ရက် သောကြာနေ့ မနက်မှာ US East Coast က လူတွေ နိုးလာပြီး Twitter ဖွင့်မရ၊ Netflix ဖွင့်မရ၊ Reddit၊ Spotify၊ PayPal၊ GitHub၊ Airbnb — site အများကြီး တစ်ပြိုင်နက် ဖွင့်မရ ဖြစ်နေတာ တွေ့တယ်။ Europe နဲ့ North America က user အများကြီး ထိခိုက်တယ်။ ထူးဆန်းတာက အဲဒီ site တွေရဲ့ server တွေက ကျန်းမာနေတယ် — ဘာမှ မပျက်ဘူး။ ပျက်နေတာက DNS provider တစ်ခုပဲ — Dyn ဆိုတဲ့ company။",
+    "DNS ဆိုတာ internet ရဲ့ ဖုန်းစာအုပ်ပဲ — 'twitter.com' ဆိုတဲ့ နာမည်ကို IP address အဖြစ် ပြောင်းပေးတယ်။ Browser က site ကို မသွားခင် DNS ကို အရင် မေးရတယ်။ Dyn က site အကြီးကြီး အများကြီးအတွက် authoritative DNS ကို ဖြေပေးတဲ့ provider ပဲ။ Dyn ကို တိုက်ခိုက်လိုက်ရင် site တွေ ကျန်းမာနေပေမယ့် user က လိပ်စာကို မရှာနိုင်တော့ဘူး — အိမ်က ရှိနေပေမယ့် လမ်းညွှန်ဆိုင်းဘုတ် ပျက်သွားသလိုပဲ။",
+    "တိုက်ခိုက်မှုက DDoS (Distributed Denial of Service) ပဲ — DNS query အတုတွေ အများကြီး ပို့ပြီး Dyn ရဲ့ nameserver တွေကို ပြည့်သွားအောင် လုပ်တာ။ တိုက်ခိုက်တဲ့ စက်တွေက computer တွေ မဟုတ်ဘူး — Mirai malware ကူးစက်ခံထားရတဲ့ IoT device တွေ — IP camera၊ DVR၊ home router၊ baby monitor တွေ။ Mirai က internet မှာ Telnet open ဖြစ်နေတဲ့ device တွေကို scan လုပ်ပြီး factory default username/password ၆၂ တွဲကို စမ်းဝင်တယ် — 'admin/admin' လိုမျိုးပဲ။ Password မပြောင်းထားတဲ့ device တွေက botnet ဖြစ်သွားတယ်။",
+    "တိုက်ခိုက်မှုက လှိုင်း ၃ လှိုင်း လာတယ်။ ပထမလှိုင်းကို Dyn က ကာကွယ်ပြီး ပြန်ကောင်းတယ်၊ ဒုတိယလှိုင်း ထပ်လာတယ်၊ တတိယလှိုင်း ထပ်လာတယ်။ တစ်နေ့လုံး site တွေ ဖွင့်ရလိုက် မရလိုက် ဖြစ်နေတယ်။ ဒီ case က DNS ရဲ့ အရေးပါမှု၊ managed service (Route 53 လိုမျိုး) ရဲ့ တန်ဖိုးနဲ့ risk၊ ပြီးတော့ default password ရဲ့ အန္တရာယ်ကို ပြတယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "2016-10-21 11:10–13:20 UTC — ပထမလှိုင်း DDoS တိုက်ခိုက်မှု။ Dyn ရဲ့ DNS infrastructure က ပြည့်သွားပြီး site အများကြီး ဖွင့်မရ ဖြစ်တယ်။ Dyn က mitigate လုပ်ပြီး ပြန်ကောင်းလာတယ်။",
+    "15:50–17:00 UTC — ဒုတိယလှိုင်း တိုက်ခိုက်မှု။ Site တွေ ထပ်ပြီး ဖွင့်မရ ဖြစ်တယ်။",
+    "20:00–22:10 UTC — တတိယလှိုင်း။ Dyn က ကာကွယ်နိုင်ပြီး service ပြန်ကောင်းတယ်။",
+    "နောက်ပိုင်း — Dyn က Flashpoint/Akamai ရဲ့ analysis နဲ့ Mirai botnet က အဓိက အရင်းအမြစ်လို့ အတည်ပြုတယ်။ IoT device တွေရဲ့ default password ပြဿနာက လူသိများလာတယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "ပထမဆုံး — 'site ကျတယ်' ဆိုတာ အလွှာ အများကြီး ရှိတယ်။ Server ကျတာ၊ database ကျတာ၊ load balancer ကျတာ၊ DNS ကျတာ — အားလုံးက user အတွက် 'ဖွင့်မရဘူး' ပဲ။ ဒါပေမယ့် အကြောင်းရင်းနဲ့ ပြင်နည်းက လုံးဝ မတူဘူး။ Debugging မှာ အလွှာတစ်ခုချင်း စစ်ရတယ် — DNS resolve ဖြစ်လား၊ TCP connect ရလား၊ TLS ရလား၊ HTTP response ရလား။ ဒီ case မှာ ပထမအဆင့်မှာတင် ပျက်နေတာ။",
+    "ဒုတိယ — DNS က SPOF ဖြစ်နိုင်တယ်။ ALB၊ EC2၊ RDS အားလုံး HA design လုပ်ထားပေမယ့် DNS provider တစ်ခုတည်းပေါ် မှီခိုရင် အဲဒါက အားနည်းချက်ပဲ။ Week 23 မှာ Route 53 ကို သင်ရတဲ့ အကြောင်းက ဒါပဲ — DNS ကို managed service အနေနဲ့ သုံးပြီး health check၊ failover routing တွေ ရတယ်။ ဒါပေမယ့် Route 53 ကိုယ်တိုင်လည်း provider တစ်ခုပဲ — multi-provider DNS က အပို ကာကွယ်မှုပဲ၊ cost/complexity trade-off ရှိတယ်။",
+    "တတိယ — TTL ရဲ့ အခန်းကဏ္ဍ။ DNS record ကို resolver တွေက cache လုပ်ထားတယ်။ TTL ရှည်ရင် Dyn ကျသွားပေမယ့် cache ထဲမှာ ရှိတဲ့ user တွေက ဆက်ဝင်လို့ရတယ် — site က တဖြည်းဖြည်း ပျောက်သွားတယ်၊ တစ်ပြိုင်နက် မဟုတ်ဘူး။ TTL တိုရင် ပြောင်းလဲမှုက မြန်မြန် ပြန့်တယ် (failover မြန်တယ်)၊ ဒါပေမယ့် DNS provider ကျရင် မြန်မြန် ထိခိုက်တယ်။ TTL က trade-off ပဲ။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "DNS resolution လမ်းကြောင်းကို လေ့လာပါ — browser → resolver (ISP/Google) → root → TLD (.com) → authoritative nameserver (Dyn/Route 53)။ Authoritative က နောက်ဆုံး အဖြေကို ပေးတယ်။ Dyn က authoritative အဆင့်မှာ ရှိလို့ သူကျရင် resolver က အဖြေ မရတော့ဘူး (cache ကုန်သွားရင်)။ Anycast က ဒါကို ကာကွယ်တဲ့ နည်းပဲ — nameserver IP တစ်ခုတည်းကို ကမ္ဘာအနှံ့က server အများကြီးက ကြေညာပြီး user က နီးဆုံးဆီ သွားတယ်။ DDoS traffic က ပြန့်သွားပြီး တစ်ခုတည်းကို မဖိတော့ဘူး။ Route 53 က anycast ကို သုံးတယ်။",
+    "Mirai ရဲ့ mechanism ကို လေ့လာပါ — Telnet port 23/2323 open ဖြစ်တဲ့ device တွေကို scan လုပ်တယ်၊ default credential ၆၂ တွဲ စမ်းတယ်၊ ဝင်လို့ရရင် malware တင်တယ်။ Exotic vulnerability မဟုတ်ဘူး — password မပြောင်းထားတာပဲ။ သင်ခန်းစာက ရှင်းတယ် — default password ကို ပြောင်းပါ၊ မလိုတဲ့ port ကို ပိတ်ပါ၊ device ကို internet ပေါ် တိုက်ရိုက် မတင်ပါနဲ့။ William ရဲ့ server တွေမှာလည်း SSH password login ပိတ်ပြီး key ပဲ သုံးတာက ဒီစည်းကမ်းပဲ။",
+    "ALB/RDS နဲ့ ဆက်စပ်ပါ — Week 23 ရဲ့ architecture က Route 53 (DNS) → ALB (L7 LB) → EC2 (private) → RDS (private)။ အလွှာတိုင်းက managed service ဖြစ်ပြီး AWS က HA ကို ကိုင်တွယ်တယ်။ ဒါပေမယ့် DNS က ပထမဆုံး အလွှာပဲ — DNS မရရင် ALB က ဘယ်လောက် ကောင်းကောင်း user က ရောက်မရဘူး။ Chain ရဲ့ အားအနည်းဆုံး အဆက်က စနစ်ရဲ့ အားပဲ။",
+    "Health check routing ကို လေ့လာပါ — Route 53 က health check နဲ့ တွဲပြီး primary ကျရင် secondary ဆီ DNS ကို ပြောင်းပေးနိုင်တယ်။ ဒါပေမယ့် DNS failover က TTL ကြောင့် မိနစ်ပိုင်း ကြာတယ် — instant မဟုတ်ဘူး။ ALB health check က စက္ကန့်ပိုင်းအတွင်း backend ကို ဖယ်နိုင်ပေမယ့် DNS failover က နှေးတယ်။ အလွှာတိုင်းရဲ့ failover speed က မတူဘူး။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Site ပိုင်ရှင်တွေရဲ့ ရွေးစရာ — ၁) စောင့်ကြည့်တာ။ Dyn က လှိုင်းတိုင်းကို နာရီပိုင်းအတွင်း ကာကွယ်နိုင်ခဲ့တယ်။ ၂) Secondary DNS provider ထည့်တာ — DNS ကို provider နှစ်ခုမှာ ထားရင် တစ်ခုကျရင် နောက်တစ်ခုက ဖြေပေးတယ်။ ဒါက incident ပြီးနောက် site အများကြီးက လုပ်လာတဲ့ အရာပဲ။ Cost က နည်းတယ်၊ complexity က အလယ်အလတ် — record တွေ နှစ်နေရာလုံး sync ဖြစ်အောင် ထိန်းရတယ်။",
+    "၃) TTL ကို ရှည်အောင် လုပ်တာ — cache က ကြာကြာ ခံလို့ DNS provider ကျရင် user အချို့က ဆက်ဝင်လို့ရတယ်။ ဒါပေမယ့် failover/ပြောင်းလဲမှုက နှေးသွားတယ်။ ၄) Anycast DNS provider သုံးတာ — DDoS ကို ပြန့်ခံပေးတယ်။ Route 53၊ Cloudflare DNS က anycast သုံးတယ်။",
+    "ကိုယ့် အတွက် ရွေးစရာ — William က Cloudflare DNS ကို သုံးနေတယ်။ Cloudflare က anycast network အကြီးကြီး ရှိပြီး DDoS ကာကွယ်မှု ကောင်းတယ်။ ဒါပေမယ့် provider တစ်ခုတည်းပဲ။ Secondary DNS ထည့်ဖို့ လိုလား ဆိုတာ site ရဲ့ တန်ဖိုးပေါ် မူတည်တယ် — VPN subscription frontend ကျရင် user အသစ် ဝင်မရဘူး၊ ဒါပေမယ့် ရှိပြီးသား user တွေက server IP ကို တိုက်ရိုက် သုံးနေရင် ဆက်ရနိုင်တယ်။ Risk ကို တွက်ပြီး ဆုံးဖြတ်ရတယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "Dyn ရဲ့ အဖြေက mitigation ပဲ — တိုက်ခိုက်မှု traffic ကို စစ်ထုတ်တာ၊ capacity တိုးတာ၊ လှိုင်းတိုင်းကို ကာကွယ်တာ။ တစ်နေ့အတွင်း ပြန်ကောင်းတယ်။ ဒါပေမယ့် အခြေခံ ပြဿနာ — IoT device တွေရဲ့ default password — က Dyn က ပြင်လို့ရတာ မဟုတ်ဘူး။ အဲဒါက device ထုတ်လုပ်သူတွေနဲ့ user တွေရဲ့ ပြဿနာပဲ။",
+    "Industry ရဲ့ အဖြေက — secondary DNS ပိုသုံးလာတာ၊ anycast ပိုသုံးလာတာ၊ IoT security ကို ပိုအာရုံစိုက်လာတာ။ Mirai ရဲ့ source code က 2016 September မှာ public ဖြစ်သွားလို့ botnet အမျိုးမျိုး ပေါ်လာတယ်။ Default password ပြဿနာက ယနေ့အထိ ရှိနေသေးတယ်။",
+    "ကိုယ့် အတွက် အဖြေက — DNS provider ကို ဂရုတစိုက် ရွေးတာ၊ TTL ကို စဉ်းစားပြီး သတ်မှတ်တာ၊ server တွေရဲ့ default password/port ကို လုံခြုံအောင် လုပ်တာ၊ ပြီးတော့ 'DNS ကျရင် ဘာဖြစ်မလဲ' ကို ကြိုစဉ်းစားထားတာ။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — တိုက်ခိုက်မှုက လှိုင်း ၃ လှိုင်း၊ တစ်လှိုင်းက ၁-၂ နာရီ ကြာတယ်။ DNS query က tens of millions of IP address ကနေ လာတယ်။ Dyn ရဲ့ ခန့်မှန်းချက်အရ device ၁၀၀,၀၀၀ လောက် ပါဝင်တယ်။ Device တစ်ခုချင်းက အားနည်းပေမယ့် အရေအတွက် များရင် အင်အားကြီးတယ် — distributed ရဲ့ သဘောပဲ။",
+    "TTL trade-off ကို နံပါတ်နဲ့ — TTL 60 စက္ကန့်ဆိုရင် failover က ၁ မိနစ်အတွင်း ပြန့်တယ်၊ ဒါပေမယ့် DNS provider ကျရင် ၁ မိနစ်အတွင်း user အကုန် ထိတယ်။ TTL 3600 (၁ နာရီ) ဆိုရင် cache က ၁ နာရီ ခံတယ်၊ ဒါပေမယ့် IP ပြောင်းရင် ၁ နာရီ စောင့်ရတယ်။ ပုံမှန် ရွေးချယ်မှုက 300 စက္ကန့် (၅ မိနစ်) လောက်ပဲ — အလယ်အလတ်။",
+    "Cost trade-off — secondary DNS က တစ်လကို ဒေါ်လာ အနည်းငယ်ပဲ ကုန်တယ်။ Site ကျတာက တစ်နာရီကို ဝင်ငွေ/ယုံကြည်မှု ဆုံးရှုံးမှု အများကြီး ဖြစ်နိုင်တယ်။ ဒါကြောင့် site အကြီးတွေအတွက် secondary DNS က တန်တယ်။ Site အသေးအတွက် anycast provider တစ်ခုတည်းက လုံလောက်တတ်တယ်။",
+    "Failure mode — DNS ပြဿနာက debug လုပ်ရခက်တယ်၊ ဘာလို့လဲဆိုတော့ user အချို့က ရပြီး အချို့က မရဘူး (cache ကွာလို့)။ 'ငါ့ဆီမှာ ရတယ်' ဆိုတဲ့ report က DNS ပြဿနာရဲ့ လက်မှတ်ပဲ။ နေရာအလိုက်၊ resolver အလိုက် ကွာတယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က သုံးလွှာ — ၁) IoT device တွေရဲ့ default password (botnet ရဲ့ အရင်း)။ ၂) Mirai malware က အဲဒါတွေကို စုပြီး လက်နက် လုပ်တာ။ ၃) Site အများကြီးက DNS provider တစ်ခုတည်းပေါ် မှီခိုနေတာ (concentration)။ တတိယလွှာက site ပိုင်ရှင်တွေ ထိန်းလို့ရတဲ့ အပိုင်းပဲ။",
+    "သင်ခန်းစာတွေ — ၁) DNS က စနစ်ရဲ့ ပထမဆုံး အလွှာပဲ၊ ကျရင် အကုန် ရောက်မရဘူး။ ၂) Default password ကို ပြောင်းပါ၊ မလိုတဲ့ port ပိတ်ပါ။ ၃) Provider တစ်ခုတည်းပေါ် မှီခိုရင် risk ကို သိထားပါ၊ secondary စဉ်းစားပါ။ ၄) TTL က trade-off ပဲ။ ၅) Anycast က DDoS ကာကွယ်မှုရဲ့ အခြေခံပဲ။ ၆) 'ငါ့ဆီမှာ ရတယ်' ဆိုတာ DNS/cache ပြဿနာရဲ့ လက်မှတ်ပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'DNS ကျရင် မင်း site က ဘာဖြစ်မလဲ၊ server တွေ ကျန်းမာနေရင်တောင်?' — dependency ကို မြင်လား။",
+    "'TTL ကို ဘယ်လောက် ထားမလဲ၊ ဘာကြောင့်လဲ?' — failover speed vs resilience trade-off ပဲ။",
+    "'မင်း server တွေမှာ default password/port တွေ ရှိနေလား?' — Mirai သင်ခန်းစာပဲ။",
+    "'ALB health check နဲ့ DNS failover ရဲ့ speed ကွာခြားချက်က ဘာလဲ?' — အလွှာတိုင်းရဲ့ failover က မတူဘူး။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William က Cloudflare ကို DNS အတွက် သုံးနေတယ် — anycast network ရှိပြီး DDoS ကာကွယ်မှု ကောင်းတယ်။ ဒါပေမယ့် Cloudflare account ကိုယ်တိုင်က SPOF ပဲ — account ဝင်မရ၊ config မှား၊ ဒါမှမဟုတ် Cloudflare ကျသွားရင် domain တွေ ရောက်မရ ဖြစ်နိုင်တယ်။ DNS record တွေကို မှတ်တမ်းထားတာ၊ registrar ကို သီးခြား ထားတာ၊ 2FA ဖွင့်ထားတာတွေက ကာကွယ်မှုပဲ။",
+    "VPN server တွေရဲ့ လုံခြုံရေးမှာလည်း — SSH ကို key ပဲ သုံးတာ၊ password login ပိတ်တာ၊ မလိုတဲ့ port တွေ ပိတ်တာ၊ 3x-ui panel ကို public မဖွင့်တာ — ဒါတွေက Mirai သင်ခန်းစာရဲ့ ကိုယ့်အရွယ် version ပဲ။ Default credential နဲ့ open port က botnet ရဲ့ အစာပဲ။",
+    "Route 53/ALB/RDS lab လုပ်တဲ့အခါ — DNS က ပထမဆုံး အလွှာ၊ ALB က ဒုတိယ၊ app က တတိယ၊ DB က စတုတ္ထ။ အလွှာတိုင်းမှာ health check နဲ့ failover ရှိတယ်၊ ဒါပေမယ့် speed က မတူဘူး။ ဒီ chain ကို နားလည်တာက Week 24 capstone ရဲ့ အခြေခံပဲ။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Dyn Incident",
+   "question": "2016 Dyn တိုက်ခိုက်မှုမှာ site တွေ ဖွင့်မရတာ ဘာကြောင့်လဲ?",
+   "options": [
+    "Browser bug ကြောင့်",
+    "Site server တွေ ကျလို့",
+    "Internet cable ပြတ်လို့",
+    "DNS provider Dyn က DDoS ခံရပြီး နာမည်ကို IP အဖြစ် ပြောင်းမပေးနိုင်လို့"
+   ],
+   "answer": 3,
+   "explain": "Server တွေ ကျန်းမာနေတယ်၊ လိပ်စာ ရှာမရတာပဲ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "DNS Basics",
+   "question": "DNS ရဲ့ အလုပ်က ဘာလဲ?",
+   "options": [
+    "Code run တာ",
+    "File သိမ်းတာ",
+    "Email ပို့တာ",
+    "နာမည် (twitter.com) ကို IP address အဖြစ် ပြောင်းပေးတာ"
+   ],
+   "answer": 3,
+   "explain": "Internet ရဲ့ ဖုန်းစာအုပ်ပဲ — browser က အရင် DNS ကို မေးရတယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Mirai",
+   "question": "Mirai botnet က ဘယ် device တွေကို သုံးတာလဲ?",
+   "options": [
+    "Server တွေ",
+    "Phone တွေ",
+    "Supercomputer တွေ",
+    "Default password မပြောင်းထားတဲ့ IoT device တွေ (camera၊ DVR၊ router)"
+   ],
+   "answer": 3,
+   "explain": "Telnet open + default credential ၆၂ တွဲ စမ်းဝင်တာ။ Exotic hack မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "DDoS",
+   "question": "DDoS ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Password ခိုးတာ",
+    "Database attack",
+    "Device အများကြီးကနေ traffic အတုတွေ ပို့ပြီး service ကို ပြည့်သွားအောင် လုပ်တာ",
+    "Virus တစ်မျိုး"
+   ],
+   "answer": 2,
+   "explain": "Distributed — အရင်းအမြစ် အများကြီးကနေ လာလို့ ပိတ်ဖို့ ခက်တယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "TTL Trade-Off",
+   "question": "DNS TTL ရှည်တာရဲ့ ကောင်းကျိုး/ဆိုးကျိုးက ဘာလဲ?",
+   "options": [
+    "အမြဲ ဆိုးတယ်",
+    "Cache ကြာကြာ ခံလို့ provider ကျရင် ခံနိုင်တယ်၊ ဒါပေမယ့် failover/ပြောင်းလဲမှု နှေးတယ်",
+    "အမြဲ ကောင်းတယ်",
+    "Cost တက်တယ်"
+   ],
+   "answer": 1,
+   "explain": "TTL က trade-off ပဲ — resilience vs change speed။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Anycast",
+   "question": "Anycast DNS က DDoS ကို ဘယ်လို ကာကွယ်တာလဲ?",
+   "options": [
+    "IP တစ်ခုတည်းကို ကမ္ဘာအနှံ့ server တွေက ကြေညာပြီး traffic က ပြန့်သွားလို့ တစ်ခုတည်း မဖိဘူး",
+    "Traffic ပိတ်တာ",
+    "Cache လုပ်တာ",
+    "Password ပြောင်းတာ"
+   ],
+   "answer": 0,
+   "explain": "Route 53/Cloudflare က anycast သုံးတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "ALB vs NLB",
+   "question": "ALB နဲ့ NLB ကွာခြားချက်က ဘာလဲ?",
+   "options": [
+    "ALB က database",
+    "ALB=L4၊ NLB=L7",
+    "နှစ်ခုလုံး အတူတူ",
+    "ALB=L7 (HTTP)၊ NLB=L4 (TCP/UDP)"
+   ],
+   "answer": 3,
+   "explain": "Web app အတွက် ALB၊ VPN/game လို TCP/UDP အတွက် NLB။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "RDS",
+   "question": "RDS ကို ဘယ် subnet မှာ ထားသင့်လဲ?",
+   "options": [
+    "VPC အပြင်",
+    "Private — internet က တိုက်ရိုက် မရောက်အောင်",
+    "ALB နဲ့ အတူ",
+    "Public"
+   ],
+   "answer": 1,
+   "explain": "Managed database ကို private မှာ ထားတာက စံပဲ။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Target Group",
+   "question": "ALB target group ဆိုတာ ဘာလဲ?",
+   "options": [
+    "User အစု",
+    "ALB က traffic ပို့တဲ့ backend server တွေရဲ့ အစု၊ health check နဲ့ တွဲထားတယ်",
+    "DNS record",
+    "Security group"
+   ],
+   "answer": 1,
+   "explain": "Health check fail ဖြစ်တဲ့ target ကို ALB က ဖယ်တယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Secondary DNS",
+   "question": "Secondary DNS provider ထည့်တာရဲ့ အကျိုးက ဘာလဲ?",
+   "options": [
+    "Provider တစ်ခုကျရင် နောက်တစ်ခုက DNS ဖြေပေးတယ် — concentration risk လျော့တယ်",
+    "အခမဲ့ ရတယ်",
+    "ပိုမြန်တယ် အမြဲ",
+    "TTL မလိုတော့ဘူး"
+   ],
+   "answer": 0,
+   "explain": "Cost နည်းတယ်၊ record sync ထိန်းရတဲ့ complexity ရှိတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "tf",
+   "topic": "Default Passwords",
+   "question": "Default password ကို မပြောင်းထားတဲ့ device က botnet ဖြစ်နိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — Mirai ရဲ့ အရင်းပဲ။ Password ပြောင်း၊ port ပိတ်ပါ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "DNS Failover Speed",
+   "question": "DNS failover က ALB health check ထက် ဘာလို့ နှေးတာလဲ?",
+   "options": [
+    "TTL/cache ကြောင့် record ပြောင်းလဲမှုက ပြန့်ဖို့ မိနစ်ပိုင်း ကြာလို့",
+    "DNS က နှေးတဲ့ protocol မို့",
+    "Route 53 က နှေးလို့",
+    "ALB က ပိုကြီးလို့"
+   ],
+   "answer": 0,
+   "explain": "အလွှာတိုင်းရဲ့ failover speed က မတူဘူး။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Debugging Layers",
+   "question": "Site ဖွင့်မရရင် အလွှာလိုက် စစ်နည်း အစဉ်က ဘာလဲ?",
+   "options": [
+    "Database → DNS → browser",
+    "HTTP → DNS → TCP",
+    "Random စစ်တာ",
+    "DNS resolve → TCP connect → TLS → HTTP response"
+   ],
+   "answer": 3,
+   "explain": "ပထမအဆင့်မှာ ပျက်နေရင် နောက်အဆင့်တွေ စစ်စရာ မလိုဘူး။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Bastion",
+   "question": "Bastion host ကို ဘာလို့ သုံးတာလဲ?",
+   "options": [
+    "Load balance",
+    "Backup အတွက်",
+    "DNS အတွက်",
+    "Private server တွေဆီ ဝင်ဖို့ လုံခြုံတဲ့ တံခါးတစ်ခု အဖြစ်"
+   ],
+   "answer": 3,
+   "explain": "Private server ကို public မဖွင့်ဘဲ bastion ကနေပဲ ဝင်တာ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Managed Services",
+   "question": "Managed service (RDS/ALB) သုံးတာရဲ့ trade-off က ဘာလဲ?",
+   "options": [
+    "ကိုယ်တိုင် ထိန်းတာထက် အမြဲ နှေးတယ်",
+    "အခမဲ့ ရတယ်",
+    "Backup/patch/HA ကို provider က လုပ်ပေးတယ်၊ ဒါပေမယ့် cost နဲ့ lock-in ရှိတယ်",
+    "Security မလိုဘူး"
+   ],
+   "answer": 2,
+   "explain": "ကိုယ်တိုင် ထိန်းရတာ လျော့တယ်၊ ဈေးနှုန်းက ပိုက်ဆံပဲ။"
+  },
+  {
+   "id": "q16",
+   "type": "tf",
+   "topic": "DNS SPOF",
+   "question": "ALB/EC2/RDS ကို HA လုပ်ထားရင် DNS က SPOF မဖြစ်နိုင်ဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — DNS provider တစ်ခုတည်းပေါ် မှီခိုရင် အဲဒါက SPOF ပဲ။ Chain ရဲ့ အားအနည်းဆုံး အဆက်ပဲ။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Waves",
+   "question": "Dyn တိုက်ခိုက်မှုက လှိုင်း ဘယ်နှလှိုင်း လာတာလဲ?",
+   "options": [
+    "10 လှိုင်း",
+    "3 လှိုင်း",
+    "တစ်ပတ်လုံး",
+    "1 လှိုင်း"
+   ],
+   "answer": 1,
+   "explain": "11:10၊ 15:50၊ 20:00 UTC — သုံးလှိုင်း။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Cache Effect",
+   "question": "Dyn ကျသွားပေမယ့် user အချို့က site ကို ဆက်ဝင်လို့ရတာ ဘာကြောင့်လဲ?",
+   "options": [
+    "Resolver cache ထဲမှာ DNS record ကျန်နေသေးလို့ (TTL မကုန်သေးဘူး)",
+    "သူတို့က hacker မို့",
+    "Browser ကြောင့်",
+    "Server ကောင်းလို့"
+   ],
+   "answer": 0,
+   "explain": "Site က တဖြည်းဖြည်း ပျောက်သွားတယ် — 'ငါ့ဆီမှာ ရတယ်' က DNS ပြဿနာရဲ့ လက်မှတ်ပဲ။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Route 53",
+   "question": "Route 53 က ဘာလဲ?",
+   "options": [
+    "AWS ရဲ့ managed DNS service — health check/failover routing ရတယ်",
+    "Database",
+    "Load balancer",
+    "Storage"
+   ],
+   "answer": 0,
+   "explain": "Week 23 ရဲ့ DNS အလွှာပဲ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Security Groups",
+   "question": "ALB security group နဲ့ app security group ကို ဘယ်လို ခွဲသင့်လဲ?",
+   "options": [
+    "SG မလိုဘူး",
+    "ALB က internet က 443 လက်ခံတယ်၊ app က ALB ကနေပဲ app port လက်ခံတယ်",
+    "App က internet က လက်ခံတယ်",
+    "နှစ်ခုလုံး internet က အကုန် လက်ခံတာ"
+   ],
+   "answer": 1,
+   "explain": "Security group chaining — အလွှာတိုင်းက အရင်အလွှာကနေပဲ လက်ခံတယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "IoT Security",
+   "question": "IoT device ကို internet ပေါ် တိုက်ရိုက် တင်ပြီး default password ထားတာက အန္တရာယ် ရှိတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — Mirai က အဲဒါတွေကို botnet လုပ်သွားတာ။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "William ရဲ့ VPN server လုံခြုံရေးအတွက် Mirai သင်ခန်းစာက ဘာလဲ?",
+   "options": [
+    "Password ကို 'admin' ထားတာ",
+    "SSH key ပဲ သုံးတာ၊ password login ပိတ်တာ၊ မလိုတဲ့ port ပိတ်တာ၊ panel ကို public မဖွင့်တာ",
+    "Server ပိတ်ထားတာ",
+    "Port အားလုံး ဖွင့်တာ"
+   ],
+   "answer": 1,
+   "explain": "Default credential + open port = botnet အစာပဲ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Cost Awareness",
+   "question": "ALB/RDS lab ပြီးရင် ဘာလို့ ချက်ချင်း ဖျက်သင့်တာလဲ?",
+   "options": [
+    "Security ကြောင့်",
+    "တစ်နာရီ ဖြတ်ခ ရှိပြီး မေ့ထားရင် တစ်လကို ဒေါ်လာ ဆယ်ဂဏန်း ကျလို့",
+    "နှေးလို့",
+    "စည်းကမ်း ကြောင့်"
+   ],
+   "answer": 1,
+   "explain": "Budget alert + lab ပြီးတာနဲ့ ဖျက်တာက စည်းကမ်းပဲ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Health Check",
+   "question": "ALB health check fail ဖြစ်တဲ့ target ကို ဘာလုပ်လဲ?",
+   "options": [
+    "Server ပိတ်ပစ်တယ်",
+    "Traffic ပိုပို့တယ်",
+    "DNS ပြောင်းတယ်",
+    "Pool ကနေ ဖယ်ပြီး ကျန်းမာတဲ့ target တွေဆီပဲ ပို့တယ်"
+   ],
+   "answer": 3,
+   "explain": "Week 17 health check ရဲ့ cloud version ပဲ။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် စနစ်ရဲ့ အလွှာတိုင်း (DNS → LB → app → DB) ကို ရေးပြီး တစ်ခုချင်း ကျရင် user က ဘာမြင်ရမလဲ ရှင်းပြပါ။",
+   "prompt": "Case Week 23 Q1: Layer-by-Layer Failure Analysis — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "TTL ကို ဘယ်လောက် သတ်မှတ်မလဲ ဆိုတာ ကိုယ့် domain အတွက် trade-off နဲ့ ရှင်းပြပါ။",
+   "prompt": "Case Week 23 Q2: DNS TTL Trade-Off — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "ကိုယ့် server တွေမှာ default credential/open port တွေ ရှိမရှိ စစ်တဲ့ checklist ရေးပါ။",
+   "prompt": "Case Week 23 Q3: Default Credential and Open Port Checklist — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

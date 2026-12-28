@@ -108,6 +108,15 @@
       pushRemote(key);
       emit();
     },
+    delete(key) {
+      delete items[key];
+      saveLocal();
+      if (apiAvailable) {
+        fetch("/api/progress?key=" + encodeURIComponent(key), { method: "DELETE" })
+          .catch(() => { /* local delete already applied */ });
+      }
+      emit();
+    },
     all() { return items; },
     get apiAvailable() { return apiAvailable; },
   };

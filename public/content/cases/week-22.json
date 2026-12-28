@@ -1,0 +1,446 @@
+{
+ "week": 22,
+ "title": "Harry Yan Dropped Out of VPC Training — Then Mastered It",
+ "subtitle": "Harry ကိုယ်တိုင် VPC networking မှာ drop out လုပ်ခဲ့တယ်၊ နှစ်နှစ်အကြာမှာ PCA material က ရိုးရှင်းသွားတယ်",
+ "sourceType": "harry",
+ "sourceName": "Harry Yan blog",
+ "sourceUrl": "https://harryyan.uk/article50.html",
+ "complexity": "Medium",
+ "summary": "Harry Yan က sponsor ရတဲ့ GCP training မှာ VPC networking (routes၊ NACLs၊ source NAT) ရောက်တဲ့အခါ လမ်းပျောက်ပြီး drop out လုပ်ခဲ့တယ်။ နှစ်နှစ်အကြာမှာ PCA material ကို ရိုးရှင်းတယ်လို့ ခံစားရပြီး နောက်ပိုင်းမှာ Anthos multi-cloud mesh ကို team မှာ ရွေးချယ်ခဲ့တယ်။ သူ့ဇာတ်လမ်းနဲ့ အတူ private subnet၊ NAT၊ route table design ဆုံးဖြတ်ချက်တွေကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒီ case က company incident မဟုတ်ဘူး — Harry Yan ကိုယ်တိုင်ရဲ့ ဇာတ်လမ်းပဲ။ Harry က မြန်မာပြည်မှာ မွေးပြီး ကြီးပြင်းလာတဲ့ software engineer တစ်ယောက်၊ အခု platform engineering/system architecture ပိုင်းမှာ အလုပ်လုပ်နေတယ်၊ မြန်မာ learner တွေအတွက် Burmese နဲ့ blog ရေးတယ်။ သူ့ရဲ့ 'အရှုံးမပေးဖို့နဲ့ လေ့လာတာကို မရပ်လိုက်ဖို့' ဆိုတဲ့ article မှာ သူ ကိုယ်တိုင် cloud networking မှာ ဘယ်လို ရုန်းကန်ခဲ့ရလဲ ရေးထားတယ်။",
+    "အလုပ်က Google Cloud training ကို sponsor ပေးတယ်။ Lecture တွေက အဆင်ပြေတယ် — VPC networking ရောက်တဲ့အထိပဲ။ Dynamic/static routes၊ NACLs၊ source NAT — ဒီနေရာမှာ Harry က လမ်းပျောက်သွားတယ်။ နားမလည်တော့ဘူး။ Training ကနေ drop out လုပ်လိုက်တယ်။ အဲဒီအချိန်မှာ သူက ACE (Associate Cloud Engineer) certificate တောင် ခက်တယ်လို့ ထင်ပြီး PCA (Professional Cloud Architect) က 4-5 နှစ် ကြာမယ့် ပစ်မှတ်လို့ ယူဆတယ်။ လုပ်ဖော်ကိုင်ဖက်တစ်ယောက်ရဲ့ certificate တွေကို ကြည့်ပြီး အားကျတယ်။ Invite-only Anthos fellowship ဆိုတာက အသက် ၅၀ အရွယ် professor တွေအတွက်ပဲလို့ ထင်ပြီး သူ့တစ်သက်မှာ မဖြစ်နိုင်ဘူးလို့ ယူဆတယ်။",
+    "နှစ်နှစ်ကြာပြီးနောက် junior တစ်ယောက်ကို GCP resource တွေ ရှာပေးရင်း Harry က 'ရိုးရှင်းတဲ့' video တွေကို ပျော်ပျော်ကြီး ကြည့်နေတာ သတိထားမိတယ် — အဲဒီ video တွေက PCA material တွေပဲ။ သူ ကိုယ်တိုင် ဘယ်လောက် တိုးတက်လာပြီလဲ ဆိုတာ မေ့နေခဲ့တာ။ အဲဒီကြားထဲမှာ သူက GCP နဲ့ AWS ပေါ်မှာ VM/RDBMS provision လုပ်တဲ့ portal တစ်ခု ဆောက်ခဲ့ပြီးပြီ။ နောက်ပိုင်းမှာ သူ့ team က subsidiary ရဲ့ GKE system တွေကို ရှိပြီးသား EKS cluster တွေနဲ့ ချိတ်ဖို့ Google Anthos (managed Istio) ကို ရွေးလိုက်တယ် — တစ်ချိန်က မဖြစ်နိုင်ဘူးထင်တဲ့ technology က အခု သူ့နေ့တိုင်း အလုပ် ဖြစ်သွားတယ်။",
+    "William အတွက် ဒီဇာတ်လမ်းက အရေးကြီးတယ် — VPC networking က Harry ကိုယ်တိုင် drop out လုပ်ခဲ့တဲ့ နေရာပဲ။ ဒီအပတ် VPC သင်ရင်း ရှုပ်ထွေးနေရင် အဲဒါက ပုံမှန်ပဲ၊ ကိုယ့်ရဲ့ အရည်အချင်း မဟုတ်ဘူး။ ဒီ case မှာ Harry ရဲ့ ဇာတ်လမ်းနဲ့ အတူ VPC ရဲ့ အဓိက design ဆုံးဖြတ်ချက်တွေ — private subnet၊ NAT၊ route table — ကို လေ့လာရမယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "အစပိုင်း — အလုပ်က sponsor ပေးတဲ့ GCP training တက်တယ်။ Lecture တွေ အဆင်ပြေတယ်။",
+    "VPC networking အပိုင်း — routes၊ NACLs၊ source NAT မှာ လမ်းပျောက်ပြီး training ကနေ drop out လုပ်တယ်။ PCA က 4-5 နှစ် ပစ်မှတ်လို့ ထင်တယ်။",
+    "ကြားကာလ — လက်တွေ့ အလုပ် လုပ်ရင်း GCP/AWS ပေါ်မှာ VM/RDBMS provision လုပ်တဲ့ portal ဆောက်တယ်။ မသိမသာ တိုးတက်လာတယ်။",
+    "နှစ်နှစ်အကြာ — Junior ကို ကူညီရင်း PCA material video တွေကို ရိုးရှင်းတယ်လို့ ခံစားရတာ သတိထားမိတယ်။ ကိုယ့် တိုးတက်မှုကို ပြန်မြင်တယ်။",
+    "နောက်ပိုင်း — Team က multi-cloud mesh အတွက် Anthos ကို ရွေးတယ်။ တစ်ချိန်က မဖြစ်နိုင်ဘူးထင်တဲ့ technology က နေ့တိုင်း အလုပ် ဖြစ်သွားတယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Harry ရဲ့ ဇာတ်လမ်းကနေ ပထမဆုံး သင်ခန်းစာ — တိုးတက်မှုက နေ့တိုင်း မမြင်ရဘူး။ နေ့တိုင်း ကြည့်ရင် ဘာမှ မပြောင်းသလို ခံစားရတယ်၊ ဒါပေမယ့် နှစ်နှစ်အကြာ ပြန်ကြည့်ရင် အကွာအဝေးက ကြီးတယ်။ ဒါကြောင့် ကိုယ် သင်ထားတာကို မှတ်တမ်းထားတာ (notes repo၊ blog) က အရေးကြီးတယ် — ပြန်ကြည့်မှ တိုးတက်တာ မြင်ရတယ်။",
+    "ဒုတိယ — VPC networking က ဘာလို့ ခက်တာလဲ။ ဘာလို့လဲဆိုတော့ အယူအဆ အများကြီး တစ်ပြိုင်နက် လာလို့ပဲ — CIDR၊ subnet၊ route table၊ internet gateway၊ NAT gateway၊ security group၊ NACL။ တစ်ခုချင်းက မခက်ဘူး၊ ဒါပေမယ့် အားလုံး ပေါင်းလိုက်ရင် ရှုပ်တယ်။ ဖြေရှင်းနည်းက တစ်ခုချင်း ခွဲပြီး 'packet တစ်ခု ဘယ်လို သွားလဲ' ဆိုတဲ့ ဇာတ်လမ်းကို လိုက်တာပဲ။ Harry ရဲ့ 'there is no magic' — packet က route table ကို ကြည့်ပြီး ဆုံးဖြတ်ချက်ချတာ၊ အဲဒါပဲ။",
+    "တတိယ — လက်တွေ့ လုပ်ရင်း သင်တာက lecture ကြည့်တာထက် ထိရောက်တတ်တယ်။ Harry က portal ဆောက်ရင်း VPC ကို နားလည်လာတာ။ William အတွက်လည်း lab မှာ VPC ကိုယ်တိုင် ဆောက်ပြီး packet လမ်းကြောင်းကို လိုက်ကြည့်တာက စာဖတ်တာထက် ပိုမှတ်မိမယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "VPC ရဲ့ အခြေခံ ပုံစံကို လေ့လာပါ — VPC က ကိုယ့် private network၊ CIDR block (ဥပမာ 10.0.0.0/16) နဲ့ IP range သတ်မှတ်တယ်။ Subnet တွေက VPC ရဲ့ အပိုင်းတွေ၊ AZ တစ်ခုချင်းမှာ နေတယ်။ Subnet က public လား private လား ဆိုတာ subnet ကိုယ်တိုင်က မသတ်မှတ်ဘူး — route table က သတ်မှတ်တာ။ Route table မှာ internet gateway (IGW) ဆီ route ရှိရင် public၊ မရှိရင် private။ ဒီ အချက်က VPC နားလည်မှုရဲ့ သော့ချက်ပဲ။",
+    "NAT gateway ကို လေ့လာပါ — private subnet ထဲက server က internet ကို update ဆွဲဖို့၊ API ခေါ်ဖို့ လိုတယ်၊ ဒါပေမယ့် internet က သူ့ဆီ ဝင်လာလို့ မရသင့်ဘူး။ NAT gateway က ဒါကို ဖြေရှင်းတယ် — private server ရဲ့ private IP ကို public IP အဖြစ် ပြောင်းပြီး အပြင်ထွက်ခွင့် ပေးတယ်၊ ဒါပေမယ့် အပြင်က ဝင်လာတဲ့ connection ကို လက်မခံဘူး။ Source NAT ဆိုတာ ဒါပဲ — Harry ကို ရှုပ်စေခဲ့တဲ့ အယူအဆတွေထဲက တစ်ခုပဲ။ ဈေးနှုန်းက — NAT gateway က တစ်နာရီ + data ပမာဏအလိုက် ပိုက်ဆံ ဖြတ်တယ်၊ lab မှာ မဆောက်သင့်ဘူး။",
+    "Security group vs NACL ကို လေ့လာပါ — security group က server (instance) အဆင့် firewall၊ stateful ဖြစ်တယ် (ဝင်ခွင့်ပေးရင် ပြန်ထွက်တာကို အလိုအလျောက် ခွင့်ပြုတယ်)။ NACL က subnet အဆင့် firewall၊ stateless ဖြစ်တယ် (ဝင်တာရော ထွက်တာပါ သီးခြား စည်းကမ်း လိုတယ်)။ Harry ကို ရှုပ်စေတဲ့ NACL က ဒါပဲ။ လက်တွေ့မှာ security group က အဓိက ကိရိယာ၊ NACL က အပို အလွှာပဲ။",
+    "CIDR တွက်ချက်မှုကို လေ့လာပါ — /16 က IP 65,536 ခု၊ /24 က 256 ခု (AWS က 5 ခု ကြိုယူလို့ 251 ခု သုံးလို့ရတယ်)။ VPC CIDR ကို ဆောက်ပြီးရင် အလွယ်တကူ ပြောင်းမရဘူး၊ တခြား network တွေနဲ့ IP range မထပ်အောင် အစကတည်းက စီစဉ်ရတယ်။ ကိုယ့် VPN server တွေရဲ့ private range နဲ့ မထပ်အောင် သတိထားပါ — နောင်မှာ peering/VPN ချိတ်ရင် ပြဿနာ ဖြစ်မယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Design ဆုံးဖြတ်ချက် ၁ — ဘာကို public subnet မှာ ထားမလဲ၊ ဘာကို private မှာ ထားမလဲ။ စည်းကမ်းက ရှင်းတယ် — internet က တိုက်ရိုက် ရောက်ဖို့ လိုတာပဲ public မှာ ထားပါ (load balancer၊ bastion host)။ App server နဲ့ database က private မှာ ထားပါ။ Database ကို public မှာ ထားတာက အန္တရာယ် အကြီးဆုံးပဲ — internet တစ်ခုလုံးက scan လုပ်ပြီး တိုက်ခိုက်ဖို့ ကြိုးစားမယ်။",
+    "Design ဆုံးဖြတ်ချက် ၂ — Private subnet က internet ထွက်ဖို့ NAT gateway လိုလား။ လိုရင် cost ရှိတယ် — တစ်နာရီ ဖြတ်ခ + data ဖြတ်ခ၊ တစ်လ ထားရင် သိသာတဲ့ ပမာဏ ကျတယ်။ AZ တိုင်းမှာ NAT ထားရင် HA ကောင်းတယ်၊ ဒါပေမယ့် cost နှစ်ဆ/သုံးဆ တက်တယ်။ NAT တစ်ခုတည်း ထားရင် အဲဒီ AZ ကျရင် တခြား AZ က private server တွေ internet ထွက်မရတော့ဘူး။ Trade-off ကို နံပါတ်နဲ့ တွက်ရတယ် — lab အတွက် NAT မဆောက်တာ၊ production အတွက် AZ တိုင်းမှာ ထားတာက ပုံမှန် ရွေးချယ်မှု။",
+    "Design ဆုံးဖြတ်ချက် ၃ — CIDR အရွယ်အစား။ VPC ကို /16 ထားရင် subnet အများကြီး ခွဲလို့ရတယ်၊ နောင်တိုးဖို့ နေရာ ရှိတယ်။ /24 လို သေးသေးထားရင် နောင်မှာ ကုန်သွားနိုင်တယ်။ ဒါပေမယ့် အရမ်း ကြီးထားရင် တခြား network တွေနဲ့ ထပ်နိုင်ခြေ များတယ်။ ပုံမှန် ရွေးချယ်မှုက VPC /16၊ subnet /24 ပဲ။",
+    "Design ဆုံးဖြတ်ချက် ၄ — Security group ကို ဘယ်လို ခွဲမလဲ။ ALB security group က internet က 443 လက်ခံတယ်၊ app security group က ALB ကနေပဲ app port လက်ခံတယ်၊ DB security group က app ကနေပဲ DB port လက်ခံတယ်။ ဒါကို security group chaining လို့ ခေါ်တယ် — အလွှာတိုင်းက အရင်အလွှာကနေပဲ လက်ခံတယ်။ IP range အစား security group ကို reference လုပ်တာက ပိုလုံခြုံပြီး ထိန်းရလွယ်တယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "Harry ရဲ့ အဖြေက နည်းပညာ အဖြေ မဟုတ်ဘူး — အရှုံးမပေးဘဲ ဆက်လေ့လာတာပဲ။ Training drop out လုပ်ခဲ့ပေမယ့် လေ့လာတာ မရပ်ဘူး။ လက်တွေ့ အလုပ်ကနေ သင်တယ်၊ portal ဆောက်တယ်၊ တဖြည်းဖြည်း နားလည်လာတယ်။ နှစ်နှစ်အကြာမှာ PCA material က ရိုးရှင်းသွားတယ်။ သူ့စကားနဲ့ဆို — လိုချင်ရင် အလုပ်လုပ်ပါ (if you want it, work for it)၊ AI assistant တွေ ရှိတဲ့ ခေတ်မှာ မြန်မြန် သင်နိုင်သူက နိုင်တယ်။",
+    "VPC design ရဲ့ အဖြေက — public/private ခွဲတာ၊ route table ကို နားလည်တာ၊ NAT ရဲ့ cost ကို တွက်တာ၊ security group chaining လုပ်တာ။ ဒါတွေက တစ်ခုချင်း ရိုးရှင်းတယ်၊ ပေါင်းလိုက်ရင် 3-tier architecture (Week 24) ဖြစ်သွားတယ်။ Harry ရဲ့ သင်ခန်းစာနဲ့ ပေါင်းရင် — ရှုပ်ထွေးတယ်လို့ ခံစားရတာက ပုံမှန်ပဲ၊ တစ်ခုချင်း ခွဲပြီး packet လမ်းကြောင်းကို လိုက်ရင် ရှင်းလာမယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — NAT gateway က တစ်နာရီ ဖြတ်ခ ရှိပြီး တစ်လ ထားရင် ဒေါ်လာ ဆယ်ဂဏန်း ကျတယ်၊ data ဖြတ်ခ ထပ်ပေါင်းတယ်။ Lab မှာ မေ့ထားရင် bill တက်တယ်။ ဒါကြောင့် Week 22 lab မှာ NAT မဆောက်ဖို့ သတိပေးထားတာ။ VPC/subnet/route table/security group က အခမဲ့ — ဆောက်ပြီး စမ်းလို့ရတယ်၊ NAT ပဲ ပိုက်ဆံ ကုန်တယ်။",
+    "Harry ရဲ့ အချိန်နံပါတ် — PCA က 4-5 နှစ် ပစ်မှတ်လို့ ထင်ခဲ့ပေမယ့် နှစ်နှစ်အကြာမှာ PCA material က ရိုးရှင်းသွားတယ်။ ခန့်မှန်းချက် လွဲတာ နှစ်ဖက်လုံး ဖြစ်နိုင်တယ် — ကိုယ့်ကိုယ်ကို လျှော့တွက်တာလည်း ဖြစ်တတ်တယ်။ ဆက်လေ့လာနေရင် တိုးတက်မှုက ကိုယ် ထင်တာထက် မြန်တတ်တယ်။",
+    "Trade-off — private subnet က လုံခြုံတယ်၊ ဒါပေမယ့် စီမံရတာ ခက်တယ် (bastion လိုတယ်၊ NAT လိုတယ်၊ debugging ခက်တယ်)။ Public subnet က လွယ်တယ်၊ ဒါပေမယ့် အန္တရာယ် များတယ်။ Production မှာ လုံခြုံမှုကို ရွေးပြီး complexity ကို လက်ခံတယ်။ Lab မှာ လွယ်တာကို ရွေးလို့ရတယ် — ဒါပေမယ့် production အလေ့အကျင့်ကို lab မှာ ကျင့်တာက ကောင်းတယ်။",
+    "Failure mode — route table မှားရင် traffic က မသွားဘူး ဒါမှမဟုတ် မှားတဲ့နေရာ သွားတယ်။ Private subnet က internet ထွက်မရရင် အရင် စစ်ရမှာက route table မှာ NAT ဆီ route ရှိလား၊ NAT က public subnet မှာ ရှိလား၊ IGW ချိတ်ထားလား ဆိုတာပဲ။ Debugging က packet လမ်းကြောင်းကို အဆင့်ဆင့် လိုက်တာပဲ — magic မရှိဘူး။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause (Harry ရဲ့ ရုန်းကန်မှု) — အယူအဆ အများကြီး တစ်ပြိုင်နက် လာပြီး လက်တွေ့ အတွေ့အကြုံ မရှိသေးလို့ ရှုပ်တာ။ အရည်အချင်း မရှိလို့ မဟုတ်ဘူး။ အချိန်နဲ့ လက်တွေ့က ဖြေရှင်းပေးတယ်။",
+    "သင်ခန်းစာတွေ — ၁) ရှုပ်ထွေးနေတာက ပုံမှန်ပဲ၊ mentor ကိုယ်တိုင်လည်း ဒီနေရာမှာ drop out လုပ်ခဲ့တယ်။ ၂) တိုးတက်မှုက နေ့တိုင်း မမြင်ရဘူး၊ မှတ်တမ်းထားပြီး ပြန်ကြည့်ပါ။ ၃) လက်တွေ့ ဆောက်ရင်း သင်တာက lecture ထက် ထိရောက်တယ်။ ၄) VPC မှာ route table က public/private ကို ဆုံးဖြတ်တယ်။ ၅) NAT က cost ရှိတယ်၊ lab မှာ သတိထားပါ။ ၆) Packet လမ်းကြောင်းကို လိုက်ပါ — magic မရှိဘူး။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'Packet တစ်ခု private subnet ကနေ internet ဆီ ဘယ်လို သွားလဲ၊ အဆင့်ဆင့် ပြောပြ' — route table/NAT/IGW ကို နားလည်လား စစ်တာပဲ။",
+    "'Database ကို ဘာလို့ private subnet မှာ ထားတာလဲ၊ public မှာ ထားရင် ဘာဖြစ်မလဲ?' — လုံခြုံရေး အယူအဆပဲ။",
+    "'NAT gateway က ဘယ်လောက် ကုန်လဲ၊ lab မှာ ဘာလို့ မဆောက်သင့်တာလဲ?' — cost ကို သိလား စစ်တာပဲ။",
+    "'ရှုပ်ထွေးနေရင် ဘာလုပ်မလဲ?' — Harry ရဲ့ အဖြေက အရှုံးမပေးဘဲ တစ်ခုချင်း ခွဲသင်တာပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William အတွက် ဒီ case က ကိုယ်ပိုင် ဇာတ်လမ်းနဲ့ နီးတယ်။ Linux/DevOps ကို အခြေခံကနေ သင်နေတယ်၊ VPC က ရှုပ်တယ်လို့ ခံစားရနိုင်တယ်။ Harry ကိုယ်တိုင်က ဒီနေရာမှာ drop out လုပ်ခဲ့ပြီး နှစ်နှစ်အကြာမှာ PCA material ကို ရိုးရှင်းတယ်လို့ ခံစားရတယ်။ William ရဲ့ 53-week plan က အဲဒီ လမ်းကြောင်းပဲ — အပတ်တိုင်း နည်းနည်း၊ မှတ်တမ်းထားပြီး၊ လက်တွေ့ lab လုပ်ပြီး။",
+    "VPN အပိုင်းနဲ့ ဆက်စပ်ရင် — William က networking ကို VPN အလုပ်ကနေ အတွေ့အကြုံ ရှိပြီးသား။ IP၊ port၊ routing အယူအဆတွေက အသစ် မဟုတ်ဘူး။ VPC က အဲဒီ အယူအဆတွေကို cloud ပုံစံနဲ့ ပြန်သုံးတာပဲ။ ကိုယ် သိပြီးသားနဲ့ ဆက်စပ်ပြီး သင်ရင် မြန်တယ်။",
+    "School system မှာလည်း — private/public ခွဲတဲ့ အယူအဆက data access မှာလည်း ဆိုင်တယ်။ Student record ကို ဘယ်သူ မြင်လို့ရလဲ၊ teacher attendance ကို ဘယ်သူ ပြင်လို့ရလဲ — ဒါက security group chaining ရဲ့ လူမှုပုံစံပဲ။ အလွှာတိုင်းက လိုအပ်တဲ့ access ပဲ ပေးတာ။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Harry's Story",
+   "question": "Harry က GCP training ကနေ ဘာလို့ drop out လုပ်ခဲ့တာလဲ?",
+   "options": [
+    "အလုပ် ပြောင်းလို့",
+    "ပိုက်ဆံ မရှိလို့",
+    "VPC networking (routes၊ NACLs၊ source NAT) မှာ လမ်းပျောက်ပြီး နားမလည်တော့လို့",
+    "အချိန် မရှိလို့"
+   ],
+   "answer": 2,
+   "explain": "Harry ကိုယ်တိုင် ရေးထားတဲ့ ဇာတ်လမ်းပဲ — mentor ကိုယ်တိုင်လည်း ဒီနေရာမှာ ရုန်းကန်ခဲ့တယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Harry's Story",
+   "question": "နှစ်နှစ်အကြာမှာ Harry က ဘာကို သတိထားမိတာလဲ?",
+   "options": [
+    "VPC က မလိုဘူး",
+    "PCA material video တွေကို ရိုးရှင်းတယ်လို့ ခံစားရပြီး ကိုယ် တိုးတက်လာတာ ပြန်မြင်တယ်",
+    "Certificate က အရေးမကြီးဘူး",
+    "Training က အလကားပဲ"
+   ],
+   "answer": 1,
+   "explain": "တိုးတက်မှုက နေ့တိုင်း မမြင်ရဘူး၊ ပြန်ကြည့်မှ မြင်ရတယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "VPC Basics",
+   "question": "VPC ဆိုတာ ဘာလဲ?",
+   "options": [
+    "DNS service",
+    "Server တစ်လုံး",
+    "Database",
+    "Cloud ထဲမှာ ကိုယ့်အတွက် သီးခြား ခွဲပေးထားတဲ့ private network"
+   ],
+   "answer": 3,
+   "explain": "ကိုယ့် အိမ်ခြံဝင်းလိုပဲ — အတွင်းမှာ server/DB ထားပြီး တံခါးကို ကိုယ်ထိန်းတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Public vs Private Subnet",
+   "question": "Subnet က public လား private လား ဆိုတာ ဘာက ဆုံးဖြတ်တာလဲ?",
+   "options": [
+    "Subnet နာမည်",
+    "AZ",
+    "IP အရေအတွက်",
+    "Route table — IGW ဆီ route ရှိရင် public၊ မရှိရင် private"
+   ],
+   "answer": 3,
+   "explain": "Subnet ကိုယ်တိုင်က မသတ်မှတ်ဘူး၊ route table က သတ်မှတ်တယ် — သော့ချက်ပဲ။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "NAT Gateway",
+   "question": "NAT gateway က ဘာလုပ်ပေးတာလဲ?",
+   "options": [
+    "Private server က internet ထွက်ခွင့် ရတယ်၊ ဒါပေမယ့် internet က ဝင်လာလို့ မရဘူး",
+    "Load balance လုပ်တယ်",
+    "Internet က private server ဆီ ဝင်ခွင့် ပေးတယ်",
+    "DNS ဖြေတယ်"
+   ],
+   "answer": 0,
+   "explain": "Source NAT — private IP ကို public IP ပြောင်းပြီး အပြင်ထွက်ခွင့် ပေးတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Internet Gateway",
+   "question": "Internet gateway (IGW) က ဘာလဲ?",
+   "options": [
+    "VPC ကို internet နဲ့ ချိတ်ပေးတဲ့ တံခါး — public subnet ရဲ့ route က ဒီဆီ သွားတယ်",
+    "Database",
+    "Firewall",
+    "Load balancer"
+   ],
+   "answer": 0,
+   "explain": "IGW မရှိရင် public subnet တောင် internet နဲ့ မချိတ်နိုင်ဘူး။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Security Group vs NACL",
+   "question": "Security group နဲ့ NACL ကွာခြားချက်က ဘာလဲ?",
+   "options": [
+    "SG က instance အဆင့် stateful၊ NACL က subnet အဆင့် stateless",
+    "SG က subnet အဆင့်၊ NACL က instance အဆင့်",
+    "NACL က ပိုမြန်တယ်",
+    "နှစ်ခုလုံး အတူတူ"
+   ],
+   "answer": 0,
+   "explain": "SG က အဓိက ကိရိယာ၊ NACL က အပို အလွှာပဲ။ Stateful ဆိုတာ ပြန်ထွက်တာကို အလိုအလျောက် ခွင့်ပြုတာ။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "CIDR",
+   "question": "10.0.0.0/16 မှာ IP ဘယ်နှခု ရှိလဲ?",
+   "options": [
+    "16",
+    "1,024",
+    "65,536",
+    "256"
+   ],
+   "answer": 2,
+   "explain": "Host bit 16 ခု — 2^16 = 65,536။ /24 ဆိုရင် 256 ခု။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "CIDR",
+   "question": "/24 subnet မှာ AWS က IP 5 ခု ကြိုယူထားလို့ သုံးလို့ရတာ ဘယ်နှခုလဲ?",
+   "options": [
+    "255",
+    "251",
+    "256",
+    "250"
+   ],
+   "answer": 1,
+   "explain": "Network၊ router၊ DNS၊ future use၊ broadcast — 5 ခု။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Private Subnet Design",
+   "question": "Database ကို ဘယ် subnet မှာ ထားသင့်လဲ?",
+   "options": [
+    "VPC အပြင်မှာ",
+    "ဘယ်မှာထားထား ရတယ်",
+    "Public — လွယ်လို့",
+    "Private — internet က တိုက်ရိုက် မရောက်အောင်"
+   ],
+   "answer": 3,
+   "explain": "DB ကို public မှာ ထားတာက အန္တရာယ် အကြီးဆုံးပဲ — internet တစ်ခုလုံးက scan လုပ်မယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "NAT Cost",
+   "question": "NAT gateway ရဲ့ cost က ဘယ်လိုလဲ?",
+   "options": [
+    "EC2 နဲ့ အတူတူ",
+    "အခမဲ့",
+    "တစ်နာရီ ဖြတ်ခ + data ဖြတ်ခ — မေ့ထားရင် bill တက်တယ်",
+    "တစ်ခါပဲ ပေးရတယ်"
+   ],
+   "answer": 2,
+   "explain": "Lab မှာ NAT မဆောက်သင့်ဘူး။ VPC/subnet/route/SG က အခမဲ့။"
+  },
+  {
+   "id": "q12",
+   "type": "tf",
+   "topic": "VPC Basics",
+   "question": "VPC/subnet/route table/security group က အခမဲ့ ဖြစ်ပြီး NAT gateway ကပဲ ပိုက်ဆံ ကုန်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — lab မှာ NAT ကို သတိထားရတဲ့ အကြောင်းပဲ။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Route Table",
+   "question": "Private subnet က internet ထွက်မရရင် အရင် ဘာစစ်သင့်လဲ?",
+   "options": [
+    "Server restart",
+    "DNS ပဲ",
+    "Password",
+    "Route table မှာ NAT ဆီ route ရှိလား၊ NAT က public subnet မှာ ရှိလား၊ IGW ချိတ်ထားလား"
+   ],
+   "answer": 3,
+   "explain": "Packet လမ်းကြောင်းကို အဆင့်ဆင့် လိုက်တာ — magic မရှိဘူး။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Security Group Chaining",
+   "question": "Security group chaining ဆိုတာ ဘာလဲ?",
+   "options": [
+    "IP range ဖွင့်တာ",
+    "NACL သုံးတာ",
+    "အလွှာတိုင်းက အရင်အလွှာရဲ့ SG ကနေပဲ လက်ခံတာ (ALB→app→DB)",
+    "SG အများကြီး ဆောက်တာ"
+   ],
+   "answer": 2,
+   "explain": "IP အစား SG ကို reference လုပ်တာက ပိုလုံခြုံပြီး ထိန်းရလွယ်တယ်။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Bastion Host",
+   "question": "Bastion host က ဘာအတွက် လဲ?",
+   "options": [
+    "Load balance လုပ်ဖို့",
+    "Database သိမ်းဖို့",
+    "DNS ဖြေဖို့",
+    "Private subnet ထဲက server တွေဆီ လုံခြုံစွာ ဝင်ဖို့ တံခါးတစ်ခု"
+   ],
+   "answer": 3,
+   "explain": "Private server ကို တိုက်ရိုက် မဖွင့်ဘဲ bastion ကနေပဲ ဝင်တာ။"
+  },
+  {
+   "id": "q16",
+   "type": "tf",
+   "topic": "Learning",
+   "question": "ရှုပ်ထွေးနေတယ်လို့ ခံစားရတာက အရည်အချင်း မရှိလို့ ဖြစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — Harry ကိုယ်တိုင် VPC မှာ drop out လုပ်ခဲ့တယ်။ ရှုပ်တာက ပုံမှန်ပဲ၊ တစ်ခုချင်း ခွဲသင်ရတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "CIDR Planning",
+   "question": "VPC CIDR ကို အစကတည်းက စီစဉ်ဖို့ ဘာလို့ လိုတာလဲ?",
+   "options": [
+    "Cost ကြောင့်",
+    "ဆောက်ပြီးရင် အလွယ်တကူ ပြောင်းမရဘူး၊ တခြား network တွေနဲ့ IP မထပ်အောင်",
+    "လှအောင်",
+    "Speed ကြောင့်"
+   ],
+   "answer": 1,
+   "explain": "နောင်မှာ peering/VPN ချိတ်ရင် IP ထပ်နေရင် ပြဿနာ ဖြစ်တယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "AZ Design",
+   "question": "Subnet တွေကို AZ နှစ်ခုမှာ ခွဲထားတာက ဘာလို့လဲ?",
+   "options": [
+    "စည်းကမ်း ကြောင့်",
+    "AZ တစ်ခု ကျရင် ကျန် AZ က ဆက် run နိုင်အောင် (HA)",
+    "မြန်အောင်",
+    "ဈေးသက်သာလို့"
+   ],
+   "answer": 1,
+   "explain": "Week 20 HA ရဲ့ cloud ပုံစံပဲ။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Packet Path",
+   "question": "Private subnet က server က internet က update ဆွဲတဲ့ packet လမ်းကြောင်းက ဘာလဲ?",
+   "options": [
+    "တိုက်ရိုက် သွားတယ်",
+    "Server → DNS → internet",
+    "Server → IGW → internet",
+    "Server → NAT gateway (public subnet) → IGW → internet"
+   ],
+   "answer": 3,
+   "explain": "Private server က NAT ကနေ ထွက်ပြီး IGW ကနေ internet ဆီ သွားတယ်။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Default VPC",
+   "question": "Default VPC က production အတွက် ဘာလို့ မသင့်တော်တာလဲ?",
+   "options": [
+    "Security မရှိလို့ လုံးဝ",
+    "Design လုပ်ထားတာ မဟုတ်ဘူး — public/private ခွဲခြားမှု၊ CIDR စီစဉ်မှု ကိုယ်တိုင် လုပ်သင့်လို့",
+    "ဈေးကြီးလို့",
+    "နှေးလို့"
+   ],
+   "answer": 1,
+   "explain": "စမ်းသပ်ဖို့ အဆင်ပြေပေမယ့် production အတွက် ကိုယ်ပိုင် VPC design လုပ်သင့်တယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "NAT HA",
+   "question": "NAT gateway တစ်ခုတည်း ထားရင် အဲဒီ AZ ကျတဲ့အခါ တခြား AZ က private server တွေ internet ထွက်မရ ဖြစ်နိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — AZ တိုင်းမှာ NAT ထားရင် HA ကောင်းတယ်၊ cost တက်တယ်။ Trade-off ပဲ။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "William ရဲ့ VPN အတွေ့အကြုံက VPC သင်ရာမှာ ဘယ်လို အထောက်အကူ ပြုလဲ?",
+   "options": [
+    "VPN က VPC ကို အစားထိုးတယ်",
+    "ပိုရှုပ်စေတယ်",
+    "IP/port/routing အယူအဆတွေ သိပြီးသားမို့ VPC က အဲဒါတွေကို cloud ပုံစံနဲ့ ပြန်သုံးတာလို့ ဆက်စပ်နိုင်တယ်",
+    "မပြုဘူး"
+   ],
+   "answer": 2,
+   "explain": "သိပြီးသားနဲ့ ဆက်စပ်ပြီး သင်ရင် မြန်တယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Stateful Firewall",
+   "question": "Stateful firewall ဆိုတာ ဘာလဲ?",
+   "options": [
+    "နှေးတဲ့ firewall",
+    "စည်းကမ်း အများကြီး ရှိတာ",
+    "ဝင်ခွင့်ပေးတဲ့ connection ရဲ့ ပြန်ထွက်တဲ့ traffic ကို အလိုအလျောက် ခွင့်ပြုတာ",
+    "Log ထားတဲ့ firewall"
+   ],
+   "answer": 2,
+   "explain": "Security group က stateful၊ NACL က stateless (နှစ်ဖက်လုံး စည်းကမ်း လိုတယ်)။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Harry's Lesson",
+   "question": "Harry ရဲ့ ဇာတ်လမ်းရဲ့ အဓိက သင်ခန်းစာက ဘာလဲ?",
+   "options": [
+    "Certificate က အရေးအကြီးဆုံး",
+    "Training က အလကား",
+    "အရှုံးမပေးဘဲ ဆက်လေ့လာရင် တစ်ချိန်က မဖြစ်နိုင်ဘူးထင်တာက နေ့တိုင်း အလုပ် ဖြစ်လာတယ်",
+    "VPC က မလိုဘူး"
+   ],
+   "answer": 2,
+   "explain": "လိုချင်ရင် အလုပ်လုပ်ပါ — တိုးတက်မှုက အချိန်နဲ့ လက်တွေ့ကနေ လာတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "Packet တစ်ခု private subnet ကနေ internet ဆီ သွားတဲ့ လမ်းကြောင်းကို အဆင့်ဆင့် ရှင်းပြပါ (route table၊ NAT၊ IGW)။",
+   "prompt": "Case Week 22 Q1: Packet Path Through a VPC — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "ကိုယ့် 3-tier design အတွက် CIDR plan ချပြပါ — VPC၊ public/private subnet တွေ AZ နှစ်ခုမှာ။",
+   "prompt": "Case Week 22 Q2: CIDR Planning for a 3-Tier Design — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Harry ရဲ့ ဇာတ်လမ်းကနေ ကိုယ့် learning အတွက် သင်ခန်းစာ တစ်ခုကို ကိုယ့် အတွေ့အကြုံနဲ့ ချိတ်ပြီး ရေးပါ။",
+   "prompt": "Case Week 22 Q3: Lessons From Harry's Story — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

@@ -1,0 +1,533 @@
+{
+ "week": 30,
+ "title": "Knight Capital: $440 Million in 45 Minutes",
+ "subtitle": "Server တစ်လုံး ကျော်သွားတာ company တစ်ခုလုံး ပျက်သွားတယ်",
+ "sourceType": "famous",
+ "sourceName": "SEC Administrative Order 34-70694 (2013)",
+ "sourceUrl": "https://www.sec.gov/litigation/admin/2013/34-70694.pdf",
+ "complexity": "Long",
+ "summary": "၂၀၁၂ မှာ Knight Capital က manual deployment အမှားကြောင့် ၄၅ မိနစ်အတွင်း $440M ကျော် ဆုံးရှုံးခဲ့တဲ့ တကယ့် အဖြစ်အပျက်ပါ။ CI/CD pipeline၊ immutable artifact နဲ့ kill switch ရဲ့ အရေးပါပုံကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "What Happened",
+    [
+     "၂၀၁၂ ဩဂုတ် ၁ ရက်မှာ Knight Capital ဆိုတဲ့ အမေရိကန် trading firm က ၄၅ မိနစ်အတွင်း ဒေါ်လာ သန်း ၄၄၀ ကျော် ဆုံးရှုံးခဲ့တဲ့ တကယ့် အဖြစ်အပျက်ပါ။ Knight က အမေရိကန် စတော့ trading ရဲ့ ၁၀% ခန့်ကို ကိုင်တွယ်တဲ့ market maker ကြီးတစ်ခု ဖြစ်ခဲ့တယ်။ NYSE က Retail Liquidity Program အသစ် စတင်တဲ့နေ့အတွက် SMARS ဆိုတဲ့ order router မှာ code အသစ် တင်ဖို့ လိုခဲ့တယ်။",
+     "Deployment ကို လက်နဲ့ လုပ်ခဲ့တယ် — technician တစ်ယောက်က server ၈ လုံးကို တစ်လုံးချင်း code copy လုပ်ရင်း တစ်လုံးကို ကျော်သွားတယ်။ ဒုတိယလူ စစ်ဆေးမှု မရှိခဲ့ဘူး၊ deployment procedure စာရွက်စာတမ်းလည်း မရှိခဲ့ဘူး (SEC order အရ)။ Code အသစ်က ၂၀၀၃ ကတည်းက မသုံးတော့တဲ့ Power Peg ဆိုတဲ့ function အဟောင်းရဲ့ flag ကို ပြန်သုံးထားတယ် — Power Peg code ကို မဖျက်ဘဲ ထားခဲ့တာပါ။",
+     "Market ဖွင့်တဲ့အခါ server ၇ လုံးက code အသစ် အတိုင်း အလုပ်လုပ်ပြီး ကျန်တဲ့ တစ်လုံးက flag ကို Power Peg အဖြစ် နားလည်ပြီး အဟောင်း logic နဲ့ order တွေ အဆက်မပြတ် ပို့နေခဲ့တယ်။ ၄၅ မိနစ်အတွင်း trade ၄ သန်းကျော်၊ စတော့ ၁၅၄ မျိုးမှာ share သန်း ၃၉၇ ကျော် ဖြစ်သွားတယ်။ Knight က နောက်နေ့မှာ pre-tax loss သန်း ၄၄၀ ခန့် ကြေညာခဲ့ပြီး SEC က နောက်ပိုင်းမှာ realized loss သန်း ၄၆၀ ကျော်လို့ သတ်မှတ်ခဲ့တယ်။ Company က rescue financing လိုအပ်ပြီး နောက်ပိုင်းမှာ GETCO နဲ့ merge ဖြစ်သွားတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Timeline",
+    [
+     "2003 — Power Peg function ကို မသုံးတော့ဘူး၊ ဒါပေမယ့် code ကို production server တွေမှာ မဖျက်ဘဲ ထားခဲ့တယ်",
+     "2012-07-27 မှ 07-31 — Code အသစ်ကို SMARS server ၈ လုံးကို လက်နဲ့ အဆင့်ဆင့် တင်တယ်၊ တစ်လုံး ကျော်သွားတယ်၊ ဒုတိယလူ မစစ်ဘူး",
+     "2012-08-01 မနက် market မဖွင့်ခင် — Error email ၉၇ စောင် အလိုအလျောက် ပို့လာတယ်၊ ဘယ်သူမှ အရေးမယူဘူး",
+     "09:30 ET — Market ဖွင့်တယ်၊ server တစ်လုံးက Power Peg logic နဲ့ order တွေ အဆက်မပြတ် ပို့တယ်",
+     "ပထမ ၄၅ မိနစ် — Trade ၄ သန်းကျော် ဖြစ်တယ်၊ အဖွဲ့က live system မှာ ပြင်ဖို့ ကြိုးစားရင်း code အသစ်ကို ၇ လုံးကနေ uninstall လုပ်လိုက်တော့ အခြေအနေ ပိုဆိုးသွားတယ် (SEC အရ)",
+     "2012-08-02 — Knight က သန်း ၄၄၀ ခန့် pre-tax loss ကြေညာတယ်",
+     "2013-10-16 — SEC က သန်း ၁၂ ဒဏ်ကြေး ချပြီး Market Access Rule ရဲ့ ပထမဆုံး enforcement case ဖြစ်လာတယ်"
+    ]
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "How to Approach",
+    [
+     "ဒီ case ကို 'technician အမှား' လို့ မမြင်ပါနဲ့။ မေးရမှာက system က ဘာကြောင့် အမှားတစ်ခုတည်းနဲ့ company ပျက်နိုင်အောင် ဖြစ်နေလဲ ဆိုတာပါ။ Deployment ကို လက်နဲ့ လုပ်တာ၊ စစ်ဆေးမှု မရှိတာ၊ dead code ထားတာ၊ flag ပြန်သုံးတာ၊ kill switch / limit မရှိတာ — အလွှာတိုင်းက ကျရှုံးခဲ့တယ်။",
+     "CI/CD pipeline အမြင်နဲ့ ကြည့်ရင် — code ကို server အားလုံးမှာ တူညီစွာ ရောက်အောင် လုပ်တာ automation ရဲ့ အလုပ်ပါ။ လူက ၈ လုံးကို တစ်လုံးချင်း copy လုပ်နေရင် တစ်လုံး ကျော်တာ အချိန်တန်ရင် ဖြစ်မှာပဲ။ Pipeline က 'server အားလုံး version တူလား' ဆိုတာကို အလိုအလျောက် စစ်ပေးရမယ်။",
+     "နောက်ပြီး 'ရပ်ဖို့ နည်းလမ်း' ကို စဉ်းစားပါ — order ပမာဏ limit၊ kill switch၊ anomaly detection ရှိခဲ့ရင် ၄၅ မိနစ် မကြာဘဲ မိနစ်ပိုင်းမှာ ရပ်နိုင်တယ်။ Deploy လုပ်နိုင်တာလောက် မြန်မြန် ရပ်နိုင်တာလည်း အရေးကြီးတယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Study and Investigate",
+    [
+     "Manual deployment ရဲ့ mechanism ပြဿနာ — လူက ထပ်ခါထပ်ခါ လုပ်ရတဲ့ အလုပ်မှာ အမှား ဖြစ်နှုန်းက သုည မဟုတ်ဘူး။ Server ၈ လုံးမှာ တစ်လုံး ကျော်နိုင်ခြေကို နံပါတ်နဲ့ တွေးကြည့်ပါ — တစ်လုံးကို ၁% မှားနိုင်ရင် ၈ လုံးမှာ အနည်းဆုံး တစ်လုံး မှားနိုင်ခြေက ၈% ခန့် ရှိတယ်။ Automation က ဒီ probability ကို ဖယ်ရှားပေးတယ် — pipeline က အားလုံးကို တူညီစွာ လုပ်ပြီး ရလဒ်ကို စစ်ပေးတယ်။",
+     "Dead code အန္တရာယ် — မသုံးတော့တဲ့ code ကို ထားခဲ့တာက 'အန္တရာယ် မရှိဘူး' လို့ ထင်ရပေမယ့် flag ပြန်သုံးလိုက်တဲ့အခါ အသက်ပြန်ဝင်လာတယ်။ Code ကို ဖျက်တာက feature တစ်ခုပါ — မလိုတော့ရင် ဖျက်ပါ၊ Git history မှာ ကျန်နေပါတယ်။",
+     "Feature flag ပြန်သုံးခြင်း — flag တစ်ခုရဲ့ အဓိပ္ပာယ် ပြောင်းတာက version မတူတဲ့ server တွေမှာ အဓိပ္ပာယ် နှစ်မျိုး ဖြစ်စေတယ်။ Flag အသစ် သုံးတာ၊ ဒါမှမဟုတ် dead code အရင် ဖျက်ပြီးမှ flag ပြန်သုံးတာက လုံခြုံတဲ့ နည်းပါ။",
+     "Pipeline design principle တွေ — build → test → deploy အဆင့်ဆင့်၊ fail ရင် ရပ်၊ staging မှာ အရင် စမ်း၊ prod deploy ကို approval ခံ၊ deploy ပြီးရင် health check၊ ပြဿနာရှိရင် rollback အသင့်ထား။ Knight မှာ ဒါတွေ မရှိခဲ့ဘူး — ဒါကြောင့် ဒီ case က CI/CD သင်ခန်းစာရဲ့ classic ဥပမာ ဖြစ်နေတာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Evaluate the Options",
+    [
+     "Option A — Manual deployment ဆက်လုပ်ပြီး technician ကို သတိထားခိုင်းတာ။ Knight က ဒီလိုပဲ လုပ်ခဲ့ပြီး သန်း ၄၆၀ ဆုံးရှုံးခဲ့တယ်။ လူ့သတိအပေါ် မှီခိုတဲ့ system က အချိန်တန်ရင် ကျရှုံးတယ်။",
+     "Option B — Deployment ကို automate လုပ်ပြီး version consistency ကို pipeline က စစ်ပေးတာ။ Server အားလုံး တူညီတဲ့ artifact ရမယ်၊ တစ်လုံး ကျော်တာ မဖြစ်နိုင်တော့ဘူး၊ deploy မှတ်တမ်းလည်း အလိုအလျောက် ကျန်မယ်။ Pipeline တည်ဆောက်တဲ့ အလုပ် ရှိပေမယ့် တစ်ကြိမ် လုပ်ပြီးရင် deploy တိုင်း အကျိုးရတယ်။",
+     "Option C — Automation အပြင် kill switch၊ limit၊ canary ပါ ထည့်တာ။ Deploy မှားရင်တောင် ထိခိုက်မှုကို ကန့်သတ်နိုင်တယ်။ Knight အခြေအနေမှာ order limit ရှိခဲ့ရင် ဆုံးရှုံးမှုက သန်းဂဏန်း အနည်းငယ်မှာ ရပ်နိုင်တယ်။ B က အခြေခံ၊ C က ပြည့်စုံတဲ့ အဖြေပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "The Solution",
+    [
+     "သင်ခန်းစာအနေနဲ့ solution က — CI/CD pipeline တည်ဆောက်ပါ။ Code push လိုက်ရင် build + test အလိုအလျောက် run မယ်၊ artifact တစ်ခုတည်း ထွက်လာပြီး server အားလုံးကို အဲဒီ artifact ပဲ deploy လုပ်မယ် (immutable artifact)။ Deploy ပြီးရင် server တိုင်းရဲ့ version ကို စစ်ပြီး မကိုက်ရင် alert ပေးမယ်။",
+     "Environment ခွဲပါ — dev/staging မှာ အရင် deploy လုပ်ပြီး test pass မှ prod ကို approval နဲ့ သွားပါ။ Rollback ကို အသင့်ထားပါ — အရင် version ကို တစ်ချက် နှိပ်ရုံနဲ့ ပြန်ချနိုင်ရမယ်။ ဒါပေမယ့် Knight case က ပြတာက rollback ကိုယ်တိုင်လည်း သတိထားရတယ် — သူတို့ uninstall လုပ်လိုက်တာ ပိုဆိုးသွားခဲ့တယ်။ Rollback plan ကို ကြိုစမ်းထားရမယ်။",
+     "Guardrail တွေ ထည့်ပါ — rate limit၊ ပမာဏ limit၊ anomaly alert၊ kill switch။ System က ပုံမှန်မဟုတ်တဲ့ အပြုအမူ ပြရင် အလိုအလျောက် ရပ်နိုင်ရမယ်။ Dead code ကို ဖျက်ပါ၊ flag ကို ပြန်မသုံးပါနဲ့။"
+    ]
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "Why This Solution",
+    [
+     "နံပါတ်နဲ့ ကြည့်ရင် — Knight က မိနစ်ကို သန်း ၁၀ ခန့် ဆုံးရှုံးခဲ့တယ်။ Kill switch က ၅ မိနစ်မှာ ရပ်နိုင်ခဲ့ရင် ဆုံးရှုံးမှုက သန်း ၅၀ ခန့်ပဲ ဖြစ်ပြီး company ဆက်ရှင်နိုင်တယ်။ Pipeline တည်ဆောက်တဲ့ ကုန်ကျစရိတ်က engineer ရက်အနည်းငယ်ပဲ — သန်း ၄၆၀ နဲ့ ယှဉ်ရင် မပြောပလောက်ဘူး။",
+     "Immutable artifact principle — server တိုင်းက တူညီတဲ့ artifact ကို run နေတာ သေချာရင် 'တစ်လုံး ကျော်သွားတာ' ဆိုတဲ့ failure mode ကိုယ်တိုင် ပျောက်သွားတယ်။ Version မကိုက်တာကို health check က ဖမ်းပေးမယ်။",
+     "Failure mode — pipeline ကိုယ်တိုင်လည်း မှားနိုင်တယ် (script bug)။ ဒါကြောင့် pipeline ကိုလည်း test လုပ်ရတယ်၊ staging မှာ အရင် စမ်းရတယ်၊ canary နဲ့ အနည်းငယ်ပဲ အရင် deploy လုပ်ရတယ် (Week 31)။ Automation က အန္တရာယ်ကို ဖယ်ရှားတာမဟုတ်ဘဲ ထိန်းချုပ်နိုင်တဲ့ နေရာကို ရွှေ့ပေးတာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root Cause and Lessons",
+    [
+     "Root cause က အလွှာများစွာ ကျရှုံးမှုပါ — manual deployment၊ စစ်ဆေးမှု မရှိတာ၊ dead code ထားတာ၊ flag ပြန်သုံးတာ၊ error email ၉၇ စောင်ကို အရေးမယူတာ၊ limit/kill switch မရှိတာ၊ rollback ကို စမ်းမထားတာ။ တစ်ခုခု ရှိခဲ့ရင် disaster က သေးသွားမယ်။",
+     "သင်ခန်းစာများ — deployment ကို automate လုပ်ပါ၊ လူကို copy လုပ်ခိုင်းတာ ရပ်ပါ။ Dead code ဖျက်ပါ။ Alert ကို အရေးယူတဲ့ စနစ် ထားပါ (alert များပြီး ဘယ်သူမှ မကြည့်ရင် alert မရှိတာနဲ့ အတူတူပဲ)။ Kill switch နဲ့ limit ထားပါ။ Rollback ကို ကြိုစမ်းပါ။ ပြီးတော့ 'တစ်ယောက် မှားလို့' ဆိုတဲ့ ရှင်းပြချက်ကို မယုံပါနဲ့ — system က အမှားကို ခံနိုင်ရမယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "What Would Harry Ask?",
+    [
+     "Server ၈ လုံးကို လက်နဲ့ deploy လုပ်ရင် တစ်လုံး ကျော်နိုင်ခြေကို နံပါတ်နဲ့ ခန့်မှန်းပြပါ၊ automation က အဲဒါကို ဘယ်လို ပြောင်းလဲ — probability နဲ့ တွေးခိုင်းတာပါ။",
+     "Dead code ကို ဘာကြောင့် ဖျက်ရလဲ၊ 'မသုံးရင် အန္တရာယ် မရှိဘူး' ဆိုတာ ဘာကြောင့် မှားလဲ — flag ပြန်သုံးတဲ့ mechanism ကို မေးတာပါ။",
+     "Error email ၉၇ စောင် လာတာကို ဘာကြောင့် ဘယ်သူမှ အရေးမယူတာလဲ၊ alert system ကို ဘယ်လို ပြင်မလဲ — alert fatigue ကို မေးတာပါ (Week 32 နဲ့ ဆက်စပ်)။",
+     "Rollback လုပ်လိုက်တာ ပိုဆိုးသွားတာ ဘာကြောင့်လဲ၊ rollback plan ကို ဘယ်လို ကြိုစမ်းမလဲ — rollback ကိုယ်တိုင် အန္တရာယ်ရှိတာကို စစ်တာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "In Your World",
+    [
+     "William ရဲ့ VPN service မှာ server တစ်လုံးပဲ ရှိသေးပေမယ့် deploy ကို လက်နဲ့ SSH ဝင်ပြီး copy လုပ်နေရင် အမှား ဖြစ်နိုင်ခြေ ရှိတယ်။ GitHub Actions pipeline နဲ့ test → deploy အလိုအလျောက် လုပ်ပြီး version ကို စစ်တာက Knight သင်ခန်းစာကို အသေးစား အသုံးချတာပါ။ Kill switch အနေနဲ့ service ကို မြန်မြန် ရပ်နိုင်တဲ့ နည်းနဲ့ အရင် version ကို ပြန်ချနိုင်တဲ့ နည်းကို အသင့်ထားပါ။",
+     "ကျောင်း system တွေမှာ exam result တင်တဲ့နေ့လို အရေးကြီးတဲ့ အချိန်မှာ deploy မလုပ်ပါနဲ့ — Knight က program စတဲ့နေ့မှာပဲ code အသစ် တင်ခဲ့တာပါ။ အရေးကြီးတဲ့နေ့ မတိုင်ခင် freeze လုပ်တဲ့ အကျင့်က စျေးပေါတဲ့ ကာကွယ်မှုပါ။"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Knight facts",
+   "question": "Knight Capital incident က ဘယ်တော့ ဖြစ်ခဲ့လဲ?",
+   "options": [
+    "2008 September",
+    "2020 March",
+    "2021 April 1",
+    "2012 August 1"
+   ],
+   "answer": 3,
+   "explain": "NYSE Retail Liquidity Program စတဲ့နေ့ပါ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Loss amount",
+   "question": "Knight ရဲ့ ဆုံးရှုံးမှုက ဘယ်လောက်လဲ?",
+   "options": [
+    "$440M ခန့် ကြေညာပြီး SEC က $460M ကျော်လို့ သတ်မှတ်",
+    "$44B",
+    "$12M သက်သက်",
+    "$4.4M"
+   ],
+   "answer": 0,
+   "explain": "$12M က SEC ဒဏ်ကြေးပါ၊ ဆုံးရှုံးမှု မဟုတ်ပါ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Duration",
+   "question": "Disaster က ဘယ်လောက် ကြာလဲ?",
+   "options": [
+    "၄၅ စက္ကန့်",
+    "၄.၅ နာရီ",
+    "၄၅ ရက်",
+    "၄၅ မိနစ် ခန့်"
+   ],
+   "answer": 3,
+   "explain": "မိနစ်ကို $10M ခန့် ဆုံးရှုံးခဲ့ပါတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Missed server",
+   "question": "Deployment မှာ ဘာမှားခဲ့လဲ?",
+   "options": [
+    "Network ပြတ်တာ",
+    "Code မရေးရသေးတာ",
+    "Server ၈ လုံးမှာ တစ်လုံးကို လက်နဲ့ copy လုပ်ရင်း ကျော်သွားတာ",
+    "Server အားလုံး ပျက်တာ"
+   ],
+   "answer": 2,
+   "explain": "ဒုတိယလူ စစ်ဆေးမှု မရှိခဲ့ပါ။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Power Peg",
+   "question": "Power Peg ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server နာမည်",
+    "Trading strategy အသစ်",
+    "2003 ကတည်းက မသုံးတော့တဲ့ function အဟောင်း၊ code မဖျက်ဘဲ ထားခဲ့တာ",
+    "Code အသစ်"
+   ],
+   "answer": 2,
+   "explain": "Dead code က အသက်ပြန်ဝင်လာတာပါ။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Flag reuse",
+   "question": "Flag ပြန်သုံးတာရဲ့ ပြဿနာက?",
+   "options": [
+    "Version မတူတဲ့ server မှာ flag အဓိပ္ပာယ် နှစ်မျိုး ဖြစ်သွားတာ",
+    "ဘာပြဿနာမှ မရှိ",
+    "Flag ကုန်သွားတာ",
+    "Speed ကျတာ"
+   ],
+   "answer": 0,
+   "explain": "၇ လုံးမှာ code အသစ်၊ ၁ လုံးမှာ Power Peg ဖြစ်သွားပါတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Error emails",
+   "question": "Market မဖွင့်ခင် ဘာဖြစ်ခဲ့လဲ?",
+   "options": [
+    "Server ပိတ်သွားတယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "Error email ၉၇ စောင် လာပေမယ့် ဘယ်သူမှ အရေးမယူဘူး",
+    "CEO က ရပ်ခိုင်းတယ်"
+   ],
+   "answer": 2,
+   "explain": "Alert fatigue ရဲ့ ဥပမာပါ။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Rollback worsened",
+   "question": "အဖွဲ့က uninstall လုပ်လိုက်တာ ဘာဖြစ်သွားလဲ?",
+   "options": [
+    "ချက်ချင်း ပြင်ပြီးသွားတယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "အခြေအနေ ပိုဆိုးသွားတယ် (SEC အရ)",
+    "Loss ပြန်ရတယ်"
+   ],
+   "answer": 2,
+   "explain": "Rollback ကို ကြိုမစမ်းထားတဲ့ အကျိုးဆက်ပါ။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Manual deploy probability",
+   "question": "Server တစ်လုံးကို 1% မှားနိုင်ရင် ၈ လုံးမှာ အနည်းဆုံး တစ်လုံး မှားနိုင်ခြေ ခန့်မှန်း?",
+   "options": [
+    "၀.၁%",
+    "၅၀%",
+    "၈% ခန့်",
+    "၁%"
+   ],
+   "answer": 2,
+   "explain": "1-(0.99)^8 ≈ 7.7% ပါ။ Manual process ရဲ့ risk ကို နံပါတ်နဲ့ မြင်ရပါတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Immutable artifact",
+   "question": "Immutable artifact principle ဆိုတာ?",
+   "options": [
+    "Server အားလုံး တူညီတဲ့ artifact တစ်ခုတည်းကို run တာ",
+    "Code မပြောင်းတာ",
+    "Artifact ဖျက်တာ",
+    "Server မပြောင်းတာ"
+   ],
+   "answer": 0,
+   "explain": "တစ်လုံး ကျော်တဲ့ failure mode ပျောက်သွားပါတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Pipeline stages",
+   "question": "CI/CD pipeline အခြေခံ အဆင့်တွေက?",
+   "options": [
+    "Build → test → deploy၊ fail ရင် ရပ်",
+    "Test မလိုဘူး",
+    "Deploy → build → test",
+    "Deploy သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "Fail ရင် production ကို မထိရပါ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Kill switch",
+   "question": "Kill switch ရဲ့ တန်ဖိုးက?",
+   "options": [
+    "Bill လျော့တာ",
+    "ပြဿနာကို မိနစ်ပိုင်းမှာ ရပ်ပြီး ဆုံးရှုံးမှု ကန့်သတ်နိုင်တာ",
+    "Code တိုတာ",
+    "Speed တိုးတာ"
+   ],
+   "answer": 1,
+   "explain": "Knight မှာ ၅ မိနစ်မှာ ရပ်နိုင်ရင် loss က $50M ခန့်ပဲ ဖြစ်မှာပါ။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Dead code",
+   "question": "Dead code ကို ဘာလုပ်သင့်လဲ?",
+   "options": [
+    "Comment လုပ်ထားပါ",
+    "ဖျက်ပါ — Git history မှာ ကျန်နေတယ်",
+    "Flag နဲ့ ပိတ်ထားပါ သက်သက်",
+    "ထားထားပါ အန္တရာယ် မရှိဘူး"
+   ],
+   "answer": 1,
+   "explain": "မဖျက်ရင် အသက်ပြန်ဝင်နိုင်ပါတယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Staging",
+   "question": "Staging environment ရဲ့ အလုပ်က?",
+   "options": [
+    "Bill စစ်တာ",
+    "Backup သိမ်းတာ",
+    "Prod မတိုင်ခင် prod နဲ့ ဆင်တဲ့ နေရာမှာ စမ်းတာ",
+    "User စမ်းတာ သက်သက်"
+   ],
+   "answer": 2,
+   "explain": "ပြဿနာကို prod မရောက်ခင် ဖမ်းဖို့ပါ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Approval gate",
+   "question": "Prod deploy ကို approval ခံရတဲ့ အကြောင်းက?",
+   "options": [
+    "အကျင့်မို့",
+    "Bill အတွက်",
+    "လူ့စစ်ဆေးမှု အလွှာ ထည့်ဖို့",
+    "နှေးအောင်"
+   ],
+   "answer": 2,
+   "explain": "အထူးသဖြင့် အရေးကြီးတဲ့ deploy တွေမှာပါ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Version check",
+   "question": "Deploy ပြီးရင် ဘာစစ်ရမလဲ?",
+   "options": [
+    "Code အရှည်",
+    "User အရေအတွက် သက်သက်",
+    "Bill",
+    "Server တိုင်းရဲ့ version/health ကိုက်မကိုက်"
+   ],
+   "answer": 3,
+   "explain": "တစ်လုံး ကျော်တာကို ဒီမှာ ဖမ်းမိမှာပါ။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "SEC penalty",
+   "question": "SEC ဒဏ်ကြေးက ဘယ်လောက်လဲ?",
+   "options": [
+    "$12M",
+    "$460M",
+    "$440M",
+    "$1B"
+   ],
+   "answer": 0,
+   "explain": "Market Access Rule ရဲ့ ပထမဆုံး case ပါ။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Trade count",
+   "question": "၄၅ မိနစ်အတွင်း trade ဘယ်လောက် ဖြစ်ခဲ့လဲ?",
+   "options": [
+    "၄၀၀",
+    "၄ ထောင်",
+    "၄ သန်းကျော်",
+    "၄၀ သန်း"
+   ],
+   "answer": 2,
+   "explain": "စတော့ ၁၅၄ မျိုး၊ share ၃၉၇ သန်းကျော်ပါ။"
+  },
+  {
+   "id": "q19",
+   "type": "tf",
+   "topic": "True/False technician",
+   "question": "Knight disaster ရဲ့ root cause က technician တစ်ယောက်ရဲ့ အမှားသက်သက်ပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "System က အမှားတစ်ခုနဲ့ ပျက်နိုင်အောင် ဖြစ်နေတာက root cause ပါ။"
+  },
+  {
+   "id": "q20",
+   "type": "tf",
+   "topic": "True/False automation risk",
+   "question": "Automation က အန္တရာယ်ကို လုံးဝ ဖယ်ရှားပေးတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "အန္တရာယ်ကို ထိန်းချုပ်နိုင်တဲ့ နေရာကို ရွှေ့ပေးတာပါ၊ pipeline ကိုလည်း test ရပါတယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Rollback vs fix forward",
+   "question": "Deploy ပြီးပြီး error တက်ရင် rollback လား fix forward လား ဆုံးဖြတ်ဖို့ ဘာကြည့်မလဲ?",
+   "options": [
+    "CEO စိတ်ခံစားချက်",
+    "Code အရှည်",
+    "အကျင့်",
+    "ထိခိုက်မှု အတိုင်းအတာ၊ rollback လုံခြုံမှု၊ fix ကြာချိန်"
+   ],
+   "answer": 3,
+   "explain": "ဒီအပတ် exam case နဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Freeze period",
+   "question": "အရေးကြီးတဲ့နေ့ (exam result day) မှာ deploy မလုပ်သင့်တဲ့ အကြောင်းက?",
+   "options": [
+    "အကျင့်မို့",
+    "Bill ကြောင့်",
+    "ပြဿနာဖြစ်ရင် ထိခိုက်မှု အကြီးဆုံး ဖြစ်လို့",
+    "နှေးလို့"
+   ],
+   "answer": 2,
+   "explain": "Knight က program စတဲ့နေ့မှာ deploy လုပ်ခဲ့တာပါ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Alert fatigue",
+   "question": "Alert fatigue ဆိုတာ?",
+   "options": [
+    "User ပင်ပန်းတာ",
+    "Server ပင်ပန်းတာ",
+    "Alert မရှိတာ",
+    "Alert များလွန်းလို့ ဘယ်သူမှ အရေးမယူတော့တာ"
+   ],
+   "answer": 3,
+   "explain": "Email ၉၇ စောင်ကို လျစ်လျူရှုခဲ့တာပါ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "GitHub Actions",
+   "question": "GitHub Actions pipeline မှာ secret ကို ဘယ်လို ထားရမလဲ?",
+   "options": [
+    "GitHub Secrets ထဲမှာ၊ code ထဲ မထည့်ဘဲ",
+    "README မှာ",
+    "Code ထဲမှာ",
+    "Commit message မှာ"
+   ],
+   "answer": 0,
+   "explain": "Week 28 သင်ခန်းစာနဲ့ ဆက်စပ်ပါတယ်။"
+  },
+  {
+   "id": "q25",
+   "type": "mcq",
+   "topic": "Canary intro",
+   "question": "Canary deploy က Knight လို case မှာ ဘယ်လို ကူညီမလဲ?",
+   "options": [
+    "Server အနည်းငယ်ပဲ အရင် deploy လုပ်လို့ ပြဿနာကို သေးသေးမှာ ဖမ်းမိမယ်",
+    "Bill လျော့မယ်",
+    "ပိုမြန်မယ်",
+    "Code တိုမယ်"
+   ],
+   "answer": 0,
+   "explain": "Week 31 မှာ အသေးစိတ် လာပါမယ်။"
+  },
+  {
+   "id": "q26",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "Deploy ပြီးနောက် server တွေရဲ့ behavior မတူရင် အရင် သံသယရှိရမှာက?",
+   "options": [
+    "Network သက်သက်",
+    "Version မကိုက်တာ (တစ်လုံး ကျော်သွားတာ)",
+    "Bill",
+    "User အမှား"
+   ],
+   "answer": 1,
+   "explain": "Knight pattern ပါ။"
+  },
+  {
+   "id": "q27",
+   "type": "mcq",
+   "topic": "Limit guardrail",
+   "question": "Order/rate limit ထားရတဲ့ အကြောင်းက?",
+   "options": [
+    "System မှားရင်တောင် ထိခိုက်မှုကို ကန့်သတ်ဖို့",
+    "အလှအပ",
+    "User တားဖို့ သက်သက်",
+    "Speed တိုးဖို့"
+   ],
+   "answer": 0,
+   "explain": "Guardrail က disaster ကို သေးစေပါတယ်။"
+  },
+  {
+   "id": "q28",
+   "type": "mcq",
+   "topic": "Number estimate",
+   "question": "မိနစ်ကို $10M ဆုံးရှုံးနေရင် ၅ မိနစ်မှာ ရပ်နိုင်ရင် loss ဘယ်လောက်လဲ?",
+   "options": [
+    "$50M ခန့်",
+    "$5M",
+    "$440M",
+    "$500M"
+   ],
+   "answer": 0,
+   "explain": "Kill switch ရဲ့ တန်ဖိုးကို နံပါတ်နဲ့ မြင်ရပါတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "သင့် VPN deploy ကို GitHub Actions pipeline အဖြစ် ဒီဇိုင်းလုပ်ပါ — stage တွေ၊ approval၊ rollback ပါရမယ်။",
+   "prompt": "Case Week 30 Q1: Pipeline design for VPN — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Knight case ကနေ သင့်အခြေအနေနဲ့ အကိုက်ဆုံး သင်ခန်းစာ ၃ ခုကို ရွေးပြီး ဘာကြောင့်လဲ ရှင်းပြပါ။",
+   "prompt": "Case Week 30 Q2: Knight lessons applied — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Kill switch နဲ့ limit ကို သင့် service မှာ ဘယ်လို ထည့်မလဲ? ဘယ် metric ကို ကြည့်ပြီး ရပ်မလဲ?",
+   "prompt": "Case Week 30 Q3: Kill switch design — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

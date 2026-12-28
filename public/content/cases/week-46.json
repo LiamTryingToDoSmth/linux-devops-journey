@@ -1,0 +1,435 @@
+{
+ "week": 46,
+ "title": "The Interview Loop: Stories With Numbers",
+ "subtitle": "လိမ်တာက follow-up တစ်ခုနဲ့ ပြိုတယ် — ရိုးသားမှုက အားသာချက်ပဲ",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "",
+ "complexity": "Medium",
+ "summary": "DevOps interview loop realistic scenario — recruiter call ကနေ technical နဲ့ hiring manager အထိ။ Résumé တစ်မျက်နှာ နံပါတ်တွေနဲ့၊ STAR incident story တွေ၊ မသိတာကို ရိုးသားပြီး စဉ်းစားပုံ ပြပုံနဲ့ mechanism နဲ့ ဖြေပုံကို လေ့လာမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက realistic scenario တစ်ခု — DevOps interview loop တစ်ခုကို ပုံဖော်ထားတာ။ အဆင့်သုံးခု ရှိတယ်: recruiter call (၁၅ မိနစ်), technical interview (၄၅ မိနစ် — Linux, networking, incident မေးခွန်းတွေ), hiring manager interview (၃၀ မိနစ် — project နဲ့ အလုပ်လုပ်ပုံ)။ William ရဲ့ အားသာချက်က production VPN အတွေ့အကြုံ၊ အားနည်းချက်က Kubernetes production အတွေ့အကြုံ မရှိသေးတာ၊ formal DevOps title မရှိသေးတာ။",
+    "Interview ရဲ့ အဓိက အမြင် — ဒါက စစ်ဆေးပွဲ မဟုတ်ဘူး၊ စကားဝိုင်းပဲ။ Employer က 'ဒီလူနဲ့ အတူတူ အလုပ်လုပ်လို့ရမလား၊ ပြဿနာ ဖြစ်ရင် ယုံလို့ရမလား' ကို ကြည့်နေတာ။ မသိတာကို မသိဘူး ပြောပြီး စဉ်းစားပုံ ပြတာက လိမ်ပြောတာထက် အများကြီး သာတယ် — လိမ်တာက follow-up မေးခွန်းတစ်ခုနဲ့ ပြိုပြီး ယုံကြည်မှု အကုန် ပျောက်တယ်။ Harry ရဲ့ imposter syndrome article (article 24) ကလည်း ဒါကို ထောက်ခံတယ် — ကိုယ့်ကိုယ် အထင်သေးတာနဲ့ လိမ်တာက မတူဘူး၊ ရိုးသားမှုက အားသာချက်ပဲ။",
+    "Résumé က interview ရဖို့ပဲ — အလုပ်ရဖို့ မဟုတ်ဘူး။ Recruiter က résumé တစ်ခုကို စက္ကန့်အနည်းငယ်ပဲ ကြည့်တယ်။ တစ်မျက်နှာ၊ နံပါတ်နဲ့ ရလဒ်၊ အရေးကြီးတာ အပေါ်မှာ။ ဒီ case က résumé ကနေ interview loop အထိ တစ်ခုလုံးကို လေ့လာတာ။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "အဆင့် ၀ — Résumé ပို့: တစ်မျက်နှာ၊ VPN project နံပါတ်တွေနဲ့ အပေါ်မှာ၊ skills၊ certificate ရှိရင် ထည့်",
+    "အဆင့် ၁ — Recruiter call ၁၅ မိနစ်: ကိုယ့်အကြောင်း ၂ မိနစ် အကျဉ်း၊ ဘာကြောင့် ဒီ role လဲ၊ လစာ အပိုင်းအခြား",
+    "အဆင့် ၂ — Technical ၄၅ မိနစ်: 'Server ကျရင် ဘာလုပ်မလဲ' 'Load balancer ကို ရှင်းပြပါ' 'Kubernetes သုံးဖူးလား'",
+    "အဆင့် ၃ — Hiring manager ၃၀ မိနစ်: incident story တစ်ခု STAR ပုံစံနဲ့၊ team နဲ့ အလုပ်လုပ်ပုံ",
+    "အဆင့် ၄ — မေးခွန်း ပြန်မေး: team ပုံစံ၊ on-call၊ သင်ယူမှု အခွင့်အလမ်း — ဒါကလည်း အကဲဖြတ်ခံရတဲ့ အပိုင်းပဲ"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Résumé ကို နံပါတ်နဲ့ ရေးပါ — 'VPN service လည်ပတ်တယ်' အစား 'Production VPN service ကို လည်ပတ်ပြီး active user X ယောက်ကို ဝန်ဆောင်မှုပေးနေတယ်၊ uptime Y%'။ Bullet တိုင်းမှာ လုပ်ဆောင်ချက် + နံပါတ် + ရလဒ် ပါရမယ်။ Skills မှာ တကယ်သိတာပဲ ထည့်ပါ — interview မှာ မေးရင် ရှင်းပြနိုင်ရမယ်။ Project ကို education ထက် အပေါ်မှာ ထားပါ — William အတွက် project က ပိုအားကောင်းတယ်။",
+    "Incident story ကို STAR ပုံစံနဲ့ ပြင်ပါ — Situation (ဘာဖြစ်ခဲ့လဲ), Task (မင်း တာဝန်က ဘာလဲ), Action (ဘာလုပ်ခဲ့လဲ), Result (နံပါတ်နဲ့ ရလဒ်)။ ဥပမာ server migration story — Japan VPS ကို ချဖို့ traffic ကို Singapore ကို ကြိုရွှေ့ခဲ့တာ၊ user မပြတ်အောင် လုပ်ခဲ့တာ။ ဒီ story က planning, risk စီမံမှု, user အမြင် သုံးခုလုံးကို ပြတယ်။ Story ၂–၃ ခု ပြင်ထားပါ — incident တစ်ခု၊ project တစ်ခု၊ အမှားက သင်ယူခဲ့တာ တစ်ခု။",
+    "မသိတဲ့ မေးခွန်းကို ကိုင်တွယ်ပုံ လေ့ကျင့်ပါ — 'Kubernetes production မှာ မသုံးဖူးသေးဘူး၊ ဒါပေမယ့် lab မှာ deployment, service, ingress လုပ်ဖူးတယ်၊ principle က declarative reconciliation ဆိုတာ နားလည်တယ်' — ရိုးသားပြီး သိတဲ့ အပိုင်းကို ပြတာ။ 'သိပါတယ်' လို့ လိမ်ပြီး follow-up မှာ ပြိုတာက အဆိုးဆုံးပဲ။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "ကိုယ့် story တွေကို စာရင်းချပြီး နံပါတ် ထည့်ပါ — user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်၊ migration မှာ downtime ဘယ်လောက် (သုညဆိုရင် အဲဒါက အကောင်းဆုံး နံပါတ်ပဲ), ကျောင်း system က အချိန် ဘယ်လောက် သက်သာစေလဲ။ နံပါတ် မရှိတဲ့ story က မှတ်မိစရာ မကောင်းဘူး။",
+    "Technical မေးခွန်း အဖြစ်များတာတွေ လေ့ကျင့်ပါ — 'Browser မှာ URL ရိုက်ရင် ဘာဖြစ်လဲ' (DNS, TCP, TLS, HTTP အဆင့်ဆင့်), 'Server နှေးနေရင် ဘယ်လို စစ်မလဲ' (CPU, memory, disk, network — တိုင်းပြီး ခွဲတာ), 'Load balancer က ဘာလုပ်လဲ' (traffic ဖြန့်, health check, SPOF ဖယ်)။ အဖြေမှာ mechanism ပါရမယ် — နာမည်ပဲ ရွတ်တာက မလုံလောက်ဘူး။ Harry ရဲ့ 'there is no magic' က interview အဖြေရဲ့ စံနှုန်းပဲ။",
+    "Mock interview လုပ်ပါ — အချိန်မှတ်ပြီး မေးခွန်း ဖြေ၊ record လုပ်ပြီး ပြန်နားထောင်၊ feedback မှတ်။ ကိုယ့် အသံကို ပြန်ကြားတာက အစမှာ ခက်ပေမယ့် အမြန်ဆုံး တိုးတက်တဲ့ နည်းပဲ။ 'အင်း...' များတာ၊ အဖြေ ရှည်လွန်းတာ၊ နံပါတ် မပါတာ — ဒါတွေကို မြင်ရမယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — အကုန် သိသလို ဟန်ဆောင်တာ: အားသာချက် — ပထမ မိနစ်တွေမှာ ကောင်းသလို ထင်ရတယ်။ အားနည်းချက် — follow-up တစ်ခုနဲ့ ပြိုတယ်၊ ယုံကြည်မှု အကုန် ပျောက်တယ်၊ အလုပ်ရရင်တောင် ပထမ အပတ်မှာ သိသာတယ်။",
+    "Option B — ရိုးသားပြီး စဉ်းစားပုံ ပြတာ: 'မသိဘူး၊ ဒါပေမယ့် ဒီလို စဉ်းစားမယ်...' အားသာချက် — ယုံကြည်မှု တည်ဆောက်တယ်၊ သင်ယူနိုင်စွမ်းကို ပြတယ်။ အားနည်းချက် — အဖြေ အပြည့်အစုံ မရဘူး။ ဒါပေမယ့် junior role မှာ employer က သိပြီးသားထက် သင်ယူနိုင်တာကို ပိုတန်ဖိုးထားတယ်။",
+    "Option C — ကိုယ့်ကိုယ် အထင်သေးပြီး တောင်းပန်နေတာ: imposter syndrome ရဲ့ ပုံစံပဲ။ အားနည်းချက် — employer က ယုံကြည်မှု မရှိသူကို မခန့်ချင်ဘူး။ ရိုးသားတာနဲ့ ကိုယ့်ကိုယ် နှိမ့်ချတာ မတူဘူး — 'Kubernetes production မသုံးဖူးဘူး' က အချက်အလက်၊ 'ကျွန်တော် ဘာမှ မသိပါဘူး' က ကိုယ့်ကိုယ် နှိမ့်ချတာပဲ။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အဖြေက B — ရိုးသားမှု + စဉ်းစားပုံ + နံပါတ်နဲ့ story တွေ။ Résumé တစ်မျက်နှာ နံပါတ်တွေနဲ့၊ STAR story ၂–၃ ခု အဆင်သင့်၊ technical မေးခွန်းတွေကို mechanism နဲ့ ဖြေနိုင်အောင် လေ့ကျင့်၊ မသိတာကို ရိုးသားပြီး သိတဲ့ အပိုင်းကို ပြပါ။",
+    "မေးခွန်း ပြန်မေးပါ — 'Team က ဘယ်လို ပုံစံလဲ' 'On-call ရှိလား၊ ဘယ်လို လည်လဲ' 'Junior တစ်ယောက် ပထမ ၃ လမှာ ဘာမျှော်လင့်လဲ' 'သင်ယူမှု အခွင့်အလမ်း ဘာရှိလဲ'။ ဒီမေးခွန်းတွေက စိတ်ဝင်စားမှုကို ပြတယ်၊ ကိုယ့်အတွက်လည်း အလုပ်က ကိုက်မကိုက် သိရတယ်။ Interview က နှစ်ဖက်လုံး အကဲဖြတ်တာပဲ။",
+    "လစာ မေးခွန်းကို ပြင်ပါ — အပိုင်းအခြား တစ်ခုကို research လုပ်ထားပြီး ပြောပါ၊ တစ်ခုတည်းသော နံပါတ်ကို အစောကြီး မပိတ်ပါနဲ့။ 'Role ရဲ့ တာဝန်ပေါ် မူတည်တယ်၊ ဒီအပိုင်းအခြားကို မျှော်လင့်တယ်' ဆိုတဲ့ ပုံစံက လုံခြုံတယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — recruiter က résumé ကို စက္ကန့်အနည်းငယ်ပဲ ကြည့်တယ်၊ ဒါကြောင့် ပထမ သုံးကြောင်းက အရေးအကြီးဆုံးပဲ။ Technical interview ၄၅ မိနစ်မှာ မေးခွန်း ၆–၈ ခု လာနိုင်တယ် — အဖြေတစ်ခုကို ၃–၅ မိနစ်ထက် မရှည်သင့်ဘူး။ STAR story တစ်ခုကို ၂–၃ မိနစ်နဲ့ ပြောနိုင်အောင် လေ့ကျင့်ပါ — ရှည်လွန်းရင် အဓိက အချက် ပျောက်တယ်။",
+    "Trade-off တွေ — ရိုးသားတာက အမှတ် နည်းနိုင်ပေမယ့် ယုံကြည်မှု ရတယ်။ အသေးစိတ် ပြောတာက နားလည်မှုကို ပြပေမယ့် အချိန် ကုန်တယ်။ ကိုယ့် အားသာချက်ကို ပြောတာနဲ့ ကြွားတာ ကြားမှာ မျဉ်းရှိတယ် — နံပါတ်နဲ့ အချက်အလက်က ကြွားတာ မဟုတ်ဘူး၊ သက်သေပဲ။",
+    "Failure mode တွေ — (၁) လိမ်ပြီး follow-up မှာ ပြိုတာ, (၂) Story မှာ နံပါတ် မပါတာ, (၃) အဖြေ ရှည်လွန်းပြီး အဓိက အချက် ပျောက်တာ, (၄) မေးခွန်း ပြန်မမေးတာ (စိတ်မဝင်စားသလို ထင်ရတယ်), (၅) Résumé မှာ မသိတဲ့ skill ထည့်ထားတာ။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က skill မရှိတာ မဟုတ်ဘူး — skill ကို စကားနဲ့ တင်ပြနိုင်စွမ်း မလေ့ကျင့်ရသေးတာပဲ။ လုပ်တတ်တာနဲ့ ရှင်းပြတတ်တာက မတူတဲ့ ကျွမ်းကျင်မှု နှစ်ခုပဲ — နှစ်ခုလုံး လေ့ကျင့်လို့ရတယ်။ Mock interview က အဲဒီ လေ့ကျင့်မှုပဲ။",
+    "သင်ခန်းစာ — (၁) Résumé က interview ရဖို့ပဲ — တစ်မျက်နှာ၊ နံပါတ်၊ အရေးကြီးတာ အပေါ်မှာ။ (၂) STAR story တွေကို နံပါတ်နဲ့ ပြင်ထားပါ။ (၃) မသိတာကို ရိုးသားပြီး စဉ်းစားပုံ ပြပါ။ (၄) Mechanism နဲ့ ဖြေပါ — နာမည်ပဲ မရွတ်နဲ့။ (၅) မေးခွန်း ပြန်မေးပါ — interview က နှစ်ဖက်လုံး အကဲဖြတ်တာပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'မင်း အကောင်းဆုံး project ကို ၃ မိနစ်နဲ့ ရှင်းပြပါ — နံပါတ် ပါရမယ်' — ဒါက သေချာပေါက် လာမယ့် မေးခွန်းပဲ။",
+    "'မသိတဲ့ tool ကို သုံးရမယ်ဆိုရင် ဘယ်လို စမလဲ?' — သင်ယူပုံကို စစ်တဲ့ မေးခွန်းပဲ၊ အဖြေက လုပ်ငန်းစဉ် ဖြစ်ရမယ်။",
+    "'အမှား လုပ်ခဲ့ဖူးတာ ပြောပြပါ' — ရိုးသားမှုနဲ့ သင်ယူမှုကို စစ်တာပဲ၊ အပြစ်မရှိသလို ဟန်ဆောင်ရင် ကျတယ်။",
+    "'ဘာကြောင့် မင်းကို ခန့်သင့်လဲ?' — ကိုယ့် အားသာချက်ကို နံပါတ်နဲ့ ပြောနိုင်ရမယ်။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ migration story က အားကောင်းတဲ့ STAR story ပဲ — Japan VPS ချဖို့ traffic ကို Singapore ကို ကြိုရွှေ့ခဲ့တာ၊ user မပြတ်ခဲ့တာ။ ဒါက junior တွေမှာ ရှားတဲ့ production planning သက်သေပဲ။ ကျောင်း system story ကလည်း automation သက်သေပဲ။",
+    "သတိထားစရာ — story ပြောတဲ့အခါ secret, real domain, user data မပါစေနဲ့။ 'Singapore region server' လို ယေဘုယျ ပြောပါ။ Interview မှာလည်း sanitize principle က အလုပ်လုပ်တယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Resume",
+   "question": "Résumé ရဲ့ ရည်ရွယ်ချက်က?",
+   "options": [
+    "Interview ရဖို့",
+    "အလုပ်ရဖို့",
+    "Skill အကုန် ပြဖို့",
+    "သမိုင်း ပြောဖို့"
+   ],
+   "answer": 0,
+   "explain": "Recruiter က စက္ကန့်ပိုင်းပဲ ကြည့်တယ် — တစ်မျက်နှာ၊ နံပါတ်၊ အရေးကြီးတာ အပေါ်မှာ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Resume",
+   "question": "Résumé bullet ကောင်းတစ်ခုမှာ ဘာတွေ ပါလဲ?",
+   "options": [
+    "တာဝန်စာရင်း",
+    "လုပ်ဆောင်ချက် + နံပါတ် + ရလဒ်",
+    "Tech နာမည်တွေ",
+    "အချိန်ဇယား"
+   ],
+   "answer": 1,
+   "explain": "'VPN လည်ပတ်တယ်' အစား user အရေအတွက်နဲ့ uptime ပါရမယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "STAR",
+   "question": "STAR ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Skill, Tool, Action, Result",
+    "Start, Try, Act, Rest",
+    "Situation, Task, Action, Result",
+    "System, Test, Apply, Run"
+   ],
+   "answer": 2,
+   "explain": "Incident/project story ကို ဒီပုံစံနဲ့ ၂–၃ မိနစ် ပြောနိုင်အောင် လေ့ကျင့်ပါ။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Interview",
+   "question": "မသိတဲ့ မေးခွန်း လာရင် အကောင်းဆုံး တုံ့ပြန်မှုက?",
+   "options": [
+    "သိသလို ဟန်ဆောင်",
+    "တိတ်နေ",
+    "တောင်းပန်ပြီး ရပ်",
+    "ရိုးသားပြီး သိတဲ့ အပိုင်းနဲ့ စဉ်းစားပုံကို ပြတာ"
+   ],
+   "answer": 3,
+   "explain": "လိမ်တာက follow-up တစ်ခုနဲ့ ပြိုပြီး ယုံကြည်မှု အကုန် ပျောက်တယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "tf",
+   "topic": "Interview",
+   "question": "Interview က စစ်ဆေးပွဲ သက်သက်ပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — စကားဝိုင်းပဲ၊ နှစ်ဖက်လုံး အကဲဖြတ်တာ။ Employer က အတူ အလုပ်လုပ်လို့ရမလား ကြည့်နေတာ။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Technical",
+   "question": "'Browser မှာ URL ရိုက်ရင် ဘာဖြစ်လဲ' အဖြေမှာ ဘာတွေ ပါရမလဲ?",
+   "options": [
+    "DNS, TCP, TLS, HTTP အဆင့်ဆင့် mechanism",
+    "Browser နာမည်တွေ",
+    "HTML tag တွေ",
+    "Company သမိုင်း"
+   ],
+   "answer": 0,
+   "explain": "Mechanism ကို အဆင့်ဆင့် ရှင်းပြနိုင်တာက နားလည်မှုရဲ့ သက်သေပဲ။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Technical",
+   "question": "'Server နှေးနေရင် ဘယ်လို စစ်မလဲ' အဖြေ ကောင်းက?",
+   "options": [
+    "Restart လုပ်",
+    "CPU, memory, disk, network ကို တိုင်းပြီး ခွဲတာ",
+    "Server အသစ် ဝယ်",
+    "User တွေ လျှော့"
+   ],
+   "answer": 1,
+   "explain": "မတိုင်းဘဲ ပြင်တာ မှန်းဆတာပဲ — data အရင်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Resume",
+   "question": "William အတွက် résumé မှာ project နဲ့ education ဘယ်ဟာ အပေါ်မှာ ထားသင့်လဲ?",
+   "options": [
+    "Education",
+    "နှစ်ခု အတူတူ",
+    "Project — production အတွေ့အကြုံက ပိုအားကောင်းတယ်",
+    "ဘယ်ဟာမှ မထည့်"
+   ],
+   "answer": 2,
+   "explain": "အရေးကြီးတာ အပေါ်မှာ — recruiter က စက္ကန့်ပိုင်းပဲ ကြည့်တယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "tf",
+   "topic": "Interview",
+   "question": "မေးခွန်း ပြန်မမေးတာက ကောင်းတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — စိတ်မဝင်စားသလို ထင်ရတယ်။ Team, on-call, သင်ယူမှု အခွင့်အလမ်း မေးပါ။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "STAR",
+   "question": "Migration story က ဘာတွေ သက်သေပြလဲ?",
+   "options": [
+    "Typing မြန်တာ",
+    "Git သိတာ",
+    "ဘာမှ မပြဘူး",
+    "Planning, risk စီမံမှု, user အမြင်"
+   ],
+   "answer": 3,
+   "explain": "Traffic ကြိုရွှေ့ပြီး user မပြတ်အောင် လုပ်ခဲ့တာ — junior မှာ ရှားတဲ့ သက်သေ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Interview",
+   "question": "ရိုးသားတာနဲ့ ကိုယ့်ကိုယ် နှိမ့်ချတာ ကွာခြားချက်က?",
+   "options": [
+    "'K8s production မသုံးဖူးဘူး' က အချက်အလက်၊ 'ဘာမှ မသိဘူး' က နှိမ့်ချတာ",
+    "အတူတူပဲ",
+    "ရိုးသားတာ ဆိုးတယ်",
+    "နှိမ့်ချတာ ကောင်းတယ်"
+   ],
+   "answer": 0,
+   "explain": "အချက်အလက်ကို ပြောပါ၊ ကိုယ့်ကိုယ် မနှိမ့်ချပါနဲ့။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "Technical interview ၄၅ မိနစ်မှာ အဖြေတစ်ခုကို ဘယ်လောက် ရှည်သင့်လဲ?",
+   "options": [
+    "၁၀ မိနစ်",
+    "၃–၅ မိနစ်",
+    "၁ မိနစ်",
+    "အကန့်အသတ် မရှိ"
+   ],
+   "answer": 1,
+   "explain": "ရှည်လွန်းရင် အဓိက အချက် ပျောက်တယ်။ STAR story က ၂–၃ မိနစ်။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Mock Interview",
+   "question": "Mock interview record လုပ်ပြီး ပြန်နားထောင်တဲ့ အကျိုးက?",
+   "options": [
+    "အသံ ကောင်းတာ",
+    "အချိန် ကုန်တယ်",
+    "'အင်း' များတာ၊ အဖြေ ရှည်တာ၊ နံပါတ် မပါတာ မြင်ရတယ်",
+    "ဘာမှ မရှိဘူး"
+   ],
+   "answer": 2,
+   "explain": "ကိုယ့် အမှားကို ကိုယ်တိုင် မြင်ရတာက အမြန်ဆုံး တိုးတက်တဲ့ နည်းပဲ။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Resume",
+   "question": "Skills မှာ ထည့်သင့်တာက?",
+   "options": [
+    "ကြားဖူးတာ အကုန်",
+    "အသစ်ဆုံး tool တွေ",
+    "သူငယ်ချင်း သိတာ",
+    "တကယ်သိပြီး interview မှာ ရှင်းပြနိုင်တာပဲ"
+   ],
+   "answer": 3,
+   "explain": "မသိတဲ့ skill ထည့်ထားရင် မေးတဲ့အခါ ပြိုမယ်။"
+  },
+  {
+   "id": "q15",
+   "type": "tf",
+   "topic": "Interview",
+   "question": "နံပါတ်နဲ့ အချက်အလက် ပြောတာက ကြွားတာ ဖြစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — နံပါတ်က သက်သေပဲ၊ ကြွားတာ မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Technical",
+   "question": "Load balancer ကို ရှင်းပြတဲ့အခါ ပါသင့်တာက?",
+   "options": [
+    "Traffic ဖြန့်တာ၊ health check, SPOF ဖယ်တာ — mechanism",
+    "နာမည်တွေ",
+    "ဈေးနှုန်း",
+    "Company တွေ"
+   ],
+   "answer": 0,
+   "explain": "နာမည်ပဲ ရွတ်တာ မလုံလောက်ဘူး — ဘာကြောင့် လိုလဲ ရှင်းပြရမယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Interview",
+   "question": "လစာ မေးခွန်းကို ကိုင်တွယ်ပုံ ကောင်းက?",
+   "options": [
+    "တစ်ခုတည်းသော နံပါတ် အစောကြီး ပိတ်",
+    "Research လုပ်ထားတဲ့ အပိုင်းအခြား ပြော၊ တာဝန်ပေါ် မူတည်တယ်လို့ ပြော",
+    "မဖြေ",
+    "အနည်းဆုံး ပြော"
+   ],
+   "answer": 1,
+   "explain": "အပိုင်းအခြားက ညှိနှိုင်းဖို့ နေရာ ထားပေးတယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Failure Modes",
+   "question": "Interview ရဲ့ အဆိုးဆုံး failure mode က?",
+   "options": [
+    "အဖြေ ရှည်တာ",
+    "မေးခွန်း ပြန်မေးတာ",
+    "လိမ်ပြီး follow-up မှာ ပြိုတာ",
+    "နံပါတ် ပြောတာ"
+   ],
+   "answer": 2,
+   "explain": "ယုံကြည်မှု အကုန် ပျောက်တယ် — ပြန်ရဖို့ မလွယ်ဘူး။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "STAR",
+   "question": "Story မှာ နံပါတ် မပါရင် ဘာဖြစ်လဲ?",
+   "options": [
+    "ပိုကောင်းတယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "မြန်တယ်",
+    "မှတ်မိစရာ မကောင်းဘူး၊ သက်သေ အားနည်းတယ်"
+   ],
+   "answer": 3,
+   "explain": "Downtime သုည၊ user အရေအတွက် — နံပါတ်က story ကို မှတ်မိစေတယ်။"
+  },
+  {
+   "id": "q20",
+   "type": "tf",
+   "topic": "Interview",
+   "question": "Junior role မှာ employer က သိပြီးသားထက် သင်ယူနိုင်တာကို တန်ဖိုးထားတတ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "True — ဒါကြောင့် စဉ်းစားပုံ ပြတာက အဖြေ အပြည့်ထက် အရေးကြီးနိုင်တယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "Interview story ပြောတဲ့အခါ သတိထားရမှာက?",
+   "options": [
+    "Secret, real domain, user data မပါစေနဲ့ — sanitize principle",
+    "အကုန် အသေးစိတ် ပြော",
+    "မြန်မြန် ပြော",
+    "နံပါတ် မပြောနဲ့"
+   ],
+   "answer": 0,
+   "explain": "Portfolio မှာလိုပဲ — principle ပြပါ၊ secret မပြနဲ့။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Interview",
+   "question": "'အမှား လုပ်ခဲ့ဖူးတာ ပြောပြပါ' မေးခွန်းက ဘာစစ်တာလဲ?",
+   "options": [
+    "အမှား အရေအတွက်",
+    "ရိုးသားမှုနဲ့ သင်ယူမှု",
+    "Skill",
+    "အချိန်"
+   ],
+   "answer": 1,
+   "explain": "အပြစ်မရှိသလို ဟန်ဆောင်ရင် ကျတယ် — သင်ယူခဲ့တာကို ပြပါ။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Resume",
+   "question": "Résumé ပထမ သုံးကြောင်းက ဘာကြောင့် အရေးအကြီးဆုံးလဲ?",
+   "options": [
+    "Font ကြီးလို့",
+    "အပေါ်မှာ ရှိလို့",
+    "Recruiter က စက္ကန့်ပိုင်းပဲ ကြည့်လို့",
+    "ဘာမှ မထူးဘူး"
+   ],
+   "answer": 2,
+   "explain": "Summary နဲ့ အကောင်းဆုံး project ကို အပေါ်မှာ ထားပါ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Technical",
+   "question": "'Kubernetes သုံးဖူးလား' ကို အဖြေ ကောင်းက?",
+   "options": [
+    "'သိပါတယ်' လိမ်ပြော",
+    "'မသိဘူး' ပဲ ပြော",
+    "တိတ်နေ",
+    "'Production မသုံးဖူးသေးဘူး၊ lab မှာ လုပ်ဖူးတယ်၊ declarative reconciliation principle နားလည်တယ်'"
+   ],
+   "answer": 3,
+   "explain": "ရိုးသားပြီး သိတဲ့ အပိုင်းကို ပြတာ — ယုံကြည်မှု တည်ဆောက်တယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "မင်း migration story ကို STAR ပုံစံနဲ့ ၂–၃ မိနစ် ပြောပြပါ — နံပါတ် ပါရမယ်၊ secret မပါရဘူး။",
+   "prompt": "Case Week 46 Q1: STAR incident story — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "'Kubernetes production သုံးဖူးလား' ဆိုရင် ဘယ်လို ဖြေမလဲ — ရိုးသားမှုနဲ့ သိတဲ့ အပိုင်း နှစ်ခု ပါအောင် ပြောပြပါ။",
+   "prompt": "Case Week 46 Q2: Handling unknown questions — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

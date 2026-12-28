@@ -1,0 +1,451 @@
+{
+ "week": 49,
+ "title": "The Queue That Ate Itself: Backlog, Poison Message, and Duplicate Notifications",
+ "subtitle": "Queue ထည့်လိုက်ရုံနဲ့ မပြီးဘူး — message တစ်ခုက စနစ်တစ်ခုလုံးကို ရပ်တန့်စေနိုင်တယ်",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario (informed by Harry Yan's notification-system article)",
+ "sourceUrl": "https://harryyan.uk/article66.html",
+ "complexity": "Medium",
+ "summary": "ဒါက လက်တွေ့ကျကျ တည်ဆောက်ထားတဲ့ scenario တစ်ခုပါ၊ တကယ့် company တစ်ခုရဲ့ incident မဟုတ်ပါဘူး။ Notification ပို့တဲ့ စနစ်တစ်ခုမှာ queue backlog ကြီးလာပြီး poison message တစ်ခုက consumer တွေကို အကြိမ်ကြိမ် crash စေကာ at-least-once delivery ကြောင့် user တွေဆီ notification တွေ ထပ်ခါထပ်ခါ ရောက်သွားတဲ့ အဖြစ်ကို လေ့လာမယ်။ အဖြေက idempotent consumer၊ bounded retry နဲ့ dead-letter queue တို့ကို စနစ်တကျ ပေါင်းစပ်တာပဲ ဖြစ်ပါတယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "Online shop တစ်ခုရဲ့ notification service ကို စဉ်းစားကြည့်ပါ။ Order တင်ပြီးတိုင်း API က \"notification ပို့ရန်\" ဆိုတဲ့ message ကို queue ထဲ ထည့်တယ်၊ worker (consumer) တွေက queue ကနေ ယူပြီး email/SMS/push ပို့တယ်။ ပုံမှန်အားဖြင့် တစ်စက္ကန့်ကို message ၂၀၀ လောက် ဝင်ပြီး worker ၄ လုံးက တစ်လုံးကို တစ်စက္ကန့် ၆၀ နှုန်းနဲ့ စုစုပေါင်း ၂၄၀ ရှင်းနိုင်လို့ စနစ်က အေးအေးဆေးဆေး run နေတယ်။",
+    "Sale day မှာ ပြဿနာ နှစ်ခု တစ်ပြိုင်နက် ဖြစ်လာတယ်။ ပထမတစ်ခုက traffic က ၅ ဆ တက်လာပြီး တစ်စက္ကန့်ကို message ၁,၀၀၀ ဝင်လာတာ — worker တွေရဲ့ ရှင်းနိုင်စွမ်း ၂၄၀ ထက် အများကြီး ကျော်သွားလို့ backlog က တစ်စက္ကန့်ကို ၇၆၀ နှုန်းနဲ့ ကြီးလာတယ်။ ဒုတိယတစ်ခုက ပိုဆိုးတယ် — bug တစ်ခုကြောင့် template variable ပျောက်နေတဲ့ message တစ်ခု (poison message) queue ထဲ ရောက်လာပြီး worker က အဲဒီ message ကို process လုပ်တိုင်း crash ဖြစ်တယ်။ Ack မပို့ရသေးဘဲ crash ဖြစ်တော့ broker က message ကို ပြန်ပေးတယ်၊ နောက် worker က ယူပြီး ထပ် crash ဖြစ်တယ် — ဒီလို အဆုံးမရှိ လည်နေတယ်။",
+    "ဒီကြားထဲမှာ user တွေက notification တစ်ခု တည်းကို ၃ ကြိမ်၊ ၅ ကြိမ် ရနေကြတယ်။ ဘာကြောင့်လဲဆိုတော့ worker က email ပို့ပြီးသွားပေမယ့် ack မပို့ခင် crash ဖြစ်ရင် broker က \"မပြီးသေးဘူး\" လို့ ထင်ပြီး message ကို ပြန်ပေးလို့ပဲ။ ဒါက at-least-once delivery ရဲ့ သဘောသဘာဝပဲ — message မပျောက်အောင် အာမခံပေမယ့် ထပ်ရောက်နိုင်ခြေကို လက်ခံရတယ်။ Harry Yan ရဲ့ notification service ဆောင်းပါးမှာလည်း ဒီပုံစံပဲ ပြောထားတယ် — notification တွေ ၁၆% လောက် ပျောက်နေပြီး retry စံနှုန်း မရှိတဲ့ ပြဿနာကနေ သီးခြား subsystem တစ်ခု ဆောက်ခဲ့ရတယ်လို့။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "09:00 — Sale စတယ်။ Message ဝင်နှုန်း 200/s ကနေ 1,000/s ကို တက်သွားတယ်။ Backlog က ၀ ကနေ စပြီး ကြီးလာတယ်၊ ဒါပေမယ့် API က မြန်နေတုန်းပဲ — queue က spike ကို စုပ်ယူထားပေးနေတာ။",
+    "09:12 — Backlog 500,000 ကျော်သွားပြီ။ အဟောင်းဆုံး message ရဲ့ အသက် (oldest message age) က ၄၀ မိနစ် ဖြစ်လာတယ်။ User တွေက order confirmation ကို နာရီဝက်ကျော် စောင့်နေရပြီ။ Alert က queue depth ကိုပဲ ကြည့်နေလို့ နောက်ကျမှ သိတယ်။",
+    "09:20 — Poison message တစ်ခု queue ထဲ ဝင်လာတယ်။ Worker တစ်လုံး crash ဖြစ်ပြီး restart ဖြစ်တယ်၊ message ကို ပြန်ရပြီး ထပ် crash ဖြစ်တယ်။ Worker ၄ လုံးထဲက တစ်လုံးက ဒီ loop ထဲမှာ ပိတ်မိနေပြီ — ရှင်းနိုင်စွမ်းက ၂၅% လျော့သွားတယ်။",
+    "09:35 — Support team ကို \"notification တွေ ထပ်ခါထပ်ခါ ရောက်နေတယ်\" ဆိုတဲ့ complaint တွေ ဝင်လာတယ်။ စစ်ကြည့်တော့ တချို့ message တွေက ၄-၅ ကြိမ် process ဖြစ်ထားတယ်။",
+    "09:50 — On-call engineer က poison message ကို လက်နဲ့ ရှာပြီး ဖယ်ထုတ်တယ်၊ worker ကို ၄ လုံးကနေ ၁၂ လုံးအထိ တိုးတယ်။ Backlog က တဖြည်းဖြည်း လျော့လာပေမယ့် ရှင်းဖို့ ၂ နာရီကျော် ကြာတယ်။",
+    "12:30 — Backlog ရှင်းသွားပြီ။ ဒါပေမယ့် duplicate notification ရခဲ့တဲ့ user တွေနဲ့ နာရီပေါင်းများစွာ နောက်ကျခဲ့တဲ့ confirmation တွေက ပြန်ပြင်လို့ မရတော့ဘူး။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "ပထမဆုံး မေးရမယ့် မေးခွန်းက \"queue ကြီးနေတာ ပြဿနာလား\" ဆိုတာပဲ။ Queue ဆိုတာ spike ကို စုပ်ယူဖို့ တမင် ထားတာဖြစ်လို့ backlog ကြီးလာတာကိုက failure မဟုတ်ဘူး။ တကယ့် မေးခွန်းက — ဝင်နှုန်း (arrival rate) နဲ့ ရှင်းနှုန်း (drain rate) က ဘယ်လောက်ကွာလဲ၊ backlog က ဘယ်တော့ ပြန်ရှင်းမှာလဲ၊ အဟောင်းဆုံး message က ဘယ်လောက် ကြာနေပြီလဲ ဆိုတာတွေပဲ။ နံပါတ်မရှိဘဲ \"queue ကြီးတယ်\" လို့ ပြောတာက ဘာမှ မပြောတာနဲ့ အတူတူပဲ။",
+    "ဒုတိယအနေနဲ့ ပြဿနာကို အလွှာခွဲပါ။ ဒီ incident မှာ ပြဿနာ သုံးခု ထပ်နေတယ် — (၁) capacity မလောက်တာ (1,000/s ဝင်၊ 240/s ရှင်း)၊ (၂) poison message က worker ကို သတ်နေတာ၊ (၃) duplicate delivery ကို consumer က မခံနိုင်တာ။ သုံးခုက အဖြေ မတူဘူး။ Worker တိုးရုံနဲ့ poison message ပြဿနာ မရှင်းဘူး — worker ပိုများရင် crash loop ထဲ ဝင်တဲ့ worker ပဲ ပိုများလာမယ်။ Poison message ဖယ်ရုံနဲ့ capacity ပြဿနာ မရှင်းဘူး။ အလွှာခွဲပြီး တစ်ခုချင်း ကိုင်တွယ်မှ ရမယ်။",
+    "Harry ရဲ့ စဉ်းစားပုံအတိုင်းဆို — mechanism ကို အရင် နားလည်ပါ။ Ack ဆိုတာ ဘာလဲ၊ broker က ဘယ်အချိန်မှာ message ကို ပြန်ပေးလဲ၊ exactly-once ဆိုတာ ဘာကြောင့် လက်တွေ့မှာ မဖြစ်နိုင်တာလဲ။ Tool နာမည်တွေ (Kafka လား RabbitMQ လား) က နောက်မှ လာတာ။ Principle က အရင်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "ပထမဆုံး တိုင်းရမှာက rate သုံးခုပဲ — arrival rate၊ drain rate၊ ပြီးတော့ backlog ရဲ့ အရွယ်နဲ့ oldest message age။ 1,000/s ဝင်ပြီး 240/s ရှင်းနေရင် backlog က တစ်စက္ကန့်ကို 760 တိုးနေတယ်။ Sale က ၂ နာရီ ကြာရင် backlog က ၅.၅ သန်း ဖြစ်လာမယ်။ Sale ပြီးလို့ ဝင်နှုန်း 200/s ပြန်ကျသွားရင်တောင် အပို ရှင်းနိုင်စွမ်းက 40/s ပဲ ရှိလို့ ၅.၅ သန်းကို ရှင်းဖို့ ၃၈ နာရီ ကြာမယ်။ ဒီ နံပါတ်တွေက \"worker တိုးရမယ်\" ဆိုတဲ့ ဆုံးဖြတ်ချက်ကို ခံစားချက်ကနေ arithmetic ပြောင်းပေးတယ်။",
+    "ဒုတိယ စစ်ရမှာက worker တွေရဲ့ အခြေအနေပဲ။ Worker တစ်လုံးက restart အကြိမ်ကြိမ် ဖြစ်နေလား၊ log ထဲမှာ တူညီတဲ့ message ID နဲ့ error ထပ်ခါထပ်ခါ ပေါ်နေလား။ Poison message ရဲ့ လက္ခဏာက ဒါပဲ — တူညီတဲ့ message က တူညီတဲ့ error နဲ့ အကြိမ်ကြိမ် fail ဖြစ်နေတာ။ Transient error (network ခဏပြတ်၊ downstream ခဏကျ) က retry လုပ်ရင် ပြန်ကောင်းတယ်။ Deterministic error (data ကိုယ်တိုင်က မှားနေတာ) က ဘယ်နှစ်ကြိမ် retry လုပ်လုပ် fail ပဲ ဖြစ်မယ်။ ဒီနှစ်ခုကို ခွဲခြားနိုင်တာက အဓိက ကျွမ်းကျင်မှုပဲ။",
+    "တတိယက duplicate တွေကို စစ်ပါ။ Message တစ်ခုကို ဘယ်နှစ်ကြိမ် process လုပ်ခဲ့လဲ၊ ဘယ် အဆင့်မှာ crash ဖြစ်တာလဲ — email ပို့ပြီးမှ ack မပို့ခင် crash ဖြစ်တာလား၊ ပို့ခင် crash ဖြစ်တာလား။ ဒီနေရာမှာ အရေးကြီးတဲ့ အမှန်တရားတစ်ခု ရှိတယ် — \"email ပို့တာ\" နဲ့ \"ack ပို့တာ\" က atomic မဖြစ်ဘူး၊ နှစ်ခုကြားမှာ crash ဖြစ်နိုင်တဲ့ ပြတင်းပေါက် အမြဲရှိတယ်။ ဒါကြောင့် exactly-once delivery ဆိုတာ distributed system မှာ လက်တွေ့ မဖြစ်နိုင်ဘူး။ ရွေးစရာက at-most-once (ပျောက်နိုင်တယ်၊ မထပ်ဘူး) နဲ့ at-least-once (မပျောက်ဘူး၊ ထပ်နိုင်တယ်) နှစ်ခုပဲ။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — Worker အများကြီး တိုးချဲ့ပြီး backlog ကို အတင်း ရှင်းတာ။ ကောင်းတာက မြန်မြန် သက်သာတယ်။ ဆိုးတာက poison message က worker အသစ်တွေကိုပါ သတ်ဦးမယ်၊ downstream email provider ကို တစ်ပြိုင်နက် အများကြီး ပို့ရင် rate limit ထိပြီး ပိုဆိုးနိုင်တယ်၊ ပြီးတော့ duplicate ပြဿနာက ဒီအတိုင်း ကျန်နေမယ်။ ဒါက လက္ခဏာကို ကုတာပဲ၊ ရောဂါကို မကုဘူး။",
+    "Option B — Retry ကို အဆုံးမရှိ လုပ်ခွင့်ပေးတာ (လက်ရှိ အခြေအနေ)။ Transient error အတွက်တော့ ကောင်းတယ်။ ဒါပေမယ့် poison message အတွက်တော့ worker တစ်လုံးကို ထာဝရ သိမ်းထားသလို ဖြစ်ပြီး၊ retry storm က downstream ကို ထပ်ခါထပ်ခါ ထိုးနှက်တယ်။ Harry က retry အကြောင်း အမြဲ သတိပေးတယ် — retry ကို bound မလုပ်ရင် ကိုယ့်စနစ်ကိုယ် ပြန်တိုက်ခိုက်တဲ့ လက်နက် ဖြစ်သွားတတ်တယ်လို့။",
+    "Option C — Bounded retry + exponential backoff + dead-letter queue (DLQ) + idempotent consumer။ Message တစ်ခုကို အများဆုံး ၅ ကြိမ်ပဲ retry လုပ်မယ်၊ ကြားချိန်ကို 1s → 2s → 4s → 8s → 16s လို တိုးသွားမယ်၊ ၅ ကြိမ်လုံး fail ရင် DLQ ထဲ ရွှေ့ပြီး alert ထုတ်မယ်။ Consumer က message ID ကို မှတ်ထားပြီး ထပ်ရောက်လာရင် skip လုပ်မယ် (idempotency)။ ဒီ option က ပြဿနာ သုံးခုလုံးကို ကိုင်တွယ်တယ်၊ ဒါပေမယ့် ဆောက်ရတာ အလုပ်ပိုများတယ် — DLQ ကို စောင့်ကြည့်ပြီး ပြန် process လုပ်မယ့် လုပ်ငန်းစဉ် လိုတယ်၊ idempotency key သိမ်းဖို့ storage လိုတယ်။",
+    "Option D — Queue ကို ဖြုတ်ပြီး synchronous ပြန်လုပ်တာ။ Duplicate နဲ့ poison ပြဿနာ ပျောက်သွားမယ်၊ ဒါပေမယ့် sale day မှာ API ကိုယ်တိုင် ကျသွားမယ် — email ပို့တာ ၃ စက္ကန့် ကြာရင် order page က ၃ စက္ကန့် စောင့်ရပြီး traffic ၅ ဆ တက်ရင် web server တွေ ကုန်သွားမယ်။ Queue က ပြဿနာ မဟုတ်ဘူး၊ queue ကို မပြည့်စုံအောင် သုံးတာက ပြဿနာ။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "ပထမအဆင့် — incident ကို ရပ်ပါ။ Poison message ကို DLQ ထဲ ရွှေ့ပါ (ဖျက်မပစ်နဲ့ — ဘာကြောင့် fail ဖြစ်လဲ စစ်ဖို့ သိမ်းထား)။ Worker ကို တိုးပါ၊ ဒါပေမယ့် downstream provider ရဲ့ rate limit ကို ကြည့်ပြီး တိုးပါ — email provider က တစ်စက္ကန့် ၅၀၀ ပဲ လက်ခံရင် worker ၁၂ လုံးနဲ့ 720/s ပို့ဖို့ ကြိုးစားတာက provider ကို ထိုးနှက်တာပဲ ဖြစ်မယ်။ Backlog ရှင်းမယ့် အချိန်ကို တွက်ပြီး user တွေကို အသိပေးပါ — \"confirmation email နာရီဝက် နောက်ကျနိုင်ပါတယ်\" ဆိုတာ တိတ်တိတ်နေတာထက် အများကြီး ကောင်းတယ်။",
+    "ဒုတိယအဆင့် — စနစ်ကို ပြင်ပါ။ Retry policy ကို bound လုပ်ပါ — အများဆုံး ၅ ကြိမ်၊ exponential backoff နဲ့ jitter (ကျပန်း အနည်းငယ် ထည့်တာ) ပါရမယ်၊ jitter မပါရင် fail ဖြစ်တဲ့ message အားလုံးက တစ်ချိန်တည်း ပြန်လာပြီး thundering herd ဖြစ်မယ်။ ၅ ကြိမ် ကျော်ရင် DLQ ထဲ ပို့ပြီး alert ထုတ်ပါ။ DLQ ထဲက message တွေကို ကြည့်ပြီး bug ပြင်ပြီးမှ ပြန် replay လုပ်နိုင်အောင် tool ဆောက်ပါ။",
+    "တတိယအဆင့် — consumer ကို idempotent လုပ်ပါ။ Message တိုင်းမှာ unique ID (ဥပမာ order_id + notification_type) ပါရမယ်။ Consumer က process မလုပ်ခင် \"ဒီ ID ကို လုပ်ပြီးပြီလား\" စစ်ပြီး လုပ်ပြီးသားဆို skip လုပ်ပြီး ack ပဲ ပို့မယ်။ ဒါဆို at-least-once delivery ကြောင့် message ထပ်ရောက်လာရင်တောင် user က notification တစ်ခု ပဲ ရမယ်။ Delivery က at-least-once၊ effect က effectively-once — ဒါက လက်တွေ့ အဖြေပဲ။",
+    "စတုတ္ထအဆင့် — monitoring ပြင်ပါ။ Queue depth တစ်ခုတည်း မကြည့်နဲ့ — oldest message age ကို ကြည့်ပါ (user ခံစားရတာ အဲဒါပဲ)၊ drain rate နဲ့ arrival rate အချိုးကို ကြည့်ပါ၊ DLQ ထဲ message ဝင်တာနဲ့ alert ထုတ်ပါ၊ worker restart count ကို ကြည့်ပါ။ Alert threshold ကို \"backlog > X\" မဟုတ်ဘဲ \"oldest message > ၁၀ မိနစ်\" လို user impact နဲ့ ချိတ်ပါ။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်နဲ့ ကြည့်ရအောင်။ Worker ၁၂ လုံး × 60/s = 720/s ရှင်းနိုင်စွမ်း။ Sale အတွင်း ဝင်နှုန်း 1,000/s ဆိုရင် backlog က တစ်စက္ကန့်ကို 280 ပဲ တိုးတော့မယ်၊ sale ၂ နာရီမှာ ၂ သန်း ခန့်။ Sale ပြီးရင် ဝင်နှုန်း 200/s ကျသွားပြီး အပို 520/s နဲ့ ရှင်းရင် ၂ သန်းကို တစ်နာရီလောက်နဲ့ ရှင်းနိုင်တယ်။ Worker ၄ လုံးတည်းနဲ့ဆို ၃၈ နာရီ ကြာမယ့် အလုပ်က ၁ နာရီ ဖြစ်သွားတယ် — ဒါက capacity planning ရဲ့ တန်ဖိုးပဲ။ ဒါပေမယ့် worker တိုးတာမှာ ကုန်ကျစရိတ် ရှိတယ် — server ကုန်ကျစရိတ်၊ downstream rate limit၊ database connection တွေ။ အမြဲတမ်း ၁၂ လုံး run ထားရင် ပုံမှန်အချိန်မှာ ၃ ဆ ပိုကုန်မယ်။ Auto-scaling က အဖြေဖြစ်နိုင်ပေမယ့် scale တက်ဖို့ ကြာတဲ့ အချိန်ကိုပါ ထည့်တွက်ရမယ်။",
+    "Idempotency ရဲ့ ကုန်ကျစရိတ်က message ID တွေကို သိမ်းထားရတာပဲ။ တစ်နေ့ကို message ၁၇ သန်း (200/s × 86,400) ဆိုရင် ID တစ်ခုကို 50 bytes နဲ့ တွက်ရင် တစ်နေ့ကို 850 MB — ၇ ရက် သိမ်းရင် ၆ GB ခန့်။ ဒါက မနည်းဘူး၊ ဒါပေမယ့် duplicate notification ကြောင့် user ယုံကြည်မှု ပျောက်တာနဲ့ ယှဉ်ရင် တန်တယ်။ TTL ထားပြီး အဟောင်းတွေ ဖျက်ပါ — message တစ်ခု ၇ ရက်ကျော်ပြီး ထပ်ရောက်လာနိုင်ခြေက လက်တွေ့မှာ သုညနီးပါးပဲ။",
+    "Failure mode တွေ ကျန်သေးတယ်။ DLQ ထဲက message ကို ဘယ်သူမှ မကြည့်ရင် DLQ က အမှိုက်ပုံး ဖြစ်သွားပြီး message တွေ တိတ်တိတ် ပျောက်သွားမယ် — DLQ alert နဲ့ ပုံမှန် စစ်ဆေးတဲ့ လုပ်ငန်းစဉ် မရှိရင် DLQ ထားတာ အဓိပ္ပာယ် မရှိဘူး။ Idempotency check နဲ့ email ပို့တာကြားမှာ crash ဖြစ်ရင် (ID မှတ်ပြီး၊ email မပို့ရသေး) notification ပျောက်သွားနိုင်တယ် — အစဉ်ကို ဂရုစိုက်ရမယ်၊ ပို့ပြီးမှ မှတ်တာလား၊ မှတ်ပြီးမှ ပို့တာလား ဆိုတာ duplicate နဲ့ loss ကြားက ရွေးချယ်မှုပဲ။ Backoff က message နောက်ကျစေတယ် — password reset email လို အရေးပေါ် message တွေအတွက် သီးခြား priority queue လိုနိုင်တယ်။",
+    "အရေးကြီးဆုံးက — ဒီစနစ်က exactly-once ကို မရဘူး၊ ရဖို့လည်း မကြိုးစားဘူး။ At-least-once delivery + idempotent consumer = effectively-once effect။ ဒါက Harry ရဲ့ \"there is no magic\" ပဲ — magic ဖြေရှင်းနည်း မရှိဘူး၊ trade-off ကို နားလည်ပြီး ကိုယ့်စနစ်နဲ့ ကိုက်တဲ့ နေရာမှာ ရပ်တာပဲ ရှိတယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က poison message တစ်ခု မဟုတ်ဘူး — poison message က trigger ပဲ။ တကယ့် root cause က စနစ်က failure mode တွေကို ကြိုမစဉ်းစားထားတာပဲ။ Retry ကို bound မလုပ်ထားဘူး၊ DLQ မရှိဘူး၊ consumer က idempotent မဟုတ်ဘူး၊ monitoring က user impact ကို မတိုင်းဘူး။ Message တစ်ခု မှားတာက ပုံမှန်ဖြစ်ရမယ့် အရာကို incident ဖြစ်သွားစေတာက design အားနည်းချက်ပဲ။",
+    "သင်ခန်းစာ တစ်ခု — queue က ပြဿနာကို ဖြေရှင်းပေးတာ မဟုတ်ဘူး၊ ပြဿနာကို အချိန်ရွှေ့ပေးတာပဲ။ Capacity မလောက်ရင် backlog က ကြီးလာပြီး နောက်ဆုံးမှာ user က စောင့်ရတာပဲ။ Queue ရဲ့ တန်ဖိုးက spike ကို ခဏတာ စုပ်ယူပြီး drain လုပ်ချိန် ပေးတာပဲ — drain rate က arrival rate ကို ရေရှည်မှာ မကျော်ရင် queue က နှောင့်နှေးမှုကို သိမ်းထားတဲ့ နေရာပဲ ဖြစ်သွားမယ်။",
+    "သင်ခန်းစာ နှစ်ခု — failure ကို ပုံမှန်လို့ သဘောထားပြီး design လုပ်ပါ။ Message ထပ်ရောက်မယ်၊ worker crash ဖြစ်မယ်၊ data မှားတာ ပါလာမယ် — ဒါတွေက \"ဖြစ်နိုင်ခြေ\" မဟုတ်ဘူး၊ \"သေချာပေါက် ဖြစ်မှာ\" တွေ။ Idempotency၊ bounded retry၊ DLQ ဆိုတာ အပိုအလုပ် မဟုတ်ဘူး၊ async system ရဲ့ အခြေခံ အစိတ်အပိုင်းတွေပဲ။ Harry ရဲ့ notification ဆောင်းပါးမှာလည်း သူ့ design ကို scale သေးရင် မဆောက်သင့်ဘူးလို့ သတိပေးထားတယ် — ဒါပေမယ့် ဒီ principle တွေကတော့ scale သေးသေးမှာတောင် အသုံးဝင်တယ်၊ ပုံစံက ရိုးရှင်းသွားတာပဲ ကွာတယ်။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "\"မင်း queue ကို ဘာလို့ သုံးတာလဲ — ဘယ် ပြဿနာကို ဖြေရှင်းဖို့လဲ?\" — Queue ထည့်တိုင်း complexity တက်တယ်။ Sync နဲ့ လုံလောက်ရင် queue မလိုဘူး။ ပြဿနာကို အရင် အမည်တပ်နိုင်မှ tool ကို ရွေးလို့ရတယ်။",
+    "\"Arrival rate နဲ့ drain rate က ဘယ်လောက်လဲ၊ backlog ရှင်းဖို့ ဘယ်လောက် ကြာမလဲ?\" — နံပါတ်မရှိတဲ့ capacity ဆွေးနွေးမှုက ထင်မြင်ချက်ပဲ။ Arithmetic က ဆုံးဖြတ်ချက်ကို ခိုင်မာစေတယ်။",
+    "\"Message တစ်ခု နှစ်ခါ ရောက်လာရင် ဘာဖြစ်မလဲ? သုံးခါဆိုရင်ရော?\" — At-least-once ကို လက်ခံထားရင် duplicate ကို consumer က ခံနိုင်ရမယ်။ ဒီမေးခွန်းကို design အချိန်မှာ မဖြေရင် incident အချိန်မှာ user တွေက ဖြေပေးလိမ့်မယ်။",
+    "\"Retry က ဘယ်မှာ ရပ်မှာလဲ?\" — Bound မရှိတဲ့ retry က ကိုယ့်စနစ်ကိုယ် တိုက်ခိုက်တာ။ Backoff၊ jitter၊ max attempts၊ DLQ — လေးခုလုံး လိုတယ်။",
+    "\"DLQ ထဲက message ကို ဘယ်သူ ကြည့်မှာလဲ၊ ဘယ်အချိန်မှာ?\" — DLQ က လူ့ လုပ်ငန်းစဉ်နဲ့ တွဲမှ အလုပ်ဖြစ်တယ်။ Alert မရှိ၊ ပိုင်ရှင် မရှိတဲ့ DLQ က တိတ်တိတ် data ပျောက်တဲ့ နေရာပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ Safe Route VPN မှာ ဒီ principle တွေ တိုက်ရိုက် အသုံးဝင်တယ်။ Subscription key ထုတ်ပေးတာ၊ user ကို notification ပို့တာ၊ panel နဲ့ sync လုပ်တာတွေက async လုပ်လို့ရတဲ့ အလုပ်တွေပဲ။ ဥပမာ user က payment လုပ်ပြီးရင် subscription activate လုပ်တာကို queue ထဲ ထည့်ရင် API က မြန်မြန် ပြန်ဖြေနိုင်တယ်။ ဒါပေမယ့် activation message ထပ်ရောက်လာရင် user ကို key နှစ်ခု ထုတ်ပေးမိတာမျိုး မဖြစ်အောင် idempotency key (payment ID) လိုတယ်။",
+    "School admin system မှာလည်း အလားတူပဲ — report ထုတ်တာ၊ result email ပို့တာ၊ timetable တွက်တာတွေက queue ထဲ ထည့်လို့ ကောင်းတဲ့ အလုပ်တွေ။ ကျောင်းသား ၅၀၀ ကို result email ပို့ရင် တစ်ခုချင်း sync ပို့နေရင် page က မိနစ်ပေါင်းများစွာ ကြာမယ်။ Queue ထဲ ထည့်ပြီး worker က ပို့ရင် admin က ချက်ချင်း ဆက်လုပ်လို့ရတယ်။ ဒါပေမယ့် email ထပ်ပို့မိရင် မိဘတွေဆီ result နှစ်ခါ ရောက်သွားမယ် — idempotency က ဒီမှာလည်း လိုတာပဲ။",
+    "Scale က သေးတဲ့အတွက် Kafka လို ကြီးမားတဲ့ စနစ် မလိုဘူး — Redis queue ဒါမှမဟုတ် database table တစ်ခုနဲ့တောင် စလို့ရတယ်။ Harry ရဲ့ သတိပေးချက်အတိုင်းပဲ — သူ့ notification design က scale ကြီးမှ တန်တာ၊ scale သေးရင် ရိုးရှင်းတဲ့ ပုံစံက အကောင်းဆုံးပဲ။ Principle က အတူတူပဲ၊ tool က သေးသွားတာ။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "At-least-once delivery",
+   "question": "At-least-once delivery ဆိုတာ ဘာကို အာမခံပြီး ဘာကို လက်ခံရတာလဲ?",
+   "options": [
+    "Message လုံးဝ မပျောက်ဘူး၊ မထပ်ဘူး",
+    "Message ထပ်မရောက်ဘူး၊ ဒါပေမယ့် ပျောက်နိုင်တယ်",
+    "Message မပျောက်ဘူး၊ ဒါပေမယ့် ထပ်ရောက်နိုင်တယ်",
+    "Message အစဉ်အတိုင်း ရောက်မယ်"
+   ],
+   "answer": 2,
+   "explain": "At-least-once က မပျောက်အောင် ack မရမချင်း ပြန်ပေးတယ်၊ ဒါကြောင့် ထပ်ရောက်နိုင်တယ်။ မပျောက်+မထပ် က exactly-once ဖြစ်ပြီး လက်တွေ့မှာ မရနိုင်ဘူး။ ထပ်မရောက်+ပျောက်နိုင်တာက at-most-once။ အစဉ်အာမခံချက်က သီးခြား ကိစ္စ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Poison message",
+   "question": "Poison message ရဲ့ လက္ခဏာက ဘာလဲ?",
+   "options": [
+    "တူညီတဲ့ message က တူညီတဲ့ error နဲ့ retry တိုင်း fail ဖြစ်နေတာ",
+    "Queue ထဲမှာ ကြာကြာ ရှိနေတာ",
+    "Worker က နှေးနှေး process လုပ်တာ",
+    "Message အရွယ်အစား ကြီးလွန်းတာ"
+   ],
+   "answer": 0,
+   "explain": "Poison message က data ကိုယ်တိုင် မှားနေလို့ deterministic fail ဖြစ်တယ် — ဘယ်နှစ်ကြိမ် retry လုပ်လုပ် တူညီတဲ့ error ပဲ။ အရွယ်ကြီးတာ၊ ကြာတာက poison မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Backlog arithmetic",
+   "question": "Arrival rate 1,000/s၊ drain rate 240/s ဆိုရင် backlog က တစ်မိနစ်မှာ ဘယ်လောက် တိုးလာမလဲ?",
+   "options": [
+    "60,000",
+    "760",
+    "7,600",
+    "45,600"
+   ],
+   "answer": 3,
+   "explain": "တစ်စက္ကန့်ကို 1,000−240=760 တိုးတယ်။ တစ်မိနစ် = 760×60 = 45,600။ 760 က တစ်စက္ကန့်နှုန်း၊ 60,000 က drain ကို မနုတ်ထားတာ။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Ack timing",
+   "question": "Worker က email ပို့ပြီးပေမယ့် ack မပို့ခင် crash ဖြစ်ရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "Message ပျောက်သွားမယ်",
+    "Broker က message ကို ပြန်ပေးပြီး email ထပ်ပို့မိနိုင်တယ်",
+    "Email က ပြန်ရုပ်သိမ်းခံရမယ်",
+    "Queue က ရပ်သွားမယ်"
+   ],
+   "answer": 1,
+   "explain": "Ack မရသေးလို့ broker က မပြီးသေးဘူးလို့ ထင်ပြီး ပြန်ပေးတယ်။ Email ပို့ပြီးသားဖြစ်လို့ ထပ်ပို့မိတယ် — ဒါက duplicate ရဲ့ အဓိက အကြောင်းရင်းပဲ။ ပို့ပြီးသား email ကို ပြန်ရုပ်လို့ မရဘူး။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Exactly-once",
+   "question": "Exactly-once delivery က distributed system မှာ ဘာကြောင့် လက်တွေ့ မဖြစ်နိုင်တာလဲ?",
+   "options": [
+    "Network က မယုံကြည်ရလို့",
+    "Message ID တွေ ကုန်သွားလို့",
+    "Broker တွေ နှေးလို့",
+    "\"အလုပ်လုပ်တာ\" နဲ့ \"ack ပို့တာ\" က atomic မဖြစ်လို့ ကြားမှာ crash ဖြစ်နိုင်တဲ့ ပြတင်းပေါက် အမြဲရှိလို့"
+   ],
+   "answer": 3,
+   "explain": "အလုပ်နဲ့ ack က နှစ်နေရာမှာ ဖြစ်တဲ့ အလုပ်နှစ်ခု — ကြားမှာ crash ဖြစ်ရင် broker က အလုပ်ပြီးပြီလား မသိနိုင်ဘူး။ ဒါကြောင့် at-least-once + idempotent consumer = effectively-once က လက်တွေ့ အဖြေ။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Idempotent consumer",
+   "question": "Idempotent consumer ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Message ကို အစဉ်အတိုင်း process လုပ်တဲ့ consumer",
+    "Message ကို မြန်မြန် process လုပ်တဲ့ consumer",
+    "တူညီတဲ့ message ကို ဘယ်နှစ်ကြိမ် process လုပ်လုပ် ရလဒ် တစ်ခါလုပ်သလိုပဲ ဖြစ်တဲ့ consumer",
+    "Error မဖြစ်တဲ့ consumer"
+   ],
+   "answer": 2,
+   "explain": "Idempotency ဆိုတာ ထပ်လုပ်ရင် အပို effect မရှိတာ။ Message ID ကို မှတ်ပြီး ထပ်ရောက်ရင် skip လုပ်တာက နည်းလမ်းတစ်ခု။ မြန်တာ၊ error မဖြစ်တာ၊ အစဉ်က သီးခြား ကိစ္စတွေ။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Dead-letter queue",
+   "question": "Dead-letter queue (DLQ) ရဲ့ ရည်ရွယ်ချက်က ဘာလဲ?",
+   "options": [
+    "Message အဟောင်းတွေ သိမ်းဖို့",
+    "Retry အကြိမ်ရေ ပြည့်သွားတဲ့ message တွေကို ခွဲထုတ်ပြီး စစ်ဆေးနိုင်အောင်",
+    "Worker တွေ မြန်အောင်",
+    "Queue ကို backup လုပ်ဖို့"
+   ],
+   "answer": 1,
+   "explain": "DLQ က fail ဖြစ်နေတဲ့ message ကို ပင်မ queue ကနေ ဖယ်ထုတ်ပြီး poison message က worker တွေကို ဆက်မသတ်အောင် ကာကွယ်တယ်၊ ပြီးတော့ စစ်ဆေးပြီး replay လုပ်နိုင်အောင် သိမ်းထားတယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Exponential backoff",
+   "question": "Exponential backoff ကို ဘာကြောင့် သုံးတာလဲ?",
+   "options": [
+    "Fail ဖြစ်တဲ့ downstream ကို ထပ်ခါထပ်ခါ ထိုးနှက်မနေဘဲ ပြန်ကောင်းဖို့ အချိန်ပေးဖို့",
+    "Queue အရွယ်လျော့ဖို့",
+    "Worker CPU လျော့ဖို့",
+    "Message မြန်မြန် ရောက်အောင်"
+   ],
+   "answer": 0,
+   "explain": "Downstream ကျနေချိန်မှာ ချက်ချင်း retry လုပ်ရင် ဝန်ပိုတက်ပြီး ပြန်ကောင်းဖို့ ပိုခက်တယ်။ ကြားချိန် တိုးသွားတာက ဖိအားကို လျော့ပေးတယ်။ Jitter ထည့်ရင် အားလုံး တစ်ချိန်တည်း ပြန်လာတာကိုပါ ကာကွယ်တယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Jitter",
+   "question": "Backoff မှာ jitter (ကျပန်း အချိန်) ထည့်ရတဲ့ အကြောင်းက?",
+   "options": [
+    "Log ဖတ်ရလွယ်အောင်",
+    "Fail ဖြစ်တဲ့ message အားလုံး တစ်ချိန်တည်း ပြန်လာပြီး thundering herd မဖြစ်အောင်",
+    "Security အတွက်",
+    "Message အစဉ်မှန်အောင်"
+   ],
+   "answer": 1,
+   "explain": "Jitter မပါရင် တစ်ချိန်တည်း fail ဖြစ်တဲ့ message အားလုံးက တစ်ချိန်တည်း retry လုပ်ပြီး downstream ကို ထပ်ထိုးနှက်တယ်။ ကျပန်း ဖြန့်လိုက်ရင် ဝန်က ပြန့်သွားတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Queue monitoring",
+   "question": "Queue monitoring မှာ depth ထက် ပိုအရေးကြီးတဲ့ metric က ဘာလဲ?",
+   "options": [
+    "Worker အရေအတွက်",
+    "Message ပျမ်းမျှ အရွယ်",
+    "Broker CPU",
+    "Oldest message age — user ဘယ်လောက် စောင့်နေရလဲ"
+   ],
+   "answer": 3,
+   "explain": "Depth က နံပါတ်တစ်ခုပဲ — drain rate မြင့်ရင် depth ကြီးလည်း ပြဿနာ မဟုတ်ဘူး။ Oldest message age က user ခံစားရတဲ့ နောက်ကျမှုကို တိုက်ရိုက် တိုင်းတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Capacity planning",
+   "question": "Backlog ၅.၅ သန်း၊ sale ပြီးရင် arrival 200/s၊ drain 240/s ဆိုရင် ရှင်းဖို့ ဘယ်လောက် ကြာမလဲ?",
+   "options": [
+    "၃၈ နာရီခန့်",
+    "၆ မိနစ်ခန့်",
+    "ချက်ချင်း ရှင်းမယ်",
+    "၄ နာရီခန့်"
+   ],
+   "answer": 0,
+   "explain": "အပို drain က 240−200=40/s ပဲ။ 5,500,000 ÷ 40 = 137,500 စက္ကန့် ≈ ၃၈ နာရီ။ ဒါကြောင့် worker တိုးဖို့ လိုတာ — queue က ပြဿနာကို ရွှေ့ပေးရုံပဲ၊ မဖြေရှင်းဘူး။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Transient vs deterministic",
+   "question": "ဘယ် error က retry လုပ်သင့်တဲ့ transient error လဲ?",
+   "options": [
+    "User ID မရှိတာ",
+    "Template variable ပျောက်နေတာ",
+    "Downstream service က ခဏ 503 ပြန်တာ",
+    "Message format မှားနေတာ"
+   ],
+   "answer": 2,
+   "explain": "503 လို ခဏတာ error က ပြန်ကောင်းနိုင်လို့ retry တန်တယ်။ Data ကိုယ်တိုင် မှားနေတာတွေက retry လုပ်လည်း တူညီတဲ့ fail ပဲ — DLQ ပို့ရမယ့် အမျိုးအစား။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Worker scaling limit",
+   "question": "Worker တိုးတိုင်း backlog ပိုမြန်မြန် ရှင်းမယ်ဆိုတာ ဘာကြောင့် အမြဲ မမှန်တာလဲ?",
+   "options": [
+    "Worker တွေ ပျင်းလို့",
+    "Queue က worker အရေအတွက်ကို ကန့်သတ်လို့",
+    "Downstream rate limit၊ database connection စတဲ့ နောက် bottleneck က ပိတ်သွားနိုင်လို့",
+    "Message တွေ ကုန်သွားလို့"
+   ],
+   "answer": 2,
+   "explain": "Bottleneck က ရွေ့သွားတတ်တယ် — email provider က 500/s ပဲ လက်ခံရင် worker ၂၀ လုံးနဲ့ 1,200/s ပို့ဖို့ ကြိုးစားတာက rate limit error ပဲ ပိုရမယ်။ စနစ်တစ်ခုလုံးကို ကြည့်ရမယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "tf",
+   "topic": "True/false: queue solves capacity",
+   "question": "Queue ထည့်လိုက်ရင် capacity မလောက်တဲ့ ပြဿနာ ပြေလည်သွားတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မမှန်ဘူး။ Queue က spike ကို ခဏ စုပ်ယူပေးရုံပဲ။ Drain rate က arrival rate ကို ရေရှည် မကျော်ရင် backlog က အဆုံးမရှိ ကြီးလာမယ်။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Idempotency key",
+   "question": "Notification idempotency key အဖြစ် အသင့်တော်ဆုံးက ဘာလဲ?",
+   "options": [
+    "order_id + notification_type လို တူညီတဲ့ အလုပ်အတွက် တူညီတဲ့ တန်ဖိုး",
+    "Worker ID",
+    "လက်ရှိ အချိန်",
+    "ကျပန်း UUID ကို process လုပ်တိုင်း အသစ်ထုတ်တာ"
+   ],
+   "answer": 0,
+   "explain": "Key က တူညီတဲ့ message ထပ်ရောက်ရင် တူညီရမယ်၊ ဒါမှ မှတ်ထားတာနဲ့ တိုက်စစ်လို့ရမယ်။ Process တိုင်း အသစ်ထုတ်ရင် ဘယ်တော့မှ မတိုက်မိဘူး — idempotency ပျက်တယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "DLQ operations",
+   "question": "DLQ ထားပြီး ဘာမှ ဆက်မလုပ်ရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "Worker တွေ အလိုအလျောက် တိုးလာမယ်",
+    "စနစ်က ကိုယ့်ဘာသာ ပြင်သွားမယ်",
+    "Queue က ပိုမြန်လာမယ်",
+    "Message တွေ တိတ်တိတ် ပျောက်သွားပြီး ဘယ်သူမှ မသိဘူး"
+   ],
+   "answer": 3,
+   "explain": "DLQ က လူ့ လုပ်ငန်းစဉ်နဲ့ တွဲမှ အလုပ်ဖြစ်တယ် — alert၊ ပိုင်ရှင်၊ စစ်ဆေးပြီး replay လုပ်တဲ့ နည်းလမ်း လိုတယ်။ မဟုတ်ရင် အမှိုက်ပုံးပဲ။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Priority queues",
+   "question": "Password reset email နဲ့ marketing email ကို queue တစ်ခုတည်းမှာ ထားရင် ဘာပြဿနာ ရှိနိုင်လဲ?",
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး",
+    "Marketing backlog ကြီးနေချိန်မှာ password reset က နောက်မှာ တန်းစီနေပြီး user က login မဝင်နိုင်ဘူး",
+    "Email တွေ ထပ်သွားမယ်",
+    "Worker တွေ ရှုပ်သွားမယ်"
+   ],
+   "answer": 1,
+   "explain": "အရေးပေါ် message က အရေးမကြီးတဲ့ message နောက်မှာ ပိတ်မိနိုင်တယ်။ Priority queue ခွဲတာ ဒါမှမဟုတ် သီးခြား queue ထားတာက အဖြေ — ဒါပေမယ့် complexity တက်တာကိုလည်း ထည့်တွက်ရမယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "tf",
+   "topic": "True/false: delete poison",
+   "question": "Poison message ကို တွေ့ရင် ချက်ချင်း ဖျက်ပစ်တာ အကောင်းဆုံးပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မမှန်ဘူး။ DLQ ထဲ ရွှေ့ပြီး သိမ်းထားရမယ် — ဘာကြောင့် fail ဖြစ်လဲ စစ်ဖို့၊ bug ပြင်ပြီးရင် replay လုပ်ဖို့ လိုတယ်။ ဖျက်ပစ်ရင် သက်သေ ပျောက်ပြီး user ရဲ့ notification လည်း ထာဝရ ပျောက်သွားမယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Retry storm",
+   "question": "Retry storm ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Queue ထဲမှာ message များနေတာ",
+    "Network မုန်တိုင်း",
+    "Worker တွေ အများကြီး run နေတာ",
+    "Fail ဖြစ်တဲ့ request တွေက retry ထပ်ခါထပ်ခါ လုပ်ပြီး ကျနေတဲ့ စနစ်ကို ပိုဖိတာ"
+   ],
+   "answer": 3,
+   "explain": "Downstream ကျရင် client အားလုံးက retry လုပ်တယ်၊ ဝန်က အဆမတန် တက်လာပြီး ပြန်ကောင်းဖို့ ပိုခက်သွားတယ်။ Bounded retry + backoff + jitter က ကာကွယ်နည်း။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "When not to use a queue",
+   "question": "ဘယ်အလုပ်ကို queue ထဲ မထည့်သင့်ဘူးလဲ?",
+   "options": [
+    "Report ထုတ်တာ",
+    "Email ပို့တာ",
+    "User က ချက်ချင်း အဖြေ လိုတဲ့ payment confirmation စစ်ဆေးတာ",
+    "Image resize လုပ်တာ"
+   ],
+   "answer": 2,
+   "explain": "User က ရလဒ်ကို စောင့်နေရတဲ့ အလုပ်ကို async လုပ်ရင် user က အဖြေ မရဘူး။ Queue က နောက်ကွယ်မှာ လုပ်လို့ရတဲ့၊ နောက်ကျလို့ ရတဲ့ အလုပ်အတွက်ပဲ။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Idempotency storage cost",
+   "question": "တစ်နေ့ message ၁၇ သန်း၊ ID တစ်ခုကို 50 bytes ဆိုရင် ၇ ရက် သိမ်းဖို့ storage ဘယ်လောက် လိုမလဲ?",
+   "options": [
+    "၆ MB ခန့်",
+    "၆ GB ခန့်",
+    "၆၀၀ MB ခန့်",
+    "၆၀ GB ခန့်"
+   ],
+   "answer": 1,
+   "explain": "17,000,000 × 50 bytes = 850 MB/နေ့။ ၇ ရက်ဆို ≈ ၆ GB။ ဒါက idempotency ရဲ့ ကုန်ကျစရိတ် — TTL နဲ့ အဟောင်း ဖျက်ဖို့ လိုတဲ့ အကြောင်းရင်း။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Ack before process",
+   "question": "Worker က message ယူတာနဲ့ ချက်ချင်း ack ပို့ပြီး နောက်မှ process လုပ်ရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "Duplicate မဖြစ်တော့ဘူး၊ ဒါပေမယ့် crash ဖြစ်ရင် message ပျောက်သွားမယ်",
+    "Queue ပိုမြန်လာမယ်",
+    "Poison message ပြဿနာ ရှင်းသွားမယ်",
+    "အကောင်းဆုံး နည်းလမ်း ဖြစ်တယ်"
+   ],
+   "answer": 0,
+   "explain": "ဒါက at-most-once ပြောင်းသွားတာ — duplicate ပျောက်ပေမယ့် crash ဖြစ်ရင် အလုပ် ပျောက်သွားတယ်။ Notification လို ပျောက်လို့ မရတဲ့ အလုပ်အတွက် မသင့်တော်ဘူး။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Harry's notification lesson",
+   "question": "Harry Yan ရဲ့ notification service ဆောင်းပါးက သင်ခန်းစာအရ scale သေးတဲ့ စနစ်အတွက် မှန်တာက?",
+   "options": [
+    "Retry လုံးဝ မလုပ်သင့်ဘူး",
+    "Principle တွေ (retry စံနှုန်း၊ idempotency) က အသုံးဝင်ပေမယ့် ပုံစံက ရိုးရှင်းသင့်တယ် — သူ့ design က scale ကြီးမှ တန်တယ်",
+    "Kafka cluster ကြီးကြီး အရင် ဆောက်သင့်တယ်",
+    "Notification ကို sync ပဲ ပို့သင့်တယ်"
+   ],
+   "answer": 1,
+   "explain": "Harry ကိုယ်တိုင်က သူ့ design ကို scale သေးရင် မဆောက်သင့်ဘူးလို့ သတိပေးထားတယ်။ Principle က scale မရွေး အသုံးဝင်တယ်၊ tool နဲ့ ပုံစံက scale နဲ့ ကိုက်ရမယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Diagnosis order",
+   "question": "Backlog ကြီးလာပြီး duplicate complaint တွေ ဝင်လာရင် ပထမဆုံး စစ်သင့်တာက?",
+   "options": [
+    "Queue ကို restart လုပ်တာ",
+    "Worker အားလုံး ပိတ်တာ",
+    "Database ကို scale လုပ်တာ",
+    "Arrival/drain rate၊ oldest message age၊ worker restart နဲ့ တူညီတဲ့ message ID error တွေ"
+   ],
+   "answer": 3,
+   "explain": "အရင် တိုင်းပါ၊ ပြီးမှ လုပ်ပါ။ Rate တွေက capacity ပြဿနာလား ပြောပြမယ်၊ worker restart နဲ့ တူညီတဲ့ error က poison message ကို ညွှန်ပြမယ်။ Restart က သက်သေကို ဖျက်ပစ်ပြီး ပြဿနာကို ခဏ ဖုံးထားရုံပဲ။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "William ရဲ့ Safe Route VPN မှာ subscription activation ကို queue ထဲ ထည့်မယ်ဆိုရင် idempotency key ကို ဘာသုံးမလဲ၊ duplicate activation ကြောင့် ဘာတွေ ဖြစ်နိုင်လဲ၊ DLQ ထဲ ရောက်သွားတဲ့ activation ကို ဘယ်လို ကိုင်တွယ်မလဲ ဆိုတာ design ဆွဲပြပါ။",
+   "prompt": "Case Week 49 Q1: Idempotent subscription activation design — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "School system မှာ ကျောင်းသား ၅၀၀ ကို result email ပို့ရမယ်။ Email provider က တစ်စက္ကန့်ကို ၁၀ စောင်ပဲ လက်ခံတယ်။ Worker ဘယ်နှစ်လုံး လိုမလဲ၊ အားလုံး ပို့ပြီးဖို့ ဘယ်လောက် ကြာမလဲ၊ ကြားထဲမှာ fail ဖြစ်တဲ့ email တွေကို ဘယ်လို ကိုင်တွယ်မလဲ ဆိုတာ နံပါတ်နဲ့ တွက်ပြပါ။",
+   "prompt": "Case Week 49 Q2: Queue capacity arithmetic for school emails — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Queue မသုံးဘဲ synchronous ပဲ လုပ်တာ ပိုကောင်းတဲ့ အခြေအနေ နှစ်ခုနဲ့ queue သုံးမှ ရမယ့် အခြေအနေ နှစ်ခုကို ဥပမာနဲ့ ရှင်းပြပါ။ Complexity ကုန်ကျစရိတ်ကို ဘယ်လို ထည့်တွက်မလဲ?",
+   "prompt": "Case Week 49 Q3: When to use a queue and when not to — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

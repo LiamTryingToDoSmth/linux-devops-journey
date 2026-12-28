@@ -1,0 +1,444 @@
+{
+  "week": 36,
+  "title": "Launch Day: 404, 502, and a Certificate That Never Came",
+  "subtitle": "App အသစ် launch လုပ်တဲ့နေ့မှာ domain က 404၊ API က 502၊ HTTPS က မရ — Ingress လမ်းကြောင်းကို အဆင့်လိုက် လိုက်စစ်ပုံ",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario (reference: Kubernetes Ingress and cert-manager documentation)",
+  "sourceUrl": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+  "complexity": "Medium",
+  "summary": "Capstone app တစ်ခုကို Ingress + HTTPS နဲ့ launch လုပ်တဲ့နေ့မှာ သုံးနေရာ တစ်ပြိုင်နက် ပျက်တယ် — path rule မှားလို့ 404၊ Service port မှားလို့ 502၊ cert-manager ရဲ့ HTTP-01 challenge က Ingress မရောက်လို့ certificate မရဘူး။ Traffic က DNS ကနေ pod အထိ ဖြတ်သန်းတဲ့ လမ်းကြောင်းတစ်ခုလုံးကို အဆင့်လိုက် diagnose လုပ်ပုံကို ဒီ case က သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Developer တစ်ယောက်က ကိုယ့် capstone app ကို Kubernetes ပေါ် တင်ပြီး domain ချိတ်လိုက်တယ်။ Pod တွေ Running, Service ရှိတယ်၊ Ingress ရေးထားတယ်။ ဒါပေမယ့် browser မှာ ဖွင့်တော့ 404 Not Found — nginx ingress controller ရဲ့ default backend က ပြန်တဲ့ 404။ App ကို cluster အတွင်းကနေ curl လုပ်ရင်တော့ အလုပ်လုပ်တယ်။",
+        "Path ကို ပြင်ပြီးတော့ frontend က တက်လာပေမယ့် /api ခေါ်ရင် 502 Bad Gateway ရတယ်။ Ingress က Service ရဲ့ port 80 ကို ပို့ပေမယ့် Service က targetPort 8080 လို့ ရေးထားပြီး app က တကယ် listen လုပ်နေတာက 3000။ Connection က pod ဆီ ရောက်ပေမယ့် ဘယ်သူမှ လက်မခံလို့ 502။",
+        "HTTPS ကလည်း မရဘူး — cert-manager က Certificate resource ဆောက်ထားပေမယ့် Let's Encrypt ရဲ့ HTTP-01 challenge က domain ရဲ့ /.well-known/acme-challenge/ path ကို လာစစ်တဲ့အခါ Ingress rule က အဲဒီ path ကို app ဆီ ပို့လိုက်ပြီး challenge fail ဖြစ်နေတယ်။ Certificate က Pending မှာပဲ ရပ်နေပြီး browser က certificate error ပြတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "09:00 — Launch ကြေညာ။ ပထမဆုံး user က 404 မြင်ရ။",
+        "09:10 — kubectl get ingress ကြည့်တော့ host rule မှာ www ပါပြီး domain အလွတ်နဲ့ ဝင်တာ မကိုက်တာ တွေ့။ ပြင်လိုက်။",
+        "09:25 — Frontend တက်၊ /api က 502။ kubectl get endpoints မှာ endpoint ရှိတယ်၊ ဒါပေမယ့် port မှားနေတာ စစ်တွေ့။",
+        "09:40 — targetPort ကို 3000 ပြင်။ API အလုပ်လုပ်။",
+        "10:15 — HTTPS certificate က Pending မှာပဲ။ kubectl describe certificate + challenge ကြည့်တော့ HTTP-01 fail ဖြစ်နေတာ တွေ့။ 11:00 — Challenge path ကို cert-manager ရဲ့ solver pod ဆီ ရောက်အောင် Ingress ပြင်၊ certificate ရပြီး HTTPS အလုပ်လုပ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Ingress ပြဿနာကို diagnose လုပ်တဲ့ အခြေခံက traffic လမ်းကြောင်းကို အဆင့်လိုက် လိုက်တာပဲ — DNS → LoadBalancer/Node IP → Ingress Controller → Ingress rule (host/path) → Service → Endpoint (ready pod) → Container port။ အဆင့်တစ်ခုချင်းမှာ 'ဒီနေရာ ရောက်ပြီလား' ဆိုတာ စမ်းလို့ ရတယ်။ မှန်းပြီး ပြင်တာထက် အဆင့်လိုက် ခွဲထုတ်တာက မြန်တယ်။",
+        "Status code က သဲလွန်စပဲ — 404 (ingress controller က) ဆိုရင် rule မကိုက်တာ၊ 502 ဆိုရင် backend ဆီ ရောက်ပေမယ့် connection fail တာ (port မှား၊ pod crash)၊ 503 ဆိုရင် ready endpoint မရှိတာ။ Code က ဘယ်အလွှာမှာ ပျက်နေလဲ ပြောပြတယ်။",
+        "Cluster အတွင်းကနေ အရင် စမ်းပါ — kubectl port-forward ဒါမှမဟုတ် debug pod ကနေ Service ကို curl လုပ်ရင် app+Service အလုပ်လုပ်မလုပ် ခွဲသိရတယ်။ အတွင်း အလုပ်လုပ်ပြီး အပြင် မရရင် ပြဿနာက Ingress/DNS အလွှာမှာပဲ ရှိတယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Ingress resource က rule စာရွက်ပဲ၊ တကယ် traffic ကိုင်တာက Ingress Controller (nginx, Traefik စတဲ့ pod တွေ)။ Controller မရှိရင် Ingress ရေးထားလည်း ဘာမှ မဖြစ်ဘူး။ k3s မှာ Traefik ပါပြီးသား၊ တခြား cluster တွေမှာ ကိုယ်တိုင် တင်ရတယ်။ IngressClass က ဘယ် controller က ဒီ Ingress ကို ကိုင်မလဲ ဆိုတာ ရွေးပေးတယ် — class မှားရင် rule ကို ဘယ်သူမှ မဖတ်ဘူး။",
+        "Host/path matching ကို နားလည်ပါ — host က အတိအကျ ကိုက်ရမယ် (www.example.com ≠ example.com)၊ pathType Prefix နဲ့ Exact ကွာတယ်။ /api Prefix ဆိုရင် /apixyz လည်း ကိုက်သွားနိုင်လို့ သတိထားရတယ်။ TLS section မှာ secretName က certificate သိမ်းမယ့် Secret ကို ညွှန်းတယ်။",
+        "cert-manager က Certificate resource ကို ကြည့်ပြီး ACME challenge ဖြေရှင်းပေးတယ်။ HTTP-01 က domain ရဲ့ well-known path မှာ token ထားပြီး Let's Encrypt က အပြင်ကနေ လာစစ်တာ — ဒါကြောင့် DNS မှန်ရမယ်၊ port 80 အပြင်ကနေ ရောက်ရမယ်၊ challenge path က solver ဆီ ရောက်ရမယ်။ DNS-01 က DNS record နဲ့ စစ်တာ၊ wildcard certificate လိုရင် ဒါပဲ ရတယ်။ Namespace နဲ့ ResourceQuota ကလည်း ဒီအပတ်ထဲ ပါတယ် — namespace က environment ခွဲဖို့၊ quota က တစ်ဖွဲ့က resource အကုန် မစားအောင် ကာဖို့။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "404 အတွက် — Option A: Host rule နှစ်ခုလုံး (www နဲ့ အလွတ်) ထည့်၊ တစ်ခုကနေ တစ်ခုကို redirect လုပ်။ Option B: Wildcard host သုံး (အဆင်ပြေပေမယ့် မရည်ရွယ်တဲ့ subdomain တွေပါ ဝင်လာနိုင်တယ်)။ A က ပိုရှင်းပြီး SEO အတွက်လည်း redirect က ကောင်းတယ်။",
+        "Certificate အတွက် — Option A: HTTP-01 ဆက်သုံး၊ challenge path လမ်းကြောင်း မှန်အောင် ပြင် (ရိုးရှင်းတယ်၊ ဒါပေမယ့် port 80 ဖွင့်ထားရတယ်၊ wildcard မရဘူး)။ Option B: DNS-01 ပြောင်း (wildcard ရတယ်၊ port 80 မလိုဘူး၊ ဒါပေမယ့် DNS provider API credential ကို cluster ထဲ ထည့်ရတယ် — secret အပို စီမံရတယ်)။ Single domain အတွက် A က လုံလောက်တယ်။",
+        "Port ပြဿနာအတွက် — Service port နဲ့ targetPort ကို နာမည်နဲ့ ရေးတာ (named port) က ကိန်းမှားတာ လျှော့ပေးတယ်။ Container port ကို 'http' လို့ နာမည်ပေးပြီး Service က targetPort: http လို့ ညွှန်းရင် app port ပြောင်းရင် တစ်နေရာပဲ ပြင်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အဆင့်လိုက် ပြင်တယ် — (၁) Ingress host rule မှာ domain နှစ်ခုလုံး ထည့်ပြီး www ကနေ redirect လုပ်တယ်။ (၂) Service targetPort ကို named port 'http' (3000) ပြင်တယ်။ (၃) cert-manager ရဲ့ HTTP-01 solver က ဆောက်တဲ့ Ingress ကို app Ingress က မဖုံးအောင် path rule ကို စစ်ပြီး ပြင်တယ်၊ Certificate က Ready ဖြစ်တာ စောင့်ကြည့်တယ်။",
+        "Launch checklist အသစ် ဆောက်တယ် — DNS resolve ဖြစ်လား၊ curl -v နဲ့ status code ဘာရလဲ၊ kubectl get ingress/certificate/endpoints သုံးခု စစ်ပြီးလား၊ HTTPS padlock မြင်ရလား။ နောက် launch တိုင်းမှာ ဒီ checklist ကို သုံးမယ်။",
+        "Monitoring ထည့်တယ် — UptimeRobot လို external check က domain ကို ၅ မိနစ် တစ်ခါ စစ်ပြီး ကျရင် alert ပို့တယ်။ User က အရင် သိတာထက် ကိုယ်က အရင် သိတာ ပိုကောင်းတယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "အဆင့်လိုက် diagnose လုပ်တာရဲ့ တန်ဖိုးက အချိန်ပဲ။ ဒီ incident မှာ ပြဿနာ သုံးခုက အလွှာ သုံးခုမှာ ရှိနေတယ်။ မှန်းပြီး ပြင်ရင် တစ်ခုပြင်ရင်း နောက်တစ်ခု ပျက်နိုင်တယ်။ လမ်းကြောင်းကို အဆင့်ခွဲပြီး တစ်ခုချင်း verify လုပ်တာက စုစုပေါင်း ၂ နာရီအတွင်း အကုန် ပြီးသွားစေတယ်။",
+        "HTTP-01 vs DNS-01 trade-off — HTTP-01 က credential အပို မလိုဘူး၊ ဒါပေမယ့် domain တစ်ခုချင်းစီ အတွက်ပဲ၊ port 80 လိုတယ်။ Subdomain အများကြီး (api, admin, app...) ရှိလာရင် wildcard နဲ့ DNS-01 က စီမံရတာ ပိုလွယ်လာမယ်။ အခုအဆင့်မှာ ရိုးရှင်းတာက မှန်တယ်။",
+        "Let's Encrypt rate limit ကိုလည်း မှတ်ထားပါ — domain တစ်ခုကို တစ်ပတ် certificate ၅၀ အထိပဲ၊ duplicate က ၅ ခုပဲ။ Debug လုပ်ရင်း certificate အကြိမ်ကြိမ် တောင်းမိရင် limit ထိပြီး တစ်ပတ် စောင့်ရနိုင်တယ်။ စမ်းသပ်ချိန်မှာ staging ACME server သုံးပါ။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က launch မလုပ်ခင် end-to-end test မလုပ်ခဲ့တာပဲ။ Pod Running ဆိုတာနဲ့ 'အလုပ်လုပ်ပြီ' လို့ ထင်ခဲ့တယ်။ တကယ်တော့ user ရဲ့ လမ်းကြောင်းက DNS ကနေ container port အထိ အဆင့် ၇ ဆင့် ရှိပြီး တစ်ခုချင်း ပျက်နိုင်တယ်။",
+        "သင်ခန်းစာ — (၁) Status code ကို ဖတ်ပါ၊ 404/502/503 က ဘယ်အလွှာလဲ ပြောပြတယ်။ (၂) အတွင်းကနေ အရင် စမ်း၊ ပြီးမှ အပြင်။ (၃) Certificate က launch နေ့မှ စတောင်းရမယ့် အရာ မဟုတ်ဘူး၊ ရက်အနည်းငယ် ကြိုပြီး ရထားရမယ်။ (၄) Checklist က မှတ်ဉာဏ်ထက် ယုံကြည်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'User ရဲ့ request က ဘယ်အဆင့်တွေကို ဖြတ်သွားလဲ ပုံဆွဲပြ' — လမ်းကြောင်း မဆွဲနိုင်ရင် diagnose လုပ်လို့ မရဘူး။ အဆင့်တိုင်းမှာ စမ်းလို့ ရတဲ့ နည်းလမ်း ရှိရမယ်။",
+        "'Launch မလုပ်ခင် ဘာတွေ စမ်းခဲ့လဲ' — pod Running ကြည့်တာက test မဟုတ်ဘူး။ အပြင်ကနေ domain ကို curl လုပ်ကြည့်တာမှ test ပဲ။",
+        "'Certificate သက်တမ်း ကုန်ရင် ဘာဖြစ်မလဲ၊ ဘယ်သူ သိမလဲ' — cert-manager က အလိုအလျောက် renew လုပ်ပေးပေမယ့် fail ဖြစ်ရင် alert ရှိရမယ်။ Automation ကို စောင့်ကြည့်တဲ့ စနစ်လည်း လိုတယ်။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ learning website နဲ့ VPN subscription frontend တွေက Cloudflare နောက်မှာ ရှိပြီး TLS ကို Cloudflare က ကိုင်ပေးနေတယ် — အဲဒါက ဒီ case ရဲ့ cert-manager အလုပ်ကို provider က လုပ်ပေးနေတာပဲ။ ဒါပေမယ့် origin server ဘက်က certificate သက်တမ်း ကုန်ရင် Cloudflare က 526 error ပြတတ်တာ မှတ်ထားပါ — အလွှာ နှစ်ခု ရှိတယ်။",
+        "Vercel rewrite frontend တွေမှာလည်း 404/502 ခွဲခြားတာက အတူတူပဲ — rewrite rule မကိုက်ရင် 404၊ origin (Singapore VPS) ကျနေရင် 502။ Status code ဖတ်တဲ့ အကျင့်က tool တိုင်းမှာ အသုံးဝင်တယ်။",
+        "School website/domain launch လုပ်ဖြစ်ရင် ဒီ checklist ကို သုံးပါ — DNS, Ingress/host, Service port, endpoint, certificate ဆိုတဲ့ အစဉ်အတိုင်း စစ်ပါ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Ingress Concepts",
+      "question": "Ingress resource နဲ့ Ingress Controller ကွာခြားချက်က?",
+      "options": [
+        "နှစ်ခုလုံး DNS ပဲ",
+        "Ingress က pod၊ Controller က rule",
+        "Ingress က rule စာရွက်၊ Controller က တကယ် traffic ကိုင်တဲ့ pod တွေ",
+        "အတူတူပဲ"
+      ],
+      "answer": 2,
+      "explain": "Controller မရှိရင် Ingress rule ကို ဘယ်သူမှ မဖတ်ဘူး။ k3s မှာ Traefik ပါပြီးသား ဖြစ်တာ ဒါကြောင့် အဆင်ပြေတာ။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Status Codes",
+      "question": "Ingress controller က 404 ပြန်ရင် အများအားဖြင့် ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "Database ကျနေတာ",
+        "Certificate ကုန်နေတာ",
+        "Host/path rule မကိုက်လို့ default backend က ပြန်တာ",
+        "Pod crash ဖြစ်နေတာ"
+      ],
+      "answer": 2,
+      "explain": "404 က rule matching ပြဿနာ။ 502 က backend connection fail၊ 503 က ready endpoint မရှိတာ။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Status Codes",
+      "question": "502 Bad Gateway က ဘာကို ညွှန်းလဲ?",
+      "options": [
+        "Rule မကိုက်တာ",
+        "DNS မရှိတာ",
+        "User က မှားဝင်တာ",
+        "Backend ဆီ ရောက်ပေမယ့် connection fail တာ — port မှား ဒါမှမဟုတ် pod မလက်ခံတာ"
+      ],
+      "answer": 3,
+      "explain": "502 ဆိုရင် Service targetPort နဲ့ app တကယ် listen လုပ်တဲ့ port ကိုက်မကိုက် အရင် စစ်ပါ။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Status Codes",
+      "question": "503 Service Unavailable က Ingress မှာ ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "Service နောက်မှာ ready endpoint မရှိတာ",
+        "Path မှားတာ",
+        "Certificate ပြဿနာ",
+        "DNS ပြဿနာ"
+      ],
+      "answer": 0,
+      "explain": "Endpoint ၀ ဆိုရင် 503 ရတယ်။ kubectl get endpoints နဲ့ စစ်ပြီး pod readiness ကို ကြည့်ပါ။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Host Matching",
+      "question": "Ingress host က www.example.com ပဲ ရေးထားပြီး user က example.com နဲ့ ဝင်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Redirect အလိုအလျောက် ဖြစ်တယ်",
+        "အလိုအလျောက် ကိုက်တယ်",
+        "Rule မကိုက်လို့ 404 ရမယ်",
+        "HTTPS ဖြစ်သွားတယ်"
+      ],
+      "answer": 2,
+      "explain": "Host matching က အတိအကျပဲ။ နှစ်ခုလုံး လိုချင်ရင် rule နှစ်ခု ရေးပြီး တစ်ခုကို redirect လုပ်ရတယ်။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Path Matching",
+      "question": "pathType: Prefix နဲ့ /api လို့ ရေးထားရင် သတိထားရမှာက?",
+      "options": [
+        "HTTPS လိုတယ်",
+        "/apixyz လို path တွေပါ ကိုက်သွားနိုင်တယ်",
+        "/api ပဲ ကိုက်တယ်",
+        "Path က အလုပ်မလုပ်ဘူး"
+      ],
+      "answer": 1,
+      "explain": "Prefix matching က စာလုံး အစပဲ ကြည့်တယ်။ API path တွေမှာ /api/ လို slash နဲ့ ရေးတာ ဒါမှမဟုတ် Exact သုံးတာ စဉ်းစားပါ။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Service Ports",
+      "question": "Service port 80, targetPort 8080, app က 3000 မှာ listen လုပ်နေရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Connection က pod ဆီ ရောက်ပေမယ့် 8080 မှာ ဘယ်သူမှ မရှိလို့ 502 ရမယ်",
+        "အလုပ်လုပ်တယ်",
+        "DNS fail ဖြစ်မယ်",
+        "404 ရမယ်"
+      ],
+      "answer": 0,
+      "explain": "Port သုံးခု (Ingress → Service port → targetPort → container port) အစဉ် ကိုက်ရမယ်။ တစ်ခုမှားရင် 502 ပဲ။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Named Ports",
+      "question": "Named port (targetPort: http) သုံးတာရဲ့ အကျိုးက?",
+      "options": [
+        "App port ပြောင်းရင် container port တစ်နေရာပဲ ပြင်ရပြီး ကိန်းမှားတာ နည်းတယ်",
+        "HTTPS ရတယ်",
+        "မြန်တယ်",
+        "Replica တိုးတယ်"
+      ],
+      "answer": 0,
+      "explain": "နာမည်နဲ့ ညွှန်းတာက ကိန်းတွေ နေရာအများကြီးမှာ ထပ်ရေးရတဲ့ အမှားကို လျှော့ပေးတယ်။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "cert-manager",
+      "question": "cert-manager က ဘာလုပ်ပေးလဲ?",
+      "options": [
+        "Pod scale လုပ်ပေးတယ်",
+        "Certificate တောင်း/renew လုပ်ပြီး Secret အဖြစ် သိမ်းပေးတယ်",
+        "Log သိမ်းပေးတယ်",
+        "DNS ဆောက်ပေးတယ်"
+      ],
+      "answer": 1,
+      "explain": "ACME challenge ဖြေရှင်းပြီး Let's Encrypt ကနေ certificate ယူ၊ သက်တမ်းကုန်ခင် renew လုပ်ပေးတယ်။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "HTTP-01 Challenge",
+      "question": "HTTP-01 challenge အလုပ်လုပ်ဖို့ လိုအပ်ချက်က?",
+      "options": [
+        "DNS API credential",
+        "Wildcard domain",
+        "Domain ရဲ့ port 80 က အပြင်ကနေ ရောက်နိုင်ပြီး challenge path က solver ဆီ ရောက်ရမယ်",
+        "VPN"
+      ],
+      "answer": 2,
+      "explain": "Let's Encrypt က အပြင်ကနေ well-known path ကို လာစစ်တာ။ DNS မှန်၊ port 80 ပွင့်၊ path လမ်းကြောင်း မှန်ရမယ်။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "DNS-01 Challenge",
+      "question": "DNS-01 ကို ရွေးသင့်တဲ့ အခြေအနေက?",
+      "options": [
+        "Domain တစ်ခု ပဲ ရှိတဲ့အခါ",
+        "App နှေးတဲ့အခါ",
+        "Pod များတဲ့အခါ",
+        "Wildcard certificate လိုတဲ့အခါ ဒါမှမဟုတ် port 80 မဖွင့်နိုင်တဲ့အခါ"
+      ],
+      "answer": 3,
+      "explain": "Wildcard က DNS-01 နဲ့ပဲ ရတယ်။ အစားထိုး DNS credential ကို cluster ထဲ လုံခြုံအောင် ထားရတဲ့ တာဝန် ရှိလာတယ်။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Rate Limits",
+      "question": "Let's Encrypt certificate ကို debug လုပ်ရင်း အကြိမ်ကြိမ် တောင်းမိရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Rate limit ထိပြီး တစ်ပတ်လောက် စောင့်ရနိုင်တယ် — စမ်းသပ်ချိန်မှာ staging server သုံးပါ",
+        "Certificate ပိုကောင်းလာတယ်",
+        "ဘာမှ မဖြစ်ဘူး",
+        "Domain ပျောက်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Domain တစ်ခုကို တစ်ပတ် ၅၀၊ duplicate ၅ ခု limit ရှိတယ်။ Staging ACME က limit မရှိဘဲ စမ်းလို့ ရတယ်။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Diagnosis Order",
+      "question": "Ingress ပြဿနာ diagnose လုပ်တဲ့ မှန်တဲ့ နည်းက?",
+      "options": [
+        "Cluster restart လုပ်တာ",
+        "Traffic လမ်းကြောင်း အဆင့်လိုက် (DNS→Controller→Rule→Service→Endpoint→Port) တစ်ခုချင်း verify လုပ်တာ",
+        "Pod အကုန် ဖျက်တာ",
+        "YAML တွေ မှန်းပြီး ပြင်တာ"
+      ],
+      "answer": 1,
+      "explain": "အဆင့်ခွဲပြီး စစ်တာက ပြဿနာ ဘယ်အလွှာမှာ ရှိလဲ တိတိကျကျ ပြောပြတယ်။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Internal Test",
+      "question": "Cluster အတွင်းကနေ Service ကို curl လုပ်တာ အလုပ်လုပ်ပြီး အပြင်က domain က မရရင် ပြဿနာက ဘယ်မှာလဲ?",
+      "options": [
+        "App ထဲမှာ",
+        "Database မှာ",
+        "Ingress/DNS အလွှာမှာ",
+        "Node မှာ"
+      ],
+      "answer": 2,
+      "explain": "အတွင်း အလုပ်လုပ်ရင် app+Service ကောင်းတယ်။ ကျန်တာ Ingress rule, controller, DNS ပဲ။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "IngressClass",
+      "question": "IngressClass မှားရေးထားရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Certificate ရတယ်",
+        "Pod တိုးတယ်",
+        "ဘယ် controller မှ ဒီ Ingress ကို မကိုင်လို့ rule က အလုပ်မလုပ်ဘူး",
+        "ပိုမြန်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Class က controller ရွေးပေးတာ။ Cluster မှာ controller နှစ်ခု ရှိရင် class က အရေးကြီးတယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Namespaces",
+      "question": "Namespace ရဲ့ အဓိက ရည်ရွယ်ချက်က?",
+      "options": [
+        "Disk သက်သာဖို့",
+        "Speed တိုးဖို့",
+        "DNS အတွက်",
+        "Environment/project ခွဲထားပြီး resource quota, permission ကန့်သတ်ဖို့"
+      ],
+      "answer": 3,
+      "explain": "Dev/staging/prod ခွဲတာ၊ team အလိုက် quota ချတာတွေက namespace ရဲ့ အလုပ်ပဲ။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "ResourceQuota",
+      "question": "ResourceQuota က ဘာကာကွယ်ပေးလဲ?",
+      "options": [
+        "Certificate ကုန်တာ",
+        "DNS attack",
+        "Virus",
+        "Namespace တစ်ခုက CPU/RAM အကုန် စားပြီး တခြားသူတွေ မရအောင် ကာကွယ်ပေးတယ်"
+      ],
+      "answer": 3,
+      "explain": "Shared cluster မှာ တစ်ဖွဲ့က resource အကုန် မယူအောင် မျက်နှာကျက် ချပေးတာ။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "TLS Secret",
+      "question": "Ingress TLS section မှာ secretName က ဘာကို ညွှန်းလဲ?",
+      "options": [
+        "Password",
+        "User စာရင်း",
+        "Certificate နဲ့ private key သိမ်းထားတဲ့ Secret ကို",
+        "DNS record"
+      ],
+      "answer": 2,
+      "explain": "cert-manager က အဲဒီ Secret ထဲကို certificate ထည့်ပေးပြီး controller က ဖတ်သုံးတယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Pod တွေ Running ဖြစ်နေရင် user က domain ကနေ ဝင်လို့ ရပြီလို့ ဆိုနိုင်တယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "False။ DNS, Ingress rule, Service port, endpoint, certificate အဆင့်တိုင်း ပျက်နိုင်တယ်။ End-to-end test လိုတယ်။"
+    },
+    {
+      "id": "q20",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "cert-manager က certificate renew လုပ်ပေးနေရင် စောင့်ကြည့်စရာ မလိုတော့ဘူး။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "False။ Renew fail ဖြစ်နိုင်တယ် (DNS ပြောင်း၊ challenge လမ်းပိတ်)။ Alert ထားပြီး သက်တမ်း စောင့်ကြည့်ရမယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Debugging Pods",
+      "question": "Pod က CrashLoopBackOff ဖြစ်နေရင် အစဉ်လိုက် စစ်ရမယ့် command တွေက?",
+      "options": [
+        "get pods → describe pod → logs --previous",
+        "delete pod → apply",
+        "top → describe node",
+        "scale → delete"
+      ],
+      "answer": 0,
+      "explain": "Status မြင်၊ events/reason ဖတ်၊ သေသွားတဲ့ container log ဖတ် — ဒီအစဉ်က အကြောင်းရင်းကို အမြန်ဆုံး ရောက်တယ်။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Launch Practice",
+      "question": "Certificate ကို launch နေ့မှ စတောင်းတာ ဘာကြောင့် အန္တရာယ်ရှိလဲ?",
+      "options": [
+        "Let's Encrypt က နေ့ဘက် မပေးလို့",
+        "Certificate က ဈေးကြီးလို့",
+        "DNS က နှေးလို့",
+        "Challenge fail ဖြစ်ရင် ပြင်ဖို့ အချိန် မရှိဘဲ HTTPS မပါဘဲ launch ရနိုင်လို့"
+      ],
+      "answer": 3,
+      "explain": "Certificate က ရက်အနည်းငယ် ကြိုပြီး ရထားရမယ့် အရာ။ Launch နေ့မှာ မှန်းမထားတဲ့ ပြဿနာ အများကြီး ရှိတတ်တယ်။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "External Monitoring",
+      "question": "UptimeRobot လို external check ရဲ့ တန်ဖိုးက?",
+      "options": [
+        "Speed တိုးတယ်",
+        "Certificate ရတယ်",
+        "Disk သက်သာတယ်",
+        "User မသိခင် ကိုယ်က အရင် သိပြီး ပြင်နိုင်တယ်"
+      ],
+      "answer": 3,
+      "explain": "အပြင်ကနေ စစ်တာက user မြင်ရတဲ့ အတိုင်း မြင်ရတယ်။ Cluster အတွင်း metric က domain/DNS ပြဿနာကို မမြင်နိုင်ဘူး။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Cloudflare Layer",
+      "question": "Cloudflare နောက်က origin certificate သက်တမ်း ကုန်ရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Cloudflare က 526 error ပြနိုင်တယ် — TLS အလွှာ နှစ်ခု ရှိတာ မှတ်ထားရမယ်",
+        "ဘာမှ မဖြစ်ဘူး",
+        "Site ပိုမြန်တယ်",
+        "DNS ပျောက်တယ်"
+      ],
+      "answer": 0,
+      "explain": "User→Cloudflare နဲ့ Cloudflare→origin ဆိုတဲ့ အလွှာ နှစ်ခု ရှိတယ်။ တစ်ခုကောင်းရုံနဲ့ မပြီးဘူး။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "User request တစ်ခု DNS ကနေ container port အထိ ဖြတ်သန်းတဲ့ အဆင့်တွေကို ရေးပြီး အဆင့်တစ်ခုချင်းမှာ ဘယ်လို စမ်းမလဲ ပြောပါ။",
+      "prompt": "Case Week 36 Q1: End-to-end traffic path diagnosis — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "404, 502, 503 သုံးခုကို ခွဲခြားပြီး တစ်ခုချင်းအတွက် ပထမဆုံး စစ်ရမယ့် အရာကို ရှင်းပြပါ။",
+      "prompt": "Case Week 36 Q2: Reading status codes by layer — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "HTTP-01 နဲ့ DNS-01 challenge ကို နှိုင်းယှဉ်ပြီး subdomain အများကြီး ရှိလာရင် ဘယ်ဟာ ရွေးမလဲ အကြောင်းပြပါ။",
+      "prompt": "Case Week 36 Q3: HTTP-01 vs DNS-01 trade-off — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

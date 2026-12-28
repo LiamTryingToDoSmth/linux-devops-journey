@@ -484,3 +484,33 @@ input:focus-visible, textarea:focus-visible {
   /* Very narrow phones: brand mark only, tabs keep full room */
   .brand-text { display: none; }
 }
+
+/* ---------- Case Studies tab ---------- */
+.badge.case-source { background: var(--secondary-tint-2); color: var(--secondary-deep); border: 1px solid var(--secondary); }
+.badge.case-source-famous { background: #fbe7d9; color: var(--accent-deep); border-color: var(--accent); }
+.badge.case-source-harry { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+.case-hero .case-title { margin: 8px 0 4px; font-size: 26px; line-height: 1.35; color: var(--secondary-deep); }
+.case-subtitle { font-size: 17px; font-weight: 700; color: var(--accent-deep); margin: 4px 0; }
+.case-test-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.badge.case-topic { background: var(--secondary-tint-2); color: var(--secondary-deep); margin-left: 0; }
+.open-question { border: 2px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 14px 0; background: var(--bg); }
+.open-question h3 { margin-top: 0; }
+.case-prompt {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--secondary); color: #fff; border-radius: 10px; padding: 12px 14px;
+}
+.case-prompt code { flex: 1; min-width: 220px; font-size: 14px; word-break: break-word; }
+.case-prompt .copy-btn { flex: none; }
+.open-done { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-weight: 700; cursor: pointer; }
+.open-done input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.open-done.checked span { color: var(--muted); text-decoration: line-through; }
+
+@media (max-width: 640px) {
+  /* Four tabs (Dash/Deep/Cases/Library) + brand + search: one line */
+  .topnav a { padding: 5px 6px; font-size: 12.5px; }
+  .case-hero .case-title { font-size: 22px; }
+}
+@media (max-width: 560px) {
+  /* Brand text gives way so the four tabs never wrap */
+  .brand-text { display: none; }
+}

@@ -1,0 +1,444 @@
+{
+  "week": 33,
+  "title": "Five Containers, One VPS, and a Full Kubernetes Cluster",
+  "subtitle": "App ငါးလုံးပဲ ရှိတာကို Kubernetes အပြည့်တင်လိုက်တာ — ပြဿနာဖြေရှင်းတာလား၊ ပြဿနာအသစ် ဝယ်တာလား?",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario (reference: k3s requirements; Harry Yan on Kubernetes principles)",
+  "sourceUrl": "https://docs.k3s.io/installation/requirements",
+  "complexity": "Medium",
+  "summary": "အဖွဲ့ငယ်တစ်ခုက container ၅ လုံးပဲ ရှိတဲ့ app ကို VPS တစ်လုံးပေါ်မှာ kubeadm နဲ့ Kubernetes အပြည့် တင်လိုက်ပြီး RAM ကုန်၊ upgrade ခက်၊ debug ခက်တဲ့ ဒုက္ခတွေ ရလာတယ်။ ဒီ case က orchestration ဆိုတဲ့ principle ကို နားလည်ပြီး Docker Compose၊ k3s၊ full Kubernetes သုံးခုကို ကိန်းဂဏန်းနဲ့ ချိန်တွယ် ရွေးချယ်ပုံကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Yangon က startup အသေးတစ်ခုမှာ developer ၃ ယောက်ပဲ ရှိတယ်။ သူတို့ app က container ၅ လုံးပဲ — web frontend၊ API၊ Postgres၊ Redis နဲ့ background worker တစ်လုံး။ User က တစ်နေ့ကို ထောင်ဂဏန်းပဲ ရှိပြီး traffic က တစ်စက္ကန့်ကို request အနည်းငယ်သာ။ အရင်က Docker Compose နဲ့ VPS တစ်လုံး (2 vCPU, 4 GB RAM, တစ်လ $12) ပေါ်မှာ အေးအေးဆေးဆေး run နေခဲ့တယ်။",
+        "တစ်နေ့မှာ team lead က conference talk တစ်ခုကြည့်ပြီး 'ကျွန်တော်တို့ cloud native ဖြစ်ရမယ်' ဆိုပြီး kubeadm နဲ့ Kubernetes အပြည့် တင်ဖို့ ဆုံးဖြတ်လိုက်တယ်။ Node တစ်လုံးတည်းပေါ်မှာ control plane (API server, etcd, scheduler, controller manager) ရော worker workload ရော အတူတူ run ရတယ်။ နှစ်ပတ်အတွင်း deploy လုပ်ရတာ Compose တုန်းကထက် သုံးဆ ကြာလာပြီး၊ RAM မလောက်လို့ pod တွေ OOMKilled ဖြစ်လာတယ်။",
+        "ပြဿနာက Kubernetes မကောင်းတာ မဟုတ်ဘူး။ Kubernetes က Google ရဲ့ Borg/Omega လို container သိန်းချီ run တဲ့ fleet ကြီးတွေရဲ့ ပြဿနာကို ဖြေရှင်းဖို့ မွေးလာတာ။ Harry Yan ရဲ့ အမြင်အတိုင်း tool ကို မချစ်နဲ့၊ principle ကို နားလည်ပါ — orchestration ဆိုတာ desired state ကို ကြေညာပြီး system က လက်ရှိအခြေအနေကို အဲဒီအတိုင်း အမြဲ ညှိပေးနေတဲ့ reconciliation loop ပဲ။ အဲဒီ loop ရဲ့ တန်ဖိုးက ကိုယ့်ပြဿနာအရွယ်အစားနဲ့ ကိုက်မှ ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "Week 1 — Compose ကနေ kubeadm cluster ကို migrate လုပ်ဖို့ ဆုံးဖြတ်၊ YAML file ၁၄ ခု ရေးရ (Deployment, Service, Ingress, ConfigMap, Secret အစုံပဲ)။",
+        "Day 3 — Control plane က RAM 1.5–2 GB ခန့် စားနေတာ သတိထားမိ။ App အတွက် ကျန်တာ 2 GB ပဲ။ Postgres pod က OOMKilled စဖြစ်။",
+        "Day 5 — ပထမဆုံး deploy: image tag ပြင်တာ မှားပြီး pod တွေ ImagePullBackOff။ Compose တုန်းက ၂ မိနစ် ကြာတဲ့ deploy က ၄၅ မိနစ် ဖြစ်သွား။",
+        "Day 9 — Node တစ်လုံးတည်းမို့ node restart လုပ်တိုင်း site တစ်ခုလုံး ကျ။ 'Self-healing' ဆိုတာ node အများကြီး ရှိမှပဲ အဓိပ္ပာယ်ရှိတာ သိလာ။",
+        "Day 14 — Team က ပြန်ထိုင်ပြီး ကိန်းဂဏန်းနဲ့ ချိန်တွယ်ဖို့ ဆုံးဖြတ် — ဒီ case ရဲ့ အဓိက အလုပ်ပဲ။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ပထမဆုံး မေးရမယ့် မေးခွန်းက 'Kubernetes သုံးသင့်လား' မဟုတ်ဘူး၊ 'ငါတို့မှာ ဘယ်ပြဿနာ ရှိလဲ' ပဲ။ Orchestration က ဖြေရှင်းပေးတဲ့ ပြဿနာတွေက — machine အများကြီးပေါ်မှာ container တွေ နေရာချတာ (scheduling)၊ သေသွားရင် အလိုအလျောက် အစားထိုးတာ (self-healing)၊ traffic တက်ရင် replica တိုးတာ (scaling)၊ version အသစ်ကို downtime မရှိ လဲတာ (rolling update)။ ဒီထဲက ဘယ်နှစ်ခု ကိုယ့်မှာ တကယ် ရှိနေလဲ စာရင်းချရေးပါ။",
+        "ဒုတိယက ကုန်ကျစရိတ်ကို ကိန်းနဲ့ တွက်ပါ — RAM overhead ဘယ်လောက်လဲ၊ လူအချိန် တစ်ပတ် ဘယ်နှစ်နာရီ ကုန်လဲ၊ သင်ယူရမယ့် concept ဘယ်နှစ်ခု ရှိလဲ။ 'There is no magic' — Kubernetes ရဲ့ အလိုအလျောက် လုပ်ပေးမှုတိုင်းရဲ့ နောက်ကွယ်မှာ run နေတဲ့ process တွေ၊ စားနေတဲ့ resource တွေ ရှိတယ်။",
+        "တတိယက အနာဂတ်ကို ခန့်မှန်းပါ — ၆ လနေရင် container ဘယ်နှစ်လုံး၊ node ဘယ်နှစ်လုံး ဖြစ်လာမလဲ။ ဒီနေ့ မလိုသေးပေမယ့် မကြာခင် လိုလာမယ့် ပြဿနာအတွက် ကြိုဆောက်တာနဲ့၊ ဘယ်တော့မှ မလာမယ့် scale အတွက် ဆောက်တာ မတူဘူး။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Kubernetes architecture ကို အရင် နားလည်ပါ — control plane က 'ဦးနှောက်' (API server က တံခါး၊ etcd က မှတ်ဉာဏ်/state store၊ scheduler က ဘယ် pod ဘယ် node ပေါ် တင်မလဲ ဆုံးဖြတ်၊ controller manager က desired state နဲ့ actual state ကွာရင် ညှိပေး)၊ worker node ပေါ်မှာ kubelet က pod တွေ တကယ် run ပေး။ Declarative thinking ဆိုတာ 'ဒီ command ကို run ပါ' လို့ မပြောဘဲ 'replica ၃ ခု ရှိရမယ်' လို့ ကြေညာတာပဲ — ဒီ principle က Terraform မှာရော GitOps မှာရော ပြန်တွေ့ရမယ်။",
+        "k3s က ဘာကွာလဲ လေ့လာပါ — k3s က Kubernetes အစစ်ပဲ (CNCF conformant, kubectl/Helm အကုန် အလုပ်လုပ်)၊ ဒါပေမယ့် single binary (~100 MB အောက်) အဖြစ် ထုပ်ပိုးထားပြီး single-node မှာ etcd အစား SQLite သုံးလို့ ပေါ့တယ်။ Official minimum က server node 2 cores/2 GB RAM၊ agent node 1 core/512 MB။ Traefik ingress, CoreDNS, local-path storage တွေ ပါပြီးသား။",
+        "Docker Compose က ဘာလုပ်ပေးနိုင်လဲ ပြန်ကြည့်ပါ — restart policy, healthcheck, volume, network, env file။ Node တစ်လုံးတည်း အတွက်ဆို Compose က orchestration ပြဿနာရဲ့ အများစုကို ဖြေရှင်းပြီးသား ဖြစ်နေတတ်တယ်။ မဖြေရှင်းနိုင်တာက multi-node scheduling, rolling update အပြည့်, autoscaling တို့ပဲ။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A — Docker Compose ဆက်သုံး: overhead သုညနီးပါး (Docker daemon ပဲ)၊ deploy က 'git pull && docker compose up -d' တစ်ကြောင်း၊ team က ကျွမ်းပြီးသား။ အားနည်းချက် — node တစ်လုံးတည်း SPOF (single point of failure)၊ scaling က manual၊ zero-downtime deploy က ကိုယ်တိုင် စီစဉ်ရ။",
+        "Option B — k3s single node: Kubernetes API အပြည့်ရပြီး overhead က kubeadm ထက် နည်းတယ်၊ နောက်ပိုင်း node ထပ်တိုးချင်ရင် agent join လုပ်ရုံပဲ၊ သင်ယူထားတဲ့ skill က transfer ဖြစ်တယ်။ အားနည်းချက် — node တစ်လုံးတည်းမှာတော့ self-healing က အတုပဲ (node သေရင် အကုန်သေ)၊ YAML complexity က Compose ထက် ပိုများနေတုန်း။",
+        "Option C — kubeadm full Kubernetes ဒါမှမဟုတ် managed (EKS/GKE): HA control plane, autoscaling အပြည့် ရတယ်။ ဒါပေမယ့် EKS ဆိုရင် control plane တစ်ခုတည်းက တစ်လ ~$73 (node ဖိုး မပါသေး) — လက်ရှိ VPS ဖိုး $12 ရဲ့ ၆ ဆ။ Team ၃ ယောက်ရဲ့ အချိန်ကို product အစား cluster ထိန်းသိမ်းမှုမှာ သုံးရမယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Team က Option B ကို ရွေးလိုက်တယ် — ဒါပေမယ့် အကြောင်းပြချက်က 'Kubernetes က ခေတ်မီလို့' မဟုတ်ဘူး။ သူတို့ရဲ့ roadmap မှာ ၆ လအတွင်း service ၅ ခုကနေ ၁၂ ခုလောက် ဖြစ်လာဖို့ ရှိပြီး၊ developer အသစ် နှစ်ယောက် ဝင်လာမှာမို့ declarative YAML + Git ကနေ deploy လုပ်တဲ့ workflow က တန်ဖိုး ရှိလာမယ်။ အဲဒီအချိန်ကျရင် Compose ကနေ migrate လုပ်ရတာ အခုထက် ပိုခက်မယ်။",
+        "ဒါပေမယ့် VPS ကို 4 GB ကနေ 8 GB RAM ($12 → $24/လ) တိုးလိုက်တယ် — control plane overhead ကို ရိုးရိုးသားသား ပေးဆပ်လိုက်တာ။ Production ကို k3s ပေါ် တင်ပြီး၊ Compose file တွေကိုတော့ backup plan အဖြစ် တစ်လ ဆက်ထားတယ်။ Upgrade, backup (SQLite file + volume snapshot) procedure ကို စာရွက်ပေါ် ရေးပြီး စမ်းပြီးမှ 'ပြီးပြီ' လို့ သတ်မှတ်တယ်။",
+        "အရေးကြီးဆုံးက ဆုံးဖြတ်ချက် မှတ်တမ်း (decision record) ရေးထားတာပဲ — ဘာကြောင့် ရွေးတယ်၊ ဘယ် condition ရောက်ရင် ပြန်သုံးသပ်မယ် (ဥပမာ node ၃ လုံး ကျော်လာရင် HA etcd စဉ်းစား၊ user တစ်သိန်း ကျော်ရင် managed စဉ်းစား) ဆိုတာ ပါဝင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းဂဏန်းနဲ့ ကြည့်ရအောင်။ Compose: $12/လ၊ overhead ~0၊ deploy ၂ မိနစ်။ kubeadm single node: $12/လ ဒါပေမယ့် RAM 4 GB ရဲ့ ထက်ဝက်နီးပါး control plane စား၊ app အတွက် မလောက်၊ OOMKilled နဲ့ downtime။ k3s + 8 GB VPS: $24/လ၊ overhead နည်းပြီး app အတွက် နေရာ လုံလောက်။ EKS: control plane $73 + node အနည်းဆုံး ၂ လုံး ~$60 + load balancer ~$18 = ~$150/လ — လက်ရှိ ကုန်ကျစရိတ်ရဲ့ ၁၂ ဆ ကျော်၊ ရလာတဲ့ HA က user ထောင်ဂဏန်းအတွက် မတန်သေး။",
+        "Failure mode တွေကိုလည်း ရိုးသားရမယ် — single node k3s မှာ node သေရင် site ကျတာပဲ၊ Compose နဲ့ အတူတူပဲ။ Kubernetes တင်လိုက်ရုံနဲ့ reliability တက်မလာဘူး၊ node အများကြီး + replica အများကြီး + probe မှန်မှန်ကန်ကန် ရှိမှ တက်လာတာ။ ဒါကို team က လက်ခံပြီး backup/restore ကို မြန်အောင် လုပ်တာက အခုအဆင့်မှာ ပိုတန်ဖိုးရှိတယ်လို့ ဆုံးဖြတ်တယ်။",
+        "Trade-off ရဲ့ အနှစ်က ဒါပဲ — complexity က အလကား မရဘူး၊ လူအချိန်နဲ့ ပေးရတယ်။ Team ၃ ယောက်မှာ တစ်ပတ် နာရီ ၁၂၀ ပဲ ရှိတယ်။ Cluster ထိန်းသိမ်းမှုကို တစ်ပတ် ၅ နာရီ သုံးရင် product feature တစ်ခု နောက်ကျမယ်။ Harry ရဲ့ 'smallest solution that fits the scale' ဆိုတာ ဒါပဲ — ဒါပေမယ့် scale ကြီးလာမယ့် လမ်းကြောင်း ရှင်းနေရင် တစ်ဆင့် ကြိုတက်ထားတာလည်း မှန်နိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က tool ရွေးမှားတာ မဟုတ်ဘူး၊ ပြဿနာကို မတိုင်းတာဘဲ ဖြေရှင်းချက် အရင် ရွေးလိုက်တာပဲ။ Conference talk ထဲက company က container သောင်းချီ run နေတာ၊ ကိုယ့်မှာက ၅ လုံး။ Scale မတူရင် ဖြေရှင်းချက် မတူဘူး။",
+        "သင်ခန်းစာ ၁ — Principle ကို နားလည်ရင် tool က configuration ဖြစ်သွားတယ်။ Reconciliation loop, declarative state, scheduling ဆိုတဲ့ concept တွေ သိရင် Compose ကနေ k3s၊ k3s ကနေ EKS ပြောင်းတာ မခက်ဘူး။ သင်ခန်းစာ ၂ — Overhead ကို ကိန်းနဲ့ တိုင်းပါ၊ ခံစားချက်နဲ့ မဆုံးဖြတ်နဲ့။ သင်ခန်းစာ ၃ — 'Self-healing' လို marketing စကားလုံးတွေရဲ့ နောက်ကွယ်က mechanism ကို မေးပါ — ဘယ်သူက ဘယ်သူ့ကို ပြန်ထူပေးတာလဲ၊ အဲဒီသူ သေရင် ဘာဖြစ်မလဲ။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်းတို့ ပြဿနာက ဘာလဲ၊ ကိန်းနဲ့ ပြောပြ' — container ဘယ်နှစ်လုံး၊ node ဘယ်နှစ်လုံး၊ deploy တစ်ပတ် ဘယ်နှစ်ခါ၊ downtime တစ်မိနစ် ကုန်ကျစရိတ် ဘယ်လောက်လဲ။ ကိန်းမရှိရင် ဆုံးဖြတ်ချက် မဟုတ်ဘူး၊ ဖက်ရှင် ဖြစ်သွားတယ်။",
+        "'Kubernetes မရှိရင် ဘာဖြစ်မလဲ' — အဆိုးဆုံး scenario ကို ရေးကြည့်ပါ။ Node သေရင် ဘယ်လောက် ကြာကြာ ကျမလဲ၊ user ဘယ်နှစ်ယောက် ထိမလဲ။ အဲဒီ ဆုံးရှုံးမှုက တစ်လ $138 အပိုပေးရတာနဲ့ တန်ရဲ့လား။",
+        "'ဒီ complexity ကို ဘယ်သူ ထိန်းသိမ်းမှာလဲ' — tool ကို တင်တဲ့သူက ထွက်သွားရင် ကျန်တဲ့သူ နားလည်ရဲ့လား။ Bus factor က architecture decision ရဲ့ အစိတ်အပိုင်းပဲ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ Safe Route VPN က ဒီ case နဲ့ တိုက်ရိုက် ဆိုင်တယ် — Singapore VPS တစ်လုံးပေါ်မှာ 3x-ui/Xray panel နဲ့ subscription service run နေတာ container အနည်းငယ်ပဲ။ အဲဒါကို Kubernetes တင်လိုက်ရင် ရလာမှာက overhead နဲ့ complexity ပဲ၊ user တွေအတွက် မြန်လာမှာ မဟုတ်ဘူး — VPN မှာ latency က product ပဲ၊ hop တိုင်းက ကုန်ကျစရိတ်ပဲ။",
+        "ဒါပေမယ့် k3s ကို lab VPS မှာ သင်ယူဖို့ တင်တာက တခြားကိစ္စ — skill အတွက် ရင်းနှီးမြှုပ်နှံမှု။ Production နဲ့ learning ကို ခွဲထားပါ။ နောင်တစ်ချိန် VPN node တွေ နိုင်ငံအများကြီးမှာ ပျံ့လာပြီး node ဆယ်ဂဏန်း ဖြစ်လာရင် အဲဒီအခါကျမှ orchestration က တကယ့် ပြဿနာ ဖြစ်လာမယ် — အဲဒီအချိန်မှာ ဒီအပတ်က သင်ထားတဲ့ principle တွေက အလုပ်ဖြစ်လာမယ်။",
+        "School admin system တွေမှာလည်း အလားတူပဲ — Apps Script + Sheets နဲ့ အလုပ်ဖြစ်နေရင် အဲဒါက မှန်တဲ့ scale ပဲ။ Tool အသစ် သင်ချင်တာနဲ့ production ကို ပြန်ဆောက်တာ မရောပါနဲ့။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Orchestration Principle",
+      "question": "Kubernetes ရဲ့ အဓိက principle က ဘာလဲ?",
+      "options": [
+        "Code ကို compile လုပ်ပေးတာ",
+        "VM တွေ အလိုအလျောက် ဆောက်ပေးတာ",
+        "Container တွေ မြန်မြန် run ပေးတာ",
+        "Desired state ကို ကြေညာထားပြီး system က actual state ကို အမြဲ ညှိပေးနေတဲ့ reconciliation loop"
+      ],
+      "answer": 3,
+      "explain": "Declarative desired state + reconciliation က Kubernetes ရဲ့ နှလုံးသားပဲ။ မြန်တာ၊ VM ဆောက်တာ၊ compile လုပ်တာတွေက သူ့အလုပ် မဟုတ်ဘူး။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Control Plane",
+      "question": "etcd ရဲ့ အလုပ်က ဘာလဲ?",
+      "options": [
+        "Cluster ရဲ့ state အားလုံးကို သိမ်းတဲ့ key-value store",
+        "Pod တွေ run ပေးတာ",
+        "Image တွေ build လုပ်တာ",
+        "Traffic route လုပ်ပေးတာ"
+      ],
+      "answer": 0,
+      "explain": "etcd က cluster state ရဲ့ source of truth ပဲ။ Pod run တာ kubelet၊ traffic က kube-proxy/CNI ရဲ့ အလုပ်။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Control Plane",
+      "question": "Scheduler က ဘာဆုံးဖြတ်တာလဲ?",
+      "options": [
+        "Pod အသစ်ကို ဘယ် node ပေါ် တင်မလဲ",
+        "Image tag ဘာသုံးမလဲ",
+        "Pod ဘယ်နှစ်ခု ရှိရမလဲ",
+        "User traffic ဘယ်သွားမလဲ"
+      ],
+      "answer": 0,
+      "explain": "Scheduler က resource request, affinity စတာတွေ ကြည့်ပြီး pod ကို node ချပေးတယ်။ Replica အရေအတွက်က Deployment/controller ရဲ့ အလုပ်။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "k3s",
+      "question": "k3s နဲ့ full Kubernetes ရဲ့ အဓိက ကွာခြားချက်က ဘာလဲ?",
+      "options": [
+        "k3s က Kubernetes API မသုံးဘူး",
+        "k3s မှာ pod run လို့ မရဘူး",
+        "k3s က Windows မှာပဲ run တယ်",
+        "k3s က single binary ဖြစ်ပြီး single-node မှာ etcd အစား SQLite သုံးလို့ ပေါ့တယ်၊ ဒါပေမယ့် API က အတူတူပဲ"
+      ],
+      "answer": 3,
+      "explain": "k3s က CNCF-conformant Kubernetes အစစ်ပဲ၊ ထုပ်ပိုးပုံနဲ့ datastore ရွေးချယ်မှုပဲ ကွာတယ်။ kubectl/Helm အကုန် အလုပ်လုပ်တယ်။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "k3s",
+      "question": "k3s server node ရဲ့ official minimum RAM က ဘယ်လောက်လဲ?",
+      "options": [
+        "512 MB",
+        "8 GB",
+        "2 GB",
+        "16 GB"
+      ],
+      "answer": 2,
+      "explain": "Server node က 2 cores/2 GB၊ agent node က 1 core/512 MB။ 512 MB က agent အတွက် ဖြစ်လို့ ရောမသွားနဲ့။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Scale Decision",
+      "question": "Container ၅ လုံး၊ node ၁ လုံး၊ user ထောင်ဂဏန်း ရှိတဲ့ app အတွက် အများအားဖြင့် အသင့်တော်ဆုံး ရွေးချယ်မှုက?",
+      "options": [
+        "EKS multi-AZ cluster",
+        "Service mesh ပါ ထည့်တဲ့ full platform",
+        "Docker Compose ဒါမှမဟုတ် k3s single node — ပြဿနာအရွယ်နဲ့ ကိုက်တာ",
+        "kubeadm HA cluster ၃ node"
+      ],
+      "answer": 2,
+      "explain": "Scale သေးရင် smallest solution က မှန်တယ်။ HA cluster နဲ့ mesh က ဒီ scale မှာ overhead ပဲ ပေးပြီး တန်ဖိုး မပေးဘူး။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Cost Estimation",
+      "question": "EKS control plane က တစ်နာရီ $0.10 ဆိုရင် တစ်လ (730 နာရီ) ဘယ်လောက် ကုန်မလဲ?",
+      "options": [
+        "$7.30",
+        "$10",
+        "$73",
+        "$730"
+      ],
+      "answer": 2,
+      "explain": "0.10 × 730 = $73။ ဒါက node ဖိုး၊ load balancer ဖိုး မပါသေးတဲ့ control plane တစ်ခုတည်းရဲ့ ဖိုးပဲ။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Self-Healing",
+      "question": "Node တစ်လုံးတည်း ရှိတဲ့ cluster မှာ 'self-healing' က ဘာကြောင့် အကန့်အသတ် ရှိတာလဲ?",
+      "options": [
+        "Pod သေရင် ပြန်ထူနိုင်ပေမယ့် node ကိုယ်တိုင် သေရင် တင်စရာ နေရာ မရှိလို့",
+        "RAM မလောက်လို့",
+        "Kubernetes က restart မလုပ်တတ်လို့",
+        "DNS မရှိလို့"
+      ],
+      "answer": 0,
+      "explain": "Self-healing က pod အဆင့်မှာ အလုပ်လုပ်တယ်၊ ဒါပေမယ့် node တစ်ခုတည်းက SPOF ဖြစ်နေတုန်းပဲ။ Node အများကြီး ရှိမှ တကယ် အဓိပ္ပာယ် ရှိတယ်။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Overhead",
+      "question": "4 GB RAM VPS မှာ kubeadm control plane က ~2 GB စားရင် app အတွက် ဘာဖြစ်မလဲ?",
+      "options": [
+        "App ပိုမြန်လာမယ်",
+        "Disk ပိုရလာမယ်",
+        "ကျန်တဲ့ RAM နည်းလို့ pod တွေ OOMKilled ဖြစ်နိုင်တယ်",
+        "ဘာမှ မဖြစ်ဘူး"
+      ],
+      "answer": 2,
+      "explain": "Overhead က အလကား မဟုတ်ဘူး — control plane စားတဲ့ RAM က app မရတဲ့ RAM ပဲ။ ဒါကြောင့် ကိန်းနဲ့ တွက်ရတာ။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Declarative Thinking",
+      "question": "Declarative ဆိုတာ ဘာကို ဆိုလိုတာလဲ?",
+      "options": [
+        "Script ရေးတာ",
+        "GUI သုံးတာ",
+        "Command တွေ အစဉ်လိုက် ရိုက်တာ",
+        "'Replica ၃ ခု ရှိရမယ်' လို့ လိုချင်တဲ့ အခြေအနေကို ကြေညာတာ"
+      ],
+      "answer": 3,
+      "explain": "Imperative က 'ဒါလုပ်၊ ပြီးရင် ဒါလုပ်'၊ declarative က 'ဒီအခြေအနေ ဖြစ်ရမယ်'။ Kubernetes, Terraform, GitOps အားလုံး ဒီ principle ပဲ။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Compose vs Kubernetes",
+      "question": "Docker Compose က မဖြေရှင်းနိုင်တဲ့ ပြဿနာက ဘယ်ဟာလဲ?",
+      "options": [
+        "Machine အများကြီးပေါ်မှာ pod တွေ schedule လုပ်တာ",
+        "Env variable ပေးတာ",
+        "Container restart policy",
+        "Volume mount လုပ်တာ"
+      ],
+      "answer": 0,
+      "explain": "Compose က single-host tool ပဲ။ Restart, volume, env အကုန် ရတယ်၊ multi-node scheduling ပဲ မရတာ။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "History",
+      "question": "Kubernetes ရဲ့ မူလအစက ဘယ်ကလဲ?",
+      "options": [
+        "Microsoft Azure ကနေ",
+        "Google ရဲ့ Borg/Omega fleet management system တွေရဲ့ အတွေ့အကြုံကနေ",
+        "Linux kernel ထဲက",
+        "Docker company က စတာ"
+      ],
+      "answer": 1,
+      "explain": "Borg/Omega က container သိန်းချီ စီမံတဲ့ ပြဿနာအတွက် မွေးလာတာ။ ဒါကြောင့် Kubernetes ရဲ့ design က fleet scale ကို ဦးတည်နေတာ။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Trade-off",
+      "question": "Team ၃ ယောက်က cluster ထိန်းသိမ်းမှုကို တစ်ပတ် ၅ နာရီ သုံးရရင် တကယ့် ကုန်ကျစရိတ်က ဘာလဲ?",
+      "options": [
+        "Product feature တွေ နောက်ကျတာ — opportunity cost",
+        "လျှပ်စစ်ဖိုး",
+        "ဘာမှ မကုန်ဘူး",
+        "VPS ဖိုး တက်တာ"
+      ],
+      "answer": 0,
+      "explain": "လူအချိန်က အရှားဆုံး resource ပဲ။ Complexity တိုင်းက အချိန်နဲ့ ပေးရတယ်။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "kubectl Basics",
+      "question": "Pod တွေ ဘာဖြစ်နေလဲ အသေးစိတ် ကြည့်ချင်ရင် ပထမဆုံး command က?",
+      "options": [
+        "kubectl apply -f .",
+        "kubectl scale",
+        "kubectl describe pod <name>",
+        "kubectl delete pod"
+      ],
+      "answer": 2,
+      "explain": "describe က events, state, reason တွေ ပြတယ်။ Delete/scale/apply က ပြဿနာ မသိသေးဘဲ လုပ်ရမယ့် အရာ မဟုတ်ဘူး။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Decision Making",
+      "question": "Tool ရွေးခါနီး အရင်ဆုံး မေးရမယ့် မေးခွန်းက?",
+      "options": [
+        "Conference မှာ ဘာပြောသွားလဲ",
+        "ဘယ် tool က ခေတ်အစားဆုံးလဲ",
+        "Competitor ဘာသုံးလဲ",
+        "ငါတို့မှာ ဘယ်ပြဿနာ ရှိလဲ၊ ကိန်းနဲ့ ဘယ်လောက်ကြီးလဲ"
+      ],
+      "answer": 3,
+      "explain": "ပြဿနာကို အရင် တိုင်းပါ၊ ပြီးမှ ဖြေရှင်းချက် ရွေးပါ။ ပြောင်းပြန် လုပ်ရင် over-engineering ဖြစ်တယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "k3s Components",
+      "question": "k3s မှာ ပါပြီးသား component က ဘယ်ဟာလဲ?",
+      "options": [
+        "Oracle database",
+        "Photoshop",
+        "Windows GUI",
+        "Traefik ingress နဲ့ CoreDNS"
+      ],
+      "answer": 3,
+      "explain": "k3s က Traefik, CoreDNS, Flannel CNI, local-path provisioner တွေ bundle လုပ်ထားလို့ single node မှာ ချက်ချင်း သုံးလို့ ရတယ်။"
+    },
+    {
+      "id": "q17",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Kubernetes တင်လိုက်ရုံနဲ့ app က အလိုအလျောက် reliable ဖြစ်သွားတယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "False။ Reliability က node အများကြီး၊ replica၊ probe မှန်တာ၊ backup စတာတွေ ပေါင်းမှ ရတာ။ Tool တင်ရုံနဲ့ မရဘူး — there is no magic။"
+    },
+    {
+      "id": "q18",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "k3s မှာ သင်ထားတဲ့ Kubernetes skill က EKS/GKE မှာ ပြန်သုံးလို့ ရတယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explain": "True။ API နဲ့ concept တွေ အတူတူပဲမို့ skill transfer ဖြစ်တယ်။ ဒါက k3s ရွေးရတဲ့ အကြောင်းရင်းတစ်ခု။"
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Cost Estimation",
+      "question": "VPS $12/လ ကနေ EKS ~$150/လ ကို ပြောင်းရင် ကုန်ကျစရိတ် ဘယ်နှစ်ဆ တက်သွားမလဲ?",
+      "options": [
+        "၆ ဆ",
+        "၁၂ ဆ ကျော်",
+        "အတူတူပဲ",
+        "၂ ဆ"
+      ],
+      "answer": 1,
+      "explain": "150 ÷ 12 = 12.5 ဆ။ ရလာတဲ့ HA က လက်ရှိ scale နဲ့ တန်ရဲ့လား မေးရမယ်။"
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Failure Modes",
+      "question": "Single-node cluster မှာ node ကို OS upgrade အတွက် restart လုပ်ရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Pod တွေ မြန်လာမယ်",
+        "ဘာမှ မဖြစ်ဘူး",
+        "Traffic က တခြား node ကို အလိုအလျောက် သွားမယ်",
+        "Site တစ်ခုလုံး ခဏ ကျမယ် — တခြား node မရှိလို့"
+      ],
+      "answer": 3,
+      "explain": "Node တစ်လုံးတည်းမှာ maintenance = downtime ပဲ။ ဒါကို လက်ခံပြီး အချိန်ရွေး လုပ်တာ ဒါမှမဟုတ် node တိုးတာ တစ်ခုခု ရွေးရမယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Principles Over Tools",
+      "question": "Harry ရဲ့ 'principles over tools' ဆိုတာ လက်တွေ့မှာ ဘာလဲ?",
+      "options": [
+        "Reconciliation, declarative state လို concept တွေ နားလည်ရင် tool အသစ်က configuration ပဲ ဖြစ်သွားတာ",
+        "Tool တစ်ခုတည်းကိုပဲ တစ်သက်လုံး သုံးတာ",
+        "Tool လုံးဝ မသုံးတာ",
+        "Tool အသစ်တိုင်း လိုက်သင်တာ"
+      ],
+      "answer": 0,
+      "explain": "Concept နားလည်ရင် Istio/Linkerd, k3s/EKS ပြောင်းတာ မခက်ဘူး။ Tool ကို ချစ်တာက အန္တရာယ်ပဲ။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "When Kubernetes Pays",
+      "question": "Kubernetes က တကယ် တန်ဖိုး စပေးလာတဲ့ အခြေအနေက?",
+      "options": [
+        "Service/node များလာပြီး scheduling, rolling update, scaling ကို လက်နဲ့ မနိုင်တော့တဲ့အခါ",
+        "Container ၂ လုံး ရှိတဲ့အခါ",
+        "Developer တစ်ယောက်တည်း ရှိတဲ့အခါ",
+        "Website အသစ် စဖွင့်တဲ့အခါ"
+      ],
+      "answer": 0,
+      "explain": "Orchestration ပြဿနာ တကယ် ပေါ်လာမှ orchestrator က တန်တယ်။ မပေါ်သေးရင် overhead ပဲ။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Lab vs Production",
+      "question": "Learning အတွက် k3s တင်တာနဲ့ production ကို migrate လုပ်တာ ဘာကွာလဲ?",
+      "options": [
+        "Production က စမ်းသပ်ဖို့ နေရာ",
+        "Lab က skill ရင်းနှီးမြှုပ်နှံမှု၊ production က user ထိခိုက်နိုင်တဲ့ ဆုံးဖြတ်ချက် — ခွဲထားရမယ်",
+        "Lab က ပိုအရေးကြီးတယ်",
+        "အတူတူပဲ"
+      ],
+      "answer": 1,
+      "explain": "သင်ယူချင်တာနဲ့ production ပြန်ဆောက်တာ မရောပါနဲ့။ Lab မှာ ကြိုက်သလောက် စမ်း၊ production ကို ကိန်းနဲ့ ဆုံးဖြတ်။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Decision Record",
+      "question": "Decision record ရေးထားခြင်းရဲ့ တန်ဖိုးက?",
+      "options": [
+        "Manager ကို ပြဖို့ သက်သက်",
+        "ဘာကြောင့် ရွေးတယ်၊ ဘယ် condition မှာ ပြန်သုံးသပ်မယ် ဆိုတာ နောင်လူတွေ သိဖို့",
+        "အချိန် ဖြုန်းဖို့",
+        "စာရွက်စာတမ်း များဖို့"
+      ],
+      "answer": 1,
+      "explain": "Condition ပါတဲ့ ဆုံးဖြတ်ချက်က အနာဂတ်မှာ ပြန်သုံးသပ်ဖို့ trigger ပေးတယ်။ မဟုတ်ရင် ဆုံးဖြတ်ချက်က အလေ့အထ ဖြစ်သွားတယ်။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "Container ၅ လုံး၊ node ၁ လုံး ရှိတဲ့ ကိုယ့် VPN service ကို Kubernetes တင်သင့်လား ဆိုတာ ကိန်းဂဏန်း (RAM overhead, ကုန်ကျစရိတ်, လူအချိန်) နဲ့ ချိန်တွယ်ပြီး ရှင်းပြပါ။",
+      "prompt": "Case Week 33 Q1: Compose vs k3s decision with numbers — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Service ဘယ်နှစ်ခု၊ node ဘယ်နှစ်လုံး ရောက်လာရင် Kubernetes က တကယ် တန်လာမလဲ ဆိုတဲ့ threshold ကို ကိုယ်ပိုင် အကြောင်းပြချက်နဲ့ သတ်မှတ်ပါ။",
+      "prompt": "Case Week 33 Q2: When does Kubernetes start paying off — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "'Self-healing' ဆိုတဲ့ စကားလုံးရဲ့ နောက်ကွယ်က mechanism ကို ရှင်းပြပြီး single node မှာ ဘာကြောင့် အတုဖြစ်နေလဲ ပြောပါ။",
+      "prompt": "Case Week 33 Q3: Self-healing mechanism and its limits — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+ "week": 17,
+ "title": "The Server That Was Alive but Sick: Health Checks That Lie",
+ "subtitle": "Server က မသေဘူး၊ ဒါပေမယ့် user ၃ ပုံ ၁ ပုံက error ရနေတယ် — health check က လိမ်နေလို့ပဲ",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "https://docs.nginx.com/nginx/admin-guide/load-balancer/http-health-check/",
+ "complexity": "Medium",
+ "summary": "App server ၃ လုံးထဲက တစ်လုံးက database pool ပြည့်ပြီး အရမ်းနှေးသွားပေမယ့် health check က 'ကောင်းတယ်' လို့ ဆက်ပြောနေလို့ load balancer က traffic ရဲ့ ၃ ပုံ ၁ ပုံကို မကောင်းတဲ့ server ဆီ ဆက်ပို့နေတဲ့ realistic scenario ပဲ။ Sick but alive (gray failure) ကို ဘယ်လို သိ၊ ဘယ်လို ဖယ်၊ health check ကို ဘယ်လို ပြင်ဒီဇိုင်းလုပ်ရမလဲ ဆိုတာကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက realistic scenario တစ်ခုပါ — တကယ့် company တစ်ခုရဲ့ incident မဟုတ်ဘူး၊ ဒါပေမယ့် production မှာ အပတ်တိုင်း ဖြစ်နေကျ ပုံစံပဲ။ Online shop တစ်ခုမှာ app server ၃ လုံးကို nginx load balancer နောက်မှာ ထားတယ်။ ပုံမှန် traffic က တစ်စက္ကန့်ကို request 300 (300 rps) လောက်၊ server တစ်လုံးက 200 rps လောက် သက်တောင့်သက်သာ ခံနိုင်တယ်။ ဒါကြောင့် ၃ လုံးဆိုရင် စုစုပေါင်း capacity 600 rps၊ ပုံမှန်မှာ ၅၀% ပဲ သုံးနေတယ် — စာရွက်ပေါ်မှာ လုံလောက်တယ်။",
+    "တစ်ညနေမှာ backend-2 က ထူးဆန်းလာတယ်။ Server က လုံးဝ မကျဘူး — process က run နေတယ်၊ port က open ဖြစ်နေတယ်။ ဒါပေမယ့် database connection pool က ပြည့်နေပြီး request တစ်ခုကို ဖြေဖို့ ၁၀ စက္ကန့်ကနေ ၃၀ စက္ကန့်အထိ ကြာနေတယ်။ တချို့ request က အောင်မြင်တယ်၊ တချို့က timeout ဖြစ်တယ်။ User တွေရဲ့ ၃ ပုံ ၁ ပုံလောက်က page က နှေးနေတာ၊ error တက်တာ ကြုံနေရပြီး ကျန် ၃ ပုံ ၂ ပုံက ပုံမှန်ပဲ။ Support team ကို 'site က တစ်ခါတစ်လေ နှေးတယ်' ဆိုတဲ့ complaint တွေ ဝင်လာတယ် — ဒီ 'တစ်ခါတစ်လေ' ဆိုတဲ့ စကားလုံးက load balancer နောက်က backend တစ်လုံး မကောင်းတာရဲ့ လက်မှတ်ပဲ။",
+    "အဆိုးဆုံးက health check က ဒီ server ကို 'ကောင်းတယ်' လို့ ဆက်ပြောနေတာပဲ။ Health check က TCP port open ဖြစ်မဖြစ်၊ ဒါမှမဟုတ် /health page က 200 ပြန်မပြန်ပဲ စစ်တယ်။ /health က database ကို မထိဘဲ 'OK' လို့ တန်းဖြေတယ်။ ဒါကြောင့် LB က မကောင်းတဲ့ backend-2 ဆီကို traffic ရဲ့ ၃ ပုံ ၁ ပုံ ဆက်ပို့နေတယ်။ Server က မသေဘူး၊ ဒါပေမယ့် မကျန်းမာဘူး — ဒါကို 'sick but alive' ဒါမှမဟုတ် gray failure လို့ ခေါ်တယ်။ လုံးဝကျသွားတဲ့ server ထက် ပိုဆိုးတယ်၊ ဘာလို့လဲဆိုတော့ စနစ်က သူ့ကို ဖယ်မပစ်ဘူး။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "19:00 — ပုံမှန် traffic 300 rps၊ backend ၃ လုံးလုံး ကျန်းမာတယ်၊ response time ပျမ်းမျှ 120ms။",
+    "19:12 — backend-2 ရဲ့ database connection pool ပြည့်လာတယ် (ဥပမာ — နှေးတဲ့ query တစ်ခုက connection တွေ ကိုင်ထားတာ)။ Response time 10s+ တက်သွားတယ်။",
+    "19:15 — User complaint စဝင်တယ်။ Dashboard မှာ overall error rate 8% လောက်၊ ဒါပေမယ့် server အလိုက် ခွဲကြည့်ရင် backend-2 က error 60%၊ ကျန် ၂ လုံးက 0.1% အောက်။",
+    "19:20 — Engineer က LB log ကို backend အလိုက် ခွဲကြည့်ပြီး backend-2 က ပြဿနာလို့ သိတယ်။ Health check က pass ဖြစ်နေဆဲ။",
+    "19:25 — backend-2 ကို upstream ကနေ manually ဖယ်လိုက်တယ် (drain)။ Error rate တန်းကျသွားတယ်။ Capacity 400 rps ကျန်ပေမယ့် 300 rps ကို ခံနိုင်သေးတယ်။ နောက်ရက်မှာ health check ပြင်တယ်၊ passive health check (max_fails) ဖွင့်တယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "ပထမဆုံး စည်းကမ်း — 'တစ်ခါတစ်လေ' ဆိုတဲ့ symptom ကို ကြားရင် ပျမ်းမျှ (average) ကို မကြည့်နဲ့၊ ခွဲခြားကြည့်ပါ။ Overall error rate 8% ဆိုတာ ဘာမှ မပြောဘူး။ Backend အလိုက်၊ AZ အလိုက်၊ version အလိုက် ခွဲကြည့်မှ backend-2 တစ်ခုတည်းက 60% error ဆိုတာ ပေါ်လာတယ်။ Harry ရဲ့ စကားနဲ့ဆို — monitoring မရှိရင် automation က မျက်စိပိတ်ပြီး မောင်းတာပဲ။ ဒီ case မှာ LB က မျက်စိပိတ်ပြီး ပို့နေတာ။",
+    "ဒုတိယ — အရင် user ကို ကယ်ပါ၊ နောက်မှ root cause ရှာပါ။ Backend-2 ကို pool ကနေ ဖယ်လိုက်တာက ၁ မိနစ် အလုပ်ပဲ၊ user တွေ တန်းကောင်းသွားတယ်။ ဘာကြောင့် DB pool ပြည့်တာလဲ ဆိုတာကို နောက်မှ အေးအေးဆေးဆေး ရှာလို့ရတယ်။ Incident မှာ အစဉ်က mitigate first, diagnose second ပဲ။",
+    "တတိယ — health check က ဘာကို စစ်နေတာလဲ ဆိုတဲ့ မေးခွန်းကို မေးပါ။ 'Process run နေလား' နဲ့ 'user request ကို တကယ် ဖြေနိုင်လား' က မတူတဲ့ မေးခွန်း နှစ်ခုပဲ။ LB က ဒုတိယမေးခွန်းရဲ့ အဖြေကို လိုချင်တာ။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Active health check vs passive health check ကို ခွဲသိပါ။ Active ဆိုတာ LB က သတ်မှတ်ထားတဲ့ အချိန်တိုင်း /health ကို သွားခေါက်စစ်တာ။ Passive ဆိုတာ တကယ့် user request တွေ fail ဖြစ်တာ၊ timeout ဖြစ်တာကို LB က စောင့်ကြည့်ပြီး 'ဒီ backend က ဆက်တိုက် fail နေတယ်' ဆိုရင် ခဏ ဖယ်ထားတာ (nginx မှာ max_fails နဲ့ fail_timeout)။ Active က server သေတာကို မြန်မြန် သိတယ်၊ passive က server နှေးတာ၊ sick ဖြစ်တာကို သိတယ်။ Production မှာ နှစ်ခုလုံး လိုတယ်။",
+    "Health check endpoint ကို ဘယ်လောက် နက်နက် စစ်မလဲ ဆိုတာ trade-off ပဲ။ /health က database ကိုပါ စစ်ရင် DB တစ်ခါ နှေးတာနဲ့ backend အားလုံး health check fail ဖြစ်ပြီး LB က ပို့စရာ server မရှိတော့ဘူး — တစ်စနစ်လုံး ကျသွားမယ်။ ဒါကြောင့် ပုံမှန်အားဖြင့် /health က ကိုယ့် process ကိုပဲ စစ်ပြီး၊ dependency တွေရဲ့ ကျန်းမာရေးကို တခြားနည်းနဲ့ စောင့်ကြည့်တယ်။ ဒီ case ရဲ့ ပြဿနာက /health က ဘာမှ မစစ်သလောက် ဖြစ်နေတာ — အလယ်အလတ် လမ်းကို ရှာရမယ်။",
+    "L4 vs L7 ကိုလည်း ပြန်စဉ်းစားပါ။ L4 LB က TCP connection အောင်မြင်မအောင်မြင်ပဲ သိတယ် — backend က 30 စက္ကန့် ကြာပြီး error ပြန်တာကို L4 က 'connection အောင်မြင်တယ်' လို့ပဲ မြင်တယ်။ L7 LB (nginx/HAProxy HTTP mode) က HTTP status code၊ response time ကို မြင်ရလို့ '500 တွေ ဆက်တိုက် ပြန်နေတယ်၊ timeout ဖြစ်နေတယ်' ဆိုတာကို သိပြီး ဖယ်နိုင်တယ်။ ဒီ case မှာ L7 ရဲ့ passive check က အဖြေရဲ့ အစိတ်အပိုင်းပဲ။",
+    "Algorithm ရွေးချယ်မှုလည်း ဆိုင်တယ်။ Round-robin က backend အားလုံးကို တန်းတူ ပို့တယ် — နှေးတဲ့ backend ကိုလည်း တန်းတူပဲ။ Least-connections က connection နည်းတဲ့ backend ဆီ ပိုပို့တယ် — နှေးတဲ့ backend မှာ connection တွေ စုနေလို့ သူ့ဆီ အသစ် နည်းနည်း ပို့တယ်၊ ဒါကြောင့် sick backend ရဲ့ ထိခိုက်မှုကို အလိုအလျောက် လျှော့ပေးတယ်။ ဒါပေမယ့် လုံးဝ မကာကွယ်နိုင်ဘူး — ဖယ်ထုတ်တာက အဓိကပဲ။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "ရွေးစရာ ၁ — ဘာမှ မလုပ်ဘဲ backend-2 ကို ပြင်ဖို့ ကြိုးစားတာ။ User တွေက ပြင်နေတဲ့ အချိန်တစ်လျှောက် ဆက် ခံရမယ်။ မကောင်းဘူး။",
+    "ရွေးစရာ ၂ — backend-2 ကို pool ကနေ ဖယ်ပြီး ကျန် ၂ လုံးနဲ့ ဆက် run တာ။ Capacity 600 ကနေ 400 rps ကျသွားပေမယ့် traffic 300 rps မို့ လုံလောက်သေးတယ်။ ဒါပေမယ့် နောက် တစ်လုံး ထပ်ကျရင် 200 rps ပဲ ကျန်ပြီး site ကျမယ် — redundancy ကုန်သွားပြီ။ ဒါကြောင့် ဖယ်တာနဲ့ တစ်ပြိုင်နက် အစားထိုး server အသစ် တက်လာအောင် လုပ်ရမယ်။",
+    "ရွေးစရာ ၃ — Sticky session ဖွင့်ပြီး user တွေကို server တစ်ခုတည်းဆီ ကပ်ထားတာ။ ဒီ case မှာ အကျိုးမရှိဘူး — sticky က session ပြဿနာကို ဖြေရှင်းတာ၊ sick backend ပြဿနာ မဟုတ်ဘူး။ Sticky ဖွင့်လိုက်ရင် backend-2 မှာ ကပ်မိတဲ့ user တွေက ပိုတောင် ဆိုးသွားမယ်၊ ဘာလို့လဲဆိုတော့ သူတို့က မကောင်းတဲ့ server ကနေ ထွက်မရတော့ဘူး။ Tool တစ်ခုချင်းက ဘာပြဿနာအတွက် ဆိုတာ သိဖို့ လိုတယ်။",
+    "ရွေးစရာ ၄ — Health check ကို အရမ်း တင်းကျပ်လိုက်တာ (ဥပမာ — 1 စက္ကန့်အတွင်း မဖြေရင် ဖယ်)။ ဒါက flapping ဖြစ်စေတယ် — server က ခဏ နှေးတာနဲ့ ဖယ်၊ ပြန်ထည့်၊ ပြန်ဖယ် လည်နေပြီး traffic က ကျန်တဲ့ server တွေပေါ် ခုန်တက်၊ သူတို့လည်း နှေးလာ၊ သူတို့ကိုလည်း ဖယ် — နောက်ဆုံး အကုန် ဖယ်မိပြီး site ကျတယ်။ Health check မှာ threshold (ဆက်တိုက် fail ဘယ်နှခါမှ ဖယ်မယ်) နဲ့ cooldown လိုတယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အရင်ဆုံး backend-2 ကို upstream pool ကနေ drain လုပ်ပြီး ဖယ်လိုက်တယ် — connection အသစ် မပို့တော့ဘူး၊ ရှိနေတဲ့ connection တွေ ပြီးအောင် စောင့်တယ်။ Error rate က မိနစ်ပိုင်းအတွင်း ပုံမှန် ပြန်ဖြစ်သွားတယ်။ တစ်ပြိုင်နက် backend အသစ်တစ်လုံး တက်လာအောင် လုပ်ပြီး capacity ကို ၃ လုံး ပြန်ပြည့်စေတယ်။",
+    "နောက်တစ်ဆင့် — passive health check ဖွင့်တယ်။ nginx မှာ max_fails=3, fail_timeout=30s လိုမျိုး — ၃၀ စက္ကန့်အတွင်း ၃ ခါ fail ရင် အဲဒီ backend ကို ၃၀ စက္ကန့် ဖယ်ထားတယ်။ HAProxy ဆိုရင် observe layer7 နဲ့ error-limit သုံးတယ်။ ဒါကြောင့် နောက်တစ်ခါ backend တစ်လုံး sick ဖြစ်ရင် လူ မပါဘဲ စက္ကန့်ပိုင်းအတွင်း အလိုအလျောက် ဖယ်ပြီး user ထိခိုက်မှု နည်းသွားတယ်။",
+    "Active health check ကိုလည်း ပြင်တယ် — /health က process အပြင် ကိုယ့် အတွင်းပိုင်း အခြေအနေ (ဥပမာ — thread pool ပြည့်နေလား၊ queue ရှည်နေလား) ကိုပါ စစ်တယ်၊ ဒါပေမယ့် database လို shared dependency ကိုတော့ မစစ်ဘူး။ ပြီးတော့ algorithm ကို least-connections ပြောင်းတယ်၊ backend အလိုက် error rate နဲ့ latency dashboard နဲ့ alert ထည့်တယ် — 'backend တစ်လုံး error 20% ကျော်ရင် page လုပ်' ဆိုတာမျိုး။",
+    "နောက်ဆုံးမှ root cause — backend-2 ရဲ့ DB connection pool ဘာလို့ ပြည့်တာလဲ ရှာတယ်။ နှေးတဲ့ query၊ connection leak၊ ဒါမှမဟုတ် DB ကိုယ်တိုင် နှေးတာလား။ ဒါကို မပြင်ရင် နောက် backend မှာလည်း ထပ်ဖြစ်မယ်။ Mitigation က user ကို ကယ်တယ်၊ root cause fix က ထပ်မဖြစ်အောင် ကာကွယ်တယ် — နှစ်ခုလုံး လိုတယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်နဲ့ တွက်ကြည့်ပါ။ Backend ၃ လုံး၊ တစ်လုံး sick ဖြစ်ပြီး error 60% ပြန်နေရင် overall error က 60% ÷ 3 = 20% လောက် ဖြစ်သင့်တယ် (တကယ်တမ်း timeout ကြောင့် user retry လုပ်ရင် ပိုဆိုးတယ်)။ ဖယ်လိုက်တာနဲ့ error က 0.1% အောက် ကျသွားတယ်။ ကုန်ကျစရိတ်က capacity ၃ ပုံ ၁ ပုံ ဆုံးရှုံးတာပဲ — ဒါပေမယ့် capacity အပို (headroom) ရှိထားလို့ ခံနိုင်တယ်။ ဒါကြောင့် production မှာ ပုံမှန် utilization ကို 50-60% ထက် မကျော်အောင် ထားတာ — တစ်လုံး ကျရင် ကျန်တာက ခံနိုင်ဖို့။ 90% သုံးနေရင် တစ်လုံး ကျတာနဲ့ ကျန်တာတွေပါ overload ဖြစ်ပြီး cascading failure ဖြစ်တယ်။",
+    "Passive check ရဲ့ trade-off — threshold နိမ့်ရင် (max_fails=1) ခဏတာ glitch နဲ့ server ကို ဖယ်မိပြီး flapping ဖြစ်တယ်။ Threshold မြင့်ရင် (max_fails=20) sick server က user အများကြီးကို ထိခိုက်ပြီးမှ ဖယ်တယ်။ အလယ်အလတ် (၃-၅ ခါ ဆက်တိုက် fail) က ပုံမှန် ရွေးချယ်မှုပဲ။ 'There is no magic' — health check ဆိုတာ server ကို မေးတဲ့ မေးခွန်းပဲ၊ မေးခွန်း မှားရင် အဖြေ မှားတယ်။",
+    "Failure mode အသစ်တွေလည်း စဉ်းစားပါ။ Backend အားလုံး sick ဖြစ်ရင် passive check က အကုန်လုံးကို ဖယ်မိပြီး LB က 502 ပဲ ပြန်တော့မယ် — ဒါကြောင့် 'အနည်းဆုံး တစ်လုံး ကျန်ရမယ်' ဆိုတဲ့ စည်းကမ်း (panic mode) လိုတယ်။ HAProxy/nginx တချို့ config မှာ backend အားလုံး down ဆိုရင် အကုန်လုံးဆီ ပြန်ပို့တဲ့ fallback ရှိတယ် — မကောင်းတဲ့ အဖြေက အဖြေမရှိတာထက် ကောင်းသေးတယ် ဆိုတဲ့ အယူအဆပဲ။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က နှစ်လွှာ ရှိတယ်။ ပထမလွှာ — backend-2 ရဲ့ DB pool ပြည့်တာ (နှေးတဲ့ query/connection leak)။ ဒုတိယလွှာ — စနစ်က sick server ကို မဖယ်နိုင်တာ။ ဒုတိယလွှာက ပိုအရေးကြီးတယ်၊ ဘာလို့လဲဆိုတော့ server တစ်လုံး sick ဖြစ်တာကို လုံးဝ တားလို့မရဘူး — disk နှေးမယ်၊ memory leak ဖြစ်မယ်၊ GC pause ကြာမယ်။ တားလို့ရတာက sick server တစ်ခုက user ရဲ့ ၃ ပုံ ၁ ပုံကို နာရီချီ ထိခိုက်နေတာပဲ။",
+    "သင်ခန်းစာတွေ — ၁) Health check က 'အသက်ရှင်လား' မဟုတ်ဘဲ 'အလုပ် လုပ်နိုင်လား' ကို စစ်ရမယ်။ ၂) Average ကို မယုံနဲ့၊ backend အလိုက် ခွဲကြည့်ပါ။ ၃) Headroom ထားပါ — capacity အပြည့် သုံးနေတဲ့ စနစ်က တစ်လုံး ကျတာနဲ့ အကုန် ကျတယ်။ ၄) Mitigate first — ဖယ်ထုတ်တာက အမြန်ဆုံး ဆေးပဲ၊ root cause က နောက်မှ။ ၅) Flapping ကို ကြောက်ပါ — အလိုအလျောက် ဖယ်/ထည့် က threshold နဲ့ cooldown မရှိရင် ကိုယ်တိုင် outage ဖြစ်စေတယ်။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'မင်း health check က တကယ် ဘာကို စစ်နေတာလဲ၊ user request အောင်မြင်တာနဲ့ ဆက်စပ်မှု ရှိလား?' — /health က OK ပြန်နေပေမယ့် user က error ရနေရင် health check က လိမ်နေတာပဲ။",
+    "'Backend တစ်လုံး အခုချက်ချင်း သေသွားရင် ကျန်တာတွေက traffic ကို ခံနိုင်လား၊ နံပါတ်နဲ့ ပြောပြ' — headroom မရှိရင် LB ရှိလည်း HA မရှိဘူး။",
+    "'Sticky session ကို ဘာပြဿနာအတွက် ဖွင့်မှာလဲ?' — session ပြဿနာနဲ့ sick backend ပြဿနာကို ရောထွေးရင် ဆေးမှား ပေးမိတယ်။",
+    "'Health check က အရမ်း တင်းကျပ်ရင် ဘာဖြစ်မလဲ?' — flapping နဲ့ cascading removal ကို စဉ်းစားမိလား စစ်တဲ့ မေးခွန်းပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ Safe Route VPN မှာ ဒီ pattern က တိုက်ရိုက် ဆိုင်တယ်။ Singapore VPS တစ်လုံးတည်းက production ဆိုရင် အဲဒါက sick ဖြစ်ဖြစ်၊ သေဖြစ် user အကုန် ထိတယ် — LB နောက်မှာ server အများကြီး မရှိသေးဘူး။ ဒါပေမယ့် သင်ခန်းစာက အတူတူပဲ — server က 'run နေတယ်' ဆိုတာနဲ့ 'user တွေ ချိတ်လို့ရနေတယ်' က မတူဘူး။ Xray process က အသက်ရှင်နေပေမယ့် config မှားတာ၊ certificate သက်တမ်းကုန်တာ၊ port ပိတ်ခံရတာတွေကြောင့် user ချိတ်မရ ဖြစ်နိုင်တယ်။",
+    "ဒါကြောင့် VPN အတွက် health check က 'process ရှိလား' မဟုတ်ဘဲ 'အပြင်ကနေ တကယ် ချိတ်ကြည့်ရင် ရလား' ဆိုတဲ့ end-to-end check ဖြစ်သင့်တယ် — ဥပမာ UptimeRobot လို external monitor က port ကို စစ်တာ၊ ဒါမှမဟုတ် test account နဲ့ ချိတ်ကြည့်တာ။ Server နှစ်လုံး ရှိလာတဲ့အခါ DNS နဲ့ ခွဲပို့တာဖြစ်ဖြစ်၊ subscription ထဲမှာ server အများကြီး ပေးထားတာဖြစ်ဖြစ် — sick server တစ်လုံးကို အလိုအလျောက် ဖယ်နိုင်ဖို့ ဒီ case ရဲ့ passive check အယူအဆက အသုံးဝင်တယ်။",
+    "School admin system မှာလည်း အတူတူပဲ — Apps Script/Sheets က 'run နေတယ်' ဆိုပေမယ့် quota ပြည့်တာ၊ permission ပြောင်းသွားတာကြောင့် teacher တွေ သုံးမရ ဖြစ်နိုင်တယ်။ 'တစ်ခါတစ်လေ မရဘူး' ဆိုတဲ့ complaint ကြားရင် ပျမ်းမျှ မကြည့်ဘဲ ဘယ်သူ၊ ဘယ် function၊ ဘယ်အချိန်မှာ fail လဲ ခွဲကြည့်တဲ့ အလေ့အကျင့်က ဒီ case ကနေ ရမယ့် အဖိုးတန်ဆုံး အရာပဲ။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Gray Failure",
+   "question": "Backend တစ်လုံးက process run နေတယ်၊ port open ဖြစ်နေတယ်၊ ဒါပေမယ့် request တွေကို 30 စက္ကန့် ကြာပြီး error ပြန်နေတယ်။ ဒါကို ဘာလို့ ခေါ်ပြီး ဘာလို့ အန္တရာယ်ကြီးတာလဲ?",
+   "options": [
+    "Gray failure / sick but alive — health check က ကောင်းတယ်လို့ ထင်ပြီး traffic ဆက်ပို့နေလို့",
+    "Network partition — DNS ပြဿနာပဲ",
+    "Cold start — ပထမ request ပဲ နှေးတာ",
+    "Hard failure — LB က တန်းဖယ်လို့ အန္တရာယ် မရှိဘူး"
+   ],
+   "answer": 0,
+   "explain": "လုံးဝကျတဲ့ server ကို LB က ဖယ်တယ်။ Sick server ကိုတော့ health check pass ဖြစ်နေလို့ ဆက်ပို့တယ် — ဒါကြောင့် gray failure က ပိုဆိုးတယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Diagnosis by Breakdown",
+   "question": "User တွေက 'site က တစ်ခါတစ်လေ နှေးတယ်' လို့ ပြောတယ်။ Overall error rate က 8% ပဲ။ အရင်ဆုံး ဘာလုပ်သင့်လဲ?",
+   "options": [
+    "Server အားလုံး restart လုပ်မယ်",
+    "Traffic ကို ပိတ်ထားမယ်",
+    "Backend အလိုက် error rate/latency ခွဲကြည့်မယ်",
+    "Database ကို upgrade လုပ်မယ်"
+   ],
+   "answer": 2,
+   "explain": "'တစ်ခါတစ်လေ' က backend တစ်လုံး မကောင်းတာရဲ့ လက်မှတ်။ Average က ပြဿနာကို ဖုံးထားတယ်၊ ခွဲကြည့်မှ ပေါ်တယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Active vs Passive Health Check",
+   "question": "Passive health check ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server က LB ကို heartbeat ပို့တာ",
+    "User ကိုယ်တိုင် report လုပ်တာ",
+    "တကယ့် user request တွေ fail/timeout ဖြစ်တာကို စောင့်ကြည့်ပြီး backend ကို ခဏ ဖယ်တာ",
+    "LB က /health ကို အချိန်တိုင်း သွားခေါက်စစ်တာ"
+   ],
+   "answer": 2,
+   "explain": "Active က LB က သွားစစ်တာ၊ passive က တကယ့် traffic ရလဒ်ကို ကြည့်တာ။ Sick server ကို passive က ပိုသိတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Health Check Design",
+   "question": "/health endpoint က database ကိုပါ စစ်ပြီး DB နှေးရင် fail ပြန်တယ်။ အန္တရာယ်က ဘာလဲ?",
+   "options": [
+    "DB တစ်ခါ နှေးတာနဲ့ backend အားလုံး health check fail ဖြစ်ပြီး LB က ပို့စရာ မရှိတော့ဘူး",
+    "Health check က ပိုမြန်လာမယ်",
+    "ဘာအန္တရာယ်မှ မရှိဘူး",
+    "Database က ပိုလုံခြုံလာမယ်"
+   ],
+   "answer": 0,
+   "explain": "Shared dependency ကို စစ်ရင် dependency တစ်ခု နှေးတာနဲ့ အကုန် fail ပြီး တစ်စနစ်လုံး ကျတယ်။ /health က ကိုယ့် process ကိုပဲ စစ်သင့်တယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "L4 vs L7",
+   "question": "L4 load balancer က sick backend ကို ဘာလို့ မသိနိုင်တာလဲ?",
+   "options": [
+    "L4 က UDP ပဲ သုံးလို့",
+    "L4 က health check မရှိလို့",
+    "L4 က TCP connection အောင်မြင်မအောင်မြင်ပဲ မြင်တယ်၊ HTTP status/latency ကို မမြင်ဘူး",
+    "L4 က ဈေးကြီးလို့"
+   ],
+   "answer": 2,
+   "explain": "L4 က port အဆင့်ပဲ ကြည့်တယ်။ 30 စက္ကန့်ကြာပြီး 500 ပြန်တာကို L4 က 'connection အောင်မြင်တယ်' လို့ပဲ မြင်တယ်။ L7 က HTTP ကို မြင်တယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Load Balancing Algorithms",
+   "question": "Sick backend ရှိတဲ့ အခြေအနေမှာ least-connections က round-robin ထက် ဘာလို့ အနည်းငယ် ပိုကောင်းတာလဲ?",
+   "options": [
+    "Least-connections က ပိုမြန်လို့",
+    "နှေးတဲ့ backend မှာ connection တွေ စုနေလို့ သူ့ဆီ အသစ် နည်းနည်း ပို့တယ်",
+    "Round-robin က sticky ဖြစ်လို့",
+    "Least-connections က health check မလိုလို့"
+   ],
+   "answer": 1,
+   "explain": "နှေးတဲ့ server မှာ connection ကြာကြာ ကျန်နေလို့ least-connections က သူ့ဆီ လျှော့ပို့တယ်။ ဒါပေမယ့် လုံးဝ မကာကွယ်နိုင်ဘူး — ဖယ်ထုတ်ဖို့ လိုသေးတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Sticky Sessions",
+   "question": "Sticky session ဖွင့်လိုက်ရင် sick backend ပြဿနာ ပြေလည်မလား?",
+   "options": [
+    "မပြေလည်ဘူး — sticky က session ပြဿနာအတွက်ပဲ၊ sick server မှာ ကပ်မိတဲ့ user ပိုဆိုးမယ်",
+    "Sticky က health check ကို အစားထိုးတယ်",
+    "ပြေလည်တယ် — user တွေ server တစ်ခုတည်းမှာ ကပ်နေမယ်",
+    "ပြေလည်တယ် — LB က ပိုမြန်လာမယ်"
+   ],
+   "answer": 0,
+   "explain": "Sticky က state/session ပြဿနာရဲ့ ဆေး။ Sick backend မှာ ကပ်မိရင် user က ထွက်မရတော့ဘူး။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Capacity Headroom",
+   "question": "Traffic 300 rps၊ backend ၃ လုံး တစ်လုံး 200 rps ခံနိုင်တယ်။ တစ်လုံး ဖယ်လိုက်ရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "Site တန်းကျမယ်",
+    "ဘာမှ မပြောင်းဘူး",
+    "Capacity 400 rps ကျန်ပြီး 300 rps ကို ခံနိုင်သေးတယ်၊ ဒါပေမယ့် redundancy ကုန်သွားပြီ",
+    "Traffic က အလိုအလျောက် ကျသွားမယ်"
+   ],
+   "answer": 2,
+   "explain": "600→400 rps၊ traffic 300 မို့ ရသေးတယ်။ ဒါပေမယ့် နောက် တစ်လုံး ကျရင် 200 ပဲ ကျန်ပြီး ကျမယ် — headroom ရဲ့ တန်ဖိုးပဲ။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Capacity Headroom",
+   "question": "Production မှာ ပုံမှန် utilization ကို 90% ထားတာ ဘာလို့ အန္တရာယ်ရှိတာလဲ?",
+   "options": [
+    "Backend တစ်လုံး ကျရင် ကျန်တာတွေပါ overload ဖြစ်ပြီး cascading failure ဖြစ်လို့",
+    "လျှပ်စစ်ခ ပိုကုန်လို့",
+    "Health check fail ဖြစ်လို့",
+    "User တွေ ပိုမြန်လို့"
+   ],
+   "answer": 0,
+   "explain": "Headroom မရှိရင် တစ်လုံး ကျတာက ကျန်တာတွေကို ဆွဲချပြီး အကုန် ကျတယ်။ 50-60% က ပုံမှန် ပစ်မှတ်ပဲ။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Health Check Flapping",
+   "question": "Health check ကို '1 စက္ကန့်အတွင်း မဖြေရင် တန်းဖယ်' လို့ တင်းကျပ်လိုက်ရင် ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး",
+    "Site ပိုမြန်လာမယ်",
+    "Flapping — ခဏနှေးတာနဲ့ ဖယ်/ပြန်ထည့် လည်ပြီး traffic ခုန်တက်ကာ အကုန် ဖယ်မိပြီး site ကျနိုင်တယ်",
+    "Database က ပိုကောင်းလာမယ်"
+   ],
+   "answer": 2,
+   "explain": "Threshold နဲ့ cooldown မရှိရင် health check ကိုယ်တိုင်က outage ဖြစ်စေတယ်။ ဆက်တိုက် fail အကြိမ်ရေ သတ်မှတ်ရတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Incident Response",
+   "question": "Incident ဖြစ်နေတုန်း အစဉ်အမှန်က ဘာလဲ?",
+   "options": [
+    "အရင် report ရေး",
+    "Mitigate first (user ကို ကယ်)၊ နောက်မှ root cause ရှာ",
+    "Root cause အရင် ရှာ၊ ပြီးမှ ပြင်",
+    "Server အားလုံး restart"
+   ],
+   "answer": 1,
+   "explain": "Backend ကို ဖယ်တာက ၁ မိနစ်၊ user တန်းကောင်းတယ်။ Root cause က နောက်မှ အေးအေးဆေးဆေး ရှာလို့ရတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Error Rate Math",
+   "question": "Backend ၃ လုံးထဲက ၁ လုံးက error 60% ပြန်နေတယ်၊ ကျန်တာတွေ 0%။ Round-robin ဆိုရင် overall error ခန့်မှန်း ဘယ်လောက်လဲ?",
+   "options": [
+    "20% လောက်",
+    "60%",
+    "5%",
+    "0%"
+   ],
+   "answer": 0,
+   "explain": "Traffic ရဲ့ ၃ ပုံ ၁ ပုံက sick server ဆီ သွားပြီး အဲဒီထဲက 60% fail — စုစုပေါင်း 20% လောက်။ User retry လုပ်ရင် ပိုဆိုးနိုင်တယ်။"
+  },
+  {
+   "id": "q13",
+   "type": "tf",
+   "topic": "Passive Health Check",
+   "question": "nginx ရဲ့ max_fails/fail_timeout က passive health check ရဲ့ ဥပမာတစ်ခုပဲ။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — တကယ့် request fail အကြိမ်ကို ရေတွက်ပြီး backend ကို ခဏ ဖယ်တာ passive ပဲ။"
+  },
+  {
+   "id": "q14",
+   "type": "tf",
+   "topic": "Health Check Design",
+   "question": "/health က 200 ပြန်နေရင် user request တွေလည်း အောင်မြင်နေတယ်လို့ သေချာပြောနိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — /health က ဘာမှ မစစ်ရင် လိမ်နေတာပဲ။ ဒီ case ရဲ့ အဓိက ပြဿနာပဲ။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Draining",
+   "question": "Backend ကို pool ကနေ ဖယ်တဲ့အခါ 'drain' လုပ်တယ်ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Server ကို တန်းပိတ်ပစ်တာ",
+    "Database ကို ရှင်းတာ",
+    "Traffic အားလုံး ပိတ်တာ",
+    "Connection အသစ် မပို့တော့ဘဲ ရှိနေတဲ့ connection တွေ ပြီးအောင် စောင့်တာ"
+   ],
+   "answer": 3,
+   "explain": "Drain က user request အလယ်မှာ မပြတ်အောင် နူးညံ့စွာ ဖယ်တာ။ တန်းပိတ်ရင် in-flight request တွေ fail ဖြစ်မယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Panic Mode",
+   "question": "Backend အားလုံး sick ဖြစ်ပြီး passive check က အကုန် ဖယ်မိရင် ဘာဖြစ်မလဲ၊ ဘယ်လို ကာကွယ်မလဲ?",
+   "options": [
+    "Site ပိုမြန်လာမယ်",
+    "LB က 502 ပဲ ပြန်တော့မယ် — 'အနည်းဆုံး တစ်လုံး ကျန်ရမယ်' ဆိုတဲ့ panic/fallback စည်းကမ်း လိုတယ်",
+    "DNS က ကယ်လိမ့်မယ်",
+    "ဘာမှ မဖြစ်ဘူး"
+   ],
+   "answer": 1,
+   "explain": "မကောင်းတဲ့ အဖြေက အဖြေမရှိတာထက် ကောင်းသေးတယ်။ အကုန် down ဆိုရင် အကုန်လုံးဆီ ပြန်ပို့တဲ့ fallback လိုတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "L4 vs L7",
+   "question": "VPN လို TCP/UDP traffic အတွက် ဘယ် LB အမျိုးအစား လိုလဲ?",
+   "options": [
+    "L4 — HTTP မဟုတ်တဲ့ protocol ကို L7 က နားမလည်ဘူး",
+    "LB မလိုဘူး",
+    "DNS ပဲ လိုတယ်",
+    "L7 — HTTP ကို နားလည်လို့"
+   ],
+   "answer": 0,
+   "explain": "L7 က HTTP အဆင့်မှာ အလုပ်လုပ်တယ်။ VPN traffic က HTTP မဟုတ်လို့ L4 လိုတယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Monitoring",
+   "question": "ဒီ incident ကို နောက်တစ်ခါ မြန်မြန် သိအောင် ဘယ် alert က အကောင်းဆုံးလဲ?",
+   "options": [
+    "Overall CPU 90% ကျော်ရင် alert",
+    "နေ့တိုင်း report ပို့",
+    "Disk ပြည့်ရင် alert",
+    "Backend တစ်လုံးချင်းရဲ့ error rate/latency က threshold ကျော်ရင် alert"
+   ],
+   "answer": 3,
+   "explain": "ပြဿနာက backend တစ်လုံးတည်းမှာ ဖြစ်တာမို့ per-backend metric နဲ့ alert လိုတယ်။ Overall average က ဖုံးထားတယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Root Cause Layers",
+   "question": "ဒီ case မှာ root cause နှစ်လွှာထဲက ဘယ်ဟာက ပိုအရေးကြီးလဲ?",
+   "options": [
+    "စနစ်က sick server ကို မဖယ်နိုင်တာ — server sick ဖြစ်တာကို တားမရဘူး၊ ထိခိုက်မှုကိုပဲ တားလို့ရတယ်",
+    "User တွေ များတာ",
+    "နှစ်ခုလုံး အတူတူပဲ",
+    "DB pool ပြည့်တာ"
+   ],
+   "answer": 0,
+   "explain": "Failure ကို တားလို့မရဘူး၊ blast radius ကိုပဲ လျှော့လို့ရတယ်။ ဒါက HA design ရဲ့ အနှစ်ပဲ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Retry Danger",
+   "question": "Sick backend ကြောင့် timeout ဖြစ်တဲ့ request တွေကို LB/client က အလိုအလျောက် retry လုပ်ရင် ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "Traffic ပမာဏ တက်လာပြီး ကျန်တဲ့ backend တွေပါ overload ဖြစ်နိုင်တယ် (retry storm)",
+    "Health check pass ဖြစ်လာမယ်",
+    "Error လုံးဝ ပျောက်သွားမယ်",
+    "Site ပိုမြန်လာမယ်"
+   ],
+   "answer": 0,
+   "explain": "Retry က load ကို ပွားစေတယ်။ Harry ရဲ့ သင်ခန်းစာ — retry ကို quota/bounded လုပ်ရတယ်၊ မျက်စိပိတ် retry မလုပ်ရဘူး။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Timeout Design",
+   "question": "Backend response time က 120ms ပုံမှန်ဖြစ်ပြီး LB timeout က 60 စက္ကန့် ထားထားတယ်။ ပြဿနာက ဘာလဲ?",
+   "options": [
+    "Sick backend က connection တွေကို ကြာကြာ ကိုင်ထားပြီး user က 60 စက္ကန့် စောင့်ရတယ် — timeout က ပုံမှန် latency ရဲ့ အဆများစွာ မဖြစ်သင့်ဘူး",
+    "Timeout တိုလွန်းတယ်",
+    "ဘာပြဿနာမှ မရှိဘူး",
+    "Timeout က health check ကို ပိတ်တယ်"
+   ],
+   "answer": 0,
+   "explain": "Timeout ရှည်လွန်းရင် sick server က connection/thread တွေ စုထားပြီး စနစ်ကို ဆွဲချတယ်။ ပုံမှန် latency ကို အခြေခံပြီး သတ်မှတ်ရတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "tf",
+   "topic": "Load Balancing Basics",
+   "question": "Load balancer ရှိရုံနဲ့ high availability ရပြီလို့ ပြောနိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — LB ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်၊ headroom မရှိရင်၊ health check မှားရင် HA မရဘူး။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Scenario Decision",
+   "question": "Backend-2 ကို ဖယ်လိုက်ပြီ၊ capacity က 400 rps၊ traffic က ညနေပိုင်း 500 rps အထိ တက်တတ်တယ်။ နောက်ထပ် ဘာလုပ်ရမလဲ?",
+   "options": [
+    "အစားထိုး backend အသစ် အမြန် တက်လာအောင် လုပ်မယ် — မဟုတ်ရင် peak မှာ overload ဖြစ်မယ်",
+    "Sticky session ဖွင့်မယ်",
+    "Health check ပိတ်မယ်",
+    "ဘာမှ မလုပ်ဘဲ စောင့်ကြည့်မယ်"
+   ],
+   "answer": 0,
+   "explain": "ဖယ်ထုတ်တာက mitigation ပဲ။ Capacity ပြန်မပြည့်ရင် peak traffic က နောက် outage ဖြစ်မယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "William ရဲ့ VPN server အတွက် health check အကောင်းဆုံးက ဘာလဲ?",
+   "options": [
+    "Process run နေလား စစ်တာ",
+    "Log file ရှိလား စစ်တာ",
+    "CPU ကြည့်တာ",
+    "အပြင်ကနေ test account နဲ့ တကယ် ချိတ်ကြည့်တဲ့ end-to-end check"
+   ],
+   "answer": 3,
+   "explain": "Process အသက်ရှင်တာနဲ့ user ချိတ်ရတာက မတူဘူး။ Certificate ကုန်တာ၊ port ပိတ်တာတွေကို end-to-end check ကပဲ သိတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် VPN စနစ်မှာ 'process run နေပေမယ့် user ချိတ်မရ' ဖြစ်နိုင်တဲ့ အခြေအနေ ၃ ခုကို ရေးပြီး တစ်ခုချင်းကို ဘယ် health check နဲ့ သိနိုင်မလဲ ရှင်းပြပါ။",
+   "prompt": "Case Week 17 Q1: End-to-End Health Checks for a VPN Server — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Backend ၄ လုံး၊ တစ်လုံး 150 rps ခံနိုင်တယ်၊ traffic 400 rps။ တစ်လုံး ကျရင် ခံနိုင်လား နံပါတ်နဲ့ တွက်ပြပြီး headroom လုံလောက်လား ဆုံးဖြတ်ပါ။",
+   "prompt": "Case Week 17 Q2: Capacity Headroom Calculation — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Health check ကို အရမ်း တင်းကျပ်တာနဲ့ အရမ်း လျော့တာရဲ့ trade-off ကို flapping ဥပမာနဲ့ ရှင်းပြပါ။ ကိုယ်ဆိုရင် threshold ကို ဘယ်လို သတ်မှတ်မလဲ?",
+   "prompt": "Case Week 17 Q3: Health Check Threshold Trade-Off — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

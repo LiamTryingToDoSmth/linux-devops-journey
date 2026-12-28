@@ -1,0 +1,500 @@
+{
+  "week": 39,
+  "title": "Black Friday: The Autoscaler That Drowned the Database",
+  "subtitle": "HPA က pod တွေ တိုးပေးလိုက်တာ database က connection ပြည့်ပြီး အကုန် ကျသွားတယ်",
+  "sourceType": "scenario",
+  "sourceName": "Realistic scenario (reference: Kubernetes HPA and probes documentation)",
+  "sourceUrl": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+  "complexity": "Long",
+  "summary": "Sale day မှာ traffic ၁၀ ဆ တက်လာတော့ HPA က pod တွေကို ၅ ခုကနေ ၅၀ အထိ တိုးပေးလိုက်တယ်။ ဒါပေမယ့် pod အသစ်တွေ startup နှေးပြီး၊ တစ်ခုချင်းက database connection ၂၀ စီ ဖွင့်လို့ DB က connection limit ပြည့်ပြီး အကုန် ကျသွားတယ်။ Autoscaling ရဲ့ mechanism, cold start, downstream saturation ကို ဒီ case က ခွဲပြတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "E-commerce site တစ်ခုက sale day အတွက် HPA တင်ထားတယ် — CPU 70% ကျော်ရင် replica တိုးမယ်၊ min ၅၊ max ၅၀။ Sale စတဲ့အခါ traffic က ပုံမှန်ထက် ၁၀ ဆ တက်လာတယ်။ HPA က CPU တက်တာ မြင်ပြီး replica ကို တိုးပေးတယ်။ ဒါပေမယ့် pod အသစ် တစ်ခုချင်းက image pull + app startup + connection pool တည်ဆောက်ဖို့ ၉၀ စက္ကန့်လောက် ကြာတယ်။ အဲဒီအချိန်အတွင်း pod အဟောင်း ၅ ခုက traffic အကုန်ကို ခံရပြီး latency တက်၊ timeout တွေ ဖြစ်တယ်။",
+        "Pod အသစ်တွေ တက်လာတဲ့အခါ ပြဿနာ အသစ် ပေါ်လာတယ် — pod တစ်ခုချင်းက database connection pool ၂၀ စီ ဖွင့်တယ်။ Pod ၅၀ ဆိုရင် connection ၁,၀၀၀။ Database ရဲ့ max_connections က ၅၀၀ ပဲ။ Connection အသစ်တွေ reject ခံရပြီး app က error ပြန်တယ်။ Retry logic က ပြဿနာကို ပိုဆိုးစေတယ် — fail ဖြစ်တဲ့ request တွေက ထပ်ခါထပ်ခါ retry လုပ်ပြီး DB ကို ပိုထိုးတယ်။",
+        "အဆုံးမှာတော့ site က traffic ကို ခံနိုင်လို့ မဟုတ်ဘဲ ကိုယ့်ရဲ့ autoscaler ကြောင့် ကျသွားတယ်။ Scale လုပ်တာက bottleneck ကို ရွှေ့ပေးရုံပဲ — app layer ကနေ database layer ကို ရွှေ့သွားတာ။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "00:00 — Sale စတင်။ Traffic ၁၀ ဆ တက်။",
+        "00:01 — CPU 95% ရောက်။ HPA က replica ၅ ကနေ ၁၅ တိုး။",
+        "00:03 — Pod အသစ်တွေ startup မပြီးသေး (image pull + ၉၀s startup)။ Latency p95 က ၅ စက္ကန့် ကျော်။",
+        "00:06 — Pod ၃၀ ရောက်။ DB connection ၆၀၀ ကျော်ပြီး max_connections ၅၀၀ ပြည့်။",
+        "00:08 — DB error တွေ တက်၊ retry storm စဖြစ်။ Site အကုန် error ပြန်။ 00:25 — HPA max ကို ၂၀ ချ၊ connection pool ကို လျှော့၊ DB ပြန်တက်။ Sale ရဲ့ အကောင်းဆုံး ၂၅ မိနစ် ဆုံးရှုံး။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Autoscaling ကို စဉ်းစားတဲ့အခါ ပထမဆုံး မေးရမှာက 'bottleneck က ဘယ်မှာလဲ' ပဲ။ App layer က stateless ဆိုရင် scale လုပ်လို့ ရတယ်၊ ဒါပေမယ့် downstream (database, external API) က scale မလုပ်နိုင်ရင် pod တိုးတာက ပြဿနာကို ရွှေ့ပေးရုံပဲ၊ ပိုဆိုးစေနိုင်တယ်။ System တစ်ခုလုံးရဲ့ capacity က အနှေးဆုံး အစိတ်အပိုင်းရဲ့ capacity ပဲ။",
+        "ဒုတိယက အချိန်ကို တွက်ပါ — HPA က metric ကြည့်ပြီး ဆုံးဖြတ်ဖို့ အချိန် (sync period ~၁၅ စက္ကန့်)၊ pod startup အချိန်၊ readiness pass ဖြစ်ဖို့ အချိန် ပေါင်းရင် reaction time ရတယ်။ Traffic က အဲဒီထက် မြန်မြန် တက်ရင် autoscaler က ဘယ်တော့မှ မမှီဘူး — ကြိုပြီး scale လုပ်ထားဖို့ (pre-warming) လိုတယ်။",
+        "တတိယက connection math ကို တွက်ပါ — pod အရေအတွက် × pool size = DB connection စုစုပေါင်း။ ဒီကိန်း က DB limit ထက် ကျော်ရင် scale လုပ်တာက ကိုယ့်ကိုယ်ကို တိုက်ခိုက်တာပဲ။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "HPA mechanism — metrics-server က pod CPU/memory ကို စုပြီး HPA controller က ၁၅ စက္ကန့် တစ်ခါ စစ်တယ်။ Formula က desiredReplicas = ceil(currentReplicas × currentMetric / targetMetric)။ CPU က request ရဲ့ % အဖြစ် တိုင်းတာမို့ resource request မှန်မှန်ကန်ကန် ထားဖို့ အရေးကြီးတယ် — request သေးလွန်းရင် CPU% က အမြဲ မြင့်နေပြီး အမြဲ scale လုပ်နေမယ်။ Tolerance 10% အတွင်း ပြောင်းလဲမှုကို လျှော့ချပြီး scale-down ကို ၅ မိနစ် stabilization window နဲ့ ဖြည်းဖြည်းချင်း လုပ်တယ် (flapping ကာကွယ်ဖို့)။",
+        "Probe တွေက autoscaling နဲ့ ဆက်စပ်တယ် — readiness probe က pod အသစ် traffic လက်ခံနိုင်ပြီလား ဆုံးဖြတ်တယ်။ Readiness စောလွန်းရင် အဆင်သင့် မဖြစ်သေးတဲ့ pod ကို traffic ပို့ပြီး error ရမယ်၊ နောက်ကျလွန်းရင် capacity ရတာ နှေးမယ်။ Startup probe က နှေးတဲ့ startup ကို liveness က မသတ်အောင် ကာပေးတယ်။",
+        "PodDisruptionBudget (PDB) က voluntary disruption (node drain, upgrade) အချိန်မှာ အနည်းဆုံး ဘယ်နှစ်ခု ရနေရမလဲ သတ်မှတ်တယ်။ Rolling update + PDB + readiness သုံးခု ပေါင်းမှ update ချိန်မှာ service မကျဘူး။ Connection pooling ကို DB ဘက်မှာ PgBouncer လို pooler နဲ့ ခွဲထားရင် pod အရေအတွက် ပြောင်းလည်း DB connection က တည်ငြိမ်နေတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option A: HPA max ကို DB ခံနိုင်တဲ့ အတိုင်းအတာအထိ ကန့်သတ် (pod ၂၀ × pool ၁၀ = ၂၀၀ connection) — ရိုးရှင်းတယ်၊ ဒါပေမယ့် traffic အရမ်း များရင် app layer က bottleneck ဖြစ်မယ်။ Option B: PgBouncer တင်ပြီး pool ကို DB ဘက်မှာ စုထား — pod ၅၀ ဖြစ်လည်း DB connection က ၁၀၀ ပဲ၊ ဒါပေမယ့် component အပို ထိန်းရတယ်၊ transaction pooling ရဲ့ ကန့်သတ်ချက်တွေ သိရမယ်။ Option C: Read replica တွေ တိုးပြီး read traffic ခွဲပို့ — read များတဲ့ workload အတွက် ကောင်းတယ်၊ write bottleneck ကိုတော့ မဖြေရှင်းဘူး။",
+        "Cold start အတွက် — Option A: Sale မစခင် replica ကို ကြိုတိုးထား (scheduled scaling / manual pre-warm) — ကုန်ကျစရိတ်က pod အပိုတွေ နာရီအနည်းငယ် run တာ၊ အကျိုးက reaction time ပြဿနာ ပျောက်သွားတာ။ Option B: Image ကို သေးအောင် လုပ်ပြီး node တွေမှာ pre-pull လုပ်ထား၊ startup ကို မြန်အောင် လုပ် — ရေရှည် ကောင်းပေမယ့် အချိန် ကုန်တယ်။ နှစ်ခုလုံး လုပ်တာ အကောင်းဆုံးပဲ။",
+        "Retry အတွက် — Retry ကို exponential backoff + jitter + အကြိမ် ကန့်သတ်ချက်နဲ့ လုပ်ပါ။ Harry ရဲ့ သင်ခန်းစာအတိုင်း retry storm က overload ကို ပိုဆိုးစေတယ် — fail ဖြစ်နေတဲ့ downstream ကို retry နဲ့ ထပ်ထိုးတာက မီးကို ဆီလောင်းတာပဲ။ Circuit breaker က downstream ကျရင် ခဏ ရပ်ပြီး ပြန်ထူဖို့ အချိန် ပေးတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Sale day မတိုင်ခင် load test လုပ်ပြီး ကိန်းတွေ တိုင်းတယ် — pod တစ်ခု ဘယ်လောက် req/s ခံနိုင်လဲ၊ DB က connection ဘယ်နှစ်ခု ခံနိုင်လဲ၊ startup ဘယ်လောက် ကြာလဲ။ အဲဒီကိန်းတွေနဲ့ HPA max ကို ၂၅၊ pool size ကို ၁၀ လို့ သတ်မှတ်တယ် (၂၅ × ၁၀ = ၂၅၀ < ၅၀၀၊ headroom ရှိတယ်)။",
+        "PgBouncer ကို တင်တယ် — ရေရှည်မှာ pod အရေအတွက်နဲ့ DB connection ကို ခွဲထားဖို့။ Sale မစခင် ၃၀ မိနစ် အလိုမှာ replica ကို ၂၀ အထိ ကြိုတိုးထားတယ် (pre-warming)။ Image ကို slim လုပ်ပြီး startup ကို ၉၀s ကနေ ၃၅s ချတယ်။",
+        "Retry ကို backoff + jitter + max ၂ ကြိမ်လို့ ကန့်သတ်ပြီး circuit breaker ထည့်တယ်။ Queue/load shedding ထည့်တယ် — capacity ကျော်ရင် request အချို့ကို မြန်မြန် reject လုပ်ပြီး ကျန်တာကို ကောင်းကောင်း serve လုပ်တာက အကုန် နှေးသွားတာထက် ကောင်းတယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းနဲ့ ကြည့်ရအောင်။ Pod တစ်ခု 50 req/s ခံနိုင်ရင် traffic 1,000 req/s အတွက် pod ၂၀ လိုတယ်။ DB connection က pod ၂၀ × pool ၁၀ = ၂၀၀၊ limit ၅၀၀ ရဲ့ ၄၀% ပဲ — headroom ရှိတယ်။ မူလ setup က pod ၅၀ × pool ၂၀ = ၁,၀၀၀၊ limit ရဲ့ ၂ ဆ — ကျဖို့ သေချာနေတဲ့ ကိန်းပဲ။ Load test မလုပ်ဘဲ max ၅၀ ထားတာက မျှော်လင့်ချက်နဲ့ ဆောက်တာပဲ။",
+        "Pre-warming ရဲ့ ကုန်ကျစရိတ်က pod ၁၅ ခု အပို ၂ နာရီ run တာ — ဒေါ်လာ အနည်းငယ်ပဲ။ အကျိုးက sale စတဲ့ ပထမ ၅ မိနစ်မှာ capacity အသင့် ရှိနေတာ — အဲဒီ ၅ မိနစ်က တစ်နှစ်လုံးရဲ့ ဝင်ငွေ အများဆုံး အချိန်ပဲ။ Reaction time ကို ငွေနဲ့ ဝယ်လို့ ရရင် ဝယ်ပါ။",
+        "Load shedding က ရိုးသားတဲ့ ဆုံးဖြတ်ချက်ပဲ — capacity ကျော်ရင် တစ်ခုခု ပျက်မှာပဲ။ ကိုယ်တိုင် ရွေးပြီး request အချို့ကို မြန်မြန် reject လုပ်တာက အကုန်လုံး timeout ဖြစ်ပြီး ဘယ်သူမှ မရတာထက် ကောင်းတယ်။ Failure ကို ပုံဖော်ပါ၊ failure က ပုံဖော်တာကို မခံပါနဲ့။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က autoscaling ကို app layer တစ်ခုတည်းအတွက် စဉ်းစားပြီး system တစ်ခုလုံးရဲ့ bottleneck ကို မကြည့်တာပဲ။ HPA က သူ့အလုပ် သူ မှန်မှန်ကန်ကန် လုပ်ခဲ့တယ် — ပြဿနာက max တန်ဖိုးနဲ့ pool size ကို ကိန်းနဲ့ မတွက်ခဲ့တာပဲ။",
+        "သင်ခန်းစာ — (၁) Scale လုပ်ရင် bottleneck က ရွှေ့သွားတယ်၊ ပျောက်မသွားဘူး။ (၂) Connection math ကို အမြဲ တွက်ပါ။ (၃) Reaction time (metric + startup + readiness) ကို တိုင်းပြီး traffic တက်နှုန်းနဲ့ ယှဉ်ပါ။ (၄) Load test မလုပ်ဘဲ sale day ကို မသွားနဲ့။ (၅) Retry ကို ကန့်သတ်ပါ၊ မဟုတ်ရင် ကိုယ့်ကိုယ်ကို DDoS လုပ်မိမယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Pod ၅၀ ဖြစ်သွားရင် database က ဘာဖြစ်မလဲ ကိန်းနဲ့ ပြောပြ' — downstream capacity ကို မတွက်ဘဲ scale လုပ်တာက မျက်စိမှိတ် ပြေးတာပဲ။",
+        "'Traffic တက်လာရင် capacity ရဖို့ ဘယ်လောက် ကြာမလဲ' — reaction time ကို စက္ကန့်နဲ့ ပြောနိုင်ရမယ်။ မပြောနိုင်ရင် pre-warming လိုမလို ဆုံးဖြတ်လို့ မရဘူး။",
+        "'Fail ဖြစ်ရင် retry ဘယ်နှစ်ကြိမ် လုပ်လဲ၊ စုစုပေါင်း load က ဘယ်နှစ်ဆ ဖြစ်သွားလဲ' — retry က load ကို မြှောက်ပေးတယ်။ Overload အချိန်မှာ retry က အန္တရာယ်ပဲ။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "Safe Route VPN မှာ ဒီ သင်ခန်းစာက ပုံစံတစ်မျိုးနဲ့ ပေါ်တယ် — user များလာရင် VPS တစ်လုံးရဲ့ bandwidth/CPU က bottleneck ဖြစ်လာမယ်။ Node တိုးတာက ဖြေရှင်းချက် ဖြစ်နိုင်ပေမယ့် subscription service/database က တစ်ခုတည်း ဖြစ်နေရင် အဲဒါက နောက် bottleneck ပဲ။ Scale လုပ်ခါနီး bottleneck က ဘယ်ကို ရွှေ့သွားမလဲ အရင် မေးပါ။",
+        "School system မှာ exam result ထွက်တဲ့နေ့က Black Friday ပဲ — parent/student တွေ တစ်ပြိုင်နက် ဝင်ကြည့်ကြမယ်။ အဲဒီနေ့အတွက် ကြိုပြီး capacity စဉ်းစားတာ၊ cache ထားတာ၊ static page အဖြစ် ထုတ်ထားတာတွေက pre-warming ရဲ့ ပုံစံတွေပဲ။",
+        "William ရဲ့ learning website က static + Cloudflare edge cache နဲ့ ဖြစ်နေလို့ traffic spike ကို အတော်အသင့် ခံနိုင်တယ် — cache က load absorber ပဲ။ Harry ရဲ့ frontend load absorber case လိုပဲ ဈေးပေါတဲ့ stateless layer က downstream ကို ကာကွယ်ပေးတယ်။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "HPA Mechanism",
+      "question": "HPA က replica အရေအတွက်ကို ဘယ်လို ဆုံးဖြတ်လဲ?",
+      "options": [
+        "Random",
+        "Node အရေအတွက်အတိုင်း",
+        "မှန်းပြီး",
+        "desiredReplicas = ceil(current × currentMetric / targetMetric) formula နဲ့"
+      ],
+      "answer": 3,
+      "explain": "Metric က target ထက် ၂ ဆ ဆိုရင် replica ၂ ဆ တိုးဖို့ ကြိုးစားတယ်။ Request မှန်မှ CPU% က အဓိပ္ပာယ် ရှိတယ်။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "Resource Requests",
+      "question": "HPA CPU% တိုင်းတာမှာ resource request က ဘာကြောင့် အရေးကြီးလဲ?",
+      "options": [
+        "CPU% က request ရဲ့ % မို့ request မှားရင် scaling ဆုံးဖြတ်ချက် မှားတယ်",
+        "Bill အတွက်",
+        "DNS အတွက်",
+        "Disk အတွက်"
+      ],
+      "answer": 0,
+      "explain": "Request သေးလွန်းရင် CPU% အမြဲ မြင့်ပြီး အမြဲ scale လုပ်နေမယ်။ Request ကြီးလွန်းရင် scale မလုပ်ဘူး။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "Reaction Time",
+      "question": "HPA reaction time မှာ ပါဝင်တဲ့ အချိန်တွေက?",
+      "options": [
+        "Image build ချိန်",
+        "User စောင့်ချိန်",
+        "Metric စုချိန် + ဆုံးဖြတ်ချိန် + pod startup + readiness pass ချိန်",
+        "DNS ချိန်ပဲ"
+      ],
+      "answer": 2,
+      "explain": "စုစုပေါင်း မိနစ်ပိုင်း ကြာနိုင်တယ်။ Traffic က ဒီထက် မြန်မြန် တက်ရင် pre-warming လိုတယ်။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Connection Math",
+      "question": "Pod ၅၀၊ pool size ၂၀ ဆိုရင် DB connection စုစုပေါင်း ဘယ်နှစ်ခုလဲ?",
+      "options": [
+        "၅၀",
+        "၂၀",
+        "၇၀",
+        "၁,၀၀၀"
+      ],
+      "answer": 3,
+      "explain": "50 × 20 = 1,000။ DB limit ၅၀၀ ဆိုရင် ၂ ဆ ကျော်နေပြီး ကျဖို့ သေချာတယ်။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Bottleneck",
+      "question": "App layer ကို scale လုပ်လိုက်ရင် bottleneck က ဘာဖြစ်သွားလဲ?",
+      "options": [
+        "CPU ကို သွားတယ်",
+        "Downstream (DB/API) ကို ရွှေ့သွားတယ်",
+        "DNS ကို သွားတယ်",
+        "ပျောက်သွားတယ်"
+      ],
+      "answer": 1,
+      "explain": "System capacity က အနှေးဆုံး အစိတ်အပိုင်းရဲ့ capacity ပဲ။ Scale က bottleneck ကို ရွှေ့ပေးရုံပဲ။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Cold Start",
+      "question": "Pod အသစ် capacity ရဖို့ ကြာစေတဲ့ အရာတွေက?",
+      "options": [
+        "Image pull, app startup, connection pool တည်ဆောက်တာ, readiness စောင့်တာ",
+        "DNS ပဲ",
+        "Disk ပဲ",
+        "User နှေးတာ"
+      ],
+      "answer": 0,
+      "explain": "ဒါတွေပေါင်းရင် ၉၀ စက္ကန့် ကြာနိုင်တယ်။ Image slim လုပ်တာ၊ startup မြန်အောင် လုပ်တာက လျှော့ပေးတယ်။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Pre-warming",
+      "question": "Pre-warming ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Image build တာ",
+        "Server ကို အပူပေးတာ",
+        "Cache ရှင်းတာ",
+        "Traffic မလာခင် replica ကို ကြိုတိုးထားတာ"
+      ],
+      "answer": 3,
+      "explain": "Sale လို ကြိုသိတဲ့ spike အတွက် reaction time ပြဿနာကို ကုန်ကျစရိတ် အနည်းငယ်နဲ့ ရှောင်တာ။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Retry Storm",
+      "question": "Downstream ကျနေချိန်မှာ retry အများကြီး လုပ်တာက ဘာကြောင့် အန္တရာယ်ရှိလဲ?",
+      "options": [
+        "CPU ကုန်လို့",
+        "Disk ပြည့်လို့",
+        "Log များလို့",
+        "Fail ဖြစ်နေတဲ့ service ကို load ပိုထိုးပြီး ပြန်ထူဖို့ ခက်စေလို့"
+      ],
+      "answer": 3,
+      "explain": "Retry က load ကို မြှောက်ပေးတယ်။ Backoff + jitter + အကြိမ် ကန့်သတ်ချက် + circuit breaker လိုတယ်။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Circuit Breaker",
+      "question": "Circuit breaker ရဲ့ ရည်ရွယ်ချက်က?",
+      "options": [
+        "Downstream fail ဖြစ်နေရင် ခဏ ရပ်ပြီး ပြန်ထူဖို့ အချိန် ပေးဖို့",
+        "Speed တိုးဖို့",
+        "Replica တိုးဖို့",
+        "လျှပ်စစ် ကာကွယ်ဖို့"
+      ],
+      "answer": 0,
+      "explain": "Fail ဖြစ်နေတဲ့ အရာကို ဆက်ထိုးနေတာက နှစ်ဖက်လုံးကို နာစေတယ်။ ခဏ ရပ်တာက ပြန်ထူဖို့ အခွင့်အရေး ပေးတယ်။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Load Shedding",
+      "question": "Load shedding ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Load တိုးတာ",
+        "Cache ရှင်းတာ",
+        "Capacity ကျော်ရင် request အချို့ကို မြန်မြန် reject လုပ်ပြီး ကျန်တာကို ကောင်းကောင်း serve လုပ်တာ",
+        "Server ပိတ်တာ"
+      ],
+      "answer": 2,
+      "explain": "အကုန် နှေးပြီး အကုန် timeout ဖြစ်တာထက် အချို့ကို မြန်မြန် ငြင်းတာက ကောင်းတယ်။ Failure ကို ပုံဖော်တာ။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "PgBouncer",
+      "question": "PgBouncer လို connection pooler ရဲ့ အကျိုးက?",
+      "options": [
+        "Pod အရေအတွက် ပြောင်းလည်း DB connection ကို တည်ငြိမ်အောင် စုထားပေးတယ်",
+        "Disk သက်သာတယ်",
+        "Replica တိုးတယ်",
+        "Query မြန်စေတယ်"
+      ],
+      "answer": 0,
+      "explain": "App layer scaling နဲ့ DB connection ကို ခွဲထားပေးတယ်။ Component အပို ထိန်းရတဲ့ trade-off ရှိတယ်။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Scale-down",
+      "question": "HPA scale-down ကို ဖြည်းဖြည်းချင်း လုပ်တာ (stabilization window) ဘာကြောင့်လဲ?",
+      "options": [
+        "CPU သက်သာဖို့",
+        "Replica ခဏခဏ တက်/ကျ ဖြစ်တဲ့ flapping ကာကွယ်ဖို့",
+        "ပျင်းလို့",
+        "DNS အတွက်"
+      ],
+      "answer": 1,
+      "explain": "Metric က ခဏ ကျတာနဲ့ pod ဖျက်ပြီး ပြန်တက်ရင် cold start ထပ်ဖြစ်တယ်။ ၅ မိနစ် စောင့်တာက တည်ငြိမ်စေတယ်။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Readiness and Scaling",
+      "question": "Readiness probe က autoscaling မှာ ဘာအခန်း ကစားလဲ?",
+      "options": [
+        "Pod အသစ် traffic လက်ခံနိုင်ပြီလား ဆုံးဖြတ်ပြီး အဆင်သင့် ဖြစ်မှ capacity ထဲ ထည့်တယ်",
+        "Pod ဖျက်တယ်",
+        "Image pull လုပ်တယ်",
+        "Metric စုတယ်"
+      ],
+      "answer": 0,
+      "explain": "Readiness စောလွန်းရင် error၊ နောက်ကျလွန်းရင် capacity နှေးတယ်။ ချိန်ညှိရတဲ့ trade-off ပဲ။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "PDB",
+      "question": "PodDisruptionBudget က ဘာကာကွယ်ပေးလဲ?",
+      "options": [
+        "Virus",
+        "DNS attack",
+        "Node drain/upgrade လို voluntary disruption အချိန်မှာ အနည်းဆုံး replica ဘယ်နှစ်ခု ရနေရမလဲ ဆိုတာ",
+        "Disk ပြည့်တာ"
+      ],
+      "answer": 2,
+      "explain": "Rolling update + PDB + readiness ပေါင်းမှ update ချိန် service မကျဘူး။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Load Test",
+      "question": "Sale day မတိုင်ခင် load test လုပ်တာရဲ့ ရည်ရွယ်ချက်က?",
+      "options": [
+        "Team ပျော်ဖို့",
+        "Server ပူအောင်",
+        "Disk စမ်းဖို့",
+        "Pod တစ်ခု ခံနိုင်တဲ့ req/s၊ DB limit၊ startup အချိန် ဆိုတဲ့ ကိန်းတွေ တိုင်းဖို့"
+      ],
+      "answer": 3,
+      "explain": "ကိန်းမရှိဘဲ HPA max ထားတာက မျှော်လင့်ချက်ပဲ။ Load test က ကိန်း ပေးတယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "HPA max ကို မြင့်မြင့် ထားလေ ပိုလုံခြုံလေပဲ။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "False။ Downstream ခံနိုင်တာထက် ကျော်ရင် scale လုပ်တာက ကိုယ့်ကိုယ်ကို တိုက်ခိုက်တာ ဖြစ်သွားတယ်။"
+    },
+    {
+      "id": "q17",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Stateless app layer က scale လုပ်ရ လွယ်ပေမယ့် database က အဲဒီလို မလွယ်ဘူး။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explain": "True။ ဒါကြောင့် bottleneck က DB ဆီ ရွှေ့သွားတတ်ပြီး pooler/read replica လို ဖြေရှင်းချက် လိုလာတယ်။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Metric Choice",
+      "question": "CPU metric နဲ့ scale လုပ်တာ မသင့်တော်တဲ့ အခြေအနေက?",
+      "options": [
+        "Replica နည်းတဲ့ အခြေအနေ",
+        "Node များတဲ့ အခြေအနေ",
+        "CPU များတဲ့ app",
+        "App က DB စောင့်နေရလို့ CPU နည်းပေမယ့် latency မြင့်နေတဲ့ အခြေအနေ — request count/latency metric က ပိုသင့်တော်"
+      ],
+      "answer": 3,
+      "explain": "Bottleneck က CPU မဟုတ်ရင် CPU metric က မှားတဲ့ signal ပေးတယ်။ Metric က ပြဿနာနဲ့ ကိုက်ရမယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "mcq",
+      "topic": "Headroom",
+      "question": "DB connection limit ၅၀၀ မှာ ၂၅၀ ပဲ သုံးအောင် သတ်မှတ်တာက ဘာကြောင့်လဲ?",
+      "options": [
+        "ဖြုန်းတီးတာ",
+        "Speed အတွက်",
+        "Headroom ထားတာ — spike, admin connection, တခြား service တွေအတွက် နေရာ ချန်တာ",
+        "မေ့တာ"
+      ],
+      "answer": 2,
+      "explain": "Limit အထိ အတိအကျ သုံးတာက အစွန်းမှာ ရပ်နေတာပဲ။ Headroom က လုံခြုံရေး အကွာအဝေးပဲ။"
+    },
+    {
+      "id": "q20",
+      "type": "mcq",
+      "topic": "Cache as Absorber",
+      "question": "Cache layer က traffic spike မှာ ဘာလုပ်ပေးလဲ?",
+      "options": [
+        "DNS မြန်စေတယ်",
+        "Replica တိုးတယ်",
+        "Data ဖျက်တယ်",
+        "Load absorber အဖြစ် downstream ကို ရောက်တဲ့ request လျှော့ပေးတယ်"
+      ],
+      "answer": 3,
+      "explain": "ဈေးပေါတဲ့ stateless/cache layer က ဈေးကြီးတဲ့ downstream ကို ကာကွယ်ပေးတယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Jitter",
+      "question": "Retry backoff မှာ jitter ထည့်တာ ဘာကြောင့်လဲ?",
+      "options": [
+        "အလှဆင်ဖို့",
+        "Speed အတွက်",
+        "Log အတွက်",
+        "Client အကုန် တစ်ချိန်တည်း retry လုပ်ပြီး spike ဖြစ်တာ ရှောင်ဖို့"
+      ],
+      "answer": 3,
+      "explain": "Jitter မပါရင် retry တွေက တစ်ပြိုင်နက် ရောက်ပြီး thundering herd ဖြစ်တယ်။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Vertical vs Horizontal",
+      "question": "Vertical scaling (machine ကြီးတာ) ရဲ့ ကန့်သတ်ချက်က?",
+      "options": [
+        "DNS လိုတယ်",
+        "Replica များတယ်",
+        "ဈေးပေါတယ်",
+        "အမြင့်ဆုံး အရွယ်အစား ရှိပြီး SPOF ဖြစ်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Horizontal က အကန့်အသတ် နည်းပေမယ့် stateless ဖြစ်ဖို့ လိုပြီး fleet စီမံရတာ ခက်တယ်။ Trade-off ပဲ။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Queue",
+      "question": "Traffic spike ကို queue နဲ့ ခံတာရဲ့ အကျိုးက?",
+      "options": [
+        "Latency သုည ဖြစ်တယ်",
+        "Spike ကို အချိန်အပေါ် ဖြန့်ပြီး downstream ကို တည်ငြိမ်တဲ့ နှုန်းနဲ့ ကျွေးနိုင်တယ်",
+        "DB မလိုတော့ဘူး",
+        "Request ပျောက်တယ်"
+      ],
+      "answer": 1,
+      "explain": "Queue က shock absorber ပဲ။ အစားထိုး user က စောင့်ရတဲ့ latency ကို လက်ခံရတယ်။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Incident Review",
+      "question": "ဒီ incident မှာ HPA က မှားခဲ့တာလား?",
+      "options": [
+        "Database က မှားတာ",
+        "မဟုတ်ဘူး — HPA က သူ့အလုပ် မှန်မှန် လုပ်ခဲ့တယ်၊ max နဲ့ pool size ကို ကိန်းနဲ့ မတွက်ခဲ့တာက လူ့အမှား",
+        "ဟုတ်တယ်၊ HPA ပျက်နေတာ",
+        "User က မှားတာ"
+      ],
+      "answer": 1,
+      "explain": "Tool ကို အပြစ်တင်တာထက် configuration ရဲ့ ကိန်းတွေကို စစ်တာက သင်ခန်းစာ အစစ်ပဲ။"
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Startup Probe",
+      "question": "Startup နှေးတဲ့ app ကို liveness က မသတ်အောင် ဘာသုံးရမလဲ?",
+      "options": [
+        "HPA",
+        "PDB",
+        "Startup probe",
+        "Readiness"
+      ],
+      "answer": 2,
+      "explain": "Startup probe ပြီးမှ liveness စစစ်တယ်။ InitialDelay ရှည်ရှည် ထားတာထက် ပိုသန့်တယ်။"
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Capacity Math",
+      "question": "Pod တစ်ခု 50 req/s ခံနိုင်ပြီး traffic 1,000 req/s ဆိုရင် pod ဘယ်နှစ်ခု လိုလဲ (headroom မပါ)?",
+      "options": [
+        "50",
+        "100",
+        "20",
+        "10"
+      ],
+      "answer": 2,
+      "explain": "1000 ÷ 50 = 20။ လက်တွေ့မှာ headroom အတွက် ပိုထားရမယ်။"
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Sale Day Plan",
+      "question": "ကြိုသိတဲ့ traffic spike အတွက် အကောင်းဆုံး ပြင်ဆင်မှုက?",
+      "options": [
+        "ဆုတောင်းတာ",
+        "Load test + pre-warming + downstream limit စစ်တာ + rollback plan",
+        "Replica max ကို အမြင့်ဆုံး ထားတာ",
+        "Server ပိတ်ထားတာ"
+      ],
+      "answer": 1,
+      "explain": "ကိန်းတိုင်း၊ ကြိုတိုး၊ bottleneck စစ်၊ အစီအစဉ် ထားတာ — ဒါတွေက sale day ကို ဖြတ်ကျော်စေတယ်။"
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "In Your World",
+      "question": "Exam result ထွက်တဲ့နေ့ school website အတွက် pre-warming ပုံစံက?",
+      "options": [
+        "Result ကို static page/cache အဖြစ် ကြိုထုတ်ထားပြီး spike ကို cache က ခံခိုင်းတာ",
+        "Server ပိတ်တာ",
+        "Replica လျှော့တာ",
+        "DNS ဖျက်တာ"
+      ],
+      "answer": 0,
+      "explain": "Cache/static က load absorber ပဲ။ Spike ကို downstream database ဆီ တိုက်ရိုက် မရောက်အောင် ကာတာ။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "HPA တင်ခါနီး တွက်ရမယ့် ကိန်းတွေ (pod capacity, connection math, reaction time) ကို ရေးပြီး တစ်ခုချင်း ဘာကြောင့် လိုလဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 39 Q1: Autoscaling math before enabling HPA — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Retry storm က ဘယ်လို ဖြစ်လာလဲ၊ backoff/jitter/circuit breaker တစ်ခုချင်းက ဘယ်လို ကာကွယ်လဲ ရှင်းပြပါ။",
+      "prompt": "Case Week 39 Q2: Retry storms and their defenses — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Sale day အတွက် ပြင်ဆင်မှု plan တစ်ခုကို အချိန်ဇယားနဲ့ ရေးပါ — load test ကနေ pre-warming အထိ။",
+      "prompt": "Case Week 39 Q3: Black Friday readiness plan — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

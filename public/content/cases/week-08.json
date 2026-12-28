@@ -1,0 +1,500 @@
+{
+  "week": 8,
+  "title": "Facebook Disappeared From the Internet",
+  "subtitle": "Server တွေ run နေပေမယ့် ကမ္ဘာက ရှာမတွေ့တော့ဘူး — DNS နဲ့ BGP ရဲ့ သင်ခန်းစာ",
+  "sourceType": "famous",
+  "sourceName": "Meta Engineering postmortem (5 October 2021)",
+  "sourceUrl": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+  "complexity": "Long",
+  "summary": "2021 October 4 ရက်မှာ Facebook, Instagram, WhatsApp က ၆ နာရီခန့် ကမ္ဘာတစ်ဝန်း ပျောက်သွားခဲ့တယ်။ Server တွေ run နေဆဲပါ — ဒါပေမယ့် backbone network ကို ဖြတ်မိတဲ့ command တစ်ခုကြောင့် DNS server တွေက BGP route တွေ ပြန်ရုပ်သိမ်းပြီး internet က Facebook ကို ရှာမတွေ့တော့ဘူး။ ဒီ case က IP, DNS, port, routing ရဲ့ mechanism ကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "Facebook (Meta) က ကိုယ်ပိုင် backbone network ရှိတယ် — data center တွေကို ဆက်ထားတဲ့ fiber network ကြီးပါ။ October 4 ရက် 15:39 UTC ခန့်မှာ routine maintenance အတွင်း backbone capacity ကို စစ်ဆေးဖို့ command တစ်ခု ရိုက်ခဲ့တယ်။ အဲဒီ command က backbone connection အားလုံးကို ဖြတ်ပစ်လိုက်တယ် — data center တွေ အချင်းချင်းရော internet နဲ့ပါ ပြတ်သွားတယ်။ ဒီလို အန္တရာယ်ရှိတဲ့ command ကို တားရမယ့် audit tool မှာ bug ရှိခဲ့လို့ မတားနိုင်ခဲ့ဘူးလို့ Meta postmortem က ပြောထားတယ်။",
+        "ဒုတိယ ပြဿနာက ပိုဆိုးတယ်။ Facebook ရဲ့ authoritative DNS server တွေက edge facility တွေမှာ ရှိပြီး BGP (Border Gateway Protocol) နဲ့ သူတို့ရဲ့ IP prefix တွေကို internet ဆီ ကြေညာထားတယ်။ DNS server တွေမှာ safety rule ရှိတယ် — data center တွေနဲ့ ဆက်သွယ်မရရင် ကိုယ့်ကိုယ်ကို unhealthy လို့ သတ်မှတ်ပြီး BGP ကြေညာချက်ကို ပြန်ရုပ်သိမ်းတယ်။ တစ်နေရာ ကျရင် ဒါက မှန်တဲ့ design ပါ — traffic က ကျန်းမာတဲ့ နေရာဆီ သွားမယ်။ ဒါပေမယ့် backbone တစ်ခုလုံး ကျတော့ DNS server အားလုံးက တစ်ပြိုင်နက် ကိုယ့်ကိုယ်ကို unhealthy လို့ သတ်မှတ်ပြီး route အားလုံး ရုပ်သိမ်းလိုက်တယ်။ ရလဒ်က facebook.com ကို resolve လုပ်မရတော့ဘူး — DNS server တွေ run နေပေမယ့် internet က သူတို့ဆီ သွားတဲ့ လမ်း မရှိတော့ဘူး။",
+        "Recovery က ဘာကြောင့် ၆ နာရီ ကြာခဲ့လဲဆိုတော့ ပြင်ဖို့ tool တွေကိုယ်တိုင်က ကျထားတဲ့ network ပေါ် မှီခိုနေလို့ပါ။ Internal tool တွေက DNS မရှိလို့ အလုပ်မလုပ်ဘူး၊ data center ကို remote ဝင်လို့ မရဘူး၊ out-of-band access ကလည်း ကျထားတယ်။ Engineer တွေက data center ကို လူကိုယ်တိုင် သွားပြီး ပြင်ခဲ့ရတယ်။ 21:00 UTC ခန့်မှာ route တွေ ပြန်ကြေညာနိုင်ပြီး service တွေ တဖြည်းဖြည်း ပြန်လာခဲ့တယ်။ စုစုပေါင်း ၆ နာရီခန့် ကြာခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "15:39 UTC, Oct 4 — Backbone capacity စစ်တဲ့ command က backbone connection အားလုံးကို ဖြတ်ပစ်တယ်။ Audit tool bug က မတားနိုင်ခဲ့ဘူး။",
+        "15:40 UTC ခန့် — DNS server တွေက data center နဲ့ ဆက်မရလို့ BGP route တွေ ရုပ်သိမ်းတယ်။ facebook.com resolve မရတော့ဘူး။",
+        "15:50 UTC ခန့် — ပြင်ပက ကြည့်ရင် Facebook domain တွေ ပျောက်သွားပြီ။ Internal tool တွေလည်း DNS မရှိလို့ အလုပ်မလုပ်တော့ဘူး။",
+        "ညနေပိုင်း — Engineer တွေ data center ကို လူကိုယ်တိုင် သွားပြီး ပြင်ဖို့ ကြိုးစားတယ်။ Remote access က ကျထားတယ်။",
+        "21:00 UTC ခန့် — BGP route တွေ ပြန်ကြေညာနိုင်တယ်။ DNS resolve ပြန်ရပြီး service တွေ တဖြည်းဖြည်း ပြန်လာတယ်။ စုစုပေါင်း ၆ နာရီခန့်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "Networking ပြဿနာကို အဆင့်ဆင့် စစ်တဲ့ နည်းကို သင်ရမယ်။ Domain ဖွင့်မရရင် မေးခွန်းသုံးခု — DNS resolve ဖြစ်လား (dig domain), IP ကို ရောက်လား (ping/traceroute — ဒါပေမယ့် ping က firewall က ပိတ်ထားနိုင်တယ်), port မှာ service နားထောင်နေလား (curl -I, ss -tlnp)။ ဒီအစဉ်က Week 8 ရဲ့ အနှစ်ပါ။ Facebook case မှာ ပထမ အဆင့်မှာတင် ကျခဲ့တယ် — DNS ကိုယ်တိုင် ရောက်မရဘူး။",
+        "DNS mechanism ကို နားလည်ရမယ်။ Browser က facebook.com ကို IP အဖြစ် ပြောင်းဖို့ resolver (ISP, 1.1.1.1, 8.8.8.8) ကို မေးတယ်။ Resolver က cache မှာ မရှိရင် authoritative name server ကို မေးတယ်။ Authoritative server ကို ရောက်မရရင် resolver က SERVFAIL ပြန်ပေးတယ် — 'ဒီ domain မရှိဘူး' မဟုတ်ဘူး၊ 'အဖြေ ရမလာဘူး' ပါ။ TTL (cache သိမ်းချိန်) ကုန်သွားတဲ့ user တွေက အရင် ထိခိုက်ပြီး cache ကျန်တဲ့ user တွေက ခဏ ဆက်ရနေနိုင်တယ်။",
+        "BGP mechanism က Week 8 ထက် နက်ပေမယ့် principle က ရိုးရှင်းတယ်။ Internet က network (autonomous system, AS) များစွာ ဆက်ထားတာပါ။ BGP က AS တစ်ခုချင်းစီက 'ဒီ IP prefix တွေကို ငါ့ဆီ ပို့ပါ' လို့ ကြေညာတဲ့ protocol ပါ။ ကြေညာချက် ရုပ်သိမ်းလိုက်ရင် တခြား network တွေက အဲဒီ IP တွေဆီ လမ်း မသိတော့ဘူး — server run နေပေမယ့် ရောက်မရဘူး။ IP address ရှိရုံနဲ့ မလုံလောက်ဘူး၊ routing ကြေညာချက်လည်း လိုတယ်။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "IP နဲ့ subnet mechanism — public IP က internet ကနေ ရောက်နိုင်တယ်၊ private IP (10.x, 192.168.x, 172.16-31.x) က local network အတွင်းပဲ အလုပ်လုပ်ပြီး NAT က ဘာသာပြန်ပေးတယ်။ CIDR 10.0.0.0/24 ဆိုတာ ပထမ 24 bit က network၊ ကျန် 8 bit က host 256 လုံး (သုံးလို့ရတာ 254) လို့ ဆိုလိုတယ်။ BGP prefix ကလည်း CIDR ပုံစံပဲ — ဥပမာ /23 ဆိုရင် IP 512 လုံး ပါတဲ့ block ပါ။ Facebook DNS server တွေရဲ့ prefix တွေ ရုပ်သိမ်းခံရလို့ အဲဒီ block တစ်ခုလုံး ပျောက်သွားတာပါ။",
+        "Port mechanism — IP က machine ကို ညွှန်းပြီး port က machine ထဲက service ကို ညွှန်းတယ်။ 80 က HTTP, 443 က HTTPS, 22 က SSH ပါ။ ss -tlnp က ဘယ် port မှာ ဘယ် process နားထောင်နေလဲ ပြတယ်။ Service run နေပေမယ့် port မှားနေရင် ဒါမှမဟုတ် firewall ပိတ်ထားရင် user က ရောက်မရဘူး။ 'Server up တယ်' နဲ့ 'user ရောက်နိုင်တယ်' က မတူဘူး — ကြားမှာ DNS, routing, firewall, port အလွှာတွေ ရှိတယ်။",
+        "Health-check design ရဲ့ trade-off ကို ဒီ case က ပြတယ်။ DNS server က ကိုယ့်ကိုယ်ကို unhealthy လို့ သတ်မှတ်ပြီး route ရုပ်သိမ်းတာက တစ်နေရာ ကျရင် မှန်တယ်။ ဒါပေမယ့် အားလုံး တစ်ပြိုင်နက် ကျရင် အားလုံး ရုပ်သိမ်းပြီး အခြေအနေ ပိုဆိုးသွားတယ်။ Local အတွက် မှန်တဲ့ rule က global အတွက် မှားနိုင်တယ်။ ဒါက distributed system ရဲ့ အခြေခံ သင်ခန်းစာပါ — failure ကို တစ်နေရာချင်း စဉ်းစားရုံနဲ့ မလုံလောက်ဘူး၊ အားလုံး တစ်ပြိုင်နက် ကျတဲ့ အခြေအနေကိုပါ စဉ်းစားရမယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option ၁ — Audit tool ကို ပြင်ပြီး command တွေကို ပိုတင်းကျပ်စွာ စစ်တာ။ အန္တရာယ်ရှိတဲ့ command ကို ကြိုတားတာ။ ဒါပေမယ့် audit tool ကိုယ်တိုင် bug ရှိနိုင်တယ် — အလွှာတစ်ခုတည်း အားကိုးလို့ မရဘူး။",
+        "Option ၂ — Backbone change ကို staged လုပ်တာ။ တစ်နေရာမှာ အရင် စမ်းပြီး ပြီးမှ ဖြန့်တာ (Week 3 Cloudflare သင်ခန်းစာနဲ့ အတူတူ)။ Trade-off က maintenance နှေးသွားတယ်၊ ဒါပေမယ့် blast radius သေးသွားတယ်။",
+        "Option ၃ — DNS ကို ကိုယ်ပိုင် network ပြင်ပမှာပါ ထားတာ။ Authoritative DNS ရဲ့ အစိတ်အပိုင်းတစ်ခုကို တခြား provider မှာ ထားရင် backbone ကျရင်တောင် domain resolve ဆက်ဖြစ်နေမယ်။ Trade-off က complexity နဲ့ cost ပါ — ဒါပေမယ့် domain ပျောက်တာရဲ့ စျေးနဲ့ စာရင် တန်တယ်။ William က Cloudflare DNS သုံးနေတာက ဒီ principle နဲ့ ကိုက်တယ် — DNS က VPS နဲ့ သီးခြား ဖြစ်နေတယ်။",
+        "Option ၄ — Out-of-band access ကို တကယ် လွတ်ကင်းအောင် လုပ်တာ။ ပြင်ဖို့ လမ်းက ပျက်နေတဲ့ စနစ်နဲ့ မဆိုင်တဲ့ သီးခြား လမ်း ဖြစ်ရမယ် — သီးခြား network, သီးခြား DNS, သီးခြား auth။ Cloudflare kill switch (Week 3) နဲ့ သင်ခန်းစာ အတူတူပဲ။ စျေးက သီးခြား infrastructure ထိန်းရတာပါ၊ ဒါပေမယ့် recovery time ကို နာရီများစွာ လျှော့ပေးတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "Solution က backbone ကို ပြန်ဆက်ပြီး BGP route တွေ ပြန်ကြေညာတာပါ — ဒါပေမယ့် လူကိုယ်တိုင် data center သွားရလို့ နာရီများစွာ ကြာခဲ့တယ်။ Route ပြန်ရတာနဲ့ DNS resolve ပြန်ဖြစ်ပြီး service တွေ ပြန်လာခဲ့တယ်။ Server တွေက အစကတည်းက run နေခဲ့တာမို့ data ဆုံးရှုံးမှု မရှိခဲ့ဘူး — availability ပြဿနာသက်သက်ပါ။",
+        "ရေရှည် သင်ခန်းစာတွေမှာ audit tool ပြင်တာ၊ change process တင်းကျပ်တာ၊ out-of-band access ကို လွတ်ကင်းအောင် လုပ်တာတွေ ပါပါတယ်။ Meta postmortem က ပွင့်လင်းစွာ ရှင်းပြခဲ့တယ် — backbone, DNS, BGP ဆက်နွယ်မှုကို အသေးစိတ် ပြောပြခဲ့လို့ industry က သင်ယူနိုင်ခဲ့တယ်။",
+        "William အတွက် solution က — DNS ကို Cloudflare လို သီးခြား provider မှာ ထားတာ (လုပ်ပြီးသား), dig နဲ့ DNS စစ်တတ်တာ၊ ss -tlnp နဲ့ port စစ်တတ်တာ၊ curl -I နဲ့ HTTP စစ်တတ်တာ၊ ပြီးတော့ VPS provider ရဲ့ console/out-of-band access ကို ကြိုသိထားတာပါ။ SSH ဝင်မရရင် provider console က နောက်ဆုံး လမ်းပါ — အဲဒီ login ကို ကြိုစမ်းထားရမယ်။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းဂဏန်းနဲ့ ကြည့်ရင် ၆ နာရီ downtime က ကြီးမားတယ်။ Facebook user က သန်းထောင်ချီ ရှိတယ် — ၆ နာရီဆိုတာ user-hour သန်းသောင်းချီ ဆုံးရှုံးမှုပါ။ ဒါပေမယ့် ပိုအရေးကြီးတဲ့ ကိန်းက recovery time ရဲ့ အကြောင်းရင်းပါ — ပြဿနာကိုယ်တိုင်က မိနစ်ပိုင်းအတွင်း ဖြစ်ခဲ့ပေမယ့် ပြင်ဖို့ လမ်းက ပိတ်နေလို့ ၆ နာရီ ကြာခဲ့တယ်။ MTTR (mean time to recovery) ကို ဆုံးဖြတ်တာက ပြဿနာရဲ့ အရွယ်အစား မဟုတ်ဘူး၊ recovery လမ်းရဲ့ လွတ်ကင်းမှုပါ။",
+        "TTL trade-off လည်း ရှိတယ်။ DNS TTL တိုရင် (ဥပမာ 60 စက္ကန့်) IP ပြောင်းရင် မြန်မြန် ပျံ့တယ်၊ ဒါပေမယ့် authoritative server ကို query များများ ရောက်တယ်။ TTL ရှည်ရင် (ဥပမာ ၂၄ နာရီ) cache က ကြာကြာ ခံလို့ DNS ကျရင်တောင် user တချို့ ဆက်ရနေနိုင်တယ်၊ ဒါပေမယ့် IP ပြောင်းရင် ပျံ့ဖို့ ကြာတယ်။ Facebook case မှာ TTL တိုတာက ပျောက်သွားမှုကို မြန်စေခဲ့တယ်။ ကိုယ့် domain အတွက် TTL ရွေးတာက ဒီ trade-off ပါ။",
+        "Failure mode တွေကို ကြိုမြင်ရမယ်။ DNS provider ကျရင် domain ပျောက်မယ်။ VPS provider network ကျရင် SSH ဝင်မရဘူး။ Firewall rule မှားရင် ကိုယ့်ကိုယ်ကို ပိတ်မိနိုင်တယ် (SSH port ပိတ်မိတာ)။ ဒါတွေအတွက် out-of-band လမ်း (provider console) ကို ကြိုစမ်းထားရမယ် — အရေးပေါ်မှ ပထမဆုံး စမ်းတာက နောက်ကျတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က command တစ်ခု မဟုတ်ဘူး — audit tool bug, backbone တစ်ခုလုံး တစ်ပြိုင်နက် ကျတာ၊ DNS health rule က အားလုံး ရုပ်သိမ်းတာ၊ recovery tool တွေက ကျထားတဲ့ network ပေါ် မှီခိုတာတွေ ပေါင်းသွားတာပါ။ အလွှာတိုင်းက ကိုယ့်အလုပ်ကိုယ် လုပ်ခဲ့တယ် — DNS rule က ဒီဇိုင်းအတိုင်း အလုပ်လုပ်ခဲ့တယ် — ဒါပေမယ့် ပေါင်းစပ်မှုက ကပ်ဘေး ဖြစ်သွားတယ်။",
+        "သင်ခန်းစာ — 'server run နေတယ်' နဲ့ 'user ရောက်နိုင်တယ်' က မတူဘူး။ DNS, routing, firewall, port အလွှာတိုင်းက ကျွန်းနိုင်တယ်။ Local rule က global မှာ မှားနိုင်တယ်။ Recovery လမ်းက failure နဲ့ လွတ်ကင်းရမယ်။ ပြီးတော့ change ကို staged လုပ်ပြီး audit ကို အလွှာများစွာ ထားရမယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'Domain ဖွင့်မရရင် DNS လား၊ routing လား၊ port လား၊ service လား — ဘယ်အစဉ်နဲ့ ဘယ် command တွေနဲ့ စစ်မလဲ?' — အဆင့်ဆင့် စစ်တဲ့ နည်းက ခန့်မှန်းမှုထက် မြန်တယ်။",
+        "'မင်း server ကို SSH ဝင်မရရင် နောက်ဆုံး လမ်းက ဘာလဲ — စမ်းဖူးလား?' — out-of-band access ကို ကြိုစမ်းထားရမယ်။",
+        "'Health check rule က အားလုံး တစ်ပြိုင်နက် ကျရင် ဘာဖြစ်မလဲ စဉ်းစားဖူးလား?' — local မှန်တာက global မှာ မှားနိုင်တယ်။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ domain DNS က Cloudflare မှာ ရှိပြီး VPS က Singapore မှာ ရှိတာက ကောင်းတဲ့ ခွဲခြားမှုပါ — VPS ကျရင်တောင် DNS က ဆက်ရှိနေပြီး IP ပြောင်းလို့ရတယ်။ ဒါပေမယ့် subscription frontend တွေက VPS ကို proxy လုပ်နေတော့ VPS ကျရင် user က connect မရဘူး။ Backup VPS နဲ့ DNS failover က ရေရှည် စဉ်းစားစရာပါ။",
+        "School system မှာ domain/hosting ကျရင် ဘယ်လို ဆက်သွယ်မလဲ ဆိုတဲ့ backup communication လမ်း ထားသင့်တယ်။ Facebook case က ပြတာက ပြင်ဖို့ tool တွေကိုယ်တိုင် ကျထားရင် အချိန် အများကြီး ကုန်တယ် — သီးခြား လမ်း ထားပါ။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "DNS Basics",
+      "question": "DNS ရဲ့ အလုပ်က ဘာလဲ?",
+      "options": [
+        "Email ပို့တာ",
+        "Domain နာမည်ကို IP address အဖြစ် ပြောင်းပေးတာ",
+        "Website ဆောက်တာ",
+        "File သိမ်းတာ"
+      ],
+      "answer": 1,
+      "explain": "DNS က internet ရဲ့ လိပ်စာစာအုပ်ပါ။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "DNS Records",
+      "question": "A record က ဘာကို ညွှန်းလဲ?",
+      "options": [
+        "Domain ကို IPv4 address ဆီ",
+        "Text မှတ်ချက်",
+        "တခြား domain",
+        "Mail server"
+      ],
+      "answer": 0,
+      "explain": "A က IPv4, AAAA က IPv6, CNAME က တခြား နာမည်၊ MX က mail ပါ။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "dig",
+      "question": "dig command က ဘာလုပ်တာလဲ?",
+      "options": [
+        "Server restart",
+        "File ရှာတာ",
+        "Port ဖွင့်တာ",
+        "DNS အဖြေ စစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "dig domain က DNS resolve ဖြစ်လား၊ ဘယ် IP ပြန်လာလဲ ပြတယ်။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "BGP",
+      "question": "BGP ရဲ့ အလုပ်က ဘာလဲ?",
+      "options": [
+        "Email ပို့တာ",
+        "Network တွေက IP prefix တွေကို ကြေညာပြီး routing လမ်း သတ်မှတ်တာ",
+        "Encryption",
+        "Website host လုပ်တာ"
+      ],
+      "answer": 1,
+      "explain": "BGP ကြေညာချက် မရှိရင် IP ရှိပေမယ့် လမ်း မရှိဘူး။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "Facebook outage က ဘယ်လောက် ကြာခဲ့လဲ?",
+      "options": [
+        "၂၇ မိနစ်",
+        "၆ နာရီခန့်",
+        "၁၈ နာရီ",
+        "၁ နာရီ"
+      ],
+      "answer": 1,
+      "explain": "15:39 ကနေ 21:00 ကျော် အထိ ၆ နာရီခန့်ပါ။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "Server တွေက outage အတွင်း ဘာဖြစ်နေခဲ့လဲ?",
+      "options": [
+        "ပိတ်သွားတယ်",
+        "Hack ခံရတယ်",
+        "Run နေဆဲပါ — ရောက်မရတာ ပြဿနာပါ",
+        "Data ပျောက်တယ်"
+      ],
+      "answer": 2,
+      "explain": "Availability ပြဿနာပါ၊ data loss မဟုတ်ဘူး။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Health Check",
+      "question": "DNS server တွေက ဘာကြောင့် route ရုပ်သိမ်းခဲ့တာလဲ?",
+      "options": [
+        "Data center နဲ့ ဆက်မရရင် unhealthy လို့ သတ်မှတ်တဲ့ design rule ကြောင့်",
+        "Power ကြောင့်",
+        "Hacker ကြောင့်",
+        "Bug ကြောင့်"
+      ],
+      "answer": 0,
+      "explain": "Rule က ဒီဇိုင်းအတိုင်း အလုပ်လုပ်ခဲ့တယ် — ဒါပေမယ့် အားလုံး တစ်ပြိုင်နက် ဖြစ်သွားတယ်။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "CIDR",
+      "question": "10.0.0.0/24 မှာ host ဘယ်နှစ်လုံး သုံးလို့ရလဲ?",
+      "options": [
+        "24",
+        "10",
+        "256",
+        "254"
+      ],
+      "answer": 3,
+      "explain": "256 လုံး စုစုပေါင်း၊ network နဲ့ broadcast ဖယ်ရင် 254 လုံး သုံးလို့ရတယ်။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Private IP",
+      "question": "ဘယ်ဟာက private IP လဲ?",
+      "options": [
+        "8.8.8.8",
+        "1.1.1.1",
+        "192.168.1.10",
+        "203.0.113.5"
+      ],
+      "answer": 2,
+      "explain": "192.168.x, 10.x, 172.16-31.x က private ပါ။ NAT က ဘာသာပြန်ပေးတယ်။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Ports",
+      "question": "HTTPS ရဲ့ port က ဘာလဲ?",
+      "options": [
+        "22",
+        "80",
+        "53",
+        "443"
+      ],
+      "answer": 3,
+      "explain": "443 က HTTPS, 80 က HTTP, 22 က SSH, 53 က DNS ပါ။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "ss Command",
+      "question": "ss -tlnp က ဘာပြလဲ?",
+      "options": [
+        "Disk",
+        "Listening TCP port တွေနဲ့ process တွေ",
+        "User list",
+        "Log"
+      ],
+      "answer": 1,
+      "explain": "ဘယ် port မှာ ဘယ် process နားထောင်နေလဲ စစ်ဖို့ပါ။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "curl",
+      "question": "curl -I က ဘာလုပ်တာလဲ?",
+      "options": [
+        "File download",
+        "DNS ပြောင်း",
+        "Port ဖွင့်",
+        "HTTP header ပဲ တောင်းပြီး status စစ်တာ"
+      ],
+      "answer": 3,
+      "explain": "200/404/502 စတဲ့ status ကို မြန်မြန် စစ်ဖို့ပါ။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "TTL",
+      "question": "DNS TTL တိုရင် trade-off က?",
+      "options": [
+        "အမြဲ ကောင်းတယ်",
+        "IP ပြောင်းရင် မြန်မြန် ပျံ့ပေမယ့် DNS query များပြီး DNS ကျရင် မြန်မြန် ထိခိုက်တယ်",
+        "စျေးကြီးတယ်",
+        "နှေးတယ်"
+      ],
+      "answer": 1,
+      "explain": "TTL က ပျံ့နှုန်းနဲ့ cache ခံနိုင်မှုကို လဲထားတာပါ။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "SERVFAIL",
+      "question": "Resolver က SERVFAIL ပြန်ပေးတာ ဘာကို ဆိုလိုလဲ?",
+      "options": [
+        "Authoritative server ကို ရောက်မရလို့ အဖြေ ရမလာတာ",
+        "Website ကျတယ်",
+        "Password မှားတယ်",
+        "Domain မရှိဘူး"
+      ],
+      "answer": 0,
+      "explain": "'မရှိဘူး' (NXDOMAIN) နဲ့ 'အဖြေ မရဘူး' (SERVFAIL) က မတူဘူး။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Diagnosis Order",
+      "question": "Domain ဖွင့်မရရင် စစ်တဲ့ အစဉ်က?",
+      "options": [
+        "DNS (dig) → IP/routing → port (curl/ss) → service log",
+        "Config ဖျက်",
+        "Service → port → DNS",
+        "Reboot အရင်"
+      ],
+      "answer": 0,
+      "explain": "အပြင်အလွှာကနေ အတွင်းအလွှာဆီ အဆင့်ဆင့် စစ်တာပါ။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Out-of-Band",
+      "question": "Out-of-band access ဆိုတာ ဘာလဲ?",
+      "options": [
+        "ပျက်နေတဲ့ စနစ်နဲ့ မဆိုင်တဲ့ သီးခြား ပြင်ဖို့ လမ်း (provider console လိုမျိုး)",
+        "Email",
+        "Band အပြင်က music",
+        "VPN"
+      ],
+      "answer": 0,
+      "explain": "Recovery လမ်းက failure နဲ့ လွတ်ကင်းရမယ်။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "NAT",
+      "question": "NAT ရဲ့ အလုပ်က ဘာလဲ?",
+      "options": [
+        "Encryption",
+        "File သိမ်း",
+        "DNS ပြောင်း",
+        "Private IP တွေကို public IP တစ်ခုနဲ့ ဘာသာပြန်ပြီး internet ထွက်စေတာ"
+      ],
+      "answer": 3,
+      "explain": "အိမ်က device များစွာက public IP တစ်ခုတည်းနဲ့ ထွက်တာပါ။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Audit Tool",
+      "question": "Audit tool bug က ဘာကို ပြလဲ?",
+      "options": [
+        "Tool မလိုဘူး",
+        "အကာအကွယ် တစ်ခုတည်း အားကိုးလို့ မရဘူး — အလွှာများစွာ လိုတယ်",
+        "Network မလိုဘူး",
+        "Command မရိုက်သင့်ဘူး"
+      ],
+      "answer": 1,
+      "explain": "Safety mechanism ကိုယ်တိုင် ပျက်နိုင်တယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Server run နေရင် user တွေ ရောက်နိုင်မယ်လို့ သေချာတယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "DNS, routing, firewall, port အလွှာတွေ ကျွန်းနိုင်တယ်။ Facebook server တွေ run နေခဲ့ပေမယ့် ရောက်မရခဲ့ဘူး။"
+    },
+    {
+      "id": "q20",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Local အတွက် မှန်တဲ့ health rule က global မှာ မှားနိုင်တယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explain": "တစ်နေရာ ကျရင် route ရုပ်သိမ်းတာ မှန်ပေမယ့် အားလုံး ကျရင် ကပ်ဘေး ဖြစ်တယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "Numbers",
+      "question": "/23 prefix မှာ IP ဘယ်နှစ်လုံး ပါလဲ?",
+      "options": [
+        "23",
+        "1024",
+        "512",
+        "256"
+      ],
+      "answer": 2,
+      "explain": "2^(32-23) = 512 လုံးပါ။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Ping Limits",
+      "question": "Ping မရတာက server ကျတယ်လို့ အမြဲ ဆိုလိုလား?",
+      "options": [
+        "မဟုတ်ဘူး — firewall က ICMP ပိတ်ထားနိုင်တယ်၊ curl/dig နဲ့ တွဲစစ်ရမယ်",
+        "ဟုတ်တယ်",
+        "Network မရှိတာ",
+        "Ping က အမြဲ မှန်တယ်"
+      ],
+      "answer": 0,
+      "explain": "Ping က clue တစ်ခုပဲ၊ သက်သေ အပြည့် မဟုတ်ဘူး။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "MTTR",
+      "question": "Recovery က ၆ နာရီ ကြာရတဲ့ အဓိက အကြောင်းက?",
+      "options": [
+        "Engineer နည်းလို့",
+        "ပြင်ဖို့ tool/access က ကျထားတဲ့ network ပေါ် မှီခိုနေလို့",
+        "Data ပျောက်လို့",
+        "ပြဿနာ ကြီးလို့"
+      ],
+      "answer": 1,
+      "explain": "MTTR ကို ဆုံးဖြတ်တာက recovery လမ်းရဲ့ လွတ်ကင်းမှုပါ။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "DNS Separation",
+      "question": "DNS ကို VPS နဲ့ သီးခြား provider မှာ ထားရင် အကျိုးက?",
+      "options": [
+        "စျေးကြီးတယ်",
+        "ပိုနှေးတယ်",
+        "ဘာမှ မရှိဘူး",
+        "VPS ကျရင်တောင် DNS ဆက်ရှိပြီး IP ပြောင်းလို့ရတယ်"
+      ],
+      "answer": 3,
+      "explain": "Blast radius ခွဲထားတာပါ — Cloudflare DNS က ဒီပုံစံပါ။"
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Firewall Trap",
+      "question": "SSH port ကို firewall မှာ မှားပိတ်မိရင် ဘာဖြစ်မလဲ?",
+      "options": [
+        "Log နည်းမယ်",
+        "Server မြန်လာမယ်",
+        "ကိုယ့်ကိုယ်ကို server ပြင်ပကနေ ပိတ်မိပြီး provider console လိုလာမယ်",
+        "ဘာမှ မဖြစ်ဘူး"
+      ],
+      "answer": 2,
+      "explain": "Firewall ပြင်ရင် SSH session အသစ် တစ်ခုနဲ့ စမ်းပြီးမှ အဟောင်း ပိတ်ရမယ်။"
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "AS Number",
+      "question": "Autonomous System (AS) ဆိုတာ ဘာလဲ?",
+      "options": [
+        "Database",
+        "Website",
+        "ကိုယ်ပိုင် routing policy ရှိတဲ့ network တစ်ခု — BGP နဲ့ ကြေညာတယ်",
+        "Server အမျိုးအစား"
+      ],
+      "answer": 2,
+      "explain": "Internet က AS များစွာ ဆက်ထားတာပါ။"
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Staged Change",
+      "question": "Backbone change ကို staged လုပ်ရင် အကျိုးက?",
+      "options": [
+        "စျေးကြီးတယ်",
+        "မလိုဘူး",
+        "Blast radius သေးပြီး ပြဿနာကို စောစော ဖမ်းနိုင်တယ်",
+        "နှေးတယ် ပဲ"
+      ],
+      "answer": 2,
+      "explain": "Week 3 Cloudflare သင်ခန်းစာနဲ့ အတူတူပဲ။"
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Decision",
+      "question": "ကိုယ့် domain အတွက် TTL ရွေးရင် စဉ်းစားရမှာက?",
+      "options": [
+        "IP ပြောင်းနှုန်း လိုအပ်ချက်နဲ့ DNS ကျရင် cache ခံနိုင်မှု trade-off",
+        "အရှည်ဆုံး အမြဲ",
+        "TTL မလိုဘူး",
+        "အတိုဆုံး အမြဲ"
+      ],
+      "answer": 0,
+      "explain": "အခြေအနေပေါ် မူတည်တဲ့ ဆုံးဖြတ်ချက်ပါ။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "ကိုယ့် domain အတွက် networking diagnosis checklist ရေးပါ — dig ကနေ ss/curl အထိ command တွေနဲ့ တစ်ခုချင်းစီရဲ့ အဖြေက ဘာကို ဆိုလိုလဲ ပါပါစေ။",
+      "prompt": "Case Week 08 Q1: Networking diagnosis checklist — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Out-of-band access plan ရေးပါ — SSH ဝင်မရရင် ဘယ်လမ်းတွေ ရှိလဲ၊ တစ်ခုချင်းစီကို ဘယ်လို ကြိုစမ်းထားမလဲ ပါပါစေ။",
+      "prompt": "Case Week 08 Q2: Out-of-band access plan — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Health check rule တစ်ခုကို ဒီဇိုင်းလုပ်ပြီး 'အားလုံး တစ်ပြိုင်နက် ကျရင်' အခြေအနေမှာ ဘာဖြစ်မလဲ သုံးသပ်ပါ။",
+      "prompt": "Case Week 08 Q3: Health checks at global scale — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

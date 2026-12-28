@@ -1,0 +1,493 @@
+{
+ "week": 47,
+ "title": "Designing the Notification Service: Requirements Before Tools",
+ "subtitle": "Volume ပြဿနာ မဟုတ်ဘူး — ၁၆% ပျောက်နေတဲ့ ပြဿနာ",
+ "sourceType": "harry",
+ "sourceName": "Harry Yan blog (system design articles)",
+ "sourceUrl": "https://harryyan.uk/article66.html",
+ "complexity": "Long",
+ "summary": "Harry Yan ရဲ့ notification service case — service ၂၀၀ ကျော်က တစ်နေ့ ၃၁၅,၀၀၀ ပို့ပြီး ၁၆% ပျောက်နေတဲ့ ပြဿနာကို subsystem ခွဲပြီး iteration လေးခုနဲ့ ဖြေရှင်းပုံ။ Requirement အရင်၊ scale ကို နံပါတ်နဲ့ တွက်ပုံ၊ delivery guarantee ရွေးပုံနဲ့ over-engineering ရှောင်ပုံကို လေ့လာမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒီ case က Harry Yan ရဲ့ system design article တွေကို အခြေခံထားတယ် — အထူးသဖြင့် notification service ဆောက်တဲ့ article 66 နဲ့ high-throughput system design article 56။ Notification service case က တကယ့် production ပြဿနာကနေ စတယ် — microservice ၂၀၀ ကျော်က တစ်နေ့ကို notification ၃၁၅,၀၀၀ ခန့် ပို့နေတယ်၊ ဒါပေမယ့် ၁၆% က ပျောက်သွားတယ် (drop ဖြစ်တယ်), retry/backpressure စံနှုန်း မရှိဘူး၊ user preference cache တွေကို ပြင်လို့ မရဘူး။ ပြဿနာက volume မဟုတ်ဘူး — coupling နဲ့ drop rate ပဲ။",
+    "ဒါက system design ရဲ့ ပထမ သင်ခန်းစာပဲ — design ကို requirement က မောင်းနှင်တယ်၊ tool က မောင်းနှင်တာ မဟုတ်ဘူး။ 'Kafka သုံးမယ်' ကနေ စတာ မဟုတ်ဘူး — 'ဘာပြဿနာ ရှိလဲ၊ ဘယ်လောက် scale လဲ၊ ဘာတွေ မပျောက်ရဘူးလဲ' ကနေ စတာ။ Harry ရဲ့ ရည်မှန်းချက်တွေက ရှင်းတယ် — standalone subsystem, audit/tracing တစ်နေရာတည်း, per-user အစဉ်လိုက် at-least-once delivery, per-type throttling, 99.99% uptime, p99 latency 20–30 ms။",
+    "အရေးကြီးဆုံး သတိပေးချက်က article ကိုယ်တိုင်မှာ ပါတယ် — ဒီ design က scale ကြီးတဲ့ အခြေအနေအတွက်ပဲ၊ သေးတဲ့ scale မှာ interface/queue ရိုးရိုးလေးက အဖြေမှန်ပဲ။ System design interview မှာလည်း အတူတူပဲ — requirement ထက် ကြီးတဲ့ design က အမှတ် မရဘူး၊ ကိုက်ညီတဲ့ design ကမှ အမှတ် ရတယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "အစအခြေအနေ — Service ၂၀၀ ကျော်က ကိုယ့်နည်းကိုယ့်ဟန်နဲ့ notification ပို့နေတယ်၊ တစ်နေ့ ၃၁၅,၀၀၀ ခန့်၊ ၁၆% drop  ·  Iteration ၁ — Standalone subsystem ခွဲထုတ်၊ အန္တရာယ် အနည်းဆုံး service တွေကနေ စပြီး production မှာ စမ်း",
+    "Iteration ၂ — Kafka log ကို buffer အဖြစ် သုံး — sticky routing မလိုတော့ဘူး၊ idempotency/batching အမွေ ရတယ်",
+    "Iteration ၃ — Materialised view တွေကို change event ကနေ ဆောက် — sync call + cache invalidation အစား",
+    "Iteration ၄ — Channel အလိုက် fan-out (email, SMS, push) — channel တစ်ခုချင်း သီးခြား scale/throttle လုပ်နိုင်",
+    "တိုင်းတာမှု — Consumer lag က scaling signal ပဲ၊ channel တွေ မဆောက်ခင် တိုင်းပါ"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Design အဆင့် အစဉ်ကို လိုက်ပါ — (၁) Requirements: functional (ဘာလုပ်ရမလဲ) နဲ့ non-functional (ဘယ်လောက် ကောင်းရမလဲ — latency, uptime, scale) ကို မေးပြီး ရှင်းအောင် လုပ်ပါ။ (၂) Scale estimation: နံပါတ်တွေ ခန့်မှန်းပါ။ (၃) High-level design: component တွေ ဆွဲပါ။ (၄) Bottleneck ရှာပြီး trade-off ပြောပါ။ Interview မှာ diagram တန်း ဆွဲတာက အမှားပဲ — မေးခွန်း မေးတာက စဉ်းစားတတ်တာကို ပြတာပဲ။",
+    "Scale ကို နံပါတ်နဲ့ တွက်ပါ — တစ်နေ့ ၃၁၅,၀၀၀ ဆိုတာ ပျမ်းမျှ တစ်စက္ကန့်ကို ၃.၆ ခုပဲ။ ဒါက volume ပြဿနာ မဟုတ်ဘူး ဆိုတာ နံပါတ်က ပြတယ် — ပြဿနာက drop rate ၁၆% နဲ့ စံနှုန်း မရှိတာပဲ။ Article 56 ရဲ့ high-throughput case နဲ့ နှိုင်းပါ — တစ်စက္ကန့်ကို read ၂.၅ သန်း၊ write ၅ သိန်း။ အဲဒီ scale မှာ payload အရွယ်အစား × rate × replication က TB/day ဖြစ်သွားပြီး NIC/disk ဆုံးဖြတ်ချက်တွေကို မောင်းနှင်တယ်။ Scale မတူရင် design မတူဘူး။",
+    "Building block တစ်ခုချင်းရဲ့ 'ဘာကြောင့်' ကို သိပါ — load balancer က traffic ဖြန့်ပြီး SPOF ဖယ်တယ်၊ cache က ဖတ်တာ မြန်စေပေမယ့် stale data risk ရှိတယ်၊ queue က ingestion နဲ့ processing ကို ခွဲပြီး burst ကို စုပ်ယူတယ်၊ CDN က static content ကို user နား ထားတယ်၊ database replication က read scale နဲ့ availability ပေးပေမယ့် consistency trade-off ရှိတယ်။ နာမည်ပဲ သိတာ မလုံလောက်ဘူး — ဘယ်ပြဿနာ ဖြေရှင်းလဲ၊ ဘာကုန်ကျလဲ သိရမယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Queue/log ရဲ့ mechanism ကို နားလည်ပါ — Kafka က partitioned sequential log ပဲ။ Append လုပ်တာက မြန်တယ် (sequential write), partition က parallelism ပေးတယ်၊ offset က replay လုပ်လို့ရစေတယ်။ Notification case မှာ Kafka buffer က producer နဲ့ consumer ကို ခွဲပေးတယ် — consumer နှေးရင် lag တက်တယ်၊ အဲဒီ lag က scaling signal ပဲ။ Bug ပြင်ပြီးရင် log ကို replay လုပ်ပြီး ပြန်ပို့လို့ရတယ် — data surgery မလိုဘူး။",
+    "Delivery guarantee တွေကို ခွဲပါ — at-most-once (ပျောက်နိုင်တယ်၊ ထပ်မလာဘူး), at-least-once (မပျောက်ဘူး၊ ထပ်လာနိုင်တယ်), exactly-once (အခက်ဆုံး — end-to-end idempotency design လိုတယ်)။ Notification အတွက် at-least-once + idempotency key က ကျိုးကြောင်းဆီလျော်တယ် — ထပ်လာတာကို dedupe လုပ်လို့ရတယ်၊ ပျောက်တာက ပြန်ယူလို့ မရဘူး။ Per-user ordering လိုရင် partition key ကို user ID ထားရတယ် — partition key ရွေးတာက parallelism, ordering, hotspot သုံးခုလုံးကို ဆုံးဖြတ်တယ်။",
+    "Materialised view ရဲ့ အယူအဆ — data ကို ဖတ်တဲ့ ပုံစံအတိုင်း ကြိုဆောက်ထားတာ။ Sync call နဲ့ cache invalidation က ရှုပ်ပြီး မှားလွယ်တယ် — change event ကနေ view ကို update လုပ်တာက ပိုရှင်းတယ်။ Trade-off က eventual consistency ပဲ — view က ခဏ နောက်ကျနိုင်တယ်။ Notification preference အတွက် ဒါက လက်ခံနိုင်တယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — Service တိုင်းမှာ ကိုယ်တိုင် ပြင်တာ: retry စံနှုန်း ချပြီး service ၂၀၀ ကျော်မှာ တစ်ခုချင်း ပြင်။ အားသာချက် — architecture အသစ် မလိုဘူး။ အားနည်းချက် — ၂၀၀ နေရာမှာ ပြင်ရတယ်၊ စံနှုန်း ထိန်းဖို့ ခက်တယ်၊ audit တစ်နေရာတည်း မရဘူး။",
+    "Option B — Standalone notification subsystem: service တွေက subsystem ကို ပို့တယ်၊ subsystem က delivery တာဝန်ယူတယ်။ အားသာချက် — စံနှုန်း တစ်နေရာတည်း၊ audit/tracing တစ်နေရာတည်း၊ channel အလိုက် scale လုပ်နိုင်။ အားနည်းချက် — subsystem ကိုယ်တိုင်က critical ဖြစ်လာတယ် (99.99% uptime လိုတယ်), ဆောက်ရတဲ့ ကုန်ကျစရိတ် ရှိတယ်။",
+    "Option C — ရိုးရိုး queue တစ်ခု: သေးတဲ့ scale မှာ ဒါက အဖြေမှန်ပဲ။ Harry ကိုယ်တိုင် သတိပေးတယ် — သူ့ design က universal မဟုတ်ဘူး။ Scale နဲ့ requirement ကို ကြည့်ပြီး ရွေးရတယ် — over-engineering က under-engineering လောက် ဆိုးတယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အဖြေက B ကို iteration လေးခုနဲ့ အဆင့်ဆင့် ဆောက်တာပဲ — တစ်ခါတည်း အကုန် မဆောက်ဘူး။ အန္တရာယ် အနည်းဆုံး service တွေကနေ စပြီး production မှာ တိုင်းတယ်၊ ပြီးမှ ချဲ့တယ်။ Kafka buffer, materialised view, channel fan-out — တစ်ခုချင်းက တိုင်းတာထားတဲ့ ပြဿနာကို ဖြေရှင်းတယ်၊ မှန်းဆချက် မဟုတ်ဘူး။",
+    "Interview အတွက် ဒီပုံစံကို သုံးပါ — requirement မေး၊ scale တွက်၊ high-level ဆွဲ၊ bottleneck ရှာ၊ trade-off ပြော။ URL shortener ဥပမာ — read များလား write များလား မေးပါ၊ တစ်နေ့ link ဘယ်နှစ်ခု ခန့်မှန်းပါ (ဥပမာ တစ်နေ့ ၁ သန်းဆို တစ်စက္ကန့် ၁၂ ခုခန့် write, read က ၁၀ ဆ ဆိုရင် ၁၂၀/စက္ကန့်), short code ကို hash/counter နဲ့ ထုတ်ပုံ၊ redirect ကို cache နဲ့ မြန်အောင် လုပ်ပုံ၊ database ရွေးပုံ။ နံပါတ်တွေက design ကို မောင်းနှင်တယ်။",
+    "ကိုယ့် VPN ကို scale လုပ်တဲ့ design လည်း လေ့ကျင့်ပါ — user ၁၀ ဆ တိုးရင် ဘယ်နေရာ အရင် ပိတ်မလဲ (bandwidth, CPU encryption, connection အရေအတွက်), server တွေ ဘယ်လို ထည့်မလဲ (stateless ဖြစ်ရင် horizontal scale လွယ်တယ်), subscription service ကို ဘယ်လို ခွဲမလဲ။ ကိုယ် တကယ် ဆောက်ထားတာကို design လုပ်တာက interview မှာ အားအကောင်းဆုံးပဲ။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — တစ်နေ့ ၃၁၅,၀၀၀ notification, ၁၆% drop ဆိုတာ တစ်နေ့ကို ၅၀,၀၀၀ ခန့် ပျောက်နေတာ။ p99 latency 20–30 ms ဆိုတာ request ၁၀၀ မှာ ၉၉ ခုက အဲဒီအတွင်း ပြီးရမယ် ဆိုတဲ့ အဓိပ္ပာယ်ပဲ — ပျမ်းမျှထက် p99 က user အတွေ့အကြုံကို ပိုပြတယ်။ 99.99% uptime ဆိုတာ တစ်နှစ်မှာ downtime ၅၂ မိနစ်ခန့်ပဲ ခွင့်ပြုတာ — 99.9% (၈.၈ နာရီ) ထက် ၁၀ ဆ တင်းကျပ်တယ်၊ ကုန်ကျစရိတ်လည်း အဲဒီလောက် တက်တယ်။",
+    "Trade-off တွေ — at-least-once က ပျောက်တာ ကာကွယ်ပေမယ့် dedupe လိုတယ်။ Materialised view က ဖတ်တာ မြန်စေပေမယ့် eventual consistency ဖြစ်တယ်။ Subsystem ခွဲတာက စံနှုန်း ပေးပေမယ့် critical component အသစ် ဖန်တီးတယ်။ Kafka က replay ပေးပေမယ့် လည်ပတ်ရတဲ့ ကုန်ကျစရိတ် ရှိတယ်။ တစ်ခုချင်းမှာ နှစ်ဖက် ရှိတယ် — design ဆိုတာ trade-off ရွေးတာပဲ။",
+    "Failure mode တွေ — (၁) Over-engineering: သေးတဲ့ scale မှာ ကြီးတဲ့ design ဆောက်ပြီး လည်ပတ်ရတာ ခက်တာ, (၂) Partition key မှားလို့ hotspot ဖြစ်တာ, (၃) Consumer lag ကို မတိုင်းဘဲ scale လုပ်တာ, (၄) Exactly-once ကို လွယ်တယ်ထင်တာ, (၅) Requirement မမေးဘဲ diagram ဆွဲတာ။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က volume မဟုတ်ဘူး — စံနှုန်း မရှိဘဲ service ၂၀၀ ကျော်က ကိုယ့်နည်းနဲ့ ပို့နေတဲ့ coupling ပဲ။ Subsystem ခွဲတာက နည်းပညာ ဆုံးဖြတ်ချက်တင် မဟုတ်ဘူး — တာဝန်ကို တစ်နေရာတည်း စုတဲ့ organizational ဆုံးဖြတ်ချက်လည်း ဖြစ်တယ်။",
+    "သင်ခန်းစာ — (၁) Requirement အရင်၊ tool နောက်။ (၂) Scale ကို နံပါတ်နဲ့ တွက်ပါ — နံပါတ်က design ကို မောင်းနှင်တယ်။ (၃) Iteration နဲ့ ဆောက်ပါ — အန္တရာယ် အနည်းဆုံးကနေ စပြီး တိုင်းပါ။ (၄) Delivery guarantee ကို ရှင်းရှင်း ရွေးပါ။ (၅) Design ကို scale နဲ့ ကိုက်အောင် လုပ်ပါ — over-engineering ကလည်း အမှားပဲ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'Requirement က ဘာလဲ၊ scale က ဘယ်လောက်လဲ?' — ဒီနှစ်ခု မသိဘဲ design လုပ်တာ မှန်းဆတာပဲ။",
+    "'ဒီ component က ဘယ်ပြဿနာ ဖြေရှင်းတာလဲ၊ ဘာကုန်ကျလဲ?' — building block တိုင်းမှာ အဖြေ ရှိရမယ်။",
+    "'ပျောက်တာနဲ့ ထပ်လာတာ ဘယ်ဟာ ပိုဆိုးလဲ?' — delivery guarantee ရွေးတာက ဒီမေးခွန်းရဲ့ အဖြေပဲ။",
+    "'Scale ၁၀ ဆ တိုးရင် ဘယ်နေရာ အရင် ပိတ်မလဲ?' — bottleneck ကို ကြိုမြင်တာက design ကျွမ်းကျင်မှုပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ VPN scale design — user တိုးလာရင် bandwidth နဲ့ CPU (encryption) က အရင် ပိတ်မယ်။ Server ထည့်တာက horizontal scaling ပဲ၊ ဒါပေမယ့် subscription/auth ကို ခွဲထားမှ server တွေက stateless ဖြစ်ပြီး လွယ်လွယ် ထည့်လို့ရမယ်။ Harry ရဲ့ horizontal vs vertical scaling article (article 53) က ဒါကို ရှင်းပြတယ် — vertical က ရိုးရှင်းပေမယ့် ceiling နဲ့ SPOF ရှိတယ်၊ horizontal က elastic ဖြစ်ပေမယ့် coordination ကုန်ကျစရိတ် ရှိတယ်။",
+    "ကျောင်း system scale — student record က သေးတဲ့ scale ပဲ၊ Sheets/Apps Script က ကိုက်ညီတဲ့ design ပဲ။ ဒါကို Kafka နဲ့ ဆောက်တာက over-engineering ဖြစ်မယ်။ Scale နဲ့ ကိုက်တဲ့ design ရွေးတတ်တာကိုယ်တိုင်က system design ကျွမ်းကျင်မှုပဲ — interview မှာ ဒီအမြင်ကို ပြနိုင်ရင် အမှတ် ရတယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Requirements",
+   "question": "System design ရဲ့ ပထမ အဆင့်က?",
+   "options": [
+    "Requirement မေးပြီး ရှင်းအောင် လုပ်",
+    "Diagram ဆွဲ",
+    "Tool ရွေး",
+    "Code ရေး"
+   ],
+   "answer": 0,
+   "explain": "Requirement မသိဘဲ design လုပ်ရင် မှားတဲ့ စနစ် ဆောက်မိမယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Requirements",
+   "question": "Functional နဲ့ non-functional requirement ကွာခြားချက်က?",
+   "options": [
+    "အတူတူပဲ",
+    "Functional က ဘာလုပ်ရမလဲ၊ non-functional က ဘယ်လောက် ကောင်းရမလဲ (latency, uptime, scale)",
+    "Functional က မြန်တာ",
+    "Non-functional က အရေးမကြီးဘူး"
+   ],
+   "answer": 1,
+   "explain": "Non-functional က design ဆုံးဖြတ်ချက်တွေကို မောင်းနှင်တယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "တစ်နေ့ ၃၁၅,၀၀၀ notification ဆိုတာ ပျမ်းမျှ တစ်စက္ကန့်ကို ဘယ်လောက်လဲ?",
+   "options": [
+    "၃၆၀",
+    "၃၆",
+    "၃.၆ ခန့်",
+    "၀.၃၆"
+   ],
+   "answer": 2,
+   "explain": "315000/86400 ≈ 3.6 — volume ပြဿနာ မဟုတ်ဘူး ဆိုတာ နံပါတ်က ပြတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "၁၆% drop ဆိုတာ တစ်နေ့ ၃၁၅,၀၀၀ မှာ ဘယ်လောက် ပျောက်တာလဲ?",
+   "options": [
+    "၅,၀၀၀",
+    "၅၀၀",
+    "၁၆၀,၀၀၀",
+    "၅၀,၀၀၀ ခန့်"
+   ],
+   "answer": 3,
+   "explain": "315000 × 0.16 ≈ 50,400 — ဒါက ပြဿနာရဲ့ အရွယ်အစားပဲ။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Delivery Guarantees",
+   "question": "At-least-once delivery ဆိုတာ?",
+   "options": [
+    "မပျောက်ဘူး၊ ထပ်လာနိုင်တယ် — dedupe လိုတယ်",
+    "ပျောက်နိုင်တယ်၊ ထပ်မလာဘူး",
+    "အတိအကျ တစ်ခါပဲ",
+    "အာမခံချက် မရှိဘူး"
+   ],
+   "answer": 0,
+   "explain": "Notification အတွက် ကျိုးကြောင်းဆီလျော်တယ် — ထပ်လာတာကို dedupe လုပ်လို့ရတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Delivery Guarantees",
+   "question": "Exactly-once က ဘာကြောင့် ခက်တာလဲ?",
+   "options": [
+    "Tool မရှိလို့",
+    "End-to-end idempotency design လိုတယ် — client ကနေ စရတယ်",
+    "နှေးလို့",
+    "ဈေးကြီးလို့"
+   ],
+   "answer": 1,
+   "explain": "တစ်နေရာတည်းမှာ လုပ်လို့ မရဘူး — စနစ်တစ်ခုလုံး design လိုတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "tf",
+   "topic": "Design",
+   "question": "Scale သေးရင် ရိုးရိုး queue/interface က ကြီးတဲ့ design ထက် ပိုကောင်းနိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "True — Harry ကိုယ်တိုင် သတိပေးတယ်၊ သူ့ design က universal မဟုတ်ဘူး။ Over-engineering ကလည်း အမှား။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Kafka",
+   "question": "Kafka log ရဲ့ အားသာချက်တွေက?",
+   "options": [
+    "GUI လှတယ်",
+    "အခမဲ့",
+    "Sequential append မြန်၊ partition parallelism၊ offset replay",
+    "SQL ရတယ်"
+   ],
+   "answer": 2,
+   "explain": "Replay လုပ်လို့ရတာက bug ပြင်ပြီးရင် ပြန်ပို့လို့ရစေတယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Kafka",
+   "question": "Partition key ရွေးတာက ဘာတွေ ဆုံးဖြတ်လဲ?",
+   "options": [
+    "အရောင်",
+    "ဈေးနှုန်း",
+    "နာမည်",
+    "Parallelism, ordering, hotspot သုံးခုလုံး"
+   ],
+   "answer": 3,
+   "explain": "Per-user ordering လိုရင် key ကို user ID ထားရတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Scaling Signal",
+   "question": "Consumer lag က ဘာကို ပြလဲ?",
+   "options": [
+    "Consumer က producer ကို မမီတော့ဘူး — scaling signal ပဲ",
+    "Error",
+    "Disk ပြည့်တာ",
+    "User အရေအတွက်"
+   ],
+   "answer": 0,
+   "explain": "Lag တက်ရင် consumer ထည့်ဖို့ ဒါမှမဟုတ် မြန်အောင် လုပ်ဖို့ လိုပြီ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Building Blocks",
+   "question": "Cache ရဲ့ trade-off က?",
+   "options": [
+    "အကုန် ကောင်းတယ်",
+    "ဖတ်တာ မြန်တယ်၊ ဒါပေမယ့် stale data risk ရှိတယ်",
+    "နှေးတယ်",
+    "ဈေးကြီးတယ်"
+   ],
+   "answer": 1,
+   "explain": "Building block တိုင်းမှာ နှစ်ဖက် ရှိတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Building Blocks",
+   "question": "Queue က ဘာပြဿနာ ဖြေရှင်းလဲ?",
+   "options": [
+    "ဖတ်တာ မြန်တာ",
+    "သိမ်းတာ",
+    "Ingestion နဲ့ processing ခွဲပြီး burst စုပ်ယူတာ",
+    "ပြတာ"
+   ],
+   "answer": 2,
+   "explain": "Producer နဲ့ consumer ကို ခွဲပေးတယ် — တစ်ခုနှေးရင် နောက်တစ်ခု မကျဘူး။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "99.99% uptime ဆိုတာ တစ်နှစ်မှာ downtime ဘယ်လောက် ခွင့်ပြုတာလဲ?",
+   "options": [
+    "၈.၈ နာရီ",
+    "၃.၆၅ ရက်",
+    "၈.၈ မိနစ်",
+    "၅၂ မိနစ် ခန့်"
+   ],
+   "answer": 3,
+   "explain": "99.9% က ၈.၈ နာရီ၊ 99.99% က ၁၀ ဆ တင်းကျပ်ပြီး ကုန်ကျစရိတ်လည်း တက်တယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Latency",
+   "question": "p99 latency က ပျမ်းမျှထက် ဘာကြောင့် ပိုအရေးကြီးလဲ?",
+   "options": [
+    "User အတွေ့အကြုံရဲ့ အဆိုးဆုံး အပိုင်းကို ပြလို့ — ပျမ်းမျှက ဖုံးထားတယ်",
+    "တွက်ရ လွယ်လို့",
+    "နံပါတ် ကြီးလို့",
+    "Tool က ပြလို့"
+   ],
+   "answer": 0,
+   "explain": "Request ၁၀၀ မှာ ၉၉ ခုက အဲဒီအတွင်း ပြီးရမယ် — အနှေးဆုံး user တွေကို မြင်ရတယ်။"
+  },
+  {
+   "id": "q15",
+   "type": "tf",
+   "topic": "Design",
+   "question": "Requirement မမေးဘဲ diagram တန်း ဆွဲတာက interview မှာ ကောင်းတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "False — မေးခွန်း မေးတာက စဉ်းစားတတ်တာကို ပြတာပဲ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Materialised View",
+   "question": "Materialised view ဆိုတာ?",
+   "options": [
+    "Backup",
+    "Data ကို ဖတ်တဲ့ ပုံစံအတိုင်း ကြိုဆောက်ထားတာ",
+    "Log",
+    "Index မရှိတာ"
+   ],
+   "answer": 1,
+   "explain": "Change event ကနေ update လုပ်တယ် — sync call + cache invalidation ထက် ရှင်းတယ်၊ ဒါပေမယ့် eventual consistency ဖြစ်တယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Scaling",
+   "question": "Horizontal နဲ့ vertical scaling ကွာခြားချက်က?",
+   "options": [
+    "အတူတူပဲ",
+    "Horizontal က နှေးတယ်",
+    "Vertical က စက်ကြီး၊ horizontal က စက်များများ — stateless ဖြစ်မှ လွယ်တယ်",
+    "Vertical က အကန့်အသတ် မရှိ"
+   ],
+   "answer": 2,
+   "explain": "Vertical မှာ ceiling နဲ့ SPOF ရှိတယ်၊ horizontal မှာ coordination ကုန်ကျစရိတ် ရှိတယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "URL shortener မှာ တစ်နေ့ link ၁ သန်း ဆောက်ရင် write rate က?",
+   "options": [
+    "၁၂၀/စက္ကန့်",
+    "၁၀၀၀/စက္ကန့်",
+    "၁/စက္ကန့်",
+    "၁၂/စက္ကန့် ခန့်"
+   ],
+   "answer": 3,
+   "explain": "1,000,000/86,400 ≈ 11.6 — နံပါတ်က design ကို မောင်းနှင်တယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Design",
+   "question": "Iteration နဲ့ ဆောက်တဲ့ အကျိုးက?",
+   "options": [
+    "အန္တရာယ် အနည်းဆုံးကနေ စပြီး production မှာ တိုင်းလို့ရတယ်",
+    "နှေးတယ်",
+    "အချိန် ကုန်တယ်",
+    "ဘာမှ မရှိဘူး"
+   ],
+   "answer": 0,
+   "explain": "တိုင်းတာထားတဲ့ ပြဿနာကို ဖြေရှင်းတာ — မှန်းဆချက် မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q20",
+   "type": "tf",
+   "topic": "Delivery Guarantees",
+   "question": "Per-user ordering လိုရင် partition key ကို user ID ထားသင့်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "True — user တစ်ယောက်ရဲ့ message တွေ partition တစ်ခုတည်းမှာ အစဉ်လိုက် ရောက်တယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Root Cause",
+   "question": "Notification case ရဲ့ root cause က?",
+   "options": [
+    "Volume များတာ",
+    "စံနှုန်း မရှိဘဲ service ၂၀၀ ကျော်က ကိုယ့်နည်းနဲ့ ပို့နေတဲ့ coupling",
+    "Server နည်းတာ",
+    "User များတာ"
+   ],
+   "answer": 1,
+   "explain": "Subsystem ခွဲတာက တာဝန်ကို တစ်နေရာတည်း စုတာလည်း ဖြစ်တယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Building Blocks",
+   "question": "Load balancer က ဘာလုပ်လဲ?",
+   "options": [
+    "Data သိမ်းတယ်",
+    "Code ရေးတယ်",
+    "Traffic ဖြန့်၊ health check လုပ်၊ SPOF ဖယ်တယ်",
+    "Email ပို့တယ်"
+   ],
+   "answer": 2,
+   "explain": "Server တစ်ခု ကျရင် traffic ကို ကျန်တာတွေဆီ ပို့တယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Trade-offs",
+   "question": "Subsystem ခွဲတဲ့ trade-off က?",
+   "options": [
+    "အကုန် ကောင်းတယ်",
+    "အကုန် ဆိုးတယ်",
+    "ဘာမှ မရှိဘူး",
+    "စံနှုန်း ရတယ်၊ ဒါပေမယ့် critical component အသစ် ဖန်တီးတယ်"
+   ],
+   "answer": 3,
+   "explain": "99.99% uptime လိုလာတယ် — ကုန်ကျစရိတ် ရှိတယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "ကျောင်း system ကို Kafka နဲ့ ဆောက်တာက?",
+   "options": [
+    "Over-engineering — scale နဲ့ မကိုက်ဘူး၊ Sheets/Apps Script က ကိုက်ညီတယ်",
+    "အကောင်းဆုံး",
+    "မြန်တယ်",
+    "ဈေးသက်သာတယ်"
+   ],
+   "answer": 0,
+   "explain": "Scale နဲ့ ကိုက်တဲ့ design ရွေးတတ်တာကိုယ်တိုင်က ကျွမ်းကျင်မှုပဲ။"
+  },
+  {
+   "id": "q25",
+   "type": "mcq",
+   "topic": "High Throughput",
+   "question": "Article 56 ရဲ့ scale မှာ ဘာက design ကို မောင်းနှင်လဲ?",
+   "options": [
+    "Tool နာမည်",
+    "Payload × rate × replication = TB/day ဆိုတဲ့ နံပါတ်တွေ",
+    "အရောင်",
+    "Team အရွယ်အစား"
+   ],
+   "answer": 1,
+   "explain": "တစ်စက္ကန့် write ၅ သိန်းမှာ bytes/sec က TB/day ဖြစ်သွားတယ် — NIC/disk ဆုံးဖြတ်ချက် ဖြစ်လာတယ်။"
+  },
+  {
+   "id": "q26",
+   "type": "mcq",
+   "topic": "Design",
+   "question": "Bottleneck ရှာတဲ့အခါ မေးသင့်တာက?",
+   "options": [
+    "အရောင် ဘာလဲ",
+    "နာမည် ဘာလဲ",
+    "Scale ၁၀ ဆ တိုးရင် ဘယ်နေရာ အရင် ပိတ်မလဲ",
+    "ဘယ်သူ ဆောက်တာလဲ"
+   ],
+   "answer": 2,
+   "explain": "ကြိုမြင်တာက design ကျွမ်းကျင်မှုပဲ။"
+  },
+  {
+   "id": "q27",
+   "type": "mcq",
+   "topic": "Estimation",
+   "question": "တစ်နေ့ ၃၁၅,၀၀၀ ကို ပျမ်းမျှ rate နဲ့ ဆုံးဖြတ်တာရဲ့ အန္တရာယ်က?",
+   "options": [
+    "ဘာမှ မရှိ",
+    "ပျမ်းမျှက အမြဲ မှန်တယ်",
+    "Rate မလိုဘူး",
+    "Burst/peak က ပျမ်းမျှထက် အများကြီး မြင့်နိုင်တယ် — peak ကို စဉ်းစားရမယ်"
+   ],
+   "answer": 3,
+   "explain": "Design က peak အတွက် လုပ်ရတယ်၊ ပျမ်းမျှအတွက်တင် မဟုတ်ဘူး။"
+  },
+  {
+   "id": "q28",
+   "type": "mcq",
+   "topic": "Failure Modes",
+   "question": "Hotspot ဖြစ်တဲ့ အကြောင်းရင်းက?",
+   "options": [
+    "Partition key မညီလို့ partition တစ်ခုမှာ load စုတာ",
+    "Server နည်းတာ",
+    "User နည်းတာ",
+    "Disk ပြည့်တာ"
+   ],
+   "answer": 0,
+   "explain": "Key ရွေးတာက parallelism, ordering, hotspot သုံးခုလုံး ဆုံးဖြတ်တယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "URL shortener ကို design လုပ်ပြပါ — requirement မေးခွန်း၊ scale ခန့်မှန်း၊ component တွေ၊ bottleneck နဲ့ trade-off ပါရမယ်။",
+   "prompt": "Case Week 47 Q1: URL shortener design — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "မင်း VPN ကို user ၁၀ ဆ အတွက် design လုပ်ရင် ဘယ်နေရာ အရင် ပိတ်မလဲ၊ ဘယ်လို ချဲ့မလဲ — နံပါတ်နဲ့ ပြောပြပါ။",
+   "prompt": "Case Week 47 Q2: Scaling your VPN — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

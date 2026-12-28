@@ -1,0 +1,535 @@
+{
+ "week": 32,
+ "title": "Harry Yan on Prometheus: Monitoring Has a Price",
+ "subtitle": "Datadog တစ်လ £3,000 ကနေ self-hosted stack အထိ — observability ကုန်ကျစရိတ်ကို တွက်ရတယ်",
+ "sourceType": "harry",
+ "sourceName": "Harry Yan blog (harryyan.uk)",
+ "sourceUrl": "https://harryyan.uk/article41.html",
+ "complexity": "Long",
+ "summary": "Harry Yan ရဲ့ Prometheus series ကို အခြေခံတဲ့ case ပါ — monitoring signal လေးမျိုး၊ cardinality ကုန်ကျစရိတ်၊ alerting နဲ့ Datadog bill ကြောင့် self-hosted ရွေးခဲ့တဲ့ ဆုံးဖြတ်ချက်ကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "What Happened",
+    [
+     "ဒါက Harry Yan ရဲ့ blog က Prometheus/monitoring အကြောင်းတွေကို အခြေခံတဲ့ case ပါ (harryyan.uk)။ Harry က သူ့ရဲ့ ပထမဆုံး UK company မှာ Datadog က တစ်လကို £3,000 ခန့် ကုန်ကျခဲ့လို့ self-hosted Loki/Grafana stack ကို ရွေးခဲ့တဲ့ အတွေ့အကြုံကို ရေးထားတယ်။ Observability က အခမဲ့ မဟုတ်ဘူး — SaaS ဆိုရင် bill၊ self-hosted ဆိုရင် ကိုယ့်အချိန်နဲ့ infrastructure ကုန်ကျစရိတ် ရှိတယ်။ ဘယ်ဟာ တန်လဲဆိုတာ နံပါတ်နဲ့ တွက်ရမယ့် ဆုံးဖြတ်ချက်ပါ။",
+     "Harry ရဲ့ Prometheus series (articles 41, 44–49) က monitoring ကို mechanism အနေနဲ့ ရှင်းပြတယ် — လေးမျိုး signal (profile, log, trace, metric) က အလုပ်မတူဘူး၊ Prometheus က pull model နဲ့ scrape လုပ်တယ်၊ label တစ်ခုချင်းစီက time series အသစ် ဖန်တီးလို့ cardinality က ကုန်ကျစရိတ် ဖြစ်တယ်။ ဥပမာ user ID ကို label ထဲ ထည့်လိုက်ရင် user ၁၀,၀၀၀ ဆိုရင် series ၁၀,၀၀၀ ဖြစ်သွားပြီး Prometheus က memory/disk ပေါက်ကွဲသွားနိုင်တယ်။",
+     "Alerting အကြောင်း (article 48) မှာ Harry က alert စနစ်ကို သုံးပိုင်း ခွဲပြတယ် — detection (Prometheus rule), dispatch (Alertmanager), receiver (Slack/pager)။ Alert က INACTIVE → PENDING → FIRING အဆင့်ဆင့် သွားပြီး for-duration က flapping ကို ကာကွယ်တယ်။ Knight Capital မှာ error email ၉၇ စောင်ကို လျစ်လျူရှုခဲ့တာကို သတိရပါ — alert များပြီး အရေးမယူရင် alert မရှိတာနဲ့ အတူတူပဲ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Timeline",
+    [
+     "Harry ရဲ့ UK company အတွေ့အကြုံ — Datadog bill တစ်လ £3,000 ခန့် ဖြစ်လာလို့ self-hosted Loki ကို ပြောင်းတယ် (article 44)",
+     "Article 41 — Monitoring အခြေခံ: signal လေးမျိုး၊ pull model၊ instrumentation vs exporter",
+     "Article 44 — Loki theory/lab: label indexing က ကုန်ကျစရိတ် လျှော့တဲ့ နည်းလမ်း၊ monolithic mode က 100GB/day အောက်မှာ လုံလောက်တယ်",
+     "Article 45 — Prometheus လက်တွေ့: binary install၊ scrape_interval 15s၊ target health စစ်တာ",
+     "Article 46 — Metric type လေးမျိုး: gauge, counter, histogram, summary — mean က လှည့်စားတတ်ပြီး percentile က အမှန်ကို ပြတယ်",
+     "Article 47 — PromQL: cardinality က ကုန်ကျစရိတ်၊ rate() + sum by() က အဓိက query ပုံစံ",
+     "Article 48 — Alerting: Alertmanager + Node Exporter lab၊ PENDING → FIRING၊ Slack routing",
+     "Article 49 — Kubernetes ပေါ်က Prometheus: Operator + CRD တွေနဲ့ IaC အဖြစ် install လုပ်တာ"
+    ]
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "How to Approach",
+    [
+     "Observability စတင်တဲ့အခါ ပထမဆုံး မေးရမှာက 'ငါ ဘာမေးခွန်းတွေကို ဖြေချင်တာလဲ' ဆိုတာပါ။ Server ကျသွားရင် သိချင်တာလား၊ user နှေးနေတာ သိချင်တာလား၊ error rate တက်တာ သိချင်တာလား။ မေးခွန်းကနေ metric ရွေးရတယ်၊ metric အကုန် စုတာက ကုန်ကျစရိတ်ပဲ ဖြစ်ပြီး အဖြေ မရဘူး။",
+     "ဒုတိယ၊ ကုန်ကျစရိတ်ကို တွက်ပါ။ SaaS (Datadog) က အဆင်သင့် ရပေမယ့် scale တက်ရင် bill ကြီးလာတယ်။ Self-hosted (Prometheus/Loki/Grafana) က infrastructure စျေးပေါပေမယ့် ကိုယ့်အချိန် ကုန်တယ်။ Harry ရဲ့ £3,000/month ဥပမာက ဒီတွက်ချက်မှုရဲ့ အရေးပါပုံကို ပြတယ်။",
+     "တတိယ၊ alert ကို user ထိခိုက်မှုအပေါ် အခြေခံပါ — CPU 80% ဆိုတာထက် error rate တက်တာ၊ latency p99 တက်တာက user ကို တိုက်ရိုက် ထိတယ်။ Alert တိုင်းမှာ 'ဒါ လာရင် ဘာလုပ်ရမလဲ' ဆိုတဲ့ action ရှိရမယ်၊ မရှိရင် alert က ဆူညံမှုပဲ ဖြစ်ပြီး လျစ်လျူရှုခံရမယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Study and Investigate",
+    [
+     "Signal လေးမျိုး mechanism (Harry article 41) — profile က program အတွင်း အသေးစိတ်၊ log က event မှတ်တမ်း၊ trace က request တစ်ခုရဲ့ ခရီးစဉ်၊ metric က စုစုပေါင်း နံပါတ်။ 'Site နှေးနေတယ်' ဆိုရင် metric က ဘယ်လောက် နှေးလဲ ပြတယ်၊ trace က ဘယ်အပိုင်း နှေးလဲ ပြတယ်၊ log က ဘာဖြစ်ခဲ့လဲ ပြတယ်။ တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး။",
+     "Prometheus pull model — Prometheus က target တွေကို အချိန်မှန် scrape လုပ်တယ် (ဥပမာ 15s တိုင်း)။ Target က /metrics endpoint မှာ နံပါတ်တွေ ထုတ်ပေးတယ်။ Instrumentation က ကိုယ့် code ထဲ metric ထည့်တာ၊ exporter က third-party system (Node Exporter က Linux OS stats) ကို Prometheus format ပြောင်းပေးတာ။ Service discovery က target စာရင်းကို အလိုအလျောက် update လုပ်ပေးတယ် — server အသစ် ပေါ်လာရင် လက်နဲ့ ထည့်စရာ မလိုဘူး။",
+     "Cardinality mechanism (article 47) — metric name + label set တစ်ခုချင်းစီက time series တစ်ခုပါ။ Label မှာ user ID၊ email လို တန်ဖိုး အများကြီး ရှိနိုင်တာ ထည့်ရင် series ပေါက်ကွဲပြီး memory/disk/query အားလုံး ထိခိုက်တယ်။ Label က အမျိုးအစား နည်းတဲ့ (status code, method, region) အတွက်ပဲ သုံးရတယ်။ ဒါက observability ကုန်ကျစရိတ်ရဲ့ အဓိက မောင်းနှင်အားပါ။",
+     "Metric type နဲ့ percentile (article 46) — counter က တက်ပဲ တက်တယ် (request စုစုပေါင်း)၊ rate() နဲ့ တစ်စက္ကန့်နှုန်း တွက်ရတယ်။ Gauge က လက်ရှိတန်ဖိုး (queue depth)။ Histogram က distribution ကို bucket တွေနဲ့ မှတ်ပြီး percentile တွက်လို့ရတယ်။ Mean response time က လှည့်စားတယ် — request အများစု မြန်ပြီး အနည်းငယ် အရမ်းနှေးရင် mean က အလယ်မှာ ရှိနေပြီး ဘယ် user မှ မခံစားရတဲ့ နံပါတ် ဖြစ်နေတယ်။ p50/p95/p99 က အမှန်ကို ပြတယ်။",
+     "Alerting mechanism (article 48) — rule က threshold ကျော်ရင် PENDING ဖြစ်တယ်၊ for-duration (ဥပမာ 30s/5m) ဆက်ကျော်နေမှ FIRING ဖြစ်ပြီး Alertmanager က Slack/pager ဆီ ပို့တယ်။ Grouping က alert အများကြီးကို တစ်ခုတည်း စုပို့ပြီး ဆူညံမှု လျှော့တယ်။ Alertmanager ကျသွားရင်တောင် Prometheus က firing alert ကို ဆက်ပို့နေလို့ notification မပျောက်ဘူး — resilience ကို ဒီဇိုင်းထဲ ထည့်ထားတာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Evaluate the Options",
+    [
+     "Option A — SaaS observability (Datadog စသည်)။ Setup မြန်တယ်၊ feature စုံတယ်၊ ဒါပေမယ့် scale တက်ရင် bill က £3,000/month လို ဖြစ်လာနိုင်တယ်။ အဖွဲ့ငယ်၊ data နည်းရင် တန်နိုင်ပေမယ့် ကြီးလာရင် ပြန်တွက်ရမယ်။",
+     "Option B — Self-hosted Prometheus + Grafana + Loki။ Infrastructure ကုန်ကျစရိတ် နည်းတယ် (VPS တစ်လုံးမှာ run နိုင်တယ်)၊ data က ကိုယ့်လက်ထဲမှာ ရှိတယ်။ ဒါပေမယ့် setup/maintenance အချိန် ကုန်တယ်၊ ကိုယ်တိုင် backup/update လုပ်ရတယ်။ Harry က ဒီနည်းကို ရွေးခဲ့တယ် — Loki က label ပဲ index လုပ်လို့ Elasticsearch ထက် စျေးပေါတယ်။",
+     "Option C — Monitoring မထားဘဲ user complaint ကို စောင့်တာ။ ကုန်ကျစရိတ် သုည၊ ဒါပေမယ့် ပြဿနာကို user က အရင် သိပြီး ကိုယ်က နောက်မှ သိရတယ်။ Knight မှာ email ၉၇ စောင်ကို လျစ်လျူရှုခဲ့တာက monitoring ရှိပေမယ့် အရေးမယူတာပါ — C ထက်တောင် ဆိုးနိုင်တယ် ဘာလို့လဲဆိုတော့ လုံခြုံတယ်လို့ ထင်နေလို့ပါ။ အသေးစား system အတွက် B ရဲ့ အသေးစားပုံစံ (Prometheus + Grafana + alert တစ်ခု) က အကောင်းဆုံး စတင်မှုပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "The Solution",
+    [
+     "Harry ရဲ့ လမ်းကြောင်းအတိုင်း — Prometheus ကို install လုပ်ပြီး Node Exporter နဲ့ server metric စုတယ်၊ Grafana dashboard မှာ မေးခွန်းဖြေနိုင်တဲ့ graph တွေ ထားတယ် (request rate, error rate, p99 latency, CPU/memory/disk)။ Dashboard က အလှအပ မဟုတ်ဘဲ 'စနစ် ကျန်းမာလား' ဆိုတဲ့ မေးခွန်းကို စက္ကန့်ပိုင်းမှာ ဖြေနိုင်ရမယ်။",
+     "Alert ကို အနည်းငယ်ပဲ ထားတယ် — server down (up == 0), error rate မြင့်၊ disk ပြည့်ခါနီး စတဲ့ action ရှိတဲ့ alert တွေပဲ။ SLI/SLO သတ်မှတ်တယ် — ဥပမာ 'request 99% က အောင်မြင်ရမယ်' ဆိုရင် error budget က 1% ဖြစ်ပြီး deploy ဆုံးဖြတ်ချက်တွေကို ဒီနံပါတ်နဲ့ လုပ်နိုင်တယ် (Week 31 canary နဲ့ ဆက်စပ်)။",
+     "Log ကို တစ်နေရာမှာ စုတယ် (Loki) — server အများကြီး ရှိလာရင် SSH ဝင်ပြီး log ရှာတာက မဖြစ်နိုင်တော့ဘူး။ Label ကို သေချာ ဒီဇိုင်းလုပ်တယ် — cardinality မပေါက်ကွဲအောင် user ID လို label မထည့်ဘူး။ Observability ကိုယ်တိုင်ကိုလည်း IaC နဲ့ install လုပ်တယ် (Harry article 49 မှာ Terraform/Helm သုံးသလို) — monitoring က ပြန်ဆောက်နိုင်ရမယ်။"
+    ]
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "Why This Solution",
+    [
+     "နံပါတ်နဲ့ ကြည့်ရင် — Datadog £3,000/month ဆိုတာ တစ်နှစ်ကို £36,000 ပါ။ Self-hosted stack က VPS လစဉ် $20-50 နဲ့ engineer အချိန် အနည်းငယ် ကုန်တယ်။ Scale သေးရင် self-hosted က အများကြီး စျေးပေါတယ်။ ဒါပေမယ့် engineer အချိန်က စျေးကြီးတဲ့ company မှာတော့ SaaS က တန်နိုင်တယ် — အဖြေက အခြေအနေပေါ် မူတည်ပြီး နံပါတ်နဲ့ တွက်ရမယ်။",
+     "Cardinality ကုန်ကျစရိတ်ကို တွက်ကြည့်ပါ — metric တစ်ခုမှာ label နှစ်ခု (method ၅ မျိုး × status ၁၀ မျိုး) ဆိုရင် series ၅၀ ပဲ။ User ID label ထည့်လိုက်ရင် user ၁၀,၀၀၀ × ၅၀ = series ၅၀၀,၀၀၀ ဖြစ်သွားပြီး Prometheus က မခံနိုင်တော့ဘူး။ Label ဒီဇိုင်းက ကုန်ကျစရိတ်ကို ဆုံးဖြတ်တာပါ။",
+     "Failure mode — monitoring ကိုယ်တိုင် ကျသွားရင် မျက်စိကန်း ဖြစ်သွားတယ်။ Prometheus ကို သူကိုယ်တိုင် monitor လုပ်ဖို့ (dead man's switch — alert မလာရင် ပြဿနာ) လိုတယ်။ Alert များလွန်းရင် fatigue ဖြစ်ပြီး အရေးကြီးတာကို လွတ်သွားမယ် — Knight သင်ခန်းစာပါ။ နည်းနည်းနဲ့ အရေးကြီးတာပဲ alert ပေးပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root Cause and Lessons",
+    [
+     "Harry ရဲ့ အဓိက အတွေးအခေါ်က monitoring ကို နောက်မှ ထည့်ရတဲ့ အရာ မဟုတ်ဘဲ ဒီဇိုင်းကတည်းက ထည့်ရမယ့် အရာဆိုတာပါ (article 41)။ Automation က လူမပါဘဲ အလုပ်လုပ်ဖို့ဆိုရင် စနစ်က ကိုယ့်အခြေအနေကို ကိုယ်တိုင် မြင်နိုင်ရမယ် — monitoring က automation ရဲ့ ကြိုတင် လိုအပ်ချက်ပါ။",
+     "သင်ခန်းစာများ — signal လေးမျိုးရဲ့ အလုပ်ကို ခွဲသိပါ။ Cardinality က ကုန်ကျစရိတ်ဆိုတာ မမေ့ပါနဲ့။ Mean အစား percentile ကြည့်ပါ။ Alert ကို action ရှိတာပဲ ထားပါ။ SLI/SLO နဲ့ 'ဘယ်လောက် ကောင်းရမလဲ' ကို နံပါတ်နဲ့ သတ်မှတ်ပါ။ Observability ကုန်ကျစရိတ်ကို SaaS vs self-hosted နံပါတ်နဲ့ တွက်ပြီး ရွေးပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "What Would Harry Ask?",
+    [
+     "User ID ကို label ထဲ ထည့်ရင် ဘာဖြစ်မလဲ၊ series အရေအတွက်ကို နံပါတ်နဲ့ တွက်ပြပါ — cardinality mechanism ကို စစ်တာပါ။",
+     "Mean latency က ဘာကြောင့် လှည့်စားလဲ၊ p99 က ဘာကို ပြလဲ ဥပမာနဲ့ ရှင်းပြပါ — percentile နားလည်မှု မေးတာပါ။",
+     "Datadog £3,000/month နဲ့ self-hosted ကို ဘယ်လို နှိုင်းယှဉ်ပြီး ဆုံးဖြတ်မလဲ၊ ဘာ ကုန်ကျစရိတ်တွေ ထည့်တွက်မလဲ — observability economics ကို မေးတာပါ။",
+     "Alert တစ်ခု လာရင် ဘာလုပ်ရမလဲ မသိရင် အဲဒီ alert ကို ဘာလုပ်သင့်လဲ — alert fatigue နဲ့ actionability ကို စစ်တာပါ။"
+    ]
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "In Your World",
+    [
+     "William ရဲ့ Singapore VPS မှာ Prometheus + Node Exporter + Grafana အသေးစားလေး တင်ထားရင် VPN server ရဲ့ CPU/memory/bandwidth၊ xray connection အရေအတွက်၊ error တွေကို မြင်ရမယ်။ User က 'VPN နှေးနေတယ်' လို့ ပြောလာရင် ခန့်မှန်းစရာ မလိုဘဲ graph ကို ကြည့်ပြီး ဖြေနိုင်မယ်။ ဒါက ဒီအပတ် exam case နဲ့ တိုက်ရိုက် ဆက်စပ်ပါတယ်။",
+     "ကုန်ကျစရိတ် အနေနဲ့ self-hosted က သင့်အတွက် ကိုက်တယ် — VPS ပေါ်မှာပဲ run ပြီး အပို bill မရှိဘူး။ Alert ကို Telegram/Slack ဆီ ပို့ပြီး server down ရင် ချက်ချင်း သိအောင် လုပ်ပါ။ ဒါပေမယ့် alert ကို နည်းနည်းပဲ ထားပါ — များရင် လျစ်လျူရှုမိပြီး တကယ် အရေးကြီးတာ လွတ်သွားမယ်။ ကျောင်း system တွေမှာလည်း exam ကာလမှာ dashboard တစ်ခု ရှိတာက စိတ်ချရမှု ပေးတယ်။"
+    ]
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Four signals",
+   "question": "Monitoring signal လေးမျိုးက ဘာတွေလဲ?",
+   "options": [
+    "Profile, log, trace, metric",
+    "CPU, RAM, disk, network",
+    "Dev, staging, prod, test",
+    "Alert, email, Slack, pager"
+   ],
+   "answer": 0,
+   "explain": "Harry article 41 ရဲ့ အခြေခံပါ။ တစ်ခုချင်းစီ အလုပ်မတူပါ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Pull model",
+   "question": "Prometheus က metric ကို ဘယ်လို စုလဲ?",
+   "options": [
+    "Email နဲ့",
+    "Pull model — target တွေကို အချိန်မှန် scrape လုပ်တာ",
+    "Manual",
+    "Push သက်သက်"
+   ],
+   "answer": 1,
+   "explain": "Scrape interval ဥပမာ 15s ပါ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Exporter",
+   "question": "Node Exporter ရဲ့ အလုပ်က?",
+   "options": [
+    "Log ဖျက်တာ",
+    "Linux OS stats ကို Prometheus format ပြောင်းပေးတာ",
+    "Code deploy လုပ်တာ",
+    "User စီမံတာ"
+   ],
+   "answer": 1,
+   "explain": "Instrumentation နဲ့ exporter ကွာခြားချက်ကို သိရပါမယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Instrumentation",
+   "question": "Instrumentation ဆိုတာ?",
+   "options": [
+    "Server ဆောက်တာ",
+    "Log ရေးတာ သက်သက်",
+    "တူရိယာ တီးတာ",
+    "ကိုယ့် code ထဲ metric ထုတ်ပေးတဲ့ code ထည့်တာ"
+   ],
+   "answer": 3,
+   "explain": "App metric အတွက် လိုပါတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Cardinality",
+   "question": "Cardinality ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Time series အရေအတွက် (metric + label set တစ်ခုချင်းစီ)",
+    "User အရေအတွက် သက်သက်",
+    "Log အရေအတွက်",
+    "Server အရေအတွက်"
+   ],
+   "answer": 0,
+   "explain": "Cardinality မြင့်ရင် memory/disk/query အားလုံး ထိခိုက်ပါတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Label danger",
+   "question": "ဘယ် label က အန္တရာယ် အများဆုံးလဲ?",
+   "options": [
+    "method",
+    "status_code",
+    "user_id / email လို တန်ဖိုး အများကြီး ရှိနိုင်တဲ့ label",
+    "region"
+   ],
+   "answer": 2,
+   "explain": "User ၁၀,၀၀၀ ဆိုရင် series ပေါက်ကွဲသွားပါမယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Counter",
+   "question": "Counter metric ကို ဘယ်လို သုံးရလဲ?",
+   "options": [
+    "တိုက်ရိုက် ဖတ်ရတယ် သက်သက်",
+    "rate() နဲ့ တစ်စက္ကန့်နှုန်း တွက်ရတယ်",
+    "ဖျက်ရတယ်",
+    "Average လုပ်ရတယ်"
+   ],
+   "answer": 1,
+   "explain": "Counter က တက်ပဲ တက်လို့ raw တန်ဖိုးက အဓိပ္ပာယ် နည်းပါတယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Gauge",
+   "question": "Gauge metric ဥပမာက?",
+   "options": [
+    "Deploy အရေအတွက်",
+    "Request စုစုပေါင်း",
+    "Error စုစုပေါင်း",
+    "Queue depth / လက်ရှိ memory သုံးစွဲမှု"
+   ],
+   "answer": 3,
+   "explain": "Gauge က တက်/ကျ နှစ်ခုလုံး ဖြစ်နိုင်ပါတယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Histogram",
+   "question": "Histogram က ဘာအတွက် ကောင်းလဲ?",
+   "options": [
+    "Percentile တွက်ပြီး distribution မြင်ရတာ",
+    "Size သေးတာ သက်သက်",
+    "Log သိမ်းတာ",
+    "Speed မြန်တာ"
+   ],
+   "answer": 0,
+   "explain": "Bucket တွေကနေ p95/p99 တွက်နိုင်ပါတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Mean vs percentile",
+   "question": "Mean latency က ဘာကြောင့် လှည့်စားလဲ?",
+   "options": [
+    "Percentile က စျေးကြီးလို့",
+    "Mean က နှေးလို့",
+    "Mean က အမြဲ မှားလို့",
+    "User အနည်းငယ် အရမ်းနှေးတာကို mean က ဖျောက်ထားလို့"
+   ],
+   "answer": 3,
+   "explain": "p50/p95/p99 က user အတွေ့အကြုံကို ပိုမှန်မှန် ပြပါတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Alert states",
+   "question": "Alert အဆင့်တွေက?",
+   "options": [
+    "ON → OFF",
+    "Start → stop",
+    "INACTIVE → PENDING → FIRING",
+    "Low → high"
+   ],
+   "answer": 2,
+   "explain": "For-duration က PENDING ကာလကို သတ်မှတ်ပါတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "For duration",
+   "question": "for-duration ရဲ့ အလုပ်က?",
+   "options": [
+    "Alert နှေးအောင် သက်သက်",
+    "Flapping alert ကို ကာကွယ်ပြီး တကယ် ပြဿနာမှ firing ဖြစ်အောင်",
+    "Email ပို့ဖို့",
+    "Log သိမ်းဖို့"
+   ],
+   "answer": 1,
+   "explain": "ခဏတာ spike ကြောင့် alert မထွက်အောင်ပါ။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Alertmanager",
+   "question": "Alertmanager ရဲ့ အလုပ်က?",
+   "options": [
+    "Dashboard ဆွဲတာ",
+    "Code deploy လုပ်တာ",
+    "Alert ကို group လုပ်ပြီး Slack/pager ဆီ route လုပ်တာ",
+    "Metric စုတာ"
+   ],
+   "answer": 2,
+   "explain": "Detection က Prometheus၊ dispatch က Alertmanager ပါ။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Datadog cost",
+   "question": "Harry ရဲ့ Datadog bill က ဘယ်လောက်လဲ?",
+   "options": [
+    "တစ်လ £3,000 ခန့်",
+    "တစ်လ £30",
+    "အခမဲ့",
+    "တစ်နှစ် £3,000"
+   ],
+   "answer": 0,
+   "explain": "ဒါကြောင့် self-hosted Loki ကို ရွေးခဲ့တာပါ (article 44)။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Loki indexing",
+   "question": "Loki က Elasticsearch ထက် ဘာကြောင့် စျေးပေါလဲ?",
+   "options": [
+    "Log မသိမ်းလို့",
+    "အခမဲ့ မို့ သက်သက်",
+    "Server နည်းလို့",
+    "Label/metadata ပဲ index လုပ်ပြီး content အပြည့် index မလုပ်လို့"
+   ],
+   "answer": 3,
+   "explain": "Trade-off က full-text search အားနည်းတာပါ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "SLI SLO",
+   "question": "SLO ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Alert အမျိုးအစား",
+    "Bill",
+    "Server နာမည်",
+    "ဘယ်လောက် ကောင်းရမလဲ ဆိုတဲ့ ပစ်မှတ် (ဥပမာ 99% အောင်မြင်ရမယ်)"
+   ],
+   "answer": 3,
+   "explain": "Error budget က SLO ကနေ ထွက်လာပါတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Error budget",
+   "question": "99% SLO ဆိုရင် error budget က ဘယ်လောက်လဲ?",
+   "options": [
+    "50%",
+    "0%",
+    "99%",
+    "1%"
+   ],
+   "answer": 3,
+   "explain": "Budget ကုန်ခါနီးရင် deploy ရပ်ပြီး တည်ငြိမ်မှု ဦးစားပေးရပါတယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "up metric",
+   "question": "up == 0 ဆိုတာ ဘာကို ဆိုလိုလဲ?",
+   "options": [
+    "Target ကို scrape လုပ်လို့ မရတော့ဘူး (down ဖြစ်နေနိုင်တယ်)",
+    "CPU သုည",
+    "User သုည",
+    "Error သုည"
+   ],
+   "answer": 0,
+   "explain": "Target health ရဲ့ အခြေခံ signal ပါ။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Service discovery",
+   "question": "Service discovery က ဘာအတွက် လိုလဲ?",
+   "options": [
+    "Bill စစ်ဖို့",
+    "Server/pod အသစ် ပေါ်လာရင် target စာရင်း အလိုအလျောက် update ဖြစ်ဖို့",
+    "Code ရှာဖို့",
+    "User ရှာဖို့"
+   ],
+   "answer": 1,
+   "explain": "Hardcoded target က production မှာ မရပါ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "PromQL sum by",
+   "question": "sum by (deployment) က ဘာလုပ်လဲ?",
+   "options": [
+    "Pod အလိုက် series တွေကို deployment အလိုက် စုပေးတာ",
+    "User စုတာ",
+    "Log စုတာ",
+    "Server ဖျက်တာ"
+   ],
+   "answer": 0,
+   "explain": "Label aggregation က PromQL ရဲ့ အားသာချက်ပါ (article 47)။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "True/False monitoring timing",
+   "question": "Monitoring ကို software အလုပ်လုပ်ပြီးမှ နောက်မှ ထည့်ရင် ရတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "Harry အရ ဒီဇိုင်းကတည်းက ထည့်ရပါတယ်၊ နောက်မှ ထည့်ရင် hook တွေ လွတ်သွားပါတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "tf",
+   "topic": "True/False alert count",
+   "question": "Alert များလေ လုံခြုံလေ ဖြစ်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "Alert fatigue ဖြစ်ပြီး အရေးကြီးတာကို လျစ်လျူရှုမိပါတယ် (Knight email ၉၇ စောင်)။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Diagnosis slow site",
+   "question": "User က site နှေးတယ်ပြောပြီး server metric ပုံမှန် ပြနေရင် ဘာထပ် ကြည့်မလဲ?",
+   "options": [
+    "CPU သက်သက်",
+    "Code အရှည်",
+    "p99 latency, trace, network, downstream dependency တွေ",
+    "Bill"
+   ],
+   "answer": 2,
+   "explain": "ဒီအပတ် exam case ပါ။ Mean ပုံမှန် ဖြစ်နေပေမယ့် tail နှေးနေနိုင်ပါတယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Number estimate",
+   "question": "Metric တစ်ခုမှာ method ၅ မျိုး × status ၁၀ မျိုးဆိုရင် series ဘယ်လောက်လဲ?",
+   "options": [
+    "15",
+    "500",
+    "50",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "5×10=50 ပါ။ User ID ထည့်ရင် ဒါကို user အရေအတွက်နဲ့ မြှောက်ရပါမယ်။"
+  },
+  {
+   "id": "q25",
+   "type": "mcq",
+   "topic": "Dead man switch",
+   "question": "Monitoring ကိုယ်တိုင် ကျသွားရင် ဘယ်လို သိမလဲ?",
+   "options": [
+    "Dead man's switch — ပုံမှန် alert မလာရင် ပြဿနာလို့ သတ်မှတ်တာ",
+    "Bill ကြည့်တာ",
+    "မသိနိုင်ဘူး",
+    "User complaint စောင့်တာ"
+   ],
+   "answer": 0,
+   "explain": "မျက်စိကန်း မဖြစ်အောင် ကာကွယ်တာပါ။"
+  },
+  {
+   "id": "q26",
+   "type": "mcq",
+   "topic": "Grafana role",
+   "question": "Grafana ရဲ့ အလုပ်က?",
+   "options": [
+    "Metric/log ကို dashboard အဖြစ် ပြတာ",
+    "Server ဆောက်တာ",
+    "Metric စုတာ",
+    "Alert ပို့တာ သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "Prometheus က စု/သိမ်း၊ Grafana က ပြတာပါ။"
+  },
+  {
+   "id": "q27",
+   "type": "mcq",
+   "topic": "Centralised logs",
+   "question": "Centralised log လိုတဲ့ အကြောင်းက?",
+   "options": [
+    "Server အများကြီးရဲ့ log ကို တစ်နေရာမှာ ရှာနိုင်ဖို့",
+    "အလှအပ",
+    "Speed အတွက် သက်သက်",
+    "နေရာ သက်သာဖို့ သက်သက်"
+   ],
+   "answer": 0,
+   "explain": "SSH ဝင်ပြီး တစ်လုံးချင်း ရှာတာက scale မဖြစ်ပါ။"
+  },
+  {
+   "id": "q28",
+   "type": "mcq",
+   "topic": "Actionable alert",
+   "question": "ကောင်းတဲ့ alert ရဲ့ လက္ခဏာက?",
+   "options": [
+    "အမြဲ လာနေတာ",
+    "Email အများကြီး ပို့တာ",
+    "လာရင် ဘာလုပ်ရမလဲ ရှင်းပြီး user ထိခိုက်မှုနဲ့ ဆက်စပ်တာ",
+    "CPU သက်သက် ကြည့်တာ"
+   ],
+   "answer": 2,
+   "explain": "Action မရှိတဲ့ alert က ဆူညံမှုပါ။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "သင့် Singapore VPS အတွက် dashboard တစ်ခုမှာ ဘာ graph တွေ ထားမလဲ၊ တစ်ခုချင်းစီက ဘာ မေးခွန်းကို ဖြေမလဲ?",
+   "prompt": "Case Week 32 Q1: Dashboard design for VPS — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Safe Route VPN အတွက် SLI/SLO သတ်မှတ်ပါ — ဘာကို တိုင်းမလဲ၊ ပစ်မှတ် ဘယ်လောက်လဲ၊ error budget ကို ဘယ်လို သုံးမလဲ?",
+   "prompt": "Case Week 32 Q2: SLI/SLO for Safe Route VPN — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "SaaS monitoring နဲ့ self-hosted ကို သင့်အခြေအနေမှာ နံပါတ်နဲ့ နှိုင်းယှဉ်ပြီး ဆုံးဖြတ်ချက်ကို ရှင်းပြပါ။",
+   "prompt": "Case Week 32 Q3: Observability cost decision — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

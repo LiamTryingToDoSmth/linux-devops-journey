@@ -6,6 +6,8 @@
 //   #/deep-learning             Deep Theory + Harry Yan Track (+ future
 //                               collections from library.deepCollections)
 //   #/library                   PDFs, cheat sheets, glossary
+//   #/cases                     Case Studies tab (one case per week)
+//   #/case/<n>                  one case + interactive tests
 //   #/deep/<id>                 one Deep Theory note (notes/deep-<id>.md)
 //   #/harry/<id>                one Harry Yan Track module (notes/harry-<id>.md)
 //   #/search?q=<query>
@@ -518,6 +520,11 @@
         <span class="open-btn">Open Deep Learning →</span>
       </a>
 
+      <a class="deep-banner" href="#/cases">
+        <span><b>Case Studies</b><span class="pdf-meta">Week တိုင်းအတွက် case တစ်ခု — famous postmortem တွေ၊ Harry Yan ရဲ့ case တွေ၊ interactive test တွေနဲ့</span></span>
+        <span class="open-btn">Open Case Studies →</span>
+      </a>
+
       <h2 class="phase-title">PDF Resources <span class="muted">· ${library.pdfs.length} PDFs</span></h2>
       <p class="muted">PDF တစ်ခုချင်းစီကို နှိပ်ရင် browser မှာ ဖွင့်ဖတ်လို့ရတယ်။</p>
       <div class="card">
@@ -620,6 +627,275 @@
     });
   }
 
+
+  // ---- case studies -----------------------------------------------------
+  // One case per week: public/content/cases/week-<nn>.json, indexed by
+  // public/content/cases/index.json. Harry Yan's approach: approach ->
+  // investigate -> evaluate -> solve -> why this solution. Each case has
+  // 20-30 interactive tests (immediate feedback) + open questions to
+  // answer in chat with Muse. Progress keys (per-user via Store):
+  //   case:week<nn>:q<test-id>   chosen option index
+  //   case:week<nn>:score        { correct, total, answered }
+  //   case:week<nn>:complete     1 when every test is answered
+  //   case:week<nn>:open:<id>    1 when open question discussed in chat
+  let caseIndex = null;
+  const caseCache = {};
+
+  async function loadCaseIndex() {
+    if (caseIndex) return caseIndex;
+    try {
+      const data = await fetchJson("/content/cases/index.json");
+      caseIndex = Array.isArray(data) ? data : data.cases || [];
+    } catch {
+      caseIndex = [];
+    }
+    return caseIndex;
+  }
+
+  async function loadCase(n) {
+    if (n in caseCache) return caseCache[n];
+    try {
+      caseCache[n] = await fetchJson(`/content/cases/week-${pad(n)}.json`);
+    } catch {
+      caseCache[n] = null;
+    }
+    return caseCache[n];
+  }
+
+  const SOURCE_LABELS = {
+    famous: "Famous Case",
+    harry: "Harry Yan",
+    scenario: "Production Scenario",
+  };
+
+  function caseScore(n, tests) {
+    let correct = 0, answered = 0;
+    for (const t of tests || []) {
+      const chosen = Store.get(`case:week${pad(n)}:q${t.id}`);
+      if (chosen !== undefined) {
+        answered++;
+        if (chosen === t.answer) correct++;
+      }
+    }
+    return { correct, answered, total: (tests || []).length };
+  }
+
+  function caseCard(entry) {
+    const n = entry.week;
+    const saved = Store.get(`case:week${pad(n)}:score`);
+    const complete = Boolean(Store.get(`case:week${pad(n)}:complete`));
+    const scoreText = saved && saved.answered
+      ? `Score ${saved.correct}/${saved.total} · answered ${saved.answered}/${saved.total}`
+      : `${entry.tests} tests`;
+    return `
+      <article class="deep-card case-card${complete ? " done" : ""}">
+        <div class="deep-card-top">
+          <span class="badge available">Week ${pad(n)} Case</span>
+          <span class="badge case-source case-source-${esc(entry.sourceType || "scenario")}">${esc(SOURCE_LABELS[entry.sourceType] || "Case Study")}</span>
+          ${complete ? '<span class="badge done">✓ Complete</span>' : ""}
+        </div>
+        <h3><a class="card-main-link" href="#/case/${n}">${esc(entry.title)}</a></h3>
+        <p>${esc(entry.subtitle || entry.summary || "")}</p>
+        <p class="muted deep-meta">${esc(entry.sourceName || "")}${entry.complexity ? " · " + esc(entry.complexity) : ""} · ${esc(scoreText)}</p>
+        <div class="deep-card-actions">
+          <span class="open-btn">${complete ? "Review Case" : saved && saved.answered ? "Continue Case" : "Start Case"} →</span>
+        </div>
+      </article>`;
+  }
+
+  async function renderCases() {
+    const cases = await loadCaseIndex();
+    const byWeek = {};
+    for (const c of cases) byWeek[c.week] = c;
+    const phases = [];
+    for (const w of roadmap.weeks) {
+      let ph = phases.find((p) => p.name === w.phase);
+      if (!ph) { ph = { name: w.phase, weeks: [] }; phases.push(ph); }
+      ph.weeks.push(w);
+    }
+    const doneCount = cases.filter((c) =>
+      Store.get(`case:week${pad(c.week)}:complete`)).length;
+    const totalTests = cases.reduce((sum, c) => sum + (c.tests || 0), 0);
+    app.innerHTML = `
+      <h1 class="page-title">Case Studies</h1>
+      <p class="muted">Week တိုင်းအတွက် case တစ်ခု — Harry Yan ရဲ့ ချဉ်းကပ်ပုံအတိုင်း: ဘယ်လိုချဉ်းကပ်၊ လေ့လာ၊ အကဲဖြတ်၊ ဖြေရှင်း၊ ဘာကြောင့် ဒီနည်းနဲ့ ဖြေရှင်းတာလဲ။ Case ${cases.length} ခု · interactive test ${totalTests} ခု · ပြီးတာ ${doneCount}/${cases.length}။ Card ကို နှိပ်လိုက်ရုံနဲ့ ဖွင့်လို့ရတယ်။</p>
+      ${phases.map((ph) => {
+        const entries = ph.weeks.map((w) => byWeek[w.week]).filter(Boolean);
+        if (!entries.length) return "";
+        return `
+        <h2 class="phase-title">${esc(ph.name)}
+          <span class="muted">· Week ${ph.weeks[0].week}–${ph.weeks[ph.weeks.length - 1].week} · ${entries.length} cases</span>
+        </h2>
+        <div class="lib-grid">
+          ${entries.map(caseCard).join("")}
+        </div>`;
+      }).join("")}`;
+  }
+
+  function caseTestHtml(n, t, i) {
+    const chosen = Store.get(`case:week${pad(n)}:q${t.id}`);
+    return `
+      <div class="quiz case-test" data-case-test="${esc(t.id)}">
+        <div class="case-test-head">
+          <span class="badge case-topic">${esc(t.topic || "Theory")}</span>
+          <span class="muted">Test ${i + 1}</span>
+        </div>
+        <div class="q">${inline(t.question)}</div>
+        <div class="quiz-options">
+          ${t.options.map((opt, oi) => {
+            let cls = "";
+            if (chosen !== undefined) {
+              if (oi === t.answer) cls = "correct";
+              else if (oi === chosen) cls = "wrong";
+            }
+            return `<button type="button" class="quiz-option ${cls}" data-case-option="${oi}">${inline(opt)}</button>`;
+          }).join("")}
+        </div>
+        <div class="quiz-feedback ${chosen !== undefined ? "show " + (chosen === t.answer ? "ok" : "no") : ""}">
+          ${chosen !== undefined ? (chosen === t.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + esc(t.explain) : ""}
+        </div>
+      </div>`;
+  }
+
+  async function renderCase(n) {
+    const data = await loadCase(n);
+    if (!data) {
+      app.innerHTML = `<div class="card"><h2>Case Study</h2><p class="muted">ဒီ case ကို မတွေ့ဘူး။ <a href="#/cases">Case Studies</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      return;
+    }
+    const w = roadmap.weeks.find((x) => x.week === n);
+    const score = caseScore(n, data.tests);
+    const pct = score.total ? Math.round((score.answered / score.total) * 100) : 0;
+    app.innerHTML = `
+      <p><a class="back-btn" href="#/cases">← Case Studies</a></p>
+      <section class="card case-hero">
+        <div class="deep-card-top">
+          <span class="badge available">Week ${pad(n)} Case</span>
+          <span class="badge case-source case-source-${esc(data.sourceType || "scenario")}">${esc(SOURCE_LABELS[data.sourceType] || "Case Study")}</span>
+          ${data.complexity ? `<span class="badge coming">${esc(data.complexity)}</span>` : ""}
+        </div>
+        <h1 class="case-title">${esc(data.title)}</h1>
+        ${data.subtitle ? `<p class="case-subtitle">${esc(data.subtitle)}</p>` : ""}
+        ${data.summary ? `<p>${inline(data.summary)}</p>` : ""}
+        <p class="muted">${w ? esc(w.title) + " · " : ""}${esc(data.sourceName || "")}
+          ${data.sourceUrl ? ` · <a href="${esc(data.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source →</a>` : ""}
+          · <a href="#/week/${n}">Week ${pad(n)} lesson →</a></p>
+        <div class="progress-track light"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="muted" id="case-score-line">Tests: answered ${score.answered}/${score.total} · correct ${score.correct}/${score.total}</div>
+      </section>
+
+      ${(data.sections || []).map((sec) => `
+        <section class="card">
+          <h2>${esc(sec.heading)}</h2>
+          ${(sec.body || []).map((para) => `<p>${inline(para)}</p>`).join("")}
+        </section>`).join("")}
+
+      <section class="card" id="case-tests">
+        <h2>Interactive Tests — Challenge Yourself</h2>
+        <p class="muted">Test ${score.total} ခု။ အဖြေကို နှိပ်လိုက်တာနဲ့ မှန်/မှား နဲ့ ရှင်းလင်းချက်ကို ချက်ချင်းပြမယ်။ Score က အလိုအလျောက် သိမ်းထားတယ်။</p>
+        <div class="progress-track light"><div class="progress-fill" id="case-test-fill" style="width:${pct}%"></div></div>
+        <div class="muted" id="case-test-line">Answered ${score.answered}/${score.total} · Correct ${score.correct}</div>
+        ${(data.tests || []).map((t, i) => caseTestHtml(n, t, i)).join("")}
+        <p style="margin-top:16px">
+          <button type="button" class="btn secondary" id="case-reset-btn">Reset Tests — Try Again</button>
+        </p>
+      </section>
+
+      ${(data.openQuestions || []).length ? `
+      <section class="card">
+        <h2>Open Questions — Answer in Chat</h2>
+        <p class="muted">ဒီမေးခွန်းတွေက auto-grade လုပ်လို့မရဘူး။ Prompt ကို copy လုပ်ပြီး Muse နဲ့ chat မှာ အဖြေပြောပါ — Muse က result နဲ့ explanation ပြန်ပေးလိမ့်မယ်။ ဆွေးနွေးပြီးရင် checkbox ကို အမှန်ခြစ်ထားပါ။</p>
+        ${data.openQuestions.map((oq, i) => {
+          const doneOpen = Boolean(Store.get(`case:week${pad(n)}:open:${oq.id}`));
+          return `
+          <div class="open-question">
+            <h3>Open Question ${i + 1}</h3>
+            <p>${inline(oq.question)}</p>
+            <div class="case-prompt"><code>${esc(oq.prompt)}</code>
+              <button type="button" class="copy-btn" data-copy="${esc(oq.prompt)}">Copy Prompt</button>
+            </div>
+            <label class="open-done ${doneOpen ? "checked" : ""}">
+              <input type="checkbox" data-case-open="${esc(oq.id)}" ${doneOpen ? "checked" : ""}>
+              <span>Chat မှာ ဖြေပြီး Muse က grade လုပ်ပြီးပြီ</span>
+            </label>
+          </div>`;
+        }).join("")}
+      </section>` : ""}
+
+      <p class="prev-next">
+        ${n > 1 ? `<a class="btn secondary" href="#/case/${n - 1}">← Week ${pad(n - 1)} Case</a>` : "<span></span>"}
+        ${n < 53 ? `<a class="btn" href="#/case/${n + 1}">Week ${pad(n + 1)} Case →</a>` : "<span></span>"}
+      </p>`;
+
+    wireCaseInteractions(n, data);
+  }
+
+  function wireCaseInteractions(n, data) {
+    const testById = {};
+    for (const t of data.tests || []) testById[t.id] = t;
+
+    const updateScore = () => {
+      const s = caseScore(n, data.tests);
+      Store.set(`case:week${pad(n)}:score`, s);
+      Store.set(`case:week${pad(n)}:complete`,
+        s.total > 0 && s.answered === s.total ? 1 : 0);
+      const pct = s.total ? Math.round((s.answered / s.total) * 100) : 0;
+      const line = document.getElementById("case-test-line");
+      const fill = document.getElementById("case-test-fill");
+      const heroLine = document.getElementById("case-score-line");
+      if (line) line.textContent = `Answered ${s.answered}/${s.total} · Correct ${s.correct}`;
+      if (fill) fill.style.width = pct + "%";
+      if (heroLine) heroLine.textContent =
+        `Tests: answered ${s.answered}/${s.total} · correct ${s.correct}/${s.total}`;
+    };
+
+    app.querySelectorAll("[data-case-test]").forEach((box) => {
+      const t = testById[box.dataset.caseTest];
+      if (!t) return;
+      box.querySelectorAll("[data-case-option]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = Number(btn.dataset.caseOption);
+          Store.set(`case:week${pad(n)}:q${t.id}`, chosen);
+          box.querySelectorAll("[data-case-option]").forEach((b, i) => {
+            b.classList.toggle("correct", i === t.answer);
+            b.classList.toggle("wrong", i === chosen && chosen !== t.answer);
+          });
+          const fb = box.querySelector(".quiz-feedback");
+          fb.className = "quiz-feedback show " + (chosen === t.answer ? "ok" : "no");
+          fb.textContent = (chosen === t.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + t.explain;
+          updateScore();
+        });
+      });
+    });
+
+    const resetBtn = document.getElementById("case-reset-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        for (const t of data.tests || []) {
+          Store.delete(`case:week${pad(n)}:q${t.id}`);
+        }
+        Store.set(`case:week${pad(n)}:score`, { correct: 0, answered: 0, total: (data.tests || []).length });
+        Store.set(`case:week${pad(n)}:complete`, 0);
+        renderCase(n);
+      });
+    }
+
+    app.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied ✓"; }
+        catch { btn.textContent = "Copy failed"; }
+        setTimeout(() => { btn.textContent = "Copy Prompt"; }, 1500);
+      });
+    });
+
+    app.querySelectorAll("[data-case-open]").forEach((box) => {
+      box.addEventListener("change", () => {
+        Store.set(`case:week${pad(n)}:open:${box.dataset.caseOpen}`, box.checked ? 1 : 0);
+        box.closest("label").classList.toggle("checked", box.checked);
+      });
+    });
+  }
+
   // ---- search -----------------------------------------------------------
   async function renderSearch(query) {
     const q = query.trim().toLowerCase();
@@ -679,6 +955,12 @@
         snippet: m.summary, href: "#/harry/" + m.id,
       });
     }
+    for (const c of await loadCaseIndex()) {
+      if (hit(c.title) || hit(c.subtitle) || hit(c.summary) || hit(c.sourceName)) results.push({
+        where: "Case Studies · Week " + pad(c.week), title: c.title,
+        snippet: c.summary || c.subtitle || "", href: "#/case/" + c.week,
+      });
+    }
     for (const cs of library.cheatSheets) {
       const line = cs.lines.find(([cmd, what]) => hit(cmd) || hit(what));
       if (line) results.push({
@@ -731,6 +1013,8 @@
     }
     else if (parts[0] === "library") { setActiveNav("library"); renderLibrary(); }
     else if (parts[0] === "deep-learning") { setActiveNav("deep"); renderDeepLearning(); }
+    else if (parts[0] === "cases") { setActiveNav("cases"); await renderCases(); }
+    else if (parts[0] === "case" && parts[1]) { setActiveNav("cases"); await renderCase(Number(parts[1])); }
     else if (parts[0] === "deep" && parts[1]) { setActiveNav("deep"); await renderDeep(parts[1]); }
     else if (parts[0] === "harry" && parts[1]) { setActiveNav("deep"); await renderHarry(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }

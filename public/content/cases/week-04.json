@@ -1,0 +1,500 @@
+{
+  "week": 4,
+  "title": "GitLab Deleted Its Own Production Database",
+  "subtitle": "မှားတဲ့ server မှာ rm -rf ရိုက်မိပြီး backup ငါးခုလုံး အလုပ်မလုပ်ခဲ့ဘူး",
+  "sourceType": "famous",
+  "sourceName": "GitLab postmortem (January–February 2017)",
+  "sourceUrl": "https://about.gitlab.com/2017/02/01/gitlab-dot-com-database-incident",
+  "complexity": "Long",
+  "summary": "2017 January 31 ရက်မှာ GitLab engineer တစ်ယောက်က secondary database ကို ပြင်ရင်း primary database server ပေါ်မှာ data directory ကို မှားဖျက်မိခဲ့တယ်။ Backup/replication နည်းငါးခုလုံး အလုပ်မလုပ်ခဲ့လို့ ၆ နာရီစာ data ပျောက်ပြီး site က ၁၈ နာရီခန့် ကျခဲ့တယ်။ ဒီ case က permission၊ sudo၊ hostname စစ်တဲ့ အလေ့အကျင့်နဲ့ Git branch က production data ကို မကာကွယ်နိုင်တာကို သင်ပေးတယ်။",
+  "sections": [
+    {
+      "heading": "What Happened",
+      "body": [
+        "GitLab.com က PostgreSQL database နှစ်လုံး သုံးခဲ့တယ် — primary (db1) က အလုပ်အားလုံး ကိုင်ပြီး secondary (db2) က failover အတွက် hot-standby ပါ။ January 31 ရက် ညနေမှာ database load တက်လာပြီး (spam လို့ သံသယဝင်ခဲ့တယ်) secondary ရဲ့ replication က နောက်ကျလာတယ်။ Replication ဆိုတာ primary ရဲ့ အပြောင်းအလဲတွေကို secondary ဆီ ဆက်တိုက် ကူးပေးတာပါ။ Secondary က အရမ်းနောက်ကျသွားပြီး လိုအပ်တဲ့ WAL (write-ahead log) segment တွေက primary မှာ ဖျက်ပြီးသား ဖြစ်သွားတော့ secondary ကို အစကနေ ပြန်ဆောက်ရမယ့် အခြေအနေ ရောက်လာတယ်။",
+        "Secondary ကို ပြန်ဆောက်ဖို့ သူ့ရဲ့ data directory ကို အရင် ရှင်းရတယ်။ Engineer က အဲဒီ delete command ကို db2 အစား db1 (primary) ပေါ်မှာ ရိုက်မိခဲ့တယ်။ စက္ကန့် တစ်ခု-နှစ်ခုအတွင်း သတိထားမိပြီး ရပ်လိုက်ပေမယ့် 300 GB ခန့်ရှိတဲ့ data ထဲက 4.5 GB ပဲ ကျန်တော့တယ်။ rm -rf က မြန်တယ် — လူ့တုံ့ပြန်မှုထက် မြန်တယ်။ ဒါကြောင့် 'သတိထားပြီး ရိုက်' ဆိုတာ ကာကွယ်မှု မဟုတ်ဘူး — hostname ကို command မရိုက်ခင် စစ်တဲ့ စနစ်၊ terminal ခွဲထားတဲ့ အလေ့အကျင့်၊ permission ကန့်သတ်မှုတွေက ကာကွယ်မှုပါ။",
+        "ပိုဆိုးတာက backup တွေပါ။ GitLab postmortem အရ backup/replication နည်းငါးခု ရှိခဲ့ပေမယ့် တစ်ခုမှ ယုံကြည်ရအောင် အလုပ်မလုပ်ခဲ့ဘူး။ နေ့တိုင်း pg_dump backup က PostgreSQL version မကိုက်လို့ (9.2 tool က 9.6 database ကို dump လုပ်မရ) empty file တွေ ဖြစ်နေခဲ့ပြီး failure email တွေကလည်း မရောက်ခဲ့ဘူး။ S3 bucket က empty ဖြစ်နေတယ်။ Azure disk snapshot က database server တွေမှာ မဖွင့်ထားခဲ့ဘူး။ နောက်ဆုံး ကယ်ခဲ့တာက အဲဒီနေ့ ညနေ 17:20 UTC မှာ engineer တစ်ယောက်က staging အတွက် လက်နဲ့ ယူထားတဲ့ LVM snapshot ပါ — backup plan ရဲ့ အစိတ်အပိုင်း မဟုတ်ဘဲ ကံကောင်းမှုပါ။ အဲဒီ snapshot ကနေ ပြန်ကူးတာ နှေးတဲ့ disk ကြောင့် ၁၈ နာရီခန့် ကြာခဲ့ပြီး 17:20 နောက်ပိုင်း ၆ နာရီစာ data — project ၅,၀၀၀ ခန့်၊ comment ၅,၀၀၀ ခန့်၊ user account ၇၀၀ ခန့် — ပျောက်သွားခဲ့တယ်။ Git repository တွေကိုယ်တိုင်ကတော့ သီးခြား သိမ်းထားလို့ မပျောက်ခဲ့ဘူး။"
+      ]
+    },
+    {
+      "heading": "Timeline",
+      "body": [
+        "17:20 UTC, Jan 31 — Engineer တစ်ယောက်က staging စမ်းဖို့ production database ရဲ့ LVM snapshot ကို လက်နဲ့ ယူတယ်။ ဒါက နောက်ပိုင်း တစ်ခုတည်းသော ကယ်တင်ရှင် ဖြစ်လာမယ်။",
+        "19:00 UTC ခန့် — Database load တက်လာတယ် (spam သံသယ)။ User တွေ comment တင်မရတာ စဖြစ်တယ်။",
+        "23:00 UTC ခန့် — Secondary replication ပျက်တယ်။ လိုအပ်တဲ့ WAL segment တွေ primary မှာ မရှိတော့လို့ secondary ကို ပြန်ဆောက်ရမယ်။",
+        "23:30 UTC ခန့် — Secondary ကို ရှင်းမယ့် delete command က primary (db1) ပေါ်မှာ run မိတယ်။ စက္ကန့်ပိုင်းအတွင်း ရပ်ပေမယ့် 300 GB ထဲက 4.5 GB ပဲ ကျန်တယ်။ GitLab.com ကျသွားတယ်။",
+        "ညလုံးပေါက် — Backup တွေ စစ်တော့ pg_dump empty၊ S3 empty၊ snapshot မရှိတာ တွေ့ပြီး staging snapshot ကနေ ပြန်ကူးဖို့ ဆုံးဖြတ်တယ်။ Feb 1, 17:00–18:00 UTC — Database ပြန်ရတယ်။ စုစုပေါင်း ၁၈ နာရီခန့် ကျခဲ့ပြီး ၆ နာရီစာ data ပျောက်တယ်။ GitLab က recovery ကို live stream လုပ်ပြီး postmortem ကို ပွင့်ပွင့်လင်းလင်း ထုတ်ခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "How to Approach",
+      "body": [
+        "ဒီလို incident မှာ ပထမဆုံး မေးခွန်းက 'နောက်ဆုံး ကောင်းတဲ့ copy ဘယ်မှာလဲ၊ ဘယ်လောက် ဟောင်းလဲ' ပါ။ RPO က အဲဒီ copy ရဲ့ အသက်ပါ — ဒီမှာ ၆ နာရီ။ RTO က ပြန်ကူးဖို့ ကြာချိန်ပါ — disk နှေးလို့ ၁၈ နာရီ။ Copy ရှိရုံနဲ့ မပြီးဘူး၊ ပြန်ကူးတဲ့ speed ကလည်း RTO ကို ဆုံးဖြတ်တယ်။ 300 GB ကို 60 Mbps ခန့်နဲ့ ကူးရင် 300×8÷0.06 = စက္ကန့် 40,000 = ၁၁ နာရီကျော် ကြာမယ် — ကိန်းဂဏန်းက အခြေအနေကို ရှင်းပြတယ်။",
+        "ဒုတိယက ဘာကြောင့် backup တွေ အားလုံး ပျက်နေတာ မသိခဲ့တာလဲ ဆိုတာပါ။ Backup job fail ဖြစ်ရင် alert ရောက်ရမယ်၊ alert email ကိုယ်တိုင် ပျောက်သွားရင် တခြား လမ်းက သိရမယ်။ Backup file size ကို စစ်ရမယ် — 0 byte file က backup မဟုတ်ဘူး။ Restore ကို ပုံမှန် စမ်းရမယ်။ ဒါတွေက Week 1 Pixar သင်ခန်းစာနဲ့ အတူတူပဲ — မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။",
+        "တတိယက permission နဲ့ access ဒီဇိုင်းပါ။ ဘာကြောင့် engineer တစ်ယောက်က primary database directory ကို တစ်ချက်တည်းနဲ့ ဖျက်နိုင်ခဲ့တာလဲ။ Root/sudo access က လိုအပ်တာထက် ပိုများနေလား။ Production terminal နဲ့ staging terminal ကို ခွဲခြားသိနိုင်အောင် လုပ်ထားလား (prompt မှာ hostname အရောင် ကွဲတာမျိုး)။ Destructive command အတွက် confirmation ဒါမှမဟုတ် ဒုတိယလူ စစ်ဆေးမှု ရှိလား။"
+      ]
+    },
+    {
+      "heading": "Study and Investigate",
+      "body": [
+        "Permission mechanism ကို နားလည်ရမယ်။ File permission -rw-r--r-- က owner/group/others အတွက် read/write/execute ကို ပြတယ်။ 600 ဆိုရင် owner ပဲ ဖတ်/ရေးလို့ရတယ်၊ 644 ဆိုရင် အားလုံး ဖတ်လို့ရပြီး owner ပဲ ရေးလို့ရတယ်၊ 755 ဆိုရင် program ကို အားလုံး run လို့ရတယ်။ Secret ပါတဲ့ config က 644 ဖြစ်နေရင် server ပေါ်က user တိုင်း ဖတ်နိုင်တယ် — 600 ဖြစ်ရမယ်။ ဒါပေမယ့် root က permission အားလုံးကို ကျော်နိုင်တယ် — root အဖြစ် rm -rf ရိုက်ရင် permission က မတားဘူး။",
+        "ဒါကြောင့် sudo အလေ့အကျင့် အရေးကြီးတယ်။ နေ့တိုင်း သာမန် user နဲ့ နေ၊ လိုမှသာ sudo သုံး။ Sudo က command တစ်ခုချင်းစီကို log ရေးတယ်၊ password မေးတာက 'ငါ တကယ် ဒါကို လုပ်ချင်တာလား' ဆိုတဲ့ ခဏတာ စဉ်းစားချိန် ပေးတယ်။ Root တိုက်ရိုက် login ဝင်ထားရင် အဲဒီ အကာအကွယ် မရှိဘူး — command တိုင်းက အပြည့်အဝ အစွမ်းနဲ့ run နေတယ်။ GitLab engineer က database ပြင်ဖို့ access လိုခဲ့တာ မှန်ပေမယ့် primary နဲ့ secondary ကို ခွဲခြားဖို့ အကာအကွယ် နည်းခဲ့တယ်။",
+        "Git branch နဲ့ ဆက်စပ်မှုကိုလည်း နားလည်ရမယ်။ Branch က code အပြောင်းအလဲကို သီးခြား စမ်းပြီး merge လုပ်ဖို့ပါ — code အတွက် safety net ပါ။ ဒါပေမယ့် branch က production database data ကို မကာကွယ်ဘူး။ Code က Git မှာ ရှိလို့ GitLab ရဲ့ repository တွေ မပျောက်ခဲ့ပေမယ့် database data (project, comment, user) က Git မှာ မရှိလို့ ပျောက်ခဲ့တယ်။ ဘယ် data က ဘယ်မှာ ရှိလဲ၊ ဘယ်ဟာက backup ရှိလဲ ဆိုတာ ခွဲခြားသိရမယ်။ Replication ကလည်း backup မဟုတ်ဘူး — primary မှာ ဖျက်ရင် secondary ဆီ အဖျက်က ကူးသွားတယ်။"
+      ]
+    },
+    {
+      "heading": "Evaluate the Options",
+      "body": [
+        "Option ၁ — Hostname/prompt ကို ထင်ရှားအောင် လုပ်တာ။ Production terminal က အနီရောင် prompt၊ staging က အစိမ်းရောင် စသဖြင့်။ စျေးမကြီးဘူး၊ ဒါပေမယ့် လူက အရောင်ကို လျစ်လျူရှုနိုင်သေးတယ် — အလွှာတစ်ခုပဲ ဖြစ်တယ်။",
+        "Option ၂ — Least privilege။ Database directory ကို ဖျက်နိုင်တဲ့ access ကို လူနည်းနည်းပဲ ပေးတာ၊ ပုံမှန် အလုပ်အတွက် read-only access သုံးတာ။ Trade-off က အလုပ်နှေးသွားနိုင်တယ် — access တောင်းရတဲ့ အဆင့် ထပ်လာတယ်။ ဒါပေမယ့် blast radius က အများကြီး သေးသွားတယ်။",
+        "Option ၃ — Destructive command အတွက် guard။ rm ကို alias လုပ်ပြီး confirmation မေးတာ၊ ဒါမှမဟုတ် production မှာ rm -rf ကို တားတဲ့ wrapper သုံးတာ။ အားနည်းချက်က လူက alias ကို ကျော်သုံးနိုင်တယ် (/bin/rm တိုက်ရိုက်)၊ confirmation ကို အလေ့အကျင့်အရ y နှိပ်မိတတ်တယ်။ Guard က အထောက်အကူ ဖြစ်ပေမယ့် တစ်ခုတည်း မလုံလောက်ဘူး။",
+        "Option ၄ — Backup ကို စနစ်တကျ လုပ်တာ။ Backup job fail ရင် alert၊ file size စစ်၊ restore ပုံမှန် စမ်း၊ backup ကို တခြားနေရာ (offsite) မှာ သိမ်း၊ version အဟောင်းတွေ ထား။ စျေးက storage + စမ်းတဲ့ အချိန်ပါ။ 300 GB database ကို နေ့တိုင်း ၇ ရက် သိမ်းရင် 2.1 TB လိုမယ် — storage စျေး ရှိတယ်။ ဒါပေမယ့် ၁၈ နာရီ downtime + data ပျောက်တာရဲ့ စျေးနဲ့ စာရင် တန်တယ်။ Incremental backup သုံးရင် storage အများကြီး သက်သာတယ်။"
+      ]
+    },
+    {
+      "heading": "The Solution",
+      "body": [
+        "အရေးပေါ် solution က staging snapshot ကနေ ပြန်ကူးတာပါ — တစ်ခုတည်းသော ရွေးချယ်စရာ ဖြစ်ခဲ့တယ်။ ၁၈ နာရီ ကြာခဲ့ပြီး ၆ နာရီစာ data ဆုံးရှုံးမှုကို လက်ခံခဲ့ရတယ်။ GitLab က recovery လုပ်နေစဉ်မှာ ပွင့်ပွင့်လင်းလင်း live update ပေးခဲ့တာက user ယုံကြည်မှုကို ထိန်းပေးခဲ့တယ်။",
+        "ရေရှည် solution တွေမှာ backup စနစ်ကို ပြန်ဆောက်တာ၊ alert တွေ ပြင်တာ၊ database setup ကို ပိုခိုင်မာအောင် လုပ်တာ၊ destructive operation အတွက် procedure တွေ ရေးတာတွေ ပါပါတယ်။ Postmortem ကိုယ်တိုင်က သင်ခန်းစာပါ — အမှားကို ဖုံးကွယ်မယ့်အစား အသေးစိတ် ထုတ်ပြခဲ့လို့ industry တစ်ခုလုံးက သင်ယူနိုင်ခဲ့တယ်။",
+        "William အတွက် solution က — production SSH terminal မှာ hostname ကို အမြဲ စစ်ပါ (prompt မှာ hostname ပါအောင် လုပ်ပါ)၊ sudo ကို လိုမှသာ သုံးပါ၊ secret config ကို chmod 600 ထားပါ၊ backup လုပ်ပြီးတိုင်း size စစ်ပြီး restore စမ်းပါ၊ Git branch မှာ code စမ်းပါ ဒါပေမယ့် production data အတွက် သီးခြား backup ထားပါ။"
+      ]
+    },
+    {
+      "heading": "Why This Solution",
+      "body": [
+        "ကိန်းဂဏန်းက ကြောက်စရာကောင်းတယ်။ Delete က စက္ကန့် ၁-၂ ခုအတွင်း 300 GB ထဲက 295.5 GB ကို ဖျက်သွားတယ် — တစ်စက္ကန့်ကို 150 GB ခန့်။ လူက သတိထားမိပြီး Ctrl+C နှိပ်ဖို့ အချိန်မရဘူး။ ဒါကြောင့် ကာကွယ်မှုက command ရိုက်ပြီးမှ မဟုတ်ဘဲ မရိုက်ခင် ဖြစ်ရမယ် — hostname စစ်တာ၊ ls နဲ့ list ကြည့်တာ၊ permission ကန့်သတ်တာ။",
+        "Backup trade-off ကို ကိန်းနဲ့ ချရင် — hourly backup ဆိုရင် RPO ၁ နာရီ၊ daily ဆိုရင် ၂၄ နာရီ။ GitLab က ၆ နာရီ ပျောက်ခဲ့တယ် — daily backup အလုပ်လုပ်ခဲ့ရင်တောင် ၂၄ နာရီအထိ ပျောက်နိုင်ခဲ့တယ်။ Backup အကြိမ်များလေ storage/compute စျေး ကြီးလေ၊ ဒါပေမယ့် data ဆုံးရှုံးမှု နည်းလေပဲ။ ကိုယ့် service အတွက် ဘယ်လောက် ဆုံးရှုံးခံနိုင်လဲ ဆိုတာက business ဆုံးဖြတ်ချက်ပါ၊ technical ဆုံးဖြတ်ချက် သက်သက် မဟုတ်ဘူး။",
+        "Failure mode တွေက ထပ်နေတယ်။ Backup email alert က spam filter မှာ ပိတ်မိနိုင်တယ်။ Version upgrade လုပ်ရင် backup tool က တိတ်တိတ် ပျက်သွားနိုင်တယ် (pg_dump 9.2 vs 9.6 လိုမျိုး)။ Snapshot ဖွင့်ထားတယ်ထင်ပေမယ့် တကယ် မဖွင့်ထားတာမျိုး ဖြစ်နိုင်တယ်။ ဒါကြောင့် backup စနစ်ကို 'တပ်ဆင်ပြီးသား' လို့ မထားဘဲ ဆက်တိုက် စစ်ဆေးနေရမယ် — monitoring က backup ကိုယ်တိုင်ကိုပါ စောင့်ကြည့်ရတယ်။"
+      ]
+    },
+    {
+      "heading": "Root Cause and Lessons",
+      "body": [
+        "Root cause က engineer အမှား တစ်ခုတည်း မဟုတ်ဘူး။ စနစ်က လူတစ်ယောက် terminal မှားဝင်ရုံနဲ့ primary database ပျောက်နိုင်အောင် ဖြစ်နေခဲ့တယ်၊ backup ငါးခုလုံး ပျက်နေတာ ဘယ်သူမှ မသိခဲ့ဘူး၊ alert တွေက မရောက်ခဲ့ဘူး။ Pixar (Week 1) နဲ့ ပုံစံ အတူတူပဲ — destructive command + ပျက်နေတဲ့ backup + မသိခြင်း။",
+        "သင်ခန်းစာ — hostname ကို အမြဲ စစ်ပါ၊ production နဲ့ staging ကို ခွဲခြားနိုင်အောင် လုပ်ပါ။ Least privilege သုံးပါ၊ root နဲ့ မနေပါနဲ့။ Backup ကို စမ်းပါ၊ size စစ်ပါ၊ alert စစ်ပါ။ Replication က backup မဟုတ်ဘူး၊ Git branch က data backup မဟုတ်ဘူး။ ပြီးတော့ incident ဖြစ်ရင် ပွင့်လင်းစွာ ပြောပါ — GitLab ရဲ့ ပွင့်လင်းမှုက ယုံကြည်မှုကို ပြန်ဆောက်ပေးခဲ့တယ်။"
+      ]
+    },
+    {
+      "heading": "What Would Harry Ask?",
+      "body": [
+        "'မင်း အခု ဘယ် server ပေါ်မှာ ရှိနေလဲ — prompt ကို မကြည့်ဘဲ ဖြေနိုင်လား?' — hostname အသိက destructive command အတွက် ပထမ အကာအကွယ်ပါ။",
+        "'Backup file size ကို နောက်ဆုံး စစ်တာ ဘယ်တုန်းကလဲ၊ restore စမ်းတာ ဘယ်တုန်းကလဲ?' — 0 byte backup က backup မဟုတ်ဘူး။",
+        "'မင်း data ထဲမှာ Git မှာ ရှိတာနဲ့ မရှိတာ ခွဲပြနိုင်လား — မရှိတာအတွက် backup plan က ဘာလဲ?' — ဘယ် data က ဘယ်မှာ ရှိလဲ မသိရင် ကာကွယ်လို့ မရဘူး။"
+      ]
+    },
+    {
+      "heading": "In Your World",
+      "body": [
+        "William ရဲ့ production VPS နဲ့ lab VPS က terminal နှစ်ခု ဖွင့်ထားရင် မှားဝင်နိုင်တယ်။ Prompt မှာ hostname ထင်ရှားအောင် လုပ်ပြီး production ကို အရောင် ကွဲအောင် လုပ်တာက စျေးမကြီးတဲ့ ကာကွယ်မှုပါ။ Xray config နဲ့ subscription data ရဲ့ backup ကို size စစ်ပြီး restore စမ်းတဲ့ အလေ့အကျင့် ထည့်ပါ။",
+        "School system မှာ student data က Git မှာ မရှိဘူး — spreadsheet/database မှာ ရှိတယ်။ Code ကို branch မှာ စမ်းတာက ကောင်းပေမယ့် data အတွက် သီးခြား backup လိုတယ်။ Secret ပါတဲ့ config (API key, password) ကို chmod 600 ထားပြီး Git ထဲ မထည့်ပါနဲ့။"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "topic": "Permissions",
+      "question": "-rw-r--r-- မှာ others က ဘာလုပ်လို့ရလဲ?",
+      "options": [
+        "ဖတ်+ရေး",
+        "ဘာမှ မရဘူး",
+        "Run လို့ရတယ်",
+        "ဖတ်ရုံပဲ"
+      ],
+      "answer": 3,
+      "explain": "နောက်ဆုံး သုံးလုံး r-- က others အတွက် read ပဲ ရှိတယ်။"
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "topic": "chmod Numbers",
+      "question": "Secret config အတွက် မှန်တဲ့ permission က?",
+      "options": [
+        "644",
+        "755",
+        "600",
+        "777"
+      ],
+      "answer": 2,
+      "explain": "600 က owner ပဲ ဖတ်/ရေးလို့ရတယ်။ 644 က အားလုံး ဖတ်နိုင်လို့ secret အတွက် အန္တရာယ်များတယ်။"
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "topic": "chmod Numbers",
+      "question": "755 ဆိုတာ ဘာလဲ?",
+      "options": [
+        "ဖတ်ရုံပဲ",
+        "အားလုံး rwx",
+        "Owner rwx, group/others r-x",
+        "Owner ပဲ"
+      ],
+      "answer": 2,
+      "explain": "7=rwx, 5=r-x။ Program/script အတွက် သုံးတယ်။"
+    },
+    {
+      "id": "q4",
+      "type": "mcq",
+      "topic": "Sudo",
+      "question": "sudo သုံးတာက root တိုက်ရိုက် login ထက် ဘာကြောင့် ကောင်းလဲ?",
+      "options": [
+        "Terminal လှတယ်",
+        "ပိုမြန်တယ်",
+        "Password မလိုဘူး",
+        "Command log ရှိတယ်၊ လိုမှသာ အစွမ်းရတယ်၊ စဉ်းစားချိန် ရတယ်"
+      ],
+      "answer": 3,
+      "explain": "Sudo က အစွမ်းကို လိုတဲ့အချိန်ပဲ ပေးပြီး မှတ်တမ်း ထားတယ်။"
+    },
+    {
+      "id": "q5",
+      "type": "mcq",
+      "topic": "Root Power",
+      "question": "Root အဖြစ် rm -rf ရိုက်ရင် file permission က တားနိုင်လား?",
+      "options": [
+        "Folder ပဲ တားတယ်",
+        "တားနိုင်တယ်",
+        "တစ်ဝက် တားတယ်",
+        "မတားနိုင်ဘူး — root က permission ကျော်နိုင်တယ်"
+      ],
+      "answer": 3,
+      "explain": "ဒါကြောင့် root နဲ့ မနေဘဲ sudo ကို လိုမှသာ သုံးရတာပါ။"
+    },
+    {
+      "id": "q6",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "GitLab data ဘယ်လောက် ပျောက်ခဲ့လဲ?",
+      "options": [
+        "၂၄ နာရီစာ",
+        "၆ နာရီစာ",
+        "တစ်ပတ်စာ",
+        "၁ နာရီစာ"
+      ],
+      "answer": 1,
+      "explain": "17:20 snapshot နောက်ပိုင်း ၆ နာရီစာ ပျောက်ခဲ့တယ်။"
+    },
+    {
+      "id": "q7",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "Site က ဘယ်လောက် ကြာ ကျခဲ့လဲ?",
+      "options": [
+        "၁၈ နာရီခန့်",
+        "၂၇ မိနစ်",
+        "၂ နာရီ",
+        "၃ ရက်"
+      ],
+      "answer": 0,
+      "explain": "ပြန်ကူးတာ နှေးလို့ ၁၈ နာရီခန့် ကြာခဲ့တယ်။"
+    },
+    {
+      "id": "q8",
+      "type": "mcq",
+      "topic": "Case Facts",
+      "question": "ဘာကြောင့် pg_dump backup က empty ဖြစ်နေခဲ့လဲ?",
+      "options": [
+        "Disk ပြည့်လို့",
+        "Internet မရှိလို့",
+        "PostgreSQL version မကိုက်လို့ (9.2 tool vs 9.6 database)",
+        "Password မှားလို့"
+      ],
+      "answer": 2,
+      "explain": "Version မကိုက်လို့ dump fail ဖြစ်ပြီး empty file တွေ ဖြစ်နေခဲ့တယ်၊ alert ကလည်း မရောက်ခဲ့ဘူး။"
+    },
+    {
+      "id": "q9",
+      "type": "mcq",
+      "topic": "Replication",
+      "question": "Replication က backup မဟုတ်တဲ့ အကြောင်းက?",
+      "options": [
+        "Primary မှာ ဖျက်ရင် အဖျက်က secondary ဆီ ကူးသွားလို့",
+        "စျေးကြီးလို့",
+        "Setup ခက်လို့",
+        "နှေးလို့"
+      ],
+      "answer": 0,
+      "explain": "Replication က လက်ရှိ အခြေအနေကို ကူးတာ၊ အချိန်အလိုက် version မသိမ်းဘူး။"
+    },
+    {
+      "id": "q10",
+      "type": "mcq",
+      "topic": "Git Branch",
+      "question": "Git branch က ဘာကို ကာကွယ်ပေးလဲ?",
+      "options": [
+        "Code အပြောင်းအလဲကို သီးခြား စမ်းပြီး merge လုပ်တာ",
+        "Production database data",
+        "Server disk",
+        "User password"
+      ],
+      "answer": 0,
+      "explain": "Branch က code အတွက်ပါ။ Database data က Git မှာ မရှိရင် မကာကွယ်ဘူး။"
+    },
+    {
+      "id": "q11",
+      "type": "mcq",
+      "topic": "Hostname Safety",
+      "question": "Production နဲ့ staging terminal ခွဲခြားဖို့ ကောင်းတဲ့ နည်းက?",
+      "options": [
+        "Prompt မှာ hostname + အရောင် ကွဲအောင် လုပ်",
+        "အတူတူ ထား",
+        "Password တူအောင် ထား",
+        "Terminal ပိတ်ထား"
+      ],
+      "answer": 0,
+      "explain": "မျက်စိနဲ့ ချက်ချင်း ခွဲခြားနိုင်ရင် မှားဝင်နိုင်ခြေ နည်းတယ်။"
+    },
+    {
+      "id": "q12",
+      "type": "mcq",
+      "topic": "Numbers",
+      "question": "300 GB ကို 60 Mbps နဲ့ ကူးရင် အနည်းဆုံး ဘယ်လောက် ကြာမလဲ?",
+      "options": [
+        "၁၁ နာရီကျော်",
+        "၁ နာရီ",
+        "၅ နာရီ",
+        "၃ ရက်"
+      ],
+      "answer": 0,
+      "explain": "300 GB = 2,400 Gb ÷ 0.06 Gbps = 40,000 စက္ကန့် = ၁၁ နာရီကျော်။"
+    },
+    {
+      "id": "q13",
+      "type": "mcq",
+      "topic": "Backup Check",
+      "question": "Backup ကို စစ်တဲ့ နည်းတွေထဲက အရေးကြီးဆုံးက?",
+      "options": [
+        "Schedule စစ်",
+        "File size စစ် + restore တကယ် စမ်း",
+        "Folder ရှိလား ကြည့်",
+        "Tool နာမည် စစ်"
+      ],
+      "answer": 1,
+      "explain": "Size သုညနဲ့ restore မရတဲ့ backup က backup မဟုတ်ဘူး။"
+    },
+    {
+      "id": "q14",
+      "type": "mcq",
+      "topic": "Users",
+      "question": "id command က ဘာပြလဲ?",
+      "options": [
+        "CPU",
+        "ကိုယ့် user/group အချက်အလက်",
+        "IP address",
+        "Disk size"
+      ],
+      "answer": 1,
+      "explain": "id က uid, gid, group တွေကို ပြတယ် — ကိုယ် ဘယ်သူလဲ စစ်ဖို့ပါ။"
+    },
+    {
+      "id": "q15",
+      "type": "mcq",
+      "topic": "Groups",
+      "question": "usermod -aG sudo william မှာ -a က ဘာကြောင့် အရေးကြီးလဲ?",
+      "options": [
+        "Password အတွက်",
+        "-a မပါရင် တခြား group တွေကနေ ထွက်သွားနိုင်လို့ (append)",
+        "Folder အတွက်",
+        "အမြန်ဖြစ်အောင်"
+      ],
+      "answer": 1,
+      "explain": "-a က append ပါ။ မပါရင် group list ကို အစားထိုးပစ်ပြီး တခြား access ပျောက်နိုင်တယ်။"
+    },
+    {
+      "id": "q16",
+      "type": "mcq",
+      "topic": "Git Basics",
+      "question": "git diff က ဘာပြလဲ?",
+      "options": [
+        "မပြင်ရသေးတဲ့ အပြောင်းအလဲတွေ",
+        "Remote URL",
+        "Commit history",
+        "Branch list"
+      ],
+      "answer": 0,
+      "explain": "Diff က ဘာတွေ ပြောင်းထားလဲ ပြတယ်။ History က git log ပါ။"
+    },
+    {
+      "id": "q17",
+      "type": "mcq",
+      "topic": "Blast Radius",
+      "question": "Least privilege က blast radius ကို ဘယ်လို လျှော့ပေးလဲ?",
+      "options": [
+        "Disk သက်သာတယ်",
+        "Access နည်းတော့ အမှားတစ်ခုက ထိခိုက်နိုင်တာ နည်းတယ်",
+        "Server မြန်စေတယ်",
+        "Log နည်းတယ်"
+      ],
+      "answer": 1,
+      "explain": "ဖျက်နိုင်တဲ့ access နည်းလေ ပျက်စီးနိုင်တာ နည်းလေပဲ။"
+    },
+    {
+      "id": "q18",
+      "type": "mcq",
+      "topic": "Alert Failure",
+      "question": "Backup fail alert email မရောက်ရင် ဘာဖြစ်နိုင်လဲ?",
+      "options": [
+        "Server မြန်လာတယ်",
+        "Backup ပိုကောင်းလာတယ်",
+        "Backup ပျက်နေတာ လနဲ့ချီ မသိဘဲ နေနိုင်တယ်",
+        "ဘာမှ မဖြစ်ဘူး"
+      ],
+      "answer": 2,
+      "explain": "GitLab မှာ ဒါပဲ ဖြစ်ခဲ့တာ — alert လမ်းကိုယ်တိုင်ကိုပါ စစ်ရမယ်။"
+    },
+    {
+      "id": "q19",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Git repository တွေ မပျောက်ခဲ့တာက database data လည်း မပျောက်ဘူးလို့ ဆိုလိုတယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 1,
+      "explain": "Repository နဲ့ database က သီးခြား သိမ်းထားတာ။ Database data က ပျောက်ခဲ့တယ်။"
+    },
+    {
+      "id": "q20",
+      "type": "tf",
+      "topic": "True or False",
+      "question": "Delete command က လူ့တုံ့ပြန်မှုထက် မြန်လို့ ကာကွယ်မှုက မရိုက်ခင် ဖြစ်ရမယ်။",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answer": 0,
+      "explain": "စက္ကန့် ၁-၂ ခုအတွင်း 295 GB ပျောက်ခဲ့တယ် — Ctrl+C က နောက်ကျတယ်။"
+    },
+    {
+      "id": "q21",
+      "type": "mcq",
+      "topic": "RPO Trade-off",
+      "question": "Hourly backup vs daily backup trade-off က?",
+      "options": [
+        "အတူတူပဲ",
+        "Daily က RPO နည်းတယ်",
+        "Hourly က RPO နည်းပေမယ့် storage/compute စျေး ပိုကြီးတယ်",
+        "Hourly က အမြဲ ကောင်းတယ်"
+      ],
+      "answer": 2,
+      "explain": "အကြိမ်များလေ ဆုံးရှုံးမှု နည်းလေ၊ စျေး ကြီးလေပဲ။"
+    },
+    {
+      "id": "q22",
+      "type": "mcq",
+      "topic": "Diagnosis",
+      "question": "Secondary replication ပျက်ပြီး ပြန်ဆောက်ရမယ်။ ပထမ စစ်ရမှာက?",
+      "options": [
+        "Server reboot",
+        "ချက်ချင်း rm -rf",
+        "ကိုယ် ဘယ် server ပေါ်မှာလဲ hostname စစ်၊ primary မဟုတ်တာ အတည်ပြု",
+        "Config ဖျက်"
+      ],
+      "answer": 2,
+      "explain": "Hostname အတည်ပြုတာက GitLab အမှားကို ကာကွယ်မယ့် ပထမ ခြေလှမ်းပါ။"
+    },
+    {
+      "id": "q23",
+      "type": "mcq",
+      "topic": "Ownership",
+      "question": "chown က ဘာလုပ်တာလဲ?",
+      "options": [
+        "File owner ပြောင်း",
+        "Permission ပြောင်း",
+        "File ဖျက်",
+        "Folder ဆောက်"
+      ],
+      "answer": 0,
+      "explain": "chown က owner/group ပြောင်းတယ်။ Permission က chmod ပါ။"
+    },
+    {
+      "id": "q24",
+      "type": "mcq",
+      "topic": "Secret Handling",
+      "question": "API key ပါတဲ့ file ကို Git ထဲ တင်မိရင် ဘာလုပ်ရမလဲ?",
+      "options": [
+        "Repo ကို private လုပ်ရုံနဲ့ ပြီးတယ်",
+        "Key ကို rotate (အသစ် လဲ) လုပ်ရမယ် — history မှာ ကျန်နေသေးလို့",
+        "ဘာမှ မလုပ်နဲ့",
+        "ဖျက်လိုက်ရုံနဲ့ ပြီးတယ်"
+      ],
+      "answer": 1,
+      "explain": "Git history မှာ ကျန်နေတယ် — key ကို ပျက်ပြယ်အောင် လုပ်ပြီး အသစ် ထုတ်ရမယ်။"
+    },
+    {
+      "id": "q25",
+      "type": "mcq",
+      "topic": "Numbers",
+      "question": "300 GB ထဲက 4.5 GB ပဲ ကျန်တယ် ဆိုရင် ပျောက်သွားတာ ရာခိုင်နှုန်း ဘယ်လောက်လဲ?",
+      "options": [
+        "၅၀%",
+        "၁၀%",
+        "၈၀%",
+        "၉၈.၅% ခန့်"
+      ],
+      "answer": 3,
+      "explain": "295.5 ÷ 300 = 98.5%။ စက္ကန့်ပိုင်းအတွင်း ပျောက်ခဲ့တာပါ။"
+    },
+    {
+      "id": "q26",
+      "type": "mcq",
+      "topic": "Procedure",
+      "question": "Destructive operation အတွက် procedure ရေးထားရင် အကျိုးက?",
+      "options": [
+        "အလုပ်နှေးတယ်",
+        "စာရွက် ကုန်တယ်",
+        "ဘာမှ မရှိဘူး",
+        "အဆင့်တွေ စစ်ဆေးပြီး မှားနိုင်ခြေ နည်းတယ်၊ လူသစ်လည်း လိုက်လုပ်နိုင်တယ်"
+      ],
+      "answer": 3,
+      "explain": "Checklist က လူ့မှတ်ဉာဏ်ထက် ယုံကြည်ရတယ် — အထူးသဖြင့် ပင်ပန်းနေတဲ့ ညမှာ။"
+    },
+    {
+      "id": "q27",
+      "type": "mcq",
+      "topic": "Postmortem",
+      "question": "GitLab က recovery ကို live stream လုပ်ပြီး postmortem ထုတ်ခဲ့တဲ့ အကျိုးက?",
+      "options": [
+        "ဘာမှ မရှိဘူး",
+        "အရှက်ရတယ်",
+        "Server နှေးတယ်",
+        "User ယုံကြည်မှု ထိန်းနိုင်ပြီး industry က သင်ယူနိုင်ခဲ့တယ်"
+      ],
+      "answer": 3,
+      "explain": "ပွင့်လင်းမှုက ယုံကြည်မှုကို ပြန်ဆောက်ပေးတယ်။"
+    },
+    {
+      "id": "q28",
+      "type": "mcq",
+      "topic": "Decision",
+      "question": "Production database directory ရှင်းရမယ်။ အကောင်းဆုံး အစဉ်က?",
+      "options": [
+        "rm -rf ချက်ချင်း",
+        "Hostname စစ် → ls နဲ့ အတည်ပြု → backup ရှိ/မရှိ စစ် → မှ ရှင်း",
+        "sudo rm -rf",
+        "Reboot"
+      ],
+      "answer": 1,
+      "explain": "အတည်ပြုမှု အဆင့်တွေက အမှားကို ကြိုဖမ်းတယ်။"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "o1",
+      "question": "William ရဲ့ production VPS အတွက် destructive command checklist ရေးပါ — hostname စစ်တာကနေ backup အတည်ပြုတာအထိ အဆင့်ဆင့် ပါပါစေ။",
+      "prompt": "Case Week 04 Q1: Destructive command checklist — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o2",
+      "question": "Backup စနစ်တစ်ခုကို ဒီဇိုင်းလုပ်ပါ — RPO/RTO၊ storage ကိန်းဂဏန်း၊ alert၊ restore test အချိန်ဇယား ပါပါစေ။",
+      "prompt": "Case Week 04 Q2: Backup system design — I will answer in chat, please grade with explanation."
+    },
+    {
+      "id": "o3",
+      "question": "Least privilege ကို ကိုယ့် server မှာ ဘယ်လို ကျင့်သုံးမလဲ — user၊ group၊ sudo၊ file permission 600/644/755 ဥပမာတွေနဲ့ ရှင်းပြပါ။",
+      "prompt": "Case Week 04 Q3: Least privilege in practice — I will answer in chat, please grade with explanation."
+    }
+  ]
+}

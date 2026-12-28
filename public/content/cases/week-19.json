@@ -1,0 +1,446 @@
+{
+ "week": 19,
+ "title": "Fastly Outage 2021: One Valid Config Change Broke 85% of a CDN",
+ "subtitle": "Customer တစ်ယောက်ရဲ့ စည်းကမ်းအတိုင်း လုပ်တဲ့ config change က ကမ္ဘာ့ website အများကြီးကို ကျစေခဲ့တယ်",
+ "sourceType": "famous",
+ "sourceName": "Fastly postmortem",
+ "sourceUrl": "https://www.fastly.com/blog/summary-of-june-8-outage",
+ "complexity": "Medium",
+ "summary": "2021 June 8 ရက်မှာ Fastly CDN ရဲ့ network 85% က error ပြန်ပြီး website အများကြီး ဖွင့်မရ ဖြစ်သွားတယ်။ အကြောင်းရင်းက May 12 deployment မှာ ပါသွားတဲ့ latent bug ကို customer တစ်ယောက်ရဲ့ valid configuration change က trigger လုပ်လိုက်တာပဲ။ Cache/CDN ရဲ့ အင်အားနဲ့ concentration risk ကို လေ့လာရမယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "2021 ခုနှစ် June 8 ရက် မနက် UTC 09:47 မှာ ကမ္ဘာ့ website အများကြီး တစ်ပြိုင်နက် error တက်သွားတယ်။ News site တွေ၊ social media တွေ၊ government site တွေ — Fastly ဆိုတဲ့ CDN (Content Delivery Network) ကို သုံးတဲ့ site တွေ အများကြီး ဖွင့်မရတော့ဘူး။ Fastly ရဲ့ network 85% က error ပြန်နေတယ်။ User တွေက 'internet ပျက်သွားပြီ' လို့ ထင်ကြတယ်။",
+    "အကြောင်းရင်းက ထူးဆန်းတယ်။ May 12 ရက်မှာ Fastly က software deployment တစ်ခု လုပ်ခဲ့တယ် — အဲဒီထဲမှာ bug တစ်ခု ပါသွားတယ်။ ဒါပေမယ့် bug က ချက်ချင်း မပေါ်ဘူး။ သီးခြား customer configuration တစ်ခုနဲ့ သီးခြား အခြေအနေမှာ�ှ trigger ဖြစ်တဲ့ bug ပဲ။ ရက် ၂၇ ရက်လောက် production မှာ ငြိမ်ငြိမ်လေး ရှိနေတယ်။ June 8 ရက်မှာ customer တစ်ယောက်က valid ဖြစ်တဲ့ configuration change တစ်ခု push လုပ်လိုက်တယ် — စည်းကမ်းအတိုင်း လုပ်တာ၊ ဘာမှ မမှားဘူး။ အဲဒီ config က bug ကို trigger လုပ်လိုက်ပြီး network 85% က error ပြန်တော့တယ်။",
+    "Fastly က ၁ မိနစ်အတွင်း သိတယ် (monitoring ကောင်းတယ်)။ ဒါပေမယ့် ဘာကြောင့်လဲ ရှာဖို့ မိနစ် ၄၀ လောက် ကြာတယ်။ Customer configuration ကို disable လုပ်လိုက်တော့ 49 မိနစ်အတွင်း network 95% က ပုံမှန် ပြန်ဖြစ်သွားတယ်။ Permanent bug fix ကို အဲဒီနေ့ ညနေမှာ စတင် deploy လုပ်တယ်။ ဒီ case က CDN ဆိုတာ ဘာလဲ၊ cache က ဘာလို့ အရေးကြီးတာလဲ၊ ပြီးတော့ တစ်နေရာတည်းမှာ စုနေတဲ့ စနစ်ရဲ့ အန္တရာယ် (concentration risk) ကို ပြတယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "2021-05-12 — Fastly software deployment တစ်ခု စလုပ်တယ်။ Bug တစ်ခု ပါသွားပေမယ့် ဘယ် config ကမှ trigger မလုပ်သေးလို့ မပေါ်ဘူး။",
+    "2021-06-08 09:47 UTC — Customer တစ်ယောက် valid configuration change push လုပ်တယ်။ Bug trigger ဖြစ်ပြီး network 85% က error ပြန်တယ်။",
+    "09:48 UTC — Monitoring က global disruption ကို သိတယ် (၁ မိနစ်အတွင်း)။ 09:58 မှာ status post တင်တယ်။",
+    "10:27 UTC — Engineer တွေက customer configuration ကို ရှာတွေ့တယ်။ 10:36 မှာ recovery စတယ်။ 49 မိနစ်အတွင်း network 95% က ပုံမှန် ပြန်ဖြစ်တယ်။",
+    "12:35 UTC — Incident mitigated လို့ ကြေညာတယ်။ 17:25 UTC မှာ permanent bug fix deployment စတယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "ပထမဆုံး CDN ဆိုတာ ဘာလဲ ပြန်စဉ်းစားပါ။ CDN က website ရဲ့ content (ပုံ၊ CSS၊ JS၊ တချို့ page တွေ) ကို ကမ္ဘာအနှံ့က edge server (POP — point of presence) တွေမှာ cache လုပ်ထားပြီး user နဲ့ နီးတဲ့နေရာက ဖြေပေးတယ်။ Origin server က တစ်ခုတည်း ရှိပေမယ့် CDN ကြောင့် user က နီးတဲ့ cache ကနေ ရလို့ မြန်တယ်၊ origin ပေါ် load နည်းတယ်။ Week 19 ရဲ့ cache သင်ခန်းစာရဲ့ အကြီးစား version ပဲ။",
+    "ဒါပေမယ့် CDN ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်။ Site အားလုံးက Fastly တစ်ခုတည်းကို သုံးထားရင် Fastly ကျတာနဲ့ အကုန် ကျတယ် — origin server တွေ ကျန်းမာနေပေမယ့် user က ရောက်မရဘူး။ ဒါက Week 20 ရဲ့ SPOF သင်ခန်းစာနဲ့ ဆက်စပ်တယ်။ 'ကိုယ့် server ကောင်းနေတယ်' ဆိုတာနဲ့ 'user က ရောက်နိုင်တယ်' က မတူဘူး — လမ်းကြောင်းထဲက အလွှာတိုင်းက ကျလို့ရတယ်။",
+    "ဒုတိယ — latent bug (ငြိမ်နေတဲ့ bug) ကို သတိထားပါ။ Bug က production မှာ ၂၇ ရက် ရှိနေပေမယ့် trigger မဖြစ်လို့ ဘယ်သူမှ မသိဘူး။ 'Deploy လုပ်ပြီး ဘာမှ မဖြစ်ဘူး' ဆိုတာနဲ့ 'bug မရှိဘူး' က မတူဘူး။ Code path အချို့က ရှားပါးတဲ့ config နဲ့မှ run တယ်။ Testing က အဲဒီ combination ကို မစမ်းမိခဲ့ဘူး။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Cache ရဲ့ အကျိုးကို နံပါတ်နဲ့ စဉ်းစားပါ။ CDN cache hit ratio 95% ဆိုရင် request 100 ခုမှာ 95 ခုကို edge က ဖြေပြီး 5 ခုပဲ origin ဆီ သွားတယ်။ Origin က 1,000 rps ခံနိုင်ရင် CDN နောက်မှာ 20,000 rps အထိ ခံနိုင်သလို ဖြစ်သွားတယ်။ ဒါကြောင့် site အကြီးကြီးတွေက CDN မရှိရင် မရပ်တည်နိုင်ဘူး — origin ကို ၂၀ ဆ ကြီးအောင် လုပ်ရမယ်။",
+    "ဒါပေမယ့် CDN ကျသွားရင် ပြောင်းပြန် ဖြစ်တယ် — cache က မဖြေတော့ရင် traffic အားလုံး origin ဆီ တန်းသွားနိုင်တယ် (cache stampede / thundering herd)။ Origin က ပုံမှန် 5% ပဲ လက်ခံနေကျဆိုရင် 100% လာတဲ့အခါ origin ကိုပါ ပြိုကျစေတယ်။ Fastly incident ပြီးနောက် origin load တက်ပြီး cache hit ratio ကျတာကို သတိပေးထားတယ် — recovery အချိန်မှာတောင် cache က အေးနေသေးလို့ (cold cache) origin က load ပိုရတယ်။",
+    "Config change ရဲ့ blast radius ကို လေ့လာပါ။ Customer တစ်ယောက်ရဲ့ config က ဘာလို့ network 85% ကို ထိခိုက်တာလဲ။ CDN က config ကို global အနေနဲ့ မြန်မြန် ပြန့်အောင် design လုပ်ထားလို့ပဲ — config ပြောင်းရင် POP အားလုံးဆီ စက္ကန့်ပိုင်းအတွင်း ရောက်တယ်။ ဒါက feature ပဲ (မြန်မြန် update ရတယ်)၊ ဒါပေမယ့် bug ရှိရင် အဲဒီ အရှိန်နဲ့ပဲ ပျက်စီးမှုက ပြန့်တယ်။ မြန်တဲ့ propagation နဲ့ လုံခြုံတဲ့ propagation က trade-off ပဲ — canary/staged rollout က ဒါကို ဖြေရှင်းတယ်။",
+    "Multi-tenancy ကိုလည်း စဉ်းစားပါ — customer အများကြီးက platform တစ်ခုတည်းကို မျှသုံးတယ်။ တစ်ယောက်ရဲ့ config က တခြားသူတွေကို ထိခိုက်လို့ မရအောင် isolation လိုတယ်။ ဒီ case မှာ isolation က ပျက်သွားတယ် — valid config တစ်ခုက platform တစ်ခုလုံးကို ထိတယ်။ ကိုယ့် စနစ်မှာလည်း user တစ်ယောက်ရဲ့ input က တခြား user တွေကို ထိခိုက်နိုင်လား ဆိုတဲ့ မေးခွန်းက အရေးကြီးတယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Site ပိုင်ရှင်တွေရဲ့ ရွေးစရာတွေ — ၁) စောင့်ကြည့်တာ။ Fastly က 49 မိနစ်အတွင်း 95% ပြန်ကောင်းအောင် လုပ်နိုင်ခဲ့လို့ အများစုအတွက် စောင့်တာက အဖြေ ဖြစ်သွားတယ်။ ဒါပေမယ့် အဲဒါက ကြိုသိလို့ မဟုတ်ဘူး၊ ကံကောင်းတာ။",
+    "၂) Multi-CDN — CDN နှစ်ခု သုံးပြီး တစ်ခုကျရင် နောက်တစ်ခုဆီ ပြောင်းတာ။ ဒါက concentration risk ကို လျှော့တယ်၊ ဒါပေမယ့် cost နှစ်ဆ၊ complexity နှစ်ဆ ဖြစ်တယ်။ DNS နဲ့ ပြောင်းရင် DNS TTL ကြောင့် မိနစ်ပိုင်း ကြာတယ်။ Site အကြီးကြီးတွေအတွက် တန်ပေမယ့် site အသေးအတွက် မတန်ဘူး — trade-off ကို နံပါတ်နဲ့ တွက်ရတယ်။",
+    "၃) Origin ကို တိုက်ရိုက် ဖွင့်ပေးတာ (CDN bypass)။ ဒါပေမယ့် origin က traffic အပြည့် ခံနိုင်အောင် design လုပ်မထားရင် origin ကိုပါ ကျစေတယ်။ ပြီးတော့ DNS ပြောင်းဖို့ အချိန် လိုတယ်။",
+    "၄) Stale cache ကို ဆက်ဖြေတာ (stale-if-error) — origin/CDN ပြဿနာ ဖြစ်ရင် cache ထဲက အဟောင်းကို ဆက်ဖြေပေးတာ။ User က အဟောင်း မြင်ရပေမယ့် error ထက် ကောင်းတယ်။ ဒါက cache design ရဲ့ အရေးကြီးတဲ့ ဆုံးဖြတ်ချက်ပဲ — 'အဟောင်း ဖြေမလား၊ error ဖြေမလား'။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "Fastly ရဲ့ အဖြေက အဆင့်နှစ်ဆင့် ရှိတယ်။ ပထမ mitigation — trigger ဖြစ်စေတဲ့ customer configuration ကို disable လုပ်လိုက်တယ်။ Bug ကို မပြင်သေးဘူး၊ trigger ကို ဖယ်လိုက်တာပဲ။ ဒါကြောင့် 49 မိနစ်အတွင်း 95% ပြန်ကောင်းတယ်။ Incident မှာ 'အရင် ရပ်အောင် လုပ်ပါ၊ နောက်မှ ပြင်ပါ' ဆိုတဲ့ စည်းကမ်းပဲ။",
+    "ဒုတိယ — permanent bug fix ကို ရေးပြီး အဲဒီနေ့ 17:25 မှာ deployment စတယ်။ ပြီးတော့ post-mortem လုပ်တယ် — QA/testing မှာ ဘာလို့ မတွေ့တာလဲ၊ remediation time ကို ဘယ်လို လျှော့မလဲ။ Customer ကို အပြစ် မတင်ဘူး — config က valid ဖြစ်ပြီး platform က ကိုင်တွယ်နိုင်ရမှာလို့ တာဝန်ယူတယ်။ ဒါက blameless post-mortem ရဲ့ ပုံစံပဲ။",
+    "Site ပိုင်ရှင်တွေအတွက် သင်ခန်းစာက ကိုယ့် dependency တွေကို သိဖို့ပဲ။ CDN၊ DNS provider၊ cloud region — တစ်ခုခု ကျရင် ကိုယ့် site ဘာဖြစ်မလဲ ကြိုစဉ်းစားထားရတယ်။ Multi-CDN လုပ်မလား၊ stale cache ဖြေမလား၊ ဒါမှမဟုတ် risk ကို လက်ခံမလား — ဆုံးဖြတ်ချက်က ကိုယ့် site ရဲ့ တန်ဖိုးနဲ့ cost ပေါ် မူတည်တယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "နံပါတ်တွေ — detection ၁ မိနစ် (အရမ်းကောင်းတယ်)၊ ဒါပေမယ့် cause ရှာဖို့ ၄၀ မိနစ်။ Monitoring က 'ပျက်နေတယ်' ကို မြန်မြန် ပြောနိုင်ပေမယ့် 'ဘာကြောင့်လဲ' ကို မပြောနိုင်ဘူး။ Observability ရဲ့ ကွာခြားချက်ပဲ — alert က မြန်ပေမယ့် diagnosis က ခက်တယ်။ Harry ရဲ့ စကား — monitoring က automation ရဲ့ precondition၊ ဒါပေမယ့် monitoring ရှိရုံနဲ့ မလုံလောက်ဘူး၊ နားလည်နိုင်တဲ့ signal လိုတယ်။",
+    "Blast radius ရဲ့ ဈေးနှုန်း — config propagation မြန်တာက feature၊ ဒါပေမယ့် bug ပြန့်တာလည်း မြန်တယ်။ Staged rollout (POP အချို့မှာ အရင် စမ်း၊ ပြီးမှ အကုန်) ဆိုရင် bug က 85% မဟုတ်ဘဲ 5% ပဲ ထိခိုက်မယ်။ ကုန်ကျစရိတ်က config update နှေးသွားတာပဲ — စက္ကန့်ကနေ မိနစ်ပိုင်း။ အများစုအတွက် ဒီ trade-off က တန်တယ်။",
+    "Cache ရဲ့ နှစ်ဖက်သွား သဘော — cache က origin ကို ကာကွယ်တယ်၊ ဒါပေမယ့် cache ကျရင် origin က traffic အပြည့် ရပြီး ကိုယ်တိုင် ကျတယ်။ ဒါကြောင့် origin ကိုလည်း အနည်းဆုံး အချိန်တိုအတွင်း traffic အများကြီး ခံနိုင်အောင် ဒါမှမဟုတ် load shedding လုပ်နိုင်အောင် design လုပ်ရတယ်။ 'Cache ရှိလို့ origin က အားနည်းလို့ ရတယ်' ဆိုတာ အန္တရာယ်ရှိတဲ့ တွေးခေါ်မှုပဲ။",
+    "Failure mode အသစ် — recovery ကိုယ်တိုင်က အန္တရာယ် ရှိတယ်။ CDN ပြန်ကောင်းလာတဲ့အခါ cache က cold ဖြစ်နေလို့ origin load တက်တယ်။ User တွေ အကုန် တစ်ပြိုင်နက် ပြန်ဝင်လာတယ်။ ဒါကို 'recovery stampede' လို့ ခေါ်နိုင်တယ် — ပြန်ကောင်းလာတာကလည်း စနစ်ကို ထပ်ဖိတယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က သုံးလွှာ ရှိတယ်။ ၁) May 12 deployment မှာ bug ပါသွားတာ။ ၂) Testing က အဲဒီ config combination ကို မစမ်းမိတာ။ ၃) Platform design က customer တစ်ယောက်ရဲ့ config ကို network 85% အထိ ထိခိုက်စေနိုင်တာ — isolation နဲ့ staged rollout အားနည်းတာ။ တတိယလွှာက အရေးအကြီးဆုံးပဲ၊ ဘာလို့လဲဆိုတော့ bug က အမြဲ ရှိမှာပဲ၊ blast radius ကိုပဲ ထိန်းလို့ရတယ်။",
+    "သင်ခန်းစာတွေ — ၁) Valid input ကလည်း စနစ်ကို ပျက်စေနိုင်တယ်၊ input validation တင် မလုံလောက်ဘူး။ ၂) Latent bug က trigger ကို စောင့်နေတယ် — 'deploy ပြီးတာ ကြာပြီ၊ ဘာမှ မဖြစ်ဘူး' ဆိုတာ လုံခြုံတယ်လို့ မဆိုလိုဘူး။ ၃) Concentration risk — CDN/DNS/cloud တစ်ခုတည်းပေါ် မှီခိုရင် အဲဒါ ကျတာနဲ့ ကိုယ်ပါ ကျတယ်။ ၄) Mitigate first — trigger ကို disable လုပ်တာက bug fix ထက် မြန်တယ်။ ၅) Stale အဖြေက error ထက် ကောင်းတတ်တယ်။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'မင်း site က ဘယ် dependency တွေ ပေါ်မှာ မှီခိုနေလဲ၊ တစ်ခုခု ကျရင် user က ဘာမြင်ရမလဲ?' — dependency map ကို သိလား စစ်တာပဲ။",
+    "'Cache ကျသွားရင် origin က traffic အပြည့် ခံနိုင်လား၊ နံပါတ်နဲ့ ပြောပြ' — cache stampede ကို စဉ်းစားမိလား။",
+    "'Config change တစ်ခုရဲ့ blast radius က ဘယ်လောက်လဲ၊ canary ရှိလား?' — change ကို ဘယ်လို လုံခြုံအောင် ပြန့်စေလဲ။",
+    "'အဟောင်း data ဖြေတာနဲ့ error ဖြေတာ ဘယ်ဟာ ပိုကောင်းလဲ၊ ဘယ် data အတွက်လဲ?' — stale-if-error ဆုံးဖြတ်ချက်ပဲ။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William က Cloudflare ကို သုံးနေတယ် — DNS၊ Tunnel၊ Access အတွက်။ Fastly case က Cloudflare အတွက်လည်း အတူတူပဲ။ Cloudflare ကျသွားရင် ဒါမှမဟုတ် config မှားသွားရင် learning website၊ VPN subscription frontend တွေ ရောက်မရ ဖြစ်နိုင်တယ်။ Origin (Vercel/VPS) က ကျန်းမာနေပေမယ့် user က ရောက်မရဘူး။ ဒါကြောင့် Cloudflare config ပြောင်းတဲ့အခါ တစ်ခုချင်း ပြောင်းပြီး စစ်တဲ့ အလေ့အကျင့်၊ DNS record တွေကို မှတ်တမ်းထားတာတွေက အရေးကြီးတယ်။",
+    "Cache အပိုင်းမှာလည်း — subscription link တွေကို cache လုပ်မိရင် user က key အဟောင်း ရနိုင်တယ်။ ဘယ် content က cache လုပ်လို့ရလဲ (static file)၊ ဘယ်ဟာ မရဘူးလဲ (user တစ်ယောက်ချင်းရဲ့ subscription) ဆိုတာ ခွဲသိဖို့ လိုတယ်။ TTL နဲ့ invalidation က Week 19 ရဲ့ သင်ခန်းစာပဲ — cache က မြန်စေတယ်၊ ဒါပေမယ့် အဟောင်း ဖြေမိရင် user က 'key အလုပ်မလုပ်ဘူး' လို့ complaint တက်မယ်။",
+    "Redis အပိုင်းနဲ့ ဆက်စပ်ရင် — session/cache ကို Redis မှာ ထားရင် Redis ကျသွားတဲ့အခါ app က ဘာဖြစ်မလဲ။ Cache မရှိရင် database က load အပြည့် ရမယ်။ ဒါကြောင့် cache ကို 'ရှိရင် ကောင်းတယ်၊ မရှိလည်း အလုပ်လုပ်တယ်' ဆိုတဲ့ design ဖြစ်အောင် လုပ်ရတယ် — cache ကို မှီခိုလွန်းရင် cache က SPOF ဖြစ်သွားတယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "CDN Basics",
+   "question": "CDN ရဲ့ အဓိက အလုပ်က ဘာလဲ?",
+   "options": [
+    "Content ကို user နဲ့ နီးတဲ့ edge server တွေမှာ cache လုပ်ပြီး နီးတဲ့နေရာက ဖြေတာ",
+    "Code run တာ",
+    "Email ပို့တာ",
+    "Database သိမ်းတာ"
+   ],
+   "answer": 0,
+   "explain": "CDN က cache ကို ကမ္ဘာအနှံ့ ပြန့်ထားပြီး latency လျှော့တယ်၊ origin load လျှော့တယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Fastly Incident",
+   "question": "2021 June 8 Fastly outage ရဲ့ trigger က ဘာလဲ?",
+   "options": [
+    "Traffic များလွန်းတာ",
+    "Hacker attack",
+    "Earthquake",
+    "Customer တစ်ယောက်ရဲ့ valid configuration change က latent bug ကို trigger လုပ်တာ"
+   ],
+   "answer": 3,
+   "explain": "Config က valid ဖြစ်တယ်၊ bug က May 12 deployment ကနေ ငြိမ်နေခဲ့တာ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Latent Bug",
+   "question": "Latent bug ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Production မှာ ရှိနေပေမယ့် သီးခြား အခြေအနေနဲ့မှ trigger ဖြစ်တဲ့ bug",
+    "Testing မှာ တွေ့တဲ့ bug",
+    "ချက်ချင်း ပေါ်တဲ့ bug",
+    "User က ရေးတဲ့ bug"
+   ],
+   "answer": 0,
+   "explain": "Fastly bug က ၂၇ ရက် ငြိမ်နေပြီး config အတိအကျနဲ့မှ ပေါ်လာတယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Blast Radius",
+   "question": "Customer တစ်ယောက်ရဲ့ config က network 85% ကို ဘာလို့ ထိခိုက်တာလဲ?",
+   "options": [
+    "DNS ကြောင့်",
+    "Customer က hacker မို့",
+    "Config ကို global မြန်မြန် ပြန့်အောင် design လုပ်ထားပြီး isolation/staged rollout အားနည်းလို့",
+    "Server နည်းလို့"
+   ],
+   "answer": 2,
+   "explain": "မြန်တဲ့ propagation က feature၊ ဒါပေမယ့် bug ပြန့်တာလည်း မြန်တယ်။ Blast radius ထိန်းဖို့ လိုတယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Cache Hit Ratio",
+   "question": "Cache hit ratio 95% ဆိုရင် origin က request ဘယ်လောက် ရလဲ?",
+   "options": [
+    "95%",
+    "50%",
+    "5%",
+    "0%"
+   ],
+   "answer": 2,
+   "explain": "100 ခုမှာ 95 ခုကို cache က ဖြေပြီး 5 ခုပဲ origin ဆီ သွားတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Cache Stampede",
+   "question": "CDN/cache ကျသွားရင် origin ကို ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "ပိုမြန်လာမယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "Load လျော့သွားမယ်",
+    "Traffic အပြည့် origin ဆီ သွားပြီး origin ကိုပါ ပြိုကျစေနိုင်တယ် (stampede)"
+   ],
+   "answer": 3,
+   "explain": "Origin က 5% ပဲ လက်ခံနေကျဆိုရင် 100% လာတဲ့အခါ ကျတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "TTL",
+   "question": "TTL ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Network speed",
+    "Database size",
+    "Cache ထဲက အဖြေကို ဘယ်လောက်ကြာ ယုံမလဲ ဆိုတဲ့ သက်တမ်း",
+    "Server အရေအတွက်"
+   ],
+   "answer": 2,
+   "explain": "TTL တိုရင် data သစ်တယ်၊ cache အကျိုး နည်းတယ်။ TTL ရှည်ရင် မြန်တယ်၊ stale ဖြစ်နိုင်တယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Stale If Error",
+   "question": "Stale-if-error ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Cache ကို ရှင်းတာ",
+    "Origin/CDN ပြဿနာ ဖြစ်ရင် cache ထဲက အဟောင်းကို ဆက်ဖြေတာ",
+    "Error ကို cache လုပ်တာ",
+    "TTL တိုးတာ"
+   ],
+   "answer": 1,
+   "explain": "အဟောင်း ဖြေတာက error ထက် ကောင်းတတ်တယ် — data အမျိုးအစားပေါ် မူတည်တယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Mitigation",
+   "question": "Fastly က အရင်ဆုံး ဘာလုပ်ပြီး ပြန်ကောင်းအောင် လုပ်တာလဲ?",
+   "options": [
+    "Server အားလုံး restart",
+    "Bug ကို ပြင်တာ",
+    "Customer ကို ပိတ်တာ",
+    "Trigger ဖြစ်စေတဲ့ customer configuration ကို disable လုပ်တာ"
+   ],
+   "answer": 3,
+   "explain": "Mitigate first — trigger ကို ဖယ်တာက bug fix ထက် မြန်တယ်။ 49 မိနစ်အတွင်း 95% ပြန်ကောင်းတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Detection vs Diagnosis",
+   "question": "Fastly က ၁ မိနစ်အတွင်း သိပေမယ့် cause ရှာဖို့ ၄၀ မိနစ် ကြာတယ်။ သင်ခန်းစာက ဘာလဲ?",
+   "options": [
+    "'ပျက်နေတယ်' သိတာနဲ့ 'ဘာကြောင့်လဲ' သိတာက မတူဘူး — observability လိုတယ်",
+    "Engineer တွေ နှေးတယ်",
+    "Alert က မှားတယ်",
+    "Monitoring မလိုဘူး"
+   ],
+   "answer": 0,
+   "explain": "Alert က မြန်ပေမယ့် diagnosis က ခက်တယ်။ နားလည်နိုင်တဲ့ signal လိုတယ်။"
+  },
+  {
+   "id": "q11",
+   "type": "tf",
+   "topic": "Concentration Risk",
+   "question": "CDN တစ်ခုတည်းကို သုံးထားရင် အဲဒီ CDN ကျတာနဲ့ ကိုယ့် site ပါ ကျတယ်၊ origin ကျန်းမာနေရင်တောင်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — လမ်းကြောင်းထဲက အလွှာတိုင်းက ကျလို့ရတယ်။ ဒါက concentration risk ပဲ။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Multi-CDN",
+   "question": "Multi-CDN သုံးတာရဲ့ trade-off က ဘာလဲ?",
+   "options": [
+    "အမြဲ ပိုမြန်တယ်",
+    "Concentration risk လျော့တယ်၊ ဒါပေမယ့် cost နဲ့ complexity တက်တယ်",
+    "DNS မလိုတော့ဘူး",
+    "အခမဲ့ ရတယ်"
+   ],
+   "answer": 1,
+   "explain": "Site အကြီးအတွက် တန်ပေမယ့် အသေးအတွက် မတန်နိုင်ဘူး။ နံပါတ်နဲ့ တွက်ရတယ်။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Cache Invalidation",
+   "question": "Cache invalidation က ဘာလို့ ခက်တာလဲ?",
+   "options": [
+    "TTL မရှိလို့",
+    "Data ပြောင်းသွားတဲ့အခါ cache အလွှာတိုင်းက အဟောင်းကို ရှာပြီး ရှင်းဖို့ ခက်လို့",
+    "Server နည်းလို့",
+    "Code ရေးရခက်လို့"
+   ],
+   "answer": 1,
+   "explain": "Browser၊ CDN၊ nginx၊ Redis — အလွှာတိုင်းမှာ အဟောင်း ပိတ်မိနိုင်တယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Redis Role",
+   "question": "Redis ကို session/cache store အဖြစ် သုံးတာရဲ့ အကြောင်းက ဘာလဲ?",
+   "options": [
+    "Disk မှာ သိမ်းလို့",
+    "Memory ထဲမှာ ရှိလို့ အရမ်းမြန်ပြီး server အားလုံးက မျှသုံးနိုင်လို့",
+    "SQL support လို့",
+    "အခမဲ့ မို့"
+   ],
+   "answer": 1,
+   "explain": "Redis က in-memory မို့ မြန်တယ်၊ shared store မို့ stateless design ကို ထောက်ပံ့တယ်။"
+  },
+  {
+   "id": "q15",
+   "type": "tf",
+   "topic": "Cache Dependency",
+   "question": "Cache ကို မှီခိုလွန်းရင် cache ကိုယ်တိုင်က SPOF ဖြစ်သွားနိုင်တယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "မှန်တယ် — cache ကျရင် app က အလုပ်မလုပ်တော့ရင် cache က SPOF ပဲ။ 'မရှိလည်း အလုပ်လုပ်တယ်' design လိုတယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Cold Cache",
+   "question": "CDN ပြန်ကောင်းလာတဲ့အခါ origin load ဘာလို့ တက်တာလဲ?",
+   "options": [
+    "Server က နှေးလို့",
+    "User တွေ ပျော်လို့",
+    "Cache က cold (အလွတ်) ဖြစ်နေလို့ request တွေ origin ဆီ ပိုသွားတယ်",
+    "DNS ကြောင့်"
+   ],
+   "answer": 2,
+   "explain": "Recovery stampede — cache ပြန်ပြည့်ဖို့ အချိန်လိုပြီး အဲဒီအချိန်မှာ origin က load ပိုရတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Staged Rollout",
+   "question": "Config change ကို staged rollout (အချို့မှာ အရင် စမ်း) လုပ်တာရဲ့ အကျိုးက ဘာလဲ?",
+   "options": [
+    "Cost လျော့တယ်",
+    "ပိုမြန်တယ်",
+    "Bug ရှိရင် blast radius သေးတယ် — 85% မဟုတ်ဘဲ 5% ပဲ ထိခိုက်မယ်",
+    "Testing မလိုတော့ဘူး"
+   ],
+   "answer": 2,
+   "explain": "ကုန်ကျစရိတ်က update နှေးတာပဲ။ အများစုအတွက် တန်တယ်။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "What To Cache",
+   "question": "ဘယ် data ကို cache လုပ်ဖို့ အသင့်တော်ဆုံးလဲ?",
+   "options": [
+    "User တစ်ယောက်ချင်းရဲ့ subscription key",
+    "Password",
+    "ဖတ်တာ များပြီး ပြောင်းတာ နည်းတဲ့ data (logo၊ static file)",
+    "Account balance"
+   ],
+   "answer": 2,
+   "explain": "Read-heavy, change-rare data က cache အတွက် အကောင်းဆုံး။ Sensitive/personal data ကို သတိထားရတယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Blameless Postmortem",
+   "question": "Fastly က customer ကို အပြစ် မတင်ဘဲ တာဝန်ယူတယ်။ ဘာကြောင့်လဲ?",
+   "options": [
+    "Customer က ပိုက်ဆံ ပေးလို့",
+    "မသိလို့",
+    "Config က valid ဖြစ်ပြီး platform က ကိုင်တွယ်နိုင်ရမှာမို့ — စနစ်ကို ပြင်ရမှာ၊ လူကို မဟုတ်ဘူး",
+    "ဥပဒေ ကြောင့်"
+   ],
+   "answer": 2,
+   "explain": "Blameless post-mortem — valid input က စနစ်ကို ပျက်စေရင် စနစ်ရဲ့ အပြစ်ပဲ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Numbers",
+   "question": "Origin က 1,000 rps ခံနိုင်တယ်၊ CDN hit ratio 90% ဆိုရင် စုစုပေါင်း ဘယ်လောက် rps ခံနိုင်သလို ဖြစ်မလဲ?",
+   "options": [
+    "900 rps",
+    "100,000 rps",
+    "1,100 rps",
+    "10,000 rps"
+   ],
+   "answer": 3,
+   "explain": "Origin က 10% ပဲ ရလို့ စုစုပေါင်း 10,000 rps အထိ ခံနိုင်တယ်။ Cache ရဲ့ အင်အားပဲ။"
+  },
+  {
+   "id": "q21",
+   "type": "tf",
+   "topic": "Valid Input",
+   "question": "Valid ဖြစ်တဲ့ input/config က စနစ်ကို ဘယ်တော့မှ မပျက်စေနိုင်ဘူး။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "မှားတယ် — Fastly case က သက်သေပဲ။ Input validation တင် မလုံလောက်ဘူး၊ isolation လိုတယ်။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "In Your World",
+   "question": "William ရဲ့ subscription key ကို CDN cache လုပ်မိရင် ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "User က key အဟောင်း ရပြီး 'အလုပ်မလုပ်ဘူး' လို့ complaint တက်နိုင်တယ်",
+    "ပိုမြန်လာမယ်",
+    "ဘာမှ မဖြစ်ဘူး",
+    "လုံခြုံလာမယ်"
+   ],
+   "answer": 0,
+   "explain": "Personal/dynamic data ကို cache လုပ်ရင် stale ပြဿနာ ဖြစ်တယ်။ Static နဲ့ dynamic ခွဲသိရတယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Edge vs Origin",
+   "question": "Edge server (POP) နဲ့ origin server ကွာခြားချက်က ဘာလဲ?",
+   "options": [
+    "Edge က database၊ origin က cache",
+    "Origin က user နဲ့ ပိုနီးတယ်",
+    "Edge က user နဲ့ နီးပြီး cache ဖြေတယ်၊ origin က မူရင်း content ရှိတဲ့နေရာ",
+    "နှစ်ခုလုံး အတူတူ"
+   ],
+   "answer": 2,
+   "explain": "Request က အရင် edge ကို သွားတယ်၊ miss ဖြစ်မှ origin ဆီ သွားတယ်။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Incident Communication",
+   "question": "Fastly က 09:58 မှာ status post တင်တယ် (onset က 09:47)။ ဒါက ဘာလို့ အရေးကြီးတာလဲ?",
+   "options": [
+    "ဥပဒေ ကြောင့်",
+    "Marketing အတွက်",
+    "Customer တွေက ဘာဖြစ်နေလဲ သိပြီး ကိုယ့်ဘက်က ဆုံးဖြတ်ချက် ချနိုင်လို့",
+    "Engineer တွေ အနားရဖို့"
+   ],
+   "answer": 2,
+   "explain": "Incident မှာ communication က mitigation ရဲ့ အစိတ်အပိုင်းပဲ — တိတ်နေတာက အဆိုးဆုံးပဲ။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် စနစ် (VPN/learning website) ရဲ့ dependency တွေကို စာရင်းချပြီး တစ်ခုခု ကျရင် user က ဘာမြင်ရမလဲ ရေးပါ။",
+   "prompt": "Case Week 19 Q1: Dependency Map and Concentration Risk — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Cache လုပ်သင့်တဲ့ data နဲ့ မလုပ်သင့်တဲ့ data ကို ကိုယ့် စနစ်ထဲက ဥပမာတွေနဲ့ ခွဲပြပြီး TTL ကို ဘယ်လို သတ်မှတ်မလဲ ရှင်းပြပါ။",
+   "prompt": "Case Week 19 Q2: What to Cache and TTL Decisions — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o3",
+   "question": "Cache stampede က ဘယ်လို ဖြစ်လာတာလဲ ရှင်းပြပြီး ကာကွယ်နည်း ၂ ခု ရေးပါ။",
+   "prompt": "Case Week 19 Q3: Cache Stampede Prevention — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

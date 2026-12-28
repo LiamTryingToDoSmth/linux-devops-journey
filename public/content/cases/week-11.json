@@ -1,0 +1,378 @@
+{
+ "week": 11,
+ "title": "No Space Left, But the Disk Is Half Empty",
+ "subtitle": "df က နေရာရှိတယ်ပြတယ်၊ ဒါပေမယ့် file အသစ် ဆောက်မရဘူး",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "",
+ "complexity": "Short",
+ "summary": "Small VPS မှာ 'No space left on device' error တက်လာပေမယ့် `df -h` က disk ၅၅% ပဲ ပြည့်တယ်လို့ ပြတယ်။ တကယ့် ပြဿနာက inode ကုန်သွားတာပါ — session/cache file အသေးလေး သန်းချီ စုမိပြီး file အသစ်ဆောက်ဖို့ inode မကျန်တော့ဘူး။ Disk space နဲ့ inode က သီးခြား resource နှစ်ခု ဖြစ်ကြောင်း ဒီ case က သင်ပေးတယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက realistic scenario ပါ။ 20GB VPS တစ်လုံးပေါ်မှာ app က session file တွေကို folder တစ်ခုထဲ ရေးတယ် — session တစ်ခုကို file တစ်ခု၊ အရွယ်က 1KB အောက်။ လပေါင်းများစွာ cleanup မရှိဘဲ file တွေ စုလာတယ်။ တစ်နေ့ app က 'No space left on device' လို့ error ပြပြီး user တွေ login ဝင်မရတော့ဘူး။",
+    "Admin က `df -h` ကြည့်တော့ 11GB/20GB — ၅၅% ပဲ ပြည့်တယ်။ နေရာ 9GB ကျန်သေးတယ်။ ဒါပေမယ့် `touch test.txt` တောင် မရဘူး။ ဒီ paradox က inode exhaustion ရဲ့ လက္ခဏာပါ — space ကျန်ပေမယ့် file ဆောက်ဖို့ လိုတဲ့ inode ကုန်သွားတာ။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Day 1–90 — Session file တွေ နေ့တိုင်း ထောင်ချီ စုလာတယ်၊ ဘယ်သူမှ မရှင်းဘူး။ Day 91 09:15 — User တွေ login error စမြင်ရတယ်။",
+    "09:20 — `df -h` က ၅၅% ပဲ ပြတယ်၊ admin ရှုပ်သွားတယ်။ 09:25 — `df -i` ကြည့်တော့ IUse% 100% — inode ကုန်နေပြီ။",
+    "09:40 — `find` နဲ့ session folder ထဲမှာ file ၁.၂ သန်းကျော် ရှိတာ တွေ့တယ်။ 11:30 — File အဟောင်းတွေ ရှင်းပြီး inode ပြန်ရတယ်၊ app ပြန်အလုပ်လုပ်တယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "'No space left' မြင်ရင် resource နှစ်ခုကို စစ်ပါ — space (`df -h`) နဲ့ inode (`df -i`)။ တစ်ခုခု 100% ဖြစ်ရင် file အသစ် ဆောက်မရဘူး။ ဒီနှစ်ချက်က ၁၀ စက္ကန့်ပဲ ကြာပြီး diagnosis ကို ချက်ချင်း ခွဲပေးတယ်။",
+    "Inode ဆိုတာ file တစ်ခုချင်းစီရဲ့ metadata (permission, owner, size, data နေရာ) သိမ်းတဲ့ record ပါ။ Filesystem ဆောက်တဲ့အချိန်မှာ inode အရေအတွက်က သတ်မှတ်ပြီးသား — ext4 မှာ ပုံမှန်အားဖြင့် space 16KB ကို inode တစ်ခု နှုန်းနဲ့ ဆောက်တယ်။ 20GB disk ဆိုရင် inode ၁.၃ သန်းလောက် ရတယ်။ File အသေးလေးတွေ သန်းချီ ရှိရင် space မကုန်ခင် inode အရင် ကုန်တယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "တရားခံ folder ကို ရှာဖို့ `du -sh /*` က space ကို ပြတယ် ဒါပေမယ့် inode ပြဿနာမှာ file အရေအတွက်ကို ရှာရမယ် — `find /var -xdev -type f | cut -d/ -f3 | sort | uniq -c` လို နည်းနဲ့ folder အလိုက် file count ကြည့်ပါ။ သတိထားရမှာက file သန်းချီရှိတဲ့ folder မှာ `ls` ရိုက်ရင် အရမ်းကြာနိုင်တယ် — shell က အကုန် sort လုပ်ဖို့ ကြိုးစားလို့ပါ။",
+    "Deleted-but-open file ကိစ္စကိုလည်း သိထားပါ — process က file ကို ဖွင့်ထားတုန်း ဖျက်လိုက်ရင် space က process ပိတ်မှ ပြန်ရတယ်။ `df` နဲ့ `du` ကိန်းဂဏန်း မကိုက်ရင် ဒါက အကြောင်းရင်း ဖြစ်တတ်တယ်၊ `lsof +L1` နဲ့ စစ်လို့ရတယ်။ ဒီ case မှာတော့ inode က တရားခံပါ။",
+    "Block size ကိစ္စ — 100 byte file တစ်ခုက disk မှာ 4KB block တစ်ခု ယူတယ်။ File အသေး သန်းချီဆိုရင် space လည်း ထင်တာထက် ပိုကုန်တယ်၊ inode လည်း ကုန်တယ်။ နှစ်ဖက်လုံး ထိတယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — File အဟောင်းတွေ ဖျက်တာ: ချက်ချင်း အလုပ်ဖြစ်တယ်၊ ဒါပေမယ့် cleanup မရှိရင် ပြန်ဖြစ်မယ်။ Option B — Disk ကြီးတာ ဝယ်တာ: inode ပိုရမယ် ဒါပေမယ့် ပြဿနာကို ရွှေ့ဆိုင်းတာပဲ၊ ပိုက်ဆံလည်း ကုန်တယ်။ Option C — Session ကို database/Redis ထဲ ပြောင်းတာ: အမြစ်ပြတ် ဖြေရှင်းချက် ဒါပေမယ့် code ပြင်ရတယ်။ Option D — Folder ကို subfolder တွေ ခွဲပြီး cleanup cron ထည့်တာ: လက်တွေ့ကျပြီး ဈေးသက်သာတယ်။",
+    "Numbers နဲ့ ပြောရင် — session file ၁.၂ သန်း × 4KB block = 4.8GB space, inode ၁.၂ သန်း။ Disk ကို 40GB တိုးရင် inode ၂.၆ သန်း ရမယ် — ပြဿနာ နှစ်ဆ နောက်ဆုတ်သွားမယ် ဒါပေမယ့် မပျောက်ဘူး။ Cleanup cron က အခမဲ့ဖြစ်ပြီး ပြဿနာကို အမြဲ ထိန်းထားတယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "အရေးပေါ် အဆင့် — session file အဟောင်း (၇ ရက်ထက် ကျော်တာ) တွေကို `find ... -mtime +7 -delete` နဲ့ ရှင်းတယ်။ File သန်းချီ ဖျက်တာ မိနစ်ပိုင်း ကြာတယ် — `rm *` က argument list ရှည်လွန်းလို့ fail ဖြစ်မယ်၊ `find -delete` က မှန်တဲ့နည်းပါ။",
+    "ရေရှည် အဆင့် — နေ့တိုင်း cleanup cron ထည့်တယ်၊ inode usage ကို monitor လုပ်ပြီး 80% မှာ alert ထားတယ်။ App ဘက်မှာလည်း session expiry ကို ပြင်တယ် — သက်တမ်းကုန် session ကို app ကိုယ်တိုင် ရှင်းသင့်တယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "ဖျက်တာက symptom ကို ပြင်တာ၊ cleanup + monitoring က system ကို ပြင်တာပါ။ Inode ကုန်တာက ဖြည်းဖြည်းချင်း ဖြစ်တဲ့ ပြဿနာ — နေ့တိုင်း နည်းနည်းချင်း တက်လာတယ်။ Monitor ရှိရင် 80% မှာ သိပြီး အေးအေးဆေးဆေး ရှင်းလို့ရတယ်၊ မရှိရင် 100% မှာ user တွေ အရင် သိတယ်။",
+    "Failure mode က ဆိုးတယ် — inode ကုန်ရင် log ရေးမရ၊ session ဆောက်မရ၊ database temp file ဆောက်မရ — service အများကြီး တစ်ပြိုင်နက် ပျက်တယ်။ ဒါပေမယ့် `df -h` ပဲ ကြည့်နေတဲ့ admin က 'နေရာ ရှိသားပဲ' ဆိုပြီး ရှုပ်နေမယ်။ Resource တိုင်းကို သူ့ metric နဲ့ စစ်ရမယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က unbounded growth ပါ — ဆောက်တဲ့နှုန်းက ရှင်းတဲ့နှုန်းထက် များနေရင် ဘယ် resource မဆို တစ်နေ့ ကုန်မယ်။ Lesson ၁ — space နဲ့ inode က သီးခြား resource။ Lesson ၂ — file အသေးများရင် inode အရင် ကုန်တယ်။ Lesson ၃ — growth ရှိတဲ့နေရာတိုင်းမှာ cleanup နဲ့ alert ထားပါ။",
+    "Log rotation ကလည်း ဒီ principle ပဲ — log က ကြီးလာရင် space ကုန်တယ်၊ ဒါကြောင့် logrotate ရှိတယ်။ Session/cache/upload folder တိုင်းမှာ အလားတူ စဉ်းစားရမယ် — 'ဒါက ဘယ်လောက် ကြီးလာနိုင်လဲ၊ ဘယ်သူ ရှင်းမှာလဲ' လို့ မေးပါ။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'Disk space ရှိရင် file ဆောက်လို့ရပြီလား?' — inode ဆိုတဲ့ ဒုတိယ resource ကို သတိရစေချင်တာ။",
+    "'ဒီ folder က တစ်နှစ်ကြာရင် ဘယ်လောက် ကြီးလာမလဲ?' — growth rate နဲ့ တွက်ချက်တဲ့ အလေ့အကျင့်။",
+    "'Disk ကြီးတာ ဝယ်လိုက်ရင် ပြီးပြီလား?' — capacity တိုးတာနဲ့ leak ပြင်တာ ကွာခြားချက်။",
+    "'Monitor က space ကိုပဲ ကြည့်ရင် လုံလောက်လား?' — metric ရွေးချယ်မှု မှားရင် blind spot ဖြစ်တယ်။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ Singapore VPS မှာ xray log, subscription data တွေ စုလာနိုင်တယ် — `df -h` နဲ့ `df -i` နှစ်ခုလုံးကို လစဉ် စစ်တဲ့ အလေ့အကျင့် လုပ်ပါ။ User များလာရင် session/key file တွေ များလာမယ် — growth ကို ကြိုတွက်ပါ။",
+    "School system မှာ student record file တွေ၊ upload တွေ စုလာရင်လည်း အတူတူပါပဲ။ 'ဒီ folder ကို ဘယ်သူ ရှင်းမှာလဲ' ဆိုတဲ့ မေးခွန်းကို system design အဆင့်ကတည်းက မေးထားရင် ည ၂ နာရီ incident မဖြစ်ဘူး။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Inodes",
+   "question": "Inode ဆိုတာ ဘာလဲ?",
+   "options": [
+    "File metadata သိမ်းတဲ့ record",
+    "Disk အမျိုးအစား",
+    "Network port",
+    "User account"
+   ],
+   "answer": 0,
+   "explain": "File တစ်ခုချင်းစီမှာ inode တစ်ခု ရှိတယ် — permission, owner, data နေရာ သိမ်းတယ်။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "'No space left' ဖြစ်ပြီး df -h က ၅၅% ပြရင် နောက် ဘာစစ်မလဲ?",
+   "options": [
+    "CPU",
+    "df -i နဲ့ inode usage",
+    "DNS",
+    "Certificate"
+   ],
+   "answer": 1,
+   "explain": "Space ကျန်ပြီး file ဆောက်မရရင် inode ကုန်တာ ဖြစ်ဖို့များတယ်။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Inodes",
+   "question": "Inode အရေအတွက်က ဘယ်အချိန်မှာ သတ်မှတ်တာလဲ?",
+   "options": [
+    "User login တိုင်း",
+    "File ဆောက်တိုင်း",
+    "Filesystem ဆောက်တဲ့အချိန်",
+    "Reboot တိုင်း"
+   ],
+   "answer": 2,
+   "explain": "mkfs အချိန်မှာ သတ်မှတ်ပြီးသား — နောက်မှ တိုးဖို့ ခက်တယ်။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Numbers",
+   "question": "20GB disk, 16KB ကို inode တစ်ခု နှုန်းဆိုရင် inode ဘယ်လောက် ရမလဲ?",
+   "options": [
+    "၁၃ သန်း",
+    "၂၀၀",
+    "၁၃,၀၀၀",
+    "၁.၃ သန်း လောက်"
+   ],
+   "answer": 3,
+   "explain": "20GB ÷ 16KB ≈ 1.3M။ File အသေး သန်းချီဆိုရင် ကုန်နိုင်တယ်။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Block Size",
+   "question": "100 byte file က disk မှာ ဘယ်လောက် နေရာ ယူလဲ?",
+   "options": [
+    "4KB block တစ်ခု",
+    "1MB",
+    "နေရာ မယူဘူး",
+    "100 byte အတိအကျ"
+   ],
+   "answer": 0,
+   "explain": "Block size က 4KB — file အသေးတွေက space ကို ဖြုန်းတယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Commands",
+   "question": "File သန်းချီ ဖျက်ဖို့ မှန်တဲ့နည်းက?",
+   "options": [
+    "rm *",
+    "find ... -delete",
+    "ls ပြီးမှ ဖျက်",
+    "Reboot"
+   ],
+   "answer": 1,
+   "explain": "rm * က argument list ရှည်လွန်းလို့ fail ဖြစ်တယ်။ find -delete က တစ်ခုချင်း ရှင်းတယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "df နဲ့ du ကိန်းဂဏန်း မကိုက်ရင် အကြောင်းရင်း ဖြစ်နိုင်တာ?",
+   "options": [
+    "CPU နှေးတာ",
+    "Password မှားတာ",
+    "Deleted-but-open file — process က ဖွင့်ထားတုန်း ဖျက်ထားတာ",
+    "DNS မှားတာ"
+   ],
+   "answer": 2,
+   "explain": "Process ပိတ်မှ space ပြန်ရတယ်။ lsof +L1 နဲ့ စစ်လို့ရတယ်။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Growth",
+   "question": "Unbounded growth ဆိုတာ ဘာလဲ?",
+   "options": [
+    "Disk ကြီးတာ",
+    "User များတာ",
+    "Network မြန်တာ",
+    "ဆောက်နှုန်း > ရှင်းနှုန်း ဖြစ်ပြီး resource တစ်နေ့ ကုန်တာ"
+   ],
+   "answer": 3,
+   "explain": "Cleanup မရှိတဲ့ စုပုံမှုက ဘယ် resource ကိုမဆို ကုန်စေတယ်။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Monitoring",
+   "question": "Inode alert threshold ကို ဘယ်မှာ ထားသင့်လဲ?",
+   "options": [
+    "80% လောက်မှာ ကြိုသတိပေး",
+    "10% မှာ",
+    "မလိုဘူး",
+    "100% မှာ"
+   ],
+   "answer": 0,
+   "explain": "80% မှာ သိရင် အေးအေးဆေးဆေး ရှင်းချိန် ရတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Trade-offs",
+   "question": "Disk ကြီးတာ ဝယ်တာက inode ပြဿနာကို?",
+   "options": [
+    "အမြစ်ပြတ် ပြင်တယ်",
+    "နောက်ဆုတ်ပေးရုံပဲ၊ cleanup မရှိရင် ပြန်ဖြစ်မယ်",
+    "ပိုဆိုးစေတယ်",
+    "ဘာမှ မထူးဘူး"
+   ],
+   "answer": 1,
+   "explain": "Capacity က အချိန်ဝယ်ပေးတယ်၊ leak ကို မပြင်ဘူး။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Filesystem",
+   "question": "ext4 မှာ ပုံမှန် inode နှုန်းက?",
+   "options": [
+    "အကန့်အသတ်မရှိ",
+    "1KB ကို တစ်ခု",
+    "16KB ကို တစ်ခု",
+    "1MB ကို တစ်ခု"
+   ],
+   "answer": 2,
+   "explain": "ပုံမှန် default က 16KB/inode။ File အသေးများတဲ့ workload ဆိုရင် mkfs မှာ ပြောင်းလို့ရတယ်။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Scenario",
+   "question": "Session file ကို database ထဲ ပြောင်းတဲ့ အကျိုးက?",
+   "options": [
+    "Disk ပိုကုန်တယ်",
+    "နှေးသွားတယ်",
+    "ဘာမှ မထူးဘူး",
+    "File သန်းချီ ပြဿနာ ပျောက်ပြီး expiry ကို DB က ကိုင်တွယ်နိုင်တယ်"
+   ],
+   "answer": 3,
+   "explain": "DB/Redis က session အတွက် design လုပ်ထားတာ — expiry, cleanup ပါပြီးသား။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Commands",
+   "question": "Folder အလိုက် file အရေအတွက် ရှာဖို့ သုံးနိုင်တာ?",
+   "options": [
+    "find + sort + uniq -c",
+    "top",
+    "ping",
+    "curl"
+   ],
+   "answer": 0,
+   "explain": "File count ကို folder အလိုက် စုပြီး တရားခံ ရှာတယ်။"
+  },
+  {
+   "id": "q14",
+   "type": "tf",
+   "topic": "True/False",
+   "question": "Space ကျန်နေရင် file အသစ် အမြဲ ဆောက်လို့ရတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 1,
+   "explain": "Inode ကုန်ရင် space ရှိလည်း ဆောက်မရဘူး။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Log Rotation",
+   "question": "Logrotate က ဘာအတွက် ရှိတာလဲ?",
+   "options": [
+    "DNS အတွက်",
+    "Log ကြီးလာပြီး disk မပြည့်အောင် အဟောင်း ချုံ့/ဖျက်ဖို့",
+    "Log မြန်အောင်",
+    "Password အတွက်"
+   ],
+   "answer": 1,
+   "explain": "Growth ထိန်းချုပ်တဲ့ mechanism တစ်ခုပါ။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Numbers",
+   "question": "File ၁ သန်း × 4KB block = space ဘယ်လောက်?",
+   "options": [
+    "400KB",
+    "4MB",
+    "4GB လောက်",
+    "40GB"
+   ],
+   "answer": 2,
+   "explain": "1M × 4KB = 4GB။ အသေးလေးတွေက စုရင် ကြီးတယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "ls က folder တစ်ခုမှာ အရမ်းကြာနေရင် ဘာဖြစ်နိုင်လဲ?",
+   "options": [
+    "Internet နှေးတာ",
+    "CPU ပျက်တာ",
+    "Monitor ပျက်တာ",
+    "Folder ထဲမှာ file အရမ်းများနေတာ"
+   ],
+   "answer": 3,
+   "explain": "Shell က file သန်းချီကို sort လုပ်ဖို့ ကြိုးစားနေတာ။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Principle",
+   "question": "Growth ရှိတဲ့ folder တိုင်းမှာ မေးသင့်တဲ့ မေးခွန်းက?",
+   "options": [
+    "ဘယ်လောက် ကြီးလာနိုင်လဲ၊ ဘယ်သူ ရှင်းမှာလဲ",
+    "နာမည် လှလား",
+    "ဘယ်သူ ဆောက်တာလဲ",
+    "အရောင် ဘာလဲ"
+   ],
+   "answer": 0,
+   "explain": "Design အဆင့်ကတည်းက cleanup ကို စဉ်းစားပါ။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Swap",
+   "question": "Swap က ဘာအတွက် လဲ?",
+   "options": [
+    "Firewall",
+    "RAM ပြည့်ရင် အကူအညီ အဖြစ် disk သုံးတာ",
+    "Backup",
+    "Certificate"
+   ],
+   "answer": 1,
+   "explain": "RAM ကုန်ရင် swap က နှေးပေမယ့် service မကျအောင် ကယ်တယ်။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Mounts",
+   "question": "/etc/fstab က ဘာလဲ?",
+   "options": [
+    "Log file",
+    "Password file",
+    "Boot အချိန်မှာ ဘယ် filesystem ကို ဘယ်မှာ mount လုပ်မလဲ စာရင်း",
+    "User စာရင်း"
+   ],
+   "answer": 2,
+   "explain": "fstab မှားရင် boot ပြဿနာ တက်နိုင်တယ် — ပြင်ရင် သတိထားပါ။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် VPS မှာ inode နဲ့ space နှစ်ခုလုံးကို monitor လုပ်ဖို့ ဘယ်လို စီစဉ်မလဲ — threshold နဲ့ alert အပါအဝင် ရေးပြပါ။",
+   "prompt": "Case Week 11 Q1: Disk and inode monitoring plan — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Upload folder တစ်ခု design လုပ်ရင် unbounded growth ကို ဘယ်လို ကာကွယ်မလဲ?",
+   "prompt": "Case Week 11 Q2: Preventing unbounded growth — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

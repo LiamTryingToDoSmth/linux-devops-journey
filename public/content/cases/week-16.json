@@ -1,0 +1,436 @@
+{
+ "week": 16,
+ "title": "The Cron Job That Deleted the Wrong Thing",
+ "subtitle": "Automation က အမှားကိုပါ အလိုအလျောက် လုပ်ပေးတယ်",
+ "sourceType": "scenario",
+ "sourceName": "Realistic scenario",
+ "sourceUrl": "",
+ "complexity": "Medium",
+ "summary": "ည ၂ နာရီ backup cleanup cron job က variable အလွတ်ဖြစ်သွားလို့ မှားတဲ့ path ကို ဖျက်မိတယ်၊ နောက်ထပ် job က timezone လွဲပြီး နေ့ခင်းဘက် run တယ်၊ job နှစ်ခု ထပ်ပြီး database ကို နှစ်ခါ process လုပ်တယ်။ Locking, logging, timezone, safe deletion — cron automation ရဲ့ အန္တရာယ်တွေကို ဒီ case က သင်ပေးတယ်။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက realistic scenario ပါ။ Admin တစ်ယောက်က backup cleanup script ရေးထားတယ် — `rm -rf \"$BACKUP_DIR\"/*` ဆိုတဲ့ ကြောင်းပါတယ်။ တစ်ည cron က run တဲ့အခါ environment variable က မပါလာဘူး (cron ရဲ့ environment က interactive shell နဲ့ မတူဘူး)၊ BACKUP_DIR က အလွတ်ဖြစ်သွားပြီး command က `rm -rf /*` နီးပါး ဖြစ်သွားတယ်။ ကံကောင်းလို့ permission ကြောင့် အကုန် မပျက်ခဲ့ပေမယ့် အရေးကြီး folder တချို့ ပျောက်သွားတယ်။",
+    "နောက်ပြဿနာ နှစ်ခုလည်း တစ်ပြိုင်နက် ဖြစ်တယ် — report job ကို 'ည ၂ နာရီ' လို့ သတ်မှတ်ထားပေမယ့် server timezone က UTC ဖြစ်ပြီး admin က local time လို့ ထင်ထားလို့ job က နေ့ခင်းဘက် peak time မှာ run ပြီး server နှေးသွားတယ်။ နောက်ပြီး job တစ်ခုက ၅ မိနစ်ထက် ကြာသွားတဲ့အခါ cron က နောက်တစ်ခု ထပ် run ပြီး process နှစ်ခု တစ်ပြိုင်နက် database ကို ပြင်မိလို့ data ရှုပ်သွားတယ်။ Log ကလည်း မရှိလို့ ဘာဖြစ်ခဲ့လဲ ပြန်ရှာဖို့ ခက်တယ်။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Day 1 — Cleanup script ကို လက်နဲ့ စမ်းတာ အောင်တယ် (shell မှာ variable ရှိတယ်)။",
+    "Day 2 02:00 UTC — Cron က run တယ်၊ variable အလွတ်ဖြစ်ပြီး မှားတဲ့ path ဖျက်မိတယ်။",
+    "Day 2 08:00 local — Report job က peak time မှာ run ပြီး server နှေးတယ် (timezone လွဲ)။",
+    "Day 2 08:05 — Report job ထပ်ပြီး နှစ်ခု တစ်ပြိုင်နက် run တယ် (locking မရှိ)။",
+    "Day 2 10:00 — Admin က ပြဿနာ သိတယ် ဒါပေမယ့် log မရှိလို့ အကြောင်းရင်း ရှာဖို့ ကြာတယ်။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "Cron job ပြဿနာကို စစ်ရင် အရင်ဆုံး 'cron environment က ဘာလဲ' လို့ မေးပါ — PATH တိုတယ်, variable တွေ မပါဘူး, working directory က home ဖြစ်တတ်တယ်။ လက်နဲ့ run ရင် ရပြီး cron မှာ မရတာက ဒီအကြောင်းရင်းကြောင့် အများဆုံးပါ။ Absolute path သုံးပါ, variable ကို script ထဲမှာ သတ်မှတ်ပါ။",
+    "ဒုတိယက အချိန်ကို စစ်ပါ — `timedatectl` နဲ့ server timezone ကို သိပါ, cron schedule က server time နဲ့ run တယ်။ UTC နဲ့ Asia/Rangoon က ၆ နာရီခွဲ ကွာတယ် — 'ည ၂ နာရီ' လို့ ရေးထားတာ ဘယ်အချိန်လဲ အတိအကျ သိရမယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Safe deletion principle — variable အလွတ်ဖြစ်နိုင်တဲ့ နေရာမှာ `rm -rf` မသုံးပါနဲ့။ `${BACKUP_DIR:?}` လို guard သုံးရင် variable အလွတ်ဆိုရင် script က ရပ်သွားတယ်။ `set -euo pipefail` က script အပေါ်မှာ ထားသင့်တဲ့ အလေ့အကျင့်ပါ — error ဖြစ်ရင် ရပ် (-e), မသတ်မှတ်တဲ့ variable သုံးရင် error (-u), pipe ထဲက fail ကို ဖမ်း (pipefail)။",
+    "Locking — `flock` နဲ့ job တစ်ခု run နေတုန်း နောက်တစ်ခု မစအောင် တားပါ: `flock -n /tmp/job.lock script.sh`။ Job က schedule ထက် ကြာရင် overlapping run က data ကို ဖျက်နိုင်တယ်။ Idempotency လည်း စဉ်းစားပါ — script ကို နှစ်ခါ run ရင် ရလဒ် အတူတူပဲ ဖြစ်သင့်တယ်။",
+    "Logging — cron output ကို file ထဲ ပို့ပါ (`>> /var/log/job.log 2>&1`), timestamp ထည့်ပါ, exit code ကို မှတ်ပါ။ Log မရှိတဲ့ automation က မျက်စိမှိတ် automation ပါ။ Dry-run mode (`echo` နဲ့ အရင် ပြတာ) က ဖျက်တဲ့ script အတွက် အထူး အရေးကြီးတယ်။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A — Script ကို ပြင်ပြီး guard + flock + log ထည့်တာ: အချိန် ၁ နာရီလောက် ကုန်တယ်၊ ပြဿနာ အမြစ်ပြတ်တယ်။ Option B — Cron ကို ပိတ်ပြီး လက်နဲ့ လုပ်တာ: အန္တရာယ် ပျောက်တယ် ဒါပေမယ့် automation အကျိုး ပျောက်ပြီး လူက မေ့တတ်တယ်။ Option C — GitHub Actions / systemd timer ကို ပြောင်းတာ: logging/environment ပိုကောင်းတယ် ဒါပေမယ့် migration အချိန် ကုန်တယ်။",
+    "Small VPS အတွက် Option A က အတန်ဆုံးပါ — cron ကိုယ်တိုင်က မကောင်းတာ မဟုတ်ဘူး၊ guard မပါတဲ့ script က မကောင်းတာပါ။ Systemd timer က logging (journalctl) နဲ့ overlap protection ပါပြီးသားမို့ နောက်ပိုင်း ပြောင်းဖို့ စဉ်းစားလို့ရတယ်။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "Script ကို ပြင်တယ် — `set -euo pipefail`, variable guard, absolute path, `flock` locking, log file with timestamp, timezone ကို comment မှာ အတိအကျ ရေးတယ် (02:00 UTC = 08:30 Yangon ဆိုရင် schedule ကို ပြင်တယ်)။ ဖျက်ခင် dry-run နဲ့ စမ်းတယ်။",
+    "နောက်ပြီး cron job အားလုံးကို စာရင်းချပြီး တစ်ခုချင်းစီကို စစ်တယ် — `crontab -l`, log ရှိလား, lock ရှိလား, fail ရင် ဘယ်သူ သိမလဲ။ Automation inventory က Week 13 monitoring နဲ့ ချိတ်တယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "Guard တစ်ခုရဲ့ ဈေးက စာကြောင်း တစ်ကြောင်းပါ၊ အကျိုးက data ပျောက်မှုကို တားတာပါ။ Overlapping run က ဖြစ်ခဲပေမယ့် ဖြစ်ရင် data corruption အထိ ဖြစ်နိုင်တယ် — flock က အခမဲ့ အာမခံချက်ပါ။ Logging က disk နည်းနည်း ကုန်တယ် ဒါပေမယ့် incident မှာ နာရီချီ သက်သာစေတယ်။",
+    "Timezone ကိန်းဂဏန်း — UTC 02:00 = Yangon 08:30။ Peak time မှာ heavy job run ရင် user တွေ နှေးတာ မြင်ရမယ်။ Schedule ကို ရေးတဲ့အခါ timezone ကို အမြဲ ထည့်ရေးပါ — '02:00 UTC' လို့။ DST ရှိတဲ့ နိုင်ငံတွေမှာ နာရီ ရွေ့တဲ့နေ့မှာ job က နှစ်ခါ run တာ/မံ run တာ ဖြစ်နိုင်တယ် — Myanmar က DST မရှိပေမယ့် server က တခြား region မှာ ရှိရင် သတိထားရမယ်။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause က automation ကို 'လက်နဲ့ စမ်းပြီးပြီ' ဆိုရုံနဲ့ ယုံလိုက်တာပါ — cron environment, timezone, overlap, failure logging ကို မစဉ်းစားခဲ့ဘူး။ Lesson ၁ — script ကို cron environment မှာ စမ်းပါ။ Lesson ၂ — ဖျက်တဲ့ command တိုင်းမှာ guard ထားပါ။ Lesson ၃ — lock + log မရှိတဲ့ job က အန္တရာယ်ပါ။ Lesson ၄ — အချိန်ကို timezone နဲ့ အတူ ရေးပါ။",
+    "Automation ရဲ့ သဘောက — လူက တစ်ခါ မှားရင် တစ်ခါပဲ ပျက်တယ်၊ script က မှားရင် နေ့တိုင်း အလိုအလျောက် ပျက်တယ်။ ဒါကြောင့် automation ကို လူထက် ပိုသတိထားပြီး design လုပ်ရတယ်။ Harry ရဲ့ စကားနဲ့ ပြောရရင် operate software with software — ဒါပေမယ့် software ကိုယ်တိုင်က ယုံကြည်ရဖို့ လိုတယ်။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'Script က လက်နဲ့ run ရင် ရတယ်၊ cron မှာ ဘာကြောင့် မရတာလဲ?' — environment ကွာခြားချက်။",
+    "'Variable အလွတ်ဖြစ်ရင် ဒီ script က ဘာလုပ်မလဲ?' — destructive command guard။",
+    "'Job က schedule ထက် ကြာရင် ဘာဖြစ်မလဲ?' — overlap/locking။",
+    "'Fail ဖြစ်ရင် ဘယ်သူ ဘယ်လို သိမလဲ?' — logging/alerting။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "William ရဲ့ custom DNS update job / backup script တွေမှာ guard, flock, log ထည့်ပါ။ Singapore server timezone ကို စစ်ပြီး schedule ကို Yangon time နဲ့ ချိန်ပါ — user နည်းတဲ့ အချိန်မှာ heavy job run ပါ။",
+    "GitHub Actions workflow တွေမှာလည်း အတူတူပါပဲ — secret ကို log ထဲ မထွက်အောင် သတိထားပါ, workflow ထပ်မံ run အောင် concurrency setting သုံးပါ။ Automation inventory တစ်ခု ထားရင် ဘယ် job က ဘယ်အချိန် run လဲ တစ်နေရာတည်းမှာ မြင်ရတယ်။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Cron Environment",
+   "question": "လက်နဲ့ run ရင် ရပြီး cron မှာ မရတဲ့ အဓိက အကြောင်းရင်းက?",
+   "options": [
+    "Cron environment က shell နဲ့ မတူဘူး — PATH တို, variable မပါ",
+    "Computer ပျက်တာ",
+    "Internet မရှိတာ",
+    "Password မှားတာ"
+   ],
+   "answer": 0,
+   "explain": "Absolute path + script ထဲမှာ variable သတ်မှတ်တာ က ဖြေရှင်းချက်ပါ။"
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Safe Deletion",
+   "question": "`rm -rf \"$DIR\"/*` မှာ DIR အလွတ်ဖြစ်ရင်?",
+   "options": [
+    "ဘာမှ မဖြစ်",
+    "Root directory နီးပါး ဖျက်မိနိုင်တယ်",
+    "နှေးသွားတယ်",
+    "Error ပြပြီး ရပ်တယ်"
+   ],
+   "answer": 1,
+   "explain": "Guard မရှိရင် အန္တရာယ် အကြီးဆုံးပါ။"
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "Guard",
+   "question": "`${DIR:?}` က ဘာလုပ်တာလဲ?",
+   "options": [
+    "DIR ကို print တယ်",
+    "DIR ကို ဆောက်တယ်",
+    "DIR အလွတ်/မရှိရင် script ကို error နဲ့ ရပ်တယ်",
+    "DIR ကို ဖျက်တယ်"
+   ],
+   "answer": 2,
+   "explain": "Destructive command မတိုင်ခင် guard ထားတဲ့ နည်းပါ။"
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Set Options",
+   "question": "`set -euo pipefail` ရဲ့ အကျိုးက?",
+   "options": [
+    "ပိုမြန်တယ်",
+    "File သေးတယ်",
+    "Password ရတယ်",
+    "Error ဖြစ်ရင် ရပ်, မသတ်မှတ်တဲ့ variable ကို ဖမ်း, pipe fail ကို ဖမ်း"
+   ],
+   "answer": 3,
+   "explain": "Script safety ရဲ့ အခြေခံ အလေ့အကျင့်ပါ။"
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Locking",
+   "question": "flock က ဘာအတွက် လဲ?",
+   "options": [
+    "Job နှစ်ခု တစ်ပြိုင်နက် မံ run အောင် တားဖို့",
+    "File ဖျက်ဖို့",
+    "Password အတွက်",
+    "Network အတွက်"
+   ],
+   "answer": 0,
+   "explain": "Overlapping run က data ကို ဖျက်နိုင်တယ်။"
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Timezone",
+   "question": "Server က UTC, admin က Yangon ဆိုရင် cron '02:00' က Yangon အချိန် ဘယ်လောက်လဲ?",
+   "options": [
+    "02:00",
+    "08:30",
+    "20:00",
+    "14:00"
+   ],
+   "answer": 1,
+   "explain": "UTC+6:30 — 02:00 UTC = 08:30 Yangon။ Peak time ဖြစ်သွားနိုင်တယ်။"
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Cron Syntax",
+   "question": "Crontab `0 2 * * *` ဆိုတာ?",
+   "options": [
+    "လတိုင်း ၂ ရက်",
+    "အပတ်တိုင်း",
+    "နေ့တိုင်း 02:00 မှာ run",
+    "၂ မိနစ်တိုင်း run"
+   ],
+   "answer": 2,
+   "explain": "Minute hour day month weekday အစဉ်ပါ။"
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Logging",
+   "question": "Cron output ကို log file ထဲ ပို့တဲ့ အကျိုးက?",
+   "options": [
+    "ပိုမြန်တယ်",
+    "Disk သက်သာတယ်",
+    "User များတယ်",
+    "Fail ဖြစ်ရင် အကြောင်းရင်း ပြန်ရှာလို့ရတယ်"
+   ],
+   "answer": 3,
+   "explain": "Log မရှိရင် incident investigation က ခန့်မှန်းရုံပဲ။"
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "Idempotency",
+   "question": "Idempotent script ဆိုတာ?",
+   "options": [
+    "နှစ်ခါ run လည်း ရလဒ် အတူတူပဲ ဖြစ်တာ",
+    "တစ်ခါပဲ run လို့ရတာ",
+    "အရမ်း မြန်တာ",
+    "Password ပါတာ"
+   ],
+   "answer": 0,
+   "explain": "Overlap/retry ဖြစ်ရင်တောင် လုံခြုံတယ်။"
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Dry Run",
+   "question": "ဖျက်တဲ့ script အတွက် dry-run က ဘာကြောင့် အရေးကြီးလဲ?",
+   "options": [
+    "အလှအပ",
+    "ဘာတွေ ဖျက်မလဲ အရင် မြင်ရလို့",
+    "ပိုမြန်လို့",
+    "Disk သက်သာလို့"
+   ],
+   "answer": 1,
+   "explain": "echo နဲ့ အရင် ပြပြီး စစ်ပြီးမှ တကယ် ဖျက်ပါ။"
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Exit Code",
+   "question": "Script exit code 0 ဆိုတာ?",
+   "options": [
+    "Run နေတုန်း",
+    "မသိဘူး",
+    "အောင်မြင်တယ်",
+    "Fail ဖြစ်တယ်"
+   ],
+   "answer": 2,
+   "explain": "0 = success, 0 မဟုတ်ရင် fail။"
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Quoting",
+   "question": "Bash မှာ `\"$name\"` လို့ quote ဝိုင်းတဲ့ အကြောင်းရင်းက?",
+   "options": [
+    "အလှအပ",
+    "ပိုမြန်အောင်",
+    "Password အတွက်",
+    "Space ပါတဲ့ တန်ဖိုး ကွဲမသွားအောင်"
+   ],
+   "answer": 3,
+   "explain": "Quote မပါရင် word splitting bug ဖြစ်တယ် — အဖြစ်အများဆုံး bash bug။"
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Shebang",
+   "question": "`#!/bin/bash` က ဘာလဲ?",
+   "options": [
+    "Script ကို bash နဲ့ run ပါလို့ OS ကို ပြောတာ",
+    "Comment သက်သက်",
+    "Password",
+    "Version နံပါတ်"
+   ],
+   "answer": 0,
+   "explain": "Shebang မရှိရင် ဘယ် interpreter သုံးရမလဲ မသိဘူး။"
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Executable",
+   "question": "Script ကို run လို့ရအောင် လုပ်တဲ့ command က?",
+   "options": [
+    "ping script.sh",
+    "chmod +x script.sh",
+    "rm script.sh",
+    "cat script.sh"
+   ],
+   "answer": 1,
+   "explain": "Executable permission လိုတယ် (Week 4)။"
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Variable",
+   "question": "Bash variable သတ်မှတ်ရာမှာ မှားတာက?",
+   "options": [
+    "export name",
+    "name=\"William\"",
+    "name = \"William\" (space ပါတာ)",
+    "name='William'"
+   ],
+   "answer": 2,
+   "explain": "= ဘေးမှာ space ပါရင် command လို့ ထင်ပြီး error ပြတယ်။"
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Overlap",
+   "question": "Job က ၁၀ မိနစ် ကြာပြီး cron က ၅ မိနစ်တိုင်း run ရင်?",
+   "options": [
+    "ပိုမြန်တယ်",
+    "ဘာမှ မဖြစ်",
+    "Disk သက်သာတယ်",
+    "Process နှစ်ခု ထပ်ပြီး data ရှုပ်နိုင်တယ်"
+   ],
+   "answer": 3,
+   "explain": "Locking မရှိရင် overlap က သေချာပေါက် ဖြစ်မယ်။"
+  },
+  {
+   "id": "q17",
+   "type": "tf",
+   "topic": "True/False",
+   "question": "Automation က အမှားကိုလည်း အလိုအလျောက် ထပ်ခါထပ်ခါ လုပ်ပေးတယ်။",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "explain": "ဒါကြောင့် script ကို လူထက် ပိုသတိထားရတာ။"
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "GitHub Actions",
+   "question": "GitHub Actions workflow ထပ်မံ run အောင် သုံးနိုင်တာ?",
+   "options": [
+    "Concurrency setting",
+    "Password",
+    "Disk",
+    "DNS"
+   ],
+   "answer": 0,
+   "explain": "Cron locking နဲ့ အယူအဆ တူတယ်။"
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Secrets in Logs",
+   "question": "Script log ထဲမှာ secret ထွက်သွားရင်?",
+   "options": [
+    "User ကြိုက်တယ်",
+    "Log ဖတ်နိုင်တဲ့သူက secret ရသွားတယ် — mask လုပ်ရမယ်",
+    "ဘာမှ မဖြစ်",
+    "ပိုလုံခြုံတယ်"
+   ],
+   "answer": 1,
+   "explain": "Secret ကို log ထဲ လုံးဝ မထည့်ရ။"
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Absolute Path",
+   "question": "Cron script မှာ absolute path သုံးသင့်တဲ့ အကြောင်းရင်းက?",
+   "options": [
+    "ပိုမြန်လို့",
+    "အလှအပ",
+    "Working directory က မျှော်လင့်ထားတာနဲ့ မတူနိုင်လို့",
+    "နာမည် ရှည်လို့"
+   ],
+   "answer": 2,
+   "explain": "Relative path က cron မှာ လွဲတတ်တယ်။"
+  },
+  {
+   "id": "q21",
+   "type": "mcq",
+   "topic": "Systemd Timer",
+   "question": "Systemd timer ရဲ့ cron ထက် အားသာချက်က?",
+   "options": [
+    "ပိုနှေးတယ်",
+    "Password လိုတယ်",
+    "Windows ပဲ ရတယ်",
+    "Journal logging နဲ့ overlap protection ပါပြီးသား"
+   ],
+   "answer": 3,
+   "explain": "Migration စဉ်းစားလို့ရတဲ့ option ပါ။"
+  },
+  {
+   "id": "q22",
+   "type": "mcq",
+   "topic": "Numbers",
+   "question": "Job က တစ်ရက် ၁၄၄ ခါ (၁၀ မိနစ်တိုင်း) run ပြီး fail rate ၁% ဆိုရင် တစ်ရက် fail ဘယ်လောက် ဖြစ်မလဲ?",
+   "options": [
+    "၁.၄၄ ခါ လောက်",
+    "၀ ခါ",
+    "၁၄၄ ခါ",
+    "၁၀ ခါ"
+   ],
+   "answer": 0,
+   "explain": "Automation scale က error ကိုလည်း scale လုပ်တယ်။"
+  },
+  {
+   "id": "q23",
+   "type": "mcq",
+   "topic": "Scenario",
+   "question": "Cron job က run မနေဘူး error လည်း မပြဘူးဆိုရင် အရင် စစ်ရမှာက?",
+   "options": [
+    "Password ပြောင်း",
+    "crontab -l, cron service, log file",
+    "Server အသစ် ဝယ်",
+    "DNS ဖျက်"
+   ],
+   "answer": 1,
+   "explain": "Schedule ရှိလား, service run လား, log က ဘာပြောလဲ။"
+  },
+  {
+   "id": "q24",
+   "type": "mcq",
+   "topic": "Principle",
+   "question": "ဒီ case ရဲ့ principle က?",
+   "options": [
+    "Script မရေးသင့်",
+    "လက်နဲ့ပဲ လုပ်",
+    "Automation ကို guard, lock, log နဲ့ design လုပ်ရတယ် — ယုံကြည်ရတဲ့ software ဖြစ်အောင်",
+    "Cron မသုံးသင့်"
+   ],
+   "answer": 2,
+   "explain": "Operate software with software — ဒါပေမယ့် software က ယုံကြည်ရဖို့ လိုတယ်။"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "ကိုယ့် backup script ကို guard, flock, logging ပါအောင် ပြန်ရေးပြပါ — အဓိက ကြောင်းတွေ ရှင်းပြပါ။",
+   "prompt": "Case Week 16 Q1: Hardening a backup script — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Cron job inventory တစ်ခု design လုပ်ပြပါ — ဘာတွေ မှတ်တမ်းတင်မလဲ။",
+   "prompt": "Case Week 16 Q2: Automation inventory — I will answer in chat, please grade with explanation."
+  }
+ ]
+}
