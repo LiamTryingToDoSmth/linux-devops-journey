@@ -1,630 +1,703 @@
 {
-  "week": 20,
-  "title": "High Availability and DB Replication — Surviving Failures",
-  "intro": "ဒီအပတ်မှာ တစ်နေရာ ပျက်လည်း တစ်စနစ်လုံး မကျအောင် design လုပ်တဲ့ high availability (HA) ကို သင်မယ်။ Single point of failure ရှာနည်း၊ failover အလုပ်လုပ်ပုံ၊ DNS-based balancing၊ database replication အခြေခံတွေ ပါမယ်။ Lab က ကိုယ့် VPN စနစ်မှာ SPOF တွေ စာရင်းချပြီး ပြင်ဆင်ချက် ရေးတာပဲ — စာရွက်ပေါ်က လေ့ကျင့်ခန်း ဖြစ်လို့ production ကို ဘာမှ မထိဘူး။ စစ်ဆေးတဲ့ command တွေကိုလည်း ဖတ်ရုံပဲ သုံးပါ၊ production setting မပြင်ပါနဲ့။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "spof-find",
+   "label": "ကိုယ့်စနစ်မှာ SPOF တွေ ရှာတတ်ပြီ (ဒါ ကျရင် ဘာဖြစ်မလဲ မေးတတ်)"
+  },
+  {
+   "id": "availability-numbers",
+   "label": "99.9% / 99.99% uptime ရဲ့ အဓိပ္ပာယ်နဲ့ ကုန်ကျစရိတ် သိပြီ"
+  },
+  {
+   "id": "failover-steps",
+   "label": "Failover အဆင့် သုံးခု (detection/decision/switching) ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "dns-limits",
+   "label": "DNS balancing ရဲ့ TTL ကန့်သတ်ချက်နဲ့ ကြိုပြင်နည်း သိပြီ"
+  },
+  {
+   "id": "replication-basic",
+   "label": "Primary/replica၊ lag၊ read-your-writes ပြဿနာ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "replica-not-backup",
+   "label": "Replication နဲ့ backup ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "audit-done",
+   "label": "ကိုယ့် VPN စနစ် SPOF audit စာရင်းနဲ့ ပြင်ဆင်ချက် ရေးပြီးပြီ (sanitized)"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Audit ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: Production server တစ်လုံးတည်း ကျသွားရင် မင်းရဲ့ user တွေ ဘာဖြစ်မလဲ။ ဘယ်လို ကာကွယ်မလဲ။",
+   "guide": "User လမ်းကြောင်းအတိုင်း အစိတ်အပိုင်းတွေ စဉ်းစားပါ — DNS၊ frontend၊ subscription service၊ key data၊ VPN server။ တစ်ခုချင်း ကျရင် ဘာဖြစ်မလဲ၊ monitoring က ဘယ်လို သိမလဲ၊ failover က အလိုအလျောက်လား လူက လုပ်ရမလား စဉ်းစားပါ။ အရန် server၊ backup/restore စမ်းထားမှု၊ DNS TTL၊ ကုန်ကျစရိတ်နဲ့ ဦးစားပေး အစဉ် စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: Database replica ထည့်ပြီးမှ user တွေ ကိုယ် တင်ထားတဲ့ post ကို ချက်ချင်း မမြင်ရဘူးလို့ ပြောတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
+   "guide": "Replication lag ကို စဉ်းစားပါ — write က primary၊ read က replica ဆိုရင် lag အတွင်း အဟောင်း မြင်ရတယ်။ Lag ကို တိုင်းပုံ၊ ကိုယ် ရေးပြီးခါစ read ကို primary က ဖတ်ခိုင်းပုံ၊ lag များရင် replica ဖယ်ပုံ စဉ်းစားပါ။ Eventual consistency ကို user experience နဲ့ ချိန်ညှိပုံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Load balancer တစ်လုံးတည်း တင်ထားပြီး backend server သုံးလုံး ရှိတယ်။ ဒါ HA ဖြစ်ပြီလား?",
+   "guide": "LB ကိုယ်တိုင်က SPOF ဖြစ်နေလား စဉ်းစားပါ။ LB အရန် နှစ်လုံး (active-passive + virtual IP) ဒါမှမဟုတ် cloud managed LB သုံးပုံ စဉ်းစားပါ။ Backend တွေ stateless ဖြစ်လား၊ session/file state က ဘယ်မှာလဲ၊ database/Redis က SPOF ဖြစ်နေသေးလား စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ တစ်နေရာ ပျက်လည်း တစ်စနစ်လုံး မကျအောင် design လုပ်တဲ့ high availability (HA) ကို သင်မယ်။ Single point of failure ရှာနည်း၊ failover အလုပ်လုပ်ပုံ၊ DNS-based balancing၊ database replication အခြေခံတွေ ပါမယ်။ Lab က ကိုယ့် VPN စနစ်မှာ SPOF တွေ စာရင်းချပြီး ပြင်ဆင်ချက် ရေးတာပဲ — စာရွက်ပေါ်က လေ့ကျင့်ခန်း ဖြစ်လို့ production ကို ဘာမှ မထိဘူး။ စစ်ဆေးတဲ့ command တွေကိုလည်း ဖတ်ရုံပဲ သုံးပါ၊ production setting မပြင်ပါနဲ့။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-single-point-of-failure",
-      "title": "Module 1 — Single Point of Failure: Find the Weak Link",
-      "theory": [
-        "**Single Point of Failure (SPOF)** ဆိုတာ စနစ်ထဲမှာ တစ်ခုတည်းရှိပြီး အဲဒါ ကျသွားရင် တစ်စနစ်လုံး ကျသွားတဲ့ နေရာပဲ။ ဥပမာ — app server နှစ်လုံး ရှိပေမယ့် database က တစ်လုံးတည်း ဆိုရင် database က SPOF ပဲ။ Load balancer တစ်လုံးတည်း ဆိုရင် LB ကိုယ်တိုင်က SPOF ပဲ။ Server တွေ အများကြီး ရှိပေမယ့် အကုန်လုံးက data center တစ်ခုတည်း၊ power တစ်ခုတည်း၊ network တစ်ခုတည်း ဆိုရင်လည်း SPOF ရှိနေသေးတယ်။ HA design ဆိုတာ ဒီနေရာတွေကို တစ်ခုချင်း ရှာပြီး အရန် ထားတာပဲ။",
-        "SPOF ရှာနည်း က **\"ဒါ ကျသွားရင် ဘာဖြစ်မလဲ\"** ဆိုတဲ့ မေးခွန်းကို အစိတ်အပိုင်းတိုင်းအတွက် မေးတာပဲ။ User ကနေ စပြီး လမ်းကြောင်းအတိုင်း လိုက်ပါ — DNS → CDN/LB → app server → Redis/session → database → file storage → network/power။ အဆင့်တိုင်းမှာ \"ဒါ တစ်ခုတည်းလား၊ ကျရင် user က ဘာမြင်ရမလဲ၊ ဘယ်လောက်ကြာမလဲ\" လို့ မေးပါ။ အဖြေက \"အကုန် ကျမယ်\" ဆိုရင် အဲဒါ SPOF ပဲ။ ဒီနည်းက စာရွက်ပေါ်မှာ လုပ်လို့ရပြီး lab ရဲ့ အဓိက လေ့ကျင့်ခန်းပဲ။",
-        "**Availability နံပါတ်တွေ** — \"99.9% uptime\" ဆိုတာ တစ်နှစ်မှာ ကျခွင့် ၈.၇ နာရီ လောက် ရှိတယ် ဆိုတဲ့ အဓိပ္ပာယ်။ 99% ဆိုရင် တစ်နှစ်မှာ ၃.၆၅ ရက် ကျခွင့် ရှိတယ်။ 99.99% (four nines) ဆိုရင် တစ်နှစ်မှာ ၅၂ မိနစ်ပဲ။ Nines တစ်လုံး တိုးတိုင်း ကုန်ကျစရိတ်က အများကြီး တက်တယ် — အရန် server၊ အရန် data center၊ အလိုအလျောက် failover၊ 24/7 စောင့်ကြည့်မှု လိုလာတယ်။ မေးရမှာက \"ငါ့ user တွေအတွက် ဘယ်လောက် uptime က တကယ် လိုတာလဲ၊ ဘယ်လောက် ပေးနိုင်လဲ\" ဆိုတာပဲ။ VPN service အတွက် server တစ်လုံး ကျရင် user တွေ ချိတ်မရတာ ဖြစ်လို့ အရန်ထားတာ တန်ဖိုးရှိတယ်။",
-        "SPOF က hardware တင် မဟုတ်ဘူး — **လူနဲ့ လုပ်ငန်းစဉ်** လည်း SPOF ဖြစ်နိုင်တယ်။ Password ကို လူတစ်ယောက်တည်းက သိတာ၊ backup ကို ဘယ်သူမှ စမ်းမထားတာ၊ deploy လုပ်နည်းကို မှတ်တမ်း မရှိတာ — ဒါတွေလည်း စနစ် ကျစေတယ်။ Backup ရှိပေမယ့် restore စမ်းမထားရင် backup မရှိသလိုပဲ။ HA ဆိုတာ server အရန် ထားရုံတင် မဟုတ်ဘဲ **ပြန်ထူထောင်နည်း (recovery) ကို စမ်းထားပြီး ဖြစ်တာ** လည်း ပါတယ်။",
-        "အရေးကြီး သဘောတရား — **redundancy** (အရန် ထားတာ) က SPOF ကို ဖျောက်ပေမယ့် ရှုပ်ထွေးမှု (complexity) တိုးလာတယ်။ အရန် နှစ်ခု ရှိရင် နှစ်ခုလုံး တူညီအောင် ထိန်းရတယ်၊ failover က မှန်မှန် အလုပ်လုပ်လား စမ်းရတယ်၊ နှစ်ခုလုံး တစ်ပြိုင်တည်း ကျတဲ့ အခြေအနေ (ဥပမာ config မှား deploy လုပ်မိတာ) ကိုလည်း စဉ်းစားရတယ်။ ဒါကြောင့် HA ကို အဆင့်လိုက် တည်ဆောက်ရတယ် — အရင် SPOF စာရင်းချ၊ အန္တရာယ် အကြီးဆုံးကနေ စပြင်၊ စမ်းသပ်ပြီးမှ နောက်တစ်ခု။"
-      ],
-      "realLife": "Real life case — VPN server တစ်လုံးတည်းနဲ့ run နေတုန်းက server ကျသွားရင် user အကုန် ချိတ်မရတော့ဘူး။ Japan နဲ့ Singapore server နှစ်လုံး ထားပြီး subscription link က အလိုလို update ဖြစ်တဲ့ ပုံစံ လုပ်လိုက်တော့ တစ်လုံး ရပ်လိုက်လည်း user တွေက နောက်တစ်လုံးဆီ ရွှေ့သွားတယ် — ဒါက လက်တွေ့ HA ပဲ။ ဒါပေမယ့် subscription service ကိုယ်တိုင်က တစ်နေရာတည်းမှာ ရှိရင် အဲဒါက SPOF အသစ် ဖြစ်နေသေးတယ်။ Lab မှာ ကိုယ့်စနစ်ကို ဒီမျက်လုံးနဲ့ အပြည့်အစုံ စစ်မယ်။",
-      "commands": [
-        {
-          "cmd": "dig +short example.com",
-          "explain": "Domain က ဘယ် IP တွေ ညွှန်းနေလဲ စစ်တယ် — IP တစ်ခုတည်းဆိုရင် အဲဒီနေရာက SPOF ဖြစ်နိုင်တယ် (example.com က ဥပမာ)။ Expected output: IP တစ်ခု ဒါမှမဟုတ် အများကြီး။ Common failure: dig မရှိရင် nslookup သုံးပါ။ Cloudflare နောက်ကဆိုရင် edge IP တွေ မြင်ရမယ်။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "DNS အဖြေ တိုတိုပြပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"%{http_code} %{time_total}s\\n\" https://example.com/",
-          "explain": "Site က တုံ့ပြန်လား၊ ဘယ်လောက် ကြာလဲ စစ်တဲ့ health check အရိုးရှင်းဆုံးပုံစံ။ Expected output: 200 နဲ့ အချိန်။ Common failure: 000 ပြန်လာရင် ချိတ်မရတာ — DNS/network/server တစ်ခုခု ပြဿနာ။ ဒီလို စစ်ဆေးမှုကို အလိုအလျောက် လုပ်ပေးတာက uptime monitoring ပဲ။",
-          "parts": [
-            {
-              "text": "curl -s -o /dev/null",
-              "label": "body ပစ်ပြီး တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "-w \"%{http_code}...\"",
-              "label": "status code နဲ့ အချိန် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "uptime && systemctl --failed --no-pager",
-          "explain": "Lab server ရဲ့ run နေတဲ့အချိန်နဲ့ fail ဖြစ်နေတဲ့ service တွေ စစ်တယ်။ Expected output: load average ကြောင်းနဲ့ failed unit စာရင်း (မရှိရင် 0 loaded units listed)။ Common failure: failed service ရှိရင် journalctl နဲ့ log ကြည့်ပါ။ Production မှာလည်း ဖတ်ရုံပဲ စစ်ပါ၊ ဘာမှ မပြင်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "uptime",
-              "label": "run နေတဲ့အချိန် + load ပြပါ"
-            },
-            {
-              "text": "systemctl --failed",
-              "label": "fail ဖြစ်နေတဲ့ service တွေ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -sI https://example.com/ | head -1",
-          "explain": "Site က တုံ့ပြန်လား status line ပဲ စစ်တယ် (example.com က ဥပမာ) — uptime monitoring က ဒီလိုပဲ အချိန်မှန် စစ်နေတာ။ Expected output: HTTP/2 200 လို ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် DNS/network/server ပြဿနာ — dig နဲ့ ထပ်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -sI",
-              "label": "header ပဲ တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "| head -1",
-              "label": "status line ပဲ ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "SPOF ဆိုတာ?",
-          "options": [
-            "အမြန်ဆုံး server",
-            "တစ်ခုတည်းရှိပြီး ကျရင် တစ်စနစ်လုံး ကျသွားတဲ့ အစိတ်အပိုင်း",
-            "Load balancer နာမည်",
-            "Backup file"
-          ],
-          "answer": 1,
-          "explain": "App server များပေမယ့် DB/LB တစ်ခုတည်းဆိုရင် အဲဒါက SPOF ပဲ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "99.9% uptime ဆိုတာ တစ်နှစ်မှာ ကျခွင့် ဘယ်လောက်လဲ?",
-          "options": [
-            "၈.၇ နာရီ လောက်",
-            "၃.၆၅ ရက်",
-            "၅၂ မိနစ်",
-            "လုံးဝ ကျခွင့် မရှိ"
-          ],
-          "answer": 0,
-          "explain": "99% = ၃.၆၅ ရက်၊ 99.9% = ၈.၇ နာရီ၊ 99.99% = ၅၂ မိနစ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Backup ရှိပေမယ့် restore စမ်းမထားရင်?",
-          "options": [
-            "စိတ်ချရတယ်",
-            "Backup မရှိသလိုပဲ — ပြန်ထူထောင်နည်း စမ်းထားမှ HA ဖြစ်တာ",
-            "Server မြန်လာမယ်",
-            "SPOF ပျောက်သွားမယ်"
-          ],
-          "answer": 1,
-          "explain": "Recovery ကို စမ်းထားခြင်းက HA ရဲ့ အစိတ်အပိုင်းပဲ။"
-        }
-      ]
+     "cmd": "dig +short example.com",
+     "explain": "Domain က ဘယ် IP တွေ ညွှန်းနေလဲ စစ်တယ် — IP တစ်ခုတည်းဆိုရင် အဲဒီနေရာက SPOF ဖြစ်နိုင်တယ် (example.com က ဥပမာ)။ Expected output: IP တစ်ခု ဒါမှမဟုတ် အများကြီး။ Common failure: dig မရှိရင် nslookup သုံးပါ။ Cloudflare နောက်ကဆိုရင် edge IP တွေ မြင်ရမယ်။",
+     "parts": [
+      {
+       "label": "DNS အဖြေ တိုတိုပြပါ",
+       "text": "dig +short"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
     },
     {
-      "id": "m2-failover",
-      "title": "Module 2 — Failover: The Backup Takes Over",
-      "theory": [
-        "**Failover** ဆိုတာ အဓိက (primary/active) ကျသွားရင် အရန် (standby/backup) က အလုပ်ကို ဝင်ယူတာပဲ။ ပုံစံ နှစ်မျိုး ရှိတယ် — **active-passive** (တစ်ခုက အလုပ်လုပ်၊ နောက်တစ်ခုက စောင့်နေ၊ ကျမှ ဝင်ယူ) နဲ့ **active-active** (နှစ်ခုလုံး အလုပ်လုပ်နေပြီး တစ်ခုကျရင် ကျန်တစ်ခုက ဝန်အကုန် ယူ)။ Load balancer နောက်က app server တွေက active-active ပုံစံပဲ။ Database replication က ပုံမှန်အားဖြင့် active-passive (primary တစ်ခု၊ replica က စောင့်နေ) ဖြစ်တတ်တယ်။",
-        "Failover အလုပ်လုပ်ဖို့ အဆင့် သုံးခု လိုတယ် — ၁) **Detection**: ကျသွားတာ သိရမယ် (health check က စက္ကန့်အနည်းငယ်တိုင်း စစ်နေတာ)၊ ၂) **Decision**: အရန်ကို ဝင်ယူခိုင်းဖို့ ဆုံးဖြတ်ရမယ် (အလိုအလျောက် ဒါမှမဟုတ် လူက)၊ ၃) **Switching**: traffic/data ကို အရန်ဆီ လွှဲရမယ် (LB က server ဖယ်တာ၊ DNS ပြောင်းတာ၊ IP ရွှေ့တာ)။ အဆင့်တစ်ခုခု နှေးရင် failover က ကြာမယ်။ Health check က 30 စက္ကန့်တိုင်း စစ်ရင် ကျတာ သိဖို့ အနည်းဆုံး 30 စက္ကန့် ကြာနိုင်တယ် — ဒါက downtime ရဲ့ အစိတ်အပိုင်းပဲ။",
-        "**Health check** က failover ရဲ့ မျက်လုံးပဲ။ LB က backend server တစ်ခုချင်းစီကို အချိန်မှန် တောင်းကြည့်တယ် (ဥပမာ GET /health) — အဖြေမရရင်/500 ပြန်ရင် အဲဒီ server ကို rotation ကနေ ဖယ်လိုက်တယ်၊ ပြန်ကောင်းလာရင် ပြန်ထည့်တယ်။ Health check က ရိုးရှင်းရမယ် — server အသက်ရှင်လား တင် မဟုတ်ဘဲ အလုပ်လုပ်နိုင်လား (database ချိတ်မိလား) ပါ စစ်ရင် ပိုကောင်းပေမယ့် အရမ်း တင်းကျပ်ရင် database ခဏ နှေးတာနဲ့ server အကုန် ဖယ်မိပြီး စနစ်တစ်ခုလုံး ကျသွားနိုင်တယ်။ ချိန်ညှိရတဲ့ အချက်ပဲ။",
-        "**Split-brain** ဆိုတဲ့ အန္တရာယ် — network ပြတ်သွားလို့ primary နဲ့ standby က တစ်ယောက်ကို တစ်ယောက် မမြင်ရတော့တဲ့အခါ နှစ်ခုလုံးက \"ငါက primary\" လို့ ထင်ပြီး data နှစ်နေရာ ကွဲသွားတာ။ ဒါက HA ရဲ့ အဆိုးဆုံး အခြေအနေတွေထဲက တစ်ခုပဲ — data ပျက်စီးနိုင်တယ်။ ကာကွယ်နည်းတွေက — quorum (အများစု သဘောတူမှ primary ဖြစ်ခွင့်)၊ fencing (အဟောင်း primary ကို အတင်း ရပ်ပစ်တာ)၊ witness node (တတိယ ဆုံးဖြတ်သူ)။ အခုအဆင့်မှာ အသေးစိတ် မလိုဘူး၊ ဒီအန္တရာယ် ရှိတယ် ဆိုတာ သိထားရင် လုံလောက်တယ်။",
-        "Failover ကို **စမ်းသပ်ထားဖို့** အရေးကြီးတယ်။ အရန် server က ရှိနေပေမယ့် config အဟောင်း ဖြစ်နေတာ၊ data sync မဖြစ်နေတာ၊ failover script က အလုပ်မလုပ်တာ — ဒါတွေက တကယ် ကျတဲ့နေ့မှ သိရင် နောက်ကျပြီ။ Netflix က chaos engineering ဆိုပြီး production မှာ တမင် server တွေ သတ်ကြည့်တဲ့ အလေ့အကျင့် လုပ်တယ်။ ကိုယ့်အဆင့်မှာတော့ lab မှာ server တစ်ခု ရပ်ကြည့်ပြီး traffic က ကျန်တစ်ခုဆီ ရွှေ့သွားလား စမ်းတာက အစပဲ။ မစမ်းထားတဲ့ failover က မရှိသလိုပဲ။"
-      ],
-      "realLife": "Real life case — server နှစ်လုံး ထားပြီး တစ်လုံး ကျရင် နောက်တစ်လုံးက ဝင်ယူမယ်လို့ ထင်ထားတယ်။ တကယ် ကျတဲ့နေ့မှာ အရန် server က config အဟောင်း ဖြစ်နေပြီး subscription key အသစ်တွေ မရှိလို့ user တချို့ ချိတ်မရဘူး။ Failover က ရှိပေမယ့် sync နဲ့ စမ်းသပ်မှု မရှိခဲ့တာ။ သင်ခန်းစာ — အရန်ထားရုံ မလုံလောက်ဘူး၊ data/config တူညီမှုနဲ့ failover စမ်းသပ်မှုက HA ရဲ့ တစ်ဝက်ပဲ။",
-      "commands": [
-        {
-          "cmd": "curl -s http://127.0.0.1:8001/health; echo \"exit=$?\"",
-          "explain": "Backend instance ရဲ့ health endpoint စစ်ပြီး exit code ကြည့်တယ်။ Expected output: ok နဲ့ exit=0။ Common failure: connection refused ဆိုရင် exit က 7 လို ဖြစ်မယ် — LB က ဒီ server ကို ဖယ်လိုက်သင့်တယ်။ Health check script တွေက ဒီ exit code ကို ကြည့်ပြီး ဆုံးဖြတ်တယ်။",
-          "parts": [
-            {
-              "text": "curl -s .../health",
-              "label": "health endpoint တောင်း"
-            },
-            {
-              "text": "echo \"exit=$?\"",
-              "label": "နောက်ဆုံး command ရဲ့ exit code ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in 1 2 3 4; do curl -s http://127.0.0.1:8080/; done",
-          "explain": "LB ကို လေးခါ တောင်းပြီး အလှည့်ကျ server ပြောင်းလား ကြည့်တယ် (lab nginx LB ရှိရင်)။ Expected output: instance နာမည်/port အလှည့်ကျ ပြောင်းနေတာ။ Common failure: အမြဲ တစ်ခုတည်း ပြန်လာရင် sticky ဖွင့်ထားတာ ဒါမှမဟုတ် backend တစ်ခု ကျပြီး ဖယ်ထားတာ ဖြစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "for i in 1 2 3 4; do ...; done",
-              "label": "လေးခါ ထပ်လုပ်ပါ"
-            },
-            {
-              "text": "curl -s http://127.0.0.1:8080/",
-              "label": "LB ကို တောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -rn \"health_check\\|max_fails\\|fail_timeout\" /etc/nginx/ 2>/dev/null || echo \"no health check config found\"",
-          "explain": "nginx LB မှာ passive health check setting ရှိလား စစ်တယ်။ Expected output: config ကြောင်း ဒါမှမဟုတ် မတွေ့တဲ့ စာသား။ Common failure: permission ဆိုရင် sudo သုံးပါ။ nginx free version က passive check (fail ဖြစ်မှ ဖယ်) ပဲ ရတယ်၊ active check က commercial/တခြား LB မှာ ရှိတယ်။",
-          "parts": [
-            {
-              "text": "grep -rn",
-              "label": "config folder တစ်ခုလုံး ရှာ"
-            },
-            {
-              "text": "max_fails/fail_timeout",
-              "label": "nginx passive health check setting"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Active-passive နဲ့ active-active ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Active-passive က တစ်ခုလုပ် တစ်ခုစောင့်၊ active-active က နှစ်ခုလုံး လုပ်နေပြီး တစ်ခုကျရင် ကျန်တစ်ခု ဝန်ယူ",
-            "Active-active က ပိုနှေးတယ်",
-            "Active-passive က LB မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "LB နောက်က app server တွေက active-active၊ DB replication က active-passive များတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Split-brain ဆိုတာ?",
-          "options": [
-            "Server နှစ်လုံး မြန်လာတာ",
-            "Network ပြတ်လို့ နှစ်ခုလုံးက ကိုယ့်ကိုယ်ကို primary ထင်ပြီး data ကွဲသွားတာ",
-            "LB က traffic ခွဲတာ",
-            "Backup နှစ်ခု ရှိတာ"
-          ],
-          "answer": 1,
-          "explain": "HA ရဲ့ အန္တရာယ်ကြီးတဲ့ အခြေအနေ — quorum/fencing နဲ့ ကာကွယ်ရတယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Failover အလုပ်လုပ်ဖို့ အဆင့် သုံးခုက?",
-          "options": [
-            "Backup, restore, delete",
-            "Detection (ကျတာ သိ), decision (ဆုံးဖြတ်), switching (traffic လွှဲ)",
-            "Install, config, restart",
-            "DNS, CDN, database"
-          ],
-          "answer": 1,
-          "explain": "Health check က detection၊ အဆင့်တစ်ခုခု နှေးရင် downtime ကြာတယ်။"
-        }
-      ]
+     "cmd": "curl -s -o /dev/null -w \"%{http_code} %{time_total}s\\n\" https://example.com/",
+     "explain": "Site က တုံ့ပြန်လား၊ ဘယ်လောက် ကြာလဲ စစ်တဲ့ health check အရိုးရှင်းဆုံးပုံစံ။ Expected output: 200 နဲ့ အချိန်။ Common failure: 000 ပြန်လာရင် ချိတ်မရတာ — DNS/network/server တစ်ခုခု ပြဿနာ။ ဒီလို စစ်ဆေးမှုကို အလိုအလျောက် လုပ်ပေးတာက uptime monitoring ပဲ။",
+     "parts": [
+      {
+       "label": "body ပစ်ပြီး တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s -o /dev/null"
+      },
+      {
+       "label": "status code နဲ့ အချိန် ပြပါ",
+       "text": "-w \"%{http_code}...\""
+      }
+     ]
     },
     {
-      "id": "m3-dns-balancing",
-      "title": "Module 3 — DNS-Based Balancing and Its Limits",
-      "theory": [
-        "**DNS-based load balancing** ဆိုတာ domain တစ်ခုအတွက် IP အများကြီး ပြန်ပေးပြီး client က တစ်ခုကို ရွေးချိတ်တဲ့ နည်းပဲ။ DNS server က အလှည့်ကျ IP တွေ ပြန်ပေးရင် traffic က server တွေဆီ ပျံ့သွားတယ်။ အားသာချက် — LB သီးခြား မလိုဘူး၊ ရိုးရှင်းတယ်၊ region အလိုက် အနီးဆုံး IP ပြန်ပေးတဲ့ geo-DNS လုပ်လို့ရတယ် (Route 53 လိုမျိုး၊ Week 23)။ ကိုယ့် subscription link က server IP ပြောင်းသွားရင် user တွေ အလိုလို လိုက်ပြောင်းတာက DNS/ subscription update သဘောတရားပဲ။",
-        "ဒါပေမယ့် DNS balancing ရဲ့ **ကြီးမားတဲ့ အားနည်းချက်** က caching ပဲ။ DNS အဖြေကို browser/OS/ISP က **TTL** အထိ သိမ်းထားတယ်။ Server တစ်လုံး ကျလို့ DNS record ကို ပြောင်းလိုက်ပေမယ့် TTL မကုန်သေးတဲ့ client တွေက IP အဟောင်းဆီ ဆက်သွားနေမယ်။ TTL ကို 60 စက္ကန့် လို တိုတို ထားရင် မြန်မြန် ပြောင်းပေမယ့် DNS query များလာပြီး တချို့ resolver တွေက TTL ကို လျစ်လျူရှုပြီး ကြာကြာ သိမ်းထားတတ်တယ်။ ဒါကြောင့် DNS failover က စက္ကန့်ပိုင်းမဟုတ်ဘဲ **မိနစ်ပိုင်း** ကြာတတ်တယ်။",
-        "နောက်အားနည်းချက် — DNS က server ကျန်းမာလား **မသိဘူး** (health check ပါတဲ့ DNS service မသုံးရင်)။ ကျသွားတဲ့ server ရဲ့ IP ကိုလည်း ဆက်ပြန်ပေးနေမယ်။ Route 53 health check လိုမျိုး service တွေက server ကို စစ်နေပြီး ကျရင် DNS အဖြေကနေ ဖယ်ပေးတယ် — ဒါက DNS failover ကို အလုပ်ဖြစ်စေတယ်။ ဒါပေမယ့် TTL caching ပြဿနာက ကျန်နေသေးတယ်။ ဒါကြောင့် အရေးကြီး စနစ်တွေက LB (စက္ကန့်ပိုင်း failover) နဲ့ DNS (region အဆင့် failover) ကို ပေါင်းသုံးတယ်။",
-        "**Anycast** ဆိုတဲ့ နောက်တစ်နည်း ရှိသေးတယ် — IP တစ်ခုတည်းကို နေရာအများကြီးက ကြေညာထားပြီး network routing က အနီးဆုံး နေရာဆီ ပို့ပေးတာ။ Cloudflare edge က ဒီနည်းကို သုံးတယ် — domain ရဲ့ IP က တစ်ခုတည်း ထင်ရပေမယ့် တကယ်က ကမ္ဘာအနှံ့ server တွေက ဖြေနေတာ။ နေရာတစ်ခု ကျရင် routing က တခြားနေရာဆီ အလိုလို ရွှေ့သွားတယ်။ အခုအဆင့်မှာ အသေးစိတ် မလိုဘူး၊ CDN က ဘာကြောင့် မြန်ပြီး ခံနိုင်ရည် ရှိလဲ ဆိုတဲ့ အဖြေရဲ့ အစိတ်အပိုင်း ဆိုတာ သိထားပါ။",
-        "လက်တွေ့ ရွေးချယ်မှု — server နှစ်လုံး တစ်နေရာတည်းမှာ ဆိုရင် LB သုံးပါ (health check နဲ့ မြန်တဲ့ failover)။ Region နှစ်ခု ခွဲထားရင် DNS-based (geo/health-check) နဲ့ region ရွေးပြီး region အတွင်းမှာ LB သုံးပါ။ VPN လိုမျိုး client က subscription link ကနေ server စာရင်း ယူတဲ့ စနစ်မှာ client-side failover (app က server တစ်ခု မရရင် နောက်တစ်ခု စမ်းတာ) ကလည်း အရေးကြီးတယ်။ နည်းလမ်းတိုင်းရဲ့ failover အချိန်ကို သိထားပါ — စက္ကန့်၊ မိနစ်၊ နာရီ ကွာတယ်။"
-      ],
-      "realLife": "Real life case — server IP ပြောင်းပြီး DNS update လုပ်လိုက်တယ်၊ ဒါပေမယ့် user တချို့က နာရီပိုင်းကြာအောင် server အဟောင်းဆီ သွားနေတုန်းပဲ။ အကြောင်းက DNS TTL ကို 86400 (တစ်ရက်) ထားထားပြီး ISP resolver တွေက အဖြေအဟောင်းကို သိမ်းထားတာ။ သင်ခန်းစာ — IP ပြောင်းဖို့ စီစဉ်ထားရင် ရက်အနည်းငယ် ကြိုပြီး TTL ကို တိုအောင် (300 စက္ကန့်) လျှော့ထားပါ၊ ပြောင်းပြီးမှ ပြန်တိုးပါ။ ဒါက DNS ပြောင်းလဲမှုတိုင်းရဲ့ စံ လုပ်ငန်းစဉ်ပဲ။",
-      "commands": [
-        {
-          "cmd": "dig example.com",
-          "explain": "Domain ရဲ့ DNS အဖြေ အပြည့်အစုံ ကြည့်တယ် — TTL နံပါတ် ပါတယ်။ Expected output: ANSWER SECTION မှာ domain TTL IN A IP ကြောင်း။ Common failure: အဖြေ မရှိရင် domain/record မရှိတာ ဒါမှမဟုတ် DNS ပြဿနာ။ TTL က ဘယ်လောက် ကျန်သေးလဲ ဆိုတာ ဒီနံပါတ်က ပြတယ်။",
-          "parts": [
-            {
-              "text": "dig",
-              "label": "DNS မေးတဲ့ tool"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short example.com @8.8.8.8",
-          "explain": "Google DNS (8.8.8.8) ကို တိုက်ရိုက် မေးပြီး ကိုယ့် ISP cache နဲ့ မတူလား နှိုင်းကြည့်တယ်။ Expected output: IP စာရင်း။ Common failure: network က DNS port ပိတ်ထားရင် timeout ဖြစ်မယ်။ DNS ပြောင်းပြီးရင် resolver အမျိုးမျိုးကနေ စစ်တာ အလေ့အကျင့်ကောင်းပဲ။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "အဖြေပဲ တိုတိုပြပါ"
-            },
-            {
-              "text": "@8.8.8.8",
-              "label": "Google DNS server ကို မေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "getent hosts example.com",
-          "explain": "OS က domain ကို ဘယ် IP လို့ မြင်နေလဲ စစ်တယ် — /etc/hosts နဲ့ DNS cache အပါအဝင်။ Expected output: IP နဲ့ domain ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် OS က resolve မလုပ်နိုင်တာ။ dig နဲ့ getent အဖြေ မတူရင် local cache/hosts file ကြောင့် ဖြစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "getent hosts",
-              "label": "OS ရဲ့ name resolution စစ်ပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "nslookup example.com",
-          "explain": "Domain ရဲ့ DNS အဖြေကို dig မရှိတဲ့နေရာမှာ စစ်တယ်။ Expected output: server နဲ့ address ကြောင်းတွေ။ Common failure: NXDOMAIN ဆိုရင် domain/record မရှိတာ။ dig က ပိုအသေးစိတ် ပြတယ်။",
-          "parts": [
-            {
-              "text": "nslookup",
-              "label": "DNS မေးတဲ့ tool"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "DNS failover က ဘာကြောင့် မိနစ်ပိုင်း ကြာတတ်တာလဲ?",
-          "options": [
-            "DNS server နှေးလို့",
-            "Client/ISP တွေက DNS အဖြေကို TTL အထိ cache သိမ်းထားလို့ IP အဟောင်းဆီ ဆက်သွားနေတယ်",
-            "IP ပြောင်းလို့မရလို့",
-            "Browser က DNS မသုံးလို့"
-          ],
-          "answer": 1,
-          "explain": "TTL တိုတို ထားရင် မြန်ပေမယ့် resolver တချို့က လျစ်လျူရှုတတ်တယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "DNS record ပြောင်းဖို့ စီစဉ်ထားရင် ကြိုလုပ်သင့်တာက?",
-          "options": [
-            "TTL ကို ရက်အနည်းငယ် ကြိုပြီး တိုအောင် လျှော့ထား",
-            "TTL ကို တိုးထား",
-            "Domain ဖျက်ထား",
-            "Server ရပ်ထား"
-          ],
-          "answer": 0,
-          "explain": "TTL တိုနေမှ ပြောင်းလဲမှုက မြန်မြန် ပျံ့တယ်။ ပြီးမှ ပြန်တိုးပါ။"
-        }
-      ]
+     "cmd": "uptime && systemctl --failed --no-pager",
+     "explain": "Lab server ရဲ့ run နေတဲ့အချိန်နဲ့ fail ဖြစ်နေတဲ့ service တွေ စစ်တယ်။ Expected output: load average ကြောင်းနဲ့ failed unit စာရင်း (မရှိရင် 0 loaded units listed)။ Common failure: failed service ရှိရင် journalctl နဲ့ log ကြည့်ပါ။ Production မှာလည်း ဖတ်ရုံပဲ စစ်ပါ၊ ဘာမှ မပြင်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "run နေတဲ့အချိန် + load ပြပါ",
+       "text": "uptime"
+      },
+      {
+       "label": "fail ဖြစ်နေတဲ့ service တွေ ပြပါ",
+       "text": "systemctl --failed"
+      }
+     ]
     },
     {
-      "id": "m4-db-replication",
-      "title": "Module 4 — DB Replication: Primary, Replica and Lag",
-      "theory": [
-        "**Database replication** ဆိုတာ database တစ်ခုရဲ့ data ကို နောက်တစ်လုံးဆီ အဆက်မပြတ် ကူးပေးနေတာပဲ။ အဓိက ပုံစံက **primary-replica** (အရင်က master-slave လို့ ခေါ်တယ်) — **primary** က write (ရေးတာ) အားလုံး လက်ခံတယ်၊ **replica** တွေက primary ရဲ့ ပြောင်းလဲမှုတွေကို ကူးယူပြီး read (ဖတ်တာ) တွေ ဖြေပေးတယ်။ App က write ကို primary ဆီ၊ read ကို replica ဆီ ပို့ရင် primary ရဲ့ ဝန် လျော့သွားတယ် — website အများစုက read များပြီး write နည်းလို့ ဒါက အလုပ်ဖြစ်တယ်။",
-        "အလုပ်လုပ်ပုံ အတွင်းပိုင်း — primary မှာ data ပြောင်းတိုင်း **write-ahead log (WAL)/binlog** ဆိုတဲ့ မှတ်တမ်းထဲ အရင် ရေးတယ်။ Replica က အဲဒီ log ကို ဆက်တိုက် ဖတ်ပြီး ကိုယ့်ဆီမှာ အစဉ်လိုက် ပြန်လုပ်တယ် (replay)။ ဒါကြောင့် replica က primary ရဲ့ နောက်ကို အမြဲ လိုက်နေပြီး ခဏတာ နောက်ကျနေနိုင်တယ် — ဒါကို **replication lag** လို့ ခေါ်တယ်။ ပုံမှန်အားဖြင့် millisecond/စက္ကန့်ပိုင်း ပဲ ဖြစ်ပေမယ့် primary အလုပ်များရင် lag က မိနစ်ပိုင်း ဖြစ်သွားနိုင်တယ်။",
-        "Lag ကြောင့် ဖြစ်တဲ့ ပြဿနာ — user က profile ပြင်လိုက်တယ် (write က primary ဆီ)၊ ချက်ချင်း page refresh လုပ်တော့ read က replica ဆီ ရောက်ပြီး အဟောင်း မြင်ရတယ် (replica က မကူးရသေးဘူး)။ ဒါကို **read-your-writes** ပြဿနာ လို့ ခေါ်တယ်။ ဖြေရှင်းနည်းတွေက — ကိုယ် ရေးပြီးခါစ data ကို primary ကနေ ဖတ်တာ၊ lag ကို စောင့်ကြည့်ပြီး lag များရင် replica ကို rotation က ဖယ်တာ၊ ဒါမှမဟုတ် user ကို \"ခဏစောင့်ပါ\" လို့ design လုပ်တာ။ ဒါက eventual consistency ရဲ့ လက်တွေ့ ပုံစံပဲ — data က နောက်ဆုံးမှာ တူညီသွားမယ်၊ ချက်ချင်း မဟုတ်ဘူး။",
-        "**Synchronous vs asynchronous replication** — async က primary က replica ကို မစောင့်ဘဲ write အောင်မြင်တယ်လို့ တန်းဖြေတယ် (မြန်တယ်၊ ဒါပေမယ့် primary ကျသွားရင် replica ဆီ မရောက်သေးတဲ့ write တွေ ပျောက်နိုင်တယ်)။ Sync က replica က လက်ခံပြီးမှ အောင်မြင်တယ်လို့ ဖြေတယ် (data မပျောက်ဘူး၊ ဒါပေမယ့် နှေးပြီး replica ကျရင် write ပါ ရပ်သွားနိုင်တယ်)။ အများစုက async ကို သုံးပြီး lag ကို စောင့်ကြည့်တယ်။ ပိုက်ဆံနဲ့ ဆိုင်တဲ့ data ဆိုရင် sync ဒါမှမဟုတ် အနည်းဆုံး semi-sync ကို စဉ်းစားရတယ်။",
-        "Replica က backup **မဟုတ်ဘူး** ဆိုတာ အရေးကြီးတယ်။ Primary မှာ data ကို မှားဖျက်လိုက်ရင် (DELETE မှားရိုက်မိတာ) အဲဒီ ဖျက်မှုက replica ဆီ ချက်ချင်း ကူးသွားတယ် — replica ကလည်း ပျက်သွားတယ်။ Backup က အချိန်တစ်ခုက data ကို သီးခြား သိမ်းထားပြီး ပြန်ယူလို့ရတာ၊ replication က လက်ရှိ data ကို ကူးထားတာ။ နှစ်ခုလုံး လိုတယ် — replication က HA/scale အတွက်၊ backup က အမှား/ပျက်စီးမှုက ပြန်ထူထောင်ဖို့။ ဒီ ကွာခြားချက်ကို exam မှာရော အလုပ်မှာရော မရောပါနဲ့။"
-      ],
-      "realLife": "Real life case — website က read များလာလို့ replica တစ်လုံး ထပ်ထည့်ပြီး read တွေကို replica ဆီ ပို့လိုက်တယ်။ Primary load ကျသွားတယ်။ ဒါပေမယ့် user တွေက \"post တင်ပြီးရင် ချက်ချင်း မပေါ်ဘူး\" လို့ complaint လာတယ် — replication lag ကြောင့် replica က နောက်ကျနေတာ။ ပြင်နည်းက post တင်ပြီးခါစ user ရဲ့ read ကို ခဏ primary ကနေ ဖတ်ခိုင်းတာနဲ့ lag monitoring ထည့်တာပဲ။ နောက်တစ်မျိုး — admin က primary မှာ table မှားဖျက်မိတော့ replica မှာပါ ပျောက်သွားပြီး backup ကနေပဲ ပြန်ယူရတယ်။ Replication ≠ backup ဆိုတဲ့ သင်ခန်းစာ။",
-      "commands": [
-        {
-          "cmd": "psql \"host=127.0.0.1 dbname=app user=readonly\" -c \"SELECT pg_is_in_recovery();\"",
-          "explain": "PostgreSQL က primary လား replica (recovery mode) လား စစ်တဲ့ ဥပမာ command။ Expected output: f (false = primary) ဒါမှမဟုတ် t (true = replica)။ Common failure: psql မရှိရင်/ချိတ်မရရင် ဒါက ဥပမာ command ပဲ — ကိုယ့် DB အမျိုးအစားအလိုက် command ကွဲတယ်။ Password ကို command ထဲ မထည့်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "psql",
-              "label": "PostgreSQL client"
-            },
-            {
-              "text": "-c \"SELECT ...\"",
-              "label": "SQL တစ်ခု run ပါ"
-            },
-            {
-              "text": "pg_is_in_recovery()",
-              "label": "replica ဟုတ်/မဟုတ် စစ်တဲ့ function"
-            }
-          ]
-        },
-        {
-          "cmd": "redis-cli INFO replication | head -10",
-          "explain": "Redis replication အခြေအနေ ကြည့်တယ် (lab Redis မှာ) — role:master/slave၊ connected replicas ပြတယ်။ Expected output: role ကြောင်းနဲ့ replica အရေအတွက်။ Common failure: Redis မ run ရင် connection error — Week 19 lab အတိုင်း အရင် စ ပါ။ DB replication သဘောတရားကို Redis နဲ့ အလွယ်တကူ စမ်းမြင်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "redis-cli INFO",
-              "label": "Redis အချက်အလက် ပြပါ"
-            },
-            {
-              "text": "replication",
-              "label": "replication အပိုင်းပဲ"
-            },
-            {
-              "text": "| head -10",
-              "label": "အပေါ်ဆုံး ၁၀ ကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "ls -lh ~/backups/ 2>/dev/null || echo \"no backup folder found\"",
-          "explain": "Backup folder ရှိလား၊ နောက်ဆုံး backup က ဘယ်တုန်းကလဲ စစ်တယ်။ Expected output: backup file စာရင်း ဒါမှမဟုတ် မတွေ့တဲ့ စာသား။ Common failure: folder မရှိရင် backup စနစ် မရှိသေးတာ — replication ရှိလည်း backup သီးခြား လိုတယ် ဆိုတာ သတိရပါ။",
-          "parts": [
-            {
-              "text": "ls -lh",
-              "label": "file စာရင်း အရွယ်အစားနဲ့ ပြပါ"
-            },
-            {
-              "text": "~/backups/",
-              "label": "backup folder (ဥပမာ path)"
-            }
-          ]
-        },
-        {
-          "cmd": "pg_isready -h 127.0.0.1 -p 5432",
-          "explain": "PostgreSQL database က connection လက်ခံနေလား စစ်တဲ့ ဥပမာ command။ Expected output: accepting connections။ Common failure: no response ဆိုရင် DB မ run တာ ဒါမှမဟုတ် port ပိတ်နေတာ။ Health check script တွေက ဒီလိုမျိုး စစ်တယ်။",
-          "parts": [
-            {
-              "text": "pg_isready",
-              "label": "PostgreSQL အသင့်ဖြစ်လား စစ်ပါ"
-            },
-            {
-              "text": "-h 127.0.0.1 -p 5432",
-              "label": "host နဲ့ port"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Primary-replica ပုံစံမှာ write နဲ့ read ကို ဘယ်လို ခွဲလဲ?",
-          "options": [
-            "Write ကို replica၊ read ကို primary",
-            "Write အားလုံး primary ဆီ၊ read ကို replica တွေဆီ ခွဲပို့တယ်",
-            "နှစ်ခုလုံး နှစ်နေရာလုံး",
-            "Read ကို DNS ဆီ"
-          ],
-          "answer": 1,
-          "explain": "Read များတဲ့ website မှာ primary ဝန် လျော့တယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Replication lag ကြောင့် ဖြစ်နိုင်တဲ့ ပြဿနာက?",
-          "options": [
-            "Server မြန်လာတယ်",
-            "ကိုယ် ရေးပြီးခါစ data ကို replica ကနေ ဖတ်ရင် အဟောင်း မြင်ရတယ် (read-your-writes)",
-            "Backup ပျောက်တယ်",
-            "DNS နှေးတယ်"
-          ],
-          "answer": 1,
-          "explain": "Replica က primary နောက် လိုက်နေရလို့ ခဏ နောက်ကျနေနိုင်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: SPOF Audit of Your Own System",
-      "theory": [
-        "ဒီ lab က စာရွက်ပေါ်က လေ့ကျင့်ခန်းပဲ — **production ကို ဘာမှ မပြင်ပါနဲ့၊ ဖတ်ရုံ စစ်ဆေးရုံပဲ** လုပ်ပါ။ Prerequisite က ကိုယ့် VPN စနစ်ရဲ့ အစိတ်အပိုင်းတွေကို သိထားဖို့ပဲ — domain/DNS၊ subscription frontend၊ subscription service၊ VPN server တွေ၊ database/key စာရင်း၊ Cloudflare၊ VPS provider။ မသိတဲ့ အပိုင်းရှိရင် \"မသိ\" လို့ ရေးထားပါ — အဲဒါကိုယ်တိုင်က အန္တရာယ် တစ်ခုပဲ။",
-        "အဆင့် ၁ — **မြေပုံဆွဲပါ**။ User ကနေ စပြီး လမ်းကြောင်းအတိုင်း အစိတ်အပိုင်းတွေ စာရင်းချပါ။ ဥပမာ — user app → subscription link (frontend) → subscription service (VPS) → key database/file → VPN server (Singapore/Japan) → internet။ အစိတ်အပိုင်းတိုင်းအတွက် ဘယ်မှာ run နေလဲ၊ ဘယ်သူက ထိန်းလဲ ရေးပါ။",
-        "အဆင့် ၂ — **SPOF မေးခွန်း မေးပါ**။ အစိတ်အပိုင်းတိုင်းအတွက် \"ဒါ ကျသွားရင် user က ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ၊ ဘယ်လို သိမလဲ (monitoring ရှိလား)၊ ဘယ်လို ပြန်ထူမလဲ\" လို့ ဖြေပါ။ အဖြေက \"user အကုန် ချိတ်မရ\" ဆိုရင် အနီ၊ \"user တချို့ ထိခိုက်\" ဆိုရင် အဝါ၊ \"ဘာမှ မဖြစ်\" ဆိုရင် အစိမ်း လို့ အမှတ်ပေးပါ။ DNS TTL၊ backup/restore စမ်းထားလား၊ password က လူတစ်ယောက်တည်း သိလား ဆိုတာတွေပါ ထည့်စစ်ပါ။",
-        "အဆင့် ၃ — **ပြင်ဆင်ချက် ရေးပါ**။ အနီ အဆင့်တွေအတွက် ပြင်နည်း၊ ကုန်ကျစရိတ်၊ ဦးစားပေး အစဉ် ရေးပါ။ ဥပမာ — subscription service ကို ဒုတိယနေရာမှာ အရန် ထားတာ၊ key database ကို backup အလိုအလျောက် လုပ်ပြီး restore စမ်းတာ၊ uptime monitoring နဲ့ alert ထားတာ၊ DNS TTL လျှော့ထားတာ။ အကုန်လုံး တစ်ခါတည်း မပြင်ပါနဲ့ — အန္တရာယ် အကြီးဆုံး + ကုန်ကျစရိတ် အနည်းဆုံး ကနေ စပါ။",
-        "အဆင့် ၄ — **မှတ်တမ်းတင်ပါ**။ Audit ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit လုပ်ပါ — ဒါပေမယ့် **တကယ့် IP/domain/secret တွေ မထည့်ပါနဲ့**၊ sanitized ဥပမာ (example.com၊ 203.0.113.10) ပဲ သုံးပါ။ Repo က private ဖြစ်ပေမယ့် အလေ့အကျင့်ကောင်းအဖြစ် secret ကို repo ထဲ လုံးဝ မထည့်ပါနဲ့။ ဒီ audit ကို သုံးလတစ်ခါ ပြန်လုပ်ပါ — စနစ် ပြောင်းတိုင်း SPOF အသစ်တွေ ပေါ်လာတတ်တယ်။"
-      ],
-      "realLife": "Real life case — exam case က \"production server တစ်လုံးတည်း ကျသွားရင် user တွေ ဘာဖြစ်မလဲ\" ဆိုတဲ့ မေးခွန်းပဲ။ ဒီ lab က အဲဒီမေးခွန်းကို ကိုယ့်စနစ်အမှန်နဲ့ ဖြေကြည့်တာပဲ။ Server နှစ်လုံး ရှိတာက အစပဲ — subscription service၊ DNS၊ key data၊ monitoring၊ backup restore အထိ စစ်မှ တကယ့် HA ပုံ ပေါ်လာတယ်။ ဒီစာရင်းက နောက် အပတ်တွေ (cloud/Kubernetes) မှာ design လုပ်တဲ့အခါ အခြေခံ ဖြစ်လာမယ်။",
-      "commands": [
-        {
-          "cmd": "dig +short example.com && dig example.com | grep -A2 \"ANSWER SECTION\"",
-          "explain": "ကိုယ့် domain (ဥပမာ example.com နေရာမှာ ကိုယ့် domain အစစ် သုံးပါ၊ မှတ်တမ်းထဲတော့ sanitized ရေးပါ) ရဲ့ IP နဲ့ TTL စစ်တယ်။ Expected output: IP စာရင်းနဲ့ TTL နံပါတ်။ Common failure: TTL က 86400 လို ရှည်နေရင် DNS ပြောင်းရင် တစ်ရက် ကြာနိုင်တယ် — audit ထဲ မှတ်ထားပါ။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "IP စာရင်း တိုတိုပြပါ"
-            },
-            {
-              "text": "dig ... | grep -A2",
-              "label": "ANSWER SECTION ကို TTL နဲ့ ကြည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://example.com/",
-          "explain": "Subscription frontend/site က တုံ့ပြန်လား စစ်တယ် (ဖတ်ရုံပဲ)။ Expected output: 200။ Common failure: 000/5xx ဆိုရင် တစ်ခုခု ပြဿနာ — audit ထဲ မှတ်ပြီး monitoring လိုလား စဉ်းစားပါ။ Production ကို load test မလုပ်ပါနဲ့၊ တစ်ခါ တောင်းရုံပဲ။",
-          "parts": [
-            {
-              "text": "curl -s -o /dev/null",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "-w \"%{http_code}\"",
-              "label": "status code ပဲ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ls -lt ~/backups/ 2>/dev/null | head -5 || echo \"no backups found - audit finding\"",
-          "explain": "Backup နောက်ဆုံး ဘယ်တုန်းက လုပ်ထားလဲ စစ်တယ်။ Expected output: ရက်စွဲအလိုက် file စာရင်း။ Common failure: backup မတွေ့ရင် အဲဒါက audit ရဲ့ အနီအဆင့် တွေ့ရှိချက်ပဲ — backup + restore စမ်းဖို့ စီစဉ်ပါ။",
-          "parts": [
-            {
-              "text": "ls -lt",
-              "label": "အသစ်ဆုံးကနေ စီပြီး ပြပါ"
-            },
-            {
-              "text": "~/backups/",
-              "label": "backup folder (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "git -C ~/linux-notes status --short",
-          "explain": "Audit မှတ်တမ်း ရေးပြီးရင် linux-notes repo အခြေအနေ စစ်တယ်။ Expected output: ပြောင်းထားတဲ့ file စာရင်း။ Common failure: repo path မတူရင် ကိုယ့် path နဲ့ အစားထိုးပါ။ Commit မလုပ်ခင် secret/IP အစစ် ပါမပါ အရင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "git -C ~/linux-notes",
-              "label": "အဲဒီ repo မှာ git run ပါ"
-            },
-            {
-              "text": "status --short",
-              "label": "ပြောင်းထားတာ တိုတိုပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "tar -tzf ~/backups/backup.tar.gz | head",
-          "explain": "Backup file ထဲမှာ ဘာတွေ ပါလဲ မဖွင့်ဘဲ စာရင်းကြည့်တယ် — backup အလုပ်လုပ်လား စစ်တဲ့ အဆင့်တစ်ခု။ Expected output: file နာမည်စာရင်း အစပိုင်း။ Common failure: file မရှိရင်/ပျက်နေရင် error ပြမယ် — အဲဒါက audit တွေ့ရှိချက်ပဲ။ Path က ဥပမာ။",
-          "parts": [
-            {
-              "text": "tar -tzf",
-              "label": "archive အကြောင်းအရာ စာရင်းပြ"
-            },
-            {
-              "text": "~/backups/backup.tar.gz",
-              "label": "backup file (ဥပမာ path)"
-            },
-            {
-              "text": "| head",
-              "label": "အစပိုင်းပဲ ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "SPOF audit ရဲ့ အဓိက မေးခွန်းက?",
-          "options": [
-            "Server ဘယ်လောက် မြန်လဲ",
-            "အစိတ်အပိုင်းတိုင်းအတွက် — ဒါ ကျသွားရင် user က ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ",
-            "ဘယ် provider က အကောင်းဆုံးလဲ",
-            "Code က ဘယ်နှစ် ကြောင်း ရှိလဲ"
-          ],
-          "answer": 1,
-          "explain": "User လမ်းကြောင်းအတိုင်း လိုက်ပြီး အဆင့်တိုင်း မေးပါ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Audit မှတ်တမ်းထဲ ဘာတွေ မထည့်ရဘူးလဲ?",
-          "options": [
-            "SPOF စာရင်း",
-            "တကယ့် IP/domain/secret တွေ — sanitized ဥပမာပဲ သုံးရမယ်",
-            "ပြင်ဆင်ချက် အစီအစဉ်",
-            "ဦးစားပေး အစဉ်"
-          ],
-          "answer": 1,
-          "explain": "Repo private ဖြစ်ပေမယ့် secret ကို repo ထဲ လုံးဝ မထည့်ပါနဲ့။"
-        }
-      ]
+     "cmd": "curl -sI https://example.com/ | head -1",
+     "explain": "Site က တုံ့ပြန်လား status line ပဲ စစ်တယ် (example.com က ဥပမာ) — uptime monitoring က ဒီလိုပဲ အချိန်မှန် စစ်နေတာ။ Expected output: HTTP/2 200 လို ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် DNS/network/server ပြဿနာ — dig နဲ့ ထပ်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ တိတ်တိတ်လေး တောင်း",
+       "text": "curl -sI"
+      },
+      {
+       "label": "status line ပဲ ပြ",
+       "text": "| head -1"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-single-point-of-failure",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Domain ရဲ့ IP စာရင်း တိုတိုစစ်တဲ့ command",
-      "expected": "dig +short example.com",
-      "hint": "dig +short + domain"
+     "answer": 1,
+     "explain": "SPOF ရှာရင် 'ဒါ ကျရင် ဘာဖြစ်မလဲ' လို့ အစိတ်အပိုင်းတိုင်းကို မေးရတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "App နှစ်လုံး ရှိပြီးသားမို့ ပြဿနာက database ပဲ။ app တစ်လုံးတည်း ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "App များပေမယ့် database တစ်ခုတည်းက စနစ်တစ်ခုလုံးကို ကျစေတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Weight က traffic အချိုးမို့ ကျတဲ့ အကြောင်းရင်း မဟုတ်ဘူး။ load မညီတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "CDN က static content အတွက်မို့ database ကျတာနဲ့ မဆိုင်ဘူး။ static file နှေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "App တတိယတစ်လုံး မရှိတာက SPOF ဖြစ်တယ်",
+      "Database က SPOF ဖြစ်တယ်၊ တစ်ခုတည်းပဲ ရှိလို့",
+      "LB weight မညီတာက SPOF ဖြစ်တယ်",
+      "CDN မရှိတာက SPOF ဖြစ်တယ်"
+     ],
+     "question": "App server နှစ်လုံး၊ LB တစ်လုံး၊ database တစ်လုံး ရှိတယ်။ Database ကျသွားတော့ site တစ်ခုလုံး ကျသွားတယ်။ SPOF က ဘယ်ဟာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Site status code ပဲ စစ်တဲ့ curl command",
-      "expected": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://example.com/",
-      "hint": "-w %{http_code}"
+     "answer": 2,
+     "explain": "Availability ကိန်းဂဏန်းက downtime ဘတ်ဂျက်ကို ဆိုလိုတယ်။ 9 တစ်လုံး တိုးတိုင်း ခက်လာတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "အဲဒါက 99% အဆင့်မို့ 99.9% ထက် ပိုများတယ်။ 99% availability ကတိပေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "တစ်ရက်က 97% ခန့်ပဲ ရှိလို့ ကတိနဲ့ မကိုက်ဘူး။ availability ကတိ မရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "99.9% ဆိုတာ တစ်လမှာ ၄၃ မိနစ်ခန့် ကျလို့ရတဲ့ သဘောပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "100% က လက်တွေ့မှာ မဖြစ်နိုင်လို့ ကိန်းဂဏန်းနဲ့ ကတိပေးတယ်။ သီအိုရီ ဆွေးနွေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "တစ်လကို ၇ နာရီခန့် ခွင့်ပြုထားတယ်",
+      "တစ်လကို တစ်ရက် ခွင့်ပြုထားတယ်",
+      "တစ်လကို ၄၃ မိနစ်ခန့် ပဲ ခွင့်ပြုထားတယ်",
+      "Downtime လုံးဝ ခွင့်မပြုထားဘူး"
+     ],
+     "question": "Service က 99.9% availability ကတိပေးထားတယ်။ တစ်လကို downtime ဘယ်လောက် ခွင့်ပြုထားသလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Fail ဖြစ်နေတဲ့ systemd service တွေ စစ်တဲ့ command",
-      "expected": "systemctl --failed --no-pager",
-      "hint": "systemctl --failed"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Redis replication အခြေအနေ ကြည့်တဲ့ command",
-      "expected": "redis-cli INFO replication | head -10",
-      "hint": "INFO replication"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Health endpoint စစ်ပြီး exit code ကြည့်တဲ့ command",
-      "expected": "curl -s http://127.0.0.1:8001/health; echo \"exit=$?\"",
-      "hint": "$? က exit code"
-    },
-    {
-      "id": "tp6",
-      "prompt": "OS က domain ကို ဘယ် IP မြင်လဲ စစ်တဲ့ command",
-      "expected": "getent hosts example.com",
-      "hint": "getent hosts + domain"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Backup folder ကို အသစ်ဆုံးကနေ စီကြည့်တဲ့ command",
-      "expected": "ls -lt ~/backups/ | head -5",
-      "hint": "ls -lt"
+     "answer": 3,
+     "explain": "Backup က restore စမ်းပြီးမှ တန်ဖိုး ရှိတယ်။ Recovery ကို စမ်းထားတာက HA ရဲ့ အစိတ်အပိုင်းပဲ။",
+     "id": "m1q3",
+     "optionExplains": [
+      "ခဏခဏ လုပ်လည်း restore မရရင် အသုံးမဝင်ဘူး။ data ဆုံးရှုံးမှု လျှော့ချင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Replica က data ပျက်တာကိုပါ ကူးသွားလို့ backup အစား မရဘူး။ read ဝန် ခွဲချင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Monitoring က ကျတာကို သိစေပေမယ့် restore ကြာချိန်ကို မတိုင်းဘူး။ ကျတာ မသိလိုက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "မစမ်းထားတဲ့ backup က တကယ် အလုပ်လုပ်မလား မသေချာဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Backup ကို ပိုခဏခဏ လုပ်ရမယ်",
+      "Replica ထပ်ထည့်ရင် backup မလိုတော့ဘူး",
+      "Monitoring ထည့်ရင် ပြန်ထူထောင်ချိန် သိရမယ်",
+      "Restore စမ်းပြီး RTO တိုင်းထားရမယ်"
+     ],
+     "question": "နေ့တိုင်း backup လုပ်ထားပေမယ့် restore ကို တစ်ခါမှ မစမ်းဖူးဘူး။ Server ကျသွားရင် ပြန်ထူထောင်ဖို့ ဘယ်လောက် ကြာမလဲ မသိဘူး။ ဘာလုပ်သင့်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — VPN server တစ်လုံးတည်းနဲ့ run နေတုန်းက server ကျသွားရင် user အကုန် ချိတ်မရတော့ဘူး။ Japan နဲ့ Singapore server နှစ်လုံး ထားပြီး subscription link က အလိုလို update ဖြစ်တဲ့ ပုံစံ လုပ်လိုက်တော့ တစ်လုံး ရပ်လိုက်လည်း user တွေက နောက်တစ်လုံးဆီ ရွှေ့သွားတယ် — ဒါက လက်တွေ့ HA ပဲ။ ဒါပေမယ့် subscription service ကိုယ်တိုင်က တစ်နေရာတည်းမှာ ရှိရင် အဲဒါက SPOF အသစ် ဖြစ်နေသေးတယ်။ Lab မှာ ကိုယ့်စနစ်ကို ဒီမျက်လုံးနဲ့ အပြည့်အစုံ စစ်မယ်။",
+   "theory": [
+    "**Single Point of Failure (SPOF)** ဆိုတာ စနစ်ထဲမှာ တစ်ခုတည်းရှိပြီး အဲဒါ ကျသွားရင် တစ်စနစ်လုံး ကျသွားတဲ့ နေရာပဲ။ ဥပမာ — app server နှစ်လုံး ရှိပေမယ့် database က တစ်လုံးတည်း ဆိုရင် database က SPOF ပဲ။ Load balancer တစ်လုံးတည်း ဆိုရင် LB ကိုယ်တိုင်က SPOF ပဲ။ Server တွေ အများကြီး ရှိပေမယ့် အကုန်လုံးက data center တစ်ခုတည်း၊ power တစ်ခုတည်း၊ network တစ်ခုတည်း ဆိုရင်လည်း SPOF ရှိနေသေးတယ်။ HA design ဆိုတာ ဒီနေရာတွေကို တစ်ခုချင်း ရှာပြီး အရန် ထားတာပဲ။",
+    "SPOF ရှာနည်း က **\"ဒါ ကျသွားရင် ဘာဖြစ်မလဲ\"** ဆိုတဲ့ မေးခွန်းကို အစိတ်အပိုင်းတိုင်းအတွက် မေးတာပဲ။ User ကနေ စပြီး လမ်းကြောင်းအတိုင်း လိုက်ပါ — DNS → CDN/LB → app server → Redis/session → database → file storage → network/power။ အဆင့်တိုင်းမှာ \"ဒါ တစ်ခုတည်းလား၊ ကျရင် user က ဘာမြင်ရမလဲ၊ ဘယ်လောက်ကြာမလဲ\" လို့ မေးပါ။ အဖြေက \"အကုန် ကျမယ်\" ဆိုရင် အဲဒါ SPOF ပဲ။ ဒီနည်းက စာရွက်ပေါ်မှာ လုပ်လို့ရပြီး lab ရဲ့ အဓိက လေ့ကျင့်ခန်းပဲ။",
+    "**Availability နံပါတ်တွေ** — \"99.9% uptime\" ဆိုတာ တစ်နှစ်မှာ ကျခွင့် ၈.၇ နာရီ လောက် ရှိတယ် ဆိုတဲ့ အဓိပ္ပာယ်။ 99% ဆိုရင် တစ်နှစ်မှာ ၃.၆၅ ရက် ကျခွင့် ရှိတယ်။ 99.99% (four nines) ဆိုရင် တစ်နှစ်မှာ ၅၂ မိနစ်ပဲ။ Nines တစ်လုံး တိုးတိုင်း ကုန်ကျစရိတ်က အများကြီး တက်တယ် — အရန် server၊ အရန် data center၊ အလိုအလျောက် failover၊ 24/7 စောင့်ကြည့်မှု လိုလာတယ်။ မေးရမှာက \"ငါ့ user တွေအတွက် ဘယ်လောက် uptime က တကယ် လိုတာလဲ၊ ဘယ်လောက် ပေးနိုင်လဲ\" ဆိုတာပဲ။ VPN service အတွက် server တစ်လုံး ကျရင် user တွေ ချိတ်မရတာ ဖြစ်လို့ အရန်ထားတာ တန်ဖိုးရှိတယ်။",
+    "SPOF က hardware တင် မဟုတ်ဘူး — **လူနဲ့ လုပ်ငန်းစဉ်** လည်း SPOF ဖြစ်နိုင်တယ်။ Password ကို လူတစ်ယောက်တည်းက သိတာ၊ backup ကို ဘယ်သူမှ စမ်းမထားတာ၊ deploy လုပ်နည်းကို မှတ်တမ်း မရှိတာ — ဒါတွေလည်း စနစ် ကျစေတယ်။ Backup ရှိပေမယ့် restore စမ်းမထားရင် backup မရှိသလိုပဲ။ HA ဆိုတာ server အရန် ထားရုံတင် မဟုတ်ဘဲ **ပြန်ထူထောင်နည်း (recovery) ကို စမ်းထားပြီး ဖြစ်တာ** လည်း ပါတယ်။",
+    "အရေးကြီး သဘောတရား — **redundancy** (အရန် ထားတာ) က SPOF ကို ဖျောက်ပေမယ့် ရှုပ်ထွေးမှု (complexity) တိုးလာတယ်။ အရန် နှစ်ခု ရှိရင် နှစ်ခုလုံး တူညီအောင် ထိန်းရတယ်၊ failover က မှန်မှန် အလုပ်လုပ်လား စမ်းရတယ်၊ နှစ်ခုလုံး တစ်ပြိုင်တည်း ကျတဲ့ အခြေအနေ (ဥပမာ config မှား deploy လုပ်မိတာ) ကိုလည်း စဉ်းစားရတယ်။ ဒါကြောင့် HA ကို အဆင့်လိုက် တည်ဆောက်ရတယ် — အရင် SPOF စာရင်းချ၊ အန္တရာယ် အကြီးဆုံးကနေ စပြင်၊ စမ်းသပ်ပြီးမှ နောက်တစ်ခု။"
+   ],
+   "title": "Module 1 — Single Point of Failure: Find the Weak Link"
+  },
+  {
+   "commands": [
     {
-      "id": "spof-find",
-      "label": "ကိုယ့်စနစ်မှာ SPOF တွေ ရှာတတ်ပြီ (ဒါ ကျရင် ဘာဖြစ်မလဲ မေးတတ်)"
+     "cmd": "curl -s http://127.0.0.1:8001/health; echo \"exit=$?\"",
+     "explain": "Backend instance ရဲ့ health endpoint စစ်ပြီး exit code ကြည့်တယ်။ Expected output: ok နဲ့ exit=0။ Common failure: connection refused ဆိုရင် exit က 7 လို ဖြစ်မယ် — LB က ဒီ server ကို ဖယ်လိုက်သင့်တယ်။ Health check script တွေက ဒီ exit code ကို ကြည့်ပြီး ဆုံးဖြတ်တယ်။",
+     "parts": [
+      {
+       "label": "health endpoint တောင်း",
+       "text": "curl -s .../health"
+      },
+      {
+       "label": "နောက်ဆုံး command ရဲ့ exit code ပြပါ",
+       "text": "echo \"exit=$?\""
+      }
+     ]
     },
     {
-      "id": "availability-numbers",
-      "label": "99.9% / 99.99% uptime ရဲ့ အဓိပ္ပာယ်နဲ့ ကုန်ကျစရိတ် သိပြီ"
+     "cmd": "for i in 1 2 3 4; do curl -s http://127.0.0.1:8080/; done",
+     "explain": "LB ကို လေးခါ တောင်းပြီး အလှည့်ကျ server ပြောင်းလား ကြည့်တယ် (lab nginx LB ရှိရင်)။ Expected output: instance နာမည်/port အလှည့်ကျ ပြောင်းနေတာ။ Common failure: အမြဲ တစ်ခုတည်း ပြန်လာရင် sticky ဖွင့်ထားတာ ဒါမှမဟုတ် backend တစ်ခု ကျပြီး ဖယ်ထားတာ ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "လေးခါ ထပ်လုပ်ပါ",
+       "text": "for i in 1 2 3 4; do ...; done"
+      },
+      {
+       "label": "LB ကို တောင်း",
+       "text": "curl -s http://127.0.0.1:8080/"
+      }
+     ]
     },
     {
-      "id": "failover-steps",
-      "label": "Failover အဆင့် သုံးခု (detection/decision/switching) ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "dns-limits",
-      "label": "DNS balancing ရဲ့ TTL ကန့်သတ်ချက်နဲ့ ကြိုပြင်နည်း သိပြီ"
-    },
-    {
-      "id": "replication-basic",
-      "label": "Primary/replica၊ lag၊ read-your-writes ပြဿနာ ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "replica-not-backup",
-      "label": "Replication နဲ့ backup ကွာခြားချက် သိပြီ"
-    },
-    {
-      "id": "audit-done",
-      "label": "ကိုယ့် VPN စနစ် SPOF audit စာရင်းနဲ့ ပြင်ဆင်ချက် ရေးပြီးပြီ (sanitized)"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Audit ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "grep -rn \"health_check\\|max_fails\\|fail_timeout\" /etc/nginx/ 2>/dev/null || echo \"no health check config found\"",
+     "explain": "nginx LB မှာ passive health check setting ရှိလား စစ်တယ်။ Expected output: config ကြောင်း ဒါမှမဟုတ် မတွေ့တဲ့ စာသား။ Common failure: permission ဆိုရင် sudo သုံးပါ။ nginx free version က passive check (fail ဖြစ်မှ ဖယ်) ပဲ ရတယ်၊ active check က commercial/တခြား LB မှာ ရှိတယ်။",
+     "parts": [
+      {
+       "label": "config folder တစ်ခုလုံး ရှာ",
+       "text": "grep -rn"
+      },
+      {
+       "label": "nginx passive health check setting",
+       "text": "max_fails/fail_timeout"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-failover",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: Production server တစ်လုံးတည်း ကျသွားရင် မင်းရဲ့ user တွေ ဘာဖြစ်မလဲ။ ဘယ်လို ကာကွယ်မလဲ။",
-      "guide": "User လမ်းကြောင်းအတိုင်း အစိတ်အပိုင်းတွေ စဉ်းစားပါ — DNS၊ frontend၊ subscription service၊ key data၊ VPN server။ တစ်ခုချင်း ကျရင် ဘာဖြစ်မလဲ၊ monitoring က ဘယ်လို သိမလဲ၊ failover က အလိုအလျောက်လား လူက လုပ်ရမလား စဉ်းစားပါ။ အရန် server၊ backup/restore စမ်းထားမှု၊ DNS TTL၊ ကုန်ကျစရိတ်နဲ့ ဦးစားပေး အစဉ် စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "Failover က စမ်းသပ်ထားမှ ယုံကြည်ရတယ်။ မစမ်းထားတဲ့ အရန်က အရန်မဟုတ်ဘူး။",
+     "id": "m2q1",
+     "optionExplains": [
+      "အရန် server ရှိရုံနဲ့ မလုံလောက်ဘဲ data တူညီမှ အလုပ်လုပ်မယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "TTL တိုလည်း key မရှိတဲ့ ပြဿနာ ကျန်နေမယ်။ IP ပြောင်းတာ နှေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "အရွယ်ကြီးတာက ကျသွားရင် အရန် ပြဿနာကို မဖြေရှင်းဘူး။ capacity မလောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Server ကျသွားရင် sticky က အလုပ်မလုပ်ဘူး။ session ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Config/data sync နဲ့ စမ်းသပ်မှု လိုတယ်",
+      "DNS TTL ကိုပဲ တိုအောင် လုပ်ရမယ်",
+      "Primary server ကို ပိုကြီးအောင် လုပ်ရမယ်",
+      "Sticky session ဖွင့်ရမယ်"
+     ],
+     "question": "Server နှစ်လုံး ထားပြီး တစ်လုံး ကျရင် နောက်တစ်လုံး ဝင်ယူမယ်လို့ ထင်ထားတယ်။ တကယ် ကျတော့ အရန် server မှာ subscription key အသစ်တွေ မရှိလို့ user တချို့ ချိတ်မရဘူး။ သင်ခန်းစာက?"
     },
     {
-      "id": "exam2",
-      "case": "Case: Database replica ထည့်ပြီးမှ user တွေ ကိုယ် တင်ထားတဲ့ post ကို ချက်ချင်း မမြင်ရဘူးလို့ ပြောတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
-      "guide": "Replication lag ကို စဉ်းစားပါ — write က primary၊ read က replica ဆိုရင် lag အတွင်း အဟောင်း မြင်ရတယ်။ Lag ကို တိုင်းပုံ၊ ကိုယ် ရေးပြီးခါစ read ကို primary က ဖတ်ခိုင်းပုံ၊ lag များရင် replica ဖယ်ပုံ စဉ်းစားပါ။ Eventual consistency ကို user experience နဲ့ ချိန်ညှိပုံ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Split-brain က HA ရဲ့ အန္တရာယ် အကြီးဆုံးတွေထဲက တစ်ခုပဲ။ တစ်ဖက်တည်းပဲ write ရမယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Weight က data ကွဲတာနဲ့ မဆိုင်ဘူး။ load မညီတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Interval တိုလည်း နှစ်ဖက်လုံး write လုပ်နေတာကို မတားဘူး။ failover နှေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "TTL က data ကွဲတာနဲ့ မဆိုင်ဘူး။ IP အဟောင်း သွားနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "နှစ်ဖက်လုံး ကိုယ့်ကိုယ်ကို primary ထင်တာက split-brain ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Round-robin ပြဿနာဖြစ်တယ်၊ weight ညှိရမယ်",
+      "Health check ပြဿနာဖြစ်တယ်၊ interval တိုရမယ်",
+      "DNS TTL ပြဿနာဖြစ်တယ်၊ TTL တိုရမယ်",
+      "Split-brain ဖြစ်တယ်၊ fencing လိုတယ်"
+     ],
+     "question": "Active-active server နှစ်လုံးလုံးက database ကို write လုပ်နေတယ်။ Network ပြတ်သွားတော့ နှစ်ဖက်လုံးက ကိုယ်က primary လို့ ထင်ပြီး data ကွဲသွားတယ်။ ဒါကို ဘာခေါ်ပြီး ဘယ်လို ကာကွယ်ရမလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: Load balancer တစ်လုံးတည်း တင်ထားပြီး backend server သုံးလုံး ရှိတယ်။ ဒါ HA ဖြစ်ပြီလား?",
-      "guide": "LB ကိုယ်တိုင်က SPOF ဖြစ်နေလား စဉ်းစားပါ။ LB အရန် နှစ်လုံး (active-passive + virtual IP) ဒါမှမဟုတ် cloud managed LB သုံးပုံ စဉ်းစားပါ။ Backend တွေ stateless ဖြစ်လား၊ session/file state က ဘယ်မှာလဲ၊ database/Redis က SPOF ဖြစ်နေသေးလား စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Detection အချိန်က downtime ရဲ့ အစိတ်အပိုင်းပဲ။ မြန်မြန် စစ်ရင် false positive ပိုများနိုင်တယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Check interval ရှိလို့ ချက်ချင်း မသိနိုင်ဘူး။ active check က စက္ကန့်တိုင်း စစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "၃၀ စက္ကန့် × ၃ ခါ = ၉၀ စက္ကန့် ကြာမှ ဖယ်ထုတ်မယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Detection အချိန်က backup နဲ့ မဆိုင်ဘူး။ restore လုပ်ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "LB health check က DNS နဲ့ မဆိုင်ဘူး။ DNS failover သုံးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ချက်ချင်း ဖယ်ထုတ်လို့ error မမြင်ရဘူး",
+      "၉၀ စက္ကန့်ခန့် ကြာနိုင်တယ်",
+      "Backup အရွယ်အစားပေါ် မူတည်ပြီး ကြာမယ်",
+      "DNS TTL ကုန်တဲ့အထိ ကြာမယ်"
+     ],
+     "question": "Health check က ၃၀ စက္ကန့်တစ်ခါ စစ်ပြီး ၃ ခါ ဆက်တိုက် fail မှ backend ကို ဖယ်တယ်။ Server ကျသွားရင် user တွေ ဘယ်လောက် ကြာကြာ error မြင်ရနိုင်လဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — server နှစ်လုံး ထားပြီး တစ်လုံး ကျရင် နောက်တစ်လုံးက ဝင်ယူမယ်လို့ ထင်ထားတယ်။ တကယ် ကျတဲ့နေ့မှာ အရန် server က config အဟောင်း ဖြစ်နေပြီး subscription key အသစ်တွေ မရှိလို့ user တချို့ ချိတ်မရဘူး။ Failover က ရှိပေမယ့် sync နဲ့ စမ်းသပ်မှု မရှိခဲ့တာ။ သင်ခန်းစာ — အရန်ထားရုံ မလုံလောက်ဘူး၊ data/config တူညီမှုနဲ့ failover စမ်းသပ်မှုက HA ရဲ့ တစ်ဝက်ပဲ။",
+   "theory": [
+    "**Failover** ဆိုတာ အဓိက (primary/active) ကျသွားရင် အရန် (standby/backup) က အလုပ်ကို ဝင်ယူတာပဲ။ ပုံစံ နှစ်မျိုး ရှိတယ် — **active-passive** (တစ်ခုက အလုပ်လုပ်၊ နောက်တစ်ခုက စောင့်နေ၊ ကျမှ ဝင်ယူ) နဲ့ **active-active** (နှစ်ခုလုံး အလုပ်လုပ်နေပြီး တစ်ခုကျရင် ကျန်တစ်ခုက ဝန်အကုန် ယူ)။ Load balancer နောက်က app server တွေက active-active ပုံစံပဲ။ Database replication က ပုံမှန်အားဖြင့် active-passive (primary တစ်ခု၊ replica က စောင့်နေ) ဖြစ်တတ်တယ်။",
+    "Failover အလုပ်လုပ်ဖို့ အဆင့် သုံးခု လိုတယ် — ၁) **Detection**: ကျသွားတာ သိရမယ် (health check က စက္ကန့်အနည်းငယ်တိုင်း စစ်နေတာ)၊ ၂) **Decision**: အရန်ကို ဝင်ယူခိုင်းဖို့ ဆုံးဖြတ်ရမယ် (အလိုအလျောက် ဒါမှမဟုတ် လူက)၊ ၃) **Switching**: traffic/data ကို အရန်ဆီ လွှဲရမယ် (LB က server ဖယ်တာ၊ DNS ပြောင်းတာ၊ IP ရွှေ့တာ)။ အဆင့်တစ်ခုခု နှေးရင် failover က ကြာမယ်။ Health check က 30 စက္ကန့်တိုင်း စစ်ရင် ကျတာ သိဖို့ အနည်းဆုံး 30 စက္ကန့် ကြာနိုင်တယ် — ဒါက downtime ရဲ့ အစိတ်အပိုင်းပဲ။",
+    "**Health check** က failover ရဲ့ မျက်လုံးပဲ။ LB က backend server တစ်ခုချင်းစီကို အချိန်မှန် တောင်းကြည့်တယ် (ဥပမာ GET /health) — အဖြေမရရင်/500 ပြန်ရင် အဲဒီ server ကို rotation ကနေ ဖယ်လိုက်တယ်၊ ပြန်ကောင်းလာရင် ပြန်ထည့်တယ်။ Health check က ရိုးရှင်းရမယ် — server အသက်ရှင်လား တင် မဟုတ်ဘဲ အလုပ်လုပ်နိုင်လား (database ချိတ်မိလား) ပါ စစ်ရင် ပိုကောင်းပေမယ့် အရမ်း တင်းကျပ်ရင် database ခဏ နှေးတာနဲ့ server အကုန် ဖယ်မိပြီး စနစ်တစ်ခုလုံး ကျသွားနိုင်တယ်။ ချိန်ညှိရတဲ့ အချက်ပဲ။",
+    "**Split-brain** ဆိုတဲ့ အန္တရာယ် — network ပြတ်သွားလို့ primary နဲ့ standby က တစ်ယောက်ကို တစ်ယောက် မမြင်ရတော့တဲ့အခါ နှစ်ခုလုံးက \"ငါက primary\" လို့ ထင်ပြီး data နှစ်နေရာ ကွဲသွားတာ။ ဒါက HA ရဲ့ အဆိုးဆုံး အခြေအနေတွေထဲက တစ်ခုပဲ — data ပျက်စီးနိုင်တယ်။ ကာကွယ်နည်းတွေက — quorum (အများစု သဘောတူမှ primary ဖြစ်ခွင့်)၊ fencing (အဟောင်း primary ကို အတင်း ရပ်ပစ်တာ)၊ witness node (တတိယ ဆုံးဖြတ်သူ)။ အခုအဆင့်မှာ အသေးစိတ် မလိုဘူး၊ ဒီအန္တရာယ် ရှိတယ် ဆိုတာ သိထားရင် လုံလောက်တယ်။",
+    "Failover ကို **စမ်းသပ်ထားဖို့** အရေးကြီးတယ်။ အရန် server က ရှိနေပေမယ့် config အဟောင်း ဖြစ်နေတာ၊ data sync မဖြစ်နေတာ၊ failover script က အလုပ်မလုပ်တာ — ဒါတွေက တကယ် ကျတဲ့နေ့မှ သိရင် နောက်ကျပြီ။ Netflix က chaos engineering ဆိုပြီး production မှာ တမင် server တွေ သတ်ကြည့်တဲ့ အလေ့အကျင့် လုပ်တယ်။ ကိုယ့်အဆင့်မှာတော့ lab မှာ server တစ်ခု ရပ်ကြည့်ပြီး traffic က ကျန်တစ်ခုဆီ ရွှေ့သွားလား စမ်းတာက အစပဲ။ မစမ်းထားတဲ့ failover က မရှိသလိုပဲ။"
+   ],
+   "title": "Module 2 — Failover: The Backup Takes Over"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-20-study.pdf",
-      "title": "Week 20 Study PDF — High Availability and DB Replication (complete theory)"
+     "cmd": "dig example.com",
+     "explain": "Domain ရဲ့ DNS အဖြေ အပြည့်အစုံ ကြည့်တယ် — TTL နံပါတ် ပါတယ်။ Expected output: ANSWER SECTION မှာ domain TTL IN A IP ကြောင်း။ Common failure: အဖြေ မရှိရင် domain/record မရှိတာ ဒါမှမဟုတ် DNS ပြဿနာ။ TTL က ဘယ်လောက် ကျန်သေးလဲ ဆိုတာ ဒီနံပါတ်က ပြတယ်။",
+     "parts": [
+      {
+       "label": "DNS မေးတဲ့ tool",
+       "text": "dig"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 20 Notes (also readable in the Notes tab)"
+     "cmd": "dig +short example.com @8.8.8.8",
+     "explain": "Google DNS (8.8.8.8) ကို တိုက်ရိုက် မေးပြီး ကိုယ့် ISP cache နဲ့ မတူလား နှိုင်းကြည့်တယ်။ Expected output: IP စာရင်း။ Common failure: network က DNS port ပိတ်ထားရင် timeout ဖြစ်မယ်။ DNS ပြောင်းပြီးရင် resolver အမျိုးမျိုးကနေ စစ်တာ အလေ့အကျင့်ကောင်းပဲ။",
+     "parts": [
+      {
+       "label": "အဖြေပဲ တိုတိုပြပါ",
+       "text": "dig +short"
+      },
+      {
+       "label": "Google DNS server ကို မေးပါ",
+       "text": "@8.8.8.8"
+      }
+     ]
+    },
+    {
+     "cmd": "getent hosts example.com",
+     "explain": "OS က domain ကို ဘယ် IP လို့ မြင်နေလဲ စစ်တယ် — /etc/hosts နဲ့ DNS cache အပါအဝင်။ Expected output: IP နဲ့ domain ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် OS က resolve မလုပ်နိုင်တာ။ dig နဲ့ getent အဖြေ မတူရင် local cache/hosts file ကြောင့် ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "OS ရဲ့ name resolution စစ်ပါ",
+       "text": "getent hosts"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
+    },
+    {
+     "cmd": "nslookup example.com",
+     "explain": "Domain ရဲ့ DNS အဖြေကို dig မရှိတဲ့နေရာမှာ စစ်တယ်။ Expected output: server နဲ့ address ကြောင်းတွေ။ Common failure: NXDOMAIN ဆိုရင် domain/record မရှိတာ။ dig က ပိုအသေးစိတ် ပြတယ်။",
+     "parts": [
+      {
+       "label": "DNS မေးတဲ့ tool",
+       "text": "nslookup"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-dns-balancing",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "DNS TTL က failover အမြန်နှုန်းကို ကန့်သတ်တယ်။ ပြောင်းလဲမှု မလုပ်ခင် ကြိုတိုထားရတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Resolver တွေက အဖြေအဟောင်းကို TTL ကုန်တဲ့အထိ သိမ်းထားတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "DNS cache က CDN cache နဲ့ မတူလို့ purge က မထိဘူး။ static file အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Restart က resolver cache ကို မရှင်းဘူး။ app ရပ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Cookie က DNS ညွှန်းတာနဲ့ မဆိုင်ဘူး။ session ပြဿနာ ဖြစ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "TTL ကြိုတိုထားမယ် / LB သုံးမယ်",
+      "CDN cache ကို purge လုပ်မယ်",
+      "Server ကို restart လုပ်မယ်",
+      "Cookie ကို ဖျက်ခိုင်းမယ်"
+     ],
+     "question": "Server IP ပြောင်းပြီး DNS update လုပ်လိုက်ပေမယ့် user တချို့က နာရီပေါင်းများစွာ server အဟောင်းဆီ သွားနေတယ်။ TTL က 86400 (တစ်ရက်) ထားထားတယ်။ နောက်တစ်ခါ ဘယ်လို ကြိုပြင်ရမလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "DNS balancing က ရိုးရှင်းပေမယ့် health awareness မရှိတာ အားနည်းချက်ပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "DNS အဆင့်မှာ algorithm က app load နဲ့ မဆိုင်ဘူး။ backend load မညီတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Session ပြဿနာက login ပြုတ်တာမို့ ချိတ်မရတာနဲ့ မတူဘူး။ login ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "DNS က health check မလုပ်လို့ ကျတဲ့ server ကို မဖယ်ဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "ချိတ်မရတာက cache မဟုတ်ဘဲ server ကျတာပဲ။ page အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Round-robin algorithm မှားနေလို့ ဖြစ်တယ်",
+      "Session က local မှာ ရှိလို့ ဖြစ်တယ်",
+      "အခြေခံ DNS က server ကျန်းမာရေးကို မသိဘဲ IP ဆက်ပေးနေတယ်",
+      "Cache က အဟောင်း ပြန်ပေးနေလို့ ဖြစ်တယ်"
+     ],
+     "question": "DNS က IP နှစ်ခု ပြန်ပေးပြီး client က တစ်ခုကို ရွေးချိတ်တယ်။ Server တစ်လုံး ကျသွားပေမယ့် client တချို့က ကျတဲ့ IP ဆီ ဆက်သွားနေတယ်။ အကြောင်းရင်းက?"
+    }
+   ],
+   "realLife": "Real life case — server IP ပြောင်းပြီး DNS update လုပ်လိုက်တယ်၊ ဒါပေမယ့် user တချို့က နာရီပိုင်းကြာအောင် server အဟောင်းဆီ သွားနေတုန်းပဲ။ အကြောင်းက DNS TTL ကို 86400 (တစ်ရက်) ထားထားပြီး ISP resolver တွေက အဖြေအဟောင်းကို သိမ်းထားတာ။ သင်ခန်းစာ — IP ပြောင်းဖို့ စီစဉ်ထားရင် ရက်အနည်းငယ် ကြိုပြီး TTL ကို တိုအောင် (300 စက္ကန့်) လျှော့ထားပါ၊ ပြောင်းပြီးမှ ပြန်တိုးပါ။ ဒါက DNS ပြောင်းလဲမှုတိုင်းရဲ့ စံ လုပ်ငန်းစဉ်ပဲ။",
+   "theory": [
+    "**DNS-based load balancing** ဆိုတာ domain တစ်ခုအတွက် IP အများကြီး ပြန်ပေးပြီး client က တစ်ခုကို ရွေးချိတ်တဲ့ နည်းပဲ။ DNS server က အလှည့်ကျ IP တွေ ပြန်ပေးရင် traffic က server တွေဆီ ပျံ့သွားတယ်။ အားသာချက် — LB သီးခြား မလိုဘူး၊ ရိုးရှင်းတယ်၊ region အလိုက် အနီးဆုံး IP ပြန်ပေးတဲ့ geo-DNS လုပ်လို့ရတယ် (Route 53 လိုမျိုး၊ Week 23)။ ကိုယ့် subscription link က server IP ပြောင်းသွားရင် user တွေ အလိုလို လိုက်ပြောင်းတာက DNS/ subscription update သဘောတရားပဲ။",
+    "ဒါပေမယ့် DNS balancing ရဲ့ **ကြီးမားတဲ့ အားနည်းချက်** က caching ပဲ။ DNS အဖြေကို browser/OS/ISP က **TTL** အထိ သိမ်းထားတယ်။ Server တစ်လုံး ကျလို့ DNS record ကို ပြောင်းလိုက်ပေမယ့် TTL မကုန်သေးတဲ့ client တွေက IP အဟောင်းဆီ ဆက်သွားနေမယ်။ TTL ကို 60 စက္ကန့် လို တိုတို ထားရင် မြန်မြန် ပြောင်းပေမယ့် DNS query များလာပြီး တချို့ resolver တွေက TTL ကို လျစ်လျူရှုပြီး ကြာကြာ သိမ်းထားတတ်တယ်။ ဒါကြောင့် DNS failover က စက္ကန့်ပိုင်းမဟုတ်ဘဲ **မိနစ်ပိုင်း** ကြာတတ်တယ်။",
+    "နောက်အားနည်းချက် — DNS က server ကျန်းမာလား **မသိဘူး** (health check ပါတဲ့ DNS service မသုံးရင်)။ ကျသွားတဲ့ server ရဲ့ IP ကိုလည်း ဆက်ပြန်ပေးနေမယ်။ Route 53 health check လိုမျိုး service တွေက server ကို စစ်နေပြီး ကျရင် DNS အဖြေကနေ ဖယ်ပေးတယ် — ဒါက DNS failover ကို အလုပ်ဖြစ်စေတယ်။ ဒါပေမယ့် TTL caching ပြဿနာက ကျန်နေသေးတယ်။ ဒါကြောင့် အရေးကြီး စနစ်တွေက LB (စက္ကန့်ပိုင်း failover) နဲ့ DNS (region အဆင့် failover) ကို ပေါင်းသုံးတယ်။",
+    "**Anycast** ဆိုတဲ့ နောက်တစ်နည်း ရှိသေးတယ် — IP တစ်ခုတည်းကို နေရာအများကြီးက ကြေညာထားပြီး network routing က အနီးဆုံး နေရာဆီ ပို့ပေးတာ။ Cloudflare edge က ဒီနည်းကို သုံးတယ် — domain ရဲ့ IP က တစ်ခုတည်း ထင်ရပေမယ့် တကယ်က ကမ္ဘာအနှံ့ server တွေက ဖြေနေတာ။ နေရာတစ်ခု ကျရင် routing က တခြားနေရာဆီ အလိုလို ရွှေ့သွားတယ်။ အခုအဆင့်မှာ အသေးစိတ် မလိုဘူး၊ CDN က ဘာကြောင့် မြန်ပြီး ခံနိုင်ရည် ရှိလဲ ဆိုတဲ့ အဖြေရဲ့ အစိတ်အပိုင်း ဆိုတာ သိထားပါ။",
+    "လက်တွေ့ ရွေးချယ်မှု — server နှစ်လုံး တစ်နေရာတည်းမှာ ဆိုရင် LB သုံးပါ (health check နဲ့ မြန်တဲ့ failover)။ Region နှစ်ခု ခွဲထားရင် DNS-based (geo/health-check) နဲ့ region ရွေးပြီး region အတွင်းမှာ LB သုံးပါ။ VPN လိုမျိုး client က subscription link ကနေ server စာရင်း ယူတဲ့ စနစ်မှာ client-side failover (app က server တစ်ခု မရရင် နောက်တစ်ခု စမ်းတာ) ကလည်း အရေးကြီးတယ်။ နည်းလမ်းတိုင်းရဲ့ failover အချိန်ကို သိထားပါ — စက္ကန့်၊ မိနစ်၊ နာရီ ကွာတယ်။"
+   ],
+   "title": "Module 3 — DNS-Based Balancing and Its Limits"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "psql \"host=127.0.0.1 dbname=app user=readonly\" -c \"SELECT pg_is_in_recovery();\"",
+     "explain": "PostgreSQL က primary လား replica (recovery mode) လား စစ်တဲ့ ဥပမာ command။ Expected output: f (false = primary) ဒါမှမဟုတ် t (true = replica)။ Common failure: psql မရှိရင်/ချိတ်မရရင် ဒါက ဥပမာ command ပဲ — ကိုယ့် DB အမျိုးအစားအလိုက် command ကွဲတယ်။ Password ကို command ထဲ မထည့်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "PostgreSQL client",
+       "text": "psql"
+      },
+      {
+       "label": "SQL တစ်ခု run ပါ",
+       "text": "-c \"SELECT ...\""
+      },
+      {
+       "label": "replica ဟုတ်/မဟုတ် စစ်တဲ့ function",
+       "text": "pg_is_in_recovery()"
+      }
+     ]
+    },
+    {
+     "cmd": "redis-cli INFO replication | head -10",
+     "explain": "Redis replication အခြေအနေ ကြည့်တယ် (lab Redis မှာ) — role:master/slave၊ connected replicas ပြတယ်။ Expected output: role ကြောင်းနဲ့ replica အရေအတွက်။ Common failure: Redis မ run ရင် connection error — Week 19 lab အတိုင်း အရင် စ ပါ။ DB replication သဘောတရားကို Redis နဲ့ အလွယ်တကူ စမ်းမြင်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "Redis အချက်အလက် ပြပါ",
+       "text": "redis-cli INFO"
+      },
+      {
+       "label": "replication အပိုင်းပဲ",
+       "text": "replication"
+      },
+      {
+       "label": "အပေါ်ဆုံး ၁၀ ကြောင်း",
+       "text": "| head -10"
+      }
+     ]
+    },
+    {
+     "cmd": "ls -lh ~/backups/ 2>/dev/null || echo \"no backup folder found\"",
+     "explain": "Backup folder ရှိလား၊ နောက်ဆုံး backup က ဘယ်တုန်းကလဲ စစ်တယ်။ Expected output: backup file စာရင်း ဒါမှမဟုတ် မတွေ့တဲ့ စာသား။ Common failure: folder မရှိရင် backup စနစ် မရှိသေးတာ — replication ရှိလည်း backup သီးခြား လိုတယ် ဆိုတာ သတိရပါ။",
+     "parts": [
+      {
+       "label": "file စာရင်း အရွယ်အစားနဲ့ ပြပါ",
+       "text": "ls -lh"
+      },
+      {
+       "label": "backup folder (ဥပမာ path)",
+       "text": "~/backups/"
+      }
+     ]
+    },
+    {
+     "cmd": "pg_isready -h 127.0.0.1 -p 5432",
+     "explain": "PostgreSQL database က connection လက်ခံနေလား စစ်တဲ့ ဥပမာ command။ Expected output: accepting connections။ Common failure: no response ဆိုရင် DB မ run တာ ဒါမှမဟုတ် port ပိတ်နေတာ။ Health check script တွေက ဒီလိုမျိုး စစ်တယ်။",
+     "parts": [
+      {
+       "label": "PostgreSQL အသင့်ဖြစ်လား စစ်ပါ",
+       "text": "pg_isready"
+      },
+      {
+       "label": "host နဲ့ port",
+       "text": "-h 127.0.0.1 -p 5432"
+      }
+     ]
+    }
+   ],
+   "id": "m4-db-replication",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Replication lag က read-your-writes ပြဿနာ ဖြစ်စေတယ်။ ရေးပြီးသား data ကို primary က ဖတ်ရတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ပြဿနာက replica lag မို့ cache purge က မဖြေရှင်းဘူး။ CDN အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Restart က lag ကို ပိုဆိုးစေနိုင်တယ်။ replica ရပ်သွားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Replica က နောက်ကျလို့ အသစ်ရေးထားတာ မရောက်သေးဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Read က replica ဆီ သွားနေဆဲမို့ lag က ကျန်နေမယ်။ session ထိန်းရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Cache ကို purge လုပ်ပြီး အသစ် ယူစေမယ်",
+      "Replica ကို restart လုပ်ပြီး sync ပြန်လုပ်မယ်",
+      "Primary က ဖတ်စေမယ် (read-your-writes)",
+      "Sticky session နဲ့ user ကို server တစ်ခုတည်း ပို့မယ်"
+     ],
+     "question": "User က post တင်ပြီးတာနဲ့ page refresh လုပ်တာ post မပေါ်ဘူး။ Write က primary ဆီ သွားပြီး read က replica ဆီ သွားတယ်။ Replication lag က ၅ စက္ကန့် ရှိတယ်။ ဘယ်လို ပြင်ရမလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Replica က read scaling အတွက်ပဲ။ Write scaling က ပိုခက်တဲ့ ပြဿနာပဲ။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Primary-replica ပုံစံမှာ replica က read ပဲ ကူတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Replica မှာ write လုပ်ရင် data ကွဲသွားမယ်။ active-active design ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Cache က read ကို ကူပြီး write က primary ဆီ သွားရဆဲပဲ။ read များတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "LB က app request ခွဲတာမို့ database write ခွဲတာ မဟုတ်ဘူး။ app server load မညီတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Write က primary ဆီပဲ သွားတယ်",
+      "Replica မှာ write လုပ်ပြီး load ခွဲရမယ်",
+      "Cache ထည့်ရင် write ဝန် ပျောက်သွားမယ်",
+      "LB weight ညှိရင် write ခွဲသွားမယ်"
+     ],
+     "question": "Website read များလာလို့ replica ထပ်ထည့်ပြီး read တွေ ခွဲလိုက်တယ်။ ဒါပေမယ့် write များလာတော့ primary က ဝန်ပိနေဆဲပဲ။ အကြောင်းရင်းက?"
+    }
+   ],
+   "realLife": "Real life case — website က read များလာလို့ replica တစ်လုံး ထပ်ထည့်ပြီး read တွေကို replica ဆီ ပို့လိုက်တယ်။ Primary load ကျသွားတယ်။ ဒါပေမယ့် user တွေက \"post တင်ပြီးရင် ချက်ချင်း မပေါ်ဘူး\" လို့ complaint လာတယ် — replication lag ကြောင့် replica က နောက်ကျနေတာ။ ပြင်နည်းက post တင်ပြီးခါစ user ရဲ့ read ကို ခဏ primary ကနေ ဖတ်ခိုင်းတာနဲ့ lag monitoring ထည့်တာပဲ။ နောက်တစ်မျိုး — admin က primary မှာ table မှားဖျက်မိတော့ replica မှာပါ ပျောက်သွားပြီး backup ကနေပဲ ပြန်ယူရတယ်။ Replication ≠ backup ဆိုတဲ့ သင်ခန်းစာ။",
+   "theory": [
+    "**Database replication** ဆိုတာ database တစ်ခုရဲ့ data ကို နောက်တစ်လုံးဆီ အဆက်မပြတ် ကူးပေးနေတာပဲ။ အဓိက ပုံစံက **primary-replica** (အရင်က master-slave လို့ ခေါ်တယ်) — **primary** က write (ရေးတာ) အားလုံး လက်ခံတယ်၊ **replica** တွေက primary ရဲ့ ပြောင်းလဲမှုတွေကို ကူးယူပြီး read (ဖတ်တာ) တွေ ဖြေပေးတယ်။ App က write ကို primary ဆီ၊ read ကို replica ဆီ ပို့ရင် primary ရဲ့ ဝန် လျော့သွားတယ် — website အများစုက read များပြီး write နည်းလို့ ဒါက အလုပ်ဖြစ်တယ်။",
+    "အလုပ်လုပ်ပုံ အတွင်းပိုင်း — primary မှာ data ပြောင်းတိုင်း **write-ahead log (WAL)/binlog** ဆိုတဲ့ မှတ်တမ်းထဲ အရင် ရေးတယ်။ Replica က အဲဒီ log ကို ဆက်တိုက် ဖတ်ပြီး ကိုယ့်ဆီမှာ အစဉ်လိုက် ပြန်လုပ်တယ် (replay)။ ဒါကြောင့် replica က primary ရဲ့ နောက်ကို အမြဲ လိုက်နေပြီး ခဏတာ နောက်ကျနေနိုင်တယ် — ဒါကို **replication lag** လို့ ခေါ်တယ်။ ပုံမှန်အားဖြင့် millisecond/စက္ကန့်ပိုင်း ပဲ ဖြစ်ပေမယ့် primary အလုပ်များရင် lag က မိနစ်ပိုင်း ဖြစ်သွားနိုင်တယ်။",
+    "Lag ကြောင့် ဖြစ်တဲ့ ပြဿနာ — user က profile ပြင်လိုက်တယ် (write က primary ဆီ)၊ ချက်ချင်း page refresh လုပ်တော့ read က replica ဆီ ရောက်ပြီး အဟောင်း မြင်ရတယ် (replica က မကူးရသေးဘူး)။ ဒါကို **read-your-writes** ပြဿနာ လို့ ခေါ်တယ်။ ဖြေရှင်းနည်းတွေက — ကိုယ် ရေးပြီးခါစ data ကို primary ကနေ ဖတ်တာ၊ lag ကို စောင့်ကြည့်ပြီး lag များရင် replica ကို rotation က ဖယ်တာ၊ ဒါမှမဟုတ် user ကို \"ခဏစောင့်ပါ\" လို့ design လုပ်တာ။ ဒါက eventual consistency ရဲ့ လက်တွေ့ ပုံစံပဲ — data က နောက်ဆုံးမှာ တူညီသွားမယ်၊ ချက်ချင်း မဟုတ်ဘူး။",
+    "**Synchronous vs asynchronous replication** — async က primary က replica ကို မစောင့်ဘဲ write အောင်မြင်တယ်လို့ တန်းဖြေတယ် (မြန်တယ်၊ ဒါပေမယ့် primary ကျသွားရင် replica ဆီ မရောက်သေးတဲ့ write တွေ ပျောက်နိုင်တယ်)။ Sync က replica က လက်ခံပြီးမှ အောင်မြင်တယ်လို့ ဖြေတယ် (data မပျောက်ဘူး၊ ဒါပေမယ့် နှေးပြီး replica ကျရင် write ပါ ရပ်သွားနိုင်တယ်)။ အများစုက async ကို သုံးပြီး lag ကို စောင့်ကြည့်တယ်။ ပိုက်ဆံနဲ့ ဆိုင်တဲ့ data ဆိုရင် sync ဒါမှမဟုတ် အနည်းဆုံး semi-sync ကို စဉ်းစားရတယ်။",
+    "Replica က backup **မဟုတ်ဘူး** ဆိုတာ အရေးကြီးတယ်။ Primary မှာ data ကို မှားဖျက်လိုက်ရင် (DELETE မှားရိုက်မိတာ) အဲဒီ ဖျက်မှုက replica ဆီ ချက်ချင်း ကူးသွားတယ် — replica ကလည်း ပျက်သွားတယ်။ Backup က အချိန်တစ်ခုက data ကို သီးခြား သိမ်းထားပြီး ပြန်ယူလို့ရတာ၊ replication က လက်ရှိ data ကို ကူးထားတာ။ နှစ်ခုလုံး လိုတယ် — replication က HA/scale အတွက်၊ backup က အမှား/ပျက်စီးမှုက ပြန်ထူထောင်ဖို့။ ဒီ ကွာခြားချက်ကို exam မှာရော အလုပ်မှာရော မရောပါနဲ့။"
+   ],
+   "title": "Module 4 — DB Replication: Primary, Replica and Lag"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "dig +short example.com && dig example.com | grep -A2 \"ANSWER SECTION\"",
+     "explain": "ကိုယ့် domain (ဥပမာ example.com နေရာမှာ ကိုယ့် domain အစစ် သုံးပါ၊ မှတ်တမ်းထဲတော့ sanitized ရေးပါ) ရဲ့ IP နဲ့ TTL စစ်တယ်။ Expected output: IP စာရင်းနဲ့ TTL နံပါတ်။ Common failure: TTL က 86400 လို ရှည်နေရင် DNS ပြောင်းရင် တစ်ရက် ကြာနိုင်တယ် — audit ထဲ မှတ်ထားပါ။",
+     "parts": [
+      {
+       "label": "IP စာရင်း တိုတိုပြပါ",
+       "text": "dig +short"
+      },
+      {
+       "label": "ANSWER SECTION ကို TTL နဲ့ ကြည့်",
+       "text": "dig ... | grep -A2"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://example.com/",
+     "explain": "Subscription frontend/site က တုံ့ပြန်လား စစ်တယ် (ဖတ်ရုံပဲ)။ Expected output: 200။ Common failure: 000/5xx ဆိုရင် တစ်ခုခု ပြဿနာ — audit ထဲ မှတ်ပြီး monitoring လိုလား စဉ်းစားပါ။ Production ကို load test မလုပ်ပါနဲ့၊ တစ်ခါ တောင်းရုံပဲ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s -o /dev/null"
+      },
+      {
+       "label": "status code ပဲ ပြပါ",
+       "text": "-w \"%{http_code}\""
+      }
+     ]
+    },
+    {
+     "cmd": "ls -lt ~/backups/ 2>/dev/null | head -5 || echo \"no backups found - audit finding\"",
+     "explain": "Backup နောက်ဆုံး ဘယ်တုန်းက လုပ်ထားလဲ စစ်တယ်။ Expected output: ရက်စွဲအလိုက် file စာရင်း။ Common failure: backup မတွေ့ရင် အဲဒါက audit ရဲ့ အနီအဆင့် တွေ့ရှိချက်ပဲ — backup + restore စမ်းဖို့ စီစဉ်ပါ။",
+     "parts": [
+      {
+       "label": "အသစ်ဆုံးကနေ စီပြီး ပြပါ",
+       "text": "ls -lt"
+      },
+      {
+       "label": "backup folder (ဥပမာ)",
+       "text": "~/backups/"
+      }
+     ]
+    },
+    {
+     "cmd": "git -C ~/linux-notes status --short",
+     "explain": "Audit မှတ်တမ်း ရေးပြီးရင် linux-notes repo အခြေအနေ စစ်တယ်။ Expected output: ပြောင်းထားတဲ့ file စာရင်း။ Common failure: repo path မတူရင် ကိုယ့် path နဲ့ အစားထိုးပါ။ Commit မလုပ်ခင် secret/IP အစစ် ပါမပါ အရင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "အဲဒီ repo မှာ git run ပါ",
+       "text": "git -C ~/linux-notes"
+      },
+      {
+       "label": "ပြောင်းထားတာ တိုတိုပြပါ",
+       "text": "status --short"
+      }
+     ]
+    },
+    {
+     "cmd": "tar -tzf ~/backups/backup.tar.gz | head",
+     "explain": "Backup file ထဲမှာ ဘာတွေ ပါလဲ မဖွင့်ဘဲ စာရင်းကြည့်တယ် — backup အလုပ်လုပ်လား စစ်တဲ့ အဆင့်တစ်ခု။ Expected output: file နာမည်စာရင်း အစပိုင်း။ Common failure: file မရှိရင်/ပျက်နေရင် error ပြမယ် — အဲဒါက audit တွေ့ရှိချက်ပဲ။ Path က ဥပမာ။",
+     "parts": [
+      {
+       "label": "archive အကြောင်းအရာ စာရင်းပြ",
+       "text": "tar -tzf"
+      },
+      {
+       "label": "backup file (ဥပမာ path)",
+       "text": "~/backups/backup.tar.gz"
+      },
+      {
+       "label": "အစပိုင်းပဲ ပြ",
+       "text": "| head"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "SPOF audit က server အရေအတွက် မဟုတ်ဘဲ အစိတ်အပိုင်းတိုင်းကို မေးရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Device က user တစ်ယောက်ချင်းမို့ စနစ်တစ်ခုလုံး မကျဘူး။ device တစ်ခု ပျက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Server များပေမယ့် key ထုတ်တဲ့ နေရာ တစ်ခုတည်းက အားနည်းချက်ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Version ပြဿနာက key ထုတ်တာနဲ့ မဆိုင်ဘူး။ app update မလုပ်ရသေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ပြဿနာက service တစ်ခုတည်း ရှိတာမို့ region ထက် တိကျတယ်။ data center တစ်ခု ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "User device က SPOF ဖြစ်နေတယ်",
+      "Subscription service က SPOF ဖြစ်နေတယ်",
+      "App version အဟောင်းက SPOF ဖြစ်နေတယ်",
+      "Region တစ်ခုတည်း ရှိတာက SPOF ဖြစ်နေတယ်"
+     ],
+     "question": "ကိုယ့် VPN စနစ် audit လုပ်တော့ server နှစ်လုံး ရှိပေမယ့် subscription service က တစ်နေရာတည်းမှာ ရှိပြီး အဲဒါ ကျရင် key အသစ် မထုတ်နိုင်ဘူး၊ user အသစ် ချိတ်မရဘူး။ ဒါက ဘာလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Audit ရဲ့ တန်ဖိုးက ဒီလို တိတ်တိတ် ပျက်နေတဲ့ အရာတွေကို ရှာတွေ့တာပဲ။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Server တိုးတာက backup ပျက်တာနဲ့ မဆိုင်ဘူး။ capacity မလောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "TTL က backup data နဲ့ မဆိုင်ဘူး။ IP ပြောင်းတာ နှေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Monitoring က သိစေပေမယ့် backup ကိုယ်တိုင် မပြင်ဘူး။ ကျတာ မသိလိုက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "File ရှိရုံနဲ့ backup ကောင်းတာ မဟုတ်ဘဲ အထဲက data က အရေးကြီးတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Server ထပ်တိုးရင် backup ပြဿနာ ပျောက်မယ်",
+      "DNS TTL တိုရင် restore မြန်လာမယ်",
+      "Monitoring ထည့်ရင် backup ကောင်းလာမယ်",
+      "Backup ပြင်ပြီး verify လုပ်ရမယ်"
+     ],
+     "question": "Audit မှာ backup file ရှိပေမယ့် tar -tzf နဲ့ ကြည့်တော့ file က ပျက်စီးနေပြီး အထဲမှာ ဘာမှ မရှိဘူး။ ဒါက ဘာကို ဆိုလိုပြီး ဘာလုပ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — exam case က \"production server တစ်လုံးတည်း ကျသွားရင် user တွေ ဘာဖြစ်မလဲ\" ဆိုတဲ့ မေးခွန်းပဲ။ ဒီ lab က အဲဒီမေးခွန်းကို ကိုယ့်စနစ်အမှန်နဲ့ ဖြေကြည့်တာပဲ။ Server နှစ်လုံး ရှိတာက အစပဲ — subscription service၊ DNS၊ key data၊ monitoring၊ backup restore အထိ စစ်မှ တကယ့် HA ပုံ ပေါ်လာတယ်။ ဒီစာရင်းက နောက် အပတ်တွေ (cloud/Kubernetes) မှာ design လုပ်တဲ့အခါ အခြေခံ ဖြစ်လာမယ်။",
+   "theory": [
+    "ဒီ lab က စာရွက်ပေါ်က လေ့ကျင့်ခန်းပဲ — **production ကို ဘာမှ မပြင်ပါနဲ့၊ ဖတ်ရုံ စစ်ဆေးရုံပဲ** လုပ်ပါ။ Prerequisite က ကိုယ့် VPN စနစ်ရဲ့ အစိတ်အပိုင်းတွေကို သိထားဖို့ပဲ — domain/DNS၊ subscription frontend၊ subscription service၊ VPN server တွေ၊ database/key စာရင်း၊ Cloudflare၊ VPS provider။ မသိတဲ့ အပိုင်းရှိရင် \"မသိ\" လို့ ရေးထားပါ — အဲဒါကိုယ်တိုင်က အန္တရာယ် တစ်ခုပဲ။",
+    "အဆင့် ၁ — **မြေပုံဆွဲပါ**။ User ကနေ စပြီး လမ်းကြောင်းအတိုင်း အစိတ်အပိုင်းတွေ စာရင်းချပါ။ ဥပမာ — user app → subscription link (frontend) → subscription service (VPS) → key database/file → VPN server (Singapore/Japan) → internet။ အစိတ်အပိုင်းတိုင်းအတွက် ဘယ်မှာ run နေလဲ၊ ဘယ်သူက ထိန်းလဲ ရေးပါ။",
+    "အဆင့် ၂ — **SPOF မေးခွန်း မေးပါ**။ အစိတ်အပိုင်းတိုင်းအတွက် \"ဒါ ကျသွားရင် user က ဘာဖြစ်မလဲ၊ ဘယ်လောက် ကြာမလဲ၊ ဘယ်လို သိမလဲ (monitoring ရှိလား)၊ ဘယ်လို ပြန်ထူမလဲ\" လို့ ဖြေပါ။ အဖြေက \"user အကုန် ချိတ်မရ\" ဆိုရင် အနီ၊ \"user တချို့ ထိခိုက်\" ဆိုရင် အဝါ၊ \"ဘာမှ မဖြစ်\" ဆိုရင် အစိမ်း လို့ အမှတ်ပေးပါ။ DNS TTL၊ backup/restore စမ်းထားလား၊ password က လူတစ်ယောက်တည်း သိလား ဆိုတာတွေပါ ထည့်စစ်ပါ။",
+    "အဆင့် ၃ — **ပြင်ဆင်ချက် ရေးပါ**။ အနီ အဆင့်တွေအတွက် ပြင်နည်း၊ ကုန်ကျစရိတ်၊ ဦးစားပေး အစဉ် ရေးပါ။ ဥပမာ — subscription service ကို ဒုတိယနေရာမှာ အရန် ထားတာ၊ key database ကို backup အလိုအလျောက် လုပ်ပြီး restore စမ်းတာ၊ uptime monitoring နဲ့ alert ထားတာ၊ DNS TTL လျှော့ထားတာ။ အကုန်လုံး တစ်ခါတည်း မပြင်ပါနဲ့ — အန္တရာယ် အကြီးဆုံး + ကုန်ကျစရိတ် အနည်းဆုံး ကနေ စပါ။",
+    "အဆင့် ၄ — **မှတ်တမ်းတင်ပါ**။ Audit ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit လုပ်ပါ — ဒါပေမယ့် **တကယ့် IP/domain/secret တွေ မထည့်ပါနဲ့**၊ sanitized ဥပမာ (example.com၊ 203.0.113.10) ပဲ သုံးပါ။ Repo က private ဖြစ်ပေမယ့် အလေ့အကျင့်ကောင်းအဖြစ် secret ကို repo ထဲ လုံးဝ မထည့်ပါနဲ့။ ဒီ audit ကို သုံးလတစ်ခါ ပြန်လုပ်ပါ — စနစ် ပြောင်းတိုင်း SPOF အသစ်တွေ ပေါ်လာတတ်တယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: SPOF Audit of Your Own System"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-20-study.pdf",
+   "title": "Week 20 Study PDF — High Availability and DB Replication (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 20 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "dig +short example.com",
+   "hint": "dig +short + domain",
+   "id": "tp1",
+   "prompt": "Domain ရဲ့ IP စာရင်း တိုတိုစစ်တဲ့ command"
+  },
+  {
+   "expected": "curl -s -o /dev/null -w \"%{http_code}\\n\" https://example.com/",
+   "hint": "-w %{http_code}",
+   "id": "tp2",
+   "prompt": "Site status code ပဲ စစ်တဲ့ curl command"
+  },
+  {
+   "expected": "systemctl --failed --no-pager",
+   "hint": "systemctl --failed",
+   "id": "tp3",
+   "prompt": "Fail ဖြစ်နေတဲ့ systemd service တွေ စစ်တဲ့ command"
+  },
+  {
+   "expected": "redis-cli INFO replication | head -10",
+   "hint": "INFO replication",
+   "id": "tp4",
+   "prompt": "Redis replication အခြေအနေ ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "curl -s http://127.0.0.1:8001/health; echo \"exit=$?\"",
+   "hint": "$? က exit code",
+   "id": "tp5",
+   "prompt": "Health endpoint စစ်ပြီး exit code ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "getent hosts example.com",
+   "hint": "getent hosts + domain",
+   "id": "tp6",
+   "prompt": "OS က domain ကို ဘယ် IP မြင်လဲ စစ်တဲ့ command"
+  },
+  {
+   "expected": "ls -lt ~/backups/ | head -5",
+   "hint": "ls -lt",
+   "id": "tp7",
+   "prompt": "Backup folder ကို အသစ်ဆုံးကနေ စီကြည့်တဲ့ command"
+  }
+ ],
+ "title": "High Availability and DB Replication — Surviving Failures",
+ "week": 20
 }

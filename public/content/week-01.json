@@ -68,28 +68,40 @@
    "id": "m1-server-lab",
    "quiz": [
     {
-     "answer": 1,
-     "explain": "Program တွေက hardware ကို တိုက်ရိုက် မထိဘူး။ Kernel ကို တောင်းပြီး kernel က စီမံပေးတယ်။",
+     "answer": 0,
+     "explain": "Program တွေက user space မှာ နေပြီး hardware လိုရင် kernel ကို တောင်းရတယ်။ Kernel ကပဲ resource တွေကို စီမံတယ်။",
      "id": "m1q1",
-     "options": [
-      "Website design ဆွဲပေးတာ",
-      "Hardware နဲ့ program တွေကြား အလယ်ကနေ စီမံပေးတာ",
-      "Password တွေ သိမ်းပေးတာ",
-      "Internet မြန်အောင် လုပ်ပေးတာ"
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ xray နဲ့ nginx နှစ်ခုလုံးက kernel ကို တောင်းပြီး kernel က အလှည့်ကျ စီမံပေးနေတာ။",
+      "systemd က service တွေကို စပေးတဲ့ manager ပဲ၊ hardware ခွဲဝေတာက kernel အလုပ်ပါ။ Service ဘယ်သူ စပေးလဲ မေးတဲ့ case မှာ systemd က အဖြေဖြစ်တယ်။",
+      "Shell က command ကို parse လုပ်ပြီး program စပေးရုံပဲ၊ run နေတဲ့ program တွေရဲ့ CPU ကို မထိန်းဘူး။ Command ရိုက်ရင် ဘာဖြစ်လဲ ဆိုတဲ့ case မှာ shell က အဖြေဖြစ်တယ်။",
+      "sshd က SSH login ကိုပဲ ကိုင်တွယ်တယ်၊ xray/nginx ရဲ့ resource ကို မစီမံဘူး။ Login ပြဿနာ စစ်တဲ့ case မှာ sshd ကို ကြည့်ရတယ်။"
      ],
-     "question": "Kernel ရဲ့ အလုပ်က ဘာလဲ?"
+     "options": [
+      "Kernel က system call တွေကတစ်ဆင့် CPU, RAM, network ကို စီမံပေးတယ်",
+      "systemd က service တွေကို စပေးသလို hardware ကိုပါ တိုက်ရိုက် ခွဲပေးတယ်",
+      "Shell က command တွေ run တိုင်း hardware အသုံးပြုမှုကို ထိန်းချုပ်ပေးတယ်",
+      "sshd က login ဝင်ထားတဲ့ user တွေအတွက် resource တွေကို ခွဲဝေပေးတယ်"
+     ],
+     "question": "Singapore production VPS မှာ xray နဲ့ nginx နှစ်ခုလုံး တစ်ပြိုင်နက် CPU နဲ့ network ကို လုသုံးနေတယ်။ Program တွေက hardware ကို တိုက်ရိုက် မထိဘဲ ဘယ်သူက ကြားကနေ အလှည့်ကျ ခွဲဝေ စီမံပေးနေတာလဲ?"
     },
     {
      "answer": 1,
-     "explain": "Rule one — production မှာ မစမ်းရ။ Lab က ပျက်လို့ရတဲ့နေရာ၊ အဲဒီမှာပဲ စမ်း။",
+     "explain": "Networking ကို ထိတဲ့ ပြောင်းလဲမှုက ကိုယ့်ကိုယ်ကို lockout လုပ်နိုင်လို့ lab မှာ အရင်စမ်းရတယ်။",
      "id": "m1q2",
-     "options": [
-      "Production server မှာ — တကယ့်အခြေအနေနဲ့ အတူတူမို့",
-      "Lab server မှာ — ပျက်လည်း user မထိခိုက်ဘူး",
-      "User နည်းတဲ့ အချိန်မှာ production မှာ",
-      "စမ်းစရာ မလိုဘူး၊ တန်းသုံး"
+     "optionExplains": [
+      "စာသားဖတ်ရုံနဲ့ တကယ့် အပြုအမူကို မသိနိုင်ဘူး၊ အထူးသဖြင့် lockout လို အကျိုးဆက်ကို။ Config စာလုံးပေါင်း စစ်တဲ့ case မှာတော့ ဖတ်စစ်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ lab က ပျက်လည်း user မထိဘဲ lockout ဖြစ်မဖြစ် ကြိုသိနိုင်တယ်။",
+      "Phone တစ်လုံး ရတာနဲ့ user ၂၀၀ လုံး ရတယ်လို့ မဆိုနိုင်ဘူး၊ ပြီးတော့ စမ်းတာကိုက production ပေါ်မှာ ဖြစ်နေပြီ။ Deploy ပြီးနောက် smoke test လုပ်တဲ့ case မှာ ဒီလို စမ်းတာက အသုံးဝင်တယ်။",
+      "User နည်းချိန်ဖြစ်လည်း rule မှားရင် ကိုယ်ပါ ဝင်မရဘဲ ပြင်ဖို့ ကြာမယ်။ အရေးပေါ် fix ကို အချိန်ရွေးပြီး တင်ရတဲ့ case မှာ အချိန်ရွေးတာက အသုံးဝင်တယ်။"
      ],
-     "question": "Command အသစ်တစ်ခု စမ်းချင်တယ်။ ဘယ်မှာ စမ်းသင့်လဲ?"
+     "options": [
+      "ကိုယ့် laptop မှာ rule စာသားကို ဖတ်စစ်ပြီး production မှာ တစ်ခါတည်း တင်",
+      "Lab မှာ အရင်စမ်း၊ SSH ပြန်ဝင်လို့ရတာ အတည်ပြုပြီးမှ production မှာ တင်",
+      "Production မှာ rule တင်ပြီး ကိုယ့် phone တစ်လုံးနဲ့ connect စမ်းကြည့်",
+      "ည ၃ နာရီ user နည်းချိန် production မှာ တိုက်ရိုက်စမ်းပြီး ပြဿနာရှိမှ ပြန်ဖြုတ်"
+     ],
+     "question": "VPN production မှာ user ၂၀၀ ခန့် ချိတ်ထားချိန် firewall rule အသစ်တစ်ခု စမ်းချင်တယ်။ $1 lab VPS မှာ OS version တူတူ ရှိပြီး user တစ်ယောက်မှ မရှိဘူး။ အလုံခြုံဆုံး အစဉ်က ဘာလဲ?"
     }
    ],
    "realLife": "Real life case — networking ကို ထိမယ့် command တစ်ခု production မှာ စမ်းမိလို့ ကိုယ်ပါ server ထဲ ပြန်ဝင်လို့မရတော့ဘူး။ User တွေလည်း ပြတ်ကျ၊ ပြင်ရတာ ပိုကြာ၊ user ယုံကြည်မှုပါ ကျတယ်။ Lab မှာ စမ်းခဲ့ရင် ဒါတွေ ဘာမှမဖြစ်ဘူး။",
@@ -166,39 +178,57 @@
    "quiz": [
     {
      "answer": 2,
-     "explain": "Private key = သော့တံ။ Computer ထဲမှာပဲ ရှိရမယ်။ ပေါက်သွားရင် key အသစ် ပြန်ဆောက်ရမယ်။",
+     "explain": "Private key က ထွက်သွားတဲ့ စက်ကနေ မထွက်ရဘူး။ စက်အသစ်အတွက် key အသစ် ဆောက်တာက မှန်တဲ့နည်းပဲ။",
      "id": "m2q1",
-     "options": [
-      "GitHub repo ထဲမှာ — ပျောက်မှာစိုးလို့",
-      "Server ပေါ်မှာ",
-      "ကိုယ့် computer ထဲမှာပဲ၊ ဘယ်သူ့ကိုမှ မပေး",
-      "Email နဲ့ ကိုယ့်ကိုယ်ကို ပို့ထား"
+     "optionExplains": [
+      "authorized_keys ထဲ ထည့်ရမှာက public key ပါ၊ private key ကို server ပေါ် တင်တာက လုံးဝ မှားတယ်။ Server ဘက် setup စစ်တဲ့ case မှာ authorized_keys ကို ကြည့်ရတယ်။",
+      "Private repo ဖြစ်လည်း private key က ကိုယ့်စက်ကနေ ထွက်သွားပြီ၊ repo ပေါက်ရင် server အကုန် ပေါက်တယ်။ Public key ကို repo မှာ သိမ်းတဲ့ case မှာတော့ အန္တရာယ် မရှိဘူး။",
+      "မှန်တယ်။ ဒီ case မှာ စက်တစ်လုံး ပျောက်သွားရင်တောင် အဲဒီ public key တစ်ခုပဲ ဖြုတ်ရပြီး ကျန်စက်တွေ မထိဘူး။",
+      "Email ထဲမှာ private key မိတ္တူ ကျန်နေပြီး mailbox ပေါက်ရင် key ပါ ပေါက်တယ်။ Public key ပို့ပေးရတဲ့ case မှာတော့ email က အဆင်ပြေတယ်။"
      ],
-     "question": "Private key ကို ဘယ်မှာ ထားရမလဲ?"
+     "options": [
+      "Private key ကို server ရဲ့ authorized_keys ထဲ ထည့်ပြီး နှစ်လုံးလုံးက သုံး",
+      "Private key ကို private GitHub repo ထဲ တင်ပြီး laptop အသစ်မှာ clone ချ",
+      "Laptop အသစ်မှာ key pair အသစ် ဆောက်ပြီး public key ကိုပဲ server မှာ ထည့်",
+      "Private key ကို password ခံပြီး email နဲ့ ကိုယ့်ကိုယ်ကို ပို့ထား"
+     ],
+     "question": "Laptop အသစ်ကနေ lab server ဝင်ချင်လို့ သူငယ်ချင်းက private key file ကို copy ကူးပြီး ပို့ပေးဖို့ အကြံပေးတယ်။ Laptop နှစ်လုံးလုံး ကိုယ့်လက်ထဲမှာပဲ ရှိတယ်။ မှန်တဲ့ လုပ်ရပ်က ဘာလဲ?"
     },
     {
-     "answer": 0,
-     "explain": "sshd က ~/.ssh/authorized_keys ထဲက public key တွေကိုပဲ လက်ခံတယ်။",
+     "answer": 3,
+     "explain": "sshd က ဝင်တဲ့ user ရဲ့ home အောက်က authorized_keys ကိုပဲ ကြည့်တယ်။",
      "id": "m2q2",
-     "options": [
-      "~/.ssh/authorized_keys",
-      "/etc/passwords",
-      "~/public.txt",
-      "~/.ssh/id_ed25519"
+     "optionExplains": [
+      "authorized_keys ထဲ ထည့်ရမှာက public key ပါ၊ private key က ကိုယ့်စက်ကပဲ မထွက်ရဘူး။ ကိုယ့်စက်ဘက် key စစ်တဲ့ case မှာ private key file ကို ကြည့်ရတယ်။",
+      "sshd_config က sshd ရဲ့ setting file ဖြစ်ပြီး user key တွေ ထားတဲ့နေရာ မဟုတ်ဘူး။ Port ဒါမှမဟုတ် password login ပိတ်ချင်တဲ့ case မှာ sshd_config ကို ပြင်ရတယ်။",
+      "Password ရှိတာက key login ကို မတားဘူး၊ ပြဿနာက key နေရာမှားနေတာ။ Password login ကို လုံးဝ ပိတ်ချင်တဲ့ case မှာတော့ setting ပြောင်းဖို့ လိုတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ ဝင်တာက william မို့ သူ့ home အောက်က authorized_keys ထဲမှာ public key ရှိမှ ရမယ်။"
      ],
-     "question": "Public key က server ပေါ် ဘယ် file ထဲမှာ ရှိရမလဲ?"
+     "options": [
+      "Private key ကို /home/william/.ssh/authorized_keys ထဲ ထည့်ပေးရမယ်",
+      "Public key ကို /etc/ssh/sshd_config ထဲ တိုက်ရိုက် ရေးထည့်ရမယ်",
+      "william ရဲ့ password ကို ဖျက်ပစ်မှ key login ကို စသုံးမှာဖြစ်တယ်",
+      "Public key ကို /home/william/.ssh/authorized_keys ထဲ ထည့်ပေးရမယ်"
+     ],
+     "question": "william user နဲ့ SSH ဝင်တိုင်း password ပဲ တောင်းနေတယ်။ စစ်ကြည့်တော့ public key ကို server ပေါ်က /root/.ssh/authorized_keys ထဲ ထည့်ထားမိတယ်။ ဘာပြင်ရမလဲ?"
     },
     {
      "answer": 1,
-     "explain": "Private key ကိုယ်တိုင်က ဘယ်တော့မှ မထွက်ဘူး။ ဒါကြောင့် လမ်းမှာ ခိုးဖမ်းလို့ မရတာ။",
+     "explain": "Private key က network ပေါ် ဘယ်တော့မှ မသွားဘူး၊ challenge ကို ဖြေတဲ့ လက်မှတ်ပဲ သွားတယ်။",
      "id": "m2q3",
-     "options": [
-      "သွားတယ်၊ encrypted ဖြစ်လို့ လုံခြုံတယ်",
-      "မသွားဘူး — server ရဲ့ challenge ကိုပဲ private key နဲ့ ဖြေပေးတယ်",
-      "ပထမဆုံးအကြိမ်မှာပဲ သွားတယ်",
-      "Password သုံးရင်ပဲ သွားတယ်"
+     "optionExplains": [
+      "Public key က လူတိုင်း မြင်လို့ရတဲ့ သော့ခလောက်မို့ ပြရုံနဲ့ ပိုင်ရှင်ဖြစ်ကြောင်း မပြနိုင်ဘူး။ Server မှာ key တပ်ပေးတဲ့ case မှာတော့ public key ကို ပို့ရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ capture မှာ key မတွေ့တာက ပုံမှန်ပဲ၊ လက်မှတ်ကိုပဲ server က စစ်တာ။",
+      "အဲဒါက password login ရဲ့ သဘောနဲ့ နီးစပ်ပြီး key login မှာ hash ပို့တာ မရှိဘူး။ Password နဲ့ ဝင်တဲ့ case မှာ ဒီလို စစ်ဆေးမှု ဖြစ်တယ်။",
+      "Encrypted ဖြစ်ဖြစ် မဖြစ်ဖြစ် private key ကိုယ်တိုင်ကို ပို့တာမျိုး SSH မှာ မရှိဘူး။ Password login ရဲ့ case မှာတော့ လျှို့ဝှက်ချက် ဖြတ်သွားတာ ရှိတယ်။"
      ],
-     "question": "SSH login မှာ private key က network ပေါ် သွားလား?"
+     "options": [
+      "Public key ကို ပို့ပြလိုက်ရုံနဲ့ server က ပိုင်ရှင်မှန်း လက်ခံတယ်",
+      "Server ရဲ့ challenge ကို private key နဲ့ လက်မှတ်ထိုးဖြေတာကို public key နဲ့ စစ်တယ်",
+      "Password hash ကို ပို့ပြီး server ပေါ်က hash နဲ့ တိုက်စစ်တယ်",
+      "Private key ကို encrypted လုပ်ပြီး ပို့တာမို့ capture မှာ မမြင်ရတာ"
+     ],
+     "question": "Network capture မှာ SSH login တုန်း private key ကိုယ်တိုင် ဖြတ်သွားတာ မတွေ့ရဘူး။ ဒါဆို server က ဝင်လာသူဟာ key ပိုင်ရှင်မှန်း ဘယ်လို သိတာလဲ?"
     }
    ],
    "realLife": "Real life case — developer တစ်ယောက် private key ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး server ထဲ ဝင်သွားတယ်။ Key ပေါက်ရင် သော့ခလောက် အကုန် လဲရတယ်။",
@@ -265,28 +295,40 @@
    "id": "m3-terminal",
    "quiz": [
     {
-     "answer": 1,
-     "explain": "pwd = print working directory။",
+     "answer": 2,
+     "explain": "Destructive command မတိုင်ခင် server၊ user၊ folder သုံးခုလုံး အတည်ပြုတာက အခြေခံ safety check ပဲ။",
      "id": "m3q1",
-     "options": [
-      "ls",
-      "pwd",
-      "whoami",
-      "hostname"
+     "optionExplains": [
+      "History က အတိတ်ကိုပဲ ပြပြီး အခု ဘယ် server မှာ ရှိနေလဲ တိုက်ရိုက် မပြောဘူး။ အရင် ဘာရိုက်ခဲ့လဲ ပြန်ရှာတဲ့ case မှာ history က အသုံးဝင်တယ်။",
+      "Lab နဲ့ production မှာ folder path တူနိုင်လို့ pwd တစ်ခုတည်းက server ကို မခွဲပေးနိုင်ဘူး။ Folder မှားဝင်မိတဲ့ case မှာတော့ pwd က အဖြေဖြစ်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ အန္တရာယ်က folder မဟုတ်ဘဲ server မှားတာမို့ hostname က အဓိက စစ်ရမှာ။",
+      "File စာရင်းက server နှစ်ခုမှာ တူနိုင်ပြီး မှန်းဆရတာ ဖြစ်နေတယ်။ Folder ထဲ ဘာရှိလဲ သိချင်တဲ့ case မှာတော့ ls -la က အသုံးဝင်တယ်။"
      ],
-     "question": "ကိုယ် ဘယ် folder ထဲ ရောက်နေလဲ သိချင်ရင်?"
+     "options": [
+      "history နဲ့ အရင် command တွေ ကြည့်ပြီး ဒီ terminal က ဘာလုပ်ခဲ့လဲ မှန်း",
+      "pwd တစ်ခုတည်းနဲ့ လုံလောက်တယ်၊ folder မှန်ရင် server လည်း မှန်တယ်",
+      "hostname, whoami, pwd သုံးခုနဲ့ ဘယ် server၊ ဘယ် user၊ ဘယ် folder လဲ အတည်ပြု",
+      "ls -la နဲ့ file စာရင်းကြည့်ပြီး မှတ်မိတဲ့ file ပါရင် မှန်တဲ့ server ပဲ"
+     ],
+     "question": "Terminal နှစ်ခု ဖွင့်ထားတယ် — တစ်ခုက lab၊ တစ်ခုက production၊ prompt ပုံစံက တူတူပဲ။ File တွေ ဖျက်မယ့် command ရိုက်ခါနီးမှာ အရင်ဆုံး ဘာစစ်ရမလဲ?"
     },
     {
-     "answer": 1,
-     "explain": "-a = all။ .ssh လို dot နဲ့ စတဲ့ hidden file/folder တွေပါ မြင်ရတယ်။",
+     "answer": 3,
+     "explain": ". နဲ့ စတဲ့ နာမည်တွေက hidden ဖြစ်ပြီး -a ပါမှ ls က ပြတယ်။",
      "id": "m3q2",
-     "options": [
-      "File တွေ အကုန် ဖျက်တယ်",
-      "Hidden file တွေပါ ပြတယ်",
-      "အရွယ်အစား ပြတယ်",
-      "အရောင်နဲ့ ပြတယ်"
+     "optionExplains": [
+      "-l က permission၊ size စတဲ့ အသေးစိတ်ပဲ ထည့်ပြတာ၊ hidden ကို မပြဘူး။ Permission စစ်တဲ့ case မှာတော့ ls -l က အသုံးဝင်တယ်။",
+      "-R က subfolder တွေထဲ ဆင်းပြတာဖြစ်ပြီး hidden ကိုတော့ ဆက်ဖျောက်ထားတယ်။ Folder အောက်က file အကုန် စာရင်းလိုချင်တဲ့ case မှာ -R က အသုံးဝင်တယ်။",
+      "-h က size ဖော်ပြပုံပဲ ပြောင်းတာ၊ hidden ပြမပြနဲ့ မဆိုင်ဘူး။ Disk ဘယ်လောက် စားနေလဲ ကြည့်တဲ့ case မှာ -h က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ .ssh က ရှိပေမယ့် hidden မို့ -a မပါရင် မပေါ်တာ။"
      ],
-     "question": "ls -la မှာ -a က ဘာလုပ်ပေးလဲ?"
+     "options": [
+      "ls -l — အသေးစိတ် ပြတာမို့ hidden folder တွေပါ ပေါ်လာမယ်",
+      "ls -R — အောက်က folder တွေထဲအထိ ဆင်းပြတာမို့ .ssh ပေါ်လာမယ်",
+      "ls -lh — size ကို လူဖတ်လွယ်အောင် ပြရင် .ssh ကိုပါ မြင်ရမယ်",
+      "ls -la — -a က . နဲ့ စတဲ့ hidden file တွေကိုပါ ပြပေးတယ်"
+     ],
+     "question": "Lab server မှာ ls ရိုက်တော့ .ssh folder ကို မတွေ့ရဘူး၊ ဒါပေမယ့် cd .ssh လုပ်ရင် ဝင်လို့ရတယ်။ Folder ကို စာရင်းမှာ မြင်ရအောင် ဘယ် command သုံးရမလဲ?"
     }
    ],
    "realLife": "Real life case — server နှစ်လုံး တစ်ပြိုင်နက် ဝင်ထားပြီး မှားတဲ့ server မှာ command run မိတာ အဖြစ်များတယ်။ hostname ကို အရင်စစ်တဲ့ အလေ့အကျင့်က ဒါကို ကာကွယ်တယ်။",
@@ -464,40 +506,58 @@
    "id": "m4-git-github",
    "quiz": [
     {
-     "answer": 1,
-     "explain": "add = stage၊ commit = snapshot၊ push = GitHub ကို တင်။ အဆင့် သုံးခု ခွဲမှတ်ပါ။",
+     "answer": 0,
+     "explain": "Add က staging၊ commit က save point၊ push က GitHub တင်တာ — သုံးဆင့်လုံး လိုတယ်။",
      "id": "m4q1",
-     "options": [
-      "GitHub ကို တင်လိုက်တာ",
-      "ပြောင်းထားတဲ့ file တွေကို commit ထဲ ပါဖို့ stage လုပ်တာ",
-      "File အသစ် ဆောက်တာ",
-      "Commit history ဖျက်တာ"
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ ပြင်ထားတာက commit မဖြစ်သေးလို့ push လုပ်စရာ အသစ် မရှိသေးတာ။",
+      "Clone အသစ်ချရင် ပြင်ထားတဲ့ note က မပါလာဘဲ အလုပ်ပဲ နှစ်ခါ ဖြစ်မယ်။ စက်အသစ်မှာ repo စယူတဲ့ case မှာတော့ clone က အဖြေဖြစ်တယ်။",
+      "Commit က local save point ပဲ ဖြစ်ပြီး GitHub ကို push လုပ်မှ ရောက်တယ်။ Local မှာပဲ မှတ်ထားချင်တဲ့ case မှာတော့ commit တစ်ခုတည်း လုံလောက်တယ်။",
+      "--force က GitHub ပေါ်က history ကို အတင်း အစားထိုးတာဖြစ်ပြီး commit မရှိတဲ့ ပြင်ဆင်ချက်ကို မတင်ပေးဘူး။ History ပြန်ရေးပြီးသား branch ကို တင်တဲ့ case မှာပဲ force ကို စဉ်းစားရတယ်။"
      ],
-     "question": "git add . က ဘာလုပ်တာလဲ?"
+     "options": [
+      "git add နဲ့ staging တင်၊ git commit လုပ်၊ ပြီးမှ git push လုပ်",
+      "Repo ကို clone အသစ် ပြန်ချ ပြီး ပြင်ထားတဲ့ note ကို ပြန်ရေး",
+      "git commit ပဲ လုပ်ပြီး push က အလိုအလျောက် ဖြစ်သွားမယ် စောင့်",
+      "git push --force လုပ်ပြီး local file ကို GitHub ပေါ် အတင်း တင်"
+     ],
+     "question": "linux-notes repo မှာ note ပြင်ပြီး git push တန်းလုပ်လိုက်တာ GitHub မှာ ဘာမှ မပြောင်းဘူး။ git status မှာ modified file ပြနေတယ်။ နောက်အဆင့် မှန်တာက ဘာလဲ?"
     },
     {
-     "answer": 1,
-     "explain": "GitHub က password push ပိတ်ထားပြီးသား။ SSH key ချိတ်ထားရင် push တိုင်း ဘာမှ ရိုက်စရာ မလိုဘူး။",
+     "answer": 2,
+     "explain": "SSH လိပ်စာသုံးရင် key နဲ့ အတည်ပြုပြီး push တိုင်း token ရိုက်စရာ မလိုဘူး။",
      "id": "m4q2",
-     "options": [
-      "ပိုမြန်လို့",
-      "HTTPS ဆိုရင် push တိုင်း personal access token တောင်းလို့",
-      "SSH က အခမဲ့မို့",
-      "HTTPS က ပိတ်ထားလို့"
+     "optionExplains": [
+      "Zip upload က history ပျောက်ပြီး နေ့တိုင်း လုပ်ဖို့ မဖြစ်နိုင်ဘူး။ တစ်ခါသုံး file မျှဝေတဲ့ case မှာတော့ upload က အဆင်ပြေတယ်။",
+      "GitHub က password နဲ့ push လုပ်တာကို ပိတ်ထားပြီးသားမို့ ဒီနည်း မရဘူး။ Website login ဝင်တဲ့ case မှာတော့ password က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ key က အသင့်ရှိပြီးသားမို့ SSH လိပ်စာပြောင်းရုံနဲ့ token ပြဿနာ ပျောက်တယ်။",
+      "Public ဖြစ်တာက ဖတ်ခွင့်ကိုပဲ ဖွင့်တာ၊ push လုပ်ဖို့ အတည်ပြုချက်ကတော့ လိုနေတုန်းပဲ။ သူများ ဖတ်လို့ရအောင် မျှဝေချင်တဲ့ case မှာ public ပြောင်းတာက အသုံးဝင်တယ်။"
      ],
-     "question": "GitHub repo ကို SSH လိပ်စာနဲ့ clone လုပ်တာ ဘာကြောင့် ပိုလွယ်လဲ?"
+     "options": [
+      "Note တွေကို zip ထုပ်ပြီး GitHub website မှာ လက်နဲ့ upload တင်၊ ဒါက အခြေအနေပေါ် မူတည်ပြီး စဉ်းစားရမယ့် အချက်ပဲ",
+      "GitHub password ကို push တိုင်း ရိုက်ထည့်ပြီး ဆက်သုံး",
+      "SSH လိပ်စာ (git@github.com:...) နဲ့ clone လုပ်/remote ပြောင်းပြီး key နဲ့ push လုပ်",
+      "Repo ကို public ပြောင်းလိုက်ရင် token မတောင်းတော့ဘူး"
+     ],
+     "question": "HTTPS လိပ်စာနဲ့ clone ထားတဲ့ repo က push တိုင်း token တောင်းနေလို့ စိတ်ရှုပ်နေတယ်။ GitHub အတွက် SSH key ကို account မှာ ထည့်ပြီးသား။ အလွယ်ဆုံး ဖြေရှင်းနည်းက ဘာလဲ?"
     },
     {
-     "answer": 1,
-     "explain": "Key ခွဲထားရင် တစ်ခု ပေါက်ရင် အဲဒီတစ်ခုပဲ လဲရတယ်။ ကျန်တာ လုံခြုံဆဲ။",
+     "answer": 3,
+     "explain": "Key ခွဲထားရင် တစ်နေရာ ပေါက်ရင် အဲဒီနေရာပဲ ဖြုတ်ရပြီး ကျန်တာ မထိဘူး။",
      "id": "m4q3",
-     "options": [
-      "GitHub က key တစ်ခု တစ်ခါပဲ လက်ခံလို့",
-      "တစ်နေရာ ပေါက်သွားရင် အကုန် မပေါက်အောင်",
-      "Key နှစ်ခု ရှိမှ မြန်လို့",
-      "ခွဲစရာ မလိုဘူး"
+     "optionExplains": [
+      "မှတ်ရလွယ်တာက အဆင်ပြေမှုပဲ ဖြစ်ပြီး ပေါက်ရင် ထိခိုက်မှုက ပိုကြီးတယ်။ Password manager နဲ့ စီမံတဲ့ case မှာတော့ နည်းနည်းနဲ့ စီမံတာက ကောင်းတယ်။",
+      "GitHub မှာ key အများကြီး ထည့်ထားလို့ရတယ်၊ စက်တိုင်းအတွက် တစ်ခုစီတောင် ရတယ်။ Key တစ်ခု ဖြုတ်ရတဲ့ case မှာ ခွဲထားတာက ပိုလွယ်တယ်။",
+      "နည်းပညာအရ key တစ်ခုတည်းက နှစ်နေရာလုံးမှာ အလုပ်လုပ်တယ်၊ ခွဲတာက လုံခြုံရေး ဆုံးဖြတ်ချက်ပဲ။ Key အမျိုးအစား မကိုက်တဲ့ case မှာတော့ နည်းပညာ ကန့်သတ်ချက် ဖြစ်နိုင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ laptop ပျောက်တာက key တစ်ခုတည်းကြောင့် နှစ်နေရာလုံး အန္တရာယ် ဖြစ်သွားတယ်။"
      ],
-     "question": "GitHub အတွက် SSH key ကို server ဝင်တဲ့ key နဲ့ ခွဲဆောက်သင့်တာ ဘာကြောင့်လဲ?"
+     "options": [
+      "Key တစ်ခုတည်းက ပိုလုံခြုံတယ်၊ မှတ်ရတာ နည်းလို့ မှားနိုင်ခြေ နည်းတယ်",
+      "GitHub က key တစ်ခုတည်းပဲ လက်ခံလို့ ခွဲသုံးလို့ မရဘူး",
+      "Server key က GitHub မှာ အလုပ်မလုပ်လို့ ခွဲရတာ၊ လုံခြုံရေးနဲ့ မဆိုင်ဘူး၊ လက်တွေ့မှာ ဒီလိုလုပ်တာ အဖြစ်များတယ်",
+      "Key တစ်ခု ပေါက်ရင် server ရော GitHub ပါ နှစ်ခုလုံး ပေါက်လို့ ခွဲထားရမယ်"
+     ],
+     "question": "Server ဝင်တဲ့ key နဲ့ GitHub key ကို တစ်ခုတည်း သုံးနေတယ်။ Laptop ပျောက်သွားရင် ဘာတွေ ထိခိုက်မလဲ၊ ဘာကြောင့် ခွဲသင့်တာလဲ?"
     }
    ],
    "realLife": "Real life case — ညသန်းခေါင် server ပေါ်မှာ config လက်နဲ့ ပြင်လိုက်တယ်၊ မှတ်တမ်းမရှိဘူး။ နောက်နေ့ site ကျတယ်၊ ဘာပြောင်းခဲ့မှန်း ဘယ်သူမှ မမှတ်မိဘူး။ Git ထဲမှာ config ထားရင် ဘာပြောင်းခဲ့လဲ၊ ဘယ်တုန်းကလဲ အကုန် ပြန်ကြည့်လို့ရတယ်၊ အရင်ပုံစံ ပြန်ချလို့လည်း ရတယ်။",
@@ -514,28 +574,40 @@
    "id": "m5-lab-to-prod",
    "quiz": [
     {
-     "answer": 1,
-     "explain": "Configuration as code — Git က source of truth၊ နှစ်နေရာလုံး အဲဒီကနေ ထွက်လာတယ်။",
+     "answer": 0,
+     "explain": "Configuration as code — Git ကနေ နှစ်နေရာလုံး ဆောက်ရင် လက်နဲ့ ပြန်ရိုက်ရတဲ့ အမှား ပျောက်တယ်။",
      "id": "m5q1",
-     "options": [
-      "Lab server disk ကို production ပေါ် ကူးချတယ်",
-      "Config/code ကို Git ထဲထားပြီး နှစ်နေရာလုံးကို အဲဒီကနေ ဆောက်တယ်",
-      "Step တွေကို မှတ်မိပြီး လက်နဲ့ ပြန်ရိုက်တယ်",
-      "Production ကိုပဲ lab အဖြစ် သုံးတယ်"
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ ပြဿနာက လက်နဲ့ ပြန်ရိုက်ရင်း အဆင့်ကျန်တာမို့ commit တစ်ခုတည်း deploy လုပ်တာက ဖြေရှင်းတယ်။",
+      "Screenshot က မှတ်တမ်းအနေနဲ့ ကောင်းပေမယ့် လက်နဲ့ ရိုက်ရတဲ့ အမှားကိုတော့ မတားနိုင်ဘူး။ အဆင့်တွေ မှတ်တမ်းတင်တဲ့ case မှာ screenshot က အထောက်အကူ ဖြစ်တယ်။",
+      "Production မှာ တိုက်ရိုက်ပြင်တာက စမ်းသပ်မှုမရှိဘဲ user တွေကို အန္တရာယ် ပေးတယ်။ အရေးပေါ် hotfix case မှာတော့ သတိနဲ့ တိုက်ရိုက်ပြင်ရတာ ရှိတယ်။",
+      "Disk sync က data နဲ့ secret တွေပါ ကူးသွားပြီး မှတ်တမ်းလည်း မရှိဘူး။ Server တစ်ခုလုံး backup ကူးတဲ့ case မှာတော့ disk copy က အသုံးဝင်တယ်။"
      ],
-     "question": "Lab နဲ့ production ကို identical ဖြစ်အောင် professional တွေ ဘယ်လို လုပ်ကြလဲ?"
+     "options": [
+      "Config ကို Git မှာ ထားပြီး commit တစ်ခုတည်းကိုပဲ lab ရော production ပါ deploy လုပ်",
+      "အဆင့်တွေကို screenshot ရိုက်ထားပြီး production မှာ ကြည့်ရိုက်",
+      "Lab ကို ကျော်ပြီး production မှာပဲ အမြဲ ပြင်ရင် ကျန်ခဲ့တာ မရှိဘူး၊ အချိန်ကုန် သက်သာပြီး အဆင့်လည်း နည်းတယ်",
+      "Production disk တစ်ခုလုံးကို lab ကနေ sync ကူးပြီး တူအောင် လုပ်"
+     ],
+     "question": "Lab မှာ VPN config ပြင်တာ အဆင်ပြေပေမယ့် production မှာ လက်နဲ့ ပြန်ရိုက်တော့ အဆင့်တစ်ခု ကျန်ခဲ့ပြီး user တွေ ပြတ်ကျတယ်။ Professional တွေ ဒါကို ဘယ်လို ကာကွယ်လဲ?"
     },
     {
-     "answer": 2,
-     "explain": "Config/code တူရမယ်။ Data နဲ့ secrets ကတော့ လုံခြုံရေးအတွက် ခွဲထားရမယ်။",
+     "answer": 1,
+     "explain": "ပုံစံက တူရမယ်၊ ဒါပေမယ့် data နဲ့ secret က မတူရဘူး — lab ပေါက်ရင် production မပါအောင်။",
      "id": "m5q2",
-     "options": [
-      "Config file တွေ",
-      "Code version",
-      "Data နဲ့ secrets (password/key)",
-      "OS version"
+     "optionExplains": [
+      "Secret တူရင် lab ပေါက်တာနဲ့ production ပါ ပေါက်တယ်။ Deploy လွယ်အောင် လုပ်တဲ့ case မှာတော့ script က secret ကို နေရာအလိုက် ထည့်ပေးရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ လိုတာက config ပုံစံတူတာပဲ၊ UUID အစစ်တွေက စမ်းသပ်မှုကို ပိုကောင်းမလာစေဘူး။",
+      "UUID အစစ်က lab မှာ ပေါက်ရင် production user တွေပါ ထိခိုက်တယ်။ Production မှာပဲ စစ်ရတဲ့ case မှာတော့ အစစ်ကို ကြည့်ရတာ ရှိတယ်။",
+      "Database ကူးတာက user data ကို လုံခြုံရေးနည်းတဲ့ lab ထဲ ထည့်တာဖြစ်ပြီး ဖျက်မယ်ဆိုတာလည်း အာမခံချက် မရှိဘူး။ Backup restore စမ်းတဲ့ case မှာတော့ data copy ကို သတိနဲ့ သုံးရတယ်။"
      ],
-     "question": "Lab နဲ့ production မှာ ဘာတွေ မတူသင့်ဘူးလဲ?"
+     "options": [
+      "Lab နဲ့ production က secret တူမှ deploy လုပ်ရတာ လွယ်မယ်",
+      "Config ပုံစံတူထားပြီး lab မှာ အတု UUID နဲ့ secret အသစ် သီးသန့် သုံး",
+      "Production UUID အစစ်တွေ ကူးထည့်မှ စမ်းသပ်ရလဒ်က ယုံကြည်ရမယ်",
+      "Production database တစ်ခုလုံး lab ကို ကူးပြီး စမ်းပြီးမှ ဖျက်၊ ဒီနည်းက တခြားနေရာတွေမှာ အလုပ်ဖြစ်နေကျ ဖြစ်တယ်"
+     ],
+     "question": "Lab မှာ စမ်းဖို့ production ရဲ့ user UUID တွေ အစစ်အတိုင်း ကူးထည့်ချင်တယ်၊ ဒါမှ တကယ့်အခြေအနေနဲ့ တူမယ်လို့ ထင်တယ်။ ဘာက မှန်လဲ?"
     }
    ],
    "realLife": "ဥပမာ — VPN config ကို Git repo ထဲထား → lab မှာ deploy လုပ် → ကိုယ်တိုင် connect စမ်း → အဆင်ပြေရင် အဲဒီ commit ကိုပဲ production ကို deploy လုပ်။ Manual step ပြန်ရိုက်စရာ မလိုဘူး၊ မှားရင် အရင် commit ပြန်ချလိုက်ရုံပဲ။",
@@ -547,6 +619,7 @@
    "title": "Module 5 — The Lab-to-Production Concept"
   }
  ],
+ "quizVersion": 2,
  "resources": [
   {
    "file": "week-01-study.pdf",

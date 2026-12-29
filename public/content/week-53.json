@@ -1,566 +1,639 @@
 {
-  "week": 53,
-  "title": "Final Exam + 2027 Review",
-  "intro": "ဒီအပတ်က နောက်ဆုံး အပတ် — တစ်နှစ်စာ အနှစ်ချုပ်ပြီး နောက်နှစ် စီစဉ်မယ်။ Final exam က real production case တွေနဲ့ စစ်တာ: Linux, network, cloud, Kubernetes အကုန် ပါတယ်။ အပတ်ကုန်ရင် exam ဖြေပြီး အားနည်းချက် သိ၊ notes repo သပ်ရပ်၊ portfolio အသင့်၊ 2028 plan ရေးပြီးသား ဖြစ်ရမယ်။ ဒီအပတ်က command week မဟုတ်ဘူး — task card တွေနဲ့ လုပ်ရမယ်။ ကိုယ့် computer မှာပဲ လုပ်ပါ။ Exam ကို အဖြေ မကြည့်ဘဲ အရင် ကိုယ်တိုင် ဖြေကြည့်ပါ — ဒါက ကိုယ့်အဆင့်ကို အမှန်အတိုင်း သိရမယ့် နေရာပဲ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "exam-part1",
+   "label": "Final exam Part 1 (Linux/network) ဖြေပြီးပြီ"
+  },
+  {
+   "id": "exam-part2",
+   "label": "Final exam Part 2 (cloud/K8s/design) ဖြေပြီးပြီ"
+  },
+  {
+   "id": "weak-map",
+   "label": "အားနည်းချက် မြေပုံ ထုတ်ပြီးပြီ"
+  },
+  {
+   "id": "notes-tidy",
+   "label": "Notes repo သပ်ရပ်၊ secret မပါ၊ အညွှန်း README ရှိပြီ"
+  },
+  {
+   "id": "portfolio-ready",
+   "label": "Portfolio အသင့် (capstone README, pin repo, CV update)"
+  },
+  {
+   "id": "plan-2028",
+   "label": "2028 plan ရေးပြီးပြီ (တိုင်းလို့ရတဲ့ ပန်းတိုင် + ရက်)"
+  },
+  {
+   "id": "rhythm-set",
+   "label": "2028 weekly rhythm သတ်မှတ်ပြီးပြီ"
+  },
+  {
+   "id": "final-commit",
+   "label": "နောက်ဆုံး မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: နောက်နှစ် ဒီအချိန်မှာ မင်း ဘယ်နေရာ ရောက်ချင်လဲ။ အဲဒီအတွက် ဘာတွေ လိုမလဲ။",
+   "guide": "တိတိကျကျ ဖြေပါ — ဘယ် role/အဆင့်, ဘာ skill/certification, ဘယ် project သက်သေ။ အဲဒီနေရာ ရောက်ဖို့ လိုတာတွေကို နောက်ပြန် စီပါ: သုံးလ အဆင့်တွေ, တစ်ပတ် နာရီ, အားနည်းချက် ဖြည့်ဖို့ အစီအစဉ်။ အတားအဆီး ဖြစ်နိုင်တာနဲ့ ကျော်လွှားနည်းကိုပါ ထည့်ပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: production site က ည ၂ နာရီမှာ ကျသွားတယ်, မင်းက on-call။ အစဉ်လိုက် ဘာလုပ်မလဲ။",
+   "guide": "လက္ခဏာ အတည်ပြု (monitoring/alert, user ထိခိုက်မှု), အလွှာလိုက် စစ် (DNS/LB/app/DB), log/metric တိုင်း, အသေးဆုံး ပြင်ဆင်မှု (rollback အပါအဝင်), ပြန်စစ်, မှတ်တမ်းနဲ့ postmortem ရေးဖို့ စဉ်းစားပါ။ ဆက်သွယ်ရမယ့်သူနဲ့ user ကို အသိပေးဖို့ကိုပါ ပါပါစေ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: company တစ်ခုက မင်းကို junior DevOps အဖြစ် ခန့်ပြီး ပထမ အပတ်မှာ \"ငါတို့ စနစ်ကို ကြည့်ပြီး အကြံပေးပါ\" လို့ ပြောတယ်။ ဘာတွေ စစ်ပြီး ဘယ်လို အကြံပေးမလဲ။",
+   "guide": "Audit ပုံစံနဲ့ စဉ်းစားပါ — architecture diagram ဆွဲ, SPOF ရှာ, security audit (port, key, 2FA, update), backup/restore စစ်, monitoring/alert ရှိလား, cost ကြည့်။ အကြံကို အရေးကြီးစဉ် စီပြီး အသေးဆုံး အကျိုးအများဆုံး ပြင်ဆင်မှုက စပါ။ အကုန် ပြန်ဆောက်ဖို့ အကြံမပေးရ — ရှိတာကို နားလည်ပြီး တဖြည်းဖြည်း ပြင်ပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်က နောက်ဆုံး အပတ် — တစ်နှစ်စာ အနှစ်ချုပ်ပြီး နောက်နှစ် စီစဉ်မယ်။ Final exam က real production case တွေနဲ့ စစ်တာ: Linux, network, cloud, Kubernetes အကုန် ပါတယ်။ အပတ်ကုန်ရင် exam ဖြေပြီး အားနည်းချက် သိ၊ notes repo သပ်ရပ်၊ portfolio အသင့်၊ 2028 plan ရေးပြီးသား ဖြစ်ရမယ်။ ဒီအပတ်က command week မဟုတ်ဘူး — task card တွေနဲ့ လုပ်ရမယ်။ ကိုယ့် computer မှာပဲ လုပ်ပါ။ Exam ကို အဖြေ မကြည့်ဘဲ အရင် ကိုယ်တိုင် ဖြေကြည့်ပါ — ဒါက ကိုယ့်အဆင့်ကို အမှန်အတိုင်း သိရမယ့် နေရာပဲ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-final-exam-linux-network",
-      "title": "Module 1 — Final Exam Part 1: Linux and Networking Cases",
-      "theory": [
-        "**Final exam က အလွတ်ကျက်တာ မစစ်ဘူး — စဉ်းစားပုံကို စစ်တာ။** Production case တစ်ခုပေးပြီး \"ဘာအရင် စစ်မလဲ, ဘယ် command နဲ့, တွေ့ရင် ဘာလုပ်မလဲ\" လို့ မေးတာ။ အဖြေကောင်းရဲ့ ပုံစံက အမြဲတူတယ် — (၁) လက္ခဏာကို အတည်ပြု (တကယ် ဖြစ်နေလား, ဘယ်သူ ထိခိုက်လဲ)။ (၂) အလွှာလိုက် စစ် (network → service → app → database)။ (၃) တိုင်း/စောင့်ကြည့် (log, metric) — ခန့်မှန်း မလုပ်ရ။ (၄) အသေးဆုံး ပြင်ဆင်မှု အရင် လုပ်။ (၅) ပြန်စစ်ပြီး မှတ်တမ်းထား။ ဒီပုံစံကို case တိုင်းမှာ သုံးပါ။",
-        "**Linux case တွေ ပြန်နွှေးပါ** — CPU 100% (Week 5: uptime, top, ps, kill အစဉ်), disk ပြည့် (Week 11: df -h, du, log/inode), service မတက် (Week 6–7: systemctl status, journalctl), permission ပြဿနာ (Week 4: ls -l, chmod 600), process ပြန်ပြန်ပေါ်လာ (systemd restart policy), zombie process (parent ကို ရှင်း)။ Command တွေကို အလွတ်ရဖို့ထက် **ဘယ်အချိန် ဘယ်ဟာ သုံးမလဲ** သိဖို့ အရေးကြီးတယ်။",
-        "**Networking case တွေ** — site မတက် (Week 8: dig DNS စစ်, ss -tlnp port စစ်, curl -I, service စစ် — အစဉ်လိုက်), 502 Bad Gateway (Week 9: nginx က app ကို မရောက်တာ — app ကျလား, port မှားလား), HTTPS cert သက်တမ်းကုန် (Week 10: renewal စစ်), private subnet က internet မရ (Week 22: NAT gateway လို), DB ကို internet က ဝင်လို့ရ (Week 23/51: security group ပြင်)။ **အလွှာလိုက် စစ်တဲ့ အလေ့အကျင့်** က ဒီ case တွေရဲ့ အဖြေပဲ — DNS လား, network လား, service လား, app လား ခွဲပါ။",
-        "**Exam ဖြေတဲ့ နည်းလမ်း** — case တစ်ခုချင်းကို အချိန် ၁၀ မိနစ် ပေးပြီး အသံထွက် ဖြေကြည့်ပါ (interview ပုံစံ) ဒါမှမဟုတ် ရေးချပါ။ အဖြေ/guide ကို မကြည့်ခင် ကိုယ့်အဖြေ အရင် ပြီးအောင် လုပ်ပါ။ မဖြေနိုင်တာကို မှတ်ထားပါ — ဒါက အားနည်းချက် စာရင်း ဖြစ်လာပြီး 2028 plan ထဲ ဝင်သွားမယ်။ **မသိတာကို သိသလို မဖြေရ** — interview မှာလည်း အတူတူပဲ, \"ဒါကို မသိဘူး, ဒါပေမယ့် ဒီလို ရှာမယ်\" ဆိုတဲ့ အဖြေက လိမ်ဖြေတာထက် အမှတ် ပိုရတယ်။",
-        "**Lab မှာ လက်တွေ့ စမ်းပါ** — case တွေထဲက နှစ်ခုကို lab server မှာ တမင် ဖြစ်အောင်လုပ်ပြီး ပြင်ကြည့်ပါ (ဥပမာ nginx config မှားအောင်လုပ်ပြီး log က error ရှာ, disk စားတဲ့ file ဆောက်ပြီး du နဲ့ ရှာဖျက်)။ လက်နဲ့ လုပ်ဖူးတာက စာဖတ်တာထက် ကြာကြာ မှတ်မိတယ်။ Production မှာ လုံးဝ မလုပ်ရ။"
-      ],
-      "realLife": "Interview မှာ \"site ကျသွားတယ်, ဘာလုပ်မလဲ\" လို့ မေးရင် အဖြေကောင်းတဲ့သူက command စာရင်း မချဘူး — \"အရင် ဘယ်သူ ထိခိုက်လဲ အတည်ပြုမယ်, ပြီးရင် DNS, load balancer, app, DB အလွှာလိုက် စစ်မယ်, log နဲ့ metric ကြည့်ပြီး...\" လို့ အစဉ်လိုက် ပြောတယ်။ စဉ်းစားပုံက အမှတ်ပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: Answer 3 Linux cases out loud (CPU 100%, disk full, service down) — 10 minutes each",
-          "explain": "Case တစ်ခုချင်းကို အဖြေ မကြည့်ဘဲ အသံထွက် ဖြေပါ: ဘာအရင် စစ်မလဲ, ဘယ် command, တွေ့ရင် ဘာလုပ်မလဲ။ Expected result: အစဉ်လိုက် ဖြေနိုင်တဲ့ case ၃ ခု, မရတာကို မှတ်ထားတဲ့ စာရင်း။ Common failure: command နာမည်ပဲ ချပြောတာ — အစဉ်နဲ့ အကြောင်းကို ပြောပါ။",
-          "parts": [
-            {
-              "text": "3 Linux cases",
-              "label": "CPU / disk / service"
-            },
-            {
-              "text": "out loud, 10 min each",
-              "label": "interview ပုံစံ လေ့ကျင့်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Answer 3 networking cases (site down, 502, cert expired) layer by layer",
-          "explain": "DNS → network → service → app အလွှာလိုက် စစ်တဲ့ ပုံစံနဲ့ ဖြေပါ။ Expected result: case တိုင်းမှာ ဘယ်အလွှာက ပြဿနာလဲ ခွဲပြနိုင်ရမယ်။ Common failure: အလွှာ ကျော်ပြီး တန်းပြင်တာ — အရင် ခွဲပါ, ပြီးမှ ပြင်။",
-          "parts": [
-            {
-              "text": "layer by layer",
-              "label": "DNS → network → service → app"
-            }
-          ]
-        },
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "Lab server ထဲ ဝင်ပြီး case နှစ်ခုကို လက်တွေ့ စမ်းဖို့ ပြင်ဆင်တယ် (ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုး, hostname နဲ့ lab ဟုတ်မဟုတ် အတည်ပြု)။ Expected output: lab prompt။ Common failure: production မှာ စမ်းမိတာ — hostname စစ်တာ မမေ့ရ။",
-          "parts": [
-            {
-              "text": "ssh root@203.0.113.10",
-              "label": "lab server ထဲ ဝင် (ဥပမာ IP)"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo nginx -t; sudo journalctl -u nginx -n 20 --no-pager",
-          "explain": "Lab မှာ nginx config စစ်ပြီး log ကြည့်တဲ့ အလေ့အကျင့် ပြန်နွှေးတယ်။ Expected output: `syntax is ok` / `test is successful` နဲ့ log ကြောင်းတွေ။ Config ကို တမင် မှားအောင်လုပ်ပြီး (lab မှာပဲ) error message က ဘယ်ဖိုင် ဘယ်ကြောင်း ညွှန်ပြတာ ကြည့်ပါ, ပြီးရင် ပြန်ပြင်ပါ။ Common failure: nginx မတင်ထားရင် command not found — Week 9 နည်းအတိုင်း တင်ပါ, ဒါမှမဟုတ် တခြား service နဲ့ စမ်းပါ။",
-          "parts": [
-            {
-              "text": "nginx -t",
-              "label": "config စစ်"
-            },
-            {
-              "text": "journalctl -u nginx -n 20",
-              "label": "log နောက်ဆုံး ၂၀ ကြောင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Production case ဖြေတဲ့ မှန်တဲ့ အစဉ်က?",
-          "options": [
-            "တန်း ပြင်",
-            "လက္ခဏာ အတည်ပြု → အလွှာလိုက် စစ် → တိုင်း → အသေးဆုံး ပြင်ဆင်မှု → ပြန်စစ်",
-            "Restart လုပ်",
-            "Server အသစ် ဝယ်"
-          ],
-          "answer": 1,
-          "explain": "စဉ်းစားပုံက အမှတ်ပဲ — command စာရင်း မဟုတ်ဘူး။"
-        },
-        {
-          "id": "m1q2",
-          "question": "502 Bad Gateway ဆိုတာ များသောအားဖြင့်?",
-          "options": [
-            "DNS ပြဿနာ",
-            "nginx က နောက်က app ကို မရောက်တာ (app ကျ / port မှား)",
-            "Cert ကုန်",
-            "Disk ပြည့်"
-          ],
-          "answer": 1,
-          "explain": "Reverse proxy က upstream ကို မချိတ်နိုင်တာ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Interview မှာ မသိတဲ့ မေးခွန်း မေးရင်?",
-          "options": [
-            "လိမ်ဖြေ",
-            "ရိုးသားစွာ မသိကြောင်း ပြောပြီး ဘယ်လို ရှာ/စမ်းမလဲ ရှင်းပြ",
-            "တိတ်နေ",
-            "စကားလွှဲ"
-          ],
-          "answer": 1,
-          "explain": "ရှာတတ်တဲ့ နည်းလမ်းက လိမ်ဖြေတာထက် အမှတ် ပိုရတယ်။"
-        }
-      ]
+     "cmd": "Task: Answer 3 Linux cases out loud (CPU 100%, disk full, service down) — 10 minutes each",
+     "explain": "Case တစ်ခုချင်းကို အဖြေ မကြည့်ဘဲ အသံထွက် ဖြေပါ: ဘာအရင် စစ်မလဲ, ဘယ် command, တွေ့ရင် ဘာလုပ်မလဲ။ Expected result: အစဉ်လိုက် ဖြေနိုင်တဲ့ case ၃ ခု, မရတာကို မှတ်ထားတဲ့ စာရင်း။ Common failure: command နာမည်ပဲ ချပြောတာ — အစဉ်နဲ့ အကြောင်းကို ပြောပါ။",
+     "parts": [
+      {
+       "label": "CPU / disk / service",
+       "text": "3 Linux cases"
+      },
+      {
+       "label": "interview ပုံစံ လေ့ကျင့်",
+       "text": "out loud, 10 min each"
+      }
+     ]
     },
     {
-      "id": "m2-final-exam-cloud-k8s",
-      "title": "Module 2 — Final Exam Part 2: Cloud, Containers and Kubernetes Cases",
-      "theory": [
-        "**Cloud case တွေ** — bill ၅ ဆ တက် (Week 21: ဘယ် resource က စားနေလဲ billing ခွဲကြည့်, မေ့ထားတဲ့ resource ရှာ), private subnet က update ဆွဲမရ (Week 22: NAT gateway), DB public ဖြစ်နေ (Week 23/51: security group + private subnet), 3-tier diagram ဆွဲပြ (Week 24: LB public, app/DB private, AZ နှစ်ခု)။ Cloud case တွေမှာ **cost နဲ့ security ကို အမြဲ ထည့်စဉ်းစားပါ** — ဒါက cloud engineer ရဲ့ အလေ့အကျင့်ပဲ။",
-        "**Container/Kubernetes case တွေ** — container restart လုပ်တာ data ပျောက် (Week 15: volume မရှိတာ), pod CrashLoopBackOff (log ကြည့်, config/secret မှားတာ, probe fail), pod Pending (resource မလောက်, node မရှိ), image ကြီးပြီး deploy နှေး (Week 29: multi-stage), deploy အသစ် error တက် (Week 30: rollback လား fix forward လား — error အတိုင်းအတာနဲ့ ဆုံးဖြတ်)။ `kubectl describe pod` နဲ့ `kubectl logs` က K8s ပြဿနာ ရှာတဲ့ ပထမဆုံး tool နှစ်ခုပဲ — Events အပိုင်းကို ဖတ်တတ်ရမယ်။",
-        "**CI/CD + IaC case တွေ** — secret ကို GitHub တင်မိ (Week 14/51: rotate အရင်, ပြီးမှ ရှင်း), Terraform apply နှစ်ယောက် တစ်ပြိုင်တည်း (Week 26: remote state + lock), config drift (plan နဲ့ ရှာ), cron job မရွန် (Week 16: log, PATH, permission စစ်), queue ပိတ် (Week 49: worker/downstream/poison message), DB CPU 100% (Week 50: scaling ladder)။ ဒီ case တွေက capstone နဲ့ ဆက်စပ်နေတယ် — ကိုယ့် capstone အတွေ့အကြုံနဲ့ ချိတ်ဖြေပါ။",
-        "**Design case တွေ** — \"user သန်းချီ site ကို ဘယ်လို design လုပ်မလဲ\" လို မေးခွန်းမျိုးမှာ အစဉ်က — requirement မေး (user ဘယ်နှစ်ယောက်, read/write အချိုး), ရိုးရှင်းတဲ့ design က စပြီး bottleneck တွေ့မှ အပိုင်း ထည့် (LB, cache, replica, queue), SPOF ရှာ, cost ခန့်မှန်း။ **အစကတည်းက အကြီးဆုံး design မဆွဲရ** — လိုအပ်ချက်နဲ့ ကိုက်အောင် ကြီးထွားတဲ့ design က အဖြေကောင်းပဲ (Week 49/50 ရဲ့ complexity သင်ခန်းစာ)။",
-        "**ကိုယ့် အားနည်းချက် မြေပုံ ထုတ်ပါ** — Part 1 + Part 2 case တွေမှာ မဖြေနိုင်တာကို အမျိုးအစား ခွဲပါ (Linux / network / cloud / K8s / DB / security)။ ဘယ်အမျိုးအစားမှာ အများဆုံး မှားလဲ ကြည့်ပါ — ဒါက 2028 plan ရဲ့ ပထမဆုံး ဦးစားပေး ဖြစ်လာမယ်။ အားနည်းချက် သိတာက အားနည်းတာ မဟုတ်ဘူး — မြေပုံ ရှိတာပဲ။"
-      ],
-      "realLife": "Design interview မှာ candidate တစ်ယောက်က အစကတည်းက Kafka + sharding + multi-region ဆွဲပြတယ်။ Interviewer က \"user ၁၀၀၀ ပဲ ရှိသေးရင် ဘာလို့ ဒါတွေ လိုတာလဲ\" လို့ မေးတော့ မဖြေနိုင်ဘူး။ ရိုးရှင်းက စပြီး ကြီးထွားတဲ့ design ကို ပြနိုင်တဲ့သူက အမှတ် ရတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: Answer 3 cloud cases (bill spike, private subnet, public DB) with cost + security in mind",
-          "explain": "Case တစ်ခုချင်းကို အသံထွက် ဖြေပါ — cost နဲ့ security ကို ထည့်စဉ်းစားပါ။ Expected result: အစဉ်လိုက် ဖြေနိုင်တဲ့ case ၃ ခု။ Common failure: technical အဖြေပဲ ပေးပြီး cost/security မေ့တာ — cloud case မှာ ဒီနှစ်ခု အမြဲ ပါရမယ်။",
-          "parts": [
-            {
-              "text": "3 cloud cases",
-              "label": "bill / subnet / DB public"
-            },
-            {
-              "text": "cost + security",
-              "label": "အမြဲ ထည့်စဉ်းစား"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl describe pod -l app=capstone | tail -30",
-          "explain": "Pod အသေးစိတ်ရဲ့ Events အပိုင်း ကြည့်တဲ့ အလေ့အကျင့် ပြန်နွှေးတယ် (capstone cluster ရှိသေးရင်, မရှိရင် local kind မှာ pod အသေး run ပြီး စမ်းပါ)။ Expected output: Events ကြောင်းတွေ — image pull, probe, scheduling အကြောင်း။ Common failure: cluster မရှိရင် connection error — kind cluster အသစ် ဆောက်ပြီး nginx pod တစ်ခု run ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "kubectl describe pod",
-              "label": "pod အသေးစိတ် + Events"
-            },
-            {
-              "text": "tail -30",
-              "label": "Events အပိုင်း အဓိက ကြည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Do one design case — draw a system for 1M users, starting simple",
-          "explain": "စာရွက်ပေါ်မှာ design ဆွဲပါ: requirement ခန့်မှန်း, ရိုးရှင်းတဲ့ ပုံစံက စ, bottleneck အလိုက် cache/replica/queue ထည့်, SPOF မှတ်, cost ခန့်မှန်း။ Expected result: diagram တစ်ခုနဲ့ အဆင့်လိုက် ရှင်းပြချက်။ Common failure: အစကတည်းက အကြီးဆုံး design ဆွဲတာ — ကြီးထွားတဲ့ ပုံစံကို ပြပါ။",
-          "parts": [
-            {
-              "text": "design case",
-              "label": "ရိုးရှင်းက စ, bottleneck မှ ထည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Build your weak-area map from both exam parts",
-          "explain": "မဖြေနိုင်တဲ့ case တွေကို အမျိုးအစား ခွဲပြီး ရေတွက်ပါ။ Expected result: အားနည်းဆုံး အမျိုးအစား ၁–၂ ခု ရှင်းရှင်း မြင်ရမယ် — 2028 plan ရဲ့ ဦးစားပေး။ Common failure: အကုန် အားနည်းတယ်လို့ ခံစားတာ — ဂဏန်းနဲ့ ခွဲကြည့်ရင် ပုံစံ ပေါ်လာတယ်။",
-          "parts": [
-            {
-              "text": "weak-area map",
-              "label": "အမျိုးအစား အလိုက် ရေတွက်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Pod CrashLoopBackOff ဆိုရင် ပထမဆုံး ကြည့်ရမှာက?",
-          "options": [
-            "Node ဖျက်",
-            "kubectl logs + describe pod (Events) — config/secret/probe စစ်",
-            "Cluster အသစ် ဆောက်",
-            "Image ဖျက်"
-          ],
-          "answer": 1,
-          "explain": "Log နဲ့ Events က အကြောင်းကို ပြောပြတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Design case မှာ အဖြေကောင်းရဲ့ ပုံစံက?",
-          "options": [
-            "အကြီးဆုံး design အရင် ဆွဲ",
-            "Requirement မေး → ရိုးရှင်းက စ → bottleneck မှ အပိုင်းထည့် → SPOF → cost",
-            "Tool နာမည်တွေ ချ",
-            "Kafka အရင် ထည့်"
-          ],
-          "answer": 1,
-          "explain": "လိုအပ်ချက်နဲ့ ကိုက်အောင် ကြီးထွားတဲ့ design ပဲ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Secret ကို GitHub public တင်မိရင် ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "Repo ဖျက်",
-            "Secret ကို rotate (လဲ) — ပြီးမှ repo ရှင်း",
-            "Commit ဖျက်",
-            "ဘာမှ မလုပ်"
-          ],
-          "answer": 1,
-          "explain": "ပေါက်ပြီးသား secret က ပေါက်ပြီးသားပဲ။"
-        }
-      ]
+     "cmd": "Task: Answer 3 networking cases (site down, 502, cert expired) layer by layer",
+     "explain": "DNS → network → service → app အလွှာလိုက် စစ်တဲ့ ပုံစံနဲ့ ဖြေပါ။ Expected result: case တိုင်းမှာ ဘယ်အလွှာက ပြဿနာလဲ ခွဲပြနိုင်ရမယ်။ Common failure: အလွှာ ကျော်ပြီး တန်းပြင်တာ — အရင် ခွဲပါ, ပြီးမှ ပြင်။",
+     "parts": [
+      {
+       "label": "DNS → network → service → app",
+       "text": "layer by layer"
+      }
+     ]
     },
     {
-      "id": "m3-review-the-year",
-      "title": "Module 3 — Reviewing the Year: Checklists and Notes Cleanup",
-      "theory": [
-        "**တစ်နှစ်စာ ပြန်ကြည့်ပါ** — Week 1 က lab server ဆောက်တာကနေ capstone အထိ။ Checklist တွေကို ပြန်ဖတ်ပြီး ဘယ်ဟာတွေ တကယ် လုပ်တတ်ပြီလဲ, ဘယ်ဟာတွေ မေ့သွားပြီလဲ မှတ်ပါ။ မေ့တာက ပုံမှန်ပဲ — မသုံးရင် မေ့တယ်။ အရေးကြီးတာက **ဘယ်မှာ ပြန်ရှာရမလဲ သိတာ** — notes ရှိရင် ပြန်နွှေးဖို့ နာရီပိုင်းပဲ ကြာတယ်။ ဒါကြောင့် notes repo က တန်ဖိုးရှိတာ။",
-        "**Notes repo ကို သပ်ရပ်အောင် လုပ်ပါ** — folder structure ရှင်းရှင်း (week အလိုက်), README မှာ အညွှန်း (ဘယ် week က ဘာလဲ), cheat sheet တွေ စုထား, မပြီးသေးတဲ့ မှတ်စုတွေ ပြီးအောင် လုပ် ဒါမှမဟုတ် ဖျက်။ Secret/IP အသေးစိတ် ပါသွားတာ ရှိလား စစ်ပါ (Week 51 audit အလေ့အကျင့်)။ Repo က private ဖြစ်နေရင်တောင် သပ်ရပ်တဲ့ repo က portfolio ရဲ့ အစိတ်အပိုင်း ဖြစ်လာနိုင်တယ် — public လုပ်မယ်ဆိုရင် secret စစ်ဆေးမှုက မရှိမဖြစ်ပဲ။",
-        "**သင်ယူမှု အကျဉ်းချုပ် ရေးပါ** — တစ်နှစ်အတွင်း ဘာတွေ တတ်လာလဲ စာရင်းချပါ: Linux, networking, Docker, cloud, Terraform, CI/CD, Kubernetes, monitoring, queue, DB scaling, security, capstone။ တစ်ခုချင်းအတွက် သက်သေ (lab/project) ထည့်ပါ။ ဒီစာရင်းက CV update လုပ်ဖို့နဲ့ interview မှာ ပြောဖို့ အခြေခံပဲ (Week 48 skill-match table ကို update လုပ်ပါ)။",
-        "**ဘာတွေ အလုပ်ဖြစ်ခဲ့လဲ, ဘာတွေ မဖြစ်ခဲ့လဲ** — သင်ယူနည်းလမ်းကို ပြန်သုံးသပ်ပါ: lab လက်တွေ့ လုပ်တာ အကျိုးရှိလား, notes ရေးတာ ကူညီလား, ဘယ်အပတ်တွေမှာ ခက်ခဲ့လဲ။ ဒီသုံးသပ်ချက်က 2028 plan ကို ပိုကောင်းစေတယ် — အလုပ်ဖြစ်တဲ့ နည်းကို ဆက်သုံး, မဖြစ်တာကို ပြောင်း။ ဥပမာ — video ကြည့်တာထက် lab လုပ်တာက ပိုမှတ်မိတယ်ဆိုရင် 2028 မှာလည်း lab အဓိက ထားပါ။",
-        "**ကိုယ့်ကိုယ်ကို အသိအမှတ်ပြုပါ** — တစ်နှစ်လုံး ပုံမှန် သင်ယူပြီး capstone ဆောက်နိုင်တာက သေးတဲ့ အရာ မဟုတ်ဘူး။ Beginner ကနေ production စနစ် ဆောက်/ထိန်း/ဖျက်စမ်းနိုင်တဲ့ အဆင့် ရောက်လာတာ။ ဒါကို မှတ်တမ်းထားပါ — နောက် ခက်တဲ့ အချိန်တွေမှာ ပြန်ဖတ်ဖို့။"
-      ],
-      "realLife": "Notes repo ကို ပြန်ဖွင့်ကြည့်တော့ Week 5 မှာ process တွေ သင်တုန်းက ရေးထားတဲ့ မှတ်စုတွေ တွေ့တယ်။ အဲဒီတုန်းက ခက်ခဲ့တာတွေက အခု လွယ်နေပြီ။ ဒီမြင်ကွင်းက တိုးတက်မှုရဲ့ သက်သေပဲ — မှတ်တမ်း မထားခဲ့ရင် မမြင်ရဘူး။",
-      "commands": [
-        {
-          "cmd": "git log --oneline | head -20",
-          "explain": "Notes repo ရဲ့ commit မှတ်တမ်း ကြည့်တယ် (ကိုယ့် computer က repo မှာ)။ Expected output: တစ်နှစ်စာ commit စာရင်း — တိုးတက်မှုရဲ့ မှတ်တမ်း။ Common failure: repo folder မှားနေရင် error — `pwd` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "git log --oneline",
-              "label": "commit မှတ်တမ်း အတိုကြည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -rniE \"password|secret|api[_-]?key\" --include=\"*.md\" . | grep -vi \"example\\|xxx\\|rotate\\|manager\" | head -20",
-          "explain": "Notes ထဲမှာ secret စကားလုံး ပါသွားတာ ရှိလား စစ်တယ်။ Expected output: ဘာမှ မထွက် ဒါမှမဟုတ် concept ရှင်းပြတဲ့ ကြောင်းတွေပဲ။ တကယ့် secret တန်ဖိုး တွေ့ရင် ဖျက်ပြီး rotate လုပ်ပါ (Week 51)။ Common failure: false positive များတတ်တယ် — တစ်ကြောင်းချင်း ဖတ်ပြီး စစ်ပါ။",
-          "parts": [
-            {
-              "text": "grep -rniE",
-              "label": "folder တစ်ခုလုံး စာသား ရှာ"
-            },
-            {
-              "text": "password|secret|api key",
-              "label": "secret လက္ခဏာ စကားလုံးတွေ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Tidy the notes repo — index README, week folders, cheat sheets together",
-          "explain": "Repo ကို သပ်ရပ်အောင် လုပ်ပါ: README မှာ week အညွှန်း, folder တွေ အစဉ်လိုက်, cheat sheet တွေ တစ်နေရာတည်း။ Expected result: သူစိမ်း တစ်ယောက် ဖွင့်ကြည့်ရင် ၁ မိနစ်အတွင်း နားလည်မယ့် repo။ Common failure: အကုန် ပြန်ရေးဖို့ ကြိုးစားတာ — structure ပဲ ပြင်ပါ, အကြောင်းအရာ မပြောင်းရ။",
-          "parts": [
-            {
-              "text": "index README",
-              "label": "week အညွှန်း"
-            },
-            {
-              "text": "tidy structure",
-              "label": "ရှာရလွယ်အောင် စီ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Write your one-year skills summary with evidence",
-          "explain": "Skill တစ်ခုချင်းနဲ့ သက်သေ (lab/project) စာရင်း ရေးပါ။ Expected result: CV update နဲ့ interview အတွက် အခြေခံ စာရင်း။ Common failure: tool နာမည်ပဲ ချတာ — သက်သေ ဇာတ်လမ်း ထည့်ပါ (Week 48)။",
-          "parts": [
-            {
-              "text": "skills + evidence",
-              "label": "တတ်တာ + သက်သေ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Notes repo ကို သပ်ရပ်အောင် လုပ်တဲ့အခါ အရေးအကြီးဆုံးက?",
-          "options": [
-            "အရောင်",
-            "Secret မပါတာ စစ်ပြီး အညွှန်း README ထားတာ",
-            "File အများကြီး",
-            "အကုန် ပြန်ရေး"
-          ],
-          "answer": 1,
-          "explain": "Public လုပ်မယ်ဆိုရင် secret စစ်ဆေးမှုက မရှိမဖြစ်ပဲ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "မေ့သွားတဲ့ skill တွေအတွက် အရေးကြီးတာက?",
-          "options": [
-            "အကုန် အလွတ်ရ",
-            "ဘယ်မှာ ပြန်ရှာရမလဲ သိတာ — notes ရှိရင် ပြန်နွှေးဖို့ လွယ်တယ်",
-            "စိတ်ဓာတ်ကျ",
-            "အစက ပြန်စ"
-          ],
-          "answer": 1,
-          "explain": "မသုံးရင် မေ့တာ ပုံမှန် — မြေပုံ ရှိဖို့ အရေးကြီးတယ်။"
-        }
-      ]
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "Lab server ထဲ ဝင်ပြီး case နှစ်ခုကို လက်တွေ့ စမ်းဖို့ ပြင်ဆင်တယ် (ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုး, hostname နဲ့ lab ဟုတ်မဟုတ် အတည်ပြု)။ Expected output: lab prompt။ Common failure: production မှာ စမ်းမိတာ — hostname စစ်တာ မမေ့ရ။",
+     "parts": [
+      {
+       "label": "lab server ထဲ ဝင် (ဥပမာ IP)",
+       "text": "ssh root@203.0.113.10"
+      }
+     ]
     },
     {
-      "id": "m4-portfolio",
-      "title": "Module 4 — Portfolio and Proof of Work",
-      "theory": [
-        "**Portfolio ဆိုတာ သက်သေ စုစည်းမှုပဲ။** CV က \"တတ်တယ်\" လို့ ပြောတယ်, portfolio က \"ဒီမှာ ကြည့်\" လို့ ပြတယ်။ အစိတ်အပိုင်းတွေ — GitHub profile (pin repo + README), capstone repo (diagram + ဆုံးဖြတ်ချက်တွေ + demo video/screenshot), learning post တွေ, notes repo (သပ်ရပ်ပြီး secret မပါ), CV (Week 48 ကို update လုပ်ထား)။ အကုန် အများကြီး မလိုဘူး — **အရည်အသွေး ကောင်းတဲ့ ၃–၄ ခု** က လုံလောက်တယ်။",
-        "**Capstone repo README က အရေးအကြီးဆုံး စာမျက်နှာပဲ။** ပါရမယ့်အရာ — ဘာဆောက်ထားလဲ တစ်ပိုဒ်, architecture diagram, ဘာ tool သုံးပြီး ဘာကြောင့် ရွေးလဲ, ဘယ်လို run ရလဲ, failure စမ်းသပ်ချက် ရလဒ် (pod သတ်တာ, rollback), cost နဲ့ teardown မှတ်ချက်, သင်ခန်းစာ။ Screenshot/demo video link ထည့်ပါ။ ဖတ်သူက ၂ မိနစ်အတွင်း \"ဒီလူ production စနစ် ဆောက်ဖူးတယ်\" လို့ ခံစားရရမယ်။",
-        "**Proof of work ကို ပုံမှန် ထုတ်ပါ** — တစ်ပတ် တစ်ခု learning post (Week 48 rhythm) ဆက်လုပ်ပါ။ အလုပ်ရပြီးရင်လည်း ဆက်လုပ်ပါ — နောက်အလုပ်အတွက်, promotion အတွက်, ကိုယ့်တိုးတက်မှုအတွက်။ Post တွေက ကိုယ့်အတွေးကို ရှင်းအောင် လုပ်ပေးတဲ့ အကျိုးလည်း ရှိတယ် — ရှင်းပြနိုင်မှ တကယ် နားလည်တာ။",
-        "**CV ကို update လုပ်ပါ** — capstone, skill အသစ်တွေ, သက်သေ ဇာတ်လမ်းတွေနဲ့ Week 48 CV ကို ပြင်ပါ။ Skill-match table ကိုလည်း update လုပ်ပြီး target company စာရင်း ပြန်စစ်ပါ။ အလုပ်လျှောက်တာ ဆက်လုပ်နေရင် tracker ကို ဆက်သုံးပါ — rhythm ကို မဖျက်ရ။",
-        "**Reference နဲ့ recommendation** — အတူ အလုပ်လုပ်ဖူးသူ, mentor, community မှာ သိသူတွေဆီက recommendation တောင်းလို့ရတယ် (LinkedIn)။ တောင်းတဲ့အခါ တိတိကျကျ ပြောပါ — ဘယ် project အကြောင်း ရေးပေးစေချင်လဲ။ ကိုယ်ကလည်း သူများကို recommendation ပေးပါ — networking က အပြန်အလှန်ပဲ (Week 48)။"
-      ],
-      "realLife": "Hiring manager က CV နှစ်ခု ကြည့်တယ် — တစ်ခုက tool စာရင်း, နောက်တစ်ခုက capstone repo link ပါပြီး diagram, failure test ရလဒ်, demo video ပါတယ်။ ဒုတိယတစ်ခုကို interview ခေါ်တယ်။ Portfolio က CV ကို သက်သေ ဖြစ်စေတာ။",
-      "commands": [
-        {
-          "cmd": "Task: Write the capstone README (diagram, decisions, failure tests, demo link)",
-          "explain": "Capstone repo ရဲ့ README ကို အပြည့်အစုံ ရေးပါ။ Expected result: ဖတ်သူ ၂ မိနစ်အတွင်း နားလည်မယ့် စာမျက်နှာ။ Common failure: install နည်းပဲ ရေးပြီး ဆုံးဖြတ်ချက်/သင်ခန်းစာ မပါတာ — အဲဒါတွေက အမှတ်ရတဲ့ အပိုင်းပဲ။ Secret/IP အသေးစိတ် မထည့်ရ။",
-          "parts": [
-            {
-              "text": "capstone README",
-              "label": "diagram + ဆုံးဖြတ်ချက် + စမ်းသပ်ချက် + demo"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Pin your best 3-4 repos and check each README",
-          "explain": "GitHub profile မှာ pin လုပ်ပြီး README တစ်ခုချင်း စစ်ပါ။ Expected result: profile က ဆိုင်ခန်း သပ်ရပ်နေမယ်။ Common failure: မပြီးသေးတဲ့ repo pin လုပ်ထားတာ — အကောင်းဆုံးတွေပဲ ပြပါ။",
-          "parts": [
-            {
-              "text": "pin 3-4 repos",
-              "label": "အကောင်းဆုံး သက်သေတွေ ပြထား"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Update your CV with capstone and new skills",
-          "explain": "Week 48 CV ကို capstone ဇာတ်လမ်း, skill အသစ်တွေနဲ့ update လုပ်ပြီး PDF ပြန်ထုတ်ပါ။ Expected result: လက်ရှိ အဆင့်နဲ့ ကိုက်တဲ့ CV။ Common failure: ဟောင်းနေတဲ့ CV ဆက်ပို့နေတာ — တစ်နှစ်စာ တိုးတက်မှု မပါဘဲ ဖြစ်နေမယ်။",
-          "parts": [
-            {
-              "text": "update CV",
-              "label": "capstone + skill အသစ် ထည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 53 portfolio update\" && git push",
-          "explain": "Portfolio update တွေကို GitHub တင်တယ်။ Expected output: commit + push အောင်မြင်။ Common failure: secret ပါသွားတာ — push မလုပ်ခင် `git diff` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "git add/commit/push",
-              "label": "portfolio update တင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Portfolio ရဲ့ အဓိက အလုပ်က?",
-          "options": [
-            "အလှဆင်",
-            "CV ရဲ့ \"တတ်တယ်\" ကို သက်သေ ပြတာ",
-            "Follower ရှာ",
-            "Code သိမ်း"
-          ],
-          "answer": 1,
-          "explain": "ပြနိုင်တဲ့ သက်သေက စကားထက် အားကောင်းတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Capstone README မှာ အမှတ်ရတဲ့ အပိုင်းက?",
-          "options": [
-            "Install နည်းပဲ",
-            "ဆုံးဖြတ်ချက် အကြောင်း, failure စမ်းသပ်ချက်, သင်ခန်းစာ",
-            "File စာရင်း",
-            "License"
-          ],
-          "answer": 1,
-          "explain": "စဉ်းစားပုံကို ပြတဲ့ အပိုင်းတွေပဲ။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Write Your 2028 Plan",
-      "theory": [
-        "ဒီ lab မှာ **2028 plan ကို ရေးမယ်** — အားနည်းချက် မြေပုံ (Module 2), အလုပ်အခြေအနေ, စိတ်ဝင်စားမှုကို အခြေခံပြီး။ Plan က တိတိကျကျ ဖြစ်ရမယ် — \"Kubernetes ပိုသင်မယ်\" မဟုတ်ဘဲ \"သုံးလအတွင်း CKA exam ဖြေမယ်, တစ်ပတ် ၅ နာရီ လေ့ကျင့်မယ်\" လိုမျိုး။ တိုင်းလို့ရတဲ့ ပန်းတိုင်မှ လိုက်လို့ရတယ်။",
-        "**ဆက်သင်စရာ ရွေးချယ်စရာတွေ** — Advanced Kubernetes (CKA/CKS certification), security နက်နက်နဲနဲ (pentesting အခြေခံ — ကိုယ့် lab မှာပဲ, cloud security), programming (Python/Go — automation နဲ့ tool ရေးဖို့), SRE (reliability, SLO/error budget), platform engineering, data engineering အခြေခံ။ အကုန် တစ်ပြိုင်တည်း မသင်ရ — **အလုပ်/ရည်မှန်းချက်နဲ့ အကိုက်ဆုံး တစ်ခု နှစ်ခုကို ရွေးပါ**။ Certification က အလုပ်ရှာရာမှာ ကူညီတတ်တယ် (CKA, AWS Solutions Architect လို) — ဒါပေမယ့် လက်တွေ့ skill က အခြေခံပဲ, certificate က သက်သေ ထပ်ဆောင်းရုံပဲ။",
-        "**အလုပ်နဲ့ ချိတ်ပါ** — အလုပ်ရပြီးသားဆိုရင် အလုပ်ထဲက ပြဿနာတွေက သင်စရာ ဖြစ်လာတယ် (production အတွေ့အကြုံက lab ထက် တန်ဖိုးရှိတယ်)။ အလုပ်မရသေးရင် Week 48 rhythm (တစ်ပတ် application ၅ ခု, post ၁ ခု, practice) ကို ဆက်လုပ်ပြီး skill ကို ဆက်ဖြည့်ပါ။ နှစ်မျိုးလုံးမှာ **တစ်ပတ် သင်ယူချိန် သတ်မှတ်ပြီး ကာကွယ်ထားပါ** — အလုပ်များလာရင် သင်ယူမှုက ပထမဆုံး ပျောက်သွားတတ်တယ်။",
-        "**သုံးလ တစ်ခါ ပြန်စစ်ပါ** — plan ကို သုံးလ တစ်ခါ ပြန်ဖတ်ပြီး တိုးတက်မှု တိုင်းပါ, လိုရင် ပြင်ပါ။ Plan က ကျောက်တုံး မဟုတ်ဘူး — အခြေအနေ ပြောင်းရင် plan လည်း ပြောင်းရတယ်။ အရေးကြီးတာက ဦးတည်ချက် ရှိပြီး ပုံမှန် ရွေ့နေဖို့ပဲ။ တစ်နှစ်စာ ဒီ course ကို ပြီးအောင် လုပ်နိုင်ခဲ့တာက သက်သေပဲ — နောက်နှစ်လည်း ဒီလို လုပ်နိုင်တယ်။",
-        "**နောက်ဆုံး မှတ်တမ်း commit လုပ်ပါ** — 2028 plan, exam ရလဒ်, အားနည်းချက် မြေပုံကို linux-notes repo ထဲ commit + push လုပ်ပါ။ ဒါက တစ်နှစ်စာ ခရီးရဲ့ နောက်ဆုံး commit ဖြစ်ပြီး နောက်ခရီးရဲ့ ပထမ commit လည်း ဖြစ်တယ်။"
-      ],
-      "realLife": "Plan မရှိဘဲ သင်နေတဲ့သူက tutorial တစ်ခုကနေ နောက်တစ်ခု ခုန်နေပြီး တစ်နှစ်ကြာတော့ ဘာမှ နက်နက်နဲနဲ မတတ်ဘူး။ ပန်းတိုင် တိတိကျကျ ရှိတဲ့သူက သုံးလအတွင်း certification တစ်ခု ရသွားတယ်။ ဦးတည်ချက်က အရှိန်ထက် အရေးကြီးတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: Write your 2028 plan using the template (goal, why, hours, first 3 months)",
-          "explain": "Plan ကို တိုင်းလို့ရတဲ့ ပန်းတိုင်, အကြောင်း, တစ်ပတ် နာရီ, ပထမ သုံးလ အစီအစဉ်နဲ့ ရေးပါ။ Expected result: တစ်မျက်နှာ plan, သုံးလ ကြာရင် တိုးတက်မှု တိုင်းလို့ရမယ်။ Common failure: \"ပိုတော်လာမယ်\" လို တိုင်းမရတဲ့ ပန်းတိုင် — နံပါတ်နဲ့ ရက် ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "2028 plan",
-              "label": "တိုင်းလို့ရတဲ့ ပန်းတိုင် + ရက်"
-            },
-            {
-              "text": "weekly hours",
-              "label": "ကာကွယ်ထားတဲ့ သင်ယူချိန်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Pick 1-2 focus areas for 2028 (not everything)",
-          "explain": "Advanced K8s / security / programming / SRE ထဲက အလုပ်နဲ့ အကိုက်ဆုံး ၁–၂ ခု ရွေးပြီး အကြောင်း ရေးပါ။ Expected result: ရွေးချယ်မှုနဲ့ အကြောင်း ရှင်းရှင်း။ Common failure: အကုန် သင်ချင်တာ — တစ်ခုကို နက်နက်နဲနဲ တတ်တာက အကုန် နည်းနည်း တတ်တာထက် တန်ဖိုးရှိတယ်။",
-          "parts": [
-            {
-              "text": "1-2 focus areas",
-              "label": "နက်နက်နဲနဲ သွားမယ့် နေရာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Set your weekly rhythm for 2028 (applications/posts/practice or work + learning)",
-          "explain": "တစ်ပတ် rhythm ကို သတ်မှတ်ပါ — အလုပ်မရသေးရင် Week 48 rhythm ဆက်, ရပြီးရင် အလုပ် + သင်ယူချိန် ကာကွယ်။ Expected result: calendar မှာ ထည့်လို့ရတဲ့ အချိန်ဇယား။ Common failure: rhythm မသတ်မှတ်ဘဲ \"အားတဲ့အချိန် သင်မယ်\" — အဲဒီအချိန် ဘယ်တော့မှ မလာဘူး။",
-          "parts": [
-            {
-              "text": "weekly rhythm",
-              "label": "ပုံမှန် အချိန်ဇယား"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 53 final exam and 2028 plan\" && git push",
-          "explain": "Exam ရလဒ်, အားနည်းချက် မြေပုံ, 2028 plan ကို linux-notes repo ထဲ commit + push လုပ်တယ်။ Expected output: commit + push အောင်မြင် — တစ်နှစ်စာ ခရီးရဲ့ နောက်ဆုံး commit။ Common failure: secret ပါသွားတာ — push မလုပ်ခင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "git add/commit/push",
-              "label": "နောက်ဆုံး မှတ်တမ်း သိမ်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "2028 plan ကောင်းရဲ့ လက္ခဏာက?",
-          "options": [
-            "ရှည်တယ်",
-            "တိုင်းလို့ရတဲ့ ပန်းတိုင် + ရက် + တစ်ပတ် နာရီ ပါတယ်",
-            "အကုန် သင်မယ်",
-            "မရေးဘဲ မှတ်ထား"
-          ],
-          "answer": 1,
-          "explain": "တိုင်းလို့ရမှ လိုက်လို့ရတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "ဆက်သင်စရာကို ဘယ်လို ရွေးမလဲ?",
-          "options": [
-            "အကုန် တစ်ပြိုင်တည်း",
-            "အလုပ်/ရည်မှန်းချက်နဲ့ အကိုက်ဆုံး ၁–၂ ခုကို နက်နက်နဲနဲ",
-            "နာမည်ကြီးတာ",
-            "လွယ်တာ"
-          ],
-          "answer": 1,
-          "explain": "တစ်ခုကို နက်နက်နဲနဲ တတ်တာက တန်ဖိုးရှိတယ်။"
-        }
-      ]
+     "cmd": "sudo nginx -t; sudo journalctl -u nginx -n 20 --no-pager",
+     "explain": "Lab မှာ nginx config စစ်ပြီး log ကြည့်တဲ့ အလေ့အကျင့် ပြန်နွှေးတယ်။ Expected output: `syntax is ok` / `test is successful` နဲ့ log ကြောင်းတွေ။ Config ကို တမင် မှားအောင်လုပ်ပြီး (lab မှာပဲ) error message က ဘယ်ဖိုင် ဘယ်ကြောင်း ညွှန်ပြတာ ကြည့်ပါ, ပြီးရင် ပြန်ပြင်ပါ။ Common failure: nginx မတင်ထားရင် command not found — Week 9 နည်းအတိုင်း တင်ပါ, ဒါမှမဟုတ် တခြား service နဲ့ စမ်းပါ။",
+     "parts": [
+      {
+       "label": "config စစ်",
+       "text": "nginx -t"
+      },
+      {
+       "label": "log နောက်ဆုံး ၂၀ ကြောင်း",
+       "text": "journalctl -u nginx -n 20"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-final-exam-linux-network",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Case ဖြေတဲ့ ပထမအဆင့်",
-      "expected": "confirm the symptom",
-      "hint": "လက္ခဏာ အတည်ပြု"
+     "answer": 3,
+     "explain": "Production case မှာ လက္ခဏာ အတည်ပြုပြီး အလွှာလိုက် စစ်ရတယ်။ DNS ပြောင်းထားတာနဲ့ internal health pass က DNS လမ်းကို အရင် သံသယဖြစ်စေတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "App hang ဖြစ်တဲ့ case မှာ restart က အဖြေဖြစ်နိုင်ပေမယ့် ဒီ case မှာ internal health pass ဖြစ်နေလို့ အရင် အလွှာ ခွဲရမယ်။",
+      "Deploy အသစ်နောက် error တက်တဲ့ case မှာ rollback က မှန်နိုင်ပေမယ့် ဒီ case မှာ DNS ပြောင်းလဲမှုက ပိုဆက်စပ်နေတယ်။",
+      "Stale cache case မှာ cache ရှင်းတာ အသုံးဝင်ပေမယ့် ဒီ case မှာ DNS က ဘယ် IP ပြန်ပေးလဲ မသိဘဲ လုပ်တာက ခန့်မှန်းတာ ဖြစ်တယ်။",
+      "ဒီ case မှာ ဘယ်အလွှာမှာ ပြတ်နေလဲ တိုင်းပြီး အသေးဆုံး ပြင်ဆင်မှုကို ရွေးနိုင်တယ်။"
+     ],
+     "options": [
+      "App ကို ချက်ချင်း restart လုပ်မယ်၊ user အချို့ မတက်တာက app ကြောင့်ပဲလို့ ယူဆမယ်",
+      "Deploy ကို rollback လုပ်မယ်၊ DNS ပြောင်းထားတာနဲ့ မဆိုင်ဘူးလို့ ယူဆမယ်",
+      "Cache အားလုံးကို ရှင်းမယ်၊ DNS propagation ကို မစစ်ဘဲ အရင် လုပ်မယ်",
+      "ထိခိုက်မှု အတိုင်းအတာ အတည်ပြုပြီး dig/curl နဲ့ DNS → LB → app အလွှာလိုက် စစ်မယ်"
+     ],
+     "question": "Site က user အချို့မှာ မတက်ဘူး၊ DNS record ကို မနေ့က ပြောင်းထားပြီး app health check က internal မှာ pass ဖြစ်နေတယ်။ ပထမဆုံး စဉ်းစားပုံက?"
     },
     {
-      "id": "tp2",
-      "prompt": "K8s pod ပြဿနာ စစ်တဲ့ command နှစ်ခုထဲက တစ်ခု",
-      "expected": "kubectl describe pod",
-      "hint": "Events ကြည့်"
+     "answer": 1,
+     "explain": "502 က nginx က နောက်က app ကို မရောက်တာ ဖြစ်တတ်ပြီး connection refused က app ကျနေတာ/ port မှားတာကို ညွှန်းတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Cert သက်တမ်းကုန်တဲ့ case မှာ renew က အဖြေဖြစ်ပေမယ့် ဒီ case မှာ cert မှန်ပြီး upstream refused က အဓိက သဲလွန်စ ဖြစ်တယ်။",
+      "ဒီ case မှာ app/service အလွှာကို တိုက်ရိုက် စစ်နိုင်တယ်။",
+      "DNS မှားတဲ့ case မှာ record ပြင်တာ မှန်ပေမယ့် ဒီ case မှာ DNS မှန်ပြီး nginx က upstream ကို ရောက်ဖို့ ကြိုးစားနေပြီ ဖြစ်တယ်။",
+      "Nginx CPU ပြည့်တဲ့ case မှာ worker တိုးတာ ကူညီနိုင်ပေမယ့် ဒီ case မှာ app က လက်မခံနေတာကို မရှင်းဘူး။"
+     ],
+     "options": [
+      "HTTPS cert ကို renew လုပ်မယ်၊ 502 က cert ပြဿနာကြောင့်ပဲလို့ ယူဆမယ်",
+      "နောက်က app service run နေလား၊ nginx upstream port နဲ့ ကိုက်လား စစ်မယ်",
+      "DNS record ကို ပြောင်းမယ်၊ nginx က app ကို မရောက်တာက DNS ကြောင့်လို့ ယူဆမယ်",
+      "Nginx worker အရေအတွက် တိုးမယ်၊ upstream refused ကို worker များများနဲ့ ဖြေရှင်းမယ်"
+     ],
+     "question": "Nginx က 502 Bad Gateway ပြနေပြီး error log မှာ upstream connection refused တွေ့တယ်။ Cert က သက်တမ်းရှိပြီး DNS က မှန်နေတယ်။ အရင် ဘာစစ်သင့်လဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာ (အတို)",
-      "expected": "SPOF",
-      "hint": "single point of failure"
-    },
-    {
-      "id": "tp4",
-      "prompt": "သက်သေ စုစည်းမှုကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "portfolio",
-      "hint": "CV ကို သက်သေ ဖြစ်စေ"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Notes ထဲ secret ရှာတဲ့ command အစ",
-      "expected": "grep -r",
-      "hint": "folder တစ်ခုလုံး ရှာ"
-    },
-    {
-      "id": "tp6",
-      "prompt": "အားနည်းချက် စာရင်းကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "weak-area map",
-      "hint": "အမျိုးအစား အလိုက်"
-    },
-    {
-      "id": "tp7",
-      "prompt": "နောက်ဆုံး မှတ်တမ်း GitHub တင်တဲ့ command",
-      "expected": "git push",
-      "hint": "add + commit ပြီးမှ"
+     "answer": 0,
+     "explain": "မသိတာကို သိသလို မဖြေသင့်ဘူး။ သိတဲ့ အခြေခံနဲ့ ရှာဖွေမယ့် နည်းလမ်းကို ပြတာက စဉ်းစားပုံကို ပြတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "ဒီ case မှာ ရိုးသားမှုနဲ့ ပြဿနာ ဖြေရှင်းပုံ နှစ်ခုလုံးကို ပြနိုင်တယ်။",
+      "သေချာတဲ့ အချက်ကို ဖြေတဲ့ case မှာ အသေးစိတ် ပြောတာ ကောင်းပေမယ့် ဒီ case မှာ လိမ်ဖြေတာ တွေ့ရင် ယုံကြည်မှု ပျက်မယ်။",
+      "Skill စာရင်း မေးတဲ့ case မှာ tool list က အသုံးဝင်ပေမယ့် ဒီ case မှာ မေးခွန်းရဲ့ mechanism ကို မဖြေဘဲ ရှောင်တာက အမှတ် မရဘူး။",
+      "အန္တရာယ်ရှိတဲ့ အချက်ကို မပြောတဲ့ case မှာ ငြင်းတာ မှန်နိုင်ပေမယ့် ဒီ case မှာ သိတဲ့ queue အခြေခံကို ပြလို့ရတယ်။"
+     ],
+     "options": [
+      "မသိတာကို ရိုးသားစွာ ပြောပြီး သိတဲ့ queue concept နဲ့ ဘယ်လို ရှာ/စမ်းမလဲ ရှင်းပြမယ်",
+      "အသေးစိတ်ကို ခန့်မှန်းပြီး သိသလို ဖြေမယ်၊ interviewer က စစ်မေးမှာ မဟုတ်ဘူးလို့ ယူဆမယ်",
+      "Tool နာမည်တွေ အများကြီး စာရင်းချမယ်၊ မေးခွန်းကို တိုက်ရိုက် မဖြေဘဲ ကျော်သွားမယ်",
+      "အဲဒီ topic ကို လုံးဝ မဖြေဘဲ ငြင်းမယ်၊ သိတဲ့ အပိုင်းကိုပါ မပြောတော့ဘူး"
+     ],
+     "question": "Interview မှာ ကိုယ် မသုံးဖူးတဲ့ Kafka exactly-once အကြောင်း အသေးစိတ် မေးလာတယ်။ Queue အခြေခံကိုတော့ သိတယ်။ ဘယ်လို ဖြေသင့်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Interview မှာ \"site ကျသွားတယ်, ဘာလုပ်မလဲ\" လို့ မေးရင် အဖြေကောင်းတဲ့သူက command စာရင်း မချဘူး — \"အရင် ဘယ်သူ ထိခိုက်လဲ အတည်ပြုမယ်, ပြီးရင် DNS, load balancer, app, DB အလွှာလိုက် စစ်မယ်, log နဲ့ metric ကြည့်ပြီး...\" လို့ အစဉ်လိုက် ပြောတယ်။ စဉ်းစားပုံက အမှတ်ပဲ။",
+   "theory": [
+    "**Final exam က အလွတ်ကျက်တာ မစစ်ဘူး — စဉ်းစားပုံကို စစ်တာ။** Production case တစ်ခုပေးပြီး \"ဘာအရင် စစ်မလဲ, ဘယ် command နဲ့, တွေ့ရင် ဘာလုပ်မလဲ\" လို့ မေးတာ။ အဖြေကောင်းရဲ့ ပုံစံက အမြဲတူတယ် — (၁) လက္ခဏာကို အတည်ပြု (တကယ် ဖြစ်နေလား, ဘယ်သူ ထိခိုက်လဲ)။ (၂) အလွှာလိုက် စစ် (network → service → app → database)။ (၃) တိုင်း/စောင့်ကြည့် (log, metric) — ခန့်မှန်း မလုပ်ရ။ (၄) အသေးဆုံး ပြင်ဆင်မှု အရင် လုပ်။ (၅) ပြန်စစ်ပြီး မှတ်တမ်းထား။ ဒီပုံစံကို case တိုင်းမှာ သုံးပါ။",
+    "**Linux case တွေ ပြန်နွှေးပါ** — CPU 100% (Week 5: uptime, top, ps, kill အစဉ်), disk ပြည့် (Week 11: df -h, du, log/inode), service မတက် (Week 6–7: systemctl status, journalctl), permission ပြဿနာ (Week 4: ls -l, chmod 600), process ပြန်ပြန်ပေါ်လာ (systemd restart policy), zombie process (parent ကို ရှင်း)။ Command တွေကို အလွတ်ရဖို့ထက် **ဘယ်အချိန် ဘယ်ဟာ သုံးမလဲ** သိဖို့ အရေးကြီးတယ်။",
+    "**Networking case တွေ** — site မတက် (Week 8: dig DNS စစ်, ss -tlnp port စစ်, curl -I, service စစ် — အစဉ်လိုက်), 502 Bad Gateway (Week 9: nginx က app ကို မရောက်တာ — app ကျလား, port မှားလား), HTTPS cert သက်တမ်းကုန် (Week 10: renewal စစ်), private subnet က internet မရ (Week 22: NAT gateway လို), DB ကို internet က ဝင်လို့ရ (Week 23/51: security group ပြင်)။ **အလွှာလိုက် စစ်တဲ့ အလေ့အကျင့်** က ဒီ case တွေရဲ့ အဖြေပဲ — DNS လား, network လား, service လား, app လား ခွဲပါ။",
+    "**Exam ဖြေတဲ့ နည်းလမ်း** — case တစ်ခုချင်းကို အချိန် ၁၀ မိနစ် ပေးပြီး အသံထွက် ဖြေကြည့်ပါ (interview ပုံစံ) ဒါမှမဟုတ် ရေးချပါ။ အဖြေ/guide ကို မကြည့်ခင် ကိုယ့်အဖြေ အရင် ပြီးအောင် လုပ်ပါ။ မဖြေနိုင်တာကို မှတ်ထားပါ — ဒါက အားနည်းချက် စာရင်း ဖြစ်လာပြီး 2028 plan ထဲ ဝင်သွားမယ်။ **မသိတာကို သိသလို မဖြေရ** — interview မှာလည်း အတူတူပဲ, \"ဒါကို မသိဘူး, ဒါပေမယ့် ဒီလို ရှာမယ်\" ဆိုတဲ့ အဖြေက လိမ်ဖြေတာထက် အမှတ် ပိုရတယ်။",
+    "**Lab မှာ လက်တွေ့ စမ်းပါ** — case တွေထဲက နှစ်ခုကို lab server မှာ တမင် ဖြစ်အောင်လုပ်ပြီး ပြင်ကြည့်ပါ (ဥပမာ nginx config မှားအောင်လုပ်ပြီး log က error ရှာ, disk စားတဲ့ file ဆောက်ပြီး du နဲ့ ရှာဖျက်)။ လက်နဲ့ လုပ်ဖူးတာက စာဖတ်တာထက် ကြာကြာ မှတ်မိတယ်။ Production မှာ လုံးဝ မလုပ်ရ။"
+   ],
+   "title": "Module 1 — Final Exam Part 1: Linux and Networking Cases"
+  },
+  {
+   "commands": [
     {
-      "id": "exam-part1",
-      "label": "Final exam Part 1 (Linux/network) ဖြေပြီးပြီ"
+     "cmd": "Task: Answer 3 cloud cases (bill spike, private subnet, public DB) with cost + security in mind",
+     "explain": "Case တစ်ခုချင်းကို အသံထွက် ဖြေပါ — cost နဲ့ security ကို ထည့်စဉ်းစားပါ။ Expected result: အစဉ်လိုက် ဖြေနိုင်တဲ့ case ၃ ခု။ Common failure: technical အဖြေပဲ ပေးပြီး cost/security မေ့တာ — cloud case မှာ ဒီနှစ်ခု အမြဲ ပါရမယ်။",
+     "parts": [
+      {
+       "label": "bill / subnet / DB public",
+       "text": "3 cloud cases"
+      },
+      {
+       "label": "အမြဲ ထည့်စဉ်းစား",
+       "text": "cost + security"
+      }
+     ]
     },
     {
-      "id": "exam-part2",
-      "label": "Final exam Part 2 (cloud/K8s/design) ဖြေပြီးပြီ"
+     "cmd": "kubectl describe pod -l app=capstone | tail -30",
+     "explain": "Pod အသေးစိတ်ရဲ့ Events အပိုင်း ကြည့်တဲ့ အလေ့အကျင့် ပြန်နွှေးတယ် (capstone cluster ရှိသေးရင်, မရှိရင် local kind မှာ pod အသေး run ပြီး စမ်းပါ)။ Expected output: Events ကြောင်းတွေ — image pull, probe, scheduling အကြောင်း။ Common failure: cluster မရှိရင် connection error — kind cluster အသစ် ဆောက်ပြီး nginx pod တစ်ခု run ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "pod အသေးစိတ် + Events",
+       "text": "kubectl describe pod"
+      },
+      {
+       "label": "Events အပိုင်း အဓိက ကြည့်",
+       "text": "tail -30"
+      }
+     ]
     },
     {
-      "id": "weak-map",
-      "label": "အားနည်းချက် မြေပုံ ထုတ်ပြီးပြီ"
+     "cmd": "Task: Do one design case — draw a system for 1M users, starting simple",
+     "explain": "စာရွက်ပေါ်မှာ design ဆွဲပါ: requirement ခန့်မှန်း, ရိုးရှင်းတဲ့ ပုံစံက စ, bottleneck အလိုက် cache/replica/queue ထည့်, SPOF မှတ်, cost ခန့်မှန်း။ Expected result: diagram တစ်ခုနဲ့ အဆင့်လိုက် ရှင်းပြချက်။ Common failure: အစကတည်းက အကြီးဆုံး design ဆွဲတာ — ကြီးထွားတဲ့ ပုံစံကို ပြပါ။",
+     "parts": [
+      {
+       "label": "ရိုးရှင်းက စ, bottleneck မှ ထည့်",
+       "text": "design case"
+      }
+     ]
     },
     {
-      "id": "notes-tidy",
-      "label": "Notes repo သပ်ရပ်၊ secret မပါ၊ အညွှန်း README ရှိပြီ"
-    },
-    {
-      "id": "portfolio-ready",
-      "label": "Portfolio အသင့် (capstone README, pin repo, CV update)"
-    },
-    {
-      "id": "plan-2028",
-      "label": "2028 plan ရေးပြီးပြီ (တိုင်းလို့ရတဲ့ ပန်းတိုင် + ရက်)"
-    },
-    {
-      "id": "rhythm-set",
-      "label": "2028 weekly rhythm သတ်မှတ်ပြီးပြီ"
-    },
-    {
-      "id": "final-commit",
-      "label": "နောက်ဆုံး မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "Task: Build your weak-area map from both exam parts",
+     "explain": "မဖြေနိုင်တဲ့ case တွေကို အမျိုးအစား ခွဲပြီး ရေတွက်ပါ။ Expected result: အားနည်းဆုံး အမျိုးအစား ၁–၂ ခု ရှင်းရှင်း မြင်ရမယ် — 2028 plan ရဲ့ ဦးစားပေး။ Common failure: အကုန် အားနည်းတယ်လို့ ခံစားတာ — ဂဏန်းနဲ့ ခွဲကြည့်ရင် ပုံစံ ပေါ်လာတယ်။",
+     "parts": [
+      {
+       "label": "အမျိုးအစား အလိုက် ရေတွက်",
+       "text": "weak-area map"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-final-exam-cloud-k8s",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: နောက်နှစ် ဒီအချိန်မှာ မင်း ဘယ်နေရာ ရောက်ချင်လဲ။ အဲဒီအတွက် ဘာတွေ လိုမလဲ။",
-      "guide": "တိတိကျကျ ဖြေပါ — ဘယ် role/အဆင့်, ဘာ skill/certification, ဘယ် project သက်သေ။ အဲဒီနေရာ ရောက်ဖို့ လိုတာတွေကို နောက်ပြန် စီပါ: သုံးလ အဆင့်တွေ, တစ်ပတ် နာရီ, အားနည်းချက် ဖြည့်ဖို့ အစီအစဉ်။ အတားအဆီး ဖြစ်နိုင်တာနဲ့ ကျော်လွှားနည်းကိုပါ ထည့်ပါ။"
+     "answer": 2,
+     "explain": "CrashLoop မှာ logs နဲ့ Events က အကြောင်းရင်းကို အမြန်ဆုံး ပြတယ်။ Image pull အောင်မြင်တာက ပြဿနာကို app/config ဘက် ညွှန်းတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "စမ်းသပ်� namespace ကို သန့်ရှင်းတဲ့ case မှာ ဖျက်တာ ရနိုင်ပေမယ့် ဒီ case မှာ အကြောင်းရင်း မသိဘဲ ဖျက်ရင် အမှား ပြန်လာမယ်။",
+      "OOMKilled Events တွေ့တဲ့ case မှာ memory တိုးတာ မှန်ပေမယ့် ဒီ case မှာ exit အကြောင်းကို အရင် ဖတ်ရမယ်။",
+      "ဒီ case မှာ secret/config မှားတာလား probe fail လား ခွဲနိုင်တယ်။",
+      "Pod တစ်ခုတည်း node ပြဿနာရှိတဲ့ case မှာ replica က ကူညီနိုင်ပေမယ့် ဒီ case မှာ pod တိုင်း တူညီတဲ့ config နဲ့ crash ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "Namespace ကို ဖျက်ပြီး ပြန်ဆောက်မယ်၊ config အဟောင်းတွေ ပျောက်သွားအောင် လုပ်မယ်",
+      "Memory limit ကို အရင် တိုးမယ်၊ exit ဖြစ်တိုင်း OOM ကြောင့်ပဲလို့ ယူဆမယ်",
+      "kubectl logs နဲ့ describe pod Events ကြည့်ပြီး config/secret/probe အမှားကို ရှာမယ်",
+      "Replica ကို တိုးမယ်၊ pod များရင် တစ်ခုခု အလုပ်လုပ်မယ်လို့ ယူဆမယ်"
+     ],
+     "question": "Pod က CrashLoopBackOff ဖြစ်နေပြီး image pull အောင်မြင်တယ်။ Container က စပြီး ချက်ချင်း exit ဖြစ်တယ်။ ပထမဆုံး ဘာကြည့်သင့်လဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: production site က ည ၂ နာရီမှာ ကျသွားတယ်, မင်းက on-call။ အစဉ်လိုက် ဘာလုပ်မလဲ။",
-      "guide": "လက္ခဏာ အတည်ပြု (monitoring/alert, user ထိခိုက်မှု), အလွှာလိုက် စစ် (DNS/LB/app/DB), log/metric တိုင်း, အသေးဆုံး ပြင်ဆင်မှု (rollback အပါအဝင်), ပြန်စစ်, မှတ်တမ်းနဲ့ postmortem ရေးဖို့ စဉ်းစားပါ။ ဆက်သွယ်ရမယ့်သူနဲ့ user ကို အသိပေးဖို့ကိုပါ ပါပါစေ။"
+     "answer": 3,
+     "explain": "Design ကောင်းက requirement နဲ့ ကိုက်ပြီး လိုအပ်မှ ကြီးထွားတာ ဖြစ်တယ်။ အစကတည်းက အကြီးဆုံး design က complexity ပဲ တိုးစေတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "User သန်းချီနဲ့ write အရမ်းများတဲ့ case မှာ အဲဒီ အပိုင်းတွေ လိုနိုင်ပေမယ့် ဒီ case ရဲ့ scale/budget နဲ့ မကိုက်ဘူး။",
+      "တစ်ရက်သုံး prototype case မှာ VM တစ်လုံး ရနိုင်ပေမယ့် ဒီ case မှာ SPOF/backup ကို စဉ်းစားပြဖို့ လိုတယ်။",
+      "Team အများကြီးနဲ့ domain ခွဲထားတဲ့ case မှာ microservice က အသုံးဝင်ပေမယ့် ဒီ case မှာ operational complexity က အကျိုးထက် ကြီးမယ်။",
+      "ဒီ case မှာ ရိုးရှင်းမှုနဲ့ ကြီးထွားနိုင်မှု နှစ်ခုလုံးကို အကြောင်းနဲ့ ပြနိုင်တယ်။"
+     ],
+     "options": [
+      "Kafka + sharding + multi-region ကို အစကတည်းက ဆွဲပြီး အကြီးဆုံး design ကို ပြမယ်",
+      "VM တစ်လုံးမှာ အားလုံးထားပြီး backup/SPOF ကို မပြောဘဲ ရိုးရှင်းမှုကိုပဲ ပြမယ်",
+      "Table တိုင်းကို microservice ခွဲပြီး service များများ ရှိတာကို အဆင့်မြင့်မှုအဖြစ် ပြမယ်",
+      "Requirement မေးပြီး ရိုးရှင်းတဲ့ LB/app/DB က စ၊ bottleneck မှ cache/replica ထည့်မယ်"
+     ],
+     "question": "Design interview မှာ user ၁,၀၀၀၊ read-heavy၊ budget နည်းတဲ့ site ကို design ဆွဲခိုင်းတယ်။ နောင်တိုးလာနိုင်ပေမယ့် အတိုင်းအတာ မသေချာဘူး။ အဖြေပုံစံက?"
     },
     {
-      "id": "exam3",
-      "case": "Case: company တစ်ခုက မင်းကို junior DevOps အဖြစ် ခန့်ပြီး ပထမ အပတ်မှာ \"ငါတို့ စနစ်ကို ကြည့်ပြီး အကြံပေးပါ\" လို့ ပြောတယ်။ ဘာတွေ စစ်ပြီး ဘယ်လို အကြံပေးမလဲ။",
-      "guide": "Audit ပုံစံနဲ့ စဉ်းစားပါ — architecture diagram ဆွဲ, SPOF ရှာ, security audit (port, key, 2FA, update), backup/restore စစ်, monitoring/alert ရှိလား, cost ကြည့်။ အကြံကို အရေးကြီးစဉ် စီပြီး အသေးဆုံး အကျိုးအများဆုံး ပြင်ဆင်မှုက စပါ။ အကုန် ပြန်ဆောက်ဖို့ အကြံမပေးရ — ရှိတာကို နားလည်ပြီး တဖြည်းဖြည်း ပြင်ပါ။"
+     "answer": 1,
+     "explain": "Public ဖြစ်သွားတဲ့ secret ကို ကူးထားပြီးသား ဖြစ်နိုင်လို့ rotate က ပထမဆုံး ဖြစ်တယ်။ History ရှင်းတာက နောက်မှ လုပ်ရမယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Secret မပေါက်သေးတဲ့ case မှာ commit ရှင်းတာ အသုံးဝင်ပေမယ့် ဒီ case မှာ valid secret က အပြင်ရောက်သွားပြီ ဖြစ်တယ်။",
+      "ဒီ case မှာ အဟောင်း secret ကို အသုံးမဝင်အောင် လုပ်ပြီးမှ သန့်ရှင်းရေး လုပ်နိုင်တယ်။",
+      "Private ပြောင်းတာက နောက်ထပ် မမြင်အောင် ကူညီတဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ ကူးထားပြီးသား secret က ဆက်အလုပ်လုပ်နေတယ်။",
+      ".gitignore က နောင်ကာကွယ်တဲ့ case မှာ လိုအပ်ပေမယ့် ဒီ case မှာ လက်ရှိ ပေါက်နေတဲ့ secret ကို မလဲရသေးဘူး။"
+     ],
+     "options": [
+      "Commit ကို ဖျက်မယ်၊ history မှာ မရှိတော့ရင် secret က လုံခြုံသွားပြီလို့ ယူဆမယ်",
+      "Secret ကို rotate/revoke လုပ်ပြီး ပြီးမှ repo/history ကို ရှင်းမယ်",
+      "Repo ကို private ပြောင်းမယ်၊ secret ကိုတော့ ဆက်သုံးနေမယ်",
+      ".gitignore ထည့်မယ်၊ နောက်တစ်ခါ မတင်မိရင် လက်ရှိ secret က အဆင်ပြေတယ်လို့ ယူဆမယ်"
+     ],
+     "question": "Secret တစ်ခုကို public GitHub မှာ တင်မိပြီး အခုထိ valid ဖြစ်နေတယ်။ Repo ကို private ပြောင်းလို့လည်း ရတယ်။ ပထမဆုံး လုပ်ရမှာက?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Design interview မှာ candidate တစ်ယောက်က အစကတည်းက Kafka + sharding + multi-region ဆွဲပြတယ်။ Interviewer က \"user ၁၀၀၀ ပဲ ရှိသေးရင် ဘာလို့ ဒါတွေ လိုတာလဲ\" လို့ မေးတော့ မဖြေနိုင်ဘူး။ ရိုးရှင်းက စပြီး ကြီးထွားတဲ့ design ကို ပြနိုင်တဲ့သူက အမှတ် ရတယ်။",
+   "theory": [
+    "**Cloud case တွေ** — bill ၅ ဆ တက် (Week 21: ဘယ် resource က စားနေလဲ billing ခွဲကြည့်, မေ့ထားတဲ့ resource ရှာ), private subnet က update ဆွဲမရ (Week 22: NAT gateway), DB public ဖြစ်နေ (Week 23/51: security group + private subnet), 3-tier diagram ဆွဲပြ (Week 24: LB public, app/DB private, AZ နှစ်ခု)။ Cloud case တွေမှာ **cost နဲ့ security ကို အမြဲ ထည့်စဉ်းစားပါ** — ဒါက cloud engineer ရဲ့ အလေ့အကျင့်ပဲ။",
+    "**Container/Kubernetes case တွေ** — container restart လုပ်တာ data ပျောက် (Week 15: volume မရှိတာ), pod CrashLoopBackOff (log ကြည့်, config/secret မှားတာ, probe fail), pod Pending (resource မလောက်, node မရှိ), image ကြီးပြီး deploy နှေး (Week 29: multi-stage), deploy အသစ် error တက် (Week 30: rollback လား fix forward လား — error အတိုင်းအတာနဲ့ ဆုံးဖြတ်)။ `kubectl describe pod` နဲ့ `kubectl logs` က K8s ပြဿနာ ရှာတဲ့ ပထမဆုံး tool နှစ်ခုပဲ — Events အပိုင်းကို ဖတ်တတ်ရမယ်။",
+    "**CI/CD + IaC case တွေ** — secret ကို GitHub တင်မိ (Week 14/51: rotate အရင်, ပြီးမှ ရှင်း), Terraform apply နှစ်ယောက် တစ်ပြိုင်တည်း (Week 26: remote state + lock), config drift (plan နဲ့ ရှာ), cron job မရွန် (Week 16: log, PATH, permission စစ်), queue ပိတ် (Week 49: worker/downstream/poison message), DB CPU 100% (Week 50: scaling ladder)။ ဒီ case တွေက capstone နဲ့ ဆက်စပ်နေတယ် — ကိုယ့် capstone အတွေ့အကြုံနဲ့ ချိတ်ဖြေပါ။",
+    "**Design case တွေ** — \"user သန်းချီ site ကို ဘယ်လို design လုပ်မလဲ\" လို မေးခွန်းမျိုးမှာ အစဉ်က — requirement မေး (user ဘယ်နှစ်ယောက်, read/write အချိုး), ရိုးရှင်းတဲ့ design က စပြီး bottleneck တွေ့မှ အပိုင်း ထည့် (LB, cache, replica, queue), SPOF ရှာ, cost ခန့်မှန်း။ **အစကတည်းက အကြီးဆုံး design မဆွဲရ** — လိုအပ်ချက်နဲ့ ကိုက်အောင် ကြီးထွားတဲ့ design က အဖြေကောင်းပဲ (Week 49/50 ရဲ့ complexity သင်ခန်းစာ)။",
+    "**ကိုယ့် အားနည်းချက် မြေပုံ ထုတ်ပါ** — Part 1 + Part 2 case တွေမှာ မဖြေနိုင်တာကို အမျိုးအစား ခွဲပါ (Linux / network / cloud / K8s / DB / security)။ ဘယ်အမျိုးအစားမှာ အများဆုံး မှားလဲ ကြည့်ပါ — ဒါက 2028 plan ရဲ့ ပထမဆုံး ဦးစားပေး ဖြစ်လာမယ်။ အားနည်းချက် သိတာက အားနည်းတာ မဟုတ်ဘူး — မြေပုံ ရှိတာပဲ။"
+   ],
+   "title": "Module 2 — Final Exam Part 2: Cloud, Containers and Kubernetes Cases"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-53-study.pdf",
-      "title": "Week 53 Study PDF — Final Exam + 2027 Review (complete theory)"
+     "cmd": "git log --oneline | head -20",
+     "explain": "Notes repo ရဲ့ commit မှတ်တမ်း ကြည့်တယ် (ကိုယ့် computer က repo မှာ)။ Expected output: တစ်နှစ်စာ commit စာရင်း — တိုးတက်မှုရဲ့ မှတ်တမ်း။ Common failure: repo folder မှားနေရင် error — `pwd` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "commit မှတ်တမ်း အတိုကြည့်",
+       "text": "git log --oneline"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 53 Notes (also readable in the Notes tab)"
+     "cmd": "grep -rniE \"password|secret|api[_-]?key\" --include=\"*.md\" . | grep -vi \"example\\|xxx\\|rotate\\|manager\" | head -20",
+     "explain": "Notes ထဲမှာ secret စကားလုံး ပါသွားတာ ရှိလား စစ်တယ်။ Expected output: ဘာမှ မထွက် ဒါမှမဟုတ် concept ရှင်းပြတဲ့ ကြောင်းတွေပဲ။ တကယ့် secret တန်ဖိုး တွေ့ရင် ဖျက်ပြီး rotate လုပ်ပါ (Week 51)။ Common failure: false positive များတတ်တယ် — တစ်ကြောင်းချင်း ဖတ်ပြီး စစ်ပါ။",
+     "parts": [
+      {
+       "label": "folder တစ်ခုလုံး စာသား ရှာ",
+       "text": "grep -rniE"
+      },
+      {
+       "label": "secret လက္ခဏာ စကားလုံးတွေ",
+       "text": "password|secret|api key"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Tidy the notes repo — index README, week folders, cheat sheets together",
+     "explain": "Repo ကို သပ်ရပ်အောင် လုပ်ပါ: README မှာ week အညွှန်း, folder တွေ အစဉ်လိုက်, cheat sheet တွေ တစ်နေရာတည်း။ Expected result: သူစိမ်း တစ်ယောက် ဖွင့်ကြည့်ရင် ၁ မိနစ်အတွင်း နားလည်မယ့် repo။ Common failure: အကုန် ပြန်ရေးဖို့ ကြိုးစားတာ — structure ပဲ ပြင်ပါ, အကြောင်းအရာ မပြောင်းရ။",
+     "parts": [
+      {
+       "label": "week အညွှန်း",
+       "text": "index README"
+      },
+      {
+       "label": "ရှာရလွယ်အောင် စီ",
+       "text": "tidy structure"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Write your one-year skills summary with evidence",
+     "explain": "Skill တစ်ခုချင်းနဲ့ သက်သေ (lab/project) စာရင်း ရေးပါ။ Expected result: CV update နဲ့ interview အတွက် အခြေခံ စာရင်း။ Common failure: tool နာမည်ပဲ ချတာ — သက်သေ ဇာတ်လမ်း ထည့်ပါ (Week 48)။",
+     "parts": [
+      {
+       "label": "တတ်တာ + သက်သေ",
+       "text": "skills + evidence"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-review-the-year",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Public မလုပ်ခင် secret စစ်ဆေးမှုက မရှိမဖြစ် ဖြစ်တယ်။ အညွှန်း README က ဖတ်သူကို လမ်းညွှန်ပေးတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "ဒီ case မှာ လုံခြုံရေးနဲ့ ဖတ်ရလွယ်မှု နှစ်ခုလုံးကို public မတိုင်ခင် ပြင်နိုင်တယ်။",
+      "Folder သပ်ရပ်တာက portfolio case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ token ပေါက်နိုင်ခြေက အရင် ရှင်းရမှာ ဖြစ်တယ်။",
+      "README ကောင်းတာက portfolio case မှာ အရေးကြီးပေမယ့် ဒီ case မှာ မစစ်ရသေးတဲ့ note တွေကို public တင်တာက အန္တရာယ်ရှိတယ်။",
+      "Note တွေ အသုံးမဝင်တော့တဲ့ case မှာ ဖျက်တာ ရနိုင်ပေမယ့် ဒီ case မှာ တစ်နှစ်စာ သက်သေကို ဆုံးရှုံးသွားမယ်။"
+     ],
+     "options": [
+      "Secret/IP ပါမပါ audit လုပ်ပြီး token ရှိရင် rotate လုပ်ကာ README အညွှန်း ထည့်မယ်",
+      "Folder နာမည်တွေကို လှအောင် ပြောင်းမယ်၊ public တင်ပြီးမှ secret ကို စစ်မယ်",
+      "README ကို ရှည်ရှည် ရေးမယ်၊ note အဟောင်းတွေကို မစစ်ဘဲ public တင်မယ်",
+      "Note အားလုံးကို ဖျက်မယ်၊ portfolio အတွက် အသစ်ကနေ ပြန်ရေးမယ်"
+     ],
+     "question": "Notes repo ကို public portfolio အဖြစ် တင်မယ်။ အဟောင်း note အချို့မှာ server IP နဲ့ တကယ့် token ပါနိုင်တယ်။ README အညွှန်းလည်း မရှိဘူး။ အရင် ဘာလုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "မေ့တာက ပုံမှန်ဖြစ်ပြီး ဘယ်မှာ ပြန်ရှာရမလဲ သိတာက အရေးကြီးတယ်။ Targeted review + lab က အချိန်နည်းနည်းနဲ့ ပြန်ရစေတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "အချိန်အများကြီး ရှိပြီး အခြေခံ ပြန်ဆောက်ရတဲ့ case မှာ အားလုံးပြန်ဖတ်တာ ရနိုင်ပေမယ့် ဒီ case မှာ တစ်ပတ်ပဲ ရှိပြီး အားနည်းချက်က တိကျတယ်။",
+      "Command recall စစ်တဲ့ case မှာ အလွတ်ကျက်တာ အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ interview က mechanism ကို မေးနိုင်တယ်။",
+      "ဒီ case မှာ note ကို ရှာဖွေနိုင်မှုနဲ့ လက်တွေ့ နားလည်မှု နှစ်ခုလုံးကို ပြန်ရနိုင်တယ်။",
+      "အရေးမကြီးတဲ့ topic case မှာ ကျော်တာ ရနိုင်ပေမယ့် ဒီ case မှာ ကိုယ့်အားနည်းချက်အဖြစ် သိထားပြီးသား ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Week ၁–၅၃ အားလုံးကို အစကနေ ပြန်ဖတ်မယ်၊ မေ့တာအားလုံး ပြန်ရအောင် လုပ်မယ်",
+      "Command စာရင်းကိုပဲ အလွတ်ကျက်မယ်၊ lock ဘာကြောင့် လိုလဲ မစဉ်းစားတော့ဘူး",
+      "Week 26 note ဖတ်ပြီး lab မှာ lock conflict ကို ပြန်စမ်းကာ ကိုယ့်စကားနဲ့ ရှင်းပြမယ်",
+      "တစ်ခါ သင်ဖူးပြီးသားမို့ ကျော်သွားမယ်၊ interview မှာ မမေးလောက်ဘူးလို့ ယူဆမယ်"
+     ],
+     "question": "Terraform state lock အသေးစိတ်ကို မေ့သွားပြီး တစ်ပတ်အတွင်း interview ရှိတယ်။ Notes repo မှာ Week 26 note နဲ့ lab မှတ်တမ်း ရှိတယ်။ ဘယ်လို ပြန်နွှေးသင့်လဲ?"
+    }
+   ],
+   "realLife": "Notes repo ကို ပြန်ဖွင့်ကြည့်တော့ Week 5 မှာ process တွေ သင်တုန်းက ရေးထားတဲ့ မှတ်စုတွေ တွေ့တယ်။ အဲဒီတုန်းက ခက်ခဲ့တာတွေက အခု လွယ်နေပြီ။ ဒီမြင်ကွင်းက တိုးတက်မှုရဲ့ သက်သေပဲ — မှတ်တမ်း မထားခဲ့ရင် မမြင်ရဘူး။",
+   "theory": [
+    "**တစ်နှစ်စာ ပြန်ကြည့်ပါ** — Week 1 က lab server ဆောက်တာကနေ capstone အထိ။ Checklist တွေကို ပြန်ဖတ်ပြီး ဘယ်ဟာတွေ တကယ် လုပ်တတ်ပြီလဲ, ဘယ်ဟာတွေ မေ့သွားပြီလဲ မှတ်ပါ။ မေ့တာက ပုံမှန်ပဲ — မသုံးရင် မေ့တယ်။ အရေးကြီးတာက **ဘယ်မှာ ပြန်ရှာရမလဲ သိတာ** — notes ရှိရင် ပြန်နွှေးဖို့ နာရီပိုင်းပဲ ကြာတယ်။ ဒါကြောင့် notes repo က တန်ဖိုးရှိတာ။",
+    "**Notes repo ကို သပ်ရပ်အောင် လုပ်ပါ** — folder structure ရှင်းရှင်း (week အလိုက်), README မှာ အညွှန်း (ဘယ် week က ဘာလဲ), cheat sheet တွေ စုထား, မပြီးသေးတဲ့ မှတ်စုတွေ ပြီးအောင် လုပ် ဒါမှမဟုတ် ဖျက်။ Secret/IP အသေးစိတ် ပါသွားတာ ရှိလား စစ်ပါ (Week 51 audit အလေ့အကျင့်)။ Repo က private ဖြစ်နေရင်တောင် သပ်ရပ်တဲ့ repo က portfolio ရဲ့ အစိတ်အပိုင်း ဖြစ်လာနိုင်တယ် — public လုပ်မယ်ဆိုရင် secret စစ်ဆေးမှုက မရှိမဖြစ်ပဲ။",
+    "**သင်ယူမှု အကျဉ်းချုပ် ရေးပါ** — တစ်နှစ်အတွင်း ဘာတွေ တတ်လာလဲ စာရင်းချပါ: Linux, networking, Docker, cloud, Terraform, CI/CD, Kubernetes, monitoring, queue, DB scaling, security, capstone။ တစ်ခုချင်းအတွက် သက်သေ (lab/project) ထည့်ပါ။ ဒီစာရင်းက CV update လုပ်ဖို့နဲ့ interview မှာ ပြောဖို့ အခြေခံပဲ (Week 48 skill-match table ကို update လုပ်ပါ)။",
+    "**ဘာတွေ အလုပ်ဖြစ်ခဲ့လဲ, ဘာတွေ မဖြစ်ခဲ့လဲ** — သင်ယူနည်းလမ်းကို ပြန်သုံးသပ်ပါ: lab လက်တွေ့ လုပ်တာ အကျိုးရှိလား, notes ရေးတာ ကူညီလား, ဘယ်အပတ်တွေမှာ ခက်ခဲ့လဲ။ ဒီသုံးသပ်ချက်က 2028 plan ကို ပိုကောင်းစေတယ် — အလုပ်ဖြစ်တဲ့ နည်းကို ဆက်သုံး, မဖြစ်တာကို ပြောင်း။ ဥပမာ — video ကြည့်တာထက် lab လုပ်တာက ပိုမှတ်မိတယ်ဆိုရင် 2028 မှာလည်း lab အဓိက ထားပါ။",
+    "**ကိုယ့်ကိုယ်ကို အသိအမှတ်ပြုပါ** — တစ်နှစ်လုံး ပုံမှန် သင်ယူပြီး capstone ဆောက်နိုင်တာက သေးတဲ့ အရာ မဟုတ်ဘူး။ Beginner ကနေ production စနစ် ဆောက်/ထိန်း/ဖျက်စမ်းနိုင်တဲ့ အဆင့် ရောက်လာတာ။ ဒါကို မှတ်တမ်းထားပါ — နောက် ခက်တဲ့ အချိန်တွေမှာ ပြန်ဖတ်ဖို့။"
+   ],
+   "title": "Module 3 — Reviewing the Year: Checklists and Notes Cleanup"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: Write the capstone README (diagram, decisions, failure tests, demo link)",
+     "explain": "Capstone repo ရဲ့ README ကို အပြည့်အစုံ ရေးပါ။ Expected result: ဖတ်သူ ၂ မိနစ်အတွင်း နားလည်မယ့် စာမျက်နှာ။ Common failure: install နည်းပဲ ရေးပြီး ဆုံးဖြတ်ချက်/သင်ခန်းစာ မပါတာ — အဲဒါတွေက အမှတ်ရတဲ့ အပိုင်းပဲ။ Secret/IP အသေးစိတ် မထည့်ရ။",
+     "parts": [
+      {
+       "label": "diagram + ဆုံးဖြတ်ချက် + စမ်းသပ်ချက် + demo",
+       "text": "capstone README"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Pin your best 3-4 repos and check each README",
+     "explain": "GitHub profile မှာ pin လုပ်ပြီး README တစ်ခုချင်း စစ်ပါ။ Expected result: profile က ဆိုင်ခန်း သပ်ရပ်နေမယ်။ Common failure: မပြီးသေးတဲ့ repo pin လုပ်ထားတာ — အကောင်းဆုံးတွေပဲ ပြပါ။",
+     "parts": [
+      {
+       "label": "အကောင်းဆုံး သက်သေတွေ ပြထား",
+       "text": "pin 3-4 repos"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Update your CV with capstone and new skills",
+     "explain": "Week 48 CV ကို capstone ဇာတ်လမ်း, skill အသစ်တွေနဲ့ update လုပ်ပြီး PDF ပြန်ထုတ်ပါ။ Expected result: လက်ရှိ အဆင့်နဲ့ ကိုက်တဲ့ CV။ Common failure: ဟောင်းနေတဲ့ CV ဆက်ပို့နေတာ — တစ်နှစ်စာ တိုးတက်မှု မပါဘဲ ဖြစ်နေမယ်။",
+     "parts": [
+      {
+       "label": "capstone + skill အသစ် ထည့်",
+       "text": "update CV"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 53 portfolio update\" && git push",
+     "explain": "Portfolio update တွေကို GitHub တင်တယ်။ Expected output: commit + push အောင်မြင်။ Common failure: secret ပါသွားတာ — push မလုပ်ခင် `git diff` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "portfolio update တင်",
+       "text": "git add/commit/push"
+      }
+     ]
+    }
+   ],
+   "id": "m4-portfolio",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Portfolio က CV ရဲ့ 'တတ်တယ်' ကို သက်သေ ပြတာ ဖြစ်တယ်။ ဆုံးဖြတ်ချက်နဲ့ failure test က production စဉ်းစားပုံကို ပြတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "သင်ယူမှု မှတ်တမ်း case မှာ repo များတာ အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ အရည်အသွေး ကောင်းတဲ့ capstone သက်သေက ပိုတန်ဖိုးရှိတယ်။",
+      "Skill keyword စစ်တဲ့ case မှာ tool list က အသုံးဝင်ပေမယ့် ဒီ case မှာ သက်သေ မရှိတာက ပြဿနာ ဖြစ်နေတယ်။",
+      "Certificate လိုအပ်တဲ့ အလုပ် case မှာ badge က အသုံးဝင်ပေမယ့် ဒီ case မှာ လက်တွေ့ ဆောက်ထားတာကို မပြရသေးဘူး။",
+      "ဒီ case မှာ ဖတ်သူက ၂ မိနစ်အတွင်း စနစ်နဲ့ ဆုံးဖြတ်ချက်ကို နားလည်နိုင်မယ်။"
+     ],
+     "options": [
+      "Tutorial repo ၂၀ ခု ထပ်တင်မယ်၊ repo အရေအတွက် များရင် သက်သေ ခိုင်မယ်လို့ ယူဆမယ်",
+      "CV မှာ tool နာမည်တွေ ထပ်ထည့်မယ်၊ စာရင်းရှည်လေ တတ်တယ်လို့ ထင်စေမယ်",
+      "Certificate badge ကိုပဲ အကြီးကြီး ပြမယ်၊ capstone အသေးစိတ်ကို မရေးတော့ဘူး",
+      "README မှာ diagram၊ ဘာကြောင့် ရွေးလဲ၊ pod သတ်/rollback ရလဒ်၊ demo link ထည့်မယ်"
+     ],
+     "question": "CV မှာ tool စာရင်းရှည်ရှည် ရှိပေမယ့် capstone repo မှာ diagram၊ ဆုံးဖြတ်ချက်၊ failure test ရလဒ် မရှိဘူး။ Portfolio ကို ဘာနဲ့ အားကောင်းအောင် လုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "README က အရေးအကြီးဆုံး စာမျက်နှာဖြစ်ပြီး ဖတ်သူက အမြန် နားလည်ရမယ်။ သက်သေကို အပေါ်မှာ ထားပြီး အသေးစိတ်ကို အောက်မှာ ထားရမယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Developer က run ဖို့ လာတဲ့ case မှာ install အရင် ထားတာ မှန်နိုင်ပေမယ့် ဒီ case မှာ hiring manager က သက်သေကို အရင် မြင်ရမယ်။",
+      "ဒီ case မှာ အချိန်တိုအတွင်း တန်ဖိုးကို မြင်ပြီး စိတ်ဝင်စားရင် အသေးစိတ် ဆက်ဖတ်နိုင်တယ်။",
+      "Personal statement case မှာ ကိုယ့်အကြောင်း အသုံးဝင်ပေမယ့် ဒီ case မှာ capstone သက်သေက အောက်ရောက်နေတာ ပြဿနာ ဖြစ်တယ်။",
+      "Visual demo case မှာ screenshot က အသုံးဝင်ပေမယ့် ဒီ case မှာ ဘာကြောင့် ဒီလို ဆောက်လဲ မသိရင် သက်သေ အားနည်းတယ်။"
+     ],
+     "options": [
+      "Code block နဲ့ install အဆင့်တွေကို အပေါ်ဆုံး တင်မယ်၊ နည်းပညာ အသေးစိတ်ကို အရင် ပြမယ်",
+      "အပေါ်မှာ ဘာဆောက်ထားလဲ၊ diagram၊ သက်သေ၊ demo link ထားပြီး အသေးစိတ်ကို အောက်မှာထားမယ်",
+      "ကိုယ့်အကြောင်း ရှည်ရှည် ရေးမယ်၊ စနစ်အကြောင်းကို နောက်မှ ပြောမယ်",
+      "Screenshot တွေပဲ တင်မယ်၊ ဆုံးဖြတ်ချက် အကြောင်းကို မရှင်းပြတော့ဘူး"
+     ],
+     "question": "Hiring manager က capstone README ကို ၂ မိနစ်ပဲ ကြည့်မယ်။ လက်ရှိ README က install အဆင့်တွေနဲ့ စပြီး ရလဒ်တွေက အောက်ဆုံးမှာ ရှိတယ်။ ဘယ်လို ပြင်သင့်လဲ?"
+    }
+   ],
+   "realLife": "Hiring manager က CV နှစ်ခု ကြည့်တယ် — တစ်ခုက tool စာရင်း, နောက်တစ်ခုက capstone repo link ပါပြီး diagram, failure test ရလဒ်, demo video ပါတယ်။ ဒုတိယတစ်ခုကို interview ခေါ်တယ်။ Portfolio က CV ကို သက်သေ ဖြစ်စေတာ။",
+   "theory": [
+    "**Portfolio ဆိုတာ သက်သေ စုစည်းမှုပဲ။** CV က \"တတ်တယ်\" လို့ ပြောတယ်, portfolio က \"ဒီမှာ ကြည့်\" လို့ ပြတယ်။ အစိတ်အပိုင်းတွေ — GitHub profile (pin repo + README), capstone repo (diagram + ဆုံးဖြတ်ချက်တွေ + demo video/screenshot), learning post တွေ, notes repo (သပ်ရပ်ပြီး secret မပါ), CV (Week 48 ကို update လုပ်ထား)။ အကုန် အများကြီး မလိုဘူး — **အရည်အသွေး ကောင်းတဲ့ ၃–၄ ခု** က လုံလောက်တယ်။",
+    "**Capstone repo README က အရေးအကြီးဆုံး စာမျက်နှာပဲ။** ပါရမယ့်အရာ — ဘာဆောက်ထားလဲ တစ်ပိုဒ်, architecture diagram, ဘာ tool သုံးပြီး ဘာကြောင့် ရွေးလဲ, ဘယ်လို run ရလဲ, failure စမ်းသပ်ချက် ရလဒ် (pod သတ်တာ, rollback), cost နဲ့ teardown မှတ်ချက်, သင်ခန်းစာ။ Screenshot/demo video link ထည့်ပါ။ ဖတ်သူက ၂ မိနစ်အတွင်း \"ဒီလူ production စနစ် ဆောက်ဖူးတယ်\" လို့ ခံစားရရမယ်။",
+    "**Proof of work ကို ပုံမှန် ထုတ်ပါ** — တစ်ပတ် တစ်ခု learning post (Week 48 rhythm) ဆက်လုပ်ပါ။ အလုပ်ရပြီးရင်လည်း ဆက်လုပ်ပါ — နောက်အလုပ်အတွက်, promotion အတွက်, ကိုယ့်တိုးတက်မှုအတွက်။ Post တွေက ကိုယ့်အတွေးကို ရှင်းအောင် လုပ်ပေးတဲ့ အကျိုးလည်း ရှိတယ် — ရှင်းပြနိုင်မှ တကယ် နားလည်တာ။",
+    "**CV ကို update လုပ်ပါ** — capstone, skill အသစ်တွေ, သက်သေ ဇာတ်လမ်းတွေနဲ့ Week 48 CV ကို ပြင်ပါ။ Skill-match table ကိုလည်း update လုပ်ပြီး target company စာရင်း ပြန်စစ်ပါ။ အလုပ်လျှောက်တာ ဆက်လုပ်နေရင် tracker ကို ဆက်သုံးပါ — rhythm ကို မဖျက်ရ။",
+    "**Reference နဲ့ recommendation** — အတူ အလုပ်လုပ်ဖူးသူ, mentor, community မှာ သိသူတွေဆီက recommendation တောင်းလို့ရတယ် (LinkedIn)။ တောင်းတဲ့အခါ တိတိကျကျ ပြောပါ — ဘယ် project အကြောင်း ရေးပေးစေချင်လဲ။ ကိုယ်ကလည်း သူများကို recommendation ပေးပါ — networking က အပြန်အလှန်ပဲ (Week 48)။"
+   ],
+   "title": "Module 4 — Portfolio and Proof of Work"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: Write your 2028 plan using the template (goal, why, hours, first 3 months)",
+     "explain": "Plan ကို တိုင်းလို့ရတဲ့ ပန်းတိုင်, အကြောင်း, တစ်ပတ် နာရီ, ပထမ သုံးလ အစီအစဉ်နဲ့ ရေးပါ။ Expected result: တစ်မျက်နှာ plan, သုံးလ ကြာရင် တိုးတက်မှု တိုင်းလို့ရမယ်။ Common failure: \"ပိုတော်လာမယ်\" လို တိုင်းမရတဲ့ ပန်းတိုင် — နံပါတ်နဲ့ ရက် ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "တိုင်းလို့ရတဲ့ ပန်းတိုင် + ရက်",
+       "text": "2028 plan"
+      },
+      {
+       "label": "ကာကွယ်ထားတဲ့ သင်ယူချိန်",
+       "text": "weekly hours"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Pick 1-2 focus areas for 2028 (not everything)",
+     "explain": "Advanced K8s / security / programming / SRE ထဲက အလုပ်နဲ့ အကိုက်ဆုံး ၁–၂ ခု ရွေးပြီး အကြောင်း ရေးပါ။ Expected result: ရွေးချယ်မှုနဲ့ အကြောင်း ရှင်းရှင်း။ Common failure: အကုန် သင်ချင်တာ — တစ်ခုကို နက်နက်နဲနဲ တတ်တာက အကုန် နည်းနည်း တတ်တာထက် တန်ဖိုးရှိတယ်။",
+     "parts": [
+      {
+       "label": "နက်နက်နဲနဲ သွားမယ့် နေရာ",
+       "text": "1-2 focus areas"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Set your weekly rhythm for 2028 (applications/posts/practice or work + learning)",
+     "explain": "တစ်ပတ် rhythm ကို သတ်မှတ်ပါ — အလုပ်မရသေးရင် Week 48 rhythm ဆက်, ရပြီးရင် အလုပ် + သင်ယူချိန် ကာကွယ်။ Expected result: calendar မှာ ထည့်လို့ရတဲ့ အချိန်ဇယား။ Common failure: rhythm မသတ်မှတ်ဘဲ \"အားတဲ့အချိန် သင်မယ်\" — အဲဒီအချိန် ဘယ်တော့မှ မလာဘူး။",
+     "parts": [
+      {
+       "label": "ပုံမှန် အချိန်ဇယား",
+       "text": "weekly rhythm"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 53 final exam and 2028 plan\" && git push",
+     "explain": "Exam ရလဒ်, အားနည်းချက် မြေပုံ, 2028 plan ကို linux-notes repo ထဲ commit + push လုပ်တယ်။ Expected output: commit + push အောင်မြင် — တစ်နှစ်စာ ခရီးရဲ့ နောက်ဆုံး commit။ Common failure: secret ပါသွားတာ — push မလုပ်ခင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "နောက်ဆုံး မှတ်တမ်း သိမ်း",
+       "text": "git add/commit/push"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Plan ကောင်းက တိုင်းလို့ရတဲ့ ပန်းတိုင်၊ ရက်နဲ့ ကာကွယ်ထားတဲ့ သင်ယူချိန် ပါတယ်။ ၁–၂ ခုကို နက်နက်နဲနဲ သင်တာက အကုန် နည်းနည်းထက် တန်ဖိုးရှိတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ဒီ case မှာ အချိန် ကန့်သတ်ချက်နဲ့ ကိုက်ပြီး တိုးတက်မှုကို တိုင်းနိုင်တယ်။",
+      "အချိန်အများကြီး ရှိတဲ့ exploration case မှာ topic များများ စမ်းတာ ရနိုင်ပေမယ့် ဒီ case မှာ တစ်ပတ် ၅ နာရီနဲ့ တစ်ခုမှ နက်မှာ မဟုတ်ဘူး။",
+      "Certificate လိုတဲ့ အလုပ်လျှောက်တဲ့ case မှာ exam က အသုံးဝင်ပေမယ့် ဒီ case မှာ လက်တွေ့ skill က အခြေခံ ဖြစ်နေတယ်။",
+      "စိတ်အားပေးတဲ့ မှတ်ချက် case မှာ vague plan က အထောက်အကူ ဖြစ်နိုင်ပေမယ့် ဒီ case မှာ လိုက်လုပ်ဖို့ တိုင်းလို့ရတဲ့ အချက် လိုတယ်။"
+     ],
+     "options": [
+      "အကိုက်ဆုံး ၁–၂ ခု ရွေးပြီး ပန်းတိုင်၊ ရက်၊ တစ်ပတ်နာရီ၊ သုံးလတစ်ခါ review ထည့်မယ်",
+      "Topic အားလုံးကို နေ့တိုင်း နည်းနည်းစီ သင်မယ်၊ တစ်ခုမှ မလွတ်အောင် လုပ်မယ်",
+      "Certificate စာမေးပွဲကိုပဲ ပန်းတိုင်ထားမယ်၊ lab လက်တွေ့ကို မထည့်တော့ဘူး",
+      "'Kubernetes ပိုသင်မယ်၊ security လည်း လေ့လာမယ်' လို့ ရေးပြီး ရက်မပါဘဲ စိတ်အားနဲ့ လုပ်မယ်"
+     ],
+     "question": "2028 အတွက် အားနည်းချက်က Kubernetes/security ဖြစ်ပြီး အလုပ်ပစ်မှတ်က DevOps၊ တစ်ပတ် ၅ နာရီ ပဲ ရတယ်။ စိတ်ဝင်စားတာက အများကြီး ရှိတယ်။ Plan ဘယ်လို ရေးသင့်လဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Plan က ကျောက်တုံး မဟုတ်ဘဲ သုံးလတစ်ခါ ပြန်စစ်ပြီး ပြင်ရတယ်။ ဦးတည်ချက် ရှိပြီး ပုံမှန် ရွေ့နေဖို့က အရေးကြီးတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ပန်းတိုင် လုံးဝ ပြောင်းသွားတဲ့ case မှာ plan အဟောင်းကို စွန့်တာ မှန်နိုင်ပေမယ့် ဒီ case မှာ DevOps ဦးတည်ချက်က ဆက်ရှိနေတယ်။",
+      "စာမေးပွဲနီးတဲ့ case မှာ ခဏ တိုးသင်တာ ရနိုင်ပေမယ့် ဒီ case မှာ ရေရှည် မခံနိုင်တဲ့ အချိန်က သင်ယူမှုကို ပျက်စေမယ်။",
+      "ဒီ case မှာ အလုပ်အတွေ့အကြုံနဲ့ plan ကို ချိတ်ပြီး အားနည်းချက်ကို ဆက်ဖြည့်နိုင်တယ်။",
+      "တိုးတက်မှု ကောင်းနေတဲ့ case မှာ plan မပြောင်းတာ မှန်နိုင်ပေမယ့် ဒီ case မှာ အလုပ်လိုအပ်ချက်နဲ့ တိုးတက်မှု နှစ်ခုလုံး ပြောင်းနေတယ်။"
+     ],
+     "options": [
+      "Plan ကို လုံးဝ စွန့်ပစ်မယ်၊ နောက်ကျတာက plan မကောင်းဘူးလို့ ဆုံးဖြတ်မယ်",
+      "သင်ယူချိန်ကို နှစ်ဆ တိုးမယ်၊ ရေရှည် မခံနိုင်လည်း နောက်ကျတာကို လိုက်မီအောင် လုပ်မယ်",
+      "Review လုပ်ပြီး အလုပ်နဲ့ ကိုက်အောင် focus ကို ပြင်ကာ တိုင်းလို့ရတဲ့ ပန်းတိုင်အသစ် ထားမယ်",
+      "မူလ plan ကို မပြောင်းဘဲ ဆက်လုပ်မယ်၊ အခြေအနေ ပြောင်းတာကို လျစ်လျူရှုမယ်"
+     ],
+     "question": "သုံးလကြာတော့ plan က နောက်ကျနေပြီး အလုပ်အသစ်က Kubernetes ထက် AWS ကို ပိုသုံးနေတယ်။ တိုးတက်မှု မှတ်တမ်းလည်း ရှိတယ်။ ဘာလုပ်သင့်လဲ?"
+    }
+   ],
+   "realLife": "Plan မရှိဘဲ သင်နေတဲ့သူက tutorial တစ်ခုကနေ နောက်တစ်ခု ခုန်နေပြီး တစ်နှစ်ကြာတော့ ဘာမှ နက်နက်နဲနဲ မတတ်ဘူး။ ပန်းတိုင် တိတိကျကျ ရှိတဲ့သူက သုံးလအတွင်း certification တစ်ခု ရသွားတယ်။ ဦးတည်ချက်က အရှိန်ထက် အရေးကြီးတယ်။",
+   "theory": [
+    "ဒီ lab မှာ **2028 plan ကို ရေးမယ်** — အားနည်းချက် မြေပုံ (Module 2), အလုပ်အခြေအနေ, စိတ်ဝင်စားမှုကို အခြေခံပြီး။ Plan က တိတိကျကျ ဖြစ်ရမယ် — \"Kubernetes ပိုသင်မယ်\" မဟုတ်ဘဲ \"သုံးလအတွင်း CKA exam ဖြေမယ်, တစ်ပတ် ၅ နာရီ လေ့ကျင့်မယ်\" လိုမျိုး။ တိုင်းလို့ရတဲ့ ပန်းတိုင်မှ လိုက်လို့ရတယ်။",
+    "**ဆက်သင်စရာ ရွေးချယ်စရာတွေ** — Advanced Kubernetes (CKA/CKS certification), security နက်နက်နဲနဲ (pentesting အခြေခံ — ကိုယ့် lab မှာပဲ, cloud security), programming (Python/Go — automation နဲ့ tool ရေးဖို့), SRE (reliability, SLO/error budget), platform engineering, data engineering အခြေခံ။ အကုန် တစ်ပြိုင်တည်း မသင်ရ — **အလုပ်/ရည်မှန်းချက်နဲ့ အကိုက်ဆုံး တစ်ခု နှစ်ခုကို ရွေးပါ**။ Certification က အလုပ်ရှာရာမှာ ကူညီတတ်တယ် (CKA, AWS Solutions Architect လို) — ဒါပေမယ့် လက်တွေ့ skill က အခြေခံပဲ, certificate က သက်သေ ထပ်ဆောင်းရုံပဲ။",
+    "**အလုပ်နဲ့ ချိတ်ပါ** — အလုပ်ရပြီးသားဆိုရင် အလုပ်ထဲက ပြဿနာတွေက သင်စရာ ဖြစ်လာတယ် (production အတွေ့အကြုံက lab ထက် တန်ဖိုးရှိတယ်)။ အလုပ်မရသေးရင် Week 48 rhythm (တစ်ပတ် application ၅ ခု, post ၁ ခု, practice) ကို ဆက်လုပ်ပြီး skill ကို ဆက်ဖြည့်ပါ။ နှစ်မျိုးလုံးမှာ **တစ်ပတ် သင်ယူချိန် သတ်မှတ်ပြီး ကာကွယ်ထားပါ** — အလုပ်များလာရင် သင်ယူမှုက ပထမဆုံး ပျောက်သွားတတ်တယ်။",
+    "**သုံးလ တစ်ခါ ပြန်စစ်ပါ** — plan ကို သုံးလ တစ်ခါ ပြန်ဖတ်ပြီး တိုးတက်မှု တိုင်းပါ, လိုရင် ပြင်ပါ။ Plan က ကျောက်တုံး မဟုတ်ဘူး — အခြေအနေ ပြောင်းရင် plan လည်း ပြောင်းရတယ်။ အရေးကြီးတာက ဦးတည်ချက် ရှိပြီး ပုံမှန် ရွေ့နေဖို့ပဲ။ တစ်နှစ်စာ ဒီ course ကို ပြီးအောင် လုပ်နိုင်ခဲ့တာက သက်သေပဲ — နောက်နှစ်လည်း ဒီလို လုပ်နိုင်တယ်။",
+    "**နောက်ဆုံး မှတ်တမ်း commit လုပ်ပါ** — 2028 plan, exam ရလဒ်, အားနည်းချက် မြေပုံကို linux-notes repo ထဲ commit + push လုပ်ပါ။ ဒါက တစ်နှစ်စာ ခရီးရဲ့ နောက်ဆုံး commit ဖြစ်ပြီး နောက်ခရီးရဲ့ ပထမ commit လည်း ဖြစ်တယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: Write Your 2028 Plan"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-53-study.pdf",
+   "title": "Week 53 Study PDF — Final Exam + 2027 Review (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 53 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "confirm the symptom",
+   "hint": "လက္ခဏာ အတည်ပြု",
+   "id": "tp1",
+   "prompt": "Case ဖြေတဲ့ ပထမအဆင့်"
+  },
+  {
+   "expected": "kubectl describe pod",
+   "hint": "Events ကြည့်",
+   "id": "tp2",
+   "prompt": "K8s pod ပြဿနာ စစ်တဲ့ command နှစ်ခုထဲက တစ်ခု"
+  },
+  {
+   "expected": "SPOF",
+   "hint": "single point of failure",
+   "id": "tp3",
+   "prompt": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာ (အတို)"
+  },
+  {
+   "expected": "portfolio",
+   "hint": "CV ကို သက်သေ ဖြစ်စေ",
+   "id": "tp4",
+   "prompt": "သက်သေ စုစည်းမှုကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "grep -r",
+   "hint": "folder တစ်ခုလုံး ရှာ",
+   "id": "tp5",
+   "prompt": "Notes ထဲ secret ရှာတဲ့ command အစ"
+  },
+  {
+   "expected": "weak-area map",
+   "hint": "အမျိုးအစား အလိုက်",
+   "id": "tp6",
+   "prompt": "အားနည်းချက် စာရင်းကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "git push",
+   "hint": "add + commit ပြီးမှ",
+   "id": "tp7",
+   "prompt": "နောက်ဆုံး မှတ်တမ်း GitHub တင်တဲ့ command"
+  }
+ ],
+ "title": "Final Exam + 2027 Review",
+ "week": 53
 }

@@ -1,607 +1,680 @@
 {
-  "week": 17,
-  "title": "Load Balancing Basics",
-  "intro": "ဒီအပတ်မှာ traffic ကို server အများကြီးဆီ ခွဲပို့ပြီး တစ်လုံးကျလည်း ဆက် run တဲ့ load balancing ကို သင်မယ်။ L4 vs L7 ကွာခြားချက်၊ nginx upstream config ရေးနည်း၊ round-robin/least-connections algorithm တွေ၊ health check နဲ့ failover ကို လေ့ကျင့်ပြီး app နှစ်ခုနောက်မှာ load balancer တင်ကာ တစ်လုံး ပိတ်စမ်းမယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — backend port တွေကို public မဖွင့်ရ၊ LB ကနေပဲ ဝင်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "l4-l7",
+   "label": "L4 vs L7 ခွဲတတ်၊ ဘယ်အချိန် ဘယ်ဟာ သုံးလဲ သိပြီ"
+  },
+  {
+   "id": "upstream-written",
+   "label": "nginx upstream + proxy_pass config ရေးတတ်ပြီ"
+  },
+  {
+   "id": "algorithms-known",
+   "label": "Round-robin / least-connections / weight / ip_hash ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "health-checks",
+   "label": "Passive vs active health check ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "lab-lb-running",
+   "label": "Backend နှစ်ခုနောက်မှာ LB တင်ပြီး ခွဲဝေမှု စစ်ပြီးပြီ"
+  },
+  {
+   "id": "failover-tested",
+   "label": "Backend တစ်လုံး ပိတ်ပြီး failover အပြုအမူ ကိုယ်တိုင် ကြည့်ပြီးပြီ"
+  },
+  {
+   "id": "spof-headroom",
+   "label": "SPOF နဲ့ headroom အယူအဆ သိပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Compose + nginx config (secret မပါ) နဲ့ မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: sale day traffic ၁၀ ဆ တက်လာတယ်။ ဘာတွေ အရင်ကျမလဲ၊ ဘယ်လို ပြင်ဆင်မလဲ။",
+   "guide": "Server တစ်လုံးတည်းရဲ့ bottleneck (CPU/RAM/network/database) တွေကို စဉ်းစားပါ။ LB + backend ထပ်ထည့်တာ၊ stateless ဖြစ်ဖို့၊ headroom ထားတာ၊ monitoring နဲ့ ကြိုစမ်းတာ (load test) တို့ကို စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: user တွေက တစ်ခါတလေ error မြင်ရတယ်၊ တစ်ခါတလေ ကောင်းတယ်။ LB နောက်မှာ backend နှစ်လုံး ရှိတယ်။ ဘာဖြစ်နေနိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
+   "guide": "Backend တစ်လုံး ကျပြီး health check မရှိတဲ့ ပုံစံကို စဉ်းစားပါ။ LB log၊ backend တစ်ခုချင်း တိုက်ရိုက် စမ်းတာ၊ max_fails/fail_timeout ထည့်တာတို့ကို စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: backend တွေ ၄ လုံး ရှိပေမယ့် LB က တစ်လုံးတည်းပဲ။ ဒီဖွဲ့စည်းပုံရဲ့ အားနည်းချက်က ဘာလဲ၊ ဘယ်လို ပြင်မလဲ။",
+   "guide": "LB ကိုယ်တိုင် SPOF ဖြစ်နေတာ စဉ်းစားပါ။ Active-passive LB နှစ်လုံး၊ managed cloud LB ရဲ့ ကုန်ကျစရိတ်နဲ့ အကျိုး၊ DNS failover တို့ကို နှိုင်းယှဉ် စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ traffic ကို server အများကြီးဆီ ခွဲပို့ပြီး တစ်လုံးကျလည်း ဆက် run တဲ့ load balancing ကို သင်မယ်။ L4 vs L7 ကွာခြားချက်၊ nginx upstream config ရေးနည်း၊ round-robin/least-connections algorithm တွေ၊ health check နဲ့ failover ကို လေ့ကျင့်ပြီး app နှစ်ခုနောက်မှာ load balancer တင်ကာ တစ်လုံး ပိတ်စမ်းမယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — backend port တွေကို public မဖွင့်ရ၊ LB ကနေပဲ ဝင်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-l4-vs-l7",
-      "title": "Module 1 — Why Load Balancing: L4 vs L7",
-      "theory": [
-        "**ပြဿနာ** — server တစ်လုံးတည်းက user များလာရင် မနိုင်တော့ဘူး (CPU/RAM/network ပြည့်)၊ ပြီးတော့ အဲဒီတစ်လုံး ကျသွားရင် service တစ်ခုလုံး ကျတယ် (**single point of failure**)။ **Load balancer (LB)** က user request တွေကို server အများကြီး (**backend** တွေ) ဆီ ခွဲပို့ပေးတဲ့ အရှေ့က တံခါးစောင့်ပဲ။ အကျိုး နှစ်ခု — ၁) **scale**: server ထပ်ထည့်ရင် ပိုများတဲ့ traffic ခံနိုင်တယ်၊ ၂) **high availability (HA)**: တစ်လုံး ကျလည်း ကျန်တဲ့ဟာတွေက ဆက် run တယ်။",
-        "**L4 vs L7** — network အလွှာ (layer) နဲ့ ခွဲတာ။ **L4 (transport layer)** က port/IP အဆင့်မှာပဲ ကြည့်ပြီး ခွဲပို့တယ် — request အထဲက အကြောင်းအရာကို မကြည့်ဘူး၊ မြန်တယ်၊ protocol မရွေးဘူး (TCP/UDP အကုန်)။ **L7 (application layer)** က HTTP အဆင့်မှာ ကြည့်တယ် — URL path၊ header၊ cookie ကို ကြည့်ပြီး ဆုံးဖြတ်နိုင်တယ် (ဥပမာ `/api` ကို app server ဆီ၊ `/images` ကို static server ဆီ)။ L7 က ပိုဉာဏ်ကောင်းပေမယ့် ပိုလေးတယ်။",
-        "**ဘယ်အချိန် ဘယ်ဟာ** — website/API traffic ဆိုရင် L7 (nginx/HAProxy HTTP mode) က ပုံမှန် ရွေးချယ်မှု — path အလိုက် ခွဲတာ၊ TLS ကို LB မှာပဲ ဖြတ်တာ (TLS termination) စတာတွေ ရတယ်။ VPN/database လို TCP traffic ဆိုရင် L4 လိုတယ် — HTTP မဟုတ်လို့ L7 က နားမလည်ဘူး။ William ရဲ့ VPN အတွက်ဆိုရင် — user တွေကို server အများကြီးဆီ ခွဲတာက L4 အယူအဆနဲ့ ဆက်စပ်တယ် (DNS နဲ့ ခွဲတာ အပါအဝင်)။",
-        "**Stateless ဖြစ်ဖို့ လိုတယ်** — LB နောက်က app server တွေက တစ်ခုနဲ့တစ်ခု အစားထိုးလို့ရရမယ်။ User session ကို server တစ်လုံးရဲ့ memory ထဲမှာပဲ သိမ်းထားရင် နောက် request က တခြား server ဆီ ရောက်သွားတဲ့အခါ session ပျောက်သွားမယ်။ ဖြေရှင်းနည်းက session ကို database/Redis လို မျှသုံးတဲ့နေရာမှာ သိမ်းတာ၊ ဒါမှမဟုတ် cookie ထဲမှာ ထည့်တာ။ LB တင်တာက server ထပ်ထည့်ရုံ မဟုတ်ဘူး — app ကိုလည်း stateless ဖြစ်အောင် စဉ်းစားရတယ်။",
-        "**LB ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်** — backend တွေ အများကြီး ရှိပေမယ့် LB တစ်လုံးတည်း ကျသွားရင် အကုန် ကျတယ်။ Production မှာ LB ကို နှစ်လုံး ထားပြီး တစ်ခုကျရင် နောက်တစ်ခု လွှဲယူတဲ့ ပုံစံ (active-passive) သုံးတယ်၊ ဒါမှမဟုတ် cloud provider ရဲ့ managed LB သုံးတယ် (ကိုယ်တိုင် ထိန်းစရာ မလိုဘူး၊ ဒါပေမယ့် ပိုက်ဆံ ကုန်တယ်)။ ဒီအပတ် lab မှာတော့ LB တစ်လုံးနဲ့ပဲ အယူအဆကို လေ့ကျင့်မယ် — ကန့်သတ်ချက်ကို သိထားပါ။"
-      ],
-      "realLife": "Real life case — sale day မှာ traffic က ပုံမှန်ထက် ၁၀ ဆ တက်လာတယ်။ Server တစ်လုံးတည်းနဲ့ run နေတဲ့ site က ကျသွားတယ်။ LB နောက်မှာ backend ၄ လုံး ထားပြီး sale မတိုင်ခင် ထပ်တိုးထားတဲ့ site က ဆက် run နေတယ်။ ကွာခြားချက်က server အရွယ်အစား မဟုတ်ဘူး — ခွဲပို့တဲ့ ဖွဲ့စည်းပုံ ရှိမရှိပဲ။ Exam case 1 က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "curl -s http://localhost:8080",
-          "explain": "Lab မှာ backend/LB တုံ့ပြန်တာ စစ်တဲ့ အခြေခံ command — ဒီအပတ်တစ်လျှောက် သုံးမယ်။ Expected output: backend က ပြန်တဲ့ စာသား/HTML။ Common failure: `Connection refused` ဆိုရင် service မစသေးတာ ဒါမှမဟုတ် port မှားတာ — `docker compose ps` နဲ့ စစ်ပါ (Week 15)။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး HTTP တောင်းပါ"
-            },
-            {
-              "text": "http://localhost:8080",
-              "label": "စစ်မယ့် address (ဥပမာ port)"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in 1 2 3 4 5; do curl -s http://localhost:8080; echo; done",
-          "explain": "Request ၅ ခါ ပို့ပြီး ဘယ် backend က တုံ့ပြန်လဲ ကြည့်တယ် (Week 16 loop) — LB ခွဲပို့တာ မြင်ရဖို့။ Expected output: backend နာမည်/နံပါတ် ပါတဲ့ စာကြောင်း ၅ ကြောင်း၊ ခွဲပို့မှန်ရင် အလှည့်ကျ ပြောင်းနေရမယ်။ Common failure: အတူတူပဲ ထွက်နေရင် backend တစ်ခုတည်းပဲ run နေတာ ဒါမှမဟုတ် sticky session ဖြစ်နေတာ။",
-          "parts": [
-            {
-              "text": "for i in 1 2 3 4 5",
-              "label": "၅ ခါ ထပ်လုပ်ပါ"
-            },
-            {
-              "text": "do curl -s http://localhost:8080; echo; done",
-              "label": "တစ်ခါချင်း request ပို့ပြီး စာကြောင်းခွဲပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "L4 နဲ့ L7 load balancer ကွာခြားချက်က?",
-          "options": [
-            "L4 က ပိုဈေးကြီးတယ်",
-            "L4 က port/IP အဆင့်မှာပဲ ခွဲတယ်၊ L7 က HTTP အကြောင်းအရာ (path/header) ကြည့်ပြီး ခွဲတယ်",
-            "L7 က ပိုမြန်တယ်",
-            "အတူတူပဲ"
-          ],
-          "answer": 1,
-          "explain": "Website/API ဆိုရင် L7၊ VPN/database လို TCP ဆိုရင် L4။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Single point of failure ဆိုတာ ဘာလဲ?",
-          "options": [
-            "အမြန်နှုန်း နည်းတာ",
-            "အစိတ်အပိုင်း တစ်ခုတည်း ကျရင် စနစ်တစ်ခုလုံး ကျသွားတဲ့ အခြေအနေ",
-            "Disk ပြည့်တာ",
-            "Password မှားတာ"
-          ],
-          "answer": 1,
-          "explain": "Backend များပေမယ့် LB တစ်လုံးတည်းဆိုရင် LB ကိုယ်တိုင်က SPOF ဖြစ်နေတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "LB နောက်က app က stateless ဖြစ်ဖို့ ဘာကြောင့် လိုတာလဲ?",
-          "options": [
-            "မြန်အောင်",
-            "Request က ဘယ် backend ဆီ ရောက်ရောက် အလုပ်လုပ်ရမှာမို့ — session ကို server တစ်လုံးထဲမှာပဲ သိမ်းထားရင် ပျောက်သွားမယ်",
-            "RAM သက်သာအောင်",
-            "စည်းကမ်းမို့လို့"
-          ],
-          "answer": 1,
-          "explain": "Session ကို မျှသုံးတဲ့နေရာ (DB/Redis) ဒါမှမဟုတ် cookie ထဲ ထားရတယ်။"
-        }
-      ]
+     "cmd": "curl -s http://localhost:8080",
+     "explain": "Lab မှာ backend/LB တုံ့ပြန်တာ စစ်တဲ့ အခြေခံ command — ဒီအပတ်တစ်လျှောက် သုံးမယ်။ Expected output: backend က ပြန်တဲ့ စာသား/HTML။ Common failure: `Connection refused` ဆိုရင် service မစသေးတာ ဒါမှမဟုတ် port မှားတာ — `docker compose ps` နဲ့ စစ်ပါ (Week 15)။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး HTTP တောင်းပါ",
+       "text": "curl -s"
+      },
+      {
+       "label": "စစ်မယ့် address (ဥပမာ port)",
+       "text": "http://localhost:8080"
+      }
+     ]
     },
     {
-      "id": "m2-nginx-lb",
-      "title": "Module 2 — nginx as a Load Balancer: Upstream and proxy_pass",
-      "theory": [
-        "**nginx ကို LB အဖြစ်** — Week 7 မှာ သင်ခဲ့တဲ့ nginx reverse proxy ကိုပဲ တိုးချဲ့တာ။ **Upstream** ဆိုတာ backend server စာရင်းကို နာမည်ပေးထားတဲ့ အစုပဲ — `upstream app_servers { server 127.0.0.1:8081; server 127.0.0.1:8082; }`။ ပြီးရင် `location / { proxy_pass http://app_servers; }` လို့ ရေးလိုက်ရင် nginx က request တွေကို upstream ထဲက server တွေဆီ အလှည့်ကျ ခွဲပို့တယ်။ Reverse proxy တစ်ခုတည်းကနေ LB ဖြစ်သွားတာ ဒါပဲ။",
-        "**Backend တွေ ဘယ်မှာ ရှိလဲ** — lab မှာ backend နှစ်ခုကို Docker container အဖြစ် run မယ် (Week 15 compose) — တစ်ခုက port 8081၊ နောက်တစ်ခုက 8082 မှာ နားထောင်ပြီး ကိုယ့်နာမည် ပြန်ပြောတဲ့ စာမျက်နှာ ပြမယ်။ LB nginx က port 8080 မှာ နားထောင်ပြီး ခွဲပို့မယ်။ Production မှာတော့ backend တွေက သီးသန့် server တွေ ဖြစ်ပြီး private network နဲ့ ချိတ်ထားတယ် — backend port တွေကို public မဖွင့်ရ (LB ကနေပဲ ဝင်ရမယ်)။",
-        "**Config ပြောင်းရင် စည်းကမ်း** — nginx config ပြင်ပြီးတိုင်း `nginx -t` နဲ့ syntax စစ်၊ ပြီးမှ `nginx -s reload` (ဒါမှမဟုတ် systemctl reload nginx) — Week 7/12 က sshd -t စည်းကမ်းနဲ့ အတူတူပဲ။ Reload က connection မပြတ်ဘဲ config အသစ် အသက်သွင်းတယ် (restart နဲ့ မတူဘူး)။ Docker ထဲမှာ run နေရင် `docker exec lb nginx -t` ပုံစံ သုံးပါ။",
-        "**Header တွေ ဖြည့်ပို့ခြင်း** — backend က user ရဲ့ တကယ့် IP ကို သိဖို့ LB က header ထည့်ပို့ရတယ် — `proxy_set_header X-Real-IP $remote_addr;` နဲ့ `proxy_set_header Host $host;`။ မထည့်ရင် backend log ထဲမှာ IP အကုန်လုံးက LB ရဲ့ IP ပဲ ဖြစ်နေပြီး user အစစ်ကို မမြင်ရဘူး — ပြဿနာ စုံစမ်းတဲ့အခါ ဒုက္ခရောက်မယ်။",
-        "**TLS termination** — HTTPS ကို LB မှာပဲ ဖြတ်ပြီး backend တွေဆီ HTTP နဲ့ ပို့တဲ့ ပုံစံက အသုံးများတယ် — certificate ကို LB တစ်နေရာတည်းမှာ စီမံရလို့ လွယ်တယ်။ Backend တွေက private network ထဲမှာ ရှိရမယ် (HTTP က encrypt မလုပ်ထားလို့)။ ဒီအပတ် lab မှာတော့ HTTP ပဲ သုံးမယ် — အယူအဆကို သိထားရင် လုံလောက်ပြီ။"
-      ],
-      "realLife": "Real life case — app server တစ်လုံးတည်းက traffic မနိုင်တော့လို့ နောက်တစ်လုံး ထပ်ထည့်တယ်၊ ဒါပေမယ့် user တွေက ပထမတစ်လုံးဆီပဲ ဆက်သွားနေတယ် (DNS က တစ်လုံးတည်းကို ညွှန်းထားလို့)။ LB ကို အရှေ့မှာ ထားမှ request တွေက နှစ်လုံးလုံးဆီ ခွဲရောက်တယ်။ Server ထပ်ထည့်ရုံနဲ့ မရဘူး — ခွဲပို့တဲ့သူ လိုတယ်။",
-      "commands": [
-        {
-          "cmd": "docker compose ps",
-          "explain": "Lab backend/LB container တွေ run နေလား စစ်တယ် (Week 15)။ Expected output: lb/app1/app2 service တွေ running ဖြစ်နေရမယ်။ Common failure: exited ဖြစ်နေရင် `docker compose logs` ကြည့်ပါ — config မှားတာ များတယ်။",
-          "parts": [
-            {
-              "text": "docker compose ps",
-              "label": "service အခြေအနေ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec lb nginx -t",
-          "explain": "LB container ထဲက nginx config syntax စစ်တယ်။ Expected output: `syntax is ok` နဲ့ `test is successful`။ Common failure: upstream နာမည် စာလုံးပေါင်း မှားတာ၊ semicolon မေ့တာ — error message က ဘယ်ကြောင်းလဲ ပြောပြတယ်။",
-          "parts": [
-            {
-              "text": "docker exec lb",
-              "label": "lb container ထဲမှာ run ပါ"
-            },
-            {
-              "text": "nginx -t",
-              "label": "config syntax စစ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec lb nginx -s reload",
-          "explain": "LB nginx ကို connection မပြတ်ဘဲ config အသစ် အသက်သွင်းတယ်။ Expected output: ဘာမှ မပြဘူး။ Common failure: syntax မစစ်ဘဲ reload လုပ်ရင် config မှားနေရင် reload ပျက်မယ် — အရင် `nginx -t` အမြဲ run ပါ။",
-          "parts": [
-            {
-              "text": "docker exec lb",
-              "label": "lb container ထဲမှာ"
-            },
-            {
-              "text": "nginx -s reload",
-              "label": "config အသစ် reload လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:8081 && curl -s http://localhost:8082",
-          "explain": "Backend နှစ်ခုလုံး တိုက်ရိုက် တုံ့ပြန်လား စစ်တယ် — LB မစမ်းခင် backend တွေ ကောင်းတာ အရင် အတည်ပြုတာ။ Expected output: backend တစ်ခုချင်းရဲ့ စာမျက်နှာ။ Common failure: တစ်ခု မရရင် LB က ခွဲပို့လည်း အဲဒီတစ်ခုဆီ ရောက်တဲ့ request တွေ ပျက်မယ် — backend အရင် ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s http://localhost:8081",
-              "label": "backend 1 စမ်း"
-            },
-            {
-              "text": "&& curl -s http://localhost:8082",
-              "label": "backend 2 စမ်း"
-            }
-          ]
-        },
-        {
-          "cmd": "cat ~/lb-lab/nginx.conf",
-          "explain": "LB config file အပြည့်အစုံ ပြန်ကြည့်တယ် — upstream မှာ backend နှစ်ခုလုံး ပါလား၊ proxy_pass နာမည် မှန်လား စစ်ဖို့။ Expected output: config ကြောင်းတွေ။ Common failure: file path က ကိုယ့် lab folder အလိုက် ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "cat",
-              "label": "file အကြောင်းအရာ ပြပါ"
-            },
-            {
-              "text": "~/lb-lab/nginx.conf",
-              "label": "LB config file"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "nginx upstream ဆိုတာ ဘာလဲ?",
-          "options": [
-            "Internet connection",
-            "Backend server စာရင်းကို နာမည်ပေးထားတဲ့ အစု — proxy_pass က အဲဒီနာမည်ကို ညွှန်းပြီး ခွဲပို့တယ်",
-            "Upload speed",
-            "Config file"
-          ],
-          "answer": 1,
-          "explain": "upstream app_servers { server ...; server ...; } ပုံစံပဲ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "nginx config ပြင်ပြီးရင် အစဉ်က?",
-          "options": [
-            "ချက်ချင်း restart",
-            "nginx -t နဲ့ syntax စစ်၊ ပြီးမှ reload",
-            "Server reboot",
-            "ဘာမှ မလို"
-          ],
-          "answer": 1,
-          "explain": "sshd -t စည်းကမ်းနဲ့ အတူတူပဲ။ Reload က connection မပြတ်ဘူး။"
-        },
-        {
-          "id": "m2q3",
-          "question": "X-Real-IP header မထည့်ရင် ဘာဖြစ်မလဲ?",
-          "options": [
-            "Website မတက်ဘူး",
-            "Backend log ထဲမှာ IP အကုန်လုံးက LB ရဲ့ IP ပဲ ဖြစ်နေပြီး user အစစ်ကို မမြင်ရဘူး",
-            "နှေးသွားမယ်",
-            "TLS ပျက်မယ်"
-          ],
-          "answer": 1,
-          "explain": "ပြဿနာ စုံစမ်းတဲ့အခါ user အစစ် IP လိုတယ် — header ဖြည့်ပို့ရမယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m3-algorithms",
-      "title": "Module 3 — Balancing Algorithms: Round-Robin, Least-Connections, Sticky",
-      "theory": [
-        "**Round-robin** — default နည်းပဲ၊ request တွေကို backend တွေဆီ အလှည့်ကျ တစ်ခု�ျင်း ခွဲပို့တယ် (1, 2, 1, 2...)။ Backend တွေ အရွယ်အစား တူပြီး request တွေ အလေးချိန် တူရင် ကောင်းတယ်။ ဒါပေမယ့် request တစ်ခုက ကြာကြာ ကြာပြီး နောက်တစ်ခုက မြန်ရင် တစ်လုံးက ပိုလေးနေနိုင်တယ် — round-robin က အလုပ်ပမာဏကို မကြည့်ဘူး၊ အရေအတွက်ကိုပဲ ကြည့်တယ်။",
-        "**Least-connections** — လက်ရှိ connection အနည်းဆုံး backend ဆီ ပို့တယ် — `least_conn;` လို့ upstream ထဲ ထည့်ရုံပဲ။ Request ကြာချိန် မတူတဲ့ app တွေအတွက် ပိုကောင်းတယ် — အလုပ်များနေတဲ့ server ကို ရှောင်ပြီး အားနေတဲ့ server ဆီ ပို့တယ်။ VPN လို connection ကြာကြာ ထိန်းထားတဲ့ service တွေအတွက် ဒီနည်းက အထူးသင့်တော်တယ်။",
-        "**Weight** — backend တွေ အရွယ်အစား မတူရင် အလေးချိန် ပေးလို့ရတယ် — `server 127.0.0.1:8081 weight=3;` ဆိုရင် အဲဒီ server က request ၃ ဆ ပိုရမယ်။ Server အကြီးနဲ့ အသေး ရောသုံးတဲ့အခါ သုံးတယ်။",
-        "**Sticky session (ip_hash)** — user တစ်ယောက်ရဲ့ request တွေကို backend တစ်လုံးတည်းဆီ အမြဲ ပို့တာ — `ip_hash;`။ Session ကို server memory ထဲ သိမ်းထားတဲ့ app အဟောင်းတွေအတွက် လိုတယ်။ ဒါပေမယ့် အားနည်းချက် ရှိတယ် — user ခွဲဝေမှု မညီညာနိုင်ဘူး (IP တစ်ခုတည်းနောက်မှာ user အများကြီး ရှိနေရင် server တစ်လုံးတည်း လေးသွားမယ်)၊ backend တစ်လုံး ကျရင် အဲဒီ user တွေရဲ့ session ပျောက်တယ်။ ရေရှည်မှာ stateless app က ပိုကောင်းတယ် (Module 1) — sticky က ယာယီ ဖြေရှင်းချက်ပဲ။",
-        "**Algorithm ရွေးချယ်မှု အကျဉ်းချုပ်** — ပုံမှန် website ဆိုရင် round-robin က လုံလောက်တယ်။ Request ကြာချိန် အရမ်းကွာရင် ဒါမှမဟုတ် connection ကြာကြာ ထိန်းရရင် least-connections။ Server အရွယ်အစား မတူရင် weight ထည့်။ Session ပြဿနာ ရှိမှသာ ip_hash။ အရေးကြီးတာက algorithm ထက် **backend တွေ ကျန်းမာလား စစ်တာ** (Module 4) နဲ့ **monitoring** (Week 13) ပဲ — ခွဲပို့နည်း မှန်ပေမယ့် ကျတဲ့ server ဆီ ပို့နေရင် အသုံးမဝင်ဘူး။"
-      ],
-      "realLife": "Real life case — VPN server နှစ်လုံးကို round-robin နဲ့ ခွဲထားတယ်၊ ဒါပေမယ့် တစ်လုံးမှာ user တွေ ကြာကြာ ချိတ်ထားပြီး နောက်တစ်လုံးမှာ ခဏပဲ ချိတ်ကြတယ်။ Connection အရေအတွက် မညီဘဲ တစ်လုံးက လေးနေတယ်။ Least-connections ပြောင်းလိုက်တော့ ခွဲဝေမှု ညီသွားတယ်။ Algorithm က traffic ပုံစံနဲ့ ကိုက်ရမယ်။",
-      "commands": [
-        {
-          "cmd": "grep -A3 upstream ~/lb-lab/nginx.conf",
-          "explain": "LB config ထဲက upstream အပိုင်းကို ကြည့်တယ် — algorithm ကြောင်း (least_conn/ip_hash) ပါလား စစ်ဖို့။ Expected output: upstream block ကြောင်းတွေ။ Common failure: file path က ကိုယ့် lab folder အလိုက် ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "grep -A3 upstream",
-              "label": "upstream ပါတဲ့ကြောင်းနဲ့ နောက် ၃ ကြောင်း ပြပါ"
-            },
-            {
-              "text": "~/lb-lab/nginx.conf",
-              "label": "LB config file (ဥပမာ path)"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in $(seq 1 10); do curl -s http://localhost:8080; echo; done | sort | uniq -c",
-          "explain": "Request ၁၀ ခါ ပို့ပြီး backend တစ်ခုချင်း ဘယ်နှစ်ခါ တုံ့ပြန်လဲ ရေတွက်တယ် — ခွဲဝေမှု ညီလား စစ်တာ။ Expected output: backend နာမည်တစ်ခုချင်းနဲ့ အရေအတွက် (5 နဲ့ 5 လောက် ဖြစ်ရမယ်)။ Common failure: backend စာမျက်နှာမှာ နာမည် မပါရင် ခွဲမရဘူး — lab backend တွေမှာ နာမည် ထည့်ထားတာ သေချာပါစေ။",
-          "parts": [
-            {
-              "text": "for i in $(seq 1 10)",
-              "label": "၁၀ ခါ ထပ်လုပ်ပါ"
-            },
-            {
-              "text": "curl -s http://localhost:8080",
-              "label": "LB ဆီ request ပို့ပါ"
-            },
-            {
-              "text": "| sort | uniq -c",
-              "label": "စီပြီး အရေအတွက် ရေတွက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stats",
-          "explain": "Backend container တွေရဲ့ CPU/RAM သုံးတာ live ပြတယ် (Week 15) — ခွဲဝေမှု ညီလား resource ဘက်က စစ်တာ။ Expected output: container တစ်ခုချင်းရဲ့ CPU%/MEM ဇယား၊ Ctrl+C နဲ့ ထွက်။ Common failure: container မရှိရင် ဇယားအလွတ် ပြမယ်။",
-          "parts": [
-            {
-              "text": "docker stats",
-              "label": "container resource live ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Connection ကြာကြာ ထိန်းထားတဲ့ service (VPN လိုမျိုး) အတွက် ဘယ် algorithm က ပိုကောင်းလဲ?",
-          "options": [
-            "Round-robin",
-            "Least-connections — အလုပ်များနေတဲ့ server ကို ရှောင်တယ်",
-            "ip_hash",
-            "Random"
-          ],
-          "answer": 1,
-          "explain": "Round-robin က အရေအတွက်ပဲ ကြည့်တယ်၊ least-connections က လက်ရှိ အလုပ်ပမာဏကို ကြည့်တယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "ip_hash (sticky session) ရဲ့ အားနည်းချက်က?",
-          "options": [
-            "နှေးတယ်",
-            "ခွဲဝေမှု မညီညာနိုင်ဘူး၊ backend ကျရင် session ပျောက်တယ် — stateless app က ပိုကောင်းတယ်",
-            "Config ခက်တယ်",
-            "TLS မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Sticky က ယာယီ ဖြေရှင်းချက်ပဲ။ ရေရှည်မှာ session ကို မျှသုံးတဲ့နေရာ ထားပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m4-health-checks",
-      "title": "Module 4 — Health Checks: Stop Sending Traffic to Dead Servers",
-      "theory": [
-        "**Health check ဆိုတာ** — backend ကောင်းသေးလား စစ်ပြီး မကောင်းရင် traffic မပို့တော့တဲ့ စနစ်။ ဒါမရှိရင် ကျသွားတဲ့ backend ဆီ request တွေ ဆက်ရောက်ပြီး user တစ်ဝက်လောက် error မြင်နေရမယ် (round-robin ဆိုရင် တစ်ခါခြား တစ်ခါ ပျက်နေတာ)။ Health check က HA ရဲ့ အဓိက အစိတ်အပိုင်းပဲ — server ကျတာကို LB က သိပြီး ရှောင်မှ user မထိခိုက်ဘူး။",
-        "**Passive vs active check** — **Passive** က တကယ့် user request တွေ ပျက်တာကို ကြည့်ပြီး ဆုံးဖြတ်တာ — nginx open-source က ဒီနည်းပဲ ရတယ်: `server 127.0.0.1:8081 max_fails=3 fail_timeout=30s;` ဆိုရင် ၃၀ စက္ကန့်အတွင်း ၃ ခါ ပျက်ရင် အဲဒီ backend ကို ၃၀ စက္ကန့် ရှောင်ထားတယ်။ **Active** က LB ကိုယ်တိုင် ပုံမှန် စစ်ဆေးတဲ့ request ပို့နေတာ — HAProxy က ဒါကို ကောင်းကောင်း လုပ်တယ် (`option httpchk` + `check` option)။ Active က ပိုမြန်မြန် သိတယ်၊ passive က user request တချို့ ပျက်ပြီးမှ သိတယ်။",
-        "**HAProxy အခြေခံ** — HAProxy က LB အတွက် သီးသန့် ဆောက်ထားတဲ့ tool၊ active health check က သူ့အားသာချက်။ Config ပုံစံက — `backend app_servers` အောက်မှာ `server app1 127.0.0.1:8081 check` လို့ ရေးပြီး `option httpchk GET /health` နဲ့ စစ်မယ့် path သတ်မှတ်တယ်။ App မှာ `/health` endpoint ထားတာ အလေ့အကျင့်ကောင်း — database ချိတ်မိလား အပါအဝင် စစ်ပြီး ကောင်းမှ 200 ပြန်ပေးတာ။ ဒီအပတ်မှာ HAProxy config ကို ဖတ်နားလည်ရုံပဲ — lab က nginx နဲ့ လုပ်မယ်။",
-        "**Failover အပြုအမူ** — backend တစ်လုံး ကျသွားရင် ကျန်တဲ့ဟာတွေက traffic အကုန် ယူရတယ် — ကျန်တဲ့ server တွေ ခံနိုင်လား ကြိုစဉ်းစားထားရမယ်။ Backend ၂ လုံးက တစ်ခုကျရင် ကျန်တစ်ခုက ၂ ဆ ခံနိုင်ရမယ် — မခံနိုင်ရင် နှစ်လုံးလုံး ကျသွားမယ် (cascade failure)။ ဒါကြောင့် HA ဆိုတာ server အပို ထားတာတင် မဟုတ်ဘူး — **အပိုစွမ်းအား (headroom)** ပါ ထားရတာ။",
-        "**ပြန်ကောင်းလာရင်** — ကျသွားတဲ့ backend ပြန်တက်လာရင် LB က အလိုအလျောက် ပြန်ပို့ပေးတယ် (fail_timeout ကုန်ရင် ဒါမှမဟုတ် health check အောင်မြင်ရင်)။ ဒါပေမယ့် ပြန်တက်လာတဲ့ server ကို traffic အကုန် ချက်ချင်း ပို့ရင် သူက cache မရှိသေးလို့ လေးသွားနိုင်တယ် — production LB တွေမှာ ဖြည်းဖြည်းချင်း ပြန်ထည့်တဲ့ (slow start) option ရှိတယ်။ Lab မှာ backend တစ်လုံး ပိတ်ပြီး LB အပြုအမူကို ကိုယ်တိုင် ကြည့်မယ်။"
-      ],
-      "realLife": "Real life case — backend တစ်လုံး ကျသွားတယ်၊ health check မရှိလို့ user တစ်ဝက်က error မြင်နေရတယ် (တစ်ခါခြား တစ်ခါ ပျက်နေတာ — round-robin က ကျတဲ့ server ဆီ ဆက်ပို့နေလို့)။ \"တစ်ခါတလေ ရတယ်၊ တစ်ခါတလေ မရဘူး\" ဆိုတဲ့ report က LB နောက်က backend တစ်လုံး ကျတဲ့ လက္ခဏာ အတိအကျပဲ။ Health check ရှိခဲ့ရင် user တွေ သတိတောင် မထားမိမှာ။",
-      "commands": [
-        {
-          "cmd": "docker compose stop app1",
-          "explain": "Lab မှာ backend 1 ကို ပိတ်ပြီး failover စမ်းတယ်။ Expected output: container ရပ်တဲ့ စာကြောင်း။ ပြီးရင် curl အများကြီး ပို့ကြည့်ပါ — app2 ကပဲ တုံ့ပြန်နေရမယ် (ပထမ request တချို့ ပျက်နိုင်တယ် — passive check က သတိထားမိဖို့ အချိန်လိုတယ်)။ Common failure: service နာမည် ကိုယ့် compose file အလိုက် ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose stop",
-              "label": "service ရပ်ပါ"
-            },
-            {
-              "text": "app1",
-              "label": "backend 1 နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose start app1",
-          "explain": "Backend 1 ကို ပြန်စတယ် — LB က ပြန်ပို့ပေးလား curl နဲ့ စစ်ပါ (fail_timeout ကုန်အောင် စက္ကန့်အနည်းငယ် စောင့်ရနိုင်တယ်)။ Expected output: container စတဲ့ စာကြောင်း။ Common failure: ချက်ချင်း ပြန်မပို့ရင် fail_timeout ကြောင့် ဖြစ်နိုင်တယ် — စောင့်ပြီး ပြန်စမ်းပါ။",
-          "parts": [
-            {
-              "text": "docker compose start",
-              "label": "service ပြန်စပါ"
-            },
-            {
-              "text": "app1",
-              "label": "backend 1"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose logs lb --tail 20",
-          "explain": "LB log နောက်ဆုံး ၂၀ ကြောင်း ကြည့်တယ် — backend ကျတာ၊ upstream error တွေ မြင်ရမယ်။ Expected output: `upstream timed out` ဒါမှမဟုတ် `connect() failed` လို error ကြောင်းတွေ။ Common failure: log အများကြီး ရောနေရင် `--tail` နဲ့ ကန့်သတ်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose logs lb",
-              "label": "LB log ပြပါ"
-            },
-            {
-              "text": "--tail 20",
-              "label": "နောက်ဆုံး ၂၀ ကြောင်းပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080",
-          "explain": "LB ကို request ပို့ပြီး HTTP status code ပဲ ပြတယ် — health check က ဒီလိုမျိုး စစ်နေတာ။ Expected output: `200` (ကောင်းတယ်) ဒါမှမဟုတ် `502` (backend မရောက်ဘူး)။ Common failure: `000` ဆိုရင် LB ကိုယ်တိုင် မတုံ့ပြန်တာ။",
-          "parts": [
-            {
-              "text": "curl -s -o /dev/null",
-              "label": "body ကို ပစ်ပြီး တိတ်တိတ်လေး တောင်းပါ"
-            },
-            {
-              "text": "-w \"%{http_code}\"",
-              "label": "status code ပဲ ပြပါ"
-            },
-            {
-              "text": "http://localhost:8080",
-              "label": "LB address"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "User တွေက \"တစ်ခါတလေ ရတယ်၊ တစ်ခါတလေ မရဘူး\" လို့ ပြောတယ်။ LB မှာ ဖြစ်နိုင်တာက?",
-          "options": [
-            "DNS ပြဿနာ",
-            "Backend တစ်လုံး ကျပြီး health check မရှိလို့ request တစ်ဝက် ကျတဲ့ server ဆီ ရောက်နေတာ",
-            "TLS ပြဿနာ",
-            "Disk ပြည့်တာ"
-          ],
-          "answer": 1,
-          "explain": "Round-robin + ကျတဲ့ backend + health check မရှိခြင်း = တစ်ခါခြား တစ်ခါ ပျက်တာ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Passive နဲ့ active health check ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Passive က user request ပျက်တာကြည့်ပြီး ဆုံးဖြတ်တယ်၊ active က LB ကိုယ်တိုင် ပုံမှန် စစ်ဆေးတယ်",
-            "Active က နှေးတယ်",
-            "Passive က ပိုကောင်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "nginx open-source က passive ပဲ၊ HAProxy က active ကောင်းတယ်။ Active က ပိုမြန်မြန် သိတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Two Backends Behind One Load Balancer",
-      "theory": [
-        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ Week 15 compose အသိကို သုံးပြီး service သုံးခု တင်မယ် — `app1` နဲ့ `app2` (nginx:alpine, ကိုယ့်နာမည် ပြတဲ့ စာမျက်နှာနဲ့) နဲ့ `lb` (nginx LB, host port 8080)။ RAM သက်သာအောင် alpine image ပဲ သုံးမယ်။ Compose file နဲ့ nginx config ပုံစံ အပြည့်အစုံက notes ထဲမှာ ရှိတယ် — ကူးရေးပြီး နားလည်အောင် ဖတ်ပါ။",
-        "အဆင့်တွေ — ၁) lab ထဲ ဝင် hostname စစ်၊ `mkdir ~/lb-lab && cd ~/lb-lab`၊ ၂) backend စာမျက်နှာ နှစ်ခု ဆောက် (app1/app2 နာမည် ပါတာ)၊ ၃) LB nginx.conf ရေး (upstream + proxy_pass + max_fails)၊ ၄) compose.yaml ရေး၊ ၅) `docker compose up -d`၊ ၆) curl ၁၀ ခါ ပို့ပြီး ခွဲဝေမှု စစ်၊ ၇) app1 ပိတ်ပြီး failover စမ်း၊ ၈) app1 ပြန်စပြီး ပြန်ပို့လား စစ်။",
-        "အဆင့် ၇ က အရေးအကြီးဆုံး — backend တစ်လုံး ပိတ်လိုက်တဲ့အခါ ပထမ request တချို့ ပျက်နိုင်တယ် (passive health check က သတိထားမိဖို့ အချိန်လိုတယ်)၊ ပြီးရင် app2 ကပဲ တုံ့ပြန်နေရမယ်။ ဒီအပြုအမူကို ကိုယ်တိုင် မြင်ဖူးမှ production မှာ \"တစ်ခါတလေ ပျက်တယ်\" ဆိုတဲ့ report ကို နားလည်မယ်။",
-        "Lab ပြီးရင် compose.yaml + nginx.conf ကို (secret မပါ) linux-notes repo ထဲ ထည့်ပြီး မှတ်တမ်းနဲ့အတူ commit + push လုပ်ပါ။ RAM ပြန်လွတ်ချင်ရင် `docker compose down` လုပ်ထားပါ။ နောက်အပတ်တွေမှာ ဒီ LB အယူအဆကို cloud ပေါ်မှာ ပြန်တွေ့မယ်။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production LB ရဲ့ အသေးစား ပုံစံပဲ — backend တွေ၊ upstream၊ health check၊ failover။ Lab မှာ backend ပိတ်စမ်းဖူးရင် production မှာ server တစ်လုံး ကျတဲ့အခါ လန့်မသွားဘဲ LB log ကြည့်ပြီး အခြေအနေ နားလည်မယ်။",
-      "commands": [
-        {
-          "cmd": "mkdir -p ~/lb-lab/app1 ~/lb-lab/app2 && echo \"Hello from app1\" > ~/lb-lab/app1/index.html && echo \"Hello from app2\" > ~/lb-lab/app2/index.html",
-          "explain": "အဆင့် ၂ — backend စာမျက်နှာ နှစ်ခု ဆောက်ပါ (နာမည် မတူတာ သတိထားပါ — ဘယ် backend တုံ့ပြန်လဲ ခွဲရဖို့)။ Expected output: ဘာမှ မပြဘူး။ Common failure: path မှားရင် compose up လုပ်တဲ့အခါ စာမျက်နှာ မပေါ်ဘူး — `ls ~/lb-lab/app1` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "mkdir -p ~/lb-lab/app1 ~/lb-lab/app2",
-              "label": "backend folder နှစ်ခု ဆောက်"
-            },
-            {
-              "text": "echo \"Hello from app1\" > .../index.html",
-              "label": "နာမည်ပါ စာမျက်နှာ ရေး"
-            }
-          ]
-        },
-        {
-          "cmd": "nano ~/lb-lab/nginx.conf",
-          "explain": "အဆင့် ၃ — LB nginx config ရေးပါ (notes ထဲက ပုံစံ — upstream မှာ app1/app2၊ proxy_pass၊ max_fails=3 fail_timeout=30s)။ Compose network ထဲမှာ backend တွေကို service နာမည်နဲ့ ညွှန်းလို့ရတယ် (`server app1:80;`)။ Common failure: semicolon မေ့တာ အဖြစ်များတယ် — `docker exec lb nginx -t` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "nano",
-              "label": "text editor"
-            },
-            {
-              "text": "~/lb-lab/nginx.conf",
-              "label": "LB config file"
-            }
-          ]
-        },
-        {
-          "cmd": "nano ~/lb-lab/compose.yaml",
-          "explain": "အဆင့် ၄ — compose file ရေးပါ (notes ထဲက ပုံစံ — app1/app2/lb service သုံးခု၊ lb က 8080:80၊ backend တွေက port မဖွင့်ဘဲ compose network အတွင်းမှာပဲ)။ Common failure: YAML indent မှားတာ — space ၂ ခုစီ သုံးပါ။",
-          "parts": [
-            {
-              "text": "nano",
-              "label": "text editor"
-            },
-            {
-              "text": "~/lb-lab/compose.yaml",
-              "label": "compose file"
-            }
-          ]
-        },
-        {
-          "cmd": "cd ~/lb-lab && docker compose up -d",
-          "explain": "အဆင့် ၅ — service သုံးခုလုံး စပါ။ Expected output: container ဆောက်ပြီး Started စာကြောင်းတွေ။ Common failure: port 8080 ကို တခြားဟာ သုံးနေရင် Week 15 lab ကို `docker compose down` အရင် လုပ်ပါ (folder မှန်မှာ)။",
-          "parts": [
-            {
-              "text": "cd ~/lb-lab",
-              "label": "lab folder ထဲ ဝင်"
-            },
-            {
-              "text": "docker compose up -d",
-              "label": "service အကုန် စ"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in $(seq 1 10); do curl -s http://localhost:8080; done | sort | uniq -c",
-          "explain": "အဆင့် ၆ — request ၁၀ ခါ ပို့ပြီး ခွဲဝေမှု စစ်ပါ။ Expected output: app1 နဲ့ app2 တစ်ခုချင်း ၅ ခါစီလောက်။ Common failure: တစ်ခုတည်းပဲ ထွက်နေရင် backend တစ်ခု မစတာ ဒါမှမဟုတ် upstream config မှားတာ — `docker compose ps` နဲ့ logs စစ်ပါ။",
-          "parts": [
-            {
-              "text": "for i in $(seq 1 10)",
-              "label": "၁၀ ခါ ထပ်လုပ်ပါ"
-            },
-            {
-              "text": "curl -s http://localhost:8080",
-              "label": "LB ဆီ request"
-            },
-            {
-              "text": "| sort | uniq -c",
-              "label": "အရေအတွက် ရေတွက်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab မှာ app1 ပိတ်လိုက်တော့ ပထမ request တချို့ ပျက်ပြီးမှ app2 ကပဲ တုံ့ပြန်တယ်။ ဘာကြောင့်လဲ?",
-          "options": [
-            "LB ပျက်နေတာ",
-            "Passive health check က backend ကျတာ သတိထားမိဖို့ request ပျက်တာတွေ အရင် ကြည့်ရလို့",
-            "DNS ပြဿနာ",
-            "RAM မလောက်တာ"
-          ],
-          "answer": 1,
-          "explain": "Active health check (HAProxy) ဆိုရင် ပိုမြန်မြန် သိမယ်။ nginx open-source က passive ပဲ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Lab မှာ backend တွေရဲ့ port ကို host ဘက် မဖွင့်ထားတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "မေ့သွားလို့",
-            "Backend ကို LB ကနေပဲ ဝင်ရမယ် — public ဖွင့်ရင် LB ကို ကျော်ပြီး တိုက်ရိုက် ဝင်လို့ရသွားမယ်",
-            "RAM သက်သာအောင်",
-            "Compose က မရလို့"
-          ],
-          "answer": 1,
-          "explain": "Production စည်းကမ်းနဲ့ အတူတူပဲ — backend က private network ထဲမှာပဲ ရှိရမယ်။"
-        }
-      ]
+     "cmd": "for i in 1 2 3 4 5; do curl -s http://localhost:8080; echo; done",
+     "explain": "Request ၅ ခါ ပို့ပြီး ဘယ် backend က တုံ့ပြန်လဲ ကြည့်တယ် (Week 16 loop) — LB ခွဲပို့တာ မြင်ရဖို့။ Expected output: backend နာမည်/နံပါတ် ပါတဲ့ စာကြောင်း ၅ ကြောင်း၊ ခွဲပို့မှန်ရင် အလှည့်ကျ ပြောင်းနေရမယ်။ Common failure: အတူတူပဲ ထွက်နေရင် backend တစ်ခုတည်းပဲ run နေတာ ဒါမှမဟုတ် sticky session ဖြစ်နေတာ။",
+     "parts": [
+      {
+       "label": "၅ ခါ ထပ်လုပ်ပါ",
+       "text": "for i in 1 2 3 4 5"
+      },
+      {
+       "label": "တစ်ခါချင်း request ပို့ပြီး စာကြောင်းခွဲပါ",
+       "text": "do curl -s http://localhost:8080; echo; done"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-l4-vs-l7",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Request ၅ ခါ ပို့ပြီး backend ခွဲဝေမှု ကြည့်တဲ့ loop",
-      "expected": "for i in 1 2 3 4 5; do curl -s http://localhost:8080; echo; done",
-      "hint": "for loop + curl"
+     "answer": 2,
+     "explain": "TCP/VPN လို protocol ဆိုရင် L4၊ HTTP path/header ကြည့်ခွဲရရင် L7 သုံးတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "VPN traffic မှာ HTTP path မရှိလို့ L7 ရဲ့ အားသာချက် မသုံးရဘူး။ website /api နဲ့ /static ခွဲတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "DNS က server ကျတာကို မသိဘဲ traffic ဆက်ပို့နေမယ်။ ရိုးရှင်းပြီး failover မလိုတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "HTTP အကြောင်းအရာ မလိုဘဲ connection ကိုပဲ ခွဲရမှာမို့ L4 က ကိုက်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Sticky က algorithm တစ်ခုပဲ ဖြစ်ပြီး LB အမျိုးအစား မဟုတ်ဘူး။ session က server မှာ ရှိနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "L7 load balancer က သင့်တော်တယ်၊ path ကြည့်ခွဲလို့",
+      "DNS round-robin က သင့်တော်တယ်၊ LB မလိုလို့",
+      "L4 load balancer က သင့်တော်တယ်",
+      "Sticky session က သင့်တော်တယ်၊ user မပြောင်းလို့"
+     ],
+     "question": "VPN service မှာ user တွေက TCP connection ကို နာရီပေါင်းများစွာ ချိတ်ထားတယ်။ HTTP path ကြည့်ပြီး ခွဲစရာ မလိုဘူး၊ IP/port အဆင့်မှာပဲ server နှစ်လုံးဆီ ခွဲပို့ချင်တယ်။ ဘယ် LB အမျိုးအစား သင့်တော်လဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "LB container ထဲက nginx config syntax စစ်တဲ့ command",
-      "expected": "docker exec lb nginx -t",
-      "hint": "docker exec + nginx -t"
+     "answer": 3,
+     "explain": "Path/header အလိုက် ခွဲချင်ရင် L7 လိုတယ်။ L4 က အဲဒီ အချက်အလက်ကို မမြင်ရဘူး။",
+     "id": "m1q2",
+     "optionExplains": [
+      "L4 က path ကို မမြင်ရလို့ /api နဲ့ /static မခွဲနိုင်ဘူး။ VPN/database TCP traffic case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Algorithm က ဘယ် backend ပို့မလဲပဲ ဆုံးဖြတ်ပြီး path route မလုပ်ဘူး။ backend တွေ အရွယ်တူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Certificate က encryption အတွက်မို့ routing ပြဿနာ မပြေလည်ဘူး။ HTTPS error တက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "URL path ကို ကြည့်ပြီး ခွဲတာက HTTP အဆင့် L7 ရဲ့ အလုပ်ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "L4 load balancer နဲ့ port အလိုက် ခွဲရမယ်",
+      "Round-robin algorithm တစ်ခုတည်း ပြောင်းရမယ်",
+      "TLS certificate အသစ် ထည့်ရမယ်",
+      "L7 နဲ့ path အလိုက် route ခွဲရမယ်"
+     ],
+     "question": "School website မှာ /api request တွေကို app server ဆီ၊ /static file တွေကို file server ဆီ ပို့ချင်တယ်။ နှစ်ခုလုံးက domain တစ်ခုတည်း အောက်မှာ ရှိတယ်။ ဘာလိုအပ်လဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "LB nginx config reload လုပ်တဲ့ command",
-      "expected": "docker exec lb nginx -s reload",
-      "hint": "nginx -s reload"
-    },
-    {
-      "id": "tp4",
-      "prompt": "app1 backend ကို ပိတ်ပြီး failover စမ်းတဲ့ command",
-      "expected": "docker compose stop app1",
-      "hint": "docker compose stop + service"
-    },
-    {
-      "id": "tp5",
-      "prompt": "LB log နောက်ဆုံး ၂၀ ကြောင်း ကြည့်တဲ့ command",
-      "expected": "docker compose logs lb --tail 20",
-      "hint": "docker compose logs + --tail"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Compose service အခြေအနေ ပြတဲ့ command",
-      "expected": "docker compose ps",
-      "hint": "docker compose + ps"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Backend 1 ကို တိုက်ရိုက် စမ်းတဲ့ command (port 8081)",
-      "expected": "curl -s http://localhost:8081",
-      "hint": "curl -s + backend port"
+     "answer": 0,
+     "explain": "LB တင်ရုံနဲ့ HA မဖြစ်ဘူး။ LB ကိုယ်တိုင်အတွက်လည်း အရန် စဉ်းစားရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Backend များပေမယ့် ဝင်ပေါက် တစ်ခုတည်းဆိုရင် အဲဒါက အားနည်းချက်ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Backend ထပ်ထည့်လည်း LB ကျရင် အကုန် ကျမှာပဲ။ backend capacity မလောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "အရွယ်ကြီးတာက LB ကျတဲ့ ပြဿနာကို မဖြေရှင်းဘူး။ CPU/RAM ပြည့်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "LB မရှိရင် sticky ကလည်း အလုပ်မလုပ်ဘူး။ session ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "LB ကိုယ်တိုင်က SPOF ဖြစ်လို့ LB redundancy လိုတယ်",
+      "Backend တတိယတစ်လုံး ထပ်ထည့်ရမယ်",
+      "Backend တွေကို ပိုကြီးအောင် upgrade လုပ်ရမယ်",
+      "Sticky session ဖွင့်ပြီး user တွေကို ထိန်းထားရမယ်"
+     ],
+     "question": "Backend server နှစ်လုံး ထားပြီး LB တစ်လုံးတည်း ရှေ့မှာ ရှိတယ်။ တစ်နေ့ LB ကိုယ်တိုင် ကျသွားတော့ backend နှစ်လုံးလုံး ကောင်းနေပေမယ့် site တစ်ခုလုံး ကျသွားတယ်။ သင်ခန်းစာက?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — sale day မှာ traffic က ပုံမှန်ထက် ၁၀ ဆ တက်လာတယ်။ Server တစ်လုံးတည်းနဲ့ run နေတဲ့ site က ကျသွားတယ်။ LB နောက်မှာ backend ၄ လုံး ထားပြီး sale မတိုင်ခင် ထပ်တိုးထားတဲ့ site က ဆက် run နေတယ်။ ကွာခြားချက်က server အရွယ်အစား မဟုတ်ဘူး — ခွဲပို့တဲ့ ဖွဲ့စည်းပုံ ရှိမရှိပဲ။ Exam case 1 က ဒါပဲ။",
+   "theory": [
+    "**ပြဿနာ** — server တစ်လုံးတည်းက user များလာရင် မနိုင်တော့ဘူး (CPU/RAM/network ပြည့်)၊ ပြီးတော့ အဲဒီတစ်လုံး ကျသွားရင် service တစ်ခုလုံး ကျတယ် (**single point of failure**)။ **Load balancer (LB)** က user request တွေကို server အများကြီး (**backend** တွေ) ဆီ ခွဲပို့ပေးတဲ့ အရှေ့က တံခါးစောင့်ပဲ။ အကျိုး နှစ်ခု — ၁) **scale**: server ထပ်ထည့်ရင် ပိုများတဲ့ traffic ခံနိုင်တယ်၊ ၂) **high availability (HA)**: တစ်လုံး ကျလည်း ကျန်တဲ့ဟာတွေက ဆက် run တယ်။",
+    "**L4 vs L7** — network အလွှာ (layer) နဲ့ ခွဲတာ။ **L4 (transport layer)** က port/IP အဆင့်မှာပဲ ကြည့်ပြီး ခွဲပို့တယ် — request အထဲက အကြောင်းအရာကို မကြည့်ဘူး၊ မြန်တယ်၊ protocol မရွေးဘူး (TCP/UDP အကုန်)။ **L7 (application layer)** က HTTP အဆင့်မှာ ကြည့်တယ် — URL path၊ header၊ cookie ကို ကြည့်ပြီး ဆုံးဖြတ်နိုင်တယ် (ဥပမာ `/api` ကို app server ဆီ၊ `/images` ကို static server ဆီ)။ L7 က ပိုဉာဏ်ကောင်းပေမယ့် ပိုလေးတယ်။",
+    "**ဘယ်အချိန် ဘယ်ဟာ** — website/API traffic ဆိုရင် L7 (nginx/HAProxy HTTP mode) က ပုံမှန် ရွေးချယ်မှု — path အလိုက် ခွဲတာ၊ TLS ကို LB မှာပဲ ဖြတ်တာ (TLS termination) စတာတွေ ရတယ်။ VPN/database လို TCP traffic ဆိုရင် L4 လိုတယ် — HTTP မဟုတ်လို့ L7 က နားမလည်ဘူး။ William ရဲ့ VPN အတွက်ဆိုရင် — user တွေကို server အများကြီးဆီ ခွဲတာက L4 အယူအဆနဲ့ ဆက်စပ်တယ် (DNS နဲ့ ခွဲတာ အပါအဝင်)။",
+    "**Stateless ဖြစ်ဖို့ လိုတယ်** — LB နောက်က app server တွေက တစ်ခုနဲ့တစ်ခု အစားထိုးလို့ရရမယ်။ User session ကို server တစ်လုံးရဲ့ memory ထဲမှာပဲ သိမ်းထားရင် နောက် request က တခြား server ဆီ ရောက်သွားတဲ့အခါ session ပျောက်သွားမယ်။ ဖြေရှင်းနည်းက session ကို database/Redis လို မျှသုံးတဲ့နေရာမှာ သိမ်းတာ၊ ဒါမှမဟုတ် cookie ထဲမှာ ထည့်တာ။ LB တင်တာက server ထပ်ထည့်ရုံ မဟုတ်ဘူး — app ကိုလည်း stateless ဖြစ်အောင် စဉ်းစားရတယ်။",
+    "**LB ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်** — backend တွေ အများကြီး ရှိပေမယ့် LB တစ်လုံးတည်း ကျသွားရင် အကုန် ကျတယ်။ Production မှာ LB ကို နှစ်လုံး ထားပြီး တစ်ခုကျရင် နောက်တစ်ခု လွှဲယူတဲ့ ပုံစံ (active-passive) သုံးတယ်၊ ဒါမှမဟုတ် cloud provider ရဲ့ managed LB သုံးတယ် (ကိုယ်တိုင် ထိန်းစရာ မလိုဘူး၊ ဒါပေမယ့် ပိုက်ဆံ ကုန်တယ်)။ ဒီအပတ် lab မှာတော့ LB တစ်လုံးနဲ့ပဲ အယူအဆကို လေ့ကျင့်မယ် — ကန့်သတ်ချက်ကို သိထားပါ။"
+   ],
+   "title": "Module 1 — Why Load Balancing: L4 vs L7"
+  },
+  {
+   "commands": [
     {
-      "id": "l4-l7",
-      "label": "L4 vs L7 ခွဲတတ်၊ ဘယ်အချိန် ဘယ်ဟာ သုံးလဲ သိပြီ"
+     "cmd": "docker compose ps",
+     "explain": "Lab backend/LB container တွေ run နေလား စစ်တယ် (Week 15)။ Expected output: lb/app1/app2 service တွေ running ဖြစ်နေရမယ်။ Common failure: exited ဖြစ်နေရင် `docker compose logs` ကြည့်ပါ — config မှားတာ များတယ်။",
+     "parts": [
+      {
+       "label": "service အခြေအနေ ပြပါ",
+       "text": "docker compose ps"
+      }
+     ]
     },
     {
-      "id": "upstream-written",
-      "label": "nginx upstream + proxy_pass config ရေးတတ်ပြီ"
+     "cmd": "docker exec lb nginx -t",
+     "explain": "LB container ထဲက nginx config syntax စစ်တယ်။ Expected output: `syntax is ok` နဲ့ `test is successful`။ Common failure: upstream နာမည် စာလုံးပေါင်း မှားတာ၊ semicolon မေ့တာ — error message က ဘယ်ကြောင်းလဲ ပြောပြတယ်။",
+     "parts": [
+      {
+       "label": "lb container ထဲမှာ run ပါ",
+       "text": "docker exec lb"
+      },
+      {
+       "label": "config syntax စစ်ပါ",
+       "text": "nginx -t"
+      }
+     ]
     },
     {
-      "id": "algorithms-known",
-      "label": "Round-robin / least-connections / weight / ip_hash ခွဲတတ်ပြီ"
+     "cmd": "docker exec lb nginx -s reload",
+     "explain": "LB nginx ကို connection မပြတ်ဘဲ config အသစ် အသက်သွင်းတယ်။ Expected output: ဘာမှ မပြဘူး။ Common failure: syntax မစစ်ဘဲ reload လုပ်ရင် config မှားနေရင် reload ပျက်မယ် — အရင် `nginx -t` အမြဲ run ပါ။",
+     "parts": [
+      {
+       "label": "lb container ထဲမှာ",
+       "text": "docker exec lb"
+      },
+      {
+       "label": "config အသစ် reload လုပ်ပါ",
+       "text": "nginx -s reload"
+      }
+     ]
     },
     {
-      "id": "health-checks",
-      "label": "Passive vs active health check ရှင်းပြတတ်ပြီ"
+     "cmd": "curl -s http://localhost:8081 && curl -s http://localhost:8082",
+     "explain": "Backend နှစ်ခုလုံး တိုက်ရိုက် တုံ့ပြန်လား စစ်တယ် — LB မစမ်းခင် backend တွေ ကောင်းတာ အရင် အတည်ပြုတာ။ Expected output: backend တစ်ခုချင်းရဲ့ စာမျက်နှာ။ Common failure: တစ်ခု မရရင် LB က ခွဲပို့လည်း အဲဒီတစ်ခုဆီ ရောက်တဲ့ request တွေ ပျက်မယ် — backend အရင် ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "backend 1 စမ်း",
+       "text": "curl -s http://localhost:8081"
+      },
+      {
+       "label": "backend 2 စမ်း",
+       "text": "&& curl -s http://localhost:8082"
+      }
+     ]
     },
     {
-      "id": "lab-lb-running",
-      "label": "Backend နှစ်ခုနောက်မှာ LB တင်ပြီး ခွဲဝေမှု စစ်ပြီးပြီ"
-    },
-    {
-      "id": "failover-tested",
-      "label": "Backend တစ်လုံး ပိတ်ပြီး failover အပြုအမူ ကိုယ်တိုင် ကြည့်ပြီးပြီ"
-    },
-    {
-      "id": "spof-headroom",
-      "label": "SPOF နဲ့ headroom အယူအဆ သိပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Compose + nginx config (secret မပါ) နဲ့ မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "cat ~/lb-lab/nginx.conf",
+     "explain": "LB config file အပြည့်အစုံ ပြန်ကြည့်တယ် — upstream မှာ backend နှစ်ခုလုံး ပါလား၊ proxy_pass နာမည် မှန်လား စစ်ဖို့။ Expected output: config ကြောင်းတွေ။ Common failure: file path က ကိုယ့် lab folder အလိုက် ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "file အကြောင်းအရာ ပြပါ",
+       "text": "cat"
+      },
+      {
+       "label": "LB config file",
+       "text": "~/lb-lab/nginx.conf"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-nginx-lb",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: sale day traffic ၁၀ ဆ တက်လာတယ်။ ဘာတွေ အရင်ကျမလဲ၊ ဘယ်လို ပြင်ဆင်မလဲ။",
-      "guide": "Server တစ်လုံးတည်းရဲ့ bottleneck (CPU/RAM/network/database) တွေကို စဉ်းစားပါ။ LB + backend ထပ်ထည့်တာ၊ stateless ဖြစ်ဖို့၊ headroom ထားတာ၊ monitoring နဲ့ ကြိုစမ်းတာ (load test) တို့ကို စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Config ပြောင်းတိုင်း nginx -t နဲ့ စစ်ပြီး reload လုပ်ရတယ်။ မဟုတ်ရင် အဟောင်းပဲ ဆက် run နေမယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Backend restart က LB config ကို မဖတ်စေဘူး။ backend app update လုပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Config file ပြောင်းရုံနဲ့ run နေတဲ့ nginx က အလိုလို မဖတ်ဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "DNS က domain ညွှန်းတာမို့ upstream စာရင်းနဲ့ မဆိုင်ဘူး။ IP ပြောင်းပြီးသား case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Browser cache က backend ရွေးချယ်မှုကို မထိန်းဘူး။ page အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Backend တွေကို restart လုပ်ရမယ်",
+      "nginx -t && reload လုပ်ရမယ်",
+      "DNS cache ကို flush လုပ်ရမယ်",
+      "Browser cache ကို ရှင်းရမယ်"
+     ],
+     "question": "nginx LB config မှာ backend အသစ် app3 ထပ်ထည့်ပြီး file save လုပ်တယ်။ ဒါပေမယ့် traffic က app1/app2 ဆီပဲ ဆက်သွားနေတယ်။ ဘာကျန်နေလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: user တွေက တစ်ခါတလေ error မြင်ရတယ်၊ တစ်ခါတလေ ကောင်းတယ်။ LB နောက်မှာ backend နှစ်လုံး ရှိတယ်။ ဘာဖြစ်နေနိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
-      "guide": "Backend တစ်လုံး ကျပြီး health check မရှိတဲ့ ပုံစံကို စဉ်းစားပါ။ LB log၊ backend တစ်ခုချင်း တိုက်ရိုက် စမ်းတာ၊ max_fails/fail_timeout ထည့်တာတို့ကို စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "LB နောက်မှာ backend က LB IP ပဲ မြင်ရတယ်။ X-Forwarded-For က မူရင်း IP ကို သယ်လာပေးတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Backend က header ကနေ တကယ့် client IP ကို ဖတ်နိုင်သွားမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Sticky က user ကို server တစ်ခုတည်း ပို့တာမို့ IP မှတ်တမ်း မပြင်ဘူး။ session က local မှာ ရှိနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Weight က traffic အချိုးပဲ ပြောင်းပြီး IP မှတ်တမ်း မထိဘူး။ backend အရွယ် မတူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Health check က server ကောင်းမကောင်း စစ်တာမို့ IP နဲ့ မဆိုင်ဘူး။ failover နှေးနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "X-Forwarded-For header နဲ့ မူရင်း IP ပို့ရမယ်",
+      "ip_hash sticky session ဖွင့်ရမယ်",
+      "Backend weight တွေကို ညှိရမယ်",
+      "Health check interval ကို တိုအောင် လုပ်ရမယ်"
+     ],
+     "question": "Backend app log မှာ client IP အစား LB ရဲ့ IP ပဲ ပေါ်နေတယ်။ ဘယ် user က ဘယ် request လုပ်လဲ ခြေရာခံလို့ မရဘူး။ ဘယ်လို ပြင်ရမလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: backend တွေ ၄ လုံး ရှိပေမယ့် LB က တစ်လုံးတည်းပဲ။ ဒီဖွဲ့စည်းပုံရဲ့ အားနည်းချက်က ဘာလဲ၊ ဘယ်လို ပြင်မလဲ။",
-      "guide": "LB ကိုယ်တိုင် SPOF ဖြစ်နေတာ စဉ်းစားပါ။ Active-passive LB နှစ်လုံး၊ managed cloud LB ရဲ့ ကုန်ကျစရိတ်နဲ့ အကျိုး၊ DNS failover တို့ကို နှိုင်းယှဉ် စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "TLS termination က စီမံရ လွယ်စေပေမယ့် LB နောက်ပိုင်း လမ်းကြောင်းကို ကာကွယ်ဖို့ လိုသေးတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Termination ဆိုတာ LB မှာ encryption ဆုံးတာမို့ အစအဆုံး မဟုတ်ဘူး။ backend မှာပါ TLS ထားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Internal network ပေါက်ရင် plain traffic ကို မြင်ရနိုင်တယ်။ network ကို အပြည့်အဝ ထိန်းချုပ်ထားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "TLS က LB မှာ ဆုံးသွားလို့ နောက်ပိုင်း လမ်းကြောင်းက plain HTTP ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Browser က LB certificate ကိုပဲ မြင်ရတယ်။ LB မပါဘဲ တိုက်ရိုက် ချိတ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "User ကနေ backend အထိ အစအဆုံး encrypted ဖြစ်နေတယ်",
+      "Backend မှာ certificate မလိုလို့ လုံခြုံရေး လုံးဝ စိတ်ချရတယ်",
+      "LB-backend ကြား encryption မရှိဘူး",
+      "Browser က backend certificate ကို တိုက်ရိုက် စစ်နေတယ်"
+     ],
+     "question": "LB မှာ TLS termination လုပ်ပြီး backend ဆီ HTTP နဲ့ ပို့ထားတယ်။ Certificate ကို LB မှာပဲ စီမံရတာ အဆင်ပြေပေမယ့် သတိထားရမှာက?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — app server တစ်လုံးတည်းက traffic မနိုင်တော့လို့ နောက်တစ်လုံး ထပ်ထည့်တယ်၊ ဒါပေမယ့် user တွေက ပထမတစ်လုံးဆီပဲ ဆက်သွားနေတယ် (DNS က တစ်လုံးတည်းကို ညွှန်းထားလို့)။ LB ကို အရှေ့မှာ ထားမှ request တွေက နှစ်လုံးလုံးဆီ ခွဲရောက်တယ်။ Server ထပ်ထည့်ရုံနဲ့ မရဘူး — ခွဲပို့တဲ့သူ လိုတယ်။",
+   "theory": [
+    "**nginx ကို LB အဖြစ်** — Week 7 မှာ သင်ခဲ့တဲ့ nginx reverse proxy ကိုပဲ တိုးချဲ့တာ။ **Upstream** ဆိုတာ backend server စာရင်းကို နာမည်ပေးထားတဲ့ အစုပဲ — `upstream app_servers { server 127.0.0.1:8081; server 127.0.0.1:8082; }`။ ပြီးရင် `location / { proxy_pass http://app_servers; }` လို့ ရေးလိုက်ရင် nginx က request တွေကို upstream ထဲက server တွေဆီ အလှည့်ကျ ခွဲပို့တယ်။ Reverse proxy တစ်ခုတည်းကနေ LB ဖြစ်သွားတာ ဒါပဲ။",
+    "**Backend တွေ ဘယ်မှာ ရှိလဲ** — lab မှာ backend နှစ်ခုကို Docker container အဖြစ် run မယ် (Week 15 compose) — တစ်ခုက port 8081၊ နောက်တစ်ခုက 8082 မှာ နားထောင်ပြီး ကိုယ့်နာမည် ပြန်ပြောတဲ့ စာမျက်နှာ ပြမယ်။ LB nginx က port 8080 မှာ နားထောင်ပြီး ခွဲပို့မယ်။ Production မှာတော့ backend တွေက သီးသန့် server တွေ ဖြစ်ပြီး private network နဲ့ ချိတ်ထားတယ် — backend port တွေကို public မဖွင့်ရ (LB ကနေပဲ ဝင်ရမယ်)။",
+    "**Config ပြောင်းရင် စည်းကမ်း** — nginx config ပြင်ပြီးတိုင်း `nginx -t` နဲ့ syntax စစ်၊ ပြီးမှ `nginx -s reload` (ဒါမှမဟုတ် systemctl reload nginx) — Week 7/12 က sshd -t စည်းကမ်းနဲ့ အတူတူပဲ။ Reload က connection မပြတ်ဘဲ config အသစ် အသက်သွင်းတယ် (restart နဲ့ မတူဘူး)။ Docker ထဲမှာ run နေရင် `docker exec lb nginx -t` ပုံစံ သုံးပါ။",
+    "**Header တွေ ဖြည့်ပို့ခြင်း** — backend က user ရဲ့ တကယ့် IP ကို သိဖို့ LB က header ထည့်ပို့ရတယ် — `proxy_set_header X-Real-IP $remote_addr;` နဲ့ `proxy_set_header Host $host;`။ မထည့်ရင် backend log ထဲမှာ IP အကုန်လုံးက LB ရဲ့ IP ပဲ ဖြစ်နေပြီး user အစစ်ကို မမြင်ရဘူး — ပြဿနာ စုံစမ်းတဲ့အခါ ဒုက္ခရောက်မယ်။",
+    "**TLS termination** — HTTPS ကို LB မှာပဲ ဖြတ်ပြီး backend တွေဆီ HTTP နဲ့ ပို့တဲ့ ပုံစံက အသုံးများတယ် — certificate ကို LB တစ်နေရာတည်းမှာ စီမံရလို့ လွယ်တယ်။ Backend တွေက private network ထဲမှာ ရှိရမယ် (HTTP က encrypt မလုပ်ထားလို့)။ ဒီအပတ် lab မှာတော့ HTTP ပဲ သုံးမယ် — အယူအဆကို သိထားရင် လုံလောက်ပြီ။"
+   ],
+   "title": "Module 2 — nginx as a Load Balancer: Upstream and proxy_pass"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-17-study.pdf",
-      "title": "Week 17 Study PDF — Load Balancing Basics (complete theory)"
+     "cmd": "grep -A3 upstream ~/lb-lab/nginx.conf",
+     "explain": "LB config ထဲက upstream အပိုင်းကို ကြည့်တယ် — algorithm ကြောင်း (least_conn/ip_hash) ပါလား စစ်ဖို့။ Expected output: upstream block ကြောင်းတွေ။ Common failure: file path က ကိုယ့် lab folder အလိုက် ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "upstream ပါတဲ့ကြောင်းနဲ့ နောက် ၃ ကြောင်း ပြပါ",
+       "text": "grep -A3 upstream"
+      },
+      {
+       "label": "LB config file (ဥပမာ path)",
+       "text": "~/lb-lab/nginx.conf"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 17 Notes (also readable in the Notes tab)"
+     "cmd": "for i in $(seq 1 10); do curl -s http://localhost:8080; echo; done | sort | uniq -c",
+     "explain": "Request ၁၀ ခါ ပို့ပြီး backend တစ်ခုချင်း ဘယ်နှစ်ခါ တုံ့ပြန်လဲ ရေတွက်တယ် — ခွဲဝေမှု ညီလား စစ်တာ။ Expected output: backend နာမည်တစ်ခုချင်းနဲ့ အရေအတွက် (5 နဲ့ 5 လောက် ဖြစ်ရမယ်)။ Common failure: backend စာမျက်နှာမှာ နာမည် မပါရင် ခွဲမရဘူး — lab backend တွေမှာ နာမည် ထည့်ထားတာ သေချာပါစေ။",
+     "parts": [
+      {
+       "label": "၁၀ ခါ ထပ်လုပ်ပါ",
+       "text": "for i in $(seq 1 10)"
+      },
+      {
+       "label": "LB ဆီ request ပို့ပါ",
+       "text": "curl -s http://localhost:8080"
+      },
+      {
+       "label": "စီပြီး အရေအတွက် ရေတွက်ပါ",
+       "text": "| sort | uniq -c"
+      }
+     ]
+    },
+    {
+     "cmd": "docker stats",
+     "explain": "Backend container တွေရဲ့ CPU/RAM သုံးတာ live ပြတယ် (Week 15) — ခွဲဝေမှု ညီလား resource ဘက်က စစ်တာ။ Expected output: container တစ်ခုချင်းရဲ့ CPU%/MEM ဇယား၊ Ctrl+C နဲ့ ထွက်။ Common failure: container မရှိရင် ဇယားအလွတ် ပြမယ်။",
+     "parts": [
+      {
+       "label": "container resource live ပြပါ",
+       "text": "docker stats"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-algorithms",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Request ကြာချိန် မတူရင် အရေအတွက် ညီတာနဲ့ load မညီဘူး။ Least-connections က ဒီအတွက် ရှိတာပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Sticky က လေးနေတဲ့ server မှာပဲ user တွေ ပိတ်မိစေမယ်။ session က local မှာ ရှိနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ကြာတဲ့ connection တွေ စုနေတာကို connection အရေအတွက်နဲ့ တိုင်းမှ မြင်ရတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "အရွယ်တူပြီးသားမို့ ပြဿနာက connection ကြာချိန် မတူတာပဲ။ backend အရွယ် မတူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Random က load ကို မတိုင်းဘဲ ခန့်မှန်းတာမို့ မညီတာ ကျန်နေမယ်။ request တွေ အလေးချိန် တူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ip_hash sticky က သင့်တော်တယ်၊ user မပြောင်းလို့",
+      "Least-connections က သင့်တော်တယ်",
+      "Weight ကို နှစ်လုံးလုံး တူအောင် ထားရမယ်",
+      "Random algorithm က သင့်တော်တယ်၊ ကံကောင်းရင် ညီလို့"
+     ],
+     "question": "Backend နှစ်လုံးကို round-robin ခွဲထားတယ်။ Request အရေအတွက် ညီပေမယ့် တစ်လုံးက download ကြာတဲ့ user တွေ စုနေလို့ လေးနေပြီး နောက်တစ်လုံးက ပေါ့နေတယ်။ ဘယ် algorithm ပြောင်းသင့်လဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Backend အရွယ် မတူရင် weight နဲ့ အချိုးကျ ခွဲရတယ်။ Algorithm ရွေးတာ traffic ပုံစံပေါ် မူတည်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Connection တွေ ချက်ချင်း ပြတ်လို့ နှစ်လုံးလုံး 0 လို့ မြင်နေမယ်။ connection ကြာတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "User အရေအတွက် ညီပေမယ့် capacity မတူတာကို မထည့်တွက်ဘူး။ session ထိန်းရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "SPOF ဖြစ်သွားပြီး B ရဲ့ capacity ကိုလည်း ဆုံးရှုံးမယ်။ B က ပျက်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Connection တိုလို့ least-connections က ခြားနားချက် မမြင်ရဘဲ weight က capacity အချိုးကို တိုက်ရိုက် ဖော်ပြတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Least-connections ပဲ သုံးပြီး အလိုလို ညီစေမယ်",
+      "ip_hash နဲ့ user အလိုက် ခွဲမယ်",
+      "B ကို ပိတ်ပြီး A တစ်လုံးတည်း သုံးမယ်",
+      "Weight ကို A:B = 4:1 ထားပြီး အချိုးကျ ပို့မယ်"
+     ],
+     "question": "Backend A က 4 CPU၊ B က 1 CPU ရှိတယ်။ Request တွေက တိုပြီး connection က ချက်ချင်း ပြတ်တယ်။ Traffic ကို အချိုးကျ ခွဲချင်ရင် ဘယ်လို လုပ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — VPN server နှစ်လုံးကို round-robin နဲ့ ခွဲထားတယ်၊ ဒါပေမယ့် တစ်လုံးမှာ user တွေ ကြာကြာ ချိတ်ထားပြီး နောက်တစ်လုံးမှာ ခဏပဲ ချိတ်ကြတယ်။ Connection အရေအတွက် မညီဘဲ တစ်လုံးက လေးနေတယ်။ Least-connections ပြောင်းလိုက်တော့ ခွဲဝေမှု ညီသွားတယ်။ Algorithm က traffic ပုံစံနဲ့ ကိုက်ရမယ်။",
+   "theory": [
+    "**Round-robin** — default နည်းပဲ၊ request တွေကို backend တွေဆီ အလှည့်ကျ တစ်ခု�ျင်း ခွဲပို့တယ် (1, 2, 1, 2...)။ Backend တွေ အရွယ်အစား တူပြီး request တွေ အလေးချိန် တူရင် ကောင်းတယ်။ ဒါပေမယ့် request တစ်ခုက ကြာကြာ ကြာပြီး နောက်တစ်ခုက မြန်ရင် တစ်လုံးက ပိုလေးနေနိုင်တယ် — round-robin က အလုပ်ပမာဏကို မကြည့်ဘူး၊ အရေအတွက်ကိုပဲ ကြည့်တယ်။",
+    "**Least-connections** — လက်ရှိ connection အနည်းဆုံး backend ဆီ ပို့တယ် — `least_conn;` လို့ upstream ထဲ ထည့်ရုံပဲ။ Request ကြာချိန် မတူတဲ့ app တွေအတွက် ပိုကောင်းတယ် — အလုပ်များနေတဲ့ server ကို ရှောင်ပြီး အားနေတဲ့ server ဆီ ပို့တယ်။ VPN လို connection ကြာကြာ ထိန်းထားတဲ့ service တွေအတွက် ဒီနည်းက အထူးသင့်တော်တယ်။",
+    "**Weight** — backend တွေ အရွယ်အစား မတူရင် အလေးချိန် ပေးလို့ရတယ် — `server 127.0.0.1:8081 weight=3;` ဆိုရင် အဲဒီ server က request ၃ ဆ ပိုရမယ်။ Server အကြီးနဲ့ အသေး ရောသုံးတဲ့အခါ သုံးတယ်။",
+    "**Sticky session (ip_hash)** — user တစ်ယောက်ရဲ့ request တွေကို backend တစ်လုံးတည်းဆီ အမြဲ ပို့တာ — `ip_hash;`။ Session ကို server memory ထဲ သိမ်းထားတဲ့ app အဟောင်းတွေအတွက် လိုတယ်။ ဒါပေမယ့် အားနည်းချက် ရှိတယ် — user ခွဲဝေမှု မညီညာနိုင်ဘူး (IP တစ်ခုတည်းနောက်မှာ user အများကြီး ရှိနေရင် server တစ်လုံးတည်း လေးသွားမယ်)၊ backend တစ်လုံး ကျရင် အဲဒီ user တွေရဲ့ session ပျောက်တယ်။ ရေရှည်မှာ stateless app က ပိုကောင်းတယ် (Module 1) — sticky က ယာယီ ဖြေရှင်းချက်ပဲ။",
+    "**Algorithm ရွေးချယ်မှု အကျဉ်းချုပ်** — ပုံမှန် website ဆိုရင် round-robin က လုံလောက်တယ်။ Request ကြာချိန် အရမ်းကွာရင် ဒါမှမဟုတ် connection ကြာကြာ ထိန်းရရင် least-connections။ Server အရွယ်အစား မတူရင် weight ထည့်။ Session ပြဿနာ ရှိမှသာ ip_hash။ အရေးကြီးတာက algorithm ထက် **backend တွေ ကျန်းမာလား စစ်တာ** (Module 4) နဲ့ **monitoring** (Week 13) ပဲ — ခွဲပို့နည်း မှန်ပေမယ့် ကျတဲ့ server ဆီ ပို့နေရင် အသုံးမဝင်ဘူး။"
+   ],
+   "title": "Module 3 — Balancing Algorithms: Round-Robin, Least-Connections, Sticky"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker compose stop app1",
+     "explain": "Lab မှာ backend 1 ကို ပိတ်ပြီး failover စမ်းတယ်။ Expected output: container ရပ်တဲ့ စာကြောင်း။ ပြီးရင် curl အများကြီး ပို့ကြည့်ပါ — app2 ကပဲ တုံ့ပြန်နေရမယ် (ပထမ request တချို့ ပျက်နိုင်တယ် — passive check က သတိထားမိဖို့ အချိန်လိုတယ်)။ Common failure: service နာမည် ကိုယ့် compose file အလိုက် ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "service ရပ်ပါ",
+       "text": "docker compose stop"
+      },
+      {
+       "label": "backend 1 နာမည်",
+       "text": "app1"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose start app1",
+     "explain": "Backend 1 ကို ပြန်စတယ် — LB က ပြန်ပို့ပေးလား curl နဲ့ စစ်ပါ (fail_timeout ကုန်အောင် စက္ကန့်အနည်းငယ် စောင့်ရနိုင်တယ်)။ Expected output: container စတဲ့ စာကြောင်း။ Common failure: ချက်ချင်း ပြန်မပို့ရင် fail_timeout ကြောင့် ဖြစ်နိုင်တယ် — စောင့်ပြီး ပြန်စမ်းပါ။",
+     "parts": [
+      {
+       "label": "service ပြန်စပါ",
+       "text": "docker compose start"
+      },
+      {
+       "label": "backend 1",
+       "text": "app1"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose logs lb --tail 20",
+     "explain": "LB log နောက်ဆုံး ၂၀ ကြောင်း ကြည့်တယ် — backend ကျတာ၊ upstream error တွေ မြင်ရမယ်။ Expected output: `upstream timed out` ဒါမှမဟုတ် `connect() failed` လို error ကြောင်းတွေ။ Common failure: log အများကြီး ရောနေရင် `--tail` နဲ့ ကန့်သတ်ပါ။",
+     "parts": [
+      {
+       "label": "LB log ပြပါ",
+       "text": "docker compose logs lb"
+      },
+      {
+       "label": "နောက်ဆုံး ၂၀ ကြောင်းပဲ",
+       "text": "--tail 20"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080",
+     "explain": "LB ကို request ပို့ပြီး HTTP status code ပဲ ပြတယ် — health check က ဒီလိုမျိုး စစ်နေတာ။ Expected output: `200` (ကောင်းတယ်) ဒါမှမဟုတ် `502` (backend မရောက်ဘူး)။ Common failure: `000` ဆိုရင် LB ကိုယ်တိုင် မတုံ့ပြန်တာ။",
+     "parts": [
+      {
+       "label": "body ကို ပစ်ပြီး တိတ်တိတ်လေး တောင်းပါ",
+       "text": "curl -s -o /dev/null"
+      },
+      {
+       "label": "status code ပဲ ပြပါ",
+       "text": "-w \"%{http_code}\""
+      },
+      {
+       "label": "LB address",
+       "text": "http://localhost:8080"
+      }
+     ]
+    }
+   ],
+   "id": "m4-health-checks",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "'တစ်ခါတလေ ရတယ် တစ်ခါတလေ မရဘူး' ဆိုတာ health check မရှိတဲ့ LB ရဲ့ လက္ခဏာပဲ။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ကျတဲ့ server ပေါ်က user တွေက ဆက် ပျက်နေမယ်။ session ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ကျတဲ့ server ဆီ ပိုပို့ရင် error ပိုများလာမယ်။ backend capacity မတူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "DNS က LB ကို ညွှန်းတာမို့ backend ရွေးချယ်မှုနဲ့ မဆိုင်ဘူး။ server IP ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Round-robin က ကျတဲ့ server ဆီ အလှည့်ကျ ဆက်ပို့နေလို့ တစ်ဝက် ပျက်နေတာပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Sticky session ဖွင့်ပြီး user တွေကို ထိန်းထားရမယ်",
+      "Backend weight ကို တိုးပြီး traffic ပိုပို့ရမယ်",
+      "DNS TTL ကို တိုအောင် ပြောင်းရမယ်",
+      "Health check ဖွင့်ပြီး ကျတဲ့ backend ဖယ်ရမယ်"
+     ],
+     "question": "app1 ကျသွားပြီးနောက် user တစ်ဝက်လောက် 502 error မြင်နေရတယ်၊ တစ်ဝက်က ရနေတယ်။ Round-robin သုံးထားပြီး health check မရှိဘူး။ ဘာလုပ်ရမလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Health check က တကယ် အလုပ်လုပ်နိုင်လား စစ်ရတယ်။ Process ရှိရုံနဲ့ မလုံလောက်ဘူး။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Ping က network ပဲ စစ်ပြီး app အခြေအနေ မသိရဘူး။ server လုံးဝ ကျမကျ စစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Process run နေတာနဲ့ app အလုပ်လုပ်နေတာ မတူဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Restart က database ပြဿနာကို မဖြေရှင်းဘူး။ config အသစ် တင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "စောင့်ချိန် တိုးတာက error ကို နှေးစေရုံပဲ ရှိတယ်။ backend နှေးပေမယ့် ကောင်းနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Ping ရရင် ကျန်းမာတယ်လို့ သတ်မှတ်ရမယ်",
+      "Health check မှာ DB connection စစ်ရမယ်",
+      "LB ကို restart လုပ်ပြီး config ပြန်ဖတ်စေရမယ်",
+      "Timeout ကို ရှည်အောင် တိုးပြီး စောင့်ခိုင်းရမယ်"
+     ],
+     "question": "Backend ရဲ့ /health endpoint က အမြဲ 200 ပြန်ပေးနေပေမယ့် database ကျသွားတော့ app က error တွေ ပြန်ပေးနေတယ်။ LB က traffic ဆက်ပို့နေတယ်။ ဘာပြင်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — backend တစ်လုံး ကျသွားတယ်၊ health check မရှိလို့ user တစ်ဝက်က error မြင်နေရတယ် (တစ်ခါခြား တစ်ခါ ပျက်နေတာ — round-robin က ကျတဲ့ server ဆီ ဆက်ပို့နေလို့)။ \"တစ်ခါတလေ ရတယ်၊ တစ်ခါတလေ မရဘူး\" ဆိုတဲ့ report က LB နောက်က backend တစ်လုံး ကျတဲ့ လက္ခဏာ အတိအကျပဲ။ Health check ရှိခဲ့ရင် user တွေ သတိတောင် မထားမိမှာ။",
+   "theory": [
+    "**Health check ဆိုတာ** — backend ကောင်းသေးလား စစ်ပြီး မကောင်းရင် traffic မပို့တော့တဲ့ စနစ်။ ဒါမရှိရင် ကျသွားတဲ့ backend ဆီ request တွေ ဆက်ရောက်ပြီး user တစ်ဝက်လောက် error မြင်နေရမယ် (round-robin ဆိုရင် တစ်ခါခြား တစ်ခါ ပျက်နေတာ)။ Health check က HA ရဲ့ အဓိက အစိတ်အပိုင်းပဲ — server ကျတာကို LB က သိပြီး ရှောင်မှ user မထိခိုက်ဘူး။",
+    "**Passive vs active check** — **Passive** က တကယ့် user request တွေ ပျက်တာကို ကြည့်ပြီး ဆုံးဖြတ်တာ — nginx open-source က ဒီနည်းပဲ ရတယ်: `server 127.0.0.1:8081 max_fails=3 fail_timeout=30s;` ဆိုရင် ၃၀ စက္ကန့်အတွင်း ၃ ခါ ပျက်ရင် အဲဒီ backend ကို ၃၀ စက္ကန့် ရှောင်ထားတယ်။ **Active** က LB ကိုယ်တိုင် ပုံမှန် စစ်ဆေးတဲ့ request ပို့နေတာ — HAProxy က ဒါကို ကောင်းကောင်း လုပ်တယ် (`option httpchk` + `check` option)။ Active က ပိုမြန်မြန် သိတယ်၊ passive က user request တချို့ ပျက်ပြီးမှ သိတယ်။",
+    "**HAProxy အခြေခံ** — HAProxy က LB အတွက် သီးသန့် ဆောက်ထားတဲ့ tool၊ active health check က သူ့အားသာချက်။ Config ပုံစံက — `backend app_servers` အောက်မှာ `server app1 127.0.0.1:8081 check` လို့ ရေးပြီး `option httpchk GET /health` နဲ့ စစ်မယ့် path သတ်မှတ်တယ်။ App မှာ `/health` endpoint ထားတာ အလေ့အကျင့်ကောင်း — database ချိတ်မိလား အပါအဝင် စစ်ပြီး ကောင်းမှ 200 ပြန်ပေးတာ။ ဒီအပတ်မှာ HAProxy config ကို ဖတ်နားလည်ရုံပဲ — lab က nginx နဲ့ လုပ်မယ်။",
+    "**Failover အပြုအမူ** — backend တစ်လုံး ကျသွားရင် ကျန်တဲ့ဟာတွေက traffic အကုန် ယူရတယ် — ကျန်တဲ့ server တွေ ခံနိုင်လား ကြိုစဉ်းစားထားရမယ်။ Backend ၂ လုံးက တစ်ခုကျရင် ကျန်တစ်ခုက ၂ ဆ ခံနိုင်ရမယ် — မခံနိုင်ရင် နှစ်လုံးလုံး ကျသွားမယ် (cascade failure)။ ဒါကြောင့် HA ဆိုတာ server အပို ထားတာတင် မဟုတ်ဘူး — **အပိုစွမ်းအား (headroom)** ပါ ထားရတာ။",
+    "**ပြန်ကောင်းလာရင်** — ကျသွားတဲ့ backend ပြန်တက်လာရင် LB က အလိုအလျောက် ပြန်ပို့ပေးတယ် (fail_timeout ကုန်ရင် ဒါမှမဟုတ် health check အောင်မြင်ရင်)။ ဒါပေမယ့် ပြန်တက်လာတဲ့ server ကို traffic အကုန် ချက်ချင်း ပို့ရင် သူက cache မရှိသေးလို့ လေးသွားနိုင်တယ် — production LB တွေမှာ ဖြည်းဖြည်းချင်း ပြန်ထည့်တဲ့ (slow start) option ရှိတယ်။ Lab မှာ backend တစ်လုံး ပိတ်ပြီး LB အပြုအမူကို ကိုယ်တိုင် ကြည့်မယ်။"
+   ],
+   "title": "Module 4 — Health Checks: Stop Sending Traffic to Dead Servers"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "mkdir -p ~/lb-lab/app1 ~/lb-lab/app2 && echo \"Hello from app1\" > ~/lb-lab/app1/index.html && echo \"Hello from app2\" > ~/lb-lab/app2/index.html",
+     "explain": "အဆင့် ၂ — backend စာမျက်နှာ နှစ်ခု ဆောက်ပါ (နာမည် မတူတာ သတိထားပါ — ဘယ် backend တုံ့ပြန်လဲ ခွဲရဖို့)။ Expected output: ဘာမှ မပြဘူး။ Common failure: path မှားရင် compose up လုပ်တဲ့အခါ စာမျက်နှာ မပေါ်ဘူး — `ls ~/lb-lab/app1` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "backend folder နှစ်ခု ဆောက်",
+       "text": "mkdir -p ~/lb-lab/app1 ~/lb-lab/app2"
+      },
+      {
+       "label": "နာမည်ပါ စာမျက်နှာ ရေး",
+       "text": "echo \"Hello from app1\" > .../index.html"
+      }
+     ]
+    },
+    {
+     "cmd": "nano ~/lb-lab/nginx.conf",
+     "explain": "အဆင့် ၃ — LB nginx config ရေးပါ (notes ထဲက ပုံစံ — upstream မှာ app1/app2၊ proxy_pass၊ max_fails=3 fail_timeout=30s)။ Compose network ထဲမှာ backend တွေကို service နာမည်နဲ့ ညွှန်းလို့ရတယ် (`server app1:80;`)။ Common failure: semicolon မေ့တာ အဖြစ်များတယ် — `docker exec lb nginx -t` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "text editor",
+       "text": "nano"
+      },
+      {
+       "label": "LB config file",
+       "text": "~/lb-lab/nginx.conf"
+      }
+     ]
+    },
+    {
+     "cmd": "nano ~/lb-lab/compose.yaml",
+     "explain": "အဆင့် ၄ — compose file ရေးပါ (notes ထဲက ပုံစံ — app1/app2/lb service သုံးခု၊ lb က 8080:80၊ backend တွေက port မဖွင့်ဘဲ compose network အတွင်းမှာပဲ)။ Common failure: YAML indent မှားတာ — space ၂ ခုစီ သုံးပါ။",
+     "parts": [
+      {
+       "label": "text editor",
+       "text": "nano"
+      },
+      {
+       "label": "compose file",
+       "text": "~/lb-lab/compose.yaml"
+      }
+     ]
+    },
+    {
+     "cmd": "cd ~/lb-lab && docker compose up -d",
+     "explain": "အဆင့် ၅ — service သုံးခုလုံး စပါ။ Expected output: container ဆောက်ပြီး Started စာကြောင်းတွေ။ Common failure: port 8080 ကို တခြားဟာ သုံးနေရင် Week 15 lab ကို `docker compose down` အရင် လုပ်ပါ (folder မှန်မှာ)။",
+     "parts": [
+      {
+       "label": "lab folder ထဲ ဝင်",
+       "text": "cd ~/lb-lab"
+      },
+      {
+       "label": "service အကုန် စ",
+       "text": "docker compose up -d"
+      }
+     ]
+    },
+    {
+     "cmd": "for i in $(seq 1 10); do curl -s http://localhost:8080; done | sort | uniq -c",
+     "explain": "အဆင့် ၆ — request ၁၀ ခါ ပို့ပြီး ခွဲဝေမှု စစ်ပါ။ Expected output: app1 နဲ့ app2 တစ်ခုချင်း ၅ ခါစီလောက်။ Common failure: တစ်ခုတည်းပဲ ထွက်နေရင် backend တစ်ခု မစတာ ဒါမှမဟုတ် upstream config မှားတာ — `docker compose ps` နဲ့ logs စစ်ပါ။",
+     "parts": [
+      {
+       "label": "၁၀ ခါ ထပ်လုပ်ပါ",
+       "text": "for i in $(seq 1 10)"
+      },
+      {
+       "label": "LB ဆီ request",
+       "text": "curl -s http://localhost:8080"
+      },
+      {
+       "label": "အရေအတွက် ရေတွက်ပါ",
+       "text": "| sort | uniq -c"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "ကိုယ့် IP တစ်ခုတည်းက စမ်းရင် sticky ကြောင့် server တစ်ခုတည်းပဲ မြင်ရတတ်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "app2 က တစ်ခါ ပြန်သေးလို့ run နေကြောင်း သိရတယ်။ backend တစ်လုံး လုံးဝ ရပ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Config မှာ ip_hash ရှိနေတာက ရှင်းပြချက် ပိုကိုက်တယ်။ backend အရွယ် မတူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Sticky ကြောင့် round-robin လို အလှည့်ကျ မဖြစ်တာပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Response ရနေတာက port ဖွင့်ထားကြောင်း ပြတယ်။ connection refused ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "app2 က ကျသွားလို့ traffic မရတာ",
+      "Weight က 9:1 ဖြစ်နေလို့ အချိုး မညီတာ",
+      "ip_hash ကြောင့် server တစ်ခုတည်းဆီ သွားနေတယ်",
+      "Port 8080 က ပိတ်နေလို့ တစ်ဝက်ပဲ ရတာ"
+     ],
+     "question": "Lab မှာ curl ၁၀ ခါ ပို့တာ app1 က ၉ ခါ၊ app2 က ၁ ခါ ပြန်တယ်။ Config မှာ ip_hash ပါနေပြီး ကိုယ်က IP တစ်ခုတည်းကနေ စမ်းနေတယ်။ အကြောင်းရင်းက?"
+    },
+    {
+     "answer": 0,
+     "explain": "Passive check မှာ ပထမ request တချို့ ဆုံးရှုံးတာ ပုံမှန်ပဲ။ Active check ဆိုရင် ဒါကို လျှော့နိုင်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "nginx passive check က တကယ့် request ပျက်မှ backend ကို မှတ်သားတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "နောက်ပိုင်း app2 ကပဲ ပြန်တာက failover အလုပ်လုပ်ကြောင်း ပြတယ်။ traffic လုံးဝ မရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Request အသစ်တွေ app2 ဆီ သွားနေလို့ sticky ပြဿနာ မဟုတ်ဘူး။ user တွေ logout ဖြစ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Lab က localhost မို့ DNS နဲ့ မဆိုင်ဘူး။ domain IP ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Passive check ကြောင့် request တချို့ ဆုံးရှုံးတယ်",
+      "LB config လုံးဝ မှားနေလို့ ပြန်ရေးရမယ်",
+      "Sticky session ကြောင့် user တွေ ပိတ်မိနေတယ်",
+      "DNS cache ကြောင့် IP အဟောင်း သွားနေတယ်"
+     ],
+     "question": "Lab မှာ app1 ကို stop လုပ်လိုက်တော့ ပထမ request ၁-၂ ခု fail ဖြစ်ပြီး နောက်ပိုင်း app2 ကပဲ ပြန်တယ်။ ဒါက ဘာကို ပြသလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production LB ရဲ့ အသေးစား ပုံစံပဲ — backend တွေ၊ upstream၊ health check၊ failover။ Lab မှာ backend ပိတ်စမ်းဖူးရင် production မှာ server တစ်လုံး ကျတဲ့အခါ လန့်မသွားဘဲ LB log ကြည့်ပြီး အခြေအနေ နားလည်မယ်။",
+   "theory": [
+    "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ Week 15 compose အသိကို သုံးပြီး service သုံးခု တင်မယ် — `app1` နဲ့ `app2` (nginx:alpine, ကိုယ့်နာမည် ပြတဲ့ စာမျက်နှာနဲ့) နဲ့ `lb` (nginx LB, host port 8080)။ RAM သက်သာအောင် alpine image ပဲ သုံးမယ်။ Compose file နဲ့ nginx config ပုံစံ အပြည့်အစုံက notes ထဲမှာ ရှိတယ် — ကူးရေးပြီး နားလည်အောင် ဖတ်ပါ။",
+    "အဆင့်တွေ — ၁) lab ထဲ ဝင် hostname စစ်၊ `mkdir ~/lb-lab && cd ~/lb-lab`၊ ၂) backend စာမျက်နှာ နှစ်ခု ဆောက် (app1/app2 နာမည် ပါတာ)၊ ၃) LB nginx.conf ရေး (upstream + proxy_pass + max_fails)၊ ၄) compose.yaml ရေး၊ ၅) `docker compose up -d`၊ ၆) curl ၁၀ ခါ ပို့ပြီး ခွဲဝေမှု စစ်၊ ၇) app1 ပိတ်ပြီး failover စမ်း၊ ၈) app1 ပြန်စပြီး ပြန်ပို့လား စစ်။",
+    "အဆင့် ၇ က အရေးအကြီးဆုံး — backend တစ်လုံး ပိတ်လိုက်တဲ့အခါ ပထမ request တချို့ ပျက်နိုင်တယ် (passive health check က သတိထားမိဖို့ အချိန်လိုတယ်)၊ ပြီးရင် app2 ကပဲ တုံ့ပြန်နေရမယ်။ ဒီအပြုအမူကို ကိုယ်တိုင် မြင်ဖူးမှ production မှာ \"တစ်ခါတလေ ပျက်တယ်\" ဆိုတဲ့ report ကို နားလည်မယ်။",
+    "Lab ပြီးရင် compose.yaml + nginx.conf ကို (secret မပါ) linux-notes repo ထဲ ထည့်ပြီး မှတ်တမ်းနဲ့အတူ commit + push လုပ်ပါ။ RAM ပြန်လွတ်ချင်ရင် `docker compose down` လုပ်ထားပါ။ နောက်အပတ်တွေမှာ ဒီ LB အယူအဆကို cloud ပေါ်မှာ ပြန်တွေ့မယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: Two Backends Behind One Load Balancer"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-17-study.pdf",
+   "title": "Week 17 Study PDF — Load Balancing Basics (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 17 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "for i in 1 2 3 4 5; do curl -s http://localhost:8080; echo; done",
+   "hint": "for loop + curl",
+   "id": "tp1",
+   "prompt": "Request ၅ ခါ ပို့ပြီး backend ခွဲဝေမှု ကြည့်တဲ့ loop"
+  },
+  {
+   "expected": "docker exec lb nginx -t",
+   "hint": "docker exec + nginx -t",
+   "id": "tp2",
+   "prompt": "LB container ထဲက nginx config syntax စစ်တဲ့ command"
+  },
+  {
+   "expected": "docker exec lb nginx -s reload",
+   "hint": "nginx -s reload",
+   "id": "tp3",
+   "prompt": "LB nginx config reload လုပ်တဲ့ command"
+  },
+  {
+   "expected": "docker compose stop app1",
+   "hint": "docker compose stop + service",
+   "id": "tp4",
+   "prompt": "app1 backend ကို ပိတ်ပြီး failover စမ်းတဲ့ command"
+  },
+  {
+   "expected": "docker compose logs lb --tail 20",
+   "hint": "docker compose logs + --tail",
+   "id": "tp5",
+   "prompt": "LB log နောက်ဆုံး ၂၀ ကြောင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "docker compose ps",
+   "hint": "docker compose + ps",
+   "id": "tp6",
+   "prompt": "Compose service အခြေအနေ ပြတဲ့ command"
+  },
+  {
+   "expected": "curl -s http://localhost:8081",
+   "hint": "curl -s + backend port",
+   "id": "tp7",
+   "prompt": "Backend 1 ကို တိုက်ရိုက် စမ်းတဲ့ command (port 8081)"
+  }
+ ],
+ "title": "Load Balancing Basics",
+ "week": 17
 }

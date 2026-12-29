@@ -1,618 +1,691 @@
 {
-  "week": 31,
-  "title": "Deployment Strategies",
-  "intro": "ဒီအပတ်မှာ user မထိခိုက်ဘဲ version အသစ် တင်တဲ့ နည်းလမ်း သုံးမျိုး သင်မယ် — rolling update၊ blue-green၊ canary။ အပတ်ကုန်ရင် strategy သုံးမျိုး ခွဲတတ်၊ အခြေအနေအလိုက် ရွေးတတ်၊ canary metric ကြည့်တတ်ရမယ်။ Lab က $1 lab VPS ပေါ်မှာ blue-green လက်တွေ့ လုပ်မယ် — production မှာ မစမ်းရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "rolling-known",
+   "label": "Rolling update နဲ့ capacity/health check သတိထားရတာ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "blue-green-known",
+   "label": "Blue-green နဲ့ rollback မြန်တာ၊ blue ကို ဆက်ထားရတာ သိပြီ"
+  },
+  {
+   "id": "canary-known",
+   "label": "Canary အဆင့်ဆင့် တိုးတာနဲ့ metric ကြည့်ပြီး ဆုံးဖြတ်တာ သိပြီ"
+  },
+  {
+   "id": "strategy-choose",
+   "label": "အခြေအနေအလိုက် strategy ရွေးတတ်ပြီ (user/server/metric ကြည့်ပြီး)"
+  },
+  {
+   "id": "db-expand-contract",
+   "label": "Database expand-contract ပုံစံ နားလည်ပြီ"
+  },
+  {
+   "id": "lab-blue-green",
+   "label": "Lab မှာ blue-green deploy လက်တွေ့ လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "lab-rollback",
+   "label": "Traffic ပြန်လွှဲပြီး rollback လေ့ကျင့်ပြီးပြီ (စက္ကန့်ပိုင်း ကြာတာ မြင်ဖူးပြီ)"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Deploy မှတ်တမ်းနဲ့ lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: user သန်းချီရှိတဲ့ site မှာ ကြီးမားတဲ့ update တင်ရမယ်။ ဘယ် strategy ရွေးပြီး ဘာကြောင့်လဲ။",
+   "guide": "User အရေအတွက်နဲ့ ပြောင်းလဲမှု အန္တရာယ် စဉ်းစားပါ။ Canary ဆိုရင် ဘယ်နှရာခိုင်နှုန်းက စ၊ ဘာ metric ကြည့်၊ ဘယ်အချိန် ရပ်မလဲ စဉ်းစားပါ။ Metric မရှိရင် ဘာဖြစ်မလဲ၊ database ပြောင်းလဲမှု ပါရင် ဘယ်လို ကိုင်တွယ်မလဲ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: deploy လုပ်နေတုန်း version အဟောင်းနဲ့ အသစ် နှစ်မျိုး run နေပြီး user တစ်ယောက်က page ဖွင့်တိုင်း version ပြောင်းနေတယ်။ ဘယ် strategy တွေမှာ ဒါဖြစ်နိုင်ပြီး ဘယ်လို ကာကွယ်မလဲ?",
+   "guide": "Rolling/canary မှာ version ရောနေတာ စဉ်းစားပါ။ Session stickiness ဆိုတာ ဘာလဲ၊ blue-green မှာ ဒီပြဿနာ ရှိလား စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Friday ညနေ ၅ နာရီမှာ ကြီးမားတဲ့ deploy တင်ဖို့ အဖွဲ့က စီစဉ်ထားတယ်။ သဘောတူသင့်လား၊ ဘာတွေ မေးရမလဲ?",
+   "guide": "ပြဿနာ ဖြစ်ရင် ပြင်မယ့်သူ ရှိလား၊ rollback အဆင်သင့်လား၊ traffic အချိန် ဘယ်လိုလဲ စဉ်းစားပါ။ အရေးပေါ် fix ဆိုရင် အဖြေ ပြောင်းလား စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ user မထိခိုက်ဘဲ version အသစ် တင်တဲ့ နည်းလမ်း သုံးမျိုး သင်မယ် — rolling update၊ blue-green၊ canary။ အပတ်ကုန်ရင် strategy သုံးမျိုး ခွဲတတ်၊ အခြေအနေအလိုက် ရွေးတတ်၊ canary metric ကြည့်တတ်ရမယ်။ Lab က $1 lab VPS ပေါ်မှာ blue-green လက်တွေ့ လုပ်မယ် — production မှာ မစမ်းရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-rolling-updates",
-      "title": "Module 1 — Rolling Updates: One at a Time",
-      "theory": [
-        "**Deployment strategy ဆိုတာ** version အသစ်ကို user မထိခိုက်ဘဲ ဘယ်လို တင်မလဲ ဆိုတဲ့ နည်းလမ်းပဲ။ အရိုးရှင်းဆုံး (အဟောင်းရပ်၊ အသစ်စ) က downtime ရှိတယ် — အဲဒီကြားမှာ site က ပျက်နေတယ်။ ဒီအပတ်မှာ strategy သုံးမျိုး သင်မယ် — rolling၊ blue-green၊ canary။ တစ်ခုချင်းစီမှာ အားသာချက်/အားနည်းချက် ရှိပြီး အခြေအနေအလိုက် ရွေးရတယ်။",
-        "**Rolling update** ဆိုတာ server/container အများကြီး ရှိတဲ့အခါ တစ်လုံးချင်း အစားထိုးတာပဲ။ ဥပမာ app container ၄ လုံး ရှိရင် — တစ်လုံးကို ရပ်၊ version အသစ်နဲ့ ပြန်စ၊ health check အောင်မှ နောက်တစ်လုံး ဆက်လုပ်။ ဒီလိုနဲ့ အချိန်တိုင်းမှာ container အနည်းဆုံး ၃ လုံးက user ကို ဆက်ပြီး ဝန်ဆောင်နေတယ်၊ downtime မရှိဘူး။ Kubernetes Deployment ရဲ့ default strategy က ဒါပဲ (Week 34 မှာ လက်တွေ့ မြင်မယ်)။",
-        "**Capacity လျော့တဲ့ အချိန် သတိထား** — rolling လုပ်နေတုန်း container တစ်လုံး လျော့နေတယ်။ Traffic အပြည့် ရှိနေချိန်မှာ လုပ်ရင် ကျန်တဲ့ container တွေက ဝန်ပိုထမ်းရပြီး နှေးသွားနိုင်တယ်။ ဒါကြောင့် deploy ကို traffic နည်းတဲ့ အချိန် ရွေးတာ၊ ဒါမှမဟုတ် container အပို တစ်လုံး အရင် တင်ပြီး ပြီးမှ အဟောင်းတွေ ဖျက်တာ (surge) လုပ်ကြတယ်။ **Max unavailable** (တစ်ချိန်တည်း ဘယ်နှစ်လုံး ရပ်လို့ရလဲ) နဲ့ **max surge** (အပို ဘယ်နှစ်လုံး တင်လို့ရလဲ) ဆိုတဲ့ setting နှစ်ခုက ဒါကို ထိန်းတယ်။",
-        "**Health check က rolling ရဲ့ အသက်ပဲ။** Container အသစ် တက်လာတာနဲ့ တန်းပြီး traffic မပို့ရ — app က အဆင်သင့် ဖြစ်ပြီလား (database ချိတ်ပြီးပြီလား၊ cache ပူပြီးပြီလား) health endpoint ကို စစ်ပြီးမှ ပို့ရတယ်။ Health check မရှိရင် အသစ်က မအဆင်သင့်သေးဘဲ request တွေ ရပြီး error ပြန်တယ်။ Version အသစ်က health check fail ရင် rolling က ရပ်သွားရမယ် — ကျန်တဲ့ container အဟောင်းတွေက ဆက်ပြီး ဝန်ဆောင်နေလို့ user မထိခိုက်ဘူး။",
-        "**Rolling ရဲ့ အားနည်းချက်** — deploy လုပ်နေတုန်း version အဟောင်းနဲ့ အသစ် နှစ်မျိုး တစ်ပြိုင်တည်း run နေတယ်။ ဒါကြောင့် code နဲ့ database က **backward compatible** ဖြစ်ရမယ် (Week 30 migration သင်ခန်းစာ)။ နောက်တစ်ခုက rollback က ချက်ချင်း မဟုတ်ဘူး — တစ်လုံးချင်း ပြန်လှည့်ရလို့ အချိန် ကြာတယ်။ ဒီနှစ်ချက်က blue-green/canary ကို ရွေးရတဲ့ အကြောင်းတွေ ဖြစ်လာတယ်။"
-      ],
-      "realLife": "Real life case — VPN service မှာ server တစ်လုံးတည်း ရှိရင် rolling လုပ်လို့ မရဘူး၊ restart လုပ်တိုင်း user ပြတ်တယ်။ Server နှစ်လုံး ရှိလာမှ တစ်လုံးချင်း update လုပ်ပြီး user မပြတ်အောင် လုပ်လို့ရတယ်။ Strategy ရွေးတာက architecture ပေါ် မူတည်တယ် — **server တစ်လုံးတည်းဆိုရင် blue-green ပုံစံ (container နှစ်ခု port မတူဘဲ) က ပိုသင့်တော်တယ်** (Module 2 နဲ့ lab)။",
-      "commands": [
-        {
-          "cmd": "docker run -d --name app-v1 -p 8081:80 myapp:v1",
-          "explain": "Version အဟောင်း container ကို port 8081 နဲ့ စတယ် (lab server ပေါ်မှာ)။ Expected: `curl localhost:8081` က v1 အဖြေ ပြန်တယ်။ Common failure: image မရှိရင် အရင် build/pull လုပ်ပါ (Week 29)။",
-          "parts": [
-            {
-              "text": "docker run -d",
-              "label": "background မှာ container စ"
-            },
-            {
-              "text": "--name app-v1",
-              "label": "နာမည်မှာ version ထည့်"
-            },
-            {
-              "text": "-p 8081:80",
-              "label": "port 8081 ကနေ ဝင်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run -d --name app-v2 -p 8082:80 myapp:v2",
-          "explain": "Version အသစ်ကို port 8082 နဲ့ ဘေးမှာ စတယ် — အဟောင်းက ဆက်ပြီး ဝန်ဆောင်နေတုန်း။ Expected: port နှစ်ခုလုံး အဖြေ ပြန်တယ်၊ version မတူဘူး။ Common failure: RAM နည်းတဲ့ lab VPS မှာ container နှစ်ခု တစ်ပြိုင်တည်း run ရင် နှေးနိုင်တယ် — app အသေးလေးနဲ့ လေ့ကျင့်ပါ။",
-          "parts": [
-            {
-              "text": "--name app-v2",
-              "label": "version အသစ် container"
-            },
-            {
-              "text": "-p 8082:80",
-              "label": "မတူတဲ့ port သုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:8082/health",
-          "explain": "အသစ်ရဲ့ health check — traffic မပို့ခင် အဆင်သင့်လား စစ်တယ်။ Expected: `ok` ဒါမှမဟုတ် 200 status။ Common failure: connection refused ဆိုရင် container မတက်သေးတာ — `docker logs app-v2` ကြည့်ပြီး စက္ကန့်အနည်းငယ် စောင့်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "/health",
-              "label": "health endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stop app-v1 && docker rm app-v1",
-          "explain": "အသစ် ကောင်းပြီဆိုမှ အဟောင်းကို ရပ်ပြီး ဖျက်တယ်။ Expected: port 8081 က အဖြေ မပြန်တော့ဘူး၊ 8082 က ဆက်ရှိတယ်။ Common failure: အဟောင်းကို အရင် ဖျက်မိရင် အသစ် မကောင်းရင် ပြန်လှည့်စရာ မရှိတော့ဘူး — **အသစ် အတည်ပြုပြီးမှ အဟောင်း ဖျက်** ဆိုတဲ့ အစဉ်ကို မမေ့ပါနဲ့။",
-          "parts": [
-            {
-              "text": "docker stop",
-              "label": "container ရပ်"
-            },
-            {
-              "text": "docker rm",
-              "label": "container ဖျက်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Rolling update မှာ container တစ်လုံးချင်း အစားထိုးတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "မြန်လို့",
-            "ကျန်တဲ့ container တွေက ဆက်ပြီး ဝန်ဆောင်နေလို့ downtime မရှိဘူး",
-            "RAM သက်သာလို့",
-            "Docker က တောင်းလို့"
-          ],
-          "answer": 1,
-          "explain": "အချိန်တိုင်းမှာ အများစုက အသက်ရှင်နေတယ် — user မပြတ်ဘူး။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Rolling လုပ်နေတုန်း version နှစ်မျိုး တစ်ပြိုင်တည်း run နေတာ ဘာကို တောင်းဆိုလဲ?",
-          "options": [
-            "Server ပိုကြီးတာ",
-            "Code/database backward compatible ဖြစ်ရမယ်",
-            "User နည်းတာ",
-            "Port များတာ"
-          ],
-          "answer": 1,
-          "explain": "အဟောင်းနဲ့ အသစ် နှစ်ခုလုံး အလုပ်လုပ်ရမယ် — migration က အဆင့်ဆင့် ဖြစ်ရတဲ့ အကြောင်း။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Container အသစ် တက်လာတာနဲ့ traffic တန်းပို့သင့်လား?",
-          "options": [
-            "ပို့သင့်တယ်",
-            "မပို့သင့် — health check အောင်မှ ပို့ရမယ်",
-            "RAM ကြည့်ပြီး ဆုံးဖြတ်",
-            "အမြဲ ပို့ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "App အဆင်သင့် မဖြစ်သေးရင် error ပြန်မယ်။ Health check က အသက်ပဲ။"
-        }
-      ]
+     "cmd": "docker run -d --name app-v1 -p 8081:80 myapp:v1",
+     "explain": "Version အဟောင်း container ကို port 8081 နဲ့ စတယ် (lab server ပေါ်မှာ)။ Expected: `curl localhost:8081` က v1 အဖြေ ပြန်တယ်။ Common failure: image မရှိရင် အရင် build/pull လုပ်ပါ (Week 29)။",
+     "parts": [
+      {
+       "label": "background မှာ container စ",
+       "text": "docker run -d"
+      },
+      {
+       "label": "နာမည်မှာ version ထည့်",
+       "text": "--name app-v1"
+      },
+      {
+       "label": "port 8081 ကနေ ဝင်",
+       "text": "-p 8081:80"
+      }
+     ]
     },
     {
-      "id": "m2-blue-green",
-      "title": "Module 2 — Blue-Green: Build Beside, Switch Traffic",
-      "theory": [
-        "**Blue-green deployment** ဆိုတာ environment နှစ်ခု ထားတာပဲ — blue က လက်ရှိ production (version အဟောင်း)၊ green က version အသစ် တင်ထားတဲ့ ဘေးက environment။ Green ကို အပြည့်အစုံ ဆောက်၊ test လုပ်၊ အဆင်သင့်ဖြစ်မှ traffic ကို blue ကနေ green ကို **တစ်ချက်တည်း လွှဲ**လိုက်တယ် (load balancer ဒါမှမဟုတ် nginx config ပြောင်းတာ)။ User တွေက အသစ်ကို ချက်ချင်း မြင်ရတယ်၊ ကြားထဲမှာ version နှစ်မျိုး ရောနေတာ မရှိဘူး။",
-        "**Rollback က အမြန်ဆုံးပဲ** — green မှာ ပြဿနာ တွေ့ရင် traffic ကို blue ကို ပြန်လွှဲလိုက်ရုံပဲ၊ စက္ကန့်ပိုင်းအတွင်း ပြီးတယ်။ Blue ကို deploy ပြီးပြီးချင်း မဖျက်ဘဲ အချိန်အနည်းငယ် (ဥပမာ ၁ နာရီ) ဆက်ထားရတယ် — ဒါမှ ပြန်လှည့်စရာ ရှိတယ်။ ဒါက blue-green ရဲ့ အကြီးဆုံး အားသာချက်ပဲ — **rollback က deploy လောက် မြန်တယ်။**",
-        "**အားနည်းချက် — ကုန်ကျစရိတ်နဲ့ database။** Environment နှစ်ခု တစ်ပြိုင်တည်း run ရလို့ server/RAM နှစ်ဆ လိုတယ်။ Lab မှာဆိုရင် container နှစ်ခုနဲ့ လေ့ကျင့်လို့ရတယ်၊ ဒါပေမယ့် production cloud မှာဆိုရင် VM နှစ်ဆ ကုန်ကျစရိတ် ရှိတယ် — deploy အချိန်တိုတိုအတွက်ပဲ ဆောက်ပြီး ပြီးရင် ဖျက်တာ လုပ်ကြတယ်။ Database က တစ်ခုတည်း မျှသုံးရတတ်လို့ schema ပြောင်းရင် blue နဲ့ green နှစ်ခုလုံး အလုပ်လုပ်ရမယ် — backward compatible စည်းကမ်း ဒီမှာလည်း အကျုံးဝင်တယ်။",
-        "**Traffic လွှဲတဲ့ နည်းလမ်းတွေ** — (1) nginx upstream config ပြောင်းပြီး reload လုပ် (connection မပြတ်ဘူး)၊ (2) load balancer target group ပြောင်း၊ (3) DNS record ပြောင်း (နှေးတယ် — DNS cache ကြောင့် မိနစ်ချီ ကြာတတ်လို့ blue-green အတွက် မကောင်းဘူး)။ Lab မှာတော့ nginx upstream ကို သုံးမယ် — Week 7-8 က nginx အခြေခံကို ပြန်သုံးတာပဲ။",
-        "**Blue-green ကို ဘယ်အချိန် ရွေးမလဲ** — rollback မြန်မြန် လိုတဲ့အခါ၊ version နှစ်မျိုး ရောနေလို့ မရတဲ့အခါ (ကြီးမားတဲ့ ပြောင်းလဲမှု)၊ deploy မလုပ်ခင် production နဲ့ တူတဲ့ environment မှာ အပြည့် test လုပ်ချင်တဲ့အခါ။ Server တစ်လုံးတည်း ရှိတဲ့ အသေးစား service အတွက်လည်း container နှစ်ခုနဲ့ လုပ်လို့ရလို့ သင့်တော်တယ်။"
-      ],
-      "realLife": "Real life case — exam နီးနေတဲ့ ကျောင်း website ကို ကြီးမားတဲ့ update တင်ရမယ်။ Blue-green နဲ့ green ကို ဘေးမှာ ဆောက်ပြီး ဆရာတွေကို အရင် test လုပ်ခိုင်းတယ်၊ ကောင်းမှ traffic လွှဲတယ်။ ပြဿနာ တွေ့ရင် blue ကို စက္ကန့်ပိုင်းအတွင်း ပြန်လွှဲလို့ရတယ်။ Exam ရက်မှာ site ပျက်တဲ့ အန္တရာယ်ကို ဒီနည်းနဲ့ လျှော့ချတာပဲ။",
-      "commands": [
-        {
-          "cmd": "upstream app_backend {\n    server 127.0.0.1:8081;\n}",
-          "explain": "nginx upstream — traffic ကို port 8081 (blue) ကို ပို့ထားတယ်။ ဒါက nginx config file ထဲ ရေးရတာ၊ terminal command မဟုတ်ဘူး။ Green (8082) ကို လွှဲချင်ရင် port နံပါတ် ပြောင်းပြီး reload လုပ်ရုံပဲ။ Common failure: config syntax မှားရင် nginx reload fail တယ် — reload မလုပ်ခင် `nginx -t` နဲ့ အမြဲ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "upstream app_backend",
-              "label": "backend အုပ်စု နာမည်"
-            },
-            {
-              "text": "server 127.0.0.1:8081",
-              "label": "traffic ပို့မယ့် container port"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo nginx -t",
-          "explain": "nginx config မှန်လား စစ်တယ် — reload မလုပ်ခင် အမြဲ ဒါအရင်။ Expected: `syntax is ok` နဲ့ `test is successful`။ Common failure: error ပြရင် ဘယ် file ဘယ် line လဲ ပြောပြတယ် — ပြင်ပြီးမှ reload လုပ်ပါ၊ မပြင်ဘဲ reload ရင် nginx က အဟောင်း config နဲ့ ဆက်ရှိတာ ကံကောင်းတာ။",
-          "parts": [
-            {
-              "text": "nginx -t",
-              "label": "config test လုပ်"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo systemctl reload nginx",
-          "explain": "nginx ကို connection မပြတ်ဘဲ config အသစ် ဖတ်ခိုင်းတယ် — traffic က green ကို လွှဲသွားပြီ။ Expected: error မရှိ၊ `curl localhost` က version အသစ် အဖြေ ပြန်တယ်။ Common failure: `restart` သုံးရင် connection ခဏ ပြတ်တယ် — traffic လွှဲဖို့က `reload` ပဲ သုံးပါ။",
-          "parts": [
-            {
-              "text": "systemctl reload",
-              "label": "မရပ်ဘဲ config အသစ် ဖတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost/version",
-          "explain": "လက်ရှိ ဘယ် version က traffic ရနေလဲ စစ်တယ်။ Expected: `v2` (green) ဒါမှမဟုတ် rollback ပြီးရင် `v1` (blue)။ Common failure: version endpoint မရှိရင် app က ဘယ် version လဲ သိဖို့ ခက်တယ် — app တိုင်းမှာ /version ဒါမှမဟုတ် /health မှာ version ထည့်ထားတာ အလေ့အကျင့်ကောင်းပဲ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "/version",
-              "label": "version ပြတဲ့ endpoint"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Blue-green ရဲ့ အကြီးဆုံး အားသာချက်က?",
-          "options": [
-            "စျေးသက်သာတာ",
-            "Rollback က traffic ပြန်လွှဲရုံပဲ — စက္ကန့်ပိုင်းအတွင်း ပြီးတယ်",
-            "Server တစ်လုံးတည်း လိုတာ",
-            "Test မလိုတာ"
-          ],
-          "answer": 1,
-          "explain": "Blue ကို ဆက်ထားထားလို့ ပြန်လှည့်တာ ချက်ချင်း ရတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Deploy ပြီးတာနဲ့ blue ကို ချက်ချင်း ဖျက်သင့်လား?",
-          "options": [
-            "ဖျက်သင့်တယ်၊ RAM သက်သာတယ်",
-            "မဖျက်သင့် — ပြဿနာ တွေ့ရင် ပြန်လှည့်စရာ ရှိအောင် အချိန်အနည်းငယ် ဆက်ထား",
-            "အမြဲ ဖျက်ရတယ်",
-            "User ဆုံးဖြတ်"
-          ],
-          "answer": 1,
-          "explain": "Blue က rollback လမ်းပဲ။ သေချာမှ ဖျက်ပါ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Traffic လွှဲဖို့ DNS ပြောင်းတာ ဘာကြောင့် မကောင်းလဲ?",
-          "options": [
-            "DNS က စျေးကြီးလို့",
-            "DNS cache ကြောင့် user တွေဆီ ရောက်ဖို့ မိနစ်ချီ ကြာပြီး rollback လည်း နှေးလို့",
-            "DNS က ပိတ်ထားလို့",
-            "Port မရှိလို့"
-          ],
-          "answer": 1,
-          "explain": "nginx reload ဒါမှမဟုတ် load balancer က ချက်ချင်း အကျိုးသက်ရောက်တယ်။"
-        }
-      ]
+     "cmd": "docker run -d --name app-v2 -p 8082:80 myapp:v2",
+     "explain": "Version အသစ်ကို port 8082 နဲ့ ဘေးမှာ စတယ် — အဟောင်းက ဆက်ပြီး ဝန်ဆောင်နေတုန်း။ Expected: port နှစ်ခုလုံး အဖြေ ပြန်တယ်၊ version မတူဘူး။ Common failure: RAM နည်းတဲ့ lab VPS မှာ container နှစ်ခု တစ်ပြိုင်တည်း run ရင် နှေးနိုင်တယ် — app အသေးလေးနဲ့ လေ့ကျင့်ပါ။",
+     "parts": [
+      {
+       "label": "version အသစ် container",
+       "text": "--name app-v2"
+      },
+      {
+       "label": "မတူတဲ့ port သုံး",
+       "text": "-p 8082:80"
+      }
+     ]
     },
     {
-      "id": "m3-canary",
-      "title": "Module 3 — Canary: A Few Users First",
-      "theory": [
-        "**Canary deployment** ဆိုတာ version အသစ်ကို user အနည်းငယ် (ဥပမာ 5%) ကို အရင် ပေးပြီး metric ကြည့်ပြီးမှ တဖြည်းဖြည်း တိုးသွားတာပဲ — 5% → 25% → 50% → 100%။ နာမည်က ကျောက်မီးသွေး မိုင်းတွင်းမှာ canary ငှက်ကို အရင် ချပြီး အဆိပ်ငွေ့ ရှိလား စစ်တဲ့ အလေ့အကျင့်က လာတယ် — **အနည်းငယ်နဲ့ အရင် စမ်းပြီး အများကြီး မထိခိုက်အောင် ကာကွယ်တာ** ပဲ။",
-        "**Metric ကြည့်ပြီး ဆုံးဖြတ်ရတယ်** — canary အဆင့်တိုင်းမှာ error rate၊ response time (latency)၊ CPU/RAM ကို version အဟောင်းနဲ့ နှိုင်းကြည့်တယ်။ Error rate တက်လာရင် **ချက်ချင်း ရပ်ပြီး traffic အကုန် အဟောင်းကို ပြန်ပို့**တယ် — user 5% ပဲ ထိခိုက်ပြီး ကျန်တဲ့ 95% က မသိလိုက်ဘူး။ Week 32 observability က dashboard/alert တွေက ဒီနေရာမှာ အသုံးဝင်လာတယ် — metric မရှိရင် canary က မျက်စိမှိတ်ပြီး လုပ်တာ ဖြစ်သွားတယ်။",
-        "**Traffic ခွဲတဲ့ နည်းလမ်း** — nginx မှာ `split_clients` နဲ့ ရာခိုင်နှုန်း ခွဲလို့ရတယ်၊ load balancer မှာ weight ပေးလို့ရတယ်၊ Kubernetes မှာ replica အရေအတွက်နဲ့ ခွဲလို့ရတယ် (container ၁၀ လုံးမှာ ၁ လုံးက အသစ် ဆိုရင် 10%)။ အရေးကြီးတာ — **user တစ်ယောက်က အမြဲ version တစ်ခုတည်းကိုပဲ မြင်ရမယ်** (session stickiness)၊ မဟုတ်ရင် page တစ်ခု ဖွင့်တိုင်း version ပြောင်းနေပြီး ရှုပ်ကုန်မယ်။",
-        "**Canary ကို ဘယ်အချိန် ရွေးမလဲ** — user များတဲ့အခါ၊ ပြောင်းလဲမှု ကြီးပြီး အန္တရာယ် များတဲ့အခါ၊ metric ကောင်းကောင်း ရှိတဲ့အခါ။ User နည်းတဲ့ service အသေးမှာတော့ 5% ဆိုတာ user တစ်ယောက်တောင် မပြည့်လို့ metric က အဓိပ္ပာယ် မရှိဘူး — blue-green က ပိုသင့်တော်တယ်။ Canary က အချိန်လည်း ပိုကြာတယ် (အဆင့်တိုင်းမှာ စောင့်ကြည့်ရတယ်) — အရေးပေါ် security fix အတွက်တော့ မြန်တဲ့ နည်းလမ်း ရွေးရတယ်။",
-        "**Feature flag နဲ့ တွဲသုံးတာ** — feature flag ဆိုတာ code ထဲမှာ ခလုတ်တစ်ခု ထားပြီး feature အသစ်ကို deploy မလုပ်ဘဲ ဖွင့်/ပိတ် လုပ်လို့ရတာပဲ။ Canary နဲ့ တွဲရင် — code ကို အကုန်လုံးဆီ deploy လုပ်ထား၊ flag ကို user 5% အတွက် ဖွင့်၊ ပြဿနာရှိရင် flag ပိတ်လိုက်ရုံ (deploy ပြန်လုပ်စရာ မလို)။ ဒါက အမြန်ဆုံး rollback နည်းလမ်းတွေထဲက တစ်ခုပဲ။"
-      ],
-      "realLife": "Real life case — user သန်းချီရှိတဲ့ social app က feed algorithm အသစ် တင်တယ်။ Canary 1% မှာ error rate ပုံမှန်ပေမယ့် response time က ၂ ဆ နှေးနေတာ တွေ့တယ်။ 100% တင်ခဲ့ရင် server တွေ ဝန်ပိပြီး site တစ်ခုလုံး နှေးသွားမှာ။ 1% မှာ ဖမ်းမိလို့ ပြင်ပြီး ပြန်စမ်းတယ်။ **အမှားကို သေးသေးလေးနဲ့ ဖမ်းတာက canary ရဲ့ တန်ဖိုးပဲ။**",
-      "commands": [
-        {
-          "cmd": "split_clients \"${remote_addr}\" $app_version {\n    5%     canary;\n    *      stable;\n}",
-          "explain": "nginx မှာ traffic 5% ကို canary၊ ကျန်တာကို stable ပို့တဲ့ config (nginx config file ထဲ ရေးရတာ)။ User IP အပေါ် မူတည်ပြီး ခွဲလို့ user တစ်ယောက်က အမြဲ version တစ်ခုတည်းပဲ ရတယ်။ Common failure: percentage တွေ ပေါင်းရင် 100% ကျော်ရင် nginx -t fail တယ်။",
-          "parts": [
-            {
-              "text": "split_clients",
-              "label": "traffic ကို ရာခိုင်နှုန်း ခွဲ"
-            },
-            {
-              "text": "5% canary",
-              "label": "5% က version အသစ်"
-            },
-            {
-              "text": "* stable",
-              "label": "ကျန်တာ အဟောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in $(seq 1 20); do curl -s http://localhost/version; echo; done",
-          "explain": "Version endpoint ကို ၂၀ ကြိမ် တောင်းပြီး ဘယ် version တွေ ပြန်လာလဲ ကြည့်တယ် (lab မှာ)။ Expected: အများစုက v1၊ တစ်ခါတစ်လေ v2 (5% ဆိုရင် ၂၀ ကြိမ်မှာ ၁ ကြိမ်လောက်)။ Common failure: IP တစ်ခုတည်းက တောင်းနေရင် split_clients က IP အပေါ် မူတည်လို့ version တစ်ခုတည်းပဲ ပြန်လာနိုင်တယ် — အဲဒါက stickiness အလုပ်လုပ်နေတာ သက်သေပဲ။",
-          "parts": [
-            {
-              "text": "for i in $(seq 1 20)",
-              "label": "၂၀ ကြိမ် ထပ်လုပ်"
-            },
-            {
-              "text": "curl -s .../version",
-              "label": "version စစ်"
-            }
-          ]
-        },
-        {
-          "cmd": "tail -f /var/log/nginx/access.log",
-          "explain": "nginx access log ကို live ကြည့်တယ် — canary traffic မှာ error (500) တွေ ပါနေလား စောင့်ကြည့်တာ။ Expected: request ကြောင်းတွေ ဆက်တိုက် ပေါ်လာတယ်၊ Ctrl+C နဲ့ ရပ်။ Common failure: log file လမ်းကြောင်း မတူရင် `ls /var/log/nginx/` နဲ့ အရင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "tail -f",
-              "label": "file အဆုံးကို live ကြည့်"
-            },
-            {
-              "text": "access.log",
-              "label": "request မှတ်တမ်း"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -c \" 500 \" /var/log/nginx/access.log",
-          "explain": "500 error ဘယ်နှစ်ကြိမ် ဖြစ်ခဲ့လဲ ရေတွက်တယ်။ Expected: နံပါတ်တစ်ခု — canary မစခင်က နံပါတ်နဲ့ နှိုင်းကြည့်ပါ။ Common failure: log က rotate ဖြစ်သွားရင် နံပါတ် နည်းနေနိုင်တယ် — အချိန်အပိုင်းအခြား တူတာချင်း နှိုင်းပါ။",
-          "parts": [
-            {
-              "text": "grep -c",
-              "label": "ကိုက်တဲ့ ကြောင်း အရေအတွက် ရေတွက်"
-            },
-            {
-              "text": "\" 500 \"",
-              "label": "server error status"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Canary deployment ရဲ့ အဓိက အယူအဆက?",
-          "options": [
-            "အကုန်လုံးကို တစ်ခါတည်း တင်",
-            "User အနည်းငယ်ကို အရင် ပေးပြီး metric ကြည့်ပြီးမှ တိုးသွား",
-            "ညသန်းခေါင်မှ တင်",
-            "Test မလုပ်ဘဲ တင်"
-          ],
-          "answer": 1,
-          "explain": "အမှားကို သေးသေးလေးနဲ့ ဖမ်းတာ — 5% ထိခိုက်တာက 100% ထက် ကောင်းတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Canary မှာ error rate တက်လာရင် ဘာလုပ်မလဲ?",
-          "options": [
-            "ဆက်တိုး",
-            "ရပ်ပြီး traffic အကုန် version အဟောင်းကို ပြန်ပို့",
-            "Server ထပ်တင်",
-            "စောင့်ကြည့်"
-          ],
-          "answer": 1,
-          "explain": "Metric က မကောင်းရင် ချက်ချင်း ပြန်လှည့် — ဒါက canary ရဲ့ ရည်ရွယ်ချက်ပဲ။"
-        }
-      ]
+     "cmd": "curl -s http://localhost:8082/health",
+     "explain": "အသစ်ရဲ့ health check — traffic မပို့ခင် အဆင်သင့်လား စစ်တယ်။ Expected: `ok` ဒါမှမဟုတ် 200 status။ Common failure: connection refused ဆိုရင် container မတက်သေးတာ — `docker logs app-v2` ကြည့်ပြီး စက္ကန့်အနည်းငယ် စောင့်ပါ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s"
+      },
+      {
+       "label": "health endpoint",
+       "text": "/health"
+      }
+     ]
     },
     {
-      "id": "m4-choosing-strategy",
-      "title": "Module 4 — Choosing a Strategy and Database Changes",
-      "theory": [
-        "**Strategy သုံးမျိုး နှိုင်းယှဉ်** — Rolling: server အပို မလို၊ ဒါပေမယ့် version နှစ်မျိုး ရောနေပြီး rollback နှေးတယ်။ Blue-green: rollback အမြန်ဆုံး၊ version မရောဘူး၊ ဒါပေမယ့် environment နှစ်ဆ ကုန်ကျတယ်။ Canary: အမှားကို အနည်းဆုံးနဲ့ ဖမ်းတယ်၊ ဒါပေမယ့် metric လိုပြီး အချိန်ကြာတယ်။ **တစ်ခုက အမြဲ အကောင်းဆုံး မဟုတ်ဘူး** — user အရေအတွက်၊ server အရေအတွက်၊ ပြောင်းလဲမှု အန္တရာယ်၊ metric ရှိမရှိ ပေါ် မူတည်ပြီး ရွေးရတယ်။",
-        "**အခြေအနေအလိုက် ရွေးနည်း ဥပမာတွေ** — VPN server တစ်လုံး၊ user ရာဂဏန်း: blue-green (container နှစ်ခု) — ရိုးရှင်းပြီး rollback မြန်တယ်။ Website၊ server ၄ လုံး၊ ပုံမှန် update: rolling — ကုန်ကျစရိတ် သက်သာတယ်။ User သန်းချီ၊ ကြီးမားတဲ့ feature အသစ်: canary — အမှား ဖမ်းဖို့ အရေးကြီးဆုံး။ Security အရေးပေါ် fix: အမြန်ဆုံး နည်းလမ်း (rolling/blue-green) — canary ရဲ့ စောင့်ကြည့်ချိန်က အန္တရာယ် ဖြစ်လာတယ်။",
-        "**Database ပြောင်းလဲမှုက strategy တိုင်းရဲ့ ခက်တဲ့ အပိုင်း။** Expand-contract ပုံစံကို သုံးပါ — (1) Expand: column/table အသစ် ထည့် (code အဟောင်း အလုပ်လုပ်သေးတယ်)၊ (2) Code အသစ် deploy လုပ် (အသစ်ကို သုံးတယ်)၊ (3) Contract: နောက် deploy မှာ column အဟောင်း ဖျက်။ ဒီလို အဆင့်ခွဲထားရင် ဘယ် strategy သုံးသုံး rollback လမ်း ပွင့်နေတယ်။ **Deploy တစ်ခုတည်းမှာ schema ကို အပြီးသတ် ပြောင်းပစ်တာက rollback ကို သတ်ပစ်တာပဲ။**",
-        "**Deploy အချိန် ရွေးတာ** — traffic နည်းတဲ့ အချိန်၊ အဖွဲ့က နိုးနေပြီး ပြင်နိုင်တဲ့ အချိန် ရွေးပါ။ Friday ညနေ deploy လုပ်ပြီး weekend မှာ ပြဿနာ ဖြစ်ရင် ပြင်မယ့်သူ မရှိဘူး။ ဒါက နည်းပညာ မဟုတ်ဘဲ **လုပ်ငန်းစဉ် ဆုံးဖြတ်ချက်** ပဲ — ကောင်းတဲ့ DevOps က ဒါကိုပါ စဉ်းစားတယ်။ အရေးပေါ် fix ကတော့ ခြွင်းချက်ပဲ။",
-        "**Deploy မှတ်တမ်း ထားပါ** — ဘယ်အချိန်၊ ဘယ် version၊ ဘယ် strategy၊ ရလဒ် ဘာလဲ ဆိုတာ မှတ်ထားပါ (linux-notes repo ထဲမှာ ရတယ်)။ ပြဿနာ ဖြစ်လာရင် \"နောက်ဆုံး ဘာပြောင်းခဲ့လဲ\" ဆိုတဲ့ မေးခွန်းက ပထမဆုံး မေးရမယ့် မေးခွန်းပဲ — မှတ်တမ်း ရှိရင် စက္ကန့်ပိုင်းအတွင်း ဖြေလို့ရတယ်။ Pipeline က ဒီမှတ်တမ်းကို အလိုအလျောက် ထုတ်ပေးတယ် (Week 30) — လက်နဲ့ deploy လုပ်ရင်တော့ ကိုယ်တိုင် မှတ်ရမယ်။"
-      ],
-      "realLife": "Real life case — အဖွဲ့တစ်ခုက canary သုံးချင်ပေမယ့် metric dashboard မရှိဘူး။ Canary 5% တင်ပြီး \"ဘာမှ မဖြစ်ဘူးထင်တယ်\" ဆိုပြီး 100% တိုးလိုက်တယ် — တကယ်တော့ error rate တက်နေတာ မမြင်လိုက်ဘူး။ သင်ခန်းစာ — **metric မရှိရင် canary မလုပ်နဲ့၊ blue-green လုပ်ပြီး log ကို သေချာ ကြည့်ပါ။** Strategy က ကိုယ့်မှာ ရှိတဲ့ tool နဲ့ ကိုက်ရမယ်။",
-      "commands": [
-        {
-          "cmd": "docker ps --format \"{{.Names}} {{.Image}} {{.Ports}}\"",
-          "explain": "Lab server မှာ container တွေ ဘယ် version၊ ဘယ် port နဲ့ run နေလဲ တစ်ချက်ကြည့်တယ်။ Expected: blue/green container နှစ်ခု port မတူဘဲ ပေါ်လာတယ်။ Common failure: container မပေါ်ရင် ရပ်နေတာ — `docker ps -a` နဲ့ ရပ်နေတာတွေပါ ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "docker ps",
-              "label": "container စာရင်း"
-            },
-            {
-              "text": "--format",
-              "label": "နာမည်/version/port ပဲ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "echo \"$(date) deploy v2 blue-green OK\" >> ~/deploy-log.txt",
-          "explain": "Deploy မှတ်တမ်းကို file ထဲ ရေးထည့်တယ် — အချိန်၊ version၊ strategy၊ ရလဒ်။ Expected: file ထဲ ကြောင်းတစ်ကြောင်း တိုးလာတယ်။ Common failure: `>` တစ်ခုတည်း သုံးမိရင် မှတ်တမ်း အဟောင်း အကုန် ပျက်သွားမယ် — `>>` (append) သုံးပါ။",
-          "parts": [
-            {
-              "text": "$(date)",
-              "label": "လက်ရှိ အချိန်"
-            },
-            {
-              "text": ">> ~/deploy-log.txt",
-              "label": "file အဆုံးမှာ ထပ်ထည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "cat ~/deploy-log.txt",
-          "explain": "Deploy မှတ်တမ်း အကုန် ပြန်ဖတ်တယ် — ပြဿနာ ဖြစ်ရင် နောက်ဆုံး ဘာပြောင်းခဲ့လဲ ဒီက ကြည့်တယ်။ Expected: deploy ကြောင်းတွေ အစဉ်လိုက်။ Common failure: file မရှိရင် မှတ်တမ်း မထားခဲ့တာ — ဒီနေ့က စပြီး ထားပါ။",
-          "parts": [
-            {
-              "text": "cat",
-              "label": "file အကြောင်းအရာ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stats --no-stream",
-          "explain": "Container တွေရဲ့ CPU/RAM သုံးစွဲမှုကို တစ်ချက် ကြည့်တယ် — canary/blue-green မှာ အသစ်က resource ပိုစားနေလား နှိုင်းဖို့။ Expected: container တစ်ခုချင်း CPU%/MEM ပေါ်လာတယ်။ Common failure: `--no-stream` မပါရင် live screen ဖြစ်နေမယ် — q ဒါမှမဟုတ် Ctrl+C နဲ့ ထွက်ပါ။",
-          "parts": [
-            {
-              "text": "docker stats",
-              "label": "resource သုံးစွဲမှု ပြ"
-            },
-            {
-              "text": "--no-stream",
-              "label": "တစ်ချက်ပဲ ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "User နည်းပြီး server တစ်လုံးတည်းရှိတဲ့ service အတွက် သင့်တော်တဲ့ strategy က?",
-          "options": [
-            "Canary 1%",
-            "Blue-green (container နှစ်ခု)",
-            "Rolling (server ၁၀ လုံး လို)",
-            "Downtime ခံပြီး တင်"
-          ],
-          "answer": 1,
-          "explain": "User နည်းရင် canary metric က အဓိပ္ပာယ် မရှိဘူး။ Blue-green က ရိုးရှင်းပြီး rollback မြန်တယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Database column အဟောင်းကို ဘယ်အချိန် ဖျက်ရမလဲ?",
-          "options": [
-            "Code အသစ်နဲ့ တစ်ပြိုင်တည်း",
-            "Code အသစ် တည်ငြိမ်ပြီးနောက် နောက် deploy မှာ (expand-contract)",
-            "အရင်ဆုံး ဖျက်",
-            "ဘယ်တော့မှ မဖျက်"
-          ],
-          "answer": 1,
-          "explain": "အဆင့်ခွဲထားမှ rollback လမ်း ပွင့်နေမယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Blue-Green on the Lab Server",
-      "theory": [
-        "ဒီ lab မှာ **blue-green deploy** ကို $1 lab VPS ပေါ်မှာ လက်တွေ့ လုပ်မယ် — container နှစ်ခု (blue v1 port 8081၊ green v2 port 8082) + nginx က traffic လွှဲပေးမယ်။ လိုအပ်တာ — lab server မှာ Docker နဲ့ nginx တင်ထားတာ (အရင်အပတ်တွေ)၊ version ပြတဲ့ app image နှစ်ခု။ **RAM သတိ** — lab VPS က RAM နည်းတယ်၊ app အသေးလေး (static page ပြတဲ့ nginx image လိုမျိုး) သုံးပါ။ Production မှာ မလုပ်ရ — lab မှာပဲ။",
-        "**Step 1 — Blue ကို စ။** `myapp:v1` container ကို port 8081 နဲ့ စပြီး nginx upstream ကို 8081 ကို ညွှန်းပါ။ `curl localhost/version` က v1 ပြန်တာ အတည်ပြုပါ။ ဒါက လက်ရှိ production အတုပဲ — user တွေ ဒီကို သုံးနေတယ် လို့ သဘောထားပါ။",
-        "**Step 2 — Green ကို ဘေးမှာ ဆောက်။** `myapp:v2` ကို port 8082 နဲ့ စပါ။ Blue က ဆက်ပြီး ဝန်ဆောင်နေတုန်း green ကို တိုက်ရိုက် စမ်းပါ — `curl localhost:8082/health` နဲ့ `/version` စစ်ပါ။ Green မကောင်းရင် ဒီနေရာမှာပဲ ရပ်ပြီး ပြင်ပါ — user က blue ကိုပဲ သုံးနေလို့ ဘာမှ မထိခိုက်ဘူး။ **ဒါက blue-green ရဲ့ အလှပဲ — အသစ်ကို user မမြင်ခင် အပြည့် စမ်းလို့ရတယ်။**",
-        "**Step 3 — Traffic လွှဲ။** nginx upstream port ကို 8081 ကနေ 8082 ကို ပြောင်း၊ `nginx -t` စစ်၊ `systemctl reload nginx` လုပ်ပါ။ `curl localhost/version` က v2 ပြန်လာရမယ်။ ပြီးရင် **rollback လေ့ကျင့်ပါ** — upstream ကို 8081 ပြန်ပြောင်း၊ reload လုပ်၊ v1 ပြန်လာတာ အတည်ပြုပါ။ ဒီ ပြန်လှည့်တာက စက္ကန့်ပိုင်းပဲ ကြာတာ ကိုယ်တိုင် မြင်ရမယ်။",
-        "**Step 4 — သန့်ရှင်းရေးနဲ့ မှတ်တမ်း။** Green ကို အတည်ပြုပြီးရင် blue container ကို ရပ်ပြီး ဖျက်ပါ (တကယ့် production မှာတော့ အချိန်အနည်းငယ် ဆက်ထားရတယ် ဆိုတာ မှတ်ထားပါ)။ Deploy မှတ်တမ်းကို deploy-log.txt ထဲ ရေးပြီး linux-notes repo ထဲ commit လုပ်ပါ — ဘယ် strategy ကို ဘာကြောင့် ရွေးလဲ၊ rollback ဘယ်လောက် ကြာလဲ ကိုယ့်စကားနဲ့ ရေးပါ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က ကိုယ့် VPN subscription page လို service အသေးအတွက် တကယ် သုံးလို့ရတဲ့ ပုံစံပဲ။ Container နှစ်ခုနဲ့ nginx reload ပဲ လိုတယ်၊ server အပို မလိုဘူး၊ user မပြတ်ဘဲ update တင်လို့ရပြီး ပြဿနာရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်လှည့်လို့ရတယ်။ ဒါပေမယ့် production မှာ လုပ်မယ်ဆိုရင် lab မှာ အရင် ကျွမ်းအောင် လေ့ကျင့်ပြီးမှ လုပ်ပါ။",
-      "commands": [
-        {
-          "cmd": "docker run -d --name blue -p 8081:80 myapp:v1 && curl -s http://localhost:8081/version",
-          "explain": "Blue (v1) ကို စပြီး version စစ်တယ်။ Expected: `v1` ပြန်လာတယ်။ Common failure: image မရှိရင် Week 29 နည်းနဲ့ အရင် build လုပ်ပါ — version စာသား မတူတဲ့ image နှစ်ခု လိုတယ်။",
-          "parts": [
-            {
-              "text": "docker run -d --name blue",
-              "label": "blue container စ"
-            },
-            {
-              "text": "curl -s .../version",
-              "label": "v1 ဟုတ်လား စစ်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run -d --name green -p 8082:80 myapp:v2 && curl -s http://localhost:8082/health",
-          "explain": "Green (v2) ကို ဘေးမှာ စပြီး health စစ်တယ် — blue က ဆက်ပြီး ဝန်ဆောင်နေတုန်း။ Expected: health `ok` ပြန်လာတယ်။ Common failure: RAM မလောက်ရင် container တက်မလာဘူး — `docker logs green` နဲ့ `free -h` စစ်ပါ။",
-          "parts": [
-            {
-              "text": "--name green -p 8082:80",
-              "label": "green ကို မတူတဲ့ port နဲ့ စ"
-            },
-            {
-              "text": "/health",
-              "label": "အဆင်သင့်လား စစ်"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo sed -i 's/8081/8082/' /etc/nginx/sites-available/app && sudo nginx -t && sudo systemctl reload nginx",
-          "explain": "nginx upstream ကို blue (8081) ကနေ green (8082) ကို လွှဲတယ် — config ပြောင်း၊ စစ်၊ reload။ Expected: nginx -t အောင်ပြီး `curl localhost/version` က v2 ပြန်တယ်။ Common failure: file လမ်းကြောင်း မတူရင် `ls /etc/nginx/sites-available/` နဲ့ စစ်ပါ။ sed က file ကို တိုက်ရိုက် ပြင်တာမို့ မလုပ်ခင် `cp` နဲ့ backup ယူထားပါ။",
-          "parts": [
-            {
-              "text": "sed -i 's/8081/8082/'",
-              "label": "port နံပါတ် အစားထိုး"
-            },
-            {
-              "text": "nginx -t",
-              "label": "config စစ်"
-            },
-            {
-              "text": "systemctl reload nginx",
-              "label": "traffic လွှဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo sed -i 's/8082/8081/' /etc/nginx/sites-available/app && sudo nginx -t && sudo systemctl reload nginx && curl -s http://localhost/version",
-          "explain": "Rollback လေ့ကျင့်တာ — traffic ကို blue ကို ပြန်လွှဲပြီး v1 ပြန်လာတာ အတည်ပြုတယ်။ Expected: `v1` ပြန်လာတယ်၊ စက္ကန့်ပိုင်းပဲ ကြာတယ်။ Common failure: blue container ကို ဖျက်ပြီးသားဆိုရင် ပြန်လှည့်လို့ မရဘူး — blue ကို မဖျက်ခင် rollback လေ့ကျင့်ပါ။",
-          "parts": [
-            {
-              "text": "s/8082/8081/",
-              "label": "port ပြန်လှည့်"
-            },
-            {
-              "text": "curl .../version",
-              "label": "v1 ပြန်လာလား စစ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Green ကို စမ်းနေတုန်း user တွေက ဘာကို သုံးနေလဲ?",
-          "options": [
-            "Green ကို",
-            "Blue (v1) ကို — green ကို user မမြင်ရသေးဘူး",
-            "နှစ်ခုလုံးကို",
-            "ဘာမှ မသုံးရဘူး"
-          ],
-          "answer": 1,
-          "explain": "အသစ်ကို user မမြင်ခင် အပြည့် စမ်းလို့ရတာ blue-green ရဲ့ အားသာချက်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Traffic လွှဲဖို့ nginx restart နဲ့ reload ဘယ်ဟာ သုံးရမလဲ?",
-          "options": [
-            "restart — ပိုသေချာတယ်",
-            "reload — connection မပြတ်ဘဲ config အသစ် ဖတ်တယ်",
-            "နှစ်ခုလုံး",
-            "ဘာမှ မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "Reload က downtime မရှိဘူး။ မလုပ်ခင် nginx -t အမြဲ စစ်ပါ။"
-        }
-      ]
+     "cmd": "docker stop app-v1 && docker rm app-v1",
+     "explain": "အသစ် ကောင်းပြီဆိုမှ အဟောင်းကို ရပ်ပြီး ဖျက်တယ်။ Expected: port 8081 က အဖြေ မပြန်တော့ဘူး၊ 8082 က ဆက်ရှိတယ်။ Common failure: အဟောင်းကို အရင် ဖျက်မိရင် အသစ် မကောင်းရင် ပြန်လှည့်စရာ မရှိတော့ဘူး — **အသစ် အတည်ပြုပြီးမှ အဟောင်း ဖျက်** ဆိုတဲ့ အစဉ်ကို မမေ့ပါနဲ့။",
+     "parts": [
+      {
+       "label": "container ရပ်",
+       "text": "docker stop"
+      },
+      {
+       "label": "container ဖျက်",
+       "text": "docker rm"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-rolling-updates",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Version endpoint ကို စစ်တဲ့ command",
-      "expected": "curl -s http://localhost/version",
-      "hint": "/version"
+     "answer": 0,
+     "explain": "Rolling update က တစ်လုံးချင်း လဲပြီး capacity အများစုကို ထိန်းထားတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "မှန်တယ် — အချိန်တိုင်းမှာ container အများစုက user ကို ဆက်ဝန်ဆောင်နေပြီး အသစ်ပျက်ရင် rolling က ရပ်သွားနိုင်တယ်။ ဒီ case မှာ traffic ရှိနေပြီး container ၄ လုံးပဲ ရှိတာ က အဆုံးအဖြတ်ပဲ။",
+      "မြန်ပေမယ့် restart ကြားမှာ ဝန်ဆောင်မယ့်သူ မရှိလို့ downtime ဖြစ်သွားတယ်။ user မရှိတဲ့ lab မှာတော့ တစ်ပြိုင်တည်း restart က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က traffic ရှိနေပြီး container ၄ လုံးပဲ ရှိတာ ဖြစ်နေတယ်။",
+      "အဆင့်နည်းသွားပေမယ့် capacity က ထက်ဝက်ကျသွားလို့ traffic ရှိနေချိန်မှာ နှေးသွားနိုင်တယ်။ capacity အပို အများကြီးရှိတဲ့နေရာမှာတော့ batch လဲတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ traffic ရှိနေပြီး container ၄ လုံးပဲ ရှိတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "အန္တရာယ် လျော့သလို ရှိပေမယ့် version နှစ်မျိုး ကြာကြာ ရောနေပြီး deploy ပြီးမြောက်မှု မရှင်းဘူး။ canary လို metric နဲ့ စောင့်ကြည့်တဲ့နေရာမှာတော့ တစ်လုံးတည်း အရင်တင်တာ အသုံးဝင်တယ်။ ဒီ case မှာ traffic ရှိနေပြီး container ၄ လုံးပဲ ရှိတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Container တစ်လုံးချင်း အစားထိုးပြီး health check အောင်မှ နောက်တစ်လုံး ဆက်လုပ်မယ်",
+      "Container ၄ လုံးလုံးကို တစ်ပြိုင်တည်း restart လုပ်ပြီး version အသစ်ကို မြန်မြန် တင်မယ်",
+      "Container အဟောင်း ၂ လုံးကို အရင် ရပ်ပြီး အသစ် ၂ လုံး တက်လာမှ ကျန်တာကို လဲမယ်",
+      "Version အသစ်ကို container တစ်လုံးမှာ တင်ပြီး ကျန်တဲ့ ၃ လုံးကို နောက်နေ့မှ လဲမယ်"
+     ],
+     "question": "App container ၄ လုံးရှိပြီး traffic က ပုံမှန်အတိုင်း ရှိနေတယ်။ Version အသစ်ကို downtime မရှိဘဲ တင်ချင်ပေမယ့် capacity လည်း အများကြီး မကျစေချင်ဘူး။ Rolling update ကို ဘယ်လို လုပ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "nginx config မှန်လား စစ်တဲ့ command",
-      "expected": "sudo nginx -t",
-      "hint": "reload မလုပ်ခင် အမြဲ"
+     "answer": 2,
+     "explain": "Version နှစ်မျိုး ရောနေချိန်မှာ backward compatibility က မရှိမဖြစ် ဖြစ်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "schema သန့်သွားပေမယ့် အဟောင်း container တွေက column ကို ရှာမတွေ့ဘဲ error ဖြစ်သွားမယ်။ version အဟောင်း လုံးဝ မရှိတော့တဲ့နေရာမှာတော့ column ဖျက်တာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က container နှစ်မျိုးက database တစ်ခုတည်းကို မျှသုံးနေတာ ဖြစ်နေတယ်။",
+      "အဟောင်းက traffic မရတော့ရင် rolling ရဲ့ အဓိပ္ပာယ် ပျောက်ပြီး အသစ်ပျက်ရင် ပြန်လှည့်စရာ မရှိဘူး။ blue-green switch မှာတော့ traffic အားလုံးကို တစ်ချက်တည်း လွှဲတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ container နှစ်မျိုးက database တစ်ခုတည်းကို မျှသုံးနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — rolling ကြားမှာ ဘယ် container က request ရရင် ရရ data ကို မှန်မှန် ဖတ်ရေးနိုင်တယ်။ ဒီ case ရဲ့ constraint က container နှစ်မျိုးက database တစ်ခုတည်းကို မျှသုံးနေတာ ဖြစ်နေတယ်။",
+      "data မပျက်အောင် ကာကွယ်နိုင်ပေမယ့် user တွေ ရေးလို့မရတဲ့ downtime ပုံစံ ဖြစ်သွားတယ်။ အန္တရာယ်များတဲ့ migration ကို maintenance window မှာ လုပ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ container နှစ်မျိုးက database တစ်ခုတည်းကို မျှသုံးနေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "Version အသစ်က column အဟောင်းကို ချက်ချင်း ဖျက်ပြီး data ပုံစံကို သန့်စေရမယ်",
+      "Request တိုင်းကို version အသစ်ဆီပဲ ပို့ပြီး အဟောင်းကို database ကနေ ခွဲထားရမယ်",
+      "Code နဲ့ schema က version နှစ်မျိုးလုံးနဲ့ အလုပ်လုပ်နိုင်တဲ့ backward compatible ဖြစ်ရမယ်",
+      "Database ကို deploy ပြီးတဲ့အထိ read-only လုပ်ထားပြီး ရေးတာကို ရပ်ထားရမယ်"
+     ],
+     "question": "Rolling update လုပ်နေတုန်း version အဟောင်းနဲ့ အသစ်က database တစ်ခုတည်းကို မျှသုံးနေရတယ်။ Version အသစ်က column အဟောင်းကို မဖတ်တော့ဘူး။ Deploy မစခင် ဘာကို အာမခံရမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "nginx ကို connection မပြတ်ဘဲ config အသစ် ဖတ်ခိုင်းတဲ့ command",
-      "expected": "sudo systemctl reload nginx",
-      "hint": "restart မဟုတ်ဘူး"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Access log မှာ 500 error အရေအတွက် ရေတွက်တဲ့ command",
-      "expected": "grep -c \" 500 \" /var/log/nginx/access.log",
-      "hint": "grep -c"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Container resource သုံးစွဲမှု တစ်ချက် ကြည့်တဲ့ command",
-      "expected": "docker stats --no-stream",
-      "hint": "--no-stream ပါရမယ်"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Blue container (v1) ကို port 8081 နဲ့ စတဲ့ command",
-      "expected": "docker run -d --name blue -p 8081:80 myapp:v1",
-      "hint": "blue = 8081"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Access log ကို live ကြည့်တဲ့ command",
-      "expected": "tail -f /var/log/nginx/access.log",
-      "hint": "tail -f"
+     "answer": 1,
+     "explain": "Health check က container အဆင်သင့်ဖြစ်မှ traffic ပေးဖို့ ဆုံးဖြတ်တယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "restart မြန်လာပေမယ့် အဆင်မသင့်သေးတဲ့ container ကို traffic ပို့တဲ့ ပြဿနာက ဆက်ရှိနေမယ်။ container ချိတ်မိနေတာ hang ဖြစ်တဲ့နေရာမှာတော့ liveness က အသုံးဝင်တယ်။ ဒီ case မှာတော့ process တက်ပေမယ့် database နဲ့ cache မပြင်ရသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — process တက်တာနဲ့ request လက်ခံနိုင်တာက မတူလို့ အဆင်သင့်ဖြစ်မှ ဝန်ဆောင်စေတယ်။ ဒီ case မှာတော့ process တက်ပေမယ့် database နဲ့ cache မပြင်ရသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "အချိန်စောင့်တာက ကူညီနိုင်ပေမယ့် database က ပိုကြာသွားရင် error ဆက်ဖြစ်ပြီး မြန်ရင်လည်း အချိန်ကုန်တယ်။ startup အချိန် ခန့်မှန်းလို့ရတဲ့ lab မှာတော့ delay က အသုံးဝင်နိုင်တယ်။ ဒီ case မှာ process တက်ပေမယ့် database နဲ့ cache မပြင်ရသေးတာ က အဆုံးအဖြတ်ပဲ။",
+      "request တချို့ နောက်ကျပြီး အောင်နိုင်ပေမယ့် အဆင်မသင့်တဲ့ container ကို ပို့နေတာ မပြောင်းဘူး။ နှေးတဲ့ downstream ကို စောင့်ရတဲ့နေရာမှာတော့ timeout ညှိတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က process တက်ပေမယ့် database နဲ့ cache မပြင်ရသေးတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Container ကို ပိုမြန်မြန် restart လုပ်တဲ့ liveness စစ်ဆေးမှု လိုတယ်",
+      "Readiness probe အောင်မှ traffic ပို့တဲ့ စစ်ဆေးမှု လိုတယ်",
+      "Container အသစ်ကို traffic မပို့ခင် သတ်မှတ်ချိန် အမြဲ စောင့်တဲ့ delay လိုတယ်",
+      "Load balancer timeout ကို တိုးပြီး request တွေကို ပိုကြာကြာ စောင့်ခိုင်းရမယ်"
+     ],
+     "question": "Container အသစ်က process စတက်လာပေမယ့် database connection နဲ့ cache က အဆင်မသင့်သေးဘူး။ Load balancer က traffic တန်းပို့လိုက်လို့ ပထမ request တွေ error ဖြစ်ကုန်တယ်။ ဘာလိုနေတာလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — VPN service မှာ server တစ်လုံးတည်း ရှိရင် rolling လုပ်လို့ မရဘူး၊ restart လုပ်တိုင်း user ပြတ်တယ်။ Server နှစ်လုံး ရှိလာမှ တစ်လုံးချင်း update လုပ်ပြီး user မပြတ်အောင် လုပ်လို့ရတယ်။ Strategy ရွေးတာက architecture ပေါ် မူတည်တယ် — **server တစ်လုံးတည်းဆိုရင် blue-green ပုံစံ (container နှစ်ခု port မတူဘဲ) က ပိုသင့်တော်တယ်** (Module 2 နဲ့ lab)။",
+   "theory": [
+    "**Deployment strategy ဆိုတာ** version အသစ်ကို user မထိခိုက်ဘဲ ဘယ်လို တင်မလဲ ဆိုတဲ့ နည်းလမ်းပဲ။ အရိုးရှင်းဆုံး (အဟောင်းရပ်၊ အသစ်စ) က downtime ရှိတယ် — အဲဒီကြားမှာ site က ပျက်နေတယ်။ ဒီအပတ်မှာ strategy သုံးမျိုး သင်မယ် — rolling၊ blue-green၊ canary။ တစ်ခုချင်းစီမှာ အားသာချက်/အားနည်းချက် ရှိပြီး အခြေအနေအလိုက် ရွေးရတယ်။",
+    "**Rolling update** ဆိုတာ server/container အများကြီး ရှိတဲ့အခါ တစ်လုံးချင်း အစားထိုးတာပဲ။ ဥပမာ app container ၄ လုံး ရှိရင် — တစ်လုံးကို ရပ်၊ version အသစ်နဲ့ ပြန်စ၊ health check အောင်မှ နောက်တစ်လုံး ဆက်လုပ်။ ဒီလိုနဲ့ အချိန်တိုင်းမှာ container အနည်းဆုံး ၃ လုံးက user ကို ဆက်ပြီး ဝန်ဆောင်နေတယ်၊ downtime မရှိဘူး။ Kubernetes Deployment ရဲ့ default strategy က ဒါပဲ (Week 34 မှာ လက်တွေ့ မြင်မယ်)။",
+    "**Capacity လျော့တဲ့ အချိန် သတိထား** — rolling လုပ်နေတုန်း container တစ်လုံး လျော့နေတယ်။ Traffic အပြည့် ရှိနေချိန်မှာ လုပ်ရင် ကျန်တဲ့ container တွေက ဝန်ပိုထမ်းရပြီး နှေးသွားနိုင်တယ်။ ဒါကြောင့် deploy ကို traffic နည်းတဲ့ အချိန် ရွေးတာ၊ ဒါမှမဟုတ် container အပို တစ်လုံး အရင် တင်ပြီး ပြီးမှ အဟောင်းတွေ ဖျက်တာ (surge) လုပ်ကြတယ်။ **Max unavailable** (တစ်ချိန်တည်း ဘယ်နှစ်လုံး ရပ်လို့ရလဲ) နဲ့ **max surge** (အပို ဘယ်နှစ်လုံး တင်လို့ရလဲ) ဆိုတဲ့ setting နှစ်ခုက ဒါကို ထိန်းတယ်။",
+    "**Health check က rolling ရဲ့ အသက်ပဲ။** Container အသစ် တက်လာတာနဲ့ တန်းပြီး traffic မပို့ရ — app က အဆင်သင့် ဖြစ်ပြီလား (database ချိတ်ပြီးပြီလား၊ cache ပူပြီးပြီလား) health endpoint ကို စစ်ပြီးမှ ပို့ရတယ်။ Health check မရှိရင် အသစ်က မအဆင်သင့်သေးဘဲ request တွေ ရပြီး error ပြန်တယ်။ Version အသစ်က health check fail ရင် rolling က ရပ်သွားရမယ် — ကျန်တဲ့ container အဟောင်းတွေက ဆက်ပြီး ဝန်ဆောင်နေလို့ user မထိခိုက်ဘူး။",
+    "**Rolling ရဲ့ အားနည်းချက်** — deploy လုပ်နေတုန်း version အဟောင်းနဲ့ အသစ် နှစ်မျိုး တစ်ပြိုင်တည်း run နေတယ်။ ဒါကြောင့် code နဲ့ database က **backward compatible** ဖြစ်ရမယ် (Week 30 migration သင်ခန်းစာ)။ နောက်တစ်ခုက rollback က ချက်ချင်း မဟုတ်ဘူး — တစ်လုံးချင်း ပြန်လှည့်ရလို့ အချိန် ကြာတယ်။ ဒီနှစ်ချက်က blue-green/canary ကို ရွေးရတဲ့ အကြောင်းတွေ ဖြစ်လာတယ်။"
+   ],
+   "title": "Module 1 — Rolling Updates: One at a Time"
+  },
+  {
+   "commands": [
     {
-      "id": "rolling-known",
-      "label": "Rolling update နဲ့ capacity/health check သတိထားရတာ ရှင်းပြတတ်ပြီ"
+     "cmd": "upstream app_backend {\n    server 127.0.0.1:8081;\n}",
+     "explain": "nginx upstream — traffic ကို port 8081 (blue) ကို ပို့ထားတယ်။ ဒါက nginx config file ထဲ ရေးရတာ၊ terminal command မဟုတ်ဘူး။ Green (8082) ကို လွှဲချင်ရင် port နံပါတ် ပြောင်းပြီး reload လုပ်ရုံပဲ။ Common failure: config syntax မှားရင် nginx reload fail တယ် — reload မလုပ်ခင် `nginx -t` နဲ့ အမြဲ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "backend အုပ်စု နာမည်",
+       "text": "upstream app_backend"
+      },
+      {
+       "label": "traffic ပို့မယ့် container port",
+       "text": "server 127.0.0.1:8081"
+      }
+     ]
     },
     {
-      "id": "blue-green-known",
-      "label": "Blue-green နဲ့ rollback မြန်တာ၊ blue ကို ဆက်ထားရတာ သိပြီ"
+     "cmd": "sudo nginx -t",
+     "explain": "nginx config မှန်လား စစ်တယ် — reload မလုပ်ခင် အမြဲ ဒါအရင်။ Expected: `syntax is ok` နဲ့ `test is successful`။ Common failure: error ပြရင် ဘယ် file ဘယ် line လဲ ပြောပြတယ် — ပြင်ပြီးမှ reload လုပ်ပါ၊ မပြင်ဘဲ reload ရင် nginx က အဟောင်း config နဲ့ ဆက်ရှိတာ ကံကောင်းတာ။",
+     "parts": [
+      {
+       "label": "config test လုပ်",
+       "text": "nginx -t"
+      }
+     ]
     },
     {
-      "id": "canary-known",
-      "label": "Canary အဆင့်ဆင့် တိုးတာနဲ့ metric ကြည့်ပြီး ဆုံးဖြတ်တာ သိပြီ"
+     "cmd": "sudo systemctl reload nginx",
+     "explain": "nginx ကို connection မပြတ်ဘဲ config အသစ် ဖတ်ခိုင်းတယ် — traffic က green ကို လွှဲသွားပြီ။ Expected: error မရှိ၊ `curl localhost` က version အသစ် အဖြေ ပြန်တယ်။ Common failure: `restart` သုံးရင် connection ခဏ ပြတ်တယ် — traffic လွှဲဖို့က `reload` ပဲ သုံးပါ။",
+     "parts": [
+      {
+       "label": "မရပ်ဘဲ config အသစ် ဖတ်",
+       "text": "systemctl reload"
+      }
+     ]
     },
     {
-      "id": "strategy-choose",
-      "label": "အခြေအနေအလိုက် strategy ရွေးတတ်ပြီ (user/server/metric ကြည့်ပြီး)"
-    },
-    {
-      "id": "db-expand-contract",
-      "label": "Database expand-contract ပုံစံ နားလည်ပြီ"
-    },
-    {
-      "id": "lab-blue-green",
-      "label": "Lab မှာ blue-green deploy လက်တွေ့ လုပ်ပြီးပြီ"
-    },
-    {
-      "id": "lab-rollback",
-      "label": "Traffic ပြန်လွှဲပြီး rollback လေ့ကျင့်ပြီးပြီ (စက္ကန့်ပိုင်း ကြာတာ မြင်ဖူးပြီ)"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Deploy မှတ်တမ်းနဲ့ lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "curl -s http://localhost/version",
+     "explain": "လက်ရှိ ဘယ် version က traffic ရနေလဲ စစ်တယ်။ Expected: `v2` (green) ဒါမှမဟုတ် rollback ပြီးရင် `v1` (blue)။ Common failure: version endpoint မရှိရင် app က ဘယ် version လဲ သိဖို့ ခက်တယ် — app တိုင်းမှာ /version ဒါမှမဟုတ် /health မှာ version ထည့်ထားတာ အလေ့အကျင့်ကောင်းပဲ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s"
+      },
+      {
+       "label": "version ပြတဲ့ endpoint",
+       "text": "/version"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-blue-green",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: user သန်းချီရှိတဲ့ site မှာ ကြီးမားတဲ့ update တင်ရမယ်။ ဘယ် strategy ရွေးပြီး ဘာကြောင့်လဲ။",
-      "guide": "User အရေအတွက်နဲ့ ပြောင်းလဲမှု အန္တရာယ် စဉ်းစားပါ။ Canary ဆိုရင် ဘယ်နှရာခိုင်နှုန်းက စ၊ ဘာ metric ကြည့်၊ ဘယ်အချိန် ရပ်မလဲ စဉ်းစားပါ။ Metric မရှိရင် ဘာဖြစ်မလဲ၊ database ပြောင်းလဲမှု ပါရင် ဘယ်လို ကိုင်တွယ်မလဲ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Blue-green က version မရောဘဲ rollback အမြန်ဆုံး ပေးတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "server တစ်လုံးတည်းမှာ အစားထိုးနေချိန် ဝန်ဆောင်မယ့်သူ မရှိလို့ downtime ဖြစ်နိုင်တယ်။ container အများကြီးရှိတဲ့နေရာမှာတော့ rolling က အသုံးဝင်တယ်။ ဒီ case မှာ server တစ်လုံးတည်းမှာ version မရောဖို့နဲ့ မြန်မြန် ပြန်လှည့်ဖို့ လိုတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "အမှားကို သေးသေးနဲ့ ဖမ်းနိုင်ပေမယ့် version နှစ်မျိုး ရောနေပြီး exam နီးချိန်မှာ အချိန်လည်း ပိုကြာတယ်။ user များပြီး metric ကောင်းတဲ့နေရာမှာတော့ canary က အသုံးဝင်တယ်။ ဒီ case မှာ server တစ်လုံးတည်းမှာ version မရောဖို့နဲ့ မြန်မြန် ပြန်လှည့်ဖို့ လိုတာ က အဆုံးအဖြတ်ပဲ။",
+      "DNS cache ကြောင့် user တချို့က အဟောင်းကို ဆက်မြင်နေပြီး rollback လည်း နှေးတယ်။ server ပြောင်းရွှေ့တဲ့နေရာမှာတော့ DNS ပြောင်းတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က server တစ်လုံးတည်းမှာ version မရောဖို့နဲ့ မြန်မြန် ပြန်လှည့်ဖို့ လိုတာ ဖြစ်နေတယ်။",
+      "မှန်တယ် — user တွေက version တစ်ခုတည်းကိုပဲ မြင်ရပြီး blue ကို ပြန်လွှဲရုံနဲ့ rollback မြန်မြန် ရတယ်။ ဒီ case မှာ server တစ်လုံးတည်းမှာ version မရောဖို့နဲ့ မြန်မြန် ပြန်လှည့်ဖို့ လိုတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Container တစ်လုံးတည်းကို rolling ပုံစံနဲ့ အစားထိုးပြီး downtime ကို လျှော့ချမယ်",
+      "User 5% ကို အသစ်ပေးပြီး metric ကြည့်ကာ တဖြည်းဖြည်း တိုးသွားမယ်",
+      "DNS record ကို server အသစ်ဆီ ပြောင်းပြီး traffic ကို တဖြည်းဖြည်း ရွှေ့မယ်",
+      "Green container ကို ဘေးမှာ ဆောက်၊ စမ်းပြီး nginx upstream ကို တစ်ချက်တည်း လွှဲမယ်"
+     ],
+     "question": "ကျောင်း website ကို exam နီးချိန်မှာ ကြီးမားတဲ့ update တင်ရမယ်။ Server တစ်လုံးပဲ ရှိပြီး version နှစ်မျိုး ရောနေလို့ မရဘူး၊ ပြဿနာရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်လှည့်ချင်တယ်။ ဘယ် strategy ရွေးမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: deploy လုပ်နေတုန်း version အဟောင်းနဲ့ အသစ် နှစ်မျိုး run နေပြီး user တစ်ယောက်က page ဖွင့်တိုင်း version ပြောင်းနေတယ်။ ဘယ် strategy တွေမှာ ဒါဖြစ်နိုင်ပြီး ဘယ်လို ကာကွယ်မလဲ?",
-      "guide": "Rolling/canary မှာ version ရောနေတာ စဉ်းစားပါ။ Session stickiness ဆိုတာ ဘာလဲ၊ blue-green မှာ ဒီပြဿနာ ရှိလား စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Blue ကို ခဏ ဆက်ထားတာက blue-green rollback ကို မြန်စေတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "RAM လွတ်သွားပေမယ့် ပြဿနာပေါ်ရင် အဟောင်းကို ပြန်ဆောက်ရပြီး rollback က နှေးသွားမယ်။ lab မှာ သန့်ရှင်းရေး လုပ်တဲ့နေရာမှာတော့ ချက်ချင်း ဖျက်တာ အသုံးဝင်တယ်။ ဒီ case မှာ green က အခုမှ တက်လာပြီး ပြဿနာ ပေါ်လာနိုင်သေးတာ က အဆုံးအဖြတ်ပဲ။",
+      "နှိုင်းယှဉ်လို့ရပေမယ့် version နှစ်မျိုး ရောသွားပြီး blue-green ရဲ့ အားသာချက် ပျောက်သွားတယ်။ canary စမ်းသပ်မှုမှာတော့ traffic ခွဲတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က green က အခုမှ တက်လာပြီး ပြဿနာ ပေါ်လာနိုင်သေးတာ ဖြစ်နေတယ်။",
+      "image ရှိပေမယ့် container ပြန်စပြီး health စစ်ရတဲ့ အချိန်က traffic လွှဲရုံထက် ပိုကြာတယ်။ ကြာကြာ သိမ်းထားဖို့ archive လုပ်တဲ့နေရာမှာတော့ image သိမ်းတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ green က အခုမှ တက်လာပြီး ပြဿနာ ပေါ်လာနိုင်သေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — ပြဿနာ ပေါ်လာရင် traffic ကို blue ကို ပြန်လွှဲရုံနဲ့ စက္ကန့်ပိုင်းအတွင်း rollback ရတယ်။ ဒီ case မှာ green က အခုမှ တက်လာပြီး ပြဿနာ ပေါ်လာနိုင်သေးတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "Blue ကို ချက်ချင်း ဖျက်ပြီး RAM ကို green အတွက် အကုန် ပေးမယ်",
+      "Blue ကို traffic ထက်ဝက် ဆက်ပေးပြီး green နဲ့ တစ်ပြိုင်တည်း စမ်းနေမယ်",
+      "Blue image ကိုပဲ သိမ်းထားပြီး container ကို ဖျက်ကာ လိုရင် ပြန်စမယ်",
+      "Blue ကို သတ်မှတ်ချိန်တစ်ခုအထိ ဆက်ထားပြီး တည်ငြိမ်တာ သေချာမှ ဖျက်မယ်"
+     ],
+     "question": "Blue-green deploy အောင်မြင်ပြီး green က traffic အကုန် ရနေပြီ။ RAM က နည်းနေလို့ blue container ကို ချက်ချင်း ဖျက်ချင်တယ်။ ဒါပေမယ့် green မှာ တစ်နာရီအတွင်း ပြဿနာ ပေါ်လာနိုင်သေးတယ်။ ဘာလုပ်ရမလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: Friday ညနေ ၅ နာရီမှာ ကြီးမားတဲ့ deploy တင်ဖို့ အဖွဲ့က စီစဉ်ထားတယ်။ သဘောတူသင့်လား၊ ဘာတွေ မေးရမလဲ?",
-      "guide": "ပြဿနာ ဖြစ်ရင် ပြင်မယ့်သူ ရှိလား၊ rollback အဆင်သင့်လား၊ traffic အချိန် ဘယ်လိုလဲ စဉ်းစားပါ။ အရေးပေါ် fix ဆိုရင် အဖြေ ပြောင်းလား စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Traffic switch ကို ကိုယ်ထိန်းချုပ်နိုင်တဲ့ load balancer အလွှာမှာ လုပ်ရတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "TTL လျှော့တာက ကူညီပေမယ့် cache ကြောင့် user တချို့က အဟောင်းကို ဆက်မြင်နေနိုင်တယ်။ domain ကို server အသစ် ရွှေ့တဲ့နေရာမှာတော့ DNS က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က DNS cache က ၁ နာရီကြာပြီး rollback က စက္ကန့်ပိုင်း လိုနေတာ ဖြစ်နေတယ်။",
+      "မှန်တယ် — ကိုယ့်ထိန်းချုပ်မှုအောက်က လမ်းကြောင်းက ချက်ချင်း ပြောင်းပြီး connection တွေလည်း မပြတ်ဘူး။ ဒီ case ရဲ့ constraint က DNS cache က ၁ နာရီကြာပြီး rollback က စက္ကန့်ပိုင်း လိုနေတာ ဖြစ်နေတယ်။",
+      "config အသစ် ရသွားပေမယ့် restart က connection တွေ ပြတ်စေနိုင်ပြီး reload ထက် အန္တရာယ် များတယ်။ nginx binary ကိုယ်တိုင် update လုပ်တဲ့နေရာမှာတော့ restart က လိုအပ်တယ်။ ဒီ case မှာ DNS cache က ၁ နာရီကြာပြီး rollback က စက္ကန့်ပိုင်း လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "user တချို့ မြင်သွားနိုင်ပေမယ့် server ဘက် လမ်းကြောင်းက မပြောင်းသေးလို့ အားလုံးကို မရောက်ဘူး။ static asset cache ရှင်းတဲ့နေရာမှာတော့ refresh က အသုံးဝင်တယ်။ ဒီ case မှာ DNS cache က ၁ နာရီကြာပြီး rollback က စက္ကန့်ပိုင်း လိုနေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "DNS TTL ကို အရင် လျှော့ပြီး record ပြောင်းကာ cache ကုန်အောင် စောင့်မယ်",
+      "Nginx upstream ဒါမှမဟုတ် load balancer target ကို ပြောင်းပြီး reload လုပ်မယ်",
+      "Nginx ကို restart လုပ်ပြီး upstream အသစ်ကို အတင်းအကျပ် ဖတ်ခိုင်းမယ်",
+      "User တွေကို browser refresh လုပ်ခိုင်းပြီး version အသစ်ကို မြင်စေမယ်"
+     ],
+     "question": "Blue-green မှာ traffic လွှဲဖို့ DNS TTL က ၁ နာရီ ဖြစ်နေတယ်။ Rollback လုပ်ရင်လည်း စက္ကန့်ပိုင်းအတွင်း ပြန်ရောက်စေချင်တယ်။ ဘယ်နည်းလမ်း ရွေးမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — exam နီးနေတဲ့ ကျောင်း website ကို ကြီးမားတဲ့ update တင်ရမယ်။ Blue-green နဲ့ green ကို ဘေးမှာ ဆောက်ပြီး ဆရာတွေကို အရင် test လုပ်ခိုင်းတယ်၊ ကောင်းမှ traffic လွှဲတယ်။ ပြဿနာ တွေ့ရင် blue ကို စက္ကန့်ပိုင်းအတွင်း ပြန်လွှဲလို့ရတယ်။ Exam ရက်မှာ site ပျက်တဲ့ အန္တရာယ်ကို ဒီနည်းနဲ့ လျှော့ချတာပဲ။",
+   "theory": [
+    "**Blue-green deployment** ဆိုတာ environment နှစ်ခု ထားတာပဲ — blue က လက်ရှိ production (version အဟောင်း)၊ green က version အသစ် တင်ထားတဲ့ ဘေးက environment။ Green ကို အပြည့်အစုံ ဆောက်၊ test လုပ်၊ အဆင်သင့်ဖြစ်မှ traffic ကို blue ကနေ green ကို **တစ်ချက်တည်း လွှဲ**လိုက်တယ် (load balancer ဒါမှမဟုတ် nginx config ပြောင်းတာ)။ User တွေက အသစ်ကို ချက်ချင်း မြင်ရတယ်၊ ကြားထဲမှာ version နှစ်မျိုး ရောနေတာ မရှိဘူး။",
+    "**Rollback က အမြန်ဆုံးပဲ** — green မှာ ပြဿနာ တွေ့ရင် traffic ကို blue ကို ပြန်လွှဲလိုက်ရုံပဲ၊ စက္ကန့်ပိုင်းအတွင်း ပြီးတယ်။ Blue ကို deploy ပြီးပြီးချင်း မဖျက်ဘဲ အချိန်အနည်းငယ် (ဥပမာ ၁ နာရီ) ဆက်ထားရတယ် — ဒါမှ ပြန်လှည့်စရာ ရှိတယ်။ ဒါက blue-green ရဲ့ အကြီးဆုံး အားသာချက်ပဲ — **rollback က deploy လောက် မြန်တယ်။**",
+    "**အားနည်းချက် — ကုန်ကျစရိတ်နဲ့ database။** Environment နှစ်ခု တစ်ပြိုင်တည်း run ရလို့ server/RAM နှစ်ဆ လိုတယ်။ Lab မှာဆိုရင် container နှစ်ခုနဲ့ လေ့ကျင့်လို့ရတယ်၊ ဒါပေမယ့် production cloud မှာဆိုရင် VM နှစ်ဆ ကုန်ကျစရိတ် ရှိတယ် — deploy အချိန်တိုတိုအတွက်ပဲ ဆောက်ပြီး ပြီးရင် ဖျက်တာ လုပ်ကြတယ်။ Database က တစ်ခုတည်း မျှသုံးရတတ်လို့ schema ပြောင်းရင် blue နဲ့ green နှစ်ခုလုံး အလုပ်လုပ်ရမယ် — backward compatible စည်းကမ်း ဒီမှာလည်း အကျုံးဝင်တယ်။",
+    "**Traffic လွှဲတဲ့ နည်းလမ်းတွေ** — (1) nginx upstream config ပြောင်းပြီး reload လုပ် (connection မပြတ်ဘူး)၊ (2) load balancer target group ပြောင်း၊ (3) DNS record ပြောင်း (နှေးတယ် — DNS cache ကြောင့် မိနစ်ချီ ကြာတတ်လို့ blue-green အတွက် မကောင်းဘူး)။ Lab မှာတော့ nginx upstream ကို သုံးမယ် — Week 7-8 က nginx အခြေခံကို ပြန်သုံးတာပဲ။",
+    "**Blue-green ကို ဘယ်အချိန် ရွေးမလဲ** — rollback မြန်မြန် လိုတဲ့အခါ၊ version နှစ်မျိုး ရောနေလို့ မရတဲ့အခါ (ကြီးမားတဲ့ ပြောင်းလဲမှု)၊ deploy မလုပ်ခင် production နဲ့ တူတဲ့ environment မှာ အပြည့် test လုပ်ချင်တဲ့အခါ။ Server တစ်လုံးတည်း ရှိတဲ့ အသေးစား service အတွက်လည်း container နှစ်ခုနဲ့ လုပ်လို့ရလို့ သင့်တော်တယ်။"
+   ],
+   "title": "Module 2 — Blue-Green: Build Beside, Switch Traffic"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-31-study.pdf",
-      "title": "Week 31 Study PDF — Deployment Strategies (complete theory)"
+     "cmd": "split_clients \"${remote_addr}\" $app_version {\n    5%     canary;\n    *      stable;\n}",
+     "explain": "nginx မှာ traffic 5% ကို canary၊ ကျန်တာကို stable ပို့တဲ့ config (nginx config file ထဲ ရေးရတာ)။ User IP အပေါ် မူတည်ပြီး ခွဲလို့ user တစ်ယောက်က အမြဲ version တစ်ခုတည်းပဲ ရတယ်။ Common failure: percentage တွေ ပေါင်းရင် 100% ကျော်ရင် nginx -t fail တယ်။",
+     "parts": [
+      {
+       "label": "traffic ကို ရာခိုင်နှုန်း ခွဲ",
+       "text": "split_clients"
+      },
+      {
+       "label": "5% က version အသစ်",
+       "text": "5% canary"
+      },
+      {
+       "label": "ကျန်တာ အဟောင်း",
+       "text": "* stable"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 31 Notes (also readable in the Notes tab)"
+     "cmd": "for i in $(seq 1 20); do curl -s http://localhost/version; echo; done",
+     "explain": "Version endpoint ကို ၂၀ ကြိမ် တောင်းပြီး ဘယ် version တွေ ပြန်လာလဲ ကြည့်တယ် (lab မှာ)။ Expected: အများစုက v1၊ တစ်ခါတစ်လေ v2 (5% ဆိုရင် ၂၀ ကြိမ်မှာ ၁ ကြိမ်လောက်)။ Common failure: IP တစ်ခုတည်းက တောင်းနေရင် split_clients က IP အပေါ် မူတည်လို့ version တစ်ခုတည်းပဲ ပြန်လာနိုင်တယ် — အဲဒါက stickiness အလုပ်လုပ်နေတာ သက်သေပဲ။",
+     "parts": [
+      {
+       "label": "၂၀ ကြိမ် ထပ်လုပ်",
+       "text": "for i in $(seq 1 20)"
+      },
+      {
+       "label": "version စစ်",
+       "text": "curl -s .../version"
+      }
+     ]
+    },
+    {
+     "cmd": "tail -f /var/log/nginx/access.log",
+     "explain": "nginx access log ကို live ကြည့်တယ် — canary traffic မှာ error (500) တွေ ပါနေလား စောင့်ကြည့်တာ။ Expected: request ကြောင်းတွေ ဆက်တိုက် ပေါ်လာတယ်၊ Ctrl+C နဲ့ ရပ်။ Common failure: log file လမ်းကြောင်း မတူရင် `ls /var/log/nginx/` နဲ့ အရင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "file အဆုံးကို live ကြည့်",
+       "text": "tail -f"
+      },
+      {
+       "label": "request မှတ်တမ်း",
+       "text": "access.log"
+      }
+     ]
+    },
+    {
+     "cmd": "grep -c \" 500 \" /var/log/nginx/access.log",
+     "explain": "500 error ဘယ်နှစ်ကြိမ် ဖြစ်ခဲ့လဲ ရေတွက်တယ်။ Expected: နံပါတ်တစ်ခု — canary မစခင်က နံပါတ်နဲ့ နှိုင်းကြည့်ပါ။ Common failure: log က rotate ဖြစ်သွားရင် နံပါတ် နည်းနေနိုင်တယ် — အချိန်အပိုင်းအခြား တူတာချင်း နှိုင်းပါ။",
+     "parts": [
+      {
+       "label": "ကိုက်တဲ့ ကြောင်း အရေအတွက် ရေတွက်",
+       "text": "grep -c"
+      },
+      {
+       "label": "server error status",
+       "text": "\" 500 \""
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-canary",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Canary က အမှားကို user အနည်းငယ်နဲ့ အရင် စမ်းတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "rollback မြန်ပေမယ့် algorithm ပြဿနာက user အားလုံးကို တစ်ပြိုင်တည်း ထိခိုက်သွားမယ်။ version မရောဖို့ အရေးကြီးတဲ့နေရာမှာတော့ blue-green က အသုံးဝင်တယ်။ ဒီ case မှာတော့ user များပြီး metric ကောင်းကောင်း ရှိနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "downtime မရှိပေမယ့် metric ကြည့်ပြီး ရပ်ဖို့ အဆင့်ခွဲထားတာ မရှိလို့ အမှားက ပျံ့သွားနိုင်တယ်။ ပုံမှန် update မှာတော့ rolling က အသုံးဝင်တယ်။ ဒီ case မှာ user များပြီး metric ကောင်းကောင်း ရှိနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — အမှားကို user အနည်းငယ်မှာပဲ ဖမ်းနိုင်ပြီး metric ကောင်းမှ နောက်အဆင့် တက်တယ်။ ဒီ case မှာတော့ user များပြီး metric ကောင်းကောင်း ရှိနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "deploy နဲ့ release ကို ခွဲနိုင်ပေမယ့် အားလုံးအတွက် တစ်ပြိုင်တည်း ဖွင့်ရင် အမှားက အကုန်လုံးကို ထိခိုက်တယ်။ canary နဲ့ တွဲပြီး ရာခိုင်နှုန်း ခွဲဖွင့်တဲ့နေရာမှာတော့ feature flag က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က user များပြီး metric ကောင်းကောင်း ရှိနေတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Blue-green နဲ့ user အားလုံးကို တစ်ချက်တည်း version အသစ်ဆီ လွှဲမယ်",
+      "Rolling update နဲ့ container တစ်လုံးချင်း လဲပြီး deploy ကို ပြီးအောင် လုပ်မယ်",
+      "Canary 1% ကနေ စပြီး error နဲ့ latency ကို နှိုင်းကြည့်ကာ အဆင့်ဆင့် တိုးမယ်",
+      "Feature ကို code ထဲမှာ ပိတ်ထားပြီး deploy ပြီးမှ user အားလုံးအတွက် ဖွင့်မယ်"
+     ],
+     "question": "User သန်းချီရှိတဲ့ app မှာ feed algorithm အသစ် တင်ရမယ်။ Metric dashboard ကောင်းကောင်း ရှိပြီး အမှားရှိရင် user အနည်းဆုံးပဲ ထိခိုက်စေချင်တယ်။ ဘယ်လို deploy လုပ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Canary metric ပျက်ရင် ချက်ချင်း ရပ်ပြီး အဟောင်းကို ပြန်ပို့ရတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "မှန်တယ် — ထိခိုက်မှုက 5% မှာပဲ ရပ်သွားပြီး ကျန်တဲ့ user တွေက ပုံမှန် ဆက်သုံးနိုင်တယ်။ ဒီ case မှာ error က canary မှာပဲ တက်ပြီး အဟောင်းက ပုံမှန် ဖြစ်နေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "sample ပိုရပေမယ့် error တက်နေတာ ရှင်းနေပြီမို့ user ပိုများများကို ထိခိုက်စေတယ်။ metric က မသေချာသေးတဲ့နေရာမှာတော့ sample တိုးတာ အသုံးဝင်တယ်။ ဒီ case မှာ error က canary မှာပဲ တက်ပြီး အဟောင်းက ပုံမှန် ဖြစ်နေတာ က အဆုံးအဖြတ်ပဲ။",
+      "capacity ပြဿနာဆိုရင် ကူညီနိုင်ပေမယ့် version အသစ်ရဲ့ bug ဆိုရင် ပျက်နေတဲ့ version ကို ပိုပျံ့စေတယ်။ latency က ဝန်ကြောင့် တက်နေတဲ့နေရာမှာတော့ replica တိုးတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က error က canary မှာပဲ တက်ပြီး အဟောင်းက ပုံမှန် ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "စောင့်ကြည့်တာက data ပိုရပေမယ့် user 5% က ဆက်ထိခိုက်နေပြီး အဟောင်းက ကောင်းနေတာ သိပြီးသား ဖြစ်တယ်။ spike က ခဏတာလား မသေချာတဲ့နေရာမှာတော့ စောင့်ကြည့်တာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ error က canary မှာပဲ တက်ပြီး အဟောင်းက ပုံမှန် ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Canary ရပ်ပြီး traffic အကုန် အဟောင်းကို ပြန်ပို့မယ်",
+      "25% ကို ဆက်တက်ပြီး sample ပိုများလာမှ error က တကယ်လား ဆုံးဖြတ်မယ်",
+      "Canary container replica ကို တိုးပြီး error တွေကို ဝန်ခွဲဖို့ ကြိုးစားမယ်",
+      "Error rate ကို နောက်တစ်နာရီ စောင့်ကြည့်ပြီး သူ့အလိုလို ကျသွားမလား ကြည့်မယ်"
+     ],
+     "question": "Canary 5% မှာ error rate က 0.2% ကနေ 4% တက်လာပြီး version အဟောင်းကတော့ ပုံမှန်ပဲ ဖြစ်နေတယ်။ နောက်အဆင့် 25% ကို တက်ဖို့ စီစဉ်ထားတယ်။ ဘာလုပ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — user သန်းချီရှိတဲ့ social app က feed algorithm အသစ် တင်တယ်။ Canary 1% မှာ error rate ပုံမှန်ပေမယ့် response time က ၂ ဆ နှေးနေတာ တွေ့တယ်။ 100% တင်ခဲ့ရင် server တွေ ဝန်ပိပြီး site တစ်ခုလုံး နှေးသွားမှာ။ 1% မှာ ဖမ်းမိလို့ ပြင်ပြီး ပြန်စမ်းတယ်။ **အမှားကို သေးသေးလေးနဲ့ ဖမ်းတာက canary ရဲ့ တန်ဖိုးပဲ။**",
+   "theory": [
+    "**Canary deployment** ဆိုတာ version အသစ်ကို user အနည်းငယ် (ဥပမာ 5%) ကို အရင် ပေးပြီး metric ကြည့်ပြီးမှ တဖြည်းဖြည်း တိုးသွားတာပဲ — 5% → 25% → 50% → 100%။ နာမည်က ကျောက်မီးသွေး မိုင်းတွင်းမှာ canary ငှက်ကို အရင် ချပြီး အဆိပ်ငွေ့ ရှိလား စစ်တဲ့ အလေ့အကျင့်က လာတယ် — **အနည်းငယ်နဲ့ အရင် စမ်းပြီး အများကြီး မထိခိုက်အောင် ကာကွယ်တာ** ပဲ။",
+    "**Metric ကြည့်ပြီး ဆုံးဖြတ်ရတယ်** — canary အဆင့်တိုင်းမှာ error rate၊ response time (latency)၊ CPU/RAM ကို version အဟောင်းနဲ့ နှိုင်းကြည့်တယ်။ Error rate တက်လာရင် **ချက်ချင်း ရပ်ပြီး traffic အကုန် အဟောင်းကို ပြန်ပို့**တယ် — user 5% ပဲ ထိခိုက်ပြီး ကျန်တဲ့ 95% က မသိလိုက်ဘူး။ Week 32 observability က dashboard/alert တွေက ဒီနေရာမှာ အသုံးဝင်လာတယ် — metric မရှိရင် canary က မျက်စိမှိတ်ပြီး လုပ်တာ ဖြစ်သွားတယ်။",
+    "**Traffic ခွဲတဲ့ နည်းလမ်း** — nginx မှာ `split_clients` နဲ့ ရာခိုင်နှုန်း ခွဲလို့ရတယ်၊ load balancer မှာ weight ပေးလို့ရတယ်၊ Kubernetes မှာ replica အရေအတွက်နဲ့ ခွဲလို့ရတယ် (container ၁၀ လုံးမှာ ၁ လုံးက အသစ် ဆိုရင် 10%)။ အရေးကြီးတာ — **user တစ်ယောက်က အမြဲ version တစ်ခုတည်းကိုပဲ မြင်ရမယ်** (session stickiness)၊ မဟုတ်ရင် page တစ်ခု ဖွင့်တိုင်း version ပြောင်းနေပြီး ရှုပ်ကုန်မယ်။",
+    "**Canary ကို ဘယ်အချိန် ရွေးမလဲ** — user များတဲ့အခါ၊ ပြောင်းလဲမှု ကြီးပြီး အန္တရာယ် များတဲ့အခါ၊ metric ကောင်းကောင်း ရှိတဲ့အခါ။ User နည်းတဲ့ service အသေးမှာတော့ 5% ဆိုတာ user တစ်ယောက်တောင် မပြည့်လို့ metric က အဓိပ္ပာယ် မရှိဘူး — blue-green က ပိုသင့်တော်တယ်။ Canary က အချိန်လည်း ပိုကြာတယ် (အဆင့်တိုင်းမှာ စောင့်ကြည့်ရတယ်) — အရေးပေါ် security fix အတွက်တော့ မြန်တဲ့ နည်းလမ်း ရွေးရတယ်။",
+    "**Feature flag နဲ့ တွဲသုံးတာ** — feature flag ဆိုတာ code ထဲမှာ ခလုတ်တစ်ခု ထားပြီး feature အသစ်ကို deploy မလုပ်ဘဲ ဖွင့်/ပိတ် လုပ်လို့ရတာပဲ။ Canary နဲ့ တွဲရင် — code ကို အကုန်လုံးဆီ deploy လုပ်ထား၊ flag ကို user 5% အတွက် ဖွင့်၊ ပြဿနာရှိရင် flag ပိတ်လိုက်ရုံ (deploy ပြန်လုပ်စရာ မလို)။ ဒါက အမြန်ဆုံး rollback နည်းလမ်းတွေထဲက တစ်ခုပဲ။"
+   ],
+   "title": "Module 3 — Canary: A Few Users First"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker ps --format \"{{.Names}} {{.Image}} {{.Ports}}\"",
+     "explain": "Lab server မှာ container တွေ ဘယ် version၊ ဘယ် port နဲ့ run နေလဲ တစ်ချက်ကြည့်တယ်။ Expected: blue/green container နှစ်ခု port မတူဘဲ ပေါ်လာတယ်။ Common failure: container မပေါ်ရင် ရပ်နေတာ — `docker ps -a` နဲ့ ရပ်နေတာတွေပါ ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "container စာရင်း",
+       "text": "docker ps"
+      },
+      {
+       "label": "နာမည်/version/port ပဲ ပြ",
+       "text": "--format"
+      }
+     ]
+    },
+    {
+     "cmd": "echo \"$(date) deploy v2 blue-green OK\" >> ~/deploy-log.txt",
+     "explain": "Deploy မှတ်တမ်းကို file ထဲ ရေးထည့်တယ် — အချိန်၊ version၊ strategy၊ ရလဒ်။ Expected: file ထဲ ကြောင်းတစ်ကြောင်း တိုးလာတယ်။ Common failure: `>` တစ်ခုတည်း သုံးမိရင် မှတ်တမ်း အဟောင်း အကုန် ပျက်သွားမယ် — `>>` (append) သုံးပါ။",
+     "parts": [
+      {
+       "label": "လက်ရှိ အချိန်",
+       "text": "$(date)"
+      },
+      {
+       "label": "file အဆုံးမှာ ထပ်ထည့်",
+       "text": ">> ~/deploy-log.txt"
+      }
+     ]
+    },
+    {
+     "cmd": "cat ~/deploy-log.txt",
+     "explain": "Deploy မှတ်တမ်း အကုန် ပြန်ဖတ်တယ် — ပြဿနာ ဖြစ်ရင် နောက်ဆုံး ဘာပြောင်းခဲ့လဲ ဒီက ကြည့်တယ်။ Expected: deploy ကြောင်းတွေ အစဉ်လိုက်။ Common failure: file မရှိရင် မှတ်တမ်း မထားခဲ့တာ — ဒီနေ့က စပြီး ထားပါ။",
+     "parts": [
+      {
+       "label": "file အကြောင်းအရာ ပြ",
+       "text": "cat"
+      }
+     ]
+    },
+    {
+     "cmd": "docker stats --no-stream",
+     "explain": "Container တွေရဲ့ CPU/RAM သုံးစွဲမှုကို တစ်ချက် ကြည့်တယ် — canary/blue-green မှာ အသစ်က resource ပိုစားနေလား နှိုင်းဖို့။ Expected: container တစ်ခုချင်း CPU%/MEM ပေါ်လာတယ်။ Common failure: `--no-stream` မပါရင် live screen ဖြစ်နေမယ် — q ဒါမှမဟုတ် Ctrl+C နဲ့ ထွက်ပါ။",
+     "parts": [
+      {
+       "label": "resource သုံးစွဲမှု ပြ",
+       "text": "docker stats"
+      },
+      {
+       "label": "တစ်ချက်ပဲ ပြ",
+       "text": "--no-stream"
+      }
+     ]
+    }
+   ],
+   "id": "m4-choosing-strategy",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Strategy ကို user အရေအတွက်၊ server နဲ့ metric ရှိမရှိပေါ် မူတည်ပြီး ရွေးရတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "မှန်တယ် — server အပို မလိုဘဲ version မရောဘူး၊ ပြဿနာရှိရင် upstream ပြန်လွှဲရုံနဲ့ rollback ရတယ်။ ဒီ case မှာ server တစ်လုံး၊ user နည်းပြီး metric မရှိသေးတာ က အဆုံးအဖြတ်ပဲ။",
+      "user နည်းလို့ 5% က အဓိပ္ပာယ်ရှိတဲ့ sample မဖြစ်ဘဲ metric မရှိရင် အမှားကို မမြင်နိုင်ဘူး။ user များပြီး dashboard ရှိတဲ့နေရာမှာတော့ canary က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က server တစ်လုံး၊ user နည်းပြီး metric မရှိသေးတာ ဖြစ်နေတယ်။",
+      "container တစ်လုံးတည်းဆိုရင် အစားထိုးနေချိန် ဝန်ဆောင်မယ့်သူ မရှိလို့ user ပြတ်သွားမယ်။ container အများကြီးရှိတဲ့နေရာမှာတော့ rolling က အသုံးဝင်တယ်။ ဒီ case မှာတော့ server တစ်လုံး၊ user နည်းပြီး metric မရှိသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "စွမ်းရည် ပိုရပေမယ့် user ရာဂဏန်းအတွက် စီမံရတဲ့ ဝန်က အကျိုးထက် ကြီးသွားမယ်။ server နဲ့ app အများကြီး ဖြစ်လာတဲ့နေရာမှာတော့ Kubernetes က အသုံးဝင်တယ်။ ဒီ case မှာ server တစ်လုံး၊ user နည်းပြီး metric မရှိသေးတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Container နှစ်ခုနဲ့ blue-green လုပ်ပြီး nginx upstream ကို လွှဲမယ်",
+      "Canary 5% နဲ့ စပြီး metric မရှိဘဲ user တုံ့ပြန်မှုကို စောင့်ကြည့်မယ်",
+      "Rolling update လုပ်ပြီး container တစ်လုံးတည်းကို အစားထိုးမယ်",
+      "Kubernetes cluster အကြီးကြီး ဆောက်ပြီး deployment strategy အကုန် သုံးမယ်"
+     ],
+     "question": "VPN service မှာ server တစ်လုံး၊ user ရာဂဏန်းပဲ ရှိတယ်။ Metric dashboard မရှိသေးဘဲ update တိုင်း rollback မြန်မြန် လိုချင်တယ်။ ဘယ် strategy က အသင့်တော်ဆုံးလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Expand-contract မှာ contract အဆင့်က နောက်ဆုံး သီးခြား deploy ဖြစ်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "အလုပ်တစ်ခါတည်း ပြီးပေမယ့် အဲဒီအချိန်မှာ code အဟောင်းက အဟောင်းကို လိုနေသေးလို့ ပျက်သွားမယ်။ code အဟောင်း လုံးဝ မရှိတော့တဲ့နေရာမှာတော့ တစ်ခါတည်း ဖျက်တာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က code အဟောင်း မရှိတော့ပြီး backfill လည်း ပြီးပြီးသား ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "rollback လုံခြုံပေမယ့် မသုံးတော့တဲ့ column က ရှုပ်ထွေးမှုနဲ့ data အမှားကို စုလာစေတယ်။ audit အတွက် သမိုင်းကို ထားရတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ code အဟောင်း မရှိတော့ပြီး backfill လည်း ပြီးပြီးသား ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — expand-contract အဆင့်တွေ ပြီးပြီမို့ အဟောင်းကို ဖယ်တာက rollback လမ်းကို မပိတ်တော့ဘူး။ ဒီ case ရဲ့ constraint က code အဟောင်း မရှိတော့ပြီး backfill လည်း ပြီးပြီးသား ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "အမြန်ပြီးပေမယ့် data မရွှေ့ရသေးတဲ့ row တွေက အချက်အလက် ဆုံးရှုံးသွားနိုင်တယ်။ data အဟောင်း မလိုတော့တာ သေချာတဲ့နေရာမှာတော့ ချက်ချင်း ဖျက်တာ အသုံးဝင်တယ်။ ဒီ case မှာ code အဟောင်း မရှိတော့ပြီး backfill လည်း ပြီးပြီးသား ဖြစ်နေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "Column အသစ် ထည့်တဲ့ deploy တစ်ခုတည်းမှာပဲ အဟောင်းကို တစ်ခါတည်း ဖျက်ရမယ်",
+      "Column အဟောင်းကို ဘယ်တော့မှ မဖျက်ဘဲ schema ထဲမှာ အမြဲ ထားထားရမယ်",
+      "နောက် deploy မှာ ဖျက်ပြီး rollback ကိုက်မကိုက် စစ်မယ်",
+      "Code အသစ် တင်ပြီးတာနဲ့ backfill မစောင့်ဘဲ အဟောင်းကို ချက်ချင်း ဖျက်ရမယ်"
+     ],
+     "question": "Database မှာ column အသစ် ထည့်ပြီး code အသစ်က အဲဒါကို သုံးနေပြီ။ Version အဟောင်း လုံးဝ မရှိတော့ဘဲ data backfill လည်း ပြီးပြီ။ Column အဟောင်းကို ဘယ်အချိန် ဖျက်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — အဖွဲ့တစ်ခုက canary သုံးချင်ပေမယ့် metric dashboard မရှိဘူး။ Canary 5% တင်ပြီး \"ဘာမှ မဖြစ်ဘူးထင်တယ်\" ဆိုပြီး 100% တိုးလိုက်တယ် — တကယ်တော့ error rate တက်နေတာ မမြင်လိုက်ဘူး။ သင်ခန်းစာ — **metric မရှိရင် canary မလုပ်နဲ့၊ blue-green လုပ်ပြီး log ကို သေချာ ကြည့်ပါ။** Strategy က ကိုယ့်မှာ ရှိတဲ့ tool နဲ့ ကိုက်ရမယ်။",
+   "theory": [
+    "**Strategy သုံးမျိုး နှိုင်းယှဉ်** — Rolling: server အပို မလို၊ ဒါပေမယ့် version နှစ်မျိုး ရောနေပြီး rollback နှေးတယ်။ Blue-green: rollback အမြန်ဆုံး၊ version မရောဘူး၊ ဒါပေမယ့် environment နှစ်ဆ ကုန်ကျတယ်။ Canary: အမှားကို အနည်းဆုံးနဲ့ ဖမ်းတယ်၊ ဒါပေမယ့် metric လိုပြီး အချိန်ကြာတယ်။ **တစ်ခုက အမြဲ အကောင်းဆုံး မဟုတ်ဘူး** — user အရေအတွက်၊ server အရေအတွက်၊ ပြောင်းလဲမှု အန္တရာယ်၊ metric ရှိမရှိ ပေါ် မူတည်ပြီး ရွေးရတယ်။",
+    "**အခြေအနေအလိုက် ရွေးနည်း ဥပမာတွေ** — VPN server တစ်လုံး၊ user ရာဂဏန်း: blue-green (container နှစ်ခု) — ရိုးရှင်းပြီး rollback မြန်တယ်။ Website၊ server ၄ လုံး၊ ပုံမှန် update: rolling — ကုန်ကျစရိတ် သက်သာတယ်။ User သန်းချီ၊ ကြီးမားတဲ့ feature အသစ်: canary — အမှား ဖမ်းဖို့ အရေးကြီးဆုံး။ Security အရေးပေါ် fix: အမြန်ဆုံး နည်းလမ်း (rolling/blue-green) — canary ရဲ့ စောင့်ကြည့်ချိန်က အန္တရာယ် ဖြစ်လာတယ်။",
+    "**Database ပြောင်းလဲမှုက strategy တိုင်းရဲ့ ခက်တဲ့ အပိုင်း။** Expand-contract ပုံစံကို သုံးပါ — (1) Expand: column/table အသစ် ထည့် (code အဟောင်း အလုပ်လုပ်သေးတယ်)၊ (2) Code အသစ် deploy လုပ် (အသစ်ကို သုံးတယ်)၊ (3) Contract: နောက် deploy မှာ column အဟောင်း ဖျက်။ ဒီလို အဆင့်ခွဲထားရင် ဘယ် strategy သုံးသုံး rollback လမ်း ပွင့်နေတယ်။ **Deploy တစ်ခုတည်းမှာ schema ကို အပြီးသတ် ပြောင်းပစ်တာက rollback ကို သတ်ပစ်တာပဲ။**",
+    "**Deploy အချိန် ရွေးတာ** — traffic နည်းတဲ့ အချိန်၊ အဖွဲ့က နိုးနေပြီး ပြင်နိုင်တဲ့ အချိန် ရွေးပါ။ Friday ညနေ deploy လုပ်ပြီး weekend မှာ ပြဿနာ ဖြစ်ရင် ပြင်မယ့်သူ မရှိဘူး။ ဒါက နည်းပညာ မဟုတ်ဘဲ **လုပ်ငန်းစဉ် ဆုံးဖြတ်ချက်** ပဲ — ကောင်းတဲ့ DevOps က ဒါကိုပါ စဉ်းစားတယ်။ အရေးပေါ် fix ကတော့ ခြွင်းချက်ပဲ။",
+    "**Deploy မှတ်တမ်း ထားပါ** — ဘယ်အချိန်၊ ဘယ် version၊ ဘယ် strategy၊ ရလဒ် ဘာလဲ ဆိုတာ မှတ်ထားပါ (linux-notes repo ထဲမှာ ရတယ်)။ ပြဿနာ ဖြစ်လာရင် \"နောက်ဆုံး ဘာပြောင်းခဲ့လဲ\" ဆိုတဲ့ မေးခွန်းက ပထမဆုံး မေးရမယ့် မေးခွန်းပဲ — မှတ်တမ်း ရှိရင် စက္ကန့်ပိုင်းအတွင်း ဖြေလို့ရတယ်။ Pipeline က ဒီမှတ်တမ်းကို အလိုအလျောက် ထုတ်ပေးတယ် (Week 30) — လက်နဲ့ deploy လုပ်ရင်တော့ ကိုယ်တိုင် မှတ်ရမယ်။"
+   ],
+   "title": "Module 4 — Choosing a Strategy and Database Changes"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker run -d --name blue -p 8081:80 myapp:v1 && curl -s http://localhost:8081/version",
+     "explain": "Blue (v1) ကို စပြီး version စစ်တယ်။ Expected: `v1` ပြန်လာတယ်။ Common failure: image မရှိရင် Week 29 နည်းနဲ့ အရင် build လုပ်ပါ — version စာသား မတူတဲ့ image နှစ်ခု လိုတယ်။",
+     "parts": [
+      {
+       "label": "blue container စ",
+       "text": "docker run -d --name blue"
+      },
+      {
+       "label": "v1 ဟုတ်လား စစ်",
+       "text": "curl -s .../version"
+      }
+     ]
+    },
+    {
+     "cmd": "docker run -d --name green -p 8082:80 myapp:v2 && curl -s http://localhost:8082/health",
+     "explain": "Green (v2) ကို ဘေးမှာ စပြီး health စစ်တယ် — blue က ဆက်ပြီး ဝန်ဆောင်နေတုန်း။ Expected: health `ok` ပြန်လာတယ်။ Common failure: RAM မလောက်ရင် container တက်မလာဘူး — `docker logs green` နဲ့ `free -h` စစ်ပါ။",
+     "parts": [
+      {
+       "label": "green ကို မတူတဲ့ port နဲ့ စ",
+       "text": "--name green -p 8082:80"
+      },
+      {
+       "label": "အဆင်သင့်လား စစ်",
+       "text": "/health"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo sed -i 's/8081/8082/' /etc/nginx/sites-available/app && sudo nginx -t && sudo systemctl reload nginx",
+     "explain": "nginx upstream ကို blue (8081) ကနေ green (8082) ကို လွှဲတယ် — config ပြောင်း၊ စစ်၊ reload။ Expected: nginx -t အောင်ပြီး `curl localhost/version` က v2 ပြန်တယ်။ Common failure: file လမ်းကြောင်း မတူရင် `ls /etc/nginx/sites-available/` နဲ့ စစ်ပါ။ sed က file ကို တိုက်ရိုက် ပြင်တာမို့ မလုပ်ခင် `cp` နဲ့ backup ယူထားပါ။",
+     "parts": [
+      {
+       "label": "port နံပါတ် အစားထိုး",
+       "text": "sed -i 's/8081/8082/'"
+      },
+      {
+       "label": "config စစ်",
+       "text": "nginx -t"
+      },
+      {
+       "label": "traffic လွှဲ",
+       "text": "systemctl reload nginx"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo sed -i 's/8082/8081/' /etc/nginx/sites-available/app && sudo nginx -t && sudo systemctl reload nginx && curl -s http://localhost/version",
+     "explain": "Rollback လေ့ကျင့်တာ — traffic ကို blue ကို ပြန်လွှဲပြီး v1 ပြန်လာတာ အတည်ပြုတယ်။ Expected: `v1` ပြန်လာတယ်၊ စက္ကန့်ပိုင်းပဲ ကြာတယ်။ Common failure: blue container ကို ဖျက်ပြီးသားဆိုရင် ပြန်လှည့်လို့ မရဘူး — blue ကို မဖျက်ခင် rollback လေ့ကျင့်ပါ။",
+     "parts": [
+      {
+       "label": "port ပြန်လှည့်",
+       "text": "s/8082/8081/"
+      },
+      {
+       "label": "v1 ပြန်လာလား စစ်",
+       "text": "curl .../version"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Traffic မလွှဲခင် user က blue ကိုပဲ ဆက်သုံးနေတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "port တက်လာရုံနဲ့ nginx upstream က မပြောင်းသေးလို့ user traffic က green ကို မရောက်ဘူး။ တိုက်ရိုက် port နဲ့ စမ်းတဲ့နေရာမှာတော့ green ကို မြင်ရတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ green ကို port သီးခြားနဲ့ စမ်းနေပြီး upstream မပြောင်းသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — green ကို ဘေးမှာ စမ်းနေရုံဖြစ်ပြီး traffic မလွှဲသေးသရွေ့ user က blue ကိုပဲ မြင်ရတယ်။ ဒီ case မှာတော့ green ကို port သီးခြားနဲ့ စမ်းနေပြီး upstream မပြောင်းသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "container နှစ်ခုရှိရုံနဲ့ load balancing မဖြစ်ဘဲ upstream က တစ်ခုတည်းကို ညွှန်းထားတယ်။ canary မှာ traffic ခွဲထားတဲ့နေရာမှာတော့ တစ်လှည့်စီ သုံးတာ အသုံးဝင်တယ်။ ဒီ case မှာ green ကို port သီးခြားနဲ့ စမ်းနေပြီး upstream မပြောင်းသေးတာ က အဆုံးအဖြတ်ပဲ။",
+      "blue-green ရဲ့ အချက်က blue က ဆက်ဝန်ဆောင်နေတာဖြစ်လို့ ရပ်ထားစရာ မလိုဘူး။ resource မလောက်လို့ တစ်ခုတည်း run ရတဲ့ lab မှာတော့ ရပ်ထားတာ အသုံးဝင်နိုင်တယ်။ ဒီ case ရဲ့ constraint က green ကို port သီးခြားနဲ့ စမ်းနေပြီး upstream မပြောင်းသေးတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Green v2 ကို အလိုအလျောက် သုံးနေတယ်၊ port အသစ် တက်လာလို့ ဖြစ်တယ်",
+      "Nginx upstream က ညွှန်းထားတဲ့ blue v1 ကိုပဲ ဆက်သုံးနေတယ်",
+      "Blue နဲ့ green ကို တစ်လှည့်စီ သုံးနေတယ်၊ container နှစ်ခု ရှိလို့ ဖြစ်တယ်",
+      "User တွေက ဘာမှ မသုံးနိုင်ဘူး၊ green စမ်းနေတုန်း blue က ရပ်ထားရလို့ ဖြစ်တယ်"
+     ],
+     "question": "Lab မှာ blue က port 8081 မှာ v1၊ green က port 8082 မှာ v2 run နေတယ်။ Green ကို တိုက်ရိုက် စမ်းနေတုန်း user တွေက ဘယ်ဟာကို သုံးနေလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Config စစ်ပြီးမှ reload လုပ်တာက connection မပြတ်တဲ့ လမ်းကြောင်း ပြောင်းနည်း ဖြစ်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "config အသစ် ရပေမယ့် restart က connection တွေ ပြတ်စေနိုင်ပြီး config မှားရင် nginx မတက်တော့ဘူး။ nginx binary update လုပ်တဲ့နေရာမှာတော့ restart က လိုအပ်တယ်။ ဒီ case မှာ upstream ပြောင်းပြီးပြီး connection မပြတ်ဖို့ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "reload က config မှားရင် fail ဖြစ်နိုင်ပြီး အစဉ်ပြောင်းပြန် ဖြစ်နေလို့ အန္တရာယ် များတယ်။ reload ပြီးမှ အခြေအနေ စစ်တဲ့နေရာမှာတော့ `nginx -t` က အသုံးဝင်တယ်။ ဒီ case မှာ upstream ပြောင်းပြီးပြီး connection မပြတ်ဖို့ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "container restart က user connection ကို ပြတ်စေပြီး nginx upstream config ကိုလည်း မပြောင်းပေးဘူး။ app process ချိတ်မိနေတဲ့နေရာမှာတော့ container restart က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က upstream ပြောင်းပြီးပြီး connection မပြတ်ဖို့ လိုနေတာ ဖြစ်နေတယ်။",
+      "မှန်တယ် — config မှန်တာ သေချာပြီးမှ reload က connection မပြတ်ဘဲ လမ်းကြောင်း အသစ်ကို သုံးစေတယ်။ ဒီ case မှာ upstream ပြောင်းပြီးပြီး connection မပြတ်ဖို့ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "`systemctl restart nginx` လုပ်ပြီး config အသစ်ကို အတင်း ဖတ်ခိုင်းမယ်",
+      "Reload အရင် လုပ်ပြီး error ရှိမှ `nginx -t` နဲ့ နောက်မှ စစ်မယ်",
+      "Container နှစ်ခုလုံးကို restart လုပ်ပြီး nginx က port အသစ်ကို ရှာတွေ့စေမယ်",
+      "`nginx -t` နဲ့ အရင် စစ်ပြီး `systemctl reload nginx` လုပ်မယ်"
+     ],
+     "question": "Lab မှာ nginx upstream port ကို 8081 ကနေ 8082 ကို ပြောင်းပြီးပြီ။ Connection မပြတ်ဘဲ config အသစ်ကို ဖတ်စေချင်ပြီး config မှားရင်လည်း မတင်စေချင်ဘူး။ ဘယ်အစဉ် သုံးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က ကိုယ့် VPN subscription page လို service အသေးအတွက် တကယ် သုံးလို့ရတဲ့ ပုံစံပဲ။ Container နှစ်ခုနဲ့ nginx reload ပဲ လိုတယ်၊ server အပို မလိုဘူး၊ user မပြတ်ဘဲ update တင်လို့ရပြီး ပြဿနာရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်လှည့်လို့ရတယ်။ ဒါပေမယ့် production မှာ လုပ်မယ်ဆိုရင် lab မှာ အရင် ကျွမ်းအောင် လေ့ကျင့်ပြီးမှ လုပ်ပါ။",
+   "theory": [
+    "ဒီ lab မှာ **blue-green deploy** ကို $1 lab VPS ပေါ်မှာ လက်တွေ့ လုပ်မယ် — container နှစ်ခု (blue v1 port 8081၊ green v2 port 8082) + nginx က traffic လွှဲပေးမယ်။ လိုအပ်တာ — lab server မှာ Docker နဲ့ nginx တင်ထားတာ (အရင်အပတ်တွေ)၊ version ပြတဲ့ app image နှစ်ခု။ **RAM သတိ** — lab VPS က RAM နည်းတယ်၊ app အသေးလေး (static page ပြတဲ့ nginx image လိုမျိုး) သုံးပါ။ Production မှာ မလုပ်ရ — lab မှာပဲ။",
+    "**Step 1 — Blue ကို စ။** `myapp:v1` container ကို port 8081 နဲ့ စပြီး nginx upstream ကို 8081 ကို ညွှန်းပါ။ `curl localhost/version` က v1 ပြန်တာ အတည်ပြုပါ။ ဒါက လက်ရှိ production အတုပဲ — user တွေ ဒီကို သုံးနေတယ် လို့ သဘောထားပါ။",
+    "**Step 2 — Green ကို ဘေးမှာ ဆောက်။** `myapp:v2` ကို port 8082 နဲ့ စပါ။ Blue က ဆက်ပြီး ဝန်ဆောင်နေတုန်း green ကို တိုက်ရိုက် စမ်းပါ — `curl localhost:8082/health` နဲ့ `/version` စစ်ပါ။ Green မကောင်းရင် ဒီနေရာမှာပဲ ရပ်ပြီး ပြင်ပါ — user က blue ကိုပဲ သုံးနေလို့ ဘာမှ မထိခိုက်ဘူး။ **ဒါက blue-green ရဲ့ အလှပဲ — အသစ်ကို user မမြင်ခင် အပြည့် စမ်းလို့ရတယ်။**",
+    "**Step 3 — Traffic လွှဲ။** nginx upstream port ကို 8081 ကနေ 8082 ကို ပြောင်း၊ `nginx -t` စစ်၊ `systemctl reload nginx` လုပ်ပါ။ `curl localhost/version` က v2 ပြန်လာရမယ်။ ပြီးရင် **rollback လေ့ကျင့်ပါ** — upstream ကို 8081 ပြန်ပြောင်း၊ reload လုပ်၊ v1 ပြန်လာတာ အတည်ပြုပါ။ ဒီ ပြန်လှည့်တာက စက္ကန့်ပိုင်းပဲ ကြာတာ ကိုယ်တိုင် မြင်ရမယ်။",
+    "**Step 4 — သန့်ရှင်းရေးနဲ့ မှတ်တမ်း။** Green ကို အတည်ပြုပြီးရင် blue container ကို ရပ်ပြီး ဖျက်ပါ (တကယ့် production မှာတော့ အချိန်အနည်းငယ် ဆက်ထားရတယ် ဆိုတာ မှတ်ထားပါ)။ Deploy မှတ်တမ်းကို deploy-log.txt ထဲ ရေးပြီး linux-notes repo ထဲ commit လုပ်ပါ — ဘယ် strategy ကို ဘာကြောင့် ရွေးလဲ၊ rollback ဘယ်လောက် ကြာလဲ ကိုယ့်စကားနဲ့ ရေးပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: Blue-Green on the Lab Server"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-31-study.pdf",
+   "title": "Week 31 Study PDF — Deployment Strategies (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 31 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "curl -s http://localhost/version",
+   "hint": "/version",
+   "id": "tp1",
+   "prompt": "Version endpoint ကို စစ်တဲ့ command"
+  },
+  {
+   "expected": "sudo nginx -t",
+   "hint": "reload မလုပ်ခင် အမြဲ",
+   "id": "tp2",
+   "prompt": "nginx config မှန်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "sudo systemctl reload nginx",
+   "hint": "restart မဟုတ်ဘူး",
+   "id": "tp3",
+   "prompt": "nginx ကို connection မပြတ်ဘဲ config အသစ် ဖတ်ခိုင်းတဲ့ command"
+  },
+  {
+   "expected": "grep -c \" 500 \" /var/log/nginx/access.log",
+   "hint": "grep -c",
+   "id": "tp4",
+   "prompt": "Access log မှာ 500 error အရေအတွက် ရေတွက်တဲ့ command"
+  },
+  {
+   "expected": "docker stats --no-stream",
+   "hint": "--no-stream ပါရမယ်",
+   "id": "tp5",
+   "prompt": "Container resource သုံးစွဲမှု တစ်ချက် ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "docker run -d --name blue -p 8081:80 myapp:v1",
+   "hint": "blue = 8081",
+   "id": "tp6",
+   "prompt": "Blue container (v1) ကို port 8081 နဲ့ စတဲ့ command"
+  },
+  {
+   "expected": "tail -f /var/log/nginx/access.log",
+   "hint": "tail -f",
+   "id": "tp7",
+   "prompt": "Access log ကို live ကြည့်တဲ့ command"
+  }
+ ],
+ "title": "Deployment Strategies",
+ "week": 31
 }

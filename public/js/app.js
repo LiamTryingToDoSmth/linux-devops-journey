@@ -70,10 +70,12 @@
     for (const item of content.checklist || []) {
       total++; if (Store.get(`check:week${pad(n)}:${item.id}`)) done++;
     }
+    const quizStale = content.quizVersion &&
+      Store.get(`quiz:week${pad(n)}:ver`) !== content.quizVersion;
     for (const mod of content.modules || []) {
       for (const q of mod.quiz || []) {
         total++;
-        if (Store.get(`quiz:week${pad(n)}:${q.id}`) === q.answer) done++;
+        if (!quizStale && Store.get(`quiz:week${pad(n)}:${q.id}`) === q.answer) done++;
       }
     }
     for (const t of content.terminalPractice || []) {
@@ -201,7 +203,7 @@
     const chosen = Store.get(`quiz:week${pad(n)}:${q.id}`);
     return `
       <div class="quiz" data-quiz="${q.id}">
-        <div class="q">${esc(q.question)}</div>
+        <div class="q">${inline(q.question)}</div>
         <div class="quiz-options">
           ${q.options.map((opt, i) => {
             let cls = "";
@@ -209,13 +211,31 @@
               if (i === q.answer) cls = "correct";
               else if (i === chosen) cls = "wrong";
             }
-            return `<button type="button" class="quiz-option ${cls}" data-quiz-option="${i}">${esc(opt)}</button>`;
+            const mark = chosen === undefined ? ""
+              : i === q.answer ? "✓" : i === chosen ? "✕" : "";
+            return `<button type="button" class="quiz-option case-option ${cls}${i === chosen ? " chosen" : ""}" data-quiz-option="${i}">
+              <span class="opt-letter">${OPT_LETTERS[i] || i + 1}</span>
+              <span class="opt-text">${inline(opt)}</span>
+              ${mark ? `<span class="opt-mark" aria-hidden="true">${mark}</span>` : ""}
+            </button>`;
           }).join("")}
         </div>
-        <div class="quiz-feedback ${chosen !== undefined ? "show " + (chosen === q.answer ? "ok" : "no") : ""}">
-          ${chosen !== undefined ? (chosen === q.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + esc(q.explain) : ""}
+        <div class="quiz-feedback case-feedback ${chosen !== undefined ? "show" : ""}">
+          ${chosen !== undefined ? feedbackHtml(q, chosen, "scenario") : ""}
         </div>
       </div>`;
+  }
+
+  // When a week's quizVersion changes, saved answers belong to the old
+  // questions — clear quiz answers once (checklist/terminal/exam kept).
+  function syncQuizVersion(n, content) {
+    if (!content) return;
+    const ver = content.quizVersion || 1;
+    if (Store.get(`quiz:week${pad(n)}:ver`) === ver) return;
+    for (const m of content.modules || []) {
+      for (const q of m.quiz || []) Store.delete(`quiz:week${pad(n)}:${q.id}`);
+    }
+    Store.set(`quiz:week${pad(n)}:ver`, ver);
   }
 
   function lessonHtml(n, w, content) {
@@ -331,6 +351,7 @@
     const w = roadmap.weeks.find((x) => x.week === n);
     if (!w) { app.innerHTML = `<div class="card"><h2>Week Not Found</h2><p><a href="#/">Dashboard ကို ပြန်သွား</a></p></div>`; return; }
     const content = w.status === "available" ? await loadWeekContent(n) : null;
+    syncQuizVersion(n, content);
     let body;
     if (tab === "notes") body = await notesHtml(n, w, content);
     else if (tab === "exam") body = examHtml(n, w, content);
@@ -377,10 +398,20 @@
             box.querySelectorAll("[data-quiz-option]").forEach((b, i) => {
               b.classList.toggle("correct", i === q.answer);
               b.classList.toggle("wrong", i === chosen && chosen !== q.answer);
+              b.classList.toggle("chosen", i === chosen);
+              let mark = b.querySelector(".opt-mark");
+              const markText = i === q.answer ? "✓" : i === chosen ? "✕" : "";
+              if (markText && !mark) {
+                mark = document.createElement("span");
+                mark.className = "opt-mark";
+                mark.setAttribute("aria-hidden", "true");
+                b.appendChild(mark);
+              }
+              if (mark) mark.textContent = markText;
             });
             const fb = box.querySelector(".quiz-feedback");
-            fb.className = "quiz-feedback show " + (chosen === q.answer ? "ok" : "no");
-            fb.textContent = (chosen === q.answer ? "✅ မှန်တယ်။ " : "❌ မမှန်သေးဘူး။ ") + q.explain;
+            fb.className = "quiz-feedback case-feedback show";
+            fb.innerHTML = feedbackHtml(q, chosen, "scenario");
           });
         });
       });
@@ -774,7 +805,7 @@
       </div>`;
   }
 
-  function caseFeedbackHtml(t, chosen) {
+  function feedbackHtml(t, chosen, kind = "case") {
     const right = chosen === t.answer;
     const per = Array.isArray(t.optionExplains) ? t.optionExplains : [];
     let html = `
@@ -783,13 +814,13 @@
         <span class="fb-banner-text">
           <strong>${right ? "Correct — မှန်တယ်" : "Not quite — မမှန်သေးဘူး"}</strong>
           <span>${right
-            ? "ဒီ case အတွက် အကောင်းဆုံး အဖြေကို ရွေးလိုက်တာပဲ။"
+            ? `ဒီ ${kind} အတွက် အကောင်းဆုံး အဖြေကို ရွေးလိုက်တာပဲ။`
             : `အဖြေမှန်က ${OPT_LETTERS[t.answer]} ပါ။ အောက်မှာ ဘာကြောင့်လဲ ကြည့်ပါ။`}</span>
         </span>
       </div>`;
     if (per[chosen]) {
       html += fbOptionCard(t, chosen, per,
-        right ? "Your pick · Correct for this case" : "Your pick",
+        right ? `Your pick · Correct for this ${kind}` : "Your pick",
         right ? "is-correct" : "is-wrong");
     } else if (t.explain) {
       html += `<div class="fb-option"><div class="fb-row"><p>${esc(t.explain)}</p></div></div>`;
@@ -816,13 +847,15 @@
         </summary>
         <div class="fb-others">
           ${others.map((oi) => fbOptionCard(t, oi, per,
-            oi === t.answer ? "Correct for this case" : "Useful elsewhere",
+            oi === t.answer ? `Correct for this ${kind}` : "Useful elsewhere",
             oi === t.answer ? "is-correct" : "is-alt")).join("")}
         </div>
       </details>`;
     }
     return html;
   }
+
+  function caseFeedbackHtml(t, chosen) { return feedbackHtml(t, chosen, "case"); }
 
   // When a case's testsVersion changes, saved answers belong to the old
   // questions — clear them once so scores stay honest.

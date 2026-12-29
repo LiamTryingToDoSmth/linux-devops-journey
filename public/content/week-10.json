@@ -1,596 +1,669 @@
 {
-  "week": 10,
-  "title": "HTTPS + Firewall",
-  "intro": "ဒီအပတ်မှာ certificate နဲ့ site ကို လုံခြုံအောင်၊ firewall နဲ့ ပိတ်သင့်တာ ပိတ်အောင် သင်မယ်။ အပတ်ကုန်ရင် HTTPS တင်တတ်၊ renewal စစ်တတ်၊ UFW rule ရေးတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — firewall lock ကျနိုင်လို့ production မှာ လုံးဝ မစမ်းရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "tls-explained",
+   "label": "Certificate က ဘာသက်သေပြလဲ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "https-installed",
+   "label": "Lab မှာ HTTPS တင်ပြီးပြီ (certbot/self-signed)"
+  },
+  {
+   "id": "renewal-checked",
+   "label": "Renewal dry-run စမ်းပြီးပြီ"
+  },
+  {
+   "id": "ufw-rules",
+   "label": "UFW rule ရေးတတ်ပြီ (SSH အရင် allow)"
+  },
+  {
+   "id": "lock-safety",
+   "label": "Session အသစ် စမ်းတဲ့ lock ကာကွယ်နည်း သိပြီ"
+  },
+  {
+   "id": "ports-closed",
+   "label": "မလိုတဲ့ port တွေ ပိတ်ထားတာ စစ်ပြီးပြီ"
+  },
+  {
+   "id": "private-key-safe",
+   "label": "Private key 600 + Git ထဲ မထည့်ရ သိပြီ"
+  },
+  {
+   "id": "notes-commit",
+   "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: မနက်ဖြန် cert သက်တမ်းကုန်မယ်၊ renewal fail ဖြစ်နေတယ်။ ဘာတွေ စစ်မလဲ။",
+   "guide": "certbot renew --dry-run error ကြောင်း၊ DNS မှန်လား၊ port 80 ဖွင့်ထားလား၊ nginx config မှန်လား အစဉ်လိုက် စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: UFW enable လုပ်လိုက်တာ SSH ပြတ်သွားပြီး ပြန်ဝင်မရဘူး။ ဘာဖြစ်ပြီး ဘယ်လို ပြင်မလဲ၊ နောက်တစ်ခါ ဘယ်လို ကာကွယ်မလဲ။",
+   "guide": "SSH allow မလုပ်ဘဲ enable လုပ်မိတာ စဉ်းစားပါ။ Provider console ကနေ ပြင်ပုံ၊ allow SSH အရင် + session အသစ် စမ်းတဲ့ အလေ့အကျင့် စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: site က HTTPS ရတယ် ဒါပေမယ့် app port 8000 ကိုလည်း အပြင်က တိုက်ရိုက် ဝင်လို့ရနေတယ်။ ဘာပြဿနာ၊ ဘယ်လို ပြင်မလဲ။",
+   "guide": "App က 0.0.0.0 မှာ နားထောင်နေတာ/UFW မှာ 8000 allow ထားတာ စဉ်းစားပါ။ 127.0.0.1 ပြောင်းပုံနဲ့ rule ဖျက်ပုံ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ certificate နဲ့ site ကို လုံခြုံအောင်၊ firewall နဲ့ ပိတ်သင့်တာ ပိတ်အောင် သင်မယ်။ အပတ်ကုန်ရင် HTTPS တင်တတ်၊ renewal စစ်တတ်၊ UFW rule ရေးတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — firewall lock ကျနိုင်လို့ production မှာ လုံးဝ မစမ်းရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-tls-basics",
-      "title": "Module 1 — TLS Basics: What a Certificate Proves",
-      "theory": [
-        "HTTP က စာသားအတိုင်း ပို့တာ — လမ်းမှာ ဘယ်သူမဆို ဖတ်လို့ရတယ်၊ ပြင်လို့ရတယ်။ **HTTPS** က HTTP ကို **TLS** နဲ့ encrypted လုပ်ထားတာ — လမ်းမှာ ဖတ်လို့မရဘူး၊ ပြင်ရင် သိတယ်။ Browser မှာ သော့ခလောက် ပုံ ပေါ်တာက ဒါပဲ။ ဒီအပတ်မှာ HTTPS တင်နည်းနဲ့ firewall ပိတ်နည်း သင်မယ်။",
-        "**Certificate** က နှစ်ခု သက်သေပြတယ် — ၁) ဒီ server က တကယ် ဒီ domain ရဲ့ ပိုင်ရှင်ပဲ (အတုမဟုတ်ဘူး)၊ ၂) encrypted ချိတ်ဆက်ဖို့ public key က ဒါပဲ။ Certificate ကို **Certificate Authority (CA)** ဆိုတဲ့ ယုံကြည်ရတဲ့ အဖွဲ့က လက်မှတ်ထိုးပေးတယ်။ Browser တွေမှာ CA စာရင်း ကြိုပါပြီးသား — လက်မှတ် မှန်ရင် သော့ခလောက် ပြတယ်၊ မှားရင်/သက်တမ်းကုန်ရင် သတိပေးစာမျက်နှာ ပြပြီး user တွေ ထွက်ပြေးတယ်။",
-        "Certificate မှာ **သက်တမ်း** ပါတယ် — Let's Encrypt cert က ရက် ၉၀ ပဲ ခံတယ်။ သက်တမ်းကုန်ရင် site က browser မှာ error ပြပြီး user တွေ ဝင်လို့မရတော့ဘူး။ ဒါကြောင့် **auto-renewal** က အရေးကြီးတယ် (Module 3) — လက်နဲ့ မှတ်ပြီး သက်တမ်းတိုးနေရင် တစ်နေ့ မေ့ပြီး site ကျမယ်။",
-        "**Private key** က certificate နဲ့ အတွဲပဲ — server ပေါ်မှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ၊ Git ထဲ လုံးဝ မထည့်ရ (Week 1 SSH private key လိုပဲ)။ Private key ပေါက်ကြားရင် သူများက ကိုယ့် site အတု လုပ်လို့ရတယ်။ File permission က 600 ဖြစ်ရမယ် (Week 4)။",
-        "HTTPS ချိတ်ဆက်ပုံ အကျဉ်း — browser က server ကို certificate တောင်း၊ CA လက်မှတ် စစ်၊ domain ကိုက်လား စစ်၊ သက်တမ်း စစ်၊ အားလုံး မှန်ရင် encrypted key တွေ ဖလှယ်ပြီး နောက်ပိုင်း data အကုန် encrypted ပို့တယ်။ ဒီအဆင့်တွေထဲက တစ်ခုခု မှားရင် browser က ရပ်ပြီး သတိပေးတယ် — user ကို ကာကွယ်တာပဲ။"
-      ],
-      "realLife": "Real life case — site က မနေ့က အကောင်း၊ ဒီနေ့ browser မှာ \"Your connection is not private\" ပြနေတယ်။ Server က run နေတုန်းပဲ၊ ဒါပေမယ့် certificate သက်တမ်း ကုန်သွားတာ။ User တွေက site hack ခံရတယ်လို့ ထင်ပြီး မဝင်တော့ဘူး။ Cert သက်တမ်းကို စောင့်ကြည့်ပြီး auto-renewal ထားတာက ဒီပြဿနာကို ကာကွယ်တယ်။ ဒီအပတ် exam case က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "curl -I https://example.com/",
-          "explain": "HTTPS site ကို header တောင်းတယ်။ Expected output: `HTTP/2 200` နဲ့ header တွေ။ Common failure: certificate ပြဿနာ ရှိရင် curl က error ပြပြီး ရပ်သွားမယ် — အဲဒါကိုက စစ်ဆေးနည်း တစ်ခု။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header တောင်းပါ"
-            },
-            {
-              "text": "https://example.com/",
-              "label": "HTTPS လိပ်စာ"
-            }
-          ]
-        },
-        {
-          "cmd": "echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | grep -E \"subject|issuer|NotAfter\"",
-          "explain": "Certificate အချက်အလက် စစ်တယ် — ဘယ်သူ့အတွက်လဲ (subject), ဘယ်သူ ထုတ်ပေးလဲ (issuer), ဘယ်တော့ ကုန်မလဲ (NotAfter)။ Expected output: သုံးကြောင်းလောက်။ Common failure: output မထွက်ရင် openssl မတင်ထားတာ ဖြစ်နိုင်တယ် — `sudo apt install openssl -y`။",
-          "parts": [
-            {
-              "text": "openssl s_client",
-              "label": "TLS ချိတ်ဆက်မှု စစ်တဲ့ tool"
-            },
-            {
-              "text": "-connect example.com:443",
-              "label": "ချိတ်မယ့် server:port"
-            },
-            {
-              "text": "| grep -E \"...\"",
-              "label": "လိုတဲ့ ကြောင်းပဲ ထုတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -v https://example.com/ 2>&1 | grep -iE \"ssl|certificate|expire\"",
-          "explain": "TLS ချိတ်ဆက်မှု အသေးစိတ်ထဲက certificate ကြောင်းတွေ ထုတ်တယ်။ Expected output: SSL version, certificate အချက်တွေ။ Common failure: grep ကြောင့် ကြောင်း မတွေ့ရင် `-v` output အကုန် ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "curl -v",
-              "label": "အသေးစိတ် ပြပါ"
-            },
-            {
-              "text": "| grep -iE",
-              "label": "certificate ကြောင်း စစ်ထုတ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Certificate က ဘာကို သက်သေပြလဲ?",
-          "options": [
-            "Server မြန်တယ်",
-            "Server က ဒီ domain ရဲ့ တကယ့် ပိုင်ရှင်ဖြစ်ပြီး encrypted key က ဒါပဲ ဆိုတာ",
-            "User က ဘယ်သူလဲ",
-            "Disk မပြည့်ဘူး"
-          ],
-          "answer": 1,
-          "explain": "CA လက်မှတ်က ပိုင်ရှင် အစစ်ဖြစ်ကြောင်း အာမခံတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Certificate သက်တမ်း ကုန်ရင် ဘာဖြစ်မလဲ?",
-          "options": [
-            "Site ပိုမြန်လာတယ်",
-            "Browser က သတိပေးစာမျက်နှာ ပြပြီး user တွေ ဝင်လို့မရတော့ဘူး",
-            "ဘာမှ မဖြစ်",
-            "DNS ပျက်တယ်"
-          ],
-          "answer": 1,
-          "explain": "Server run နေပေမယ့် user အတွက် site ကျသလိုပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Private key ကို ဘယ်လို ထားရမလဲ?",
-          "options": [
-            "Git ထဲ တင်",
-            "Server ပေါ်မှာပဲ၊ permission 600၊ ဘယ်သူ့ကိုမှ မပေး",
-            "Email ပို့",
-            "Public folder ထဲ"
-          ],
-          "answer": 1,
-          "explain": "SSH private key လိုပဲ — ပေါက်ကြားရင် site အတု လုပ်လို့ရတယ်။"
-        }
-      ]
+     "cmd": "curl -I https://example.com/",
+     "explain": "HTTPS site ကို header တောင်းတယ်။ Expected output: `HTTP/2 200` နဲ့ header တွေ။ Common failure: certificate ပြဿနာ ရှိရင် curl က error ပြပြီး ရပ်သွားမယ် — အဲဒါကိုက စစ်ဆေးနည်း တစ်ခု။",
+     "parts": [
+      {
+       "label": "header တောင်းပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "HTTPS လိပ်စာ",
+       "text": "https://example.com/"
+      }
+     ]
     },
     {
-      "id": "m2-lets-encrypt",
-      "title": "Module 2 — Let's Encrypt: Free Certificates with certbot",
-      "theory": [
-        "**Let's Encrypt** က အခမဲ့ certificate ထုတ်ပေးတဲ့ CA ပဲ။ **certbot** ဆိုတဲ့ tool က certificate တောင်း၊ nginx config ပြင်၊ သက်တမ်းတိုး အကုန် အလိုအလျောက် လုပ်ပေးတယ်။ **Prerequisite အရေးကြီးတယ်** — တကယ့် certificate ရဖို့ ၁) ကိုယ်ပိုင် domain ရှိရမယ်၊ ၂) အဲဒီ domain ရဲ့ DNS A record က ကိုယ့် server IP ကို ညွှန်းနေရမယ် (Week 8 dig နဲ့ စစ်)၊ ၃) port 80 က internet ကနေ ဝင်လို့ရရမယ် (Let's Encrypt က domain ပိုင်ဆိုင်မှု စစ်ဖို့ HTTP နဲ့ လာစစ်တယ်)။",
-        "**ကုန်ကျစရိတ် သတိ** — certificate က အခမဲ့ပဲ ဒါပေမယ့် domain က ပိုက်ဆံ ကုန်တယ် (တစ်နှစ် ဒေါ်လာ အနည်းငယ်)။ Lab အတွက် domain အသစ် မဝယ်ပါနဲ့ — ကိုယ့်မှာ domain ရှိပြီးသားဆိုရင် subdomain တစ်ခု (ဥပမာ lab.example.com ပုံစံ) ကို lab server ဆီ ညွှန်းပြီး စမ်းလို့ရတယ်။ Domain မရှိရင် Module 5 မှာ **self-signed certificate** နဲ့ lab လုပ်မယ် — browser က သတိပေးမယ် ဒါပေမယ့် အလုပ်လုပ်ပုံကို သင်လို့ရတယ်။",
-        "certbot တင်နည်း — `sudo apt update && sudo apt install certbot python3-certbot-nginx -y` (lab server မှာ)။ ပြီးရင် `sudo certbot --nginx -d lab.example.com` (ကိုယ့် domain နဲ့ အစားထိုး) — certbot က မေးခွန်းတွေ မေးမယ် (email, terms သဘောတူ), domain စစ်မယ်, certificate ယူမယ်, nginx config ကို HTTPS အတွက် ပြင်ပေးမယ်, HTTP ကနေ HTTPS ကို redirect လုပ်မလား မေးမယ်။",
-        "Under the hood — certbot က **ACME challenge** လုပ်တယ်။ Let's Encrypt က \"ဒီ domain ကို မင်း တကယ် ထိန်းချုပ်နိုင်တာ သက်သေပြပါ — ဒီစာသားကို http://domain/.well-known/acme-challenge/... မှာ တင်ပြပါ\" လို့ ပြောတယ်။ certbot က အဲဒီ file ကို တင်ပေးတယ်၊ Let's Encrypt က လာဖတ်ပြီး မှန်ရင် certificate ထုတ်ပေးတယ်။ ဒါကြောင့် DNS နဲ့ port 80 က အရင် မှန်နေရတာ။",
-        "Certificate file တွေ နေရာ — `/etc/letsencrypt/live/<domain>/` အောက်မှာ `fullchain.pem` (certificate) နဲ့ `privkey.pem` (private key)။ nginx config မှာ `ssl_certificate` နဲ့ `ssl_certificate_key` ကြောင်းတွေ certbot က ထည့်ပေးတယ်။ ဒီ file တွေကို လက်နဲ့ မပြင်ပါနဲ့ — certbot က စီမံတယ်။"
-      ],
-      "realLife": "Real life case — certbot run တာ fail ဖြစ်တယ်၊ error က \"DNS problem: NXDOMAIN\"။ Domain ရဲ့ A record က မရှိသေးတာ ဒါမှမဟုတ် မှားနေတာ။ `dig +short domain` နဲ့ အရင် စစ်ပြီး DNS မှန်မှ certbot run ရင် အောင်မြင်တယ်။ နောက်တစ်မျိုး — Cloudflare proxy ဖွင့်ထားပြီး challenge က ပိတ်မိနေတာ။ Error ကြောင်းကို ဖတ်ပြီး အကြောင်းရင်း ခွဲခြားတာ အရေးကြီးတယ်။",
-      "commands": [
-        {
-          "cmd": "sudo apt update && sudo apt install certbot python3-certbot-nginx -y",
-          "explain": "certbot နဲ့ nginx plugin တင်တယ် (lab server မှာ)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေ။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: package နာမည် မှားရင် apt error ပြမယ် — အပေါ်က အတိုင်း အတိအကျ ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "sudo apt update",
-              "label": "package စာရင်း အသစ်ယူပါ"
-            },
-            {
-              "text": "apt install certbot python3-certbot-nginx -y",
-              "label": "certbot + nginx plugin တင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short lab.example.com",
-          "explain": "Domain က lab server IP ကို ညွှန်းနေလား certbot မတိုင်ခင် စစ်တယ် (ကိုယ့် domain နဲ့ အစားထိုးပါ)။ Expected output: lab server ရဲ့ public IP။ Common failure: ဘာမှ မထွက်/IP မှားရင် DNS record အရင် ပြင်ပါ — certbot က fail ဖြစ်မှာ သေချာတယ်။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "DNS အဖြေတို"
-            },
-            {
-              "text": "lab.example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo certbot --nginx -d lab.example.com",
-          "explain": "Certificate တောင်းပြီး nginx ကို HTTPS အတွက် ပြင်ပေးတယ် (ကိုယ့် domain နဲ့ အစားထိုးပါ — domain မရှိရင် ဒီ command ကို မရိုက်ပါနဲ့၊ Module 5 self-signed lab ကို လုပ်ပါ)။ Expected output: မေးခွန်းတွေ ဖြေပြီးရင် `Congratulations!` နဲ့ certificate နေရာ ပြမယ်။ Common failure: DNS/port 80 မမှန်ရင် challenge fail ဖြစ်မယ် — error ကြောင်း ဖတ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo certbot",
-              "label": "admin အခွင့်နဲ့ certbot"
-            },
-            {
-              "text": "--nginx",
-              "label": "nginx config ကို ပြင်ပေးပါ"
-            },
-            {
-              "text": "-d lab.example.com",
-              "label": "domain နာမည် (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo certbot certificates",
-          "explain": "ရှိတဲ့ certificate တွေနဲ့ သက်တမ်းကုန်မယ့် ရက် ပြတယ်။ Expected output: domain, expiry date, ကျန်တဲ့ ရက်အရေအတွက်။ Common failure: certificate မရှိသေးရင် ဘာမှ မပြဘူး။",
-          "parts": [
-            {
-              "text": "sudo certbot certificates",
-              "label": "certificate စာရင်း + သက်တမ်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "certbot မတိုင်ခင် ဘာတွေ အရင် မှန်နေရမလဲ?",
-          "options": [
-            "RAM",
-            "Domain ရဲ့ DNS က server IP ကို ညွှန်းနေရမယ်၊ port 80 ဝင်လို့ရရမယ်",
-            "GPU",
-            "Swap"
-          ],
-          "answer": 1,
-          "explain": "ACME challenge က HTTP နဲ့ လာစစ်တာမို့ DNS + port 80 လိုတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Let's Encrypt certificate သက်တမ်းက?",
-          "options": [
-            "၁ နှစ်",
-            "ရက် ၉၀ — auto-renewal လိုတယ်",
-            "အမြဲ",
-            "၇ ရက်"
-          ],
-          "answer": 1,
-          "explain": "တိုတဲ့ သက်တမ်းက auto-renewal လုပ်ဖို့ တွန်းအားပေးတာ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Lab အတွက် domain မရှိရင်?",
-          "options": [
-            "Domain အသစ် ဝယ်ရမယ်",
-            "Self-signed certificate နဲ့ သင်လို့ရတယ် — browser သတိပေးမယ် ဒါပေမယ့် အလုပ်လုပ်ပုံ တူတယ်",
-            "HTTPS သင်လို့မရ",
-            "Production domain သုံးရမယ်"
-          ],
-          "answer": 1,
-          "explain": "Lab အတွက် ပိုက်ဆံ မကုန်ပါနဲ့။ Self-signed က လေ့ကျင့်ဖို့ လုံလောက်တယ်။"
-        }
-      ]
+     "cmd": "echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | grep -E \"subject|issuer|NotAfter\"",
+     "explain": "Certificate အချက်အလက် စစ်တယ် — ဘယ်သူ့အတွက်လဲ (subject), ဘယ်သူ ထုတ်ပေးလဲ (issuer), ဘယ်တော့ ကုန်မလဲ (NotAfter)။ Expected output: သုံးကြောင်းလောက်။ Common failure: output မထွက်ရင် openssl မတင်ထားတာ ဖြစ်နိုင်တယ် — `sudo apt install openssl -y`။",
+     "parts": [
+      {
+       "label": "TLS ချိတ်ဆက်မှု စစ်တဲ့ tool",
+       "text": "openssl s_client"
+      },
+      {
+       "label": "ချိတ်မယ့် server:port",
+       "text": "-connect example.com:443"
+      },
+      {
+       "label": "လိုတဲ့ ကြောင်းပဲ ထုတ်",
+       "text": "| grep -E \"...\""
+      }
+     ]
     },
     {
-      "id": "m3-renewal",
-      "title": "Module 3 — Certificate Renewal: Never Let It Expire",
-      "theory": [
-        "Certificate သက်တမ်း ရက် ၉၀ ဆိုတော့ သက်တမ်းတိုးတာ ပုံမှန် အလုပ် ဖြစ်လာတယ်။ certbot တင်လိုက်ရင် **systemd timer** တစ်ခု အလိုအလျောက် ပါလာတယ် — `certbot.timer` က တစ်နေ့ နှစ်ခါ စစ်ပြီး သက်တမ်း ကုန်ခါနီး (ရက် ၃၀ အတွင်း) ဆိုရင် အလိုအလျောက် တိုးပေးတယ်။ ကိုယ်က ဘာမှ လုပ်စရာ မလိုဘူး — ဒါပေမယ့် အလုပ်လုပ်နေလား စစ်တတ်ရမယ်။",
-        "Timer စစ်နည်း — `systemctl status certbot.timer` (active လား၊ နောက်တစ်ခါ ဘယ်တော့ run မလဲ)၊ `systemctl list-timers` (timer အကုန် စာရင်း)။ Week 6 မှာ သင်ခဲ့တဲ့ unit အမျိုးအစားထဲက .timer က ဒါပဲ။ Timer က service ကို အချိန်ဇယားနဲ့ စပေးတာ — cron ရဲ့ systemd version လို့ မှတ်လို့ရတယ်။",
-        "**Dry-run စမ်းနည်း** — `sudo certbot renew --dry-run` က တကယ် မတိုးဘဲ စမ်းကြည့်တာ။ Renewal လမ်းကြောင်း အလုပ်လုပ်လား ကြိုစစ်ဖို့ အကောင်းဆုံးနည်း။ Site အသစ် တင်ပြီးတိုင်း ဒါကို တစ်ခါ run ကြည့်ပါ။ Fail ဖြစ်ရင် အကြောင်းရင်း ရှာပြင်ပါ — သက်တမ်းကုန်တဲ့နေ့မှ သိရင် နောက်ကျပြီ။",
-        "Renewal fail ဖြစ်တဲ့ အကြောင်းတွေ — DNS ပြောင်းသွားတာ (domain က တခြား server ညွှန်းနေပြီ)၊ port 80 ကို firewall ပိတ်လိုက်တာ၊ nginx config ပျက်နေတာ၊ Cloudflare setting ပြောင်းသွားတာ။ ဒါကြောင့် renewal ကို စောင့်ကြည့်ဖို့ လိုတယ် — အနည်းဆုံး `certbot certificates` နဲ့ ကျန်ရက် စစ်တဲ့ အလေ့အကျင့်၊ နောက်ပိုင်း monitoring (Week 13) မှာ alert ထားမယ်။",
-        "HTTP ကနေ HTTPS redirect — certbot က မေးတဲ့အခါ redirect ရွေးထားရင် http:// နဲ့ ဝင်လာသူကို https:// ဆီ အလိုအလျောက် ပို့ပေးတယ် (301 status)။ ဒါက ကောင်းတဲ့ အလေ့အကျင့်ပဲ — user က http ရိုက်မိလည်း လုံခြုံတဲ့ လမ်းကြောင်း ရောက်သွားတယ်။"
-      ],
-      "realLife": "Real life case — မနက်ဖြန် cert သက်တမ်းကုန်မယ်၊ renewal fail ဖြစ်နေတယ်။ စစ်ကြည့်တော့ ပြီးခဲ့တဲ့လက firewall မှာ port 80 ပိတ်လိုက်တာ — ACME challenge က ဝင်လို့မရတော့ဘူး။ Port 80 ပြန်ဖွင့် (redirect အတွက်လည်း လိုတယ်)၊ `certbot renew --dry-run` အောင်မြင်၊ တကယ် renew လုပ်လိုက်တော့ အချိန်မီ ပြီးသွားတယ်။ ဒီအပတ် exam case က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "systemctl status certbot.timer",
-          "explain": "Auto-renewal timer အခြေအနေ ပြတယ်။ Expected output: `Active: active (waiting)` နဲ့ နောက် run မယ့် အချိန်။ Common failure: timer မရှိရင် certbot package က timer မတင်ထားတာ — cron နဲ့ renew လုပ်ဖို့ စီစဉ်ရမယ်။",
-          "parts": [
-            {
-              "text": "systemctl status",
-              "label": "အခြေအနေ ပြပါ"
-            },
-            {
-              "text": "certbot.timer",
-              "label": "renewal timer unit"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo certbot renew --dry-run",
-          "explain": "Renewal ကို စမ်းကြည့်တယ် (တကယ် မတိုးဘူး)။ Expected output: `Congratulations, all simulated renewals succeeded` လို ကြောင်း။ Common failure: fail ဖြစ်ရင် error ကြောင်းက အကြောင်းရင်း ပြောပြမယ် — DNS/port 80/nginx config စစ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo certbot renew",
-              "label": "သက်တမ်းတိုးပါ"
-            },
-            {
-              "text": "--dry-run",
-              "label": "စမ်းကြည့်ရုံပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "systemctl list-timers --all | head -20",
-          "explain": "Timer အကုန် စာရင်းပြတယ် — နောက် run မယ့် အချိန်နဲ့တကွ။ Expected output: certbot.timer, logrotate.timer စတဲ့ ကြောင်းတွေ။ Common failure: မရှိဘူး။",
-          "parts": [
-            {
-              "text": "systemctl list-timers",
-              "label": "timer စာရင်း"
-            },
-            {
-              "text": "--all",
-              "label": "အကုန်ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Auto-renewal ကို ဘယ်သူ လုပ်ပေးလဲ?",
-          "options": [
-            "ကိုယ်တိုင် မှတ်ပြီး",
-            "certbot.timer (systemd timer) က တစ်နေ့ နှစ်ခါ စစ်ပြီး ကုန်ခါနီးရင် တိုးပေးတယ်",
-            "Browser",
-            "DNS"
-          ],
-          "answer": 1,
-          "explain": "Timer က အလိုအလျောက် လုပ်ပေးတယ် — ကိုယ်က စစ်တတ်ရမယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "certbot renew --dry-run က ဘာလုပ်လဲ?",
-          "options": [
-            "Cert ဖျက်တယ်",
-            "တကယ် မတိုးဘဲ renewal လမ်းကြောင်း အလုပ်လုပ်လား စမ်းကြည့်တယ်",
-            "Server reboot",
-            "DNS ပြောင်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "ကြိုစစ်ဖို့ အကောင်းဆုံးနည်း။ Site တင်ပြီးတိုင်း run ကြည့်ပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m4-ufw-firewall",
-      "title": "Module 4 — UFW Firewall: Open Only What You Need",
-      "theory": [
-        "**Firewall** က network တံခါးစောင့်ပဲ — ဘယ် port ကို ဘယ်သူ ဝင်လို့ရလဲ ဆုံးဖြတ်တယ်။ စည်းကမ်းက ရှင်းတယ် — **လိုတဲ့ port ပဲ ဖွင့်၊ ကျန်တာ အကုန် ပိတ်**။ Web server ဆိုရင် 80/443 ဖွင့်၊ SSH အတွက် 22 ဖွင့် (ဒါမှမဟုတ် ကိုယ့် IP တစ်ခုတည်းကိုပဲ ခွင့်ပြု)၊ ကျန်တာ ပိတ်။ App port 8000 ကို အပြင် မဖွင့်ရ — nginx ကနေပဲ ဝင်ရမယ် (Week 9)။",
-        "**UFW (Uncomplicated Firewall)** က Ubuntu ရဲ့ လွယ်တဲ့ firewall tool။ **အရေးအကြီးဆုံး သတိ — UFW ကို enable မလုပ်ခင် SSH port ကို အရင် allow လုပ်ပါ!** မဟုတ်ရင် ကိုယ့်ကိုယ်ကို server အပြင် lock ချမိပြီး SSH ဝင်လို့မရတော့ဘူး။ အစဉ်က — ၁) `sudo ufw allow OpenSSH` (ဒါမှမဟုတ် `allow 22`)၊ ၂) လိုတဲ့ port တွေ allow (80, 443)၊ ၃) `sudo ufw enable`၊ ၄) `sudo ufw status verbose` နဲ့ စစ်။ **Lab မှာပဲ အရင် လေ့ကျင့်ပါ** — lock ကျရင်တောင် lab မို့လို့ ပြဿနာ မကြီးဘူး။",
-        "Default policy — UFW enable လုပ်ရင် default က **incoming deny** (အဝင်အကုန် ပိတ်၊ allow လုပ်ထားတာပဲ ဝင်), **outgoing allow** (အထွက် အကုန် ခွင့်ပြု — apt update, DNS မေးတာ ရဖို့)။ ဒါက မှန်တဲ့ ပုံစံပဲ။ Rule တွေကို `sudo ufw status numbered` နဲ့ နံပါတ်နဲ့တကွ ကြည့်ပြီး `sudo ufw delete <နံပါတ်>` နဲ့ ဖျက်လို့ရတယ်။",
-        "SSH လုံခြုံရေး ထပ်တိုးနည်း — SSH port ကို ပြောင်းတာ (22 အစား 2222 လို) က brute-force ကြိုးစားမှုကို လျှော့ပေးတယ် ဒါပေမယ့် တကယ့် လုံခြုံရေးက **password login ပိတ်ပြီး key ပဲ သုံးတာ** (Week 1 က key သုံးနေပြီးသား)။ Port ပြောင်းရင် UFW မှာ port အသစ်ကို အရင် allow လုပ်ပြီးမှ sshd config ပြင်ပါ — အစဉ် မှားရင် lock ကျမယ်။ ဒါကို Week 12 hardening မှာ အပြည့်အစုံ လုပ်မယ်၊ ဒီအပတ်မှာ အတွေးပဲ မှတ်ထားပါ။",
-        "Cloud firewall သတိ — VPS provider/cloud မှာလည်း firewall ရှိတတ်တယ် (security group)။ Server ထဲမှာ UFW ဖွင့်ထားပေမယ့် cloud firewall က ပိတ်ထားရင် အပြင်က ဝင်လို့မရဘူး။ Port မရတဲ့ ပြဿနာ ရှာရင် နှစ်နေရာလုံး စစ်ရတယ် — server UFW နဲ့ provider dashboard။"
-      ],
-      "realLife": "Real life case — admin က UFW enable လုပ်လိုက်တယ် ဒါပေမယ့် SSH allow မလုပ်ထားဘူး။ ချက်ချင်း SSH ပြတ်သွားပြီး ပြန်ဝင်လို့မရတော့ဘူး။ Provider dashboard ရဲ့ console ကနေ ဝင်ပြီး ပြင်ရတယ် — အချိန်ကုန်၊ စိတ်ဖိစီးမှု များတယ်။ အစဉ်မှန်မှန် (allow SSH အရင်) လုပ်ရင် ဒီပြဿနာ လုံးဝ မဖြစ်ဘူး။",
-      "commands": [
-        {
-          "cmd": "sudo ufw status verbose",
-          "explain": "UFW အခြေအနေနဲ့ rule တွေ ပြတယ်။ Expected output: `Status: inactive` (မဖွင့်ရသေး) ဒါမှမဟုတ် active + rule စာရင်း။ Common failure: ufw command မရှိရင် `sudo apt install ufw -y` နဲ့ တင်ပါ (Ubuntu မှာ ပါပြီးသား ဖြစ်တတ်)။",
-          "parts": [
-            {
-              "text": "sudo ufw status verbose",
-              "label": "firewall အခြေအနေ အသေးစိတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ufw allow OpenSSH",
-          "explain": "SSH port (22) ကို ခွင့်ပြုတယ် — **enable မလုပ်ခင် ဒါကို အရင် လုပ်ပါ!** Expected output: `Rule added`။ Common failure: OpenSSH profile မရှိရင် `sudo ufw allow 22` နဲ့ နံပါတ်နဲ့ ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "sudo ufw allow",
-              "label": "ခွင့်ပြုတဲ့ rule ထည့်ပါ"
-            },
-            {
-              "text": "OpenSSH",
-              "label": "SSH service profile (port 22)"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ufw allow 80 && sudo ufw allow 443",
-          "explain": "Web port နှစ်ခု ခွင့်ပြုတယ် (HTTP + HTTPS)။ Expected output: `Rule added` နှစ်ခါ။ Common failure: မရှိဘူး — ဒါပေမယ့် app port (8000) ကို allow မလုပ်ပါနဲ့၊ nginx ကနေပဲ ဝင်ရမယ်။",
-          "parts": [
-            {
-              "text": "ufw allow 80",
-              "label": "HTTP ခွင့်ပြု"
-            },
-            {
-              "text": "&& ufw allow 443",
-              "label": "HTTPS ခွင့်ပြု"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ufw enable",
-          "explain": "Firewall ကို ဖွင့်တယ်။ Expected output: SSH ပြတ်နိုင်ကြောင်း သတိပေးပြီး `y` နှိပ်ခိုင်းမယ် — SSH allow လုပ်ထားတာ သေချာမှ y နှိပ်ပါ။ `Firewall is active and enabled on system startup` ပြရင် အောင်မြင်ပြီ။ Common failure: SSH allow မလုပ်ထားဘဲ enable လုပ်ရင် lock ကျမယ် — provider console ကနေ ပြင်ရမယ်။",
-          "parts": [
-            {
-              "text": "sudo ufw enable",
-              "label": "firewall ဖွင့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ufw status numbered",
-          "explain": "Rule တွေကို နံပါတ်နဲ့တကွ ပြတယ် — ဖျက်ချင်ရင် နံပါတ်နဲ့ ဖျက်ဖို့။ Expected output: [1] 22/tcp ALLOW, [2] 80/tcp ALLOW စတဲ့ ကြောင်းတွေ။ Common failure: မရှိဘူး။",
-          "parts": [
-            {
-              "text": "sudo ufw status numbered",
-              "label": "နံပါတ်ပါ rule စာရင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "UFW enable မလုပ်ခင် ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "Reboot",
-            "SSH port ကို allow လုပ်တာ — မဟုတ်ရင် ကိုယ့်ကိုယ်ကို lock ချမိမယ်",
-            "Port အကုန် ဖွင့်",
-            "Log ဖျက်"
-          ],
-          "answer": 1,
-          "explain": "Allow SSH အရင်၊ ပြီးမှ enable။ ဒီအစဉ်ကို မမေ့ပါနဲ့။"
-        },
-        {
-          "id": "m4q2",
-          "question": "App port 8000 ကို UFW မှာ allow လုပ်သင့်လား?",
-          "options": [
-            "လုပ်သင့်တယ်",
-            "မလုပ်သင့်ဘူး — app က 127.0.0.1 ပဲ၊ အပြင်က nginx ကနေပဲ ဝင်ရမယ်",
-            "အမြဲ လုပ်ရမယ်",
-            "DNS အတွက် လိုတယ်"
-          ],
-          "answer": 1,
-          "explain": "လိုတဲ့ port ပဲ ဖွင့်။ 8000 က အတွင်းသုံး။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: HTTPS and Firewall on the Lab",
-      "theory": [
-        "ဒီ lab က lab server မှာပဲ လုပ်ပါ — firewall lock ကျနိုင်လို့ production မှာ လုံးဝ မလုပ်ရ။ ရည်ရွယ်ချက် — HTTPS တင်ပြီး UFW နဲ့ မလိုတဲ့ port တွေ ပိတ်ဖို့။ Domain ရှိရင် certbot လမ်း၊ မရှိရင် self-signed လမ်း — နှစ်လမ်းလုံး အောက်မှာ ပေးထားတယ်။",
-        "**လမ်း A — domain ရှိရင်** — subdomain တစ်ခုကို lab IP ဆီ ညွှန်း (DNS A record), `dig +short` နဲ့ စစ်, Module 2 အတိုင်း certbot run, `curl -I https://domain/` က 200 ပြတာ စစ်, `certbot renew --dry-run` အောင်မြင်တာ စစ်။ **လမ်း B — domain မရှိရင် self-signed** — `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/lab.key -out /etc/ssl/certs/lab.crt -subj \"/CN=lab\"` နဲ့ certificate ကိုယ်တိုင် ဆောက်, nginx config မှာ listen 443 ssl + ssl_certificate ကြောင်းတွေ ထည့်, nginx -t + reload, `curl -k https://127.0.0.1/` နဲ့ စမ်း (-k က self-signed ကို လက်ခံခိုင်းတာ — lab မှာပဲ သုံးပါ)။",
-        "Firewall အပိုင်း — Module 4 အစဉ်အတိုင်း လုပ်ပါ — `sudo ufw allow OpenSSH`, `allow 80`, `allow 443`, `sudo ufw enable`, `sudo ufw status verbose`။ Enable လုပ်ပြီးရင် **SSH session အသစ် တစ်ခု ထပ်ဖွင့်ပြီး ဝင်လို့ရတာ စစ်ပါ** (လက်ရှိ session ကို မပိတ်သေးဘဲ) — ဒါက lock မကျတာ သေချာစေတဲ့ နည်းပဲ။ ပြီးရင် `curl -I http://127.0.0.1/` နဲ့ web ရတာ စစ်။",
-        "စမ်းသပ်ချက် — app port 8000 ကို အပြင် IP ကနေ curl ပို့ကြည့်ပါ (ကိုယ့် computer ကနေ `curl http://<lab-IP>:8000/` — lab IP ကို ကိုယ့်ဟာနဲ့ အစားထိုး)။ Firewall က ပိတ်ထားလို့ timeout/refused ပြရမယ် — ဒါက ကောင်းတဲ့ ရလဒ်ပဲ။ nginx ကနေတစ်ဆင့် (port 80) ကတော့ ရနေရမယ်။",
-        "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — သုံးခဲ့တဲ့ လမ်း (A/B), certificate သက်တမ်းကုန်မယ့် ရက်, UFW rule စာရင်း, ဒီအပတ် cheat-sheet။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production site တင်တဲ့ အဆင့်တွေရဲ့ အတုပဲ — HTTPS, auto-renewal, firewall။ Lab မှာ လက်မြန်အောင် လေ့ကျင့်ထားရင် production မှာ lock ကျတာ, cert fail ဖြစ်တာ မရှိဘဲ ချောချောမွေ့မွေ့ လုပ်နိုင်မယ်။",
-      "commands": [
-        {
-          "cmd": "sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/lab.key -out /etc/ssl/certs/lab.crt -subj \"/CN=lab\"",
-          "explain": "Self-signed certificate ဆောက်တယ် (လမ်း B — domain မရှိမှ)။ Expected output: key ဆောက်တဲ့ စာကြောင်းတွေ။ ပြီးရင် `sudo chmod 600 /etc/ssl/private/lab.key` နဲ့ private key ကို ကာကွယ်ပါ။ Common failure: folder မရှိရင် error ပြမယ် — /etc/ssl/private က ရှိပြီးသား ဖြစ်တတ်တယ်။",
-          "parts": [
-            {
-              "text": "openssl req -x509",
-              "label": "self-signed cert ဆောက်ပါ"
-            },
-            {
-              "text": "-days 365",
-              "label": "သက်တမ်း ၃၆၅ ရက်"
-            },
-            {
-              "text": "-keyout .../lab.key",
-              "label": "private key နေရာ"
-            },
-            {
-              "text": "-out .../lab.crt",
-              "label": "certificate နေရာ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -k -I https://127.0.0.1/",
-          "explain": "Self-signed HTTPS ကို စမ်းတယ် (-k က သတိပေးချက်ကို ကျော်ခိုင်းတာ — lab မှာပဲ)။ Expected output: `HTTP/1.1 200 OK`။ Common failure: Connection refused ဆိုရင် nginx က 443 မှာ နားမထောင်သေးတာ — config မှာ listen 443 ssl ပါလား စစ်ပြီး reload လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -k -I",
-              "label": "cert စစ်တာ ကျော်ပြီး header တောင်း"
-            },
-            {
-              "text": "https://127.0.0.1/",
-              "label": "localhost HTTPS"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ufw status verbose",
-          "explain": "Firewall rule အကုန် စစ်တယ်။ Expected output: Status active, default deny incoming, 22/80/443 ALLOW ကြောင်းတွေ။ Common failure: rule ပိုနေရင် `sudo ufw status numbered` ကြည့်ပြီး မလိုတာ ဖျက်ပါ။",
-          "parts": [
-            {
-              "text": "sudo ufw status verbose",
-              "label": "firewall အခြေအနေ အသေးစိတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "SSH session အသစ် ဖွင့်ပြီး lock မကျတာ စစ်တယ် (ကိုယ့် lab IP နဲ့ အစားထိုး — **လက်ရှိ session ကို မပိတ်သေးဘဲ** တခြား terminal မှာ ရိုက်ပါ)။ Expected output: ပုံမှန် login ရရမယ်။ Common failure: ဝင်မရရင် လက်ရှိ session ကနေ UFW rule ပြင်ပါ — ဒါကြောင့် session အဟောင်းကို မပိတ်ခိုင်းတာ။",
-          "parts": [
-            {
-              "text": "ssh root@203.0.113.10",
-              "label": "lab server ထဲ အသစ် ဝင်ပါ (ဥပမာ IP)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "UFW enable ပြီးရင် lock မကျတာ ဘယ်လို သေချာအောင် လုပ်မလဲ?",
-          "options": [
-            "Reboot",
-            "လက်ရှိ session မပိတ်ဘဲ SSH session အသစ် ဖွင့်ပြီး ဝင်လို့ရတာ စစ်",
-            "Log ကြည့်",
-            "Ping"
-          ],
-          "answer": 1,
-          "explain": "Session အဟောင်း ရှိနေတုန်း အသစ် စမ်းတာက လုံခြုံတဲ့နည်း။"
-        },
-        {
-          "id": "m5q2",
-          "question": "curl -k က ဘာလုပ်လဲ၊ ဘယ်မှာ သုံးရမလဲ?",
-          "options": [
-            "ပိုမြန်အောင်",
-            "Certificate စစ်တာကို ကျော်ခိုင်းတာ — self-signed lab မှာပဲ သုံးရ၊ production စစ်ဆေးမှုမှာ မသုံးရ",
-            "Cache ရှင်း",
-            "Header ပြ"
-          ],
-          "answer": 1,
-          "explain": "-k က လုံခြုံရေး စစ်တာကို ကျော်တာ။ Lab အတွက်ပဲ။"
-        }
-      ]
+     "cmd": "curl -v https://example.com/ 2>&1 | grep -iE \"ssl|certificate|expire\"",
+     "explain": "TLS ချိတ်ဆက်မှု အသေးစိတ်ထဲက certificate ကြောင်းတွေ ထုတ်တယ်။ Expected output: SSL version, certificate အချက်တွေ။ Common failure: grep ကြောင့် ကြောင်း မတွေ့ရင် `-v` output အကုန် ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် ပြပါ",
+       "text": "curl -v"
+      },
+      {
+       "label": "certificate ကြောင်း စစ်ထုတ်",
+       "text": "| grep -iE"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-tls-basics",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Certificate သက်တမ်း စစ်တဲ့ command",
-      "expected": "sudo certbot certificates",
-      "hint": "certbot certificates"
+     "answer": 1,
+     "explain": "Certificate က သူ့ domain အတွက်ပဲ သက်သေပြနိုင်လို့ နာမည် မကိုက်ရင် browser က သတိပေးတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "သက်တမ်း ကုန်ရင် expired error သီးသန့် ပြမှာဖြစ်ပြီး ဒီမှာက နာမည် မကိုက်တာ ဖြစ်တယ်။ NotAfter ကျော်သွားတဲ့ case မှာတော့ expiry က အကြောင်းရင်း ဖြစ်တယ်။",
+      "Server က lab subdomain အတွက် သက်သေပြနိုင်ပေမယ့် www အတွက် မပြနိုင်လို့ မှန်တဲ့ domain အတွက် cert လိုတယ်။",
+      "Request က server ဆီ ရောက်ပြီး certificate ရနေလို့ DNS က အလုပ်လုပ်နေပြီ။ Domain resolve မရတဲ့ case မှာတော့ DNS ကို စစ်ရတယ်။",
+      "443 နားမထောင်ရင် connection refused/timeout ပြမှာဖြစ်ပြီး certificate warning မဟုတ်ဘူး။ Port ပိတ်နေတဲ့ case မှာတော့ ss/firewall ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "Certificate သက်တမ်း ကုန်သွားလို့ browser က ချိတ်ဆက်မှုကို ငြင်းနေတာ",
+      "Certificate က ဝင်တဲ့ domain အတွက် မဟုတ်လို့ identity ကိုက်ညီမှု မရှိတာ",
+      "DNS record က IP မှားညွှန်းနေလို့ request က တခြား server ဆီ ရောက်နေတာ",
+      "Nginx က port 443 မှာ နားမထောင်လို့ browser က ချိတ်လို့မရတာ ဖြစ်နေတာ"
+     ],
+     "question": "Site က server မှာ run နေပေမယ့် browser က certificate name mismatch သတိပေးတယ်၊ certificate က lab.example.com အတွက် ထုတ်ထားပြီး user က www.example.com နဲ့ ဝင်နေတယ်။ ပြဿနာက?"
     },
     {
-      "id": "tp2",
-      "prompt": "Renewal စမ်းကြည့်တဲ့ command",
-      "expected": "sudo certbot renew --dry-run",
-      "hint": "--dry-run"
+     "answer": 3,
+     "explain": "Private key ပေါက်ရင် သူများက site အတု လုပ်နိုင်လို့ key ကိုယ်တိုင် လဲပစ်ရမယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "ဖျက်ရုံနဲ့ history နဲ့ bot ကူးယူထားတာတွေ မပျောက်ဘူး။ မပေါက်သေးတဲ့ file ကို repo က ဖယ်တဲ့ case မှာတော့ ဖျက်တာက လုံလောက်တယ်။",
+      "Permission က နောက်ထပ် ဖတ်တာကို တားပေမယ့် ပေါက်ပြီးသား key ကို ပြန်လုံခြုံအောင် မလုပ်ဘူး။ Server ပေါ်က key ကို ကာကွယ်တဲ့ case မှာတော့ 600 က မှန်တယ်။",
+      "Key အဟောင်း ဆက်သုံးရင် ပေါက်ထားတဲ့သူက အတု site ဆက်လုပ်နိုင်တယ်။ ပုံမှန် သက်တမ်းတိုးတဲ့ case မှာတော့ renewal က မှန်တယ်။",
+      "Key အသစ် လဲပြီး အဟောင်း revoke လုပ်မှ ပေါက်ထားတဲ့ key က အသုံးမဝင်တော့ဘူး။"
+     ],
+     "options": [
+      "Repo က file ကို ဖျက်ပြီး history ထဲ ကျန်နေတာကို လျစ်လျူရှုထားလိုက်မယ်",
+      "File permission ကို 600 ပြောင်းပြီး key ကို ဆက်သုံးကာ စောင့်ကြည့်နေမယ်",
+      "Certificate ကို သက်တမ်းတိုးပြီး key အဟောင်းကိုပဲ ဆက်သုံးထားလိုက်မယ်",
+      "Key အသစ်နဲ့ certificate အသစ် ထုတ်ပြီး အဟောင်းကို revoke လုပ်ပစ်မယ်"
+     ],
+     "question": "Private key file ကို မှားပြီး public GitHub repo ထဲ တင်မိသွားတယ်၊ ၅ မိနစ်အကြာမှာ သတိထားမိတယ်။ အကောင်းဆုံး လုပ်ဆောင်ချက်က?"
     },
     {
-      "id": "tp3",
-      "prompt": "Auto-renewal timer အခြေအနေ ပြတဲ့ command",
-      "expected": "systemctl status certbot.timer",
-      "hint": "certbot.timer"
-    },
-    {
-      "id": "tp4",
-      "prompt": "SSH ကို firewall မှာ ခွင့်ပြုတဲ့ command",
-      "expected": "sudo ufw allow OpenSSH",
-      "hint": "allow OpenSSH"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Firewall ဖွင့်တဲ့ command",
-      "expected": "sudo ufw enable",
-      "hint": "ufw enable"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Firewall rule နံပါတ်နဲ့တကွ ပြတဲ့ command",
-      "expected": "sudo ufw status numbered",
-      "hint": "status numbered"
-    },
-    {
-      "id": "tp7",
-      "prompt": "HTTPS header တောင်းတဲ့ command",
-      "expected": "curl -I https://example.com/",
-      "hint": "curl -I https"
+     "answer": 0,
+     "explain": "Self-signed က encryption ပေးပေမယ့် ယုံကြည်ရတဲ့ CA သက်သေ မပါလို့ production အတွက် မသင့်တော်ဘူး။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Browser မှာ CA စာရင်း ကြိုပါပြီး self-signed က အဲဒီထဲ မရှိလို့ user တွေ သတိပေးချက် မြင်ရမယ်။",
+      "Encryption တစ်ခုတည်းနဲ့ မလုံလောက်ဘူး၊ ဘယ်သူနဲ့ encrypted ချိတ်နေလဲ သက်သေလိုတယ်။ Lab အတွင်း စမ်းတဲ့ case မှာတော့ self-signed က လုံလောက်တယ်။",
+      "-k က စစ်ဆေးမှုကို ကျော်ခိုင်းတာမို့ browser လက်ခံမယ်လို့ မဆိုလိုဘူး။ Lab စမ်းသပ်တဲ့ case မှာတော့ curl -k က အသုံးဝင်တယ်။",
+      "Self-signed လည်း TLS encryption ဖြစ်တယ်၊ ပြဿနာက trust အပိုင်းပဲ ဖြစ်တယ်။ HTTP plain text case မှာတော့ encryption လုံးဝ မရှိဘူး။"
+     ],
+     "options": [
+      "မသုံးသင့်ဘူး၊ CA လက်မှတ် မပါလို့ browser က identity ကို ယုံကြည်မရဘူး",
+      "သုံးသင့်တယ်၊ encryption ရှိရင် certificate ကို ဘယ်သူ ထုတ်ထုတ် အတူတူပဲ",
+      "သုံးသင့်တယ်၊ curl -k က 200 ပြတာကိုက browser အားလုံး လက်ခံမယ့် သက်သေ",
+      "မသုံးသင့်ဘူး၊ self-signed ဆိုရင် data က လုံးဝ encryption မဖြစ်တော့ဘူး"
+     ],
+     "question": "Lab မှာ self-signed certificate တင်ထားပြီး curl -k က 200 ပြတယ်၊ ဒါပေမယ့် browser က not trusted သတိပေးတယ်။ ဒါကို production user တွေအတွက် သုံးသင့်လား?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — site က မနေ့က အကောင်း၊ ဒီနေ့ browser မှာ \"Your connection is not private\" ပြနေတယ်။ Server က run နေတုန်းပဲ၊ ဒါပေမယ့် certificate သက်တမ်း ကုန်သွားတာ။ User တွေက site hack ခံရတယ်လို့ ထင်ပြီး မဝင်တော့ဘူး။ Cert သက်တမ်းကို စောင့်ကြည့်ပြီး auto-renewal ထားတာက ဒီပြဿနာကို ကာကွယ်တယ်။ ဒီအပတ် exam case က ဒါပဲ။",
+   "theory": [
+    "HTTP က စာသားအတိုင်း ပို့တာ — လမ်းမှာ ဘယ်သူမဆို ဖတ်လို့ရတယ်၊ ပြင်လို့ရတယ်။ **HTTPS** က HTTP ကို **TLS** နဲ့ encrypted လုပ်ထားတာ — လမ်းမှာ ဖတ်လို့မရဘူး၊ ပြင်ရင် သိတယ်။ Browser မှာ သော့ခလောက် ပုံ ပေါ်တာက ဒါပဲ။ ဒီအပတ်မှာ HTTPS တင်နည်းနဲ့ firewall ပိတ်နည်း သင်မယ်။",
+    "**Certificate** က နှစ်ခု သက်သေပြတယ် — ၁) ဒီ server က တကယ် ဒီ domain ရဲ့ ပိုင်ရှင်ပဲ (အတုမဟုတ်ဘူး)၊ ၂) encrypted ချိတ်ဆက်ဖို့ public key က ဒါပဲ။ Certificate ကို **Certificate Authority (CA)** ဆိုတဲ့ ယုံကြည်ရတဲ့ အဖွဲ့က လက်မှတ်ထိုးပေးတယ်။ Browser တွေမှာ CA စာရင်း ကြိုပါပြီးသား — လက်မှတ် မှန်ရင် သော့ခလောက် ပြတယ်၊ မှားရင်/သက်တမ်းကုန်ရင် သတိပေးစာမျက်နှာ ပြပြီး user တွေ ထွက်ပြေးတယ်။",
+    "Certificate မှာ **သက်တမ်း** ပါတယ် — Let's Encrypt cert က ရက် ၉၀ ပဲ ခံတယ်။ သက်တမ်းကုန်ရင် site က browser မှာ error ပြပြီး user တွေ ဝင်လို့မရတော့ဘူး။ ဒါကြောင့် **auto-renewal** က အရေးကြီးတယ် (Module 3) — လက်နဲ့ မှတ်ပြီး သက်တမ်းတိုးနေရင် တစ်နေ့ မေ့ပြီး site ကျမယ်။",
+    "**Private key** က certificate နဲ့ အတွဲပဲ — server ပေါ်မှာပဲ ရှိရမယ်၊ ဘယ်သူ့ကိုမှ မပေးရ၊ Git ထဲ လုံးဝ မထည့်ရ (Week 1 SSH private key လိုပဲ)။ Private key ပေါက်ကြားရင် သူများက ကိုယ့် site အတု လုပ်လို့ရတယ်။ File permission က 600 ဖြစ်ရမယ် (Week 4)။",
+    "HTTPS ချိတ်ဆက်ပုံ အကျဉ်း — browser က server ကို certificate တောင်း၊ CA လက်မှတ် စစ်၊ domain ကိုက်လား စစ်၊ သက်တမ်း စစ်၊ အားလုံး မှန်ရင် encrypted key တွေ ဖလှယ်ပြီး နောက်ပိုင်း data အကုန် encrypted ပို့တယ်။ ဒီအဆင့်တွေထဲက တစ်ခုခု မှားရင် browser က ရပ်ပြီး သတိပေးတယ် — user ကို ကာကွယ်တာပဲ။"
+   ],
+   "title": "Module 1 — TLS Basics: What a Certificate Proves"
+  },
+  {
+   "commands": [
     {
-      "id": "tls-explained",
-      "label": "Certificate က ဘာသက်သေပြလဲ ရှင်းပြတတ်ပြီ"
+     "cmd": "sudo apt update && sudo apt install certbot python3-certbot-nginx -y",
+     "explain": "certbot နဲ့ nginx plugin တင်တယ် (lab server မှာ)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေ။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: package နာမည် မှားရင် apt error ပြမယ် — အပေါ်က အတိုင်း အတိအကျ ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "package စာရင်း အသစ်ယူပါ",
+       "text": "sudo apt update"
+      },
+      {
+       "label": "certbot + nginx plugin တင်ပါ",
+       "text": "apt install certbot python3-certbot-nginx -y"
+      }
+     ]
     },
     {
-      "id": "https-installed",
-      "label": "Lab မှာ HTTPS တင်ပြီးပြီ (certbot/self-signed)"
+     "cmd": "dig +short lab.example.com",
+     "explain": "Domain က lab server IP ကို ညွှန်းနေလား certbot မတိုင်ခင် စစ်တယ် (ကိုယ့် domain နဲ့ အစားထိုးပါ)။ Expected output: lab server ရဲ့ public IP။ Common failure: ဘာမှ မထွက်/IP မှားရင် DNS record အရင် ပြင်ပါ — certbot က fail ဖြစ်မှာ သေချာတယ်။",
+     "parts": [
+      {
+       "label": "DNS အဖြေတို",
+       "text": "dig +short"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "lab.example.com"
+      }
+     ]
     },
     {
-      "id": "renewal-checked",
-      "label": "Renewal dry-run စမ်းပြီးပြီ"
+     "cmd": "sudo certbot --nginx -d lab.example.com",
+     "explain": "Certificate တောင်းပြီး nginx ကို HTTPS အတွက် ပြင်ပေးတယ် (ကိုယ့် domain နဲ့ အစားထိုးပါ — domain မရှိရင် ဒီ command ကို မရိုက်ပါနဲ့၊ Module 5 self-signed lab ကို လုပ်ပါ)။ Expected output: မေးခွန်းတွေ ဖြေပြီးရင် `Congratulations!` နဲ့ certificate နေရာ ပြမယ်။ Common failure: DNS/port 80 မမှန်ရင် challenge fail ဖြစ်မယ် — error ကြောင်း ဖတ်ပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ certbot",
+       "text": "sudo certbot"
+      },
+      {
+       "label": "nginx config ကို ပြင်ပေးပါ",
+       "text": "--nginx"
+      },
+      {
+       "label": "domain နာမည် (ဥပမာ)",
+       "text": "-d lab.example.com"
+      }
+     ]
     },
     {
-      "id": "ufw-rules",
-      "label": "UFW rule ရေးတတ်ပြီ (SSH အရင် allow)"
-    },
-    {
-      "id": "lock-safety",
-      "label": "Session အသစ် စမ်းတဲ့ lock ကာကွယ်နည်း သိပြီ"
-    },
-    {
-      "id": "ports-closed",
-      "label": "မလိုတဲ့ port တွေ ပိတ်ထားတာ စစ်ပြီးပြီ"
-    },
-    {
-      "id": "private-key-safe",
-      "label": "Private key 600 + Git ထဲ မထည့်ရ သိပြီ"
-    },
-    {
-      "id": "notes-commit",
-      "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+     "cmd": "sudo certbot certificates",
+     "explain": "ရှိတဲ့ certificate တွေနဲ့ သက်တမ်းကုန်မယ့် ရက် ပြတယ်။ Expected output: domain, expiry date, ကျန်တဲ့ ရက်အရေအတွက်။ Common failure: certificate မရှိသေးရင် ဘာမှ မပြဘူး။",
+     "parts": [
+      {
+       "label": "certificate စာရင်း + သက်တမ်း",
+       "text": "sudo certbot certificates"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-lets-encrypt",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: မနက်ဖြန် cert သက်တမ်းကုန်မယ်၊ renewal fail ဖြစ်နေတယ်။ ဘာတွေ စစ်မလဲ။",
-      "guide": "certbot renew --dry-run error ကြောင်း၊ DNS မှန်လား၊ port 80 ဖွင့်ထားလား၊ nginx config မှန်လား အစဉ်လိုက် စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "NXDOMAIN က domain record မရှိသေးတာ ပြောလို့ DNS ကို အရင် ပြင်ရမယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Challenge က HTTP port 80 ကို သုံးတာမို့ 443 ဖွင့်ရုံနဲ့ NXDOMAIN မပျောက်ဘူး။ HTTPS site တက်ဖို့ case မှာတော့ 443 allow က လိုအပ်တယ်။",
+      "Server_name မှန်လည်း DNS မရှိရင် Let's Encrypt က domain ကို ရှာမတွေ့ဘူး။ Default page ပေါ်တဲ့ case မှာတော့ server_name ကို စစ်ရတယ်။",
+      "A record မှန်မှ Let's Encrypt က server ကို ရောက်ပြီး domain ပိုင်ဆိုင်မှု စစ်နိုင်မယ်။",
+      "Self-signed က lab စမ်းဖို့ ရပေမယ့် တကယ့် domain cert လိုချင်တဲ့ ရည်ရွယ်ချက်ကို မဖြည့်ဘူး။ Domain မရှိတဲ့ lab case မှာတော့ self-signed က မှန်တယ်။"
+     ],
+     "options": [
+      "Port 443 ကို UFW မှာ allow လုပ်ပြီး certbot ကို ချက်ချင်း ပြန် run ကြည့်မယ်",
+      "Nginx config ကို ပြင်ပြီး server_name ကို lab.example.com ထားကြည့်မယ်",
+      "A record ကို lab IP ညွှန်းပြီး dig မှန်မှ certbot run မယ်",
+      "Certificate ကို self-signed ပြောင်းပြီး browser warning ကို လက်ခံထားလိုက်မယ်"
+     ],
+     "question": "certbot run တော့ DNS problem: NXDOMAIN error ပြတယ်၊ dig +short lab.example.com က ဘာမှ မထွက်ဘူး။ နောက်တစ်ဆင့် ဘာလုပ်မလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: UFW enable လုပ်လိုက်တာ SSH ပြတ်သွားပြီး ပြန်ဝင်မရဘူး။ ဘာဖြစ်ပြီး ဘယ်လို ပြင်မလဲ၊ နောက်တစ်ခါ ဘယ်လို ကာကွယ်မလဲ။",
-      "guide": "SSH allow မလုပ်ဘဲ enable လုပ်မိတာ စဉ်းစားပါ။ Provider console ကနေ ပြင်ပုံ၊ allow SSH အရင် + session အသစ် စမ်းတဲ့ အလေ့အကျင့် စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "ACME HTTP challenge က port 80 ကနေ လာစစ်တာမို့ 80 ပိတ်ထားရင် cert မရဘူး။",
+     "id": "m2q2",
+     "optionExplains": [
+      "80 ဖွင့်မှ Let's Encrypt က challenge file ကို ဖတ်ပြီး ပိုင်ဆိုင်မှု အတည်ပြုနိုင်မယ်။",
+      "App port ဖွင့်တာက challenge နဲ့ မဆိုင်ဘဲ လုံခြုံရေး အန္တရာယ် တိုးစေတယ်။ App တိုက်ရိုက် ပြရတဲ့ case မှာတော့ သူ့ port ကို ဖွင့်ရတယ်။",
+      "DNS အဖြေ မှန်နေပြီးသားမို့ TTL က ပြဿနာ မဟုတ်ဘူး။ Record ပြောင်းပြီးခါစ case မှာတော့ TTL စောင့်တာ မှန်တယ်။",
+      "SSH port ပြောင်းတာက brute-force လျှော့ပေမယ့် HTTP challenge ကို မဖွင့်ပေးဘူး။ SSH hardening case မှာတော့ port ပြောင်းတာ အပိုအလွှာ ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "Port 80 ကို allow လုပ်ပြီး challenge file ကို internet က ဖတ်လို့ရအောင် ထားမယ်",
+      "Port 8000 ကို allow လုပ်ပြီး app ကို တိုက်ရိုက် အပြင်ဘက် ဖွင့်ပေးထားမယ်",
+      "DNS TTL ကို လျှော့ပြီး cache ကုန်တဲ့အထိ စောင့်ကာ certbot ပြန် run ကြည့်မယ်",
+      "SSH port ကို ပြောင်းပြီး bot တွေ challenge လမ်းကြောင်းကို မနှောင့်ယှက်အောင် လုပ်မယ်"
+     ],
+     "question": "DNS က lab IP ကို မှန်မှန် ညွှန်းနေပေမယ့် certbot HTTP challenge က fail ဖြစ်တယ်၊ UFW မှာ 22 နဲ့ 443 ပဲ allow လုပ်ထားပြီး 80 က ပိတ်နေတယ်။ ပြင်နည်းက?"
     },
     {
-      "id": "exam3",
-      "case": "Case: site က HTTPS ရတယ် ဒါပေမယ့် app port 8000 ကိုလည်း အပြင်က တိုက်ရိုက် ဝင်လို့ရနေတယ်။ ဘာပြဿနာ၊ ဘယ်လို ပြင်မလဲ။",
-      "guide": "App က 0.0.0.0 မှာ နားထောင်နေတာ/UFW မှာ 8000 allow ထားတာ စဉ်းစားပါ။ 127.0.0.1 ပြောင်းပုံနဲ့ rule ဖျက်ပုံ စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Subdomain က အပို ကုန်ကျစရိတ် မရှိဘဲ production ကို မထိဘဲ lab cert စမ်းနိုင်တယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Domain အသစ်က အလုပ်ဖြစ်ပေမယ့် မလိုဘဲ ပိုက်ဆံ ကုန်တယ်။ သီးခြား brand/project စတဲ့ case မှာတော့ domain အသစ် ဝယ်တာ မှန်တယ်။",
+      "Subdomain record တစ်ခုတည်းက lab ကို ညွှန်းပြီး root/production record တွေ မထိခိုက်ဘူး။",
+      "Production domain ကို ရွှေ့ရင် တကယ့် user တွေ lab ဆီ ရောက်ပြီး site ပျက်သွားမယ်။ Server အပြီးတိုင် ရွှေ့တဲ့ case မှာတော့ DNS ပြောင်းတာ မှန်တယ်။",
+      "Private key ကို lab ဆီ ကူးတာက ပေါက်ကြားနိုင်ခြေ တိုးပြီး lab ပျက်ရင် production ပါ ထိမယ်။ Server ရွှေ့ပြောင်းတဲ့ case မှာတော့ cert ကို လုံခြုံစွာ ရွှေ့ရတယ်။"
+     ],
+     "options": [
+      "Domain အသစ် တစ်ခု ဝယ်ပြီး lab အတွက် သီးသန့် certificate ထုတ်ယူမယ်",
+      "lab subdomain ကို lab IP ဆီ ညွှန်းပြီး အဲဒီ subdomain အတွက် certbot run မယ်",
+      "Production domain ကိုပဲ lab IP ဆီ ခဏ ညွှန်းပြီး စမ်းပြီးမှ ပြန်ပြောင်းထားမယ်",
+      "Production certificate နဲ့ private key ကို lab ဆီ ကူးပြီး အဲဒီမှာပဲ သုံးထားမယ်"
+     ],
+     "question": "ကိုယ်ပိုင် domain ရှိပြီးသား၊ production site ကို မထိဘဲ lab VPS မှာ တကယ့် HTTPS cert စမ်းချင်တယ်၊ ပိုက်ဆံ အပို မသုံးချင်ဘူး။ အကောင်းဆုံး နည်းက?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — certbot run တာ fail ဖြစ်တယ်၊ error က \"DNS problem: NXDOMAIN\"။ Domain ရဲ့ A record က မရှိသေးတာ ဒါမှမဟုတ် မှားနေတာ။ `dig +short domain` နဲ့ အရင် စစ်ပြီး DNS မှန်မှ certbot run ရင် အောင်မြင်တယ်။ နောက်တစ်မျိုး — Cloudflare proxy ဖွင့်ထားပြီး challenge က ပိတ်မိနေတာ။ Error ကြောင်းကို ဖတ်ပြီး အကြောင်းရင်း ခွဲခြားတာ အရေးကြီးတယ်။",
+   "theory": [
+    "**Let's Encrypt** က အခမဲ့ certificate ထုတ်ပေးတဲ့ CA ပဲ။ **certbot** ဆိုတဲ့ tool က certificate တောင်း၊ nginx config ပြင်၊ သက်တမ်းတိုး အကုန် အလိုအလျောက် လုပ်ပေးတယ်။ **Prerequisite အရေးကြီးတယ်** — တကယ့် certificate ရဖို့ ၁) ကိုယ်ပိုင် domain ရှိရမယ်၊ ၂) အဲဒီ domain ရဲ့ DNS A record က ကိုယ့် server IP ကို ညွှန်းနေရမယ် (Week 8 dig နဲ့ စစ်)၊ ၃) port 80 က internet ကနေ ဝင်လို့ရရမယ် (Let's Encrypt က domain ပိုင်ဆိုင်မှု စစ်ဖို့ HTTP နဲ့ လာစစ်တယ်)။",
+    "**ကုန်ကျစရိတ် သတိ** — certificate က အခမဲ့ပဲ ဒါပေမယ့် domain က ပိုက်ဆံ ကုန်တယ် (တစ်နှစ် ဒေါ်လာ အနည်းငယ်)။ Lab အတွက် domain အသစ် မဝယ်ပါနဲ့ — ကိုယ့်မှာ domain ရှိပြီးသားဆိုရင် subdomain တစ်ခု (ဥပမာ lab.example.com ပုံစံ) ကို lab server ဆီ ညွှန်းပြီး စမ်းလို့ရတယ်။ Domain မရှိရင် Module 5 မှာ **self-signed certificate** နဲ့ lab လုပ်မယ် — browser က သတိပေးမယ် ဒါပေမယ့် အလုပ်လုပ်ပုံကို သင်လို့ရတယ်။",
+    "certbot တင်နည်း — `sudo apt update && sudo apt install certbot python3-certbot-nginx -y` (lab server မှာ)။ ပြီးရင် `sudo certbot --nginx -d lab.example.com` (ကိုယ့် domain နဲ့ အစားထိုး) — certbot က မေးခွန်းတွေ မေးမယ် (email, terms သဘောတူ), domain စစ်မယ်, certificate ယူမယ်, nginx config ကို HTTPS အတွက် ပြင်ပေးမယ်, HTTP ကနေ HTTPS ကို redirect လုပ်မလား မေးမယ်။",
+    "Under the hood — certbot က **ACME challenge** လုပ်တယ်။ Let's Encrypt က \"ဒီ domain ကို မင်း တကယ် ထိန်းချုပ်နိုင်တာ သက်သေပြပါ — ဒီစာသားကို http://domain/.well-known/acme-challenge/... မှာ တင်ပြပါ\" လို့ ပြောတယ်။ certbot က အဲဒီ file ကို တင်ပေးတယ်၊ Let's Encrypt က လာဖတ်ပြီး မှန်ရင် certificate ထုတ်ပေးတယ်။ ဒါကြောင့် DNS နဲ့ port 80 က အရင် မှန်နေရတာ။",
+    "Certificate file တွေ နေရာ — `/etc/letsencrypt/live/<domain>/` အောက်မှာ `fullchain.pem` (certificate) နဲ့ `privkey.pem` (private key)။ nginx config မှာ `ssl_certificate` နဲ့ `ssl_certificate_key` ကြောင်းတွေ certbot က ထည့်ပေးတယ်။ ဒီ file တွေကို လက်နဲ့ မပြင်ပါနဲ့ — certbot က စီမံတယ်။"
+   ],
+   "title": "Module 2 — Let's Encrypt: Free Certificates with certbot"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-10-study.pdf",
-      "title": "Week 10 Study PDF — HTTPS + Firewall (complete theory)"
+     "cmd": "systemctl status certbot.timer",
+     "explain": "Auto-renewal timer အခြေအနေ ပြတယ်။ Expected output: `Active: active (waiting)` နဲ့ နောက် run မယ့် အချိန်။ Common failure: timer မရှိရင် certbot package က timer မတင်ထားတာ — cron နဲ့ renew လုပ်ဖို့ စီစဉ်ရမယ်။",
+     "parts": [
+      {
+       "label": "အခြေအနေ ပြပါ",
+       "text": "systemctl status"
+      },
+      {
+       "label": "renewal timer unit",
+       "text": "certbot.timer"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 10 Notes (also readable in the Notes tab)"
+     "cmd": "sudo certbot renew --dry-run",
+     "explain": "Renewal ကို စမ်းကြည့်တယ် (တကယ် မတိုးဘူး)။ Expected output: `Congratulations, all simulated renewals succeeded` လို ကြောင်း။ Common failure: fail ဖြစ်ရင် error ကြောင်းက အကြောင်းရင်း ပြောပြမယ် — DNS/port 80/nginx config စစ်ပါ။",
+     "parts": [
+      {
+       "label": "သက်တမ်းတိုးပါ",
+       "text": "sudo certbot renew"
+      },
+      {
+       "label": "စမ်းကြည့်ရုံပဲ",
+       "text": "--dry-run"
+      }
+     ]
+    },
+    {
+     "cmd": "systemctl list-timers --all | head -20",
+     "explain": "Timer အကုန် စာရင်းပြတယ် — နောက် run မယ့် အချိန်နဲ့တကွ။ Expected output: certbot.timer, logrotate.timer စတဲ့ ကြောင်းတွေ။ Common failure: မရှိဘူး။",
+     "parts": [
+      {
+       "label": "timer စာရင်း",
+       "text": "systemctl list-timers"
+      },
+      {
+       "label": "အကုန်ပြ",
+       "text": "--all"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-renewal",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "HTTP challenge အတွက် port 80 လိုပြီး dry-run က renewal လမ်းကြောင်း ပြန်ကောင်းတာ အတည်ပြုတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "ဝယ်တဲ့ cert လည်း သက်တမ်းကုန်မှာပဲ၊ renewal လမ်းကြောင်း ပြင်တာက အမြစ် ဖြစ်တယ်။ EV/OV cert လိုတဲ့ case မှာတော့ ဝယ်တာ မှန်နိုင်တယ်။",
+      "HTTPS ရနေတာနဲ့ challenge လမ်းကြောင်း ကောင်းတယ်လို့ မဆိုလိုဘူး။ DNS challenge သုံးတဲ့ case မှာတော့ port 80 မလိုဘူး။",
+      "ကုန်တဲ့နေ့မှ လုပ်ရင် fail ဖြစ်တာနဲ့ site က browser warning ပြပြီး user ဆုံးရှုံးမယ်။ Manual renewal စီစဉ်ထားတဲ့ case မှာတော့ ရက်ကြို လုပ်ရတယ်။",
+      "80 ပြန်ဖွင့်တာက redirect အတွက်ပါ လိုပြီး dry-run အောင်မှ စိတ်ချရတယ်။"
+     ],
+     "options": [
+      "Certificate အသစ် ဝယ်ပြီး သက်တမ်း ရှည်တာနဲ့ အစားထိုးကာ renewal ကို မေ့ထားမယ်",
+      "Port 443 ကိုပဲ ဆက်ဖွင့်ထားပြီး HTTPS ရနေသရွေ့ renewal က အလိုလို ဖြစ်မယ်ထင်မယ်",
+      "Timer ကို ပိတ်ပြီး သက်တမ်းကုန်တဲ့နေ့မှ certbot ကို လက်နဲ့ run ကြည့်မယ်",
+      "Port 80 ဖွင့်ပြီး dry-run စစ်ကာ renew လုပ်မယ်"
+     ],
+     "question": "Certificate က ၁၂ ရက် ကျန်တော့တယ်၊ renewal fail ဖြစ်နေပြီး ပြီးခဲ့တဲ့လက UFW မှာ port 80 ကို ပိတ်လိုက်တာ သတိရတယ်။ အကောင်းဆုံး လုပ်ဆောင်ချက်က?"
+    },
+    {
+     "answer": 1,
+     "explain": "Auto-renewal က အခြေအနေ မှန်မှ အောင်မြင်တာမို့ dry-run နဲ့ ကြိုစစ်ဖို့ လိုတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Timer က အချိန်တန်ရင် run ပေးရုံပဲ၊ challenge အောင်မအောင် အာမ မခံဘူး။ Timer မရှိတဲ့ case မှာတော့ timer ကို အရင် စစ်ရတယ်။",
+      "DNS ပြောင်းသွားရင် challenge က မှားတဲ့ server ဆီ ရောက်ပြီး fail ဖြစ်မယ်။",
+      "၉၀ ရက် သက်တမ်းမို့ ၃၀ ရက် အလိုမှာ renew စပြီး စောင့်ကြည့်ရတယ်။ သက်တမ်း ရှည်တဲ့ cert case မှာတော့ စစ်ကြိမ်ရေ လျှော့နိုင်တယ်။",
+      "Cert ဖျက်ရင် site HTTPS ပျက်သွားပြီး အကြောင်းရင်းကိုလည်း မပြင်ဘူး။ Key ပေါက်တဲ့ case မှာတော့ cert အသစ် ထုတ်ရတယ်။"
+     ],
+     "options": [
+      "Timer active ဖြစ်ရင် renewal အောင်မြင်တာ သေချာလို့ dry-run ကို လျစ်လျူရှုရမယ်",
+      "Timer က စပေးရုံပဲ၊ DNS/port/config မှားရင် renewal က fail ဖြစ်နိုင်သေးတယ်",
+      "Certificate က ရက် ၉၀ ခံလို့ renewal ကို တစ်နှစ်တစ်ခါပဲ စစ်ရင် လုံလောက်တယ်",
+      "Dry-run fail ဖြစ်ရင် certificate ကို ဖျက်ပြီး အစကနေ ပြန်တောင်းရမယ်"
+     ],
+     "question": "certbot.timer က active ဖြစ်နေပေမယ့် dry-run က fail ဖြစ်တယ်၊ စစ်ကြည့်တော့ domain က အခု တခြား server IP ကို ညွှန်းနေတယ်။ ဒီကနေ ဘာသင်ခန်းစာ ရလဲ?"
+    }
+   ],
+   "realLife": "Real life case — မနက်ဖြန် cert သက်တမ်းကုန်မယ်၊ renewal fail ဖြစ်နေတယ်။ စစ်ကြည့်တော့ ပြီးခဲ့တဲ့လက firewall မှာ port 80 ပိတ်လိုက်တာ — ACME challenge က ဝင်လို့မရတော့ဘူး။ Port 80 ပြန်ဖွင့် (redirect အတွက်လည်း လိုတယ်)၊ `certbot renew --dry-run` အောင်မြင်၊ တကယ် renew လုပ်လိုက်တော့ အချိန်မီ ပြီးသွားတယ်။ ဒီအပတ် exam case က ဒါပဲ။",
+   "theory": [
+    "Certificate သက်တမ်း ရက် ၉၀ ဆိုတော့ သက်တမ်းတိုးတာ ပုံမှန် အလုပ် ဖြစ်လာတယ်။ certbot တင်လိုက်ရင် **systemd timer** တစ်ခု အလိုအလျောက် ပါလာတယ် — `certbot.timer` က တစ်နေ့ နှစ်ခါ စစ်ပြီး သက်တမ်း ကုန်ခါနီး (ရက် ၃၀ အတွင်း) ဆိုရင် အလိုအလျောက် တိုးပေးတယ်။ ကိုယ်က ဘာမှ လုပ်စရာ မလိုဘူး — ဒါပေမယ့် အလုပ်လုပ်နေလား စစ်တတ်ရမယ်။",
+    "Timer စစ်နည်း — `systemctl status certbot.timer` (active လား၊ နောက်တစ်ခါ ဘယ်တော့ run မလဲ)၊ `systemctl list-timers` (timer အကုန် စာရင်း)။ Week 6 မှာ သင်ခဲ့တဲ့ unit အမျိုးအစားထဲက .timer က ဒါပဲ။ Timer က service ကို အချိန်ဇယားနဲ့ စပေးတာ — cron ရဲ့ systemd version လို့ မှတ်လို့ရတယ်။",
+    "**Dry-run စမ်းနည်း** — `sudo certbot renew --dry-run` က တကယ် မတိုးဘဲ စမ်းကြည့်တာ။ Renewal လမ်းကြောင်း အလုပ်လုပ်လား ကြိုစစ်ဖို့ အကောင်းဆုံးနည်း။ Site အသစ် တင်ပြီးတိုင်း ဒါကို တစ်ခါ run ကြည့်ပါ။ Fail ဖြစ်ရင် အကြောင်းရင်း ရှာပြင်ပါ — သက်တမ်းကုန်တဲ့နေ့မှ သိရင် နောက်ကျပြီ။",
+    "Renewal fail ဖြစ်တဲ့ အကြောင်းတွေ — DNS ပြောင်းသွားတာ (domain က တခြား server ညွှန်းနေပြီ)၊ port 80 ကို firewall ပိတ်လိုက်တာ၊ nginx config ပျက်နေတာ၊ Cloudflare setting ပြောင်းသွားတာ။ ဒါကြောင့် renewal ကို စောင့်ကြည့်ဖို့ လိုတယ် — အနည်းဆုံး `certbot certificates` နဲ့ ကျန်ရက် စစ်တဲ့ အလေ့အကျင့်၊ နောက်ပိုင်း monitoring (Week 13) မှာ alert ထားမယ်။",
+    "HTTP ကနေ HTTPS redirect — certbot က မေးတဲ့အခါ redirect ရွေးထားရင် http:// နဲ့ ဝင်လာသူကို https:// ဆီ အလိုအလျောက် ပို့ပေးတယ် (301 status)။ ဒါက ကောင်းတဲ့ အလေ့အကျင့်ပဲ — user က http ရိုက်မိလည်း လုံခြုံတဲ့ လမ်းကြောင်း ရောက်သွားတယ်။"
+   ],
+   "title": "Module 3 — Certificate Renewal: Never Let It Expire"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sudo ufw status verbose",
+     "explain": "UFW အခြေအနေနဲ့ rule တွေ ပြတယ်။ Expected output: `Status: inactive` (မဖွင့်ရသေး) ဒါမှမဟုတ် active + rule စာရင်း။ Common failure: ufw command မရှိရင် `sudo apt install ufw -y` နဲ့ တင်ပါ (Ubuntu မှာ ပါပြီးသား ဖြစ်တတ်)။",
+     "parts": [
+      {
+       "label": "firewall အခြေအနေ အသေးစိတ်",
+       "text": "sudo ufw status verbose"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ufw allow OpenSSH",
+     "explain": "SSH port (22) ကို ခွင့်ပြုတယ် — **enable မလုပ်ခင် ဒါကို အရင် လုပ်ပါ!** Expected output: `Rule added`။ Common failure: OpenSSH profile မရှိရင် `sudo ufw allow 22` နဲ့ နံပါတ်နဲ့ ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "ခွင့်ပြုတဲ့ rule ထည့်ပါ",
+       "text": "sudo ufw allow"
+      },
+      {
+       "label": "SSH service profile (port 22)",
+       "text": "OpenSSH"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ufw allow 80 && sudo ufw allow 443",
+     "explain": "Web port နှစ်ခု ခွင့်ပြုတယ် (HTTP + HTTPS)။ Expected output: `Rule added` နှစ်ခါ။ Common failure: မရှိဘူး — ဒါပေမယ့် app port (8000) ကို allow မလုပ်ပါနဲ့၊ nginx ကနေပဲ ဝင်ရမယ်။",
+     "parts": [
+      {
+       "label": "HTTP ခွင့်ပြု",
+       "text": "ufw allow 80"
+      },
+      {
+       "label": "HTTPS ခွင့်ပြု",
+       "text": "&& ufw allow 443"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ufw enable",
+     "explain": "Firewall ကို ဖွင့်တယ်။ Expected output: SSH ပြတ်နိုင်ကြောင်း သတိပေးပြီး `y` နှိပ်ခိုင်းမယ် — SSH allow လုပ်ထားတာ သေချာမှ y နှိပ်ပါ။ `Firewall is active and enabled on system startup` ပြရင် အောင်မြင်ပြီ။ Common failure: SSH allow မလုပ်ထားဘဲ enable လုပ်ရင် lock ကျမယ် — provider console ကနေ ပြင်ရမယ်။",
+     "parts": [
+      {
+       "label": "firewall ဖွင့်ပါ",
+       "text": "sudo ufw enable"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ufw status numbered",
+     "explain": "Rule တွေကို နံပါတ်နဲ့တကွ ပြတယ် — ဖျက်ချင်ရင် နံပါတ်နဲ့ ဖျက်ဖို့။ Expected output: [1] 22/tcp ALLOW, [2] 80/tcp ALLOW စတဲ့ ကြောင်းတွေ။ Common failure: မရှိဘူး။",
+     "parts": [
+      {
+       "label": "နံပါတ်ပါ rule စာရင်း",
+       "text": "sudo ufw status numbered"
+      }
+     ]
+    }
+   ],
+   "id": "m4-ufw-firewall",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Enable မလုပ်ခင် SSH allow လုပ်တာက ကိုယ့်ကိုယ်ကို lock ချမိတာ ကာကွယ်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Enable အရင် လုပ်ရင် default deny ကြောင့် SSH ပြတ်ပြီး ပြန်ဝင်မရတော့ဘူး။ Console access ရှိတဲ့ case မှာတော့ ပြင်လို့ရပေမယ့် အန္တရာယ် များတယ်။",
+      "အားလုံး ဖွင့်တာက firewall ရဲ့ ရည်ရွယ်ချက်ကို ပျက်စေတယ်။ စမ်းသပ်တဲ့ lab သီးသန့် case မှာတော့ ခဏ ဖွင့်နိုင်ပေမယ့် production မဟုတ်ဘူး။",
+      "SSH လမ်းကြောင်း အရင် သေချာစေပြီးမှ enable လုပ်တာက မှန်တဲ့ အစဉ် ဖြစ်တယ်။",
+      "SSH allow မပါဘဲ enable ရင် လက်ရှိ session ပြတ်တာနဲ့ lock ကျမယ်။ SSH မသုံးဘဲ console ပဲ သုံးတဲ့ case မှာတော့ ဒါက အဆင်ပြေနိုင်တယ်။"
+     ],
+     "options": [
+      "ufw enable အရင် လုပ်ပြီး ပြီးမှ SSH နဲ့ web port တွေကို allow လုပ်မယ်",
+      "Port အားလုံးကို allow လုပ်ပြီး enable လုပ်ကာ နောက်မှ မလိုတာ ပိတ်မယ်",
+      "SSH ကို allow အရင် လုပ်ပြီး 80/443 allow ကာ enable လုပ်ပြီး status စစ်မယ်",
+      "Web port တွေပဲ allow လုပ်ပြီး enable ကာ SSH ကို နောက်မှ ထည့်ကြည့်မယ်"
+     ],
+     "question": "Fresh lab VPS မှာ UFW စဖွင့်မယ်၊ SSH က port 22 နဲ့ ဝင်နေပြီး web အတွက် 80/443 လိုတယ်။ Lock မကျအောင် ဘယ် အစဉ်နဲ့ လုပ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Firewall က နှစ်လွှာ ရှိပြီး server UFW မှန်လည်း provider အလွှာ ပိတ်ရင် timeout ဖြစ်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Server_name မှားရင် default site ဒါမှမဟုတ် 404 ပြမှာဖြစ်ပြီး timeout မဟုတ်ဘူး။ Default page ပေါ်တဲ့ case မှာတော့ server_name ကို စစ်ရတယ်။",
+      "Cert ကုန်ရင် TLS warning ပြမှာဖြစ်ပြီး connection timeout မဟုတ်ဘူး။ Browser warning case မှာတော့ cert ကို စစ်ရတယ်။",
+      "ss က 0.0.0.0 ပြနေလို့ loopback ပဲ နားထောင်တာ မဟုတ်ဘူး။ ss မှာ 127.0.0.1 ပြတဲ့ case မှာတော့ bind က အကြောင်းရင်း ဖြစ်တယ်။",
+      "Dashboard မှာ 443 မပါတာကိုက packet ပိတ်တဲ့နေရာ သေချာစေတယ်။"
+     ],
+     "options": [
+      "Nginx config မှာ server_name မှားနေလို့ request ကို လက်မခံဘဲ ပစ်ချတာ",
+      "Certificate သက်တမ်း ကုန်နေလို့ browser က handshake ကို ရပ်ပစ်တာ",
+      "App က 127.0.0.1 မှာပဲ နားထောင်နေလို့ အပြင် connection ကို ငြင်းတာ",
+      "Provider firewall က 443 ပိတ်ထားလို့ packet မရောက်တာ"
+     ],
+     "question": "Server ပေါ် nginx က 0.0.0.0:443 နားထောင်နေတယ်၊ UFW မှာလည်း 443 allow ရှိတယ်၊ ဒါပေမယ့် အပြင် curl က timeout ဖြစ်တယ်၊ provider dashboard မှာ 22/80 ပဲ ဖွင့်ထားတာ တွေ့တယ်။ ပြဿနာက?"
+    }
+   ],
+   "realLife": "Real life case — admin က UFW enable လုပ်လိုက်တယ် ဒါပေမယ့် SSH allow မလုပ်ထားဘူး။ ချက်ချင်း SSH ပြတ်သွားပြီး ပြန်ဝင်လို့မရတော့ဘူး။ Provider dashboard ရဲ့ console ကနေ ဝင်ပြီး ပြင်ရတယ် — အချိန်ကုန်၊ စိတ်ဖိစီးမှု များတယ်။ အစဉ်မှန်မှန် (allow SSH အရင်) လုပ်ရင် ဒီပြဿနာ လုံးဝ မဖြစ်ဘူး။",
+   "theory": [
+    "**Firewall** က network တံခါးစောင့်ပဲ — ဘယ် port ကို ဘယ်သူ ဝင်လို့ရလဲ ဆုံးဖြတ်တယ်။ စည်းကမ်းက ရှင်းတယ် — **လိုတဲ့ port ပဲ ဖွင့်၊ ကျန်တာ အကုန် ပိတ်**။ Web server ဆိုရင် 80/443 ဖွင့်၊ SSH အတွက် 22 ဖွင့် (ဒါမှမဟုတ် ကိုယ့် IP တစ်ခုတည်းကိုပဲ ခွင့်ပြု)၊ ကျန်တာ ပိတ်။ App port 8000 ကို အပြင် မဖွင့်ရ — nginx ကနေပဲ ဝင်ရမယ် (Week 9)။",
+    "**UFW (Uncomplicated Firewall)** က Ubuntu ရဲ့ လွယ်တဲ့ firewall tool။ **အရေးအကြီးဆုံး သတိ — UFW ကို enable မလုပ်ခင် SSH port ကို အရင် allow လုပ်ပါ!** မဟုတ်ရင် ကိုယ့်ကိုယ်ကို server အပြင် lock ချမိပြီး SSH ဝင်လို့မရတော့ဘူး။ အစဉ်က — ၁) `sudo ufw allow OpenSSH` (ဒါမှမဟုတ် `allow 22`)၊ ၂) လိုတဲ့ port တွေ allow (80, 443)၊ ၃) `sudo ufw enable`၊ ၄) `sudo ufw status verbose` နဲ့ စစ်။ **Lab မှာပဲ အရင် လေ့ကျင့်ပါ** — lock ကျရင်တောင် lab မို့လို့ ပြဿနာ မကြီးဘူး။",
+    "Default policy — UFW enable လုပ်ရင် default က **incoming deny** (အဝင်အကုန် ပိတ်၊ allow လုပ်ထားတာပဲ ဝင်), **outgoing allow** (အထွက် အကုန် ခွင့်ပြု — apt update, DNS မေးတာ ရဖို့)။ ဒါက မှန်တဲ့ ပုံစံပဲ။ Rule တွေကို `sudo ufw status numbered` နဲ့ နံပါတ်နဲ့တကွ ကြည့်ပြီး `sudo ufw delete <နံပါတ်>` နဲ့ ဖျက်လို့ရတယ်။",
+    "SSH လုံခြုံရေး ထပ်တိုးနည်း — SSH port ကို ပြောင်းတာ (22 အစား 2222 လို) က brute-force ကြိုးစားမှုကို လျှော့ပေးတယ် ဒါပေမယ့် တကယ့် လုံခြုံရေးက **password login ပိတ်ပြီး key ပဲ သုံးတာ** (Week 1 က key သုံးနေပြီးသား)။ Port ပြောင်းရင် UFW မှာ port အသစ်ကို အရင် allow လုပ်ပြီးမှ sshd config ပြင်ပါ — အစဉ် မှားရင် lock ကျမယ်။ ဒါကို Week 12 hardening မှာ အပြည့်အစုံ လုပ်မယ်၊ ဒီအပတ်မှာ အတွေးပဲ မှတ်ထားပါ။",
+    "Cloud firewall သတိ — VPS provider/cloud မှာလည်း firewall ရှိတတ်တယ် (security group)။ Server ထဲမှာ UFW ဖွင့်ထားပေမယ့် cloud firewall က ပိတ်ထားရင် အပြင်က ဝင်လို့မရဘူး။ Port မရတဲ့ ပြဿနာ ရှာရင် နှစ်နေရာလုံး စစ်ရတယ် — server UFW နဲ့ provider dashboard။"
+   ],
+   "title": "Module 4 — UFW Firewall: Open Only What You Need"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/lab.key -out /etc/ssl/certs/lab.crt -subj \"/CN=lab\"",
+     "explain": "Self-signed certificate ဆောက်တယ် (လမ်း B — domain မရှိမှ)။ Expected output: key ဆောက်တဲ့ စာကြောင်းတွေ။ ပြီးရင် `sudo chmod 600 /etc/ssl/private/lab.key` နဲ့ private key ကို ကာကွယ်ပါ။ Common failure: folder မရှိရင် error ပြမယ် — /etc/ssl/private က ရှိပြီးသား ဖြစ်တတ်တယ်။",
+     "parts": [
+      {
+       "label": "self-signed cert ဆောက်ပါ",
+       "text": "openssl req -x509"
+      },
+      {
+       "label": "သက်တမ်း ၃၆၅ ရက်",
+       "text": "-days 365"
+      },
+      {
+       "label": "private key နေရာ",
+       "text": "-keyout .../lab.key"
+      },
+      {
+       "label": "certificate နေရာ",
+       "text": "-out .../lab.crt"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -k -I https://127.0.0.1/",
+     "explain": "Self-signed HTTPS ကို စမ်းတယ် (-k က သတိပေးချက်ကို ကျော်ခိုင်းတာ — lab မှာပဲ)။ Expected output: `HTTP/1.1 200 OK`။ Common failure: Connection refused ဆိုရင် nginx က 443 မှာ နားမထောင်သေးတာ — config မှာ listen 443 ssl ပါလား စစ်ပြီး reload လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "cert စစ်တာ ကျော်ပြီး header တောင်း",
+       "text": "curl -k -I"
+      },
+      {
+       "label": "localhost HTTPS",
+       "text": "https://127.0.0.1/"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ufw status verbose",
+     "explain": "Firewall rule အကုန် စစ်တယ်။ Expected output: Status active, default deny incoming, 22/80/443 ALLOW ကြောင်းတွေ။ Common failure: rule ပိုနေရင် `sudo ufw status numbered` ကြည့်ပြီး မလိုတာ ဖျက်ပါ။",
+     "parts": [
+      {
+       "label": "firewall အခြေအနေ အသေးစိတ်",
+       "text": "sudo ufw status verbose"
+      }
+     ]
+    },
+    {
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "SSH session အသစ် ဖွင့်ပြီး lock မကျတာ စစ်တယ် (ကိုယ့် lab IP နဲ့ အစားထိုး — **လက်ရှိ session ကို မပိတ်သေးဘဲ** တခြား terminal မှာ ရိုက်ပါ)။ Expected output: ပုံမှန် login ရရမယ်။ Common failure: ဝင်မရရင် လက်ရှိ session ကနေ UFW rule ပြင်ပါ — ဒါကြောင့် session အဟောင်းကို မပိတ်ခိုင်းတာ။",
+     "parts": [
+      {
+       "label": "lab server ထဲ အသစ် ဝင်ပါ (ဥပမာ IP)",
+       "text": "ssh root@203.0.113.10"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Session အသစ် ဝင်ရတာ စမ်းတာကသာ SSH rule အလုပ်လုပ်တာ သက်သေပြတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "အဟောင်း session က အကာအကွယ် ဖြစ်နေပြီး အသစ် ရမှ စိတ်ချစွာ ပိတ်နိုင်တယ်။",
+      "အဟောင်း ပိတ်လိုက်ရင် rule မှားနေရင် ပြန်ဝင်မရဘဲ console လိုသွားမယ်။ Reboot လိုတဲ့ update case မှာတော့ စမ်းပြီးမှ reboot လုပ်ရတယ်။",
+      "Rule စာရင်း ရှိရုံနဲ့ port မှန်မမှန်၊ provider firewall စတာတွေ မသေချာဘူး။ Rule စစ်ဆေးတဲ့ case မှာတော့ status က အသုံးဝင်တဲ့ အဆင့် ဖြစ်တယ်။",
+      "Ping က ICMP ပဲ စစ်ပြီး SSH port 22 ဖွင့်မဖွင့် မပြောဘူး။ Server ရောက်မရောက် စစ်တဲ့ case မှာတော့ ping က အစပဲ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "လက်ရှိ session မပိတ်ဘဲ terminal အသစ်က SSH ဝင်ကြည့်ပြီး ရတာ အတည်ပြုမယ်",
+      "လက်ရှိ session ကို ပိတ်ပြီး reboot လုပ်ကာ ပြန်တက်လာတာ စောင့်ကြည့်မယ်",
+      "ufw status ကို ကြည့်ပြီး rule ရှိတာနဲ့ lock မကျတာ သေချာပြီလို့ ယူဆမယ်",
+      "Ping ပို့ကြည့်ပြီး အဖြေရရင် SSH လည်း ဝင်ရမယ်လို့ သတ်မှတ်ထားလိုက်မယ်"
+     ],
+     "question": "Lab မှာ UFW enable လုပ်ပြီးပြီ၊ လက်ရှိ SSH session က ဆက် အလုပ်လုပ်နေတယ်။ Lock မကျတာ သေချာအောင် ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "-k က certificate verification ကို ပိတ်ထားတာမို့ 200 က trust ကောင်းတာ မသက်သေပြဘူး။",
+     "id": "m5q2",
+     "optionExplains": [
+      "200 က server ဖြေတာပဲ ပြပြီး CA trust ကို မပြဘူး။ CA cert နဲ့ curl အဖြေ ရတဲ့ case မှာတော့ trust ကို သက်သေပြတယ်။",
+      "-k က insecure mode ဖြစ်ပြီး စစ်တာကို ကျော်တာပါ၊ ပိုတင်းကျပ်တာ မဟုတ်ဘူး။ Certificate အသေးစိတ် စစ်တဲ့ case မှာတော့ openssl/curl -v က မှန်တယ်။",
+      "Lab မှာ အလုပ်လုပ်ပုံ စမ်းဖို့ ကောင်းပေမယ့် production စစ်ဆေးမှုမှာ -k မပါဘဲ စမ်းရမယ်။",
+      "Curl က -k မပါရင် certificate ကို စစ်ပြီး error ပြနိုင်တယ်။ Browser UX စစ်တဲ့ case မှာတော့ browser မှာ ကြည့်တာ မှန်တယ်။"
+     ],
+     "options": [
+      "မှန်တယ်၊ 200 ပြတာက certificate ကို browser အားလုံး ယုံကြည်မယ့် သက်သေ",
+      "မှန်တယ်၊ -k က certificate စစ်တာကို ပိုတင်းကျပ်အောင် လုပ်ပေးတဲ့ option",
+      "မမှန်ဘူး၊ -k က စစ်ဆေးမှုကို ကျော်ခိုင်းတာမို့ lab စမ်းဖို့ပဲ သုံးသင့်တယ်",
+      "မမှန်ဘူး၊ curl က HTTPS ကို လုံးဝ မစစ်နိုင်လို့ browser မှာပဲ ကြည့်ရမယ်"
+     ],
+     "question": "Self-signed lab မှာ curl -k https://127.0.0.1/ က 200 ပြတယ်၊ သူငယ်ချင်းက ဒါကို production HTTPS စစ်ဆေးမှု အဖြစ် သုံးလို့ ရပြီလို့ ပြောတယ်။ မှန်လား?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production site တင်တဲ့ အဆင့်တွေရဲ့ အတုပဲ — HTTPS, auto-renewal, firewall။ Lab မှာ လက်မြန်အောင် လေ့ကျင့်ထားရင် production မှာ lock ကျတာ, cert fail ဖြစ်တာ မရှိဘဲ ချောချောမွေ့မွေ့ လုပ်နိုင်မယ်။",
+   "theory": [
+    "ဒီ lab က lab server မှာပဲ လုပ်ပါ — firewall lock ကျနိုင်လို့ production မှာ လုံးဝ မလုပ်ရ။ ရည်ရွယ်ချက် — HTTPS တင်ပြီး UFW နဲ့ မလိုတဲ့ port တွေ ပိတ်ဖို့။ Domain ရှိရင် certbot လမ်း၊ မရှိရင် self-signed လမ်း — နှစ်လမ်းလုံး အောက်မှာ ပေးထားတယ်။",
+    "**လမ်း A — domain ရှိရင်** — subdomain တစ်ခုကို lab IP ဆီ ညွှန်း (DNS A record), `dig +short` နဲ့ စစ်, Module 2 အတိုင်း certbot run, `curl -I https://domain/` က 200 ပြတာ စစ်, `certbot renew --dry-run` အောင်မြင်တာ စစ်။ **လမ်း B — domain မရှိရင် self-signed** — `sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/lab.key -out /etc/ssl/certs/lab.crt -subj \"/CN=lab\"` နဲ့ certificate ကိုယ်တိုင် ဆောက်, nginx config မှာ listen 443 ssl + ssl_certificate ကြောင်းတွေ ထည့်, nginx -t + reload, `curl -k https://127.0.0.1/` နဲ့ စမ်း (-k က self-signed ကို လက်ခံခိုင်းတာ — lab မှာပဲ သုံးပါ)။",
+    "Firewall အပိုင်း — Module 4 အစဉ်အတိုင်း လုပ်ပါ — `sudo ufw allow OpenSSH`, `allow 80`, `allow 443`, `sudo ufw enable`, `sudo ufw status verbose`။ Enable လုပ်ပြီးရင် **SSH session အသစ် တစ်ခု ထပ်ဖွင့်ပြီး ဝင်လို့ရတာ စစ်ပါ** (လက်ရှိ session ကို မပိတ်သေးဘဲ) — ဒါက lock မကျတာ သေချာစေတဲ့ နည်းပဲ။ ပြီးရင် `curl -I http://127.0.0.1/` နဲ့ web ရတာ စစ်။",
+    "စမ်းသပ်ချက် — app port 8000 ကို အပြင် IP ကနေ curl ပို့ကြည့်ပါ (ကိုယ့် computer ကနေ `curl http://<lab-IP>:8000/` — lab IP ကို ကိုယ့်ဟာနဲ့ အစားထိုး)။ Firewall က ပိတ်ထားလို့ timeout/refused ပြရမယ် — ဒါက ကောင်းတဲ့ ရလဒ်ပဲ။ nginx ကနေတစ်ဆင့် (port 80) ကတော့ ရနေရမယ်။",
+    "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — သုံးခဲ့တဲ့ လမ်း (A/B), certificate သက်တမ်းကုန်မယ့် ရက်, UFW rule စာရင်း, ဒီအပတ် cheat-sheet။"
+   ],
+   "title": "Module 5 — Guided Lab: HTTPS and Firewall on the Lab"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-10-study.pdf",
+   "title": "Week 10 Study PDF — HTTPS + Firewall (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 10 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "sudo certbot certificates",
+   "hint": "certbot certificates",
+   "id": "tp1",
+   "prompt": "Certificate သက်တမ်း စစ်တဲ့ command"
+  },
+  {
+   "expected": "sudo certbot renew --dry-run",
+   "hint": "--dry-run",
+   "id": "tp2",
+   "prompt": "Renewal စမ်းကြည့်တဲ့ command"
+  },
+  {
+   "expected": "systemctl status certbot.timer",
+   "hint": "certbot.timer",
+   "id": "tp3",
+   "prompt": "Auto-renewal timer အခြေအနေ ပြတဲ့ command"
+  },
+  {
+   "expected": "sudo ufw allow OpenSSH",
+   "hint": "allow OpenSSH",
+   "id": "tp4",
+   "prompt": "SSH ကို firewall မှာ ခွင့်ပြုတဲ့ command"
+  },
+  {
+   "expected": "sudo ufw enable",
+   "hint": "ufw enable",
+   "id": "tp5",
+   "prompt": "Firewall ဖွင့်တဲ့ command"
+  },
+  {
+   "expected": "sudo ufw status numbered",
+   "hint": "status numbered",
+   "id": "tp6",
+   "prompt": "Firewall rule နံပါတ်နဲ့တကွ ပြတဲ့ command"
+  },
+  {
+   "expected": "curl -I https://example.com/",
+   "hint": "curl -I https",
+   "id": "tp7",
+   "prompt": "HTTPS header တောင်းတဲ့ command"
+  }
+ ],
+ "title": "HTTPS + Firewall",
+ "week": 10
 }

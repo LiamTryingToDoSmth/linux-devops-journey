@@ -1,669 +1,742 @@
 {
-  "week": 18,
-  "title": "Scaling Problems — What Breaks When You Add Servers",
-  "intro": "ဒီအပတ်မှာ server တစ်လုံးကနေ နှစ်လုံး၊ သုံးလုံး တိုးလိုက်ရင် ဘာတွေ ပျက်တတ်လဲ ကြိုသင်မယ်။ Load balancer တင်လိုက်တာနဲ့ အကုန် ကောင်းသွားတာ မဟုတ်ဘူး — login session ပြုတ်ကျတာ၊ upload ထားတဲ့ file ပျောက်တာ၊ counter နံပါတ် ခုန်နေတာတွေ ဖြစ်တတ်တယ်။ အပတ်ကုန်ရင် stateful/stateless ခွဲတတ်၊ session ပြဿနာ ဖြေရှင်းနည်းတွေ သိ၊ app ကို scale လုပ်လို့ရအောင် design စဉ်းစားတတ်ရမယ်။ Lab က $1/month lab VPS ပေါ်မှာပဲ လုပ်ပါ — production VPN server မှာ စမ်းသပ်တာ လုံးဝ မလုပ်ရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "stateful-stateless",
+   "label": "Stateful/stateless ကွာခြားချက်ကို ကိုယ့်စကားနဲ့ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "session-problem",
+   "label": "Session က server တစ်ခုထဲမှာ ရှိရင် LB နောက်မှာ ဘာကြောင့် ပြုတ်ကျလဲ သိပြီ"
+  },
+  {
+   "id": "sticky-vs-shared",
+   "label": "Sticky session နဲ့ shared session store ရဲ့ အားသာ/အားနည်းချက် ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "upload-shared",
+   "label": "Upload file ကို local disk မှာ မထားရတဲ့ အကြောင်းနဲ့ shared storage ရွေးစရာတွေ သိပြီ"
+  },
+  {
+   "id": "stateless-map",
+   "label": "State အမျိုးအစားအလိုက် ဘယ်ပို့ရမလဲ မြေပုံ (Redis/DB/object storage) သိပြီ"
+  },
+  {
+   "id": "lab-break-fix",
+   "label": "Lab မှာ session ပြဿနာကို တမင် ဖြစ်အောင်လုပ်ပြီး shared store နဲ့ ပြင်ပြီးပြီ"
+  },
+  {
+   "id": "kill-test",
+   "label": "Instance တစ်ခု ရပ်ကြည့်ပြီး stateless ဖြစ်မဖြစ် စမ်းတတ်ပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: LB တင်ပြီးမှ user တွေ login ခဏခဏ ပြုတ်ကျနေတယ်။ ဘာကြောင့်လဲ။",
+   "guide": "Session က ဘယ်မှာ သိမ်းထားလဲ အရင် စဉ်းစားပါ — server memory/file လား၊ Redis လား။ LB က round-robin ပို့နေလား၊ sticky ဖွင့်ထားလား စစ်ပုံ စဉ်းစားပါ။ Server တစ်ခုချင်းစီကို တိုက်ရိုက် တောင်းပြီး session မှတ်မိလား စမ်းပုံ၊ ယာယီနည်း (sticky) နဲ့ ရေရှည်နည်း (shared store/token) ရဲ့ အားနည်းချက်တွေ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: User တွေ upload လုပ်တဲ့ ပုံတွေက ပေါ်လိုက် ပျောက်လိုက် ဖြစ်နေတယ်။ Refresh လုပ်တိုင်း အခြေအနေ ပြောင်းတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
+   "guide": "File က ဘယ် server ရဲ့ local disk မှာ ရှိလဲ စဉ်းစားပါ။ Request က server အမျိုးမျိုးဆီ ရောက်နေလို့ 404 နဲ့ 200 အလှည့်ကျ ပြန်တာ ဖြစ်နိုင်လား စဉ်းစားပါ။ Shared storage ရွေးစရာတွေ (object storage/NFS/rsync ယာယီ) နဲ့ database ထဲမှာ URL ပဲ သိမ်းတဲ့ ပုံစံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: App ကို server သုံးလုံး တိုးလိုက်တယ်။ ညတိုင်း ပို့ရမယ့် report email က သုံးခါ ရောက်နေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
+   "guide": "Cron/scheduled job က server တိုင်းမှာ run နေလား စဉ်းစားပါ။ Job ကို တစ်နေရာတည်းမှာ run တာ၊ lock သုံးတာ၊ ဒါမှမဟုတ် သီးခြား worker service ခွဲထုတ်တာ စဉ်းစားပါ။ Local state ရဲ့ တခြား ဥပမာတွေ (log/cache/counter) ပါ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ server တစ်လုံးကနေ နှစ်လုံး၊ သုံးလုံး တိုးလိုက်ရင် ဘာတွေ ပျက်တတ်လဲ ကြိုသင်မယ်။ Load balancer တင်လိုက်တာနဲ့ အကုန် ကောင်းသွားတာ မဟုတ်ဘူး — login session ပြုတ်ကျတာ၊ upload ထားတဲ့ file ပျောက်တာ၊ counter နံပါတ် ခုန်နေတာတွေ ဖြစ်တတ်တယ်။ အပတ်ကုန်ရင် stateful/stateless ခွဲတတ်၊ session ပြဿနာ ဖြေရှင်းနည်းတွေ သိ၊ app ကို scale လုပ်လို့ရအောင် design စဉ်းစားတတ်ရမယ်။ Lab က $1/month lab VPS ပေါ်မှာပဲ လုပ်ပါ — production VPN server မှာ စမ်းသပ်တာ လုံးဝ မလုပ်ရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-why-scaling-breaks",
-      "title": "Module 1 — Why Adding Servers Breaks Your App",
-      "theory": [
-        "အရင် အခြေခံကို ပြန်စဉ်းစားပါ။ Server တစ်လုံးတည်းမှာ app run နေရင် အရာအားလုံး အဲဒီတစ်လုံးထဲမှာပဲ ရှိတယ် — login session လည်း သူ့ memory/disk ထဲမှာ၊ upload file လည်း သူ့ disk ပေါ်မှာ၊ database လည်း သူ့ဆီမှာ။ ဒါကို **single server** ပုံစံလို့ ခေါ်ပြီး စစချင်းမှာ အရမ်းလွယ်တယ်။ ဒါပေမယ့် user များလာလို့ server က မနိုင်တော့ရင် ရွေးစရာ နှစ်ခုရှိတယ် — **vertical scaling** (server ကို ပိုကြီးအောင် upgrade လုပ်တာ၊ RAM/CPU တိုးတာ) နဲ့ **horizontal scaling** (server အလုံးရေ တိုးပြီး load balancer နောက်မှာ ထားတာ)။ Vertical က လွယ်ပေမယ့် အကန့်အသတ်ရှိပြီး တစ်လုံးတည်း ကျရင် အကုန်ကျတယ်။ Horizontal က အများကြီး တိုးလို့ရပေမယ့် ဒီအပတ်သင်မယ့် ပြဿနာတွေ ပါလာတယ်။",
-        "**State** ဆိုတာ app က မှတ်ထားရတဲ့ အချက်အလက်ပဲ — ဘယ်သူ login ဝင်ထားလဲ၊ shopping cart ထဲမှာ ဘာရှိလဲ၊ upload လုပ်ထားတဲ့ ပုံ ဘယ်မှာလဲ၊ counter က ဘယ်လောက် ရောက်ပြီလဲ။ **Stateful app** က အဲဒီ state ကို ကိုယ့် server ရဲ့ memory ဒါမှမဟုတ် disk ထဲမှာ သိမ်းထားတယ်။ **Stateless app** ကတော့ ကိုယ့်ဆီမှာ ဘာမှ မမှတ်ထားဘူး — request တိုင်းမှာ လိုတဲ့ အချက်အလက် ပါလာတယ် ဒါမှမဟုတ် အပြင် shared store (database/Redis) ကနေ ဖတ်တယ်။ ဒီ ကွာခြားချက်က scaling ရဲ့ အဓိက အချက်ပဲ။",
-        "ဘာကြောင့် ပျက်တာလဲ ဆိုတော့ load balancer က request တွေကို server တွေဆီ **အလှည့်ကျ (round-robin)** ပို့လို့ပဲ။ User ရဲ့ ပထမ request က Server A ဆီ ရောက်ပြီး session က A ရဲ့ memory ထဲ သိမ်းသွားတယ်။ နောက် request က Server B ဆီ ရောက်သွားရင် B က အဲဒီ session ကို မသိဘူး — user က login မဝင်ရသေးသလို ဖြစ်သွားတယ်။ App က မှားတာ မဟုတ်ဘူး၊ **state က server တစ်လုံးထဲမှာ ပိတ်မိနေတာ**။ ဒါကို နားလည်ရင် ဖြေရှင်းနည်းတွေက ရှင်းလာမယ် — state ကို အပြင်ထုတ်တာ ဒါမှမဟုတ် user ကို server တစ်ခုတည်းဆီ အမြဲ ပို့တာ။",
-        "ဥပမာနဲ့ စဉ်းစားပါ — ဆိုင်တစ်ဆိုင်မှာ ကောင်တာ တစ်ခုတည်းရှိရင် ဝန်ထမ်းက ဖောက်သည်ကို မှတ်မိတယ်။ ကောင်တာ သုံးခု ဖွင့်လိုက်ပြီး ဖောက်သည်က ကောင်တာ တစ်ခုမှာ မှာထားတာကို နောက်ကောင်တာက ဝန်ထမ်းက မသိရင် ပြဿနာ တက်တယ်။ ဖြေရှင်းနည်းက နှစ်မျိုးပဲ — ဖောက်သည်တိုင်းကို ကောင်တာတစ်ခုတည်းဆီ အမြဲ ပို့တာ (sticky) ဒါမှမဟုတ် မှာထားတာတွေကို ဝန်ထမ်းအကုန် မြင်ရတဲ့ စာအုပ်ကြီးထဲ ရေးထားတာ (shared store)။ Web app မှာလည်း အတိအကျ ဒါပဲ။",
-        "သတိထားရမှာက — scaling ပြဿနာတွေက **server တိုးတဲ့နေ့မှ ပေါ်လာတာ**။ Server တစ်လုံးတည်းတုန်းက အကုန် အလုပ်လုပ်နေတော့ ဘယ်သူမှ သတိမထားမိဘူး။ ဒါကြောင့် production မှာ LB တင်ပြီးမှ user တွေ login ပြုတ်ကျတဲ့ exam case လိုမျိုး ဖြစ်တာ။ ကောင်းတဲ့ အလေ့အကျင့်က app စရေးကတည်းက \"ဒီ state က server နှစ်လုံး ဖြစ်သွားရင် ဘာဖြစ်မလဲ\" လို့ မေးတတ်တာပဲ။ ဒီအပတ် lab မှာ ပြဿနာကို တမင် ဖြစ်အောင်လုပ်ပြီး ကိုယ်တိုင် ပြင်ကြည့်မယ်။"
-      ],
-      "realLife": "Real life case — online shop တစ်ခုက sale day မှာ user များလာလို့ server နှစ်လုံး တိုးပြီး LB တင်လိုက်တယ်။ ချက်ချင်း complaint တွေ ဝင်လာတယ် — cart ထဲ ပစ္စည်းထည့်လိုက် ပျောက်လိုက်၊ login ဝင်လိုက် ပြုတ်ကျလိုက်။ Server တွေက ကောင်းနေတယ်၊ CPU လည်း မပြည့်ဘူး။ ပြဿနာက app က session နဲ့ cart ကို server memory ထဲမှာ သိမ်းထားတာမို့ request က တခြား server ရောက်တိုင်း state ပျောက်နေတာ။ သင်ခန်းစာ — **scale မလုပ်ခင် state ဘယ်မှာ ရှိလဲ အရင် စစ်ပါ**။",
-      "commands": [
-        {
-          "cmd": "hostname",
-          "explain": "ကိုယ် ဘယ် machine ပေါ်မှာ ရှိလဲ အရင် စစ်ပါ။ Lab လုပ်မယ့်နေရာက $1/month lab VPS ပဲ ဖြစ်ရမယ်။ Expected output: lab server ရဲ့ နာမည် တစ်ကြောင်း။ Common failure: production server နာမည် ဖြစ်နေရင် တန်းထွက်ပါ — ဒီအပတ် စမ်းသပ်ချက်တွေကို production မှာ လုံးဝ မလုပ်ရ။",
-          "parts": [
-            {
-              "text": "hostname",
-              "label": "ဒီ machine ရဲ့ နာမည် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://127.0.0.1:8001/",
-          "explain": "Lab server ပေါ်က app instance A (port 8001) ကို တောင်းကြည့်တာ။ Expected output: app က ပြန်တဲ့ စာသား (ဥပမာ server name/counter)။ Common failure: `Connection refused` ဆိုရင် app မ run သေးဘူး — Module 5 lab အဆင့်တွေ အရင် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "curl",
-              "label": "HTTP request ပို့တဲ့ tool"
-            },
-            {
-              "text": "-s",
-              "label": "silent — progress bar မပြပါနဲ့"
-            },
-            {
-              "text": "http://127.0.0.1:8001/",
-              "label": "ကိုယ့် machine ရဲ့ port 8001"
-            }
-          ]
-        },
-        {
-          "cmd": "ss -tlnp | grep -E '8001|8002'",
-          "explain": "Port 8001/8002 မှာ app instance နှစ်ခု နားထောင်နေလား စစ်တယ်။ Expected output: LISTEN ကြောင်း နှစ်ကြောင်း။ Common failure: တစ်ကြောင်းပဲ ရှိရင် instance တစ်ခု မ run သေးတာ ဒါမှမဟုတ် crash ဖြစ်နေတာ။",
-          "parts": [
-            {
-              "text": "ss -tlnp",
-              "label": "နားထောင်နေတဲ့ TCP port တွေ ပြပါ"
-            },
-            {
-              "text": "|",
-              "label": "pipe — output ကို နောက် command ထဲ ပို့"
-            },
-            {
-              "text": "grep -E '8001|8002'",
-              "label": "8001 ဒါမှမဟုတ် 8002 ပါတဲ့ ကြောင်း ရွေးပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Vertical scaling နဲ့ horizontal scaling ကွာခြားချက်က?",
-          "options": [
-            "Vertical = server အလုံးရေ တိုး၊ horizontal = ပိုကြီးအောင် upgrade",
-            "Vertical = server တစ်လုံးကို RAM/CPU တိုးပြီး ပိုကြီးအောင်လုပ်၊ horizontal = server အလုံးရေ တိုးပြီး LB နောက်ထား",
-            "အတူတူပဲ",
-            "Vertical က အမြဲ ပိုကောင်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "Vertical က လွယ်ပေမယ့် အကန့်အသတ်ရှိပြီး single point of failure ဖြစ်နေဆဲ။ Horizontal က state ပြဿနာ ပါလာတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Stateful app ဆိုတာ?",
-          "options": [
-            "Database သုံးတဲ့ app",
-            "Session/cart လို state ကို ကိုယ့် server memory/disk ထဲမှာ သိမ်းထားတဲ့ app",
-            "State မရှိတဲ့ app",
-            "အရမ်းမြန်တဲ့ app"
-          ],
-          "answer": 1,
-          "explain": "State က server တစ်လုံးထဲမှာ ပိတ်မိနေရင် LB နောက်မှာ ပြဿနာ တက်တယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "LB တင်ပြီးမှ login ခဏခဏ ပြုတ်ကျတယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းက?",
-          "options": [
-            "Server CPU ပြည့်နေတာ",
-            "Session က server တစ်လုံးရဲ့ memory ထဲမှာ ရှိပြီး request က တခြား server ရောက်ရင် session ကို မသိတော့တာ",
-            "Internet နှေးတာ",
-            "Browser ပျက်နေတာ"
-          ],
-          "answer": 1,
-          "explain": "Round-robin ကြောင့် request တွေ server အမျိုးမျိုးဆီ ရောက်တယ်။ Session store ကို မျှဝေထားဖို့ လိုတယ်။"
-        }
-      ]
+     "cmd": "hostname",
+     "explain": "ကိုယ် ဘယ် machine ပေါ်မှာ ရှိလဲ အရင် စစ်ပါ။ Lab လုပ်မယ့်နေရာက $1/month lab VPS ပဲ ဖြစ်ရမယ်။ Expected output: lab server ရဲ့ နာမည် တစ်ကြောင်း။ Common failure: production server နာမည် ဖြစ်နေရင် တန်းထွက်ပါ — ဒီအပတ် စမ်းသပ်ချက်တွေကို production မှာ လုံးဝ မလုပ်ရ။",
+     "parts": [
+      {
+       "label": "ဒီ machine ရဲ့ နာမည် ပြပါ",
+       "text": "hostname"
+      }
+     ]
     },
     {
-      "id": "m2-session-problems",
-      "title": "Module 2 — Session Problems: Sticky Sessions vs Shared Store",
-      "theory": [
-        "**Session** ဆိုတာ server က \"ဒီ user က login ဝင်ပြီးသား၊ နာမည်က ဘယ်သူ\" လို့ မှတ်ထားတဲ့ မှတ်တမ်းပဲ။ အလုပ်လုပ်ပုံက — user login ဝင်ရင် server က session ID တစ်ခု ဖန်တီးပြီး browser ကို **cookie** အဖြစ် ပြန်ပေးတယ်။ နောက် request တိုင်းမှာ browser က အဲဒီ cookie ကို ထည့်ပို့တယ်၊ server က cookie ထဲက ID နဲ့ ကိုယ့်ဆီက session မှတ်တမ်းကို တိုက်ကြည့်ပြီး user ကို မှတ်မိတယ်။ ပြဿနာက session မှတ်တမ်းက **ဖန်တီးခဲ့တဲ့ server တစ်လုံးထဲမှာ** ရှိတာပဲ။",
-        "ဖြေရှင်းနည်း ၁ — **Sticky session (session affinity)**။ Load balancer က user တစ်ယောက်ရဲ့ request တွေကို server တစ်ခုတည်းဆီ အမြဲ ပို့ပေးတယ် (cookie ဒါမှမဟုတ် IP ကို ကြည့်ပြီး)။ အားသာချက် — app ကို ပြင်စရာ မလိုဘူး၊ မြန်မြန် အလုပ်ဖြစ်တယ်။ အားနည်းချက် — server တစ်လုံး ကျသွားရင် အဲဒီ user တွေရဲ့ session အကုန် ပျောက်တယ်၊ load လည်း မညီမညာ ဖြစ်နိုင်တယ် (user များတဲ့ server က ပိုပင်ပန်းတယ်)။ Sticky က **အမြန်ပြင်နည်း** ပဲ၊ အကောင်းဆုံး အဖြေ မဟုတ်ဘူး။",
-        "ဖြေရှင်းနည်း ၂ — **Shared session store**။ Session တွေကို server တွေရဲ့ memory ထဲမှာ မထားဘဲ အားလုံး မျှသုံးတဲ့ နေရာမှာ ထားတယ် — ပုံမှန်အားဖြင့် **Redis** (နောက်အပတ် အသေးစိတ် သင်မယ်) ဒါမှမဟုတ် database။ ဒါဆိုရင် request က ဘယ် server ရောက်ရောက် session ကို ဖတ်လို့ရတယ်။ Server တစ်လုံး ကျသွားလည်း session မပျောက်ဘူး။ ဒါက မှန်တဲ့ ရေရှည် အဖြေပဲ — ဒါပေမယ့် Redis ကိုယ်တိုင်ကလည်း ပျက်နိုင်တဲ့ နေရာအသစ် ဖြစ်လာတာကို သတိထားပါ (Week 20 HA မှာ ဆက်သင်မယ်)။",
-        "ဖြေရှင်းနည်း ၃ — **Stateless token (ဥပမာ JWT)**။ Session မှတ်တမ်းကို server မှာ လုံးဝ မသိမ်းဘဲ user အချက်အလက်ကို လက်မှတ်ထိုးထားတဲ့ token အဖြစ် browser ဆီ ပေးလိုက်တယ်။ Request တိုင်းမှာ token ပါလာပြီး server တိုင်းက လက်မှတ်ကို စစ်ပြီး ယုံလို့ရတယ် — shared store တောင် မလိုဘူး။ အားနည်းချက် — token ကို သက်တမ်းမကုန်ခင် အတင်း ပယ်ဖျက်ရခက်တယ် (logout လုပ်ခိုင်းချင်ရင် ပြဿနာ)၊ token ထဲ အချက်အလက် အများကြီး ထည့်လို့မရဘူး။ VPN subscription key တွေနဲ့ သဘောတရား ဆင်တယ် — key ကိုယ်တိုင်က သက်သေ ဖြစ်နေတာ။",
-        "ဘယ်ဟာ ရွေးမလဲ — အရေးပေါ် production ပြဿနာဆိုရင် sticky နဲ့ အရင် ထိန်းပြီး shared store ကို နောက်မှ ရွှေ့တာ လက်တွေ့ကျတယ်။ အသစ်ဆောက်တဲ့ app ဆိုရင် အစကတည်းက Redis session store ဒါမှမဟုတ် token သုံးတာ ကောင်းတယ်။ အရေးကြီးတာက **ရွေးချယ်မှုရဲ့ အားနည်းချက်ကို သိထားဖို့** ပဲ — exam မှာရော အလုပ်မှာရော \"sticky သုံးလိုက်ပါ\" ဆိုတဲ့ အဖြေတစ်ခုတည်း မလုံလောက်ဘူး၊ ဘာကြောင့်လဲ၊ ဘာတွေ ဆုံးရှုံးမလဲ ရှင်းပြနိုင်ရမယ်။"
-      ],
-      "realLife": "Real life case — admin က LB တင်ပြီး user တွေ login ပြုတ်ကျတာ တွေ့တော့ sticky session ဖွင့်လိုက်တယ်၊ ပြဿနာ ချက်ချင်း ပျောက်သွားတယ်။ တစ်ပတ်ကြာတော့ server တစ်လုံး update လုပ်ဖို့ ရပ်လိုက်တဲ့အခါ အဲဒီ server ပေါ်က user အကုန် logout ဖြစ်သွားပြီး complaint တက်တယ်။ Sticky က ပြဿနာကို ဖုံးထားတာပဲ ဖြစ်ပြီး session က server ထဲမှာ ရှိနေဆဲမို့ server ရပ်တိုင်း ပြုတ်ကျတယ်။ နောက်ဆုံးမှာ Redis shared session store ကို ရွှေ့မှ အပြီးတိုင် ပြီးသွားတယ်။",
-      "commands": [
-        {
-          "cmd": "curl -s -c cookies.txt http://127.0.0.1:8001/login",
-          "explain": "App instance A မှာ login ဝင်ပြီး cookie ကို cookies.txt ထဲ သိမ်းတယ် (lab app အတွက် ဥပမာ)။ Expected output: login အောင်မြင်တဲ့ စာသား။ Common failure: cookie file မပေါ်ရင် app က Set-Cookie header မပို့တာ — `curl -i` နဲ့ header ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး request ပို့"
-            },
-            {
-              "text": "-c cookies.txt",
-              "label": "ရလာတဲ့ cookie ကို file ထဲ သိမ်း"
-            },
-            {
-              "text": "http://127.0.0.1:8001/login",
-              "label": "instance A ရဲ့ login page"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -b cookies.txt http://127.0.0.1:8002/me",
-          "explain": "A ဆီက ရတဲ့ cookie နဲ့ instance B (port 8002) ကို တောင်းကြည့်တယ် — session ပြဿနာကို ကိုယ်တိုင် မြင်ရမယ့် command။ Expected output: B က session ကို မသိလို့ \"not logged in\" လို ပြန်တာ။ Common failure: B က မှတ်မိနေရင် session က shared ဖြစ်နေပြီ (ဒါမှမဟုတ် app နှစ်ခုက တကယ်တော့ တစ်ခုတည်း)။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး request ပို့"
-            },
-            {
-              "text": "-b cookies.txt",
-              "label": "သိမ်းထားတဲ့ cookie ကို ထည့်ပို့"
-            },
-            {
-              "text": "http://127.0.0.1:8002/me",
-              "label": "instance B ရဲ့ profile page"
-            }
-          ]
-        },
-        {
-          "cmd": "cat cookies.txt",
-          "explain": "Browser က သိမ်းထားတဲ့ cookie file ကို ကြည့်တယ် — session ID က ဒီထဲမှာ ရှိတယ်။ Expected output: domain/path/expiry/session-id ပါတဲ့ ကြောင်း။ Common failure: file အလွတ်ဖြစ်နေရင် login က cookie မပေးခဲ့တာ။ သတိ — တကယ့် session cookie ကို သူများကို မပြရ၊ ဒါက lab ဥပမာပဲ။",
-          "parts": [
-            {
-              "text": "cat",
-              "label": "file အကြောင်းအရာ ပြပါ"
-            },
-            {
-              "text": "cookies.txt",
-              "label": "curl က သိမ်းထားတဲ့ cookie file"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -rn \"ip_hash\" /etc/nginx/ 2>/dev/null || echo \"no sticky config\"",
-          "explain": "nginx LB မှာ sticky session (ip_hash) ဖွင့်ထားလား စစ်တယ်။ Expected output: config ကြောင်း ဒါမှမဟုတ် \"no sticky config\"။ Common failure: permission error ဆိုရင် sudo နဲ့ ပြန်ရိုက်ပါ။ ip_hash က client IP အလိုက် server တစ်ခုတည်းဆီ ပို့ပေးတာ။",
-          "parts": [
-            {
-              "text": "grep -rn",
-              "label": "folder တစ်ခုလုံး စာသားရှာ"
-            },
-            {
-              "text": "ip_hash",
-              "label": "nginx sticky session setting"
-            },
-            {
-              "text": "/etc/nginx/",
-              "label": "nginx config folder"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Sticky session ရဲ့ အဓိက အားနည်းချက်က?",
-          "options": [
-            "အရမ်းနှေးတယ်",
-            "Server တစ်လုံး ကျရင် အဲဒီ user တွေရဲ့ session ပျောက်တယ်၊ load လည်း မညီဘူး",
-            "Cookie မသုံးဘူး",
-            "LB မှာ ဖွင့်လို့မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Sticky က ပြဿနာကို ဖုံးထားတာပဲ — session က server တစ်လုံးထဲမှာ ရှိနေဆဲ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Shared session store အဖြစ် အသုံးများဆုံးက?",
-          "options": [
-            "Local disk file",
-            "Redis (ဒါမှမဟုတ် database)",
-            "Browser localStorage",
-            "DNS record"
-          ],
-          "answer": 1,
-          "explain": "Redis က မြန်ပြီး server အားလုံး မျှသုံးလို့ရတယ်။ Week 19 မှာ အသေးစိတ် သင်မယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "JWT လို stateless token ရဲ့ အားနည်းချက်က?",
-          "options": [
-            "Server တိုင်း စစ်လို့မရဘူး",
-            "သက်တမ်းမကုန်ခင် token ကို အတင်း ပယ်ဖျက်ရခက်တယ်",
-            "Cookie ထဲ ထည့်လို့မရဘူး",
-            "Login အတွက် သုံးလို့မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Token က ကိုယ့်ဘာသာ သက်သေဖြစ်နေလို့ server ဘက်ကနေ ချက်ချင်း ပယ်ဖျက်ဖို့ ခက်တယ်။"
-        }
-      ]
+     "cmd": "curl -s http://127.0.0.1:8001/",
+     "explain": "Lab server ပေါ်က app instance A (port 8001) ကို တောင်းကြည့်တာ။ Expected output: app က ပြန်တဲ့ စာသား (ဥပမာ server name/counter)။ Common failure: `Connection refused` ဆိုရင် app မ run သေးဘူး — Module 5 lab အဆင့်တွေ အရင် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "HTTP request ပို့တဲ့ tool",
+       "text": "curl"
+      },
+      {
+       "label": "silent — progress bar မပြပါနဲ့",
+       "text": "-s"
+      },
+      {
+       "label": "ကိုယ့် machine ရဲ့ port 8001",
+       "text": "http://127.0.0.1:8001/"
+      }
+     ]
     },
     {
-      "id": "m3-uploads-shared-state",
-      "title": "Module 3 — Uploads and Shared State: Files That Vanish",
-      "theory": [
-        "Session ပြဿနာနဲ့ အမျိုးအစားတူ နောက်တစ်ခုက **file upload** ပဲ။ User က profile ပုံ upload လုပ်ရင် အဲဒီ file က request ရောက်သွားတဲ့ server ရဲ့ local disk ပေါ်မှာ သိမ်းသွားတယ်။ နောက် request မှာ ပုံကို ပြန်တောင်းရင် တခြား server ဆီ ရောက်သွားရင် အဲဒီ server မှာ file မရှိလို့ **404 Not Found** ပြတယ်။ User အတွက်တော့ ပုံက ပေါ်လိုက် ပျောက်လိုက် ဖြစ်နေတယ် — refresh လုပ်တိုင်း အခြေအနေ ပြောင်းနေတာ ဒီပြဿနာရဲ့ လက္ခဏာပဲ။",
-        "ဖြေရှင်းနည်းက session နဲ့ အတူတူပဲ — **shared storage** ထဲ ထားတာ။ ရွေးစရာတွေ — object storage (S3 လိုမျိုး၊ Week 21 မှာ သင်မယ်) က အခုခေတ် စံပဲ၊ file တွေကို server တွေနဲ့ သီးခြား သိမ်းပြီး URL နဲ့ ဖတ်တယ်။ နောက်တစ်ခုက network filesystem (NFS) — server အားလုံးက folder တစ်ခုကို မျှသုံးတာ၊ ဒါပေမယ့် နှေးတတ်ပြီး NFS server ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်။ Database ထဲ file သိမ်းတာကတော့ file ကြီးရင် မသင့်တော်ဘူး။ အဓိက စည်းကမ်း — **user data ကို app server ရဲ့ local disk ပေါ်မှာ မထားရ**။",
-        "File တင်မကဘူး၊ **local state အမျိုးမျိုး** ရှိသေးတယ် — local disk ပေါ် ရေးတဲ့ log file တွေ (server တစ်ခုချင်းစီမှာ log ကွဲနေမယ်)၊ memory ထဲက cache (server တိုင်းမှာ cache မတူဘူး)၊ scheduled job/cron (server သုံးလုံးမှာ cron run ရင် email သုံးခါ ပို့မိမယ်)၊ local counter/rate limit (server တိုင်းက သီးခြား ရေတွက်နေမယ်)။ ဒါတွေအားလုံးက \"server တစ်လုံးတည်း\" ဆိုတဲ့ ယူဆချက်ပေါ် တည်ဆောက်ထားတာမို့ scale လုပ်ရင် ပျက်တယ်။",
-        "**Database ကိုယ်တိုင်လည်း state ပဲ** — ဒါပေမယ့် database ကို server အားလုံး မျှသုံးဖို့ design လုပ်ထားတာမို့ ပုံမှန်အားဖြင့် app server တွေက database တစ်ခုတည်းကို ချိတ်သုံးတယ်။ ပြဿနာက database က bottleneck ဖြစ်လာတဲ့အခါမှ စတာ (Week 20 replication မှာ သင်မယ်)။ အခုအဆင့်မှာ မှတ်ထားရမှာက — app server တွေက state မသိမ်းဘဲ database/Redis/object storage လို **shared service** တွေဆီ state ကို လွှဲထားရမယ် ဆိုတာပဲ။",
-        "ကိုယ့် VPN စနစ်နဲ့ ချိတ်စဉ်းစားပါ — subscription key တွေက ဘယ်မှာ ရှိလဲ။ Server နှစ်လုံး ဖြစ်သွားရင် key စာရင်းက နှစ်နေရာ ကွဲသွားမလား၊ တစ်ခုတည်းကနေ ဖတ်မလား။ User က key အသစ် ဝယ်ရင် server နှစ်လုံးလုံး သိဖို့ လိုတယ်။ ဒါက upload ပြဿနာနဲ့ သဘောတရား အတူတူပဲ — **အမှန်တရား တစ်ခုတည်း (single source of truth)** ရှိရမယ်။ Lab မှာ file တစ်ခုကို instance A မှာ တင်ပြီး B ကနေ ဖတ်ကြည့်လို့ မရတာကို ကိုယ်တိုင် စမ်းမယ်။"
-      ],
-      "realLife": "Real life case — school admin system တစ်ခုမှာ ဆရာတွေက student ပုံတွေ upload လုပ်တယ်။ Server နှစ်လုံး တင်လိုက်ပြီးမှ ပုံတချို့က ပေါ်လိုက် ပျောက်လိုက် ဖြစ်တယ်။ စစ်ကြည့်တော့ ပုံတွေက server တစ်ခုချင်းစီရဲ့ local folder ထဲမှာ ကွဲနေတာ — upload ရောက်တဲ့ server မှာပဲ ရှိတယ်။ ပြင်နည်းက ပုံတွေကို shared object storage ကို ရွှေ့ပြီး database ထဲမှာ URL ပဲ သိမ်းတာ။ ဒီကြားထဲမှာ file တွေကို server နှစ်လုံးကြား rsync နဲ့ ကူးပေးတဲ့ ယာယီနည်းကိုလည်း သုံးခဲ့ရတယ် — အလုပ်ဖြစ်ပေမယ့် ရှုပ်ပြီး နောက်ကျနေတတ်တယ်။",
-      "commands": [
-        {
-          "cmd": "echo \"hello from A\" > /tmp/lab-upload.txt && ls -l /tmp/lab-upload.txt",
-          "explain": "Instance A ရဲ့ local disk ပေါ် file တစ်ခု တင်ထားသလို စမ်းတယ်။ Expected output: file အရွယ်အစားနဲ့ ls ကြောင်း။ Common failure: permission error ဆိုရင် /tmp အစား ကိုယ့် home folder သုံးပါ။ ဒီ file က ဒီ machine မှာပဲ ရှိတယ် ဆိုတာ အချက်ပဲ။",
-          "parts": [
-            {
-              "text": "echo ... > file",
-              "label": "စာသားကို file ထဲ ရေး"
-            },
-            {
-              "text": "&&",
-              "label": "အရင် command အောင်မြင်မှ နောက်ဟာ run"
-            },
-            {
-              "text": "ls -l",
-              "label": "file အသေးစိတ် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8002/uploads/lab-upload.txt",
-          "explain": "Instance B ကနေ upload file ကို တောင်းပြီး HTTP status code ပဲ ကြည့်တယ်။ Expected output: 404 (file က A မှာပဲ ရှိလို့) — ဒါက ပြဿနာကို သက်သေပြတာ။ Common failure: 200 ပြန်လာရင် file က shared ဖြစ်နေပြီ ဒါမှမဟုတ် app က တခြားနေရာက ဖတ်နေတာ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး request ပို့"
-            },
-            {
-              "text": "-o /dev/null",
-              "label": "body ကို ပစ်လိုက်"
-            },
-            {
-              "text": "-w \"%{http_code}\"",
-              "label": "status code ပဲ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "rsync -av /tmp/lab-upload.txt 203.0.113.10:/tmp/",
-          "explain": "File ကို တခြား server ဆီ ကူးပေးတဲ့ ယာယီနည်း (203.0.113.10 က ဥပမာ IP)။ Expected output: ကူးပြီးတဲ့ file နာမည်နဲ့ bytes ပမာဏ။ Common failure: SSH key မချိတ်ထားရင် permission denied — Week 1 SSH အဆင့်တွေ ပြန်စစ်ပါ။ rsync က ယာယီနည်းပဲ၊ shared storage က အဖြေအမှန်။",
-          "parts": [
-            {
-              "text": "rsync -av",
-              "label": "file ကူးပါ (archive + verbose)"
-            },
-            {
-              "text": "/tmp/lab-upload.txt",
-              "label": "ကူးမယ့် file"
-            },
-            {
-              "text": "203.0.113.10:/tmp/",
-              "label": "တခြား server ရဲ့ /tmp (ဥပမာ IP)"
-            }
-          ]
-        },
-        {
-          "cmd": "df -h /tmp",
-          "explain": "Local disk ဘယ်လောက် ပြည့်နေလဲ ကြည့်တယ် — upload တွေ local မှာ စုနေရင် disk ပြည့်ပြီး server ကျတတ်တယ်။ Expected output: filesystem အရွယ်အစားနဲ့ Use% ။ Common failure: Use% 100% နီးနေရင် upload folder ကို အရင် စစ်ပါ (`du -sh`)။",
-          "parts": [
-            {
-              "text": "df -h",
-              "label": "disk အခြေအနေ human-readable ပြပါ"
-            },
-            {
-              "text": "/tmp",
-              "label": "စစ်မယ့် folder"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Upload လုပ်ထားတဲ့ ပုံက ပေါ်လိုက် ပျောက်လိုက် ဖြစ်နေတယ်။ အကြောင်းရင်းက?",
-          "options": [
-            "Browser cache",
-            "File က server တစ်လုံးရဲ့ local disk မှာပဲ ရှိပြီး request က တခြား server ရောက်ရင် 404 ပြတာ",
-            "ပုံ အရွယ်ကြီးလို့",
-            "DNS ပြဿနာ"
-          ],
-          "answer": 1,
-          "explain": "Refresh တိုင်း အခြေအနေ ပြောင်းတာက local state ပြဿနာရဲ့ လက္ခဏာ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Upload file တွေအတွက် အခုခေတ် စံ ဖြေရှင်းနည်းက?",
-          "options": [
-            "Server တိုင်းမှာ rsync နဲ့ ကူးတာ",
-            "Object storage (S3 လိုမျိုး) ထဲ ထားပြီး URL နဲ့ ဖတ်တာ",
-            "Database ထဲ file အကြီးကြီး သိမ်းတာ",
-            "User ကို ပြန် upload လုပ်ခိုင်းတာ"
-          ],
-          "answer": 1,
-          "explain": "Object storage က server တွေနဲ့ သီးခြား ဖြစ်ပြီး scale လုပ်ရလွယ်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-stateless-design",
-      "title": "Module 4 — Stateless Design: Make Any Server Able to Answer",
-      "theory": [
-        "**Stateless design** ရဲ့ စည်းကမ်းက ရှင်းတယ် — app server က request တစ်ခုကို ဖြေဖို့ ကိုယ့် memory/disk ထဲက ဘာကိုမှ မမှီခိုရ။ လိုတဲ့ အချက်အလက်က request ထဲမှာ ပါလာရမယ် (cookie/token) ဒါမှမဟုတ် shared store (database/Redis/object storage) ကနေ ဖတ်ရမယ်။ ဒါဆိုရင် server တစ်လုံး ရပ်လိုက်လည်း၊ အသစ် ထပ်တိုးလိုက်လည်း user က ဘာမှ မသိလိုက်ဘူး။ ဒါက horizontal scaling ရဲ့ ရည်မှန်းချက်ပဲ — **server တွေက အစားထိုးလို့ရတဲ့ အရာတွေ (cattle, not pets)** ဖြစ်လာတယ်။",
-        "State ကို ဘယ်ပို့မလဲ ဆိုတဲ့ မြေပုံ — session/cart က Redis ထဲ၊ user data နဲ့ order တွေက database ထဲ၊ upload file တွေက object storage ထဲ၊ config က environment variable ဒါမှမဟုတ် config service ထဲ၊ log တွေက central log စနစ်ထဲ (local file မဟုတ်)။ App server ပေါ်မှာ ကျန်တာက code ပဲ ရှိရမယ် — code က server တိုင်းမှာ အတူတူ ဖြစ်ပြီး deploy လုပ်ရင် အစားထိုးလို့ရတယ်။ ဒီမြေပုံကို မှတ်ထားရင် scaling design မေးခွန်းအများစု ဖြေနိုင်တယ်။",
-        "ဒါပေမယ့် stateless က အလကား မရဘူး။ Shared store ကို request တိုင်း သွားဖတ်ရတော့ network round-trip တစ်ခု ပိုလာတယ် — Redis က မြန်လို့ ပုံမှန်အားဖြင့် ပြဿနာ မရှိပေမယ့် database ကို အကြိမ်ကြိမ် တောင်းရင် နှေးနိုင်တယ် (caching က Week 19)။ ပြီးတော့ shared store ကိုယ်တိုင်က **single point of failure** အသစ် ဖြစ်လာတယ် — Redis ကျရင် login အကုန် ကျတယ်။ ဒါကြောင့် HA design (Week 20) မှာ shared store ကိုလည်း အရန် ထားရတယ်။ Engineering ဆိုတာ ပြဿနာကို ဖျောက်တာ မဟုတ်ဘဲ **နေရာရွှေ့ပြီး စီမံတာ** ပဲ။",
-        "**12-factor app** ဆိုတဲ့ စည်းကမ်းစုထဲက အချက်တစ်ခုက ဒါကို အတိအကျ ပြောထားတယ် — process တွေက stateless ဖြစ်ရမယ်၊ state ကို backing service (database/Redis) ထဲ ထားရမယ်။ နောက်အချက်က config ကို code ထဲ မထည့်ဘဲ environment ကနေ ဖတ်ရမယ် — ဒါမှ server အသစ်တိုးရင် config မတူတဲ့ ပြဿနာ မတက်ဘူး။ ဒီ စည်းကမ်းတွေက Kubernetes (နောက်ပိုင်း အပတ်တွေ) ရဲ့ အခြေခံလည်း ဖြစ်တယ် — container တွေက အစားထိုးလို့ရမှ အလုပ်ဖြစ်တာ။",
-        "လက်တွေ့ စစ်ဆေးနည်းက **\"server ကို သတ်ကြည့်ပါ\"** ဆိုတဲ့ စမ်းသပ်ချက်ပဲ။ App server တစ်လုံးကို ရပ်လိုက်လို့ user data ပျောက်ရင်၊ login ပြုတ်ကျရင် အဲဒီ server မှာ state ရှိနေသေးတယ်။ ဘာမှ မဖြစ်ရင် stateless ဖြစ်ပြီ။ Production မှာ တမင် မသတ်ပါနဲ့ — lab မှာပဲ စမ်းပါ။ ဒီအပတ် lab ရဲ့ နောက်ဆုံးအဆင့်က အဲဒါပဲ — session ကို shared file/store ကို ရွှေ့ပြီးရင် instance တစ်ခုကို ရပ်ကြည့်ပြီး login ဆက်ရှိနေလား စစ်မယ်။"
-      ],
-      "realLife": "Real life case — VPN service တစ်ခုက server တစ်လုံးတည်းကနေ နှစ်လုံး တိုးချင်တယ်။ စစ်ကြည့်တော့ subscription key စာရင်းက server ရဲ့ local file ထဲမှာ ရှိပြီး user ဝယ်တိုင်း အဲဒီ file ကို ပြင်နေတာ။ ဒီပုံစံနဲ့ server နှစ်လုံး လုပ်ရင် key စာရင်း နှစ်ခု ကွဲသွားမယ်။ ပြင်နည်းက key တွေကို database တစ်ခုတည်းထဲ ရွှေ့ပြီး server နှစ်လုံးလုံးက အဲဒီ database ကနေ ဖတ်တာ — app server တွေက stateless ဖြစ်သွားပြီး ဘယ်နှစ်လုံး တိုးတိုး ရတယ်။ ကိုယ့် subscription စနစ်ကို ဒီမျက်လုံးနဲ့ ပြန်ကြည့်ပါ။",
-      "commands": [
-        {
-          "cmd": "env | grep -i app",
-          "explain": "App config ကို environment variable ကနေ ဖတ်ထားလား စစ်တဲ့ ဥပမာ။ Expected output: APP_ နဲ့ စတဲ့ variable တွေ (ရှိရင်)။ Common failure: ဘာမှ မထွက်ရင် config က code/file ထဲမှာ ရှိနေနိုင်တယ် — server တိုင်း တူအောင် ထိန်းရခက်တယ်။ သတိ — secret တန်ဖိုးတွေကို screen မှာ မပြပါနဲ့၊ lab ဥပမာပဲ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "env",
-              "label": "environment variable အကုန် ပြပါ"
-            },
-            {
-              "text": "| grep -i app",
-              "label": "app ပါတဲ့ ကြောင်း ရွေးပြ (case မခွဲ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://127.0.0.1:8001/health",
-          "explain": "Instance A က ကျန်းမာလား စစ်တဲ့ health endpoint။ Expected output: \"ok\" လို စာသား။ Common failure: connection refused ဆိုရင် instance မ run ဘူး။ LB က ဒီ endpoint ကို ကြည့်ပြီး ကျန်းမာတဲ့ server ဆီပဲ ပို့တယ် (Week 20/23)။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး request ပို့"
-            },
-            {
-              "text": "/health",
-              "label": "ကျန်းမာရေး စစ်တဲ့ endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "ps aux | grep -E '8001|8002' | grep -v grep",
-          "explain": "Lab app instance နှစ်ခု run နေလား စစ်တယ်။ Expected output: python process နှစ်ကြောင်း။ Common failure: တစ်ကြောင်းပဲ ရှိရင် instance တစ်ခု သေနေတာ — log ကြည့်ပြီး ပြန်စပါ။",
-          "parts": [
-            {
-              "text": "ps aux",
-              "label": "process အကုန် စာရင်းပြ"
-            },
-            {
-              "text": "grep -E '8001|8002'",
-              "label": "port နံပါတ် ပါတဲ့ ကြောင်း ရွေး"
-            },
-            {
-              "text": "grep -v grep",
-              "label": "grep ကိုယ်တိုင်ရဲ့ ကြောင်း ဖယ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Stateless app server ပေါ်မှာ ဘာပဲ ကျန်သင့်လဲ?",
-          "options": [
-            "User upload file တွေ",
-            "Code ပဲ — state က shared store တွေထဲမှာ",
-            "Session file တွေ",
-            "Local log အဟောင်းတွေ"
-          ],
-          "answer": 1,
-          "explain": "Code က အစားထိုးလို့ရတယ်။ State က database/Redis/object storage ထဲမှာ ရှိရမယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Stateless design ရဲ့ အားနည်းချက်/အပေးအယူက?",
-          "options": [
-            "Scale လုပ်လို့မရဘူး",
-            "Shared store ကို သွားဖတ်ရပြီး အဲဒီ store ကိုယ်တိုင်က SPOF အသစ် ဖြစ်လာတယ်",
-            "Server ပိုလိုတယ်",
-            "Cookie သုံးလို့မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "ပြဿနာကို ဖျောက်တာ မဟုတ်ဘဲ နေရာရွှေ့ပြီး စီမံတာပဲ — HA လိုလာတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Break a Session, Then Fix It",
-      "theory": [
-        "ဒီ lab က **$1/month lab VPS ပေါ်မှာပဲ** လုပ်ပါ။ Prerequisite တွေ — lab server ကို SSH ဝင်တတ်ရမယ် (Week 1)၊ python3 ရှိရမယ် (Ubuntu မှာ default ပါတယ်၊ `python3 --version` နဲ့ စစ်ပါ)၊ curl ရှိရမယ်။ nginx မလိုဘူး — app instance နှစ်ခုကို port 8001/8002 မှာ run ပြီး ကိုယ်တိုင် အလှည့်ကျ တောင်းကြည့်တာက LB round-robin ကို အတုယူတာပဲ။ Production မှာ ဒီ app ကို လုံးဝ မ run ပါနဲ့။",
-        "Lab app က သေးသေးလေးပဲ — login လုပ်ရင် session ကို **ကိုယ့် memory ထဲမှာ** သိမ်းပြီး cookie ပြန်ပေးတယ်၊ /me က cookie ကို ကြည့်ပြီး user ကို ပြန်ပြောတယ်။ Instance နှစ်ခုက memory သီးခြားစီ ဖြစ်လို့ A မှာ login ဝင်ပြီး B ကို တောင်းရင် B က မသိဘူး။ ဒါက တမင် ပျက်အောင် လုပ်ထားတာ — ပြဿနာကို ကိုယ်တိုင် မြင်ရမှ ပြင်နည်းက အဓိပ္ပာယ် ရှိတယ်။",
-        "အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ် (lab ဖြစ်တာ အတည်ပြု)၊ ၂) app.py ဖန်တီးပြီး instance နှစ်ခု စ၊ ၃) A မှာ login ဝင် cookie သိမ်း၊ ၄) B ကို အဲဒီ cookie နဲ့ တောင်း — \"not logged in\" မြင်ရမယ် (ပြဿနာ သက်သေ)၊ ၅) session ကို shared file (/tmp/shared-sessions.json) ကို ရွှေ့တဲ့ version နဲ့ ပြန်စ၊ ၆) A မှာ login ဝင်ပြီး B ကနေ တောင်း — အခု မှတ်မိရမယ်၊ ၇) instance တစ်ခု ရပ်ကြည့်ပြီး ကျန်တစ်ခုနဲ့ ဆက်အလုပ်လုပ်လား စစ်။",
-        "Shared file က lab အတွက် အရိုးရှင်းဆုံး shared store ပဲ — production မှာတော့ Redis သုံးရတယ် (file က server နှစ်လုံး ခွဲသွားရင် မျှသုံးလို့မရဘူး၊ တစ်ပြိုင်တည်း ရေးရင် ပျက်နိုင်တယ်)။ ဒီ lab ရဲ့ ရည်ရွယ်ချက်က tool မဟုတ်ဘဲ **သဘောတရား** ပဲ — state ကို app server အပြင်ထုတ်လိုက်ရင် ဘယ် instance ကမဆို ဖြေနိုင်တယ် ဆိုတာကို လက်တွေ့ မြင်ဖို့ပဲ။ Lab ပြီးရင် process တွေ ရပ်ပြီး ရလဒ်ကို linux-notes repo ထဲ commit လုပ်ပါ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က exam case ရဲ့ အတုယူပုံပဲ။ Production မှာ LB တင်ပြီးမှ login ပြုတ်ကျရင် အစဉ်လိုက် စစ်ရမှာက — session က ဘယ်မှာ သိမ်းထားလဲ (memory/file/Redis)၊ LB မှာ sticky ဖွင့်ထားလား၊ server တစ်ခုချင်းစီကို တိုက်ရိုက် တောင်းကြည့်ရင် ဘာပြန်လဲ။ Lab မှာ ကိုယ်တိုင် ဖျက်ပြီး ပြင်ဖူးရင် production မှာ လန့်စရာ မလိုတော့ဘူး။",
-      "commands": [
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "အဆင့် ၁ — lab server ထဲ SSH ဝင်ပါ (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုးပါ)။ ဝင်ပြီးရင် `hostname` စစ်ပါ။ Common failure: hostname က production ဖြစ်နေရင် တန်းထွက်ပါ။",
-          "parts": [
-            {
-              "text": "ssh",
-              "label": "SSH နဲ့ ဝင်တဲ့ command"
-            },
-            {
-              "text": "root@203.0.113.10",
-              "label": "user@lab-server-IP (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "python3 --version && curl --version | head -1",
-          "explain": "Prerequisite စစ်တယ် — python3 နဲ့ curl ရှိလား။ Expected output: Python 3.x.x နဲ့ curl version ကြောင်း။ Common failure: command not found ဆိုရင် lab မှာ `apt update && apt install -y python3 curl` နဲ့ တင်ပါ (root မဟုတ်ရင် sudo ထည့်ပါ)။",
-          "parts": [
-            {
-              "text": "python3 --version",
-              "label": "python version ပြပါ"
-            },
-            {
-              "text": "&&",
-              "label": "အောင်မြင်မှ နောက်ဟာ run"
-            },
-            {
-              "text": "curl --version | head -1",
-              "label": "curl version ပထမကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "mkdir -p ~/scaling-lab && cd ~/scaling-lab && pwd",
-          "explain": "Lab folder ဆောက်ပြီး ဝင်တယ်။ Expected output: /root/scaling-lab လို path။ Common failure: pwd က production app folder ဖြစ်နေရင် ရပ်ပြီး lab folder ကိုပဲ သုံးပါ။",
-          "parts": [
-            {
-              "text": "mkdir -p",
-              "label": "folder ဆောက် (ရှိပြီးသားဆိုလည်း error မပြ)"
-            },
-            {
-              "text": "cd ~/scaling-lab",
-              "label": "lab folder ထဲ ဝင်"
-            },
-            {
-              "text": "pwd",
-              "label": "လက်ရှိနေရာ အတည်ပြု"
-            }
-          ]
-        },
-        {
-          "cmd": "PORT=8001 python3 app.py & PORT=8002 python3 app.py & jobs",
-          "explain": "App instance နှစ်ခုကို port မတူဘဲ background မှာ စတယ် (app.py ကို notes ထဲက code နဲ့ အရင် ဖန်တီးထားရမယ်)။ Expected output: job နှစ်ခု Running။ Common failure: address already in use ဆိုရင် port ကို တခြား process သုံးနေတာ — `ss -tlnp` နဲ့ စစ်ပြီး အဟောင်းကို ရပ်ပါ။",
-          "parts": [
-            {
-              "text": "PORT=8001",
-              "label": "instance A ရဲ့ port"
-            },
-            {
-              "text": "python3 app.py &",
-              "label": "background မှာ run ပါ"
-            },
-            {
-              "text": "jobs",
-              "label": "background job စာရင်း ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -c cookies.txt http://127.0.0.1:8001/login && curl -s -b cookies.txt http://127.0.0.1:8002/me",
-          "explain": "အဓိက စမ်းသပ်ချက် — A မှာ login ဝင်ပြီး B ကို တောင်းတယ်။ Expected output: ပထမက login အောင်မြင်၊ ဒုတိယက \"not logged in\" (ပြဿနာ သက်သေ)။ Shared-store version နဲ့ ပြန်စပြီးရင် ဒုတိယက user နာမည် ပြန်ရမယ်။ Common failure: connection refused ဆိုရင် instance တွေ မ run သေးဘူး — jobs နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -c cookies.txt",
-              "label": "cookie သိမ်းပြီး login ဝင်"
-            },
-            {
-              "text": "&&",
-              "label": "ပြီးမှ နောက်ဟာ run"
-            },
-            {
-              "text": "curl -b cookies.txt ...:8002/me",
-              "label": "အဲဒီ cookie နဲ့ B ကို တောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "kill %1 %2; sleep 1; ss -tlnp | grep -E '8001|8002' || echo \"lab stopped\"",
-          "explain": "Lab ပြီးရင် instance နှစ်ခုလုံး ရပ်ပြီး port လွတ်သွားတာ အတည်ပြုတယ်။ Expected output: \"lab stopped\"။ Common failure: job နံပါတ် မတူရင် `jobs` နဲ့ အရင် စစ်ပြီး မှန်တဲ့ နံပါတ် သုံးပါ။ Lab process တွေ မေ့ပြီး ထားခဲ့တာ မလုပ်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "kill %1 %2",
-              "label": "job နှစ်ခုကို SIGTERM နဲ့ ရပ်"
-            },
-            {
-              "text": "ss -tlnp | grep ...",
-              "label": "port ကျန်သေးလား စစ်"
-            },
-            {
-              "text": "|| echo",
-              "label": "မတွေ့ရင် lab stopped လို့ ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab မှာ A မှာ login ဝင်ပြီး B က \"not logged in\" ပြတာ ဘာကို သက်သေပြလဲ?",
-          "options": [
-            "App code မှားနေတာ",
-            "Session က A ရဲ့ memory ထဲမှာပဲ ရှိပြီး B က မသိတာ",
-            "Cookie သက်တမ်းကုန်တာ",
-            "Port မှားနေတာ"
-          ],
-          "answer": 1,
-          "explain": "ဒါက LB နောက်မှာ login ပြုတ်ကျတဲ့ ပြဿနာရဲ့ အတိအကျ အတုယူပုံပဲ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Shared file session store က production အတွက် ဘာကြောင့် မလုံလောက်တာလဲ?",
-          "options": [
-            "File က နှေးလို့ တစ်ခုတည်း",
-            "Server တွေ ခွဲသွားရင် file ကို မျှသုံးလို့မရဘူး၊ တစ်ပြိုင်တည်း ရေးရင် ပျက်နိုင်တယ် — Redis လိုမျိုး လိုတယ်",
-            "JSON သုံးလို့မရလို့",
-            "Cookie နဲ့ မကိုက်လို့"
-          ],
-          "answer": 1,
-          "explain": "Lab မှာ သဘောတရား သင်ဖို့ ကောင်းပေမယ့် production မှာ Redis/database လိုတယ်။"
-        }
-      ]
+     "cmd": "ss -tlnp | grep -E '8001|8002'",
+     "explain": "Port 8001/8002 မှာ app instance နှစ်ခု နားထောင်နေလား စစ်တယ်။ Expected output: LISTEN ကြောင်း နှစ်ကြောင်း။ Common failure: တစ်ကြောင်းပဲ ရှိရင် instance တစ်ခု မ run သေးတာ ဒါမှမဟုတ် crash ဖြစ်နေတာ။",
+     "parts": [
+      {
+       "label": "နားထောင်နေတဲ့ TCP port တွေ ပြပါ",
+       "text": "ss -tlnp"
+      },
+      {
+       "label": "pipe — output ကို နောက် command ထဲ ပို့",
+       "text": "|"
+      },
+      {
+       "label": "8001 ဒါမှမဟုတ် 8002 ပါတဲ့ ကြောင်း ရွေးပြ",
+       "text": "grep -E '8001|8002'"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-why-scaling-breaks",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Instance A (port 8001) ကို တိတ်တိတ်လေး တောင်းတဲ့ command",
-      "expected": "curl -s http://127.0.0.1:8001/",
-      "hint": "curl -s + URL"
+     "answer": 3,
+     "explain": "Vertical က အကန့်အသတ် ရှိပြီး SPOF ကျန်တယ်။ Stateless app ဆိုရင် horizontal က လမ်းမှန်ပဲ။",
+     "id": "m1q1",
+     "optionExplains": [
+      "RAM က ပြဿနာ မဟုတ်ဘဲ CPU က ပြဿနာမို့ မထိရောက်ဘူး။ RAM ပြည့်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Cache က ကူပေမယ့် SPOF က ကျန်နေပြီး CPU ဝန်လည်း ကျန်နိုင်တယ်။ read များပြီး data မပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "App CPU က ပြဿနာမို့ database ခွဲတာက မဖြေရှင်းဘူး။ database read ဝန် များတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Stateless ဖြစ်လို့ server တိုးတာက capacity ရော HA ပါ ရတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "RAM ကို ၄ ဆ တိုးပြီး vertical scaling လုပ်မယ်",
+      "Cache တစ်ခုတည်း ထည့်ပြီး server မတိုးဘဲ နေမယ်",
+      "Database replica ထပ်ထည့်ပြီး read ခွဲမယ်",
+      "Server ထပ်တိုးပြီး LB နောက်မှာ horizontal scaling လုပ်မယ်"
+     ],
+     "question": "Sale day မှာ CPU 95% တက်နေပြီး RAM ကတော့ 40% ပဲ ရှိတယ်။ App က stateless ဖြစ်ပြီး server တစ်လုံးတည်းက SPOF လည်း ဖြစ်နေတယ်။ ရေရှည် ဘယ်လို ချဲ့သင့်လဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Cookie သိမ်းပြီး login ဝင်တဲ့ curl option",
-      "expected": "curl -s -c cookies.txt http://127.0.0.1:8001/login",
-      "hint": "-c က cookie သိမ်း"
+     "answer": 0,
+     "explain": "Server တိုးတဲ့နေ့မှာ ပေါ်လာတဲ့ ပြဿနာအများစုက state က တစ်နေရာတည်းမှာ ပိတ်မိနေတာပဲ။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Request က တခြား server ရောက်ရင် state ကို မတွေ့တော့ဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Server ကျန်းမာပြီး error မဟုတ်ဘဲ state ပျောက်တာမို့ CPU မဟုတ်ဘူး။ CPU 95% တက်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "LB နောက်မှာ ရှိတာမို့ DNS က backend ရွေးတာ မဟုတ်ဘူး။ DNS balancing သုံးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Certificate ပြဿနာဆိုရင် browser error ပြမယ်၊ login ပြုတ်တာ မဟုတ်ဘူး။ HTTPS warning တက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "State က server memory ထဲမှာ ရှိနေတယ်",
+      "CPU မလောက်လို့ request တွေ ကျနေတယ်",
+      "DNS record နှစ်ခု ဖြစ်နေလို့ လွဲနေတယ်",
+      "TLS certificate သက်တမ်း ကုန်နေတယ်"
+     ],
+     "question": "Server နှစ်လုံး တိုးပြီး LB တင်လိုက်တာနဲ့ user တွေ login ပြုတ်ကျလိုက် cart ပျောက်လိုက် ဖြစ်လာတယ်။ Server တွေက ကျန်းမာနေတယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းရင်းက?"
     },
     {
-      "id": "tp3",
-      "prompt": "သိမ်းထားတဲ့ cookie နဲ့ instance B ရဲ့ /me ကို တောင်းတဲ့ command",
-      "expected": "curl -s -b cookies.txt http://127.0.0.1:8002/me",
-      "hint": "-b က cookie ပို့"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Port 8001/8002 နားထောင်နေလား စစ်တဲ့ command",
-      "expected": "ss -tlnp | grep -E '8001|8002'",
-      "hint": "ss -tlnp + grep"
-    },
-    {
-      "id": "tp5",
-      "prompt": "HTTP status code ပဲ ပြတဲ့ curl command (B ရဲ့ upload file)",
-      "expected": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8002/uploads/lab-upload.txt",
-      "hint": "-w %{http_code}"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Background job စာရင်း ပြတဲ့ command",
-      "expected": "jobs",
-      "hint": "job ရဲ့ အများကိန်း"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Lab folder ဆောက်ပြီး ဝင်တဲ့ command",
-      "expected": "mkdir -p ~/scaling-lab && cd ~/scaling-lab",
-      "hint": "mkdir -p + cd"
+     "answer": 1,
+     "explain": "Vertical scaling က မြန်စေပေမယ့် တစ်လုံးတည်း ဖြစ်နေတဲ့ အန္တရာယ်ကို မဖယ်ဘူး။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Server အရေအတွက် မတိုးလို့ horizontal မဟုတ်ဘူး။ server ထပ်တိုးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ပိုကြီးတဲ့ server တစ်လုံးက တစ်လုံးတည်းပဲ ဖြစ်နေသေးတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Backup က ပြန်ထူထောင်ဖို့မို့ ကျချိန်မှာ site ကျနေမှာပဲ။ data ပြန်ရဖို့ အရေးကြီးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "LB မရှိရင် server ကျရင် အစားထိုး မရှိဘူး။ server တစ်လုံးတည်း လုံလောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Horizontal scaling အလိုလို ဖြစ်သွားတယ်",
+      "SPOF ကျန်နေသေးတယ်၊ HA မရသေးဘူး",
+      "Backup ရှိရင် HA ဖြစ်သွားတယ်",
+      "LB မလိုတော့ဘဲ အကုန် ပြေလည်သွားတယ်"
+     ],
+     "question": "Server ကို RAM 2GB ကနေ 8GB upgrade လုပ်လိုက်တော့ မြန်လာတယ်။ ဒါပေမယ့် အဲဒီ server disk ပျက်သွားရင် site တစ်ခုလုံး ကျမယ်။ ဘာကျန်နေသေးလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — online shop တစ်ခုက sale day မှာ user များလာလို့ server နှစ်လုံး တိုးပြီး LB တင်လိုက်တယ်။ ချက်ချင်း complaint တွေ ဝင်လာတယ် — cart ထဲ ပစ္စည်းထည့်လိုက် ပျောက်လိုက်၊ login ဝင်လိုက် ပြုတ်ကျလိုက်။ Server တွေက ကောင်းနေတယ်၊ CPU လည်း မပြည့်ဘူး။ ပြဿနာက app က session နဲ့ cart ကို server memory ထဲမှာ သိမ်းထားတာမို့ request က တခြား server ရောက်တိုင်း state ပျောက်နေတာ။ သင်ခန်းစာ — **scale မလုပ်ခင် state ဘယ်မှာ ရှိလဲ အရင် စစ်ပါ**။",
+   "theory": [
+    "အရင် အခြေခံကို ပြန်စဉ်းစားပါ။ Server တစ်လုံးတည်းမှာ app run နေရင် အရာအားလုံး အဲဒီတစ်လုံးထဲမှာပဲ ရှိတယ် — login session လည်း သူ့ memory/disk ထဲမှာ၊ upload file လည်း သူ့ disk ပေါ်မှာ၊ database လည်း သူ့ဆီမှာ။ ဒါကို **single server** ပုံစံလို့ ခေါ်ပြီး စစချင်းမှာ အရမ်းလွယ်တယ်။ ဒါပေမယ့် user များလာလို့ server က မနိုင်တော့ရင် ရွေးစရာ နှစ်ခုရှိတယ် — **vertical scaling** (server ကို ပိုကြီးအောင် upgrade လုပ်တာ၊ RAM/CPU တိုးတာ) နဲ့ **horizontal scaling** (server အလုံးရေ တိုးပြီး load balancer နောက်မှာ ထားတာ)။ Vertical က လွယ်ပေမယ့် အကန့်အသတ်ရှိပြီး တစ်လုံးတည်း ကျရင် အကုန်ကျတယ်။ Horizontal က အများကြီး တိုးလို့ရပေမယ့် ဒီအပတ်သင်မယ့် ပြဿနာတွေ ပါလာတယ်။",
+    "**State** ဆိုတာ app က မှတ်ထားရတဲ့ အချက်အလက်ပဲ — ဘယ်သူ login ဝင်ထားလဲ၊ shopping cart ထဲမှာ ဘာရှိလဲ၊ upload လုပ်ထားတဲ့ ပုံ ဘယ်မှာလဲ၊ counter က ဘယ်လောက် ရောက်ပြီလဲ။ **Stateful app** က အဲဒီ state ကို ကိုယ့် server ရဲ့ memory ဒါမှမဟုတ် disk ထဲမှာ သိမ်းထားတယ်။ **Stateless app** ကတော့ ကိုယ့်ဆီမှာ ဘာမှ မမှတ်ထားဘူး — request တိုင်းမှာ လိုတဲ့ အချက်အလက် ပါလာတယ် ဒါမှမဟုတ် အပြင် shared store (database/Redis) ကနေ ဖတ်တယ်။ ဒီ ကွာခြားချက်က scaling ရဲ့ အဓိက အချက်ပဲ။",
+    "ဘာကြောင့် ပျက်တာလဲ ဆိုတော့ load balancer က request တွေကို server တွေဆီ **အလှည့်ကျ (round-robin)** ပို့လို့ပဲ။ User ရဲ့ ပထမ request က Server A ဆီ ရောက်ပြီး session က A ရဲ့ memory ထဲ သိမ်းသွားတယ်။ နောက် request က Server B ဆီ ရောက်သွားရင် B က အဲဒီ session ကို မသိဘူး — user က login မဝင်ရသေးသလို ဖြစ်သွားတယ်။ App က မှားတာ မဟုတ်ဘူး၊ **state က server တစ်လုံးထဲမှာ ပိတ်မိနေတာ**။ ဒါကို နားလည်ရင် ဖြေရှင်းနည်းတွေက ရှင်းလာမယ် — state ကို အပြင်ထုတ်တာ ဒါမှမဟုတ် user ကို server တစ်ခုတည်းဆီ အမြဲ ပို့တာ။",
+    "ဥပမာနဲ့ စဉ်းစားပါ — ဆိုင်တစ်ဆိုင်မှာ ကောင်တာ တစ်ခုတည်းရှိရင် ဝန်ထမ်းက ဖောက်သည်ကို မှတ်မိတယ်။ ကောင်တာ သုံးခု ဖွင့်လိုက်ပြီး ဖောက်သည်က ကောင်တာ တစ်ခုမှာ မှာထားတာကို နောက်ကောင်တာက ဝန်ထမ်းက မသိရင် ပြဿနာ တက်တယ်။ ဖြေရှင်းနည်းက နှစ်မျိုးပဲ — ဖောက်သည်တိုင်းကို ကောင်တာတစ်ခုတည်းဆီ အမြဲ ပို့တာ (sticky) ဒါမှမဟုတ် မှာထားတာတွေကို ဝန်ထမ်းအကုန် မြင်ရတဲ့ စာအုပ်ကြီးထဲ ရေးထားတာ (shared store)။ Web app မှာလည်း အတိအကျ ဒါပဲ။",
+    "သတိထားရမှာက — scaling ပြဿနာတွေက **server တိုးတဲ့နေ့မှ ပေါ်လာတာ**။ Server တစ်လုံးတည်းတုန်းက အကုန် အလုပ်လုပ်နေတော့ ဘယ်သူမှ သတိမထားမိဘူး။ ဒါကြောင့် production မှာ LB တင်ပြီးမှ user တွေ login ပြုတ်ကျတဲ့ exam case လိုမျိုး ဖြစ်တာ။ ကောင်းတဲ့ အလေ့အကျင့်က app စရေးကတည်းက \"ဒီ state က server နှစ်လုံး ဖြစ်သွားရင် ဘာဖြစ်မလဲ\" လို့ မေးတတ်တာပဲ။ ဒီအပတ် lab မှာ ပြဿနာကို တမင် ဖြစ်အောင်လုပ်ပြီး ကိုယ်တိုင် ပြင်ကြည့်မယ်။"
+   ],
+   "title": "Module 1 — Why Adding Servers Breaks Your App"
+  },
+  {
+   "commands": [
     {
-      "id": "stateful-stateless",
-      "label": "Stateful/stateless ကွာခြားချက်ကို ကိုယ့်စကားနဲ့ ရှင်းပြတတ်ပြီ"
+     "cmd": "curl -s -c cookies.txt http://127.0.0.1:8001/login",
+     "explain": "App instance A မှာ login ဝင်ပြီး cookie ကို cookies.txt ထဲ သိမ်းတယ် (lab app အတွက် ဥပမာ)။ Expected output: login အောင်မြင်တဲ့ စာသား။ Common failure: cookie file မပေါ်ရင် app က Set-Cookie header မပို့တာ — `curl -i` နဲ့ header ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး request ပို့",
+       "text": "curl -s"
+      },
+      {
+       "label": "ရလာတဲ့ cookie ကို file ထဲ သိမ်း",
+       "text": "-c cookies.txt"
+      },
+      {
+       "label": "instance A ရဲ့ login page",
+       "text": "http://127.0.0.1:8001/login"
+      }
+     ]
     },
     {
-      "id": "session-problem",
-      "label": "Session က server တစ်ခုထဲမှာ ရှိရင် LB နောက်မှာ ဘာကြောင့် ပြုတ်ကျလဲ သိပြီ"
+     "cmd": "curl -s -b cookies.txt http://127.0.0.1:8002/me",
+     "explain": "A ဆီက ရတဲ့ cookie နဲ့ instance B (port 8002) ကို တောင်းကြည့်တယ် — session ပြဿနာကို ကိုယ်တိုင် မြင်ရမယ့် command။ Expected output: B က session ကို မသိလို့ \"not logged in\" လို ပြန်တာ။ Common failure: B က မှတ်မိနေရင် session က shared ဖြစ်နေပြီ (ဒါမှမဟုတ် app နှစ်ခုက တကယ်တော့ တစ်ခုတည်း)။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး request ပို့",
+       "text": "curl -s"
+      },
+      {
+       "label": "သိမ်းထားတဲ့ cookie ကို ထည့်ပို့",
+       "text": "-b cookies.txt"
+      },
+      {
+       "label": "instance B ရဲ့ profile page",
+       "text": "http://127.0.0.1:8002/me"
+      }
+     ]
     },
     {
-      "id": "sticky-vs-shared",
-      "label": "Sticky session နဲ့ shared session store ရဲ့ အားသာ/အားနည်းချက် ခွဲတတ်ပြီ"
+     "cmd": "cat cookies.txt",
+     "explain": "Browser က သိမ်းထားတဲ့ cookie file ကို ကြည့်တယ် — session ID က ဒီထဲမှာ ရှိတယ်။ Expected output: domain/path/expiry/session-id ပါတဲ့ ကြောင်း။ Common failure: file အလွတ်ဖြစ်နေရင် login က cookie မပေးခဲ့တာ။ သတိ — တကယ့် session cookie ကို သူများကို မပြရ၊ ဒါက lab ဥပမာပဲ။",
+     "parts": [
+      {
+       "label": "file အကြောင်းအရာ ပြပါ",
+       "text": "cat"
+      },
+      {
+       "label": "curl က သိမ်းထားတဲ့ cookie file",
+       "text": "cookies.txt"
+      }
+     ]
     },
     {
-      "id": "upload-shared",
-      "label": "Upload file ကို local disk မှာ မထားရတဲ့ အကြောင်းနဲ့ shared storage ရွေးစရာတွေ သိပြီ"
-    },
-    {
-      "id": "stateless-map",
-      "label": "State အမျိုးအစားအလိုက် ဘယ်ပို့ရမလဲ မြေပုံ (Redis/DB/object storage) သိပြီ"
-    },
-    {
-      "id": "lab-break-fix",
-      "label": "Lab မှာ session ပြဿနာကို တမင် ဖြစ်အောင်လုပ်ပြီး shared store နဲ့ ပြင်ပြီးပြီ"
-    },
-    {
-      "id": "kill-test",
-      "label": "Instance တစ်ခု ရပ်ကြည့်ပြီး stateless ဖြစ်မဖြစ် စမ်းတတ်ပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "grep -rn \"ip_hash\" /etc/nginx/ 2>/dev/null || echo \"no sticky config\"",
+     "explain": "nginx LB မှာ sticky session (ip_hash) ဖွင့်ထားလား စစ်တယ်။ Expected output: config ကြောင်း ဒါမှမဟုတ် \"no sticky config\"။ Common failure: permission error ဆိုရင် sudo နဲ့ ပြန်ရိုက်ပါ။ ip_hash က client IP အလိုက် server တစ်ခုတည်းဆီ ပို့ပေးတာ။",
+     "parts": [
+      {
+       "label": "folder တစ်ခုလုံး စာသားရှာ",
+       "text": "grep -rn"
+      },
+      {
+       "label": "nginx sticky session setting",
+       "text": "ip_hash"
+      },
+      {
+       "label": "nginx config folder",
+       "text": "/etc/nginx/"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-session-problems",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: LB တင်ပြီးမှ user တွေ login ခဏခဏ ပြုတ်ကျနေတယ်။ ဘာကြောင့်လဲ။",
-      "guide": "Session က ဘယ်မှာ သိမ်းထားလဲ အရင် စဉ်းစားပါ — server memory/file လား၊ Redis လား။ LB က round-robin ပို့နေလား၊ sticky ဖွင့်ထားလား စစ်ပုံ စဉ်းစားပါ။ Server တစ်ခုချင်းစီကို တိုက်ရိုက် တောင်းပြီး session မှတ်မိလား စမ်းပုံ၊ ယာယီနည်း (sticky) နဲ့ ရေရှည်နည်း (shared store/token) ရဲ့ အားနည်းချက်တွေ စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Shared session store က sticky ရဲ့ အားနည်းချက်တွေ မရှိဘဲ ပြဿနာကို အမြစ် ဖြေရှင်းတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Update လုပ်ဖို့ server ရပ်ရင် အဲဒီ user တွေ ပြုတ်ကျမယ်။ အမြန် ယာယီ ပြင်ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "အကြောင်းရင်း မပြေလည်ဘဲ ပြဿနာ ပြန်ပေါ်မယ်။ cookie ပျက်စီးနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ဘယ် server ရောက်ရောက် session ကို တွေ့ပြီး တစ်လုံး ရပ်လည်း ကျန်တစ်လုံး ဆက်လုပ်နိုင်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Capacity နဲ့ HA ဆုံးရှုံးသွားမယ်။ traffic နည်းပြီး ယာယီ ပြင်ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Sticky session ဖွင့်ပြီး user ကို server တစ်ခုတည်း ပို့မယ်",
+      "Cookie ကို ဖျက်ပြီး ပြန် login ဝင်ခိုင်းမယ်",
+      "Session ကို Redis shared store မှာ ထားပြီး နှစ်လုံးလုံး ဖတ်စေမယ်",
+      "Server တစ်လုံးကို ပိတ်ပြီး တစ်လုံးတည်း ပြန်သုံးမယ်"
+     ],
+     "question": "Login ဝင်ရင် တစ်ခါတလေ ရပြီး နောက် click မှာ logout ဖြစ်သွားတယ်။ Session က app memory ထဲမှာ ရှိပြီး server နှစ်လုံးကို round-robin ခွဲထားတယ်။ Server update လုပ်ရင်လည်း user မပြုတ်စေချင်ဘူး။ အကောင်းဆုံး ပြင်နည်းက?"
     },
     {
-      "id": "exam2",
-      "case": "Case: User တွေ upload လုပ်တဲ့ ပုံတွေက ပေါ်လိုက် ပျောက်လိုက် ဖြစ်နေတယ်။ Refresh လုပ်တိုင်း အခြေအနေ ပြောင်းတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
-      "guide": "File က ဘယ် server ရဲ့ local disk မှာ ရှိလဲ စဉ်းစားပါ။ Request က server အမျိုးမျိုးဆီ ရောက်နေလို့ 404 နဲ့ 200 အလှည့်ကျ ပြန်တာ ဖြစ်နိုင်လား စဉ်းစားပါ။ Shared storage ရွေးစရာတွေ (object storage/NFS/rsync ယာယီ) နဲ့ database ထဲမှာ URL ပဲ သိမ်းတဲ့ ပုံစံ စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Sticky က အမြန် ပြင်နည်းဖြစ်ပေမယ့် ရေရှည်မှာ shared store ကို ရွှေ့ရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Update ရပ်တဲ့ အချိန်နဲ့ တိုက်ဆိုင်တာက sticky ကြောင့်လို့ ပြတယ်။ သတ်မှတ် အချိန်မှာ ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "User က server တစ်ခုတည်းမှာ ပိတ်မိနေလို့ အဲဒီ server ရပ်ရင် အကုန် ထိတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Redis မသုံးထားဘဲ sticky သုံးထားတာမို့ မဆိုင်ဘူး။ shared store နှေးနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Sticky ကိုယ်တိုင်က load မညီစေတာမို့ algorithm ပြောင်းရုံ မရဘူး။ request ကြာချိန် မတူတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Cookie သက်တမ်း တိုလို့ logout ဖြစ်တာ",
+      "Sticky က ယာယီ ပြင်နည်းပဲ ဖြစ်တယ်",
+      "Redis နှေးလို့ session ပျောက်တာ",
+      "LB algorithm မှားလို့ load မညီတာ"
+     ],
+     "question": "Sticky session ဖွင့်လိုက်တော့ login ပြဿနာ ပျောက်သွားတယ်။ တစ်ပတ်ကြာတော့ app1 ကို update လုပ်ဖို့ ရပ်လိုက်တဲ့အခါ app1 ပေါ်က user အကုန် logout ဖြစ်ပြီး app2 က ဝန် အကုန် ခံရတယ်။ သင်ခန်းစာက?"
     },
     {
-      "id": "exam3",
-      "case": "Case: App ကို server သုံးလုံး တိုးလိုက်တယ်။ ညတိုင်း ပို့ရမယ့် report email က သုံးခါ ရောက်နေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?",
-      "guide": "Cron/scheduled job က server တိုင်းမှာ run နေလား စဉ်းစားပါ။ Job ကို တစ်နေရာတည်းမှာ run တာ၊ lock သုံးတာ၊ ဒါမှမဟုတ် သီးခြား worker service ခွဲထုတ်တာ စဉ်းစားပါ။ Local state ရဲ့ တခြား ဥပမာတွေ (log/cache/counter) ပါ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Stateless token က scale လုပ်ရ လွယ်ပေမယ့် ချက်ချင်း ရုပ်သိမ်းဖို့က ခက်တဲ့ အပိုင်းပဲ။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Stateless အားသာချက် ဆုံးရှုံးပြီး server တိုးရင် ပြန်ပျက်မယ်။ server တစ်လုံးတည်း ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Token က ဘယ် server မှာမဆို အလုပ်လုပ်လို့ sticky မလိုဘူး။ session က local မှာ ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "အရွယ်အစားက revocation ပြဿနာနဲ့ မဆိုင်ဘူး။ token data များတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Token ကိုယ်တိုင်က သက်တမ်း မကုန်ခင် တရားဝင်နေလို့ server ဘက်က စစ်စရာ လိုတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Session ကို server memory ထဲ ပြန်ထားရမယ်",
+      "Sticky session ဖွင့်ရမယ်",
+      "Cookie အရွယ်အစား ကြီးအောင် လုပ်ရမယ်",
+      "Revocation list တစ်ခု ထပ်လိုတယ်"
+     ],
+     "question": "JWT token သုံးထားလို့ server တွေက session မသိမ်းရဘူး။ ဒါပေမယ့် account တစ်ခုကို ban လိုက်ရင် token သက်တမ်း မကုန်ခင် ချက်ချင်း ရပ်စေချင်တယ်။ ဘာထပ်လိုလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — admin က LB တင်ပြီး user တွေ login ပြုတ်ကျတာ တွေ့တော့ sticky session ဖွင့်လိုက်တယ်၊ ပြဿနာ ချက်ချင်း ပျောက်သွားတယ်။ တစ်ပတ်ကြာတော့ server တစ်လုံး update လုပ်ဖို့ ရပ်လိုက်တဲ့အခါ အဲဒီ server ပေါ်က user အကုန် logout ဖြစ်သွားပြီး complaint တက်တယ်။ Sticky က ပြဿနာကို ဖုံးထားတာပဲ ဖြစ်ပြီး session က server ထဲမှာ ရှိနေဆဲမို့ server ရပ်တိုင်း ပြုတ်ကျတယ်။ နောက်ဆုံးမှာ Redis shared session store ကို ရွှေ့မှ အပြီးတိုင် ပြီးသွားတယ်။",
+   "theory": [
+    "**Session** ဆိုတာ server က \"ဒီ user က login ဝင်ပြီးသား၊ နာမည်က ဘယ်သူ\" လို့ မှတ်ထားတဲ့ မှတ်တမ်းပဲ။ အလုပ်လုပ်ပုံက — user login ဝင်ရင် server က session ID တစ်ခု ဖန်တီးပြီး browser ကို **cookie** အဖြစ် ပြန်ပေးတယ်။ နောက် request တိုင်းမှာ browser က အဲဒီ cookie ကို ထည့်ပို့တယ်၊ server က cookie ထဲက ID နဲ့ ကိုယ့်ဆီက session မှတ်တမ်းကို တိုက်ကြည့်ပြီး user ကို မှတ်မိတယ်။ ပြဿနာက session မှတ်တမ်းက **ဖန်တီးခဲ့တဲ့ server တစ်လုံးထဲမှာ** ရှိတာပဲ။",
+    "ဖြေရှင်းနည်း ၁ — **Sticky session (session affinity)**။ Load balancer က user တစ်ယောက်ရဲ့ request တွေကို server တစ်ခုတည်းဆီ အမြဲ ပို့ပေးတယ် (cookie ဒါမှမဟုတ် IP ကို ကြည့်ပြီး)။ အားသာချက် — app ကို ပြင်စရာ မလိုဘူး၊ မြန်မြန် အလုပ်ဖြစ်တယ်။ အားနည်းချက် — server တစ်လုံး ကျသွားရင် အဲဒီ user တွေရဲ့ session အကုန် ပျောက်တယ်၊ load လည်း မညီမညာ ဖြစ်နိုင်တယ် (user များတဲ့ server က ပိုပင်ပန်းတယ်)။ Sticky က **အမြန်ပြင်နည်း** ပဲ၊ အကောင်းဆုံး အဖြေ မဟုတ်ဘူး။",
+    "ဖြေရှင်းနည်း ၂ — **Shared session store**။ Session တွေကို server တွေရဲ့ memory ထဲမှာ မထားဘဲ အားလုံး မျှသုံးတဲ့ နေရာမှာ ထားတယ် — ပုံမှန်အားဖြင့် **Redis** (နောက်အပတ် အသေးစိတ် သင်မယ်) ဒါမှမဟုတ် database။ ဒါဆိုရင် request က ဘယ် server ရောက်ရောက် session ကို ဖတ်လို့ရတယ်။ Server တစ်လုံး ကျသွားလည်း session မပျောက်ဘူး။ ဒါက မှန်တဲ့ ရေရှည် အဖြေပဲ — ဒါပေမယ့် Redis ကိုယ်တိုင်ကလည်း ပျက်နိုင်တဲ့ နေရာအသစ် ဖြစ်လာတာကို သတိထားပါ (Week 20 HA မှာ ဆက်သင်မယ်)။",
+    "ဖြေရှင်းနည်း ၃ — **Stateless token (ဥပမာ JWT)**။ Session မှတ်တမ်းကို server မှာ လုံးဝ မသိမ်းဘဲ user အချက်အလက်ကို လက်မှတ်ထိုးထားတဲ့ token အဖြစ် browser ဆီ ပေးလိုက်တယ်။ Request တိုင်းမှာ token ပါလာပြီး server တိုင်းက လက်မှတ်ကို စစ်ပြီး ယုံလို့ရတယ် — shared store တောင် မလိုဘူး။ အားနည်းချက် — token ကို သက်တမ်းမကုန်ခင် အတင်း ပယ်ဖျက်ရခက်တယ် (logout လုပ်ခိုင်းချင်ရင် ပြဿနာ)၊ token ထဲ အချက်အလက် အများကြီး ထည့်လို့မရဘူး။ VPN subscription key တွေနဲ့ သဘောတရား ဆင်တယ် — key ကိုယ်တိုင်က သက်သေ ဖြစ်နေတာ။",
+    "ဘယ်ဟာ ရွေးမလဲ — အရေးပေါ် production ပြဿနာဆိုရင် sticky နဲ့ အရင် ထိန်းပြီး shared store ကို နောက်မှ ရွှေ့တာ လက်တွေ့ကျတယ်။ အသစ်ဆောက်တဲ့ app ဆိုရင် အစကတည်းက Redis session store ဒါမှမဟုတ် token သုံးတာ ကောင်းတယ်။ အရေးကြီးတာက **ရွေးချယ်မှုရဲ့ အားနည်းချက်ကို သိထားဖို့** ပဲ — exam မှာရော အလုပ်မှာရော \"sticky သုံးလိုက်ပါ\" ဆိုတဲ့ အဖြေတစ်ခုတည်း မလုံလောက်ဘူး၊ ဘာကြောင့်လဲ၊ ဘာတွေ ဆုံးရှုံးမလဲ ရှင်းပြနိုင်ရမယ်။"
+   ],
+   "title": "Module 2 — Session Problems: Sticky Sessions vs Shared Store"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-18-study.pdf",
-      "title": "Week 18 Study PDF — Scaling Problems (complete theory)"
+     "cmd": "echo \"hello from A\" > /tmp/lab-upload.txt && ls -l /tmp/lab-upload.txt",
+     "explain": "Instance A ရဲ့ local disk ပေါ် file တစ်ခု တင်ထားသလို စမ်းတယ်။ Expected output: file အရွယ်အစားနဲ့ ls ကြောင်း။ Common failure: permission error ဆိုရင် /tmp အစား ကိုယ့် home folder သုံးပါ။ ဒီ file က ဒီ machine မှာပဲ ရှိတယ် ဆိုတာ အချက်ပဲ။",
+     "parts": [
+      {
+       "label": "စာသားကို file ထဲ ရေး",
+       "text": "echo ... > file"
+      },
+      {
+       "label": "အရင် command အောင်မြင်မှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "file အသေးစိတ် ပြပါ",
+       "text": "ls -l"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 18 Notes (also readable in the Notes tab)"
+     "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8002/uploads/lab-upload.txt",
+     "explain": "Instance B ကနေ upload file ကို တောင်းပြီး HTTP status code ပဲ ကြည့်တယ်။ Expected output: 404 (file က A မှာပဲ ရှိလို့) — ဒါက ပြဿနာကို သက်သေပြတာ။ Common failure: 200 ပြန်လာရင် file က shared ဖြစ်နေပြီ ဒါမှမဟုတ် app က တခြားနေရာက ဖတ်နေတာ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး request ပို့",
+       "text": "curl -s"
+      },
+      {
+       "label": "body ကို ပစ်လိုက်",
+       "text": "-o /dev/null"
+      },
+      {
+       "label": "status code ပဲ ပြပါ",
+       "text": "-w \"%{http_code}\""
+      }
+     ]
+    },
+    {
+     "cmd": "rsync -av /tmp/lab-upload.txt 203.0.113.10:/tmp/",
+     "explain": "File ကို တခြား server ဆီ ကူးပေးတဲ့ ယာယီနည်း (203.0.113.10 က ဥပမာ IP)။ Expected output: ကူးပြီးတဲ့ file နာမည်နဲ့ bytes ပမာဏ။ Common failure: SSH key မချိတ်ထားရင် permission denied — Week 1 SSH အဆင့်တွေ ပြန်စစ်ပါ။ rsync က ယာယီနည်းပဲ၊ shared storage က အဖြေအမှန်။",
+     "parts": [
+      {
+       "label": "file ကူးပါ (archive + verbose)",
+       "text": "rsync -av"
+      },
+      {
+       "label": "ကူးမယ့် file",
+       "text": "/tmp/lab-upload.txt"
+      },
+      {
+       "label": "တခြား server ရဲ့ /tmp (ဥပမာ IP)",
+       "text": "203.0.113.10:/tmp/"
+      }
+     ]
+    },
+    {
+     "cmd": "df -h /tmp",
+     "explain": "Local disk ဘယ်လောက် ပြည့်နေလဲ ကြည့်တယ် — upload တွေ local မှာ စုနေရင် disk ပြည့်ပြီး server ကျတတ်တယ်။ Expected output: filesystem အရွယ်အစားနဲ့ Use% ။ Common failure: Use% 100% နီးနေရင် upload folder ကို အရင် စစ်ပါ (`du -sh`)။",
+     "parts": [
+      {
+       "label": "disk အခြေအနေ human-readable ပြပါ",
+       "text": "df -h"
+      },
+      {
+       "label": "စစ်မယ့် folder",
+       "text": "/tmp"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-uploads-shared-state",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Upload file က local disk မှာ ရှိရင် server တိုးတာနဲ့ ပျောက်လိုက် ပေါ်လိုက် ဖြစ်မယ်။ Shared storage လိုတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Sync မလုပ်ခင် ကြားချိန်မှာ 404 က ဆက်ဖြစ်နေမယ်။ file က ခဏခဏ မပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "တခြား user က ပုံကြည့်ရင် တခြား server ရောက်နိုင်သေးတယ်။ session ပြဿနာ သက်သက် case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ဘယ် server က တောင်းတောင်း ပုံကို တွေ့နိုင်သွားမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "နေရာ ပြဿနာ မဟုတ်ဘဲ file ရှိတဲ့ နေရာ ပြဿနာပဲ။ disk ပြည့်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "နာရီတိုင်း rsync နဲ့ folder တွေ sync လုပ်မယ်",
+      "Sticky session နဲ့ user ကို server တစ်ခုတည်း ပို့မယ်",
+      "ပုံတွေကို S3 လို shared/object storage မှာ ထားမယ်",
+      "Disk ပိုကြီးအောင် upgrade လုပ်မယ်"
+     ],
+     "question": "ဆရာတွေက student ပုံ upload လုပ်တယ်။ တစ်ခါတလေ ပုံပေါ်ပြီး တစ်ခါတလေ 404 ဖြစ်နေတယ်။ Server နှစ်လုံး ရှိပြီး ပုံတွေက upload လုပ်တဲ့ server ရဲ့ local folder ထဲမှာ ရှိတယ်။ ဘယ်လို ပြင်ရမလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Data ရဲ့ အမှန်တရားက တစ်နေရာတည်းမှာ ရှိရမယ်။ Copy များလေ လွဲလေပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "အမှန်တရား တစ်ခုတည်း ရှိမှ server နှစ်လုံးလုံး တူညီတဲ့ data မြင်ရမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "လူက မေ့တတ်ပြီး တစ်ခါလွဲရင် user ထိမယ်။ တစ်ခါတည်း ရွှေ့တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "နှစ်ဖက်လုံး ပြင်ရင် conflict ဖြစ်ပြီး data ပျောက်နိုင်တယ်။ တစ်ဖက်ကပဲ ပြင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Key ဘယ် server မှာ ရှိလဲ LB က မသိဘူး။ session ထိန်းရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Key စာရင်းကို shared service မှာ ထားမယ်",
+      "File ကို လက်နဲ့ နှစ်လုံးလုံး copy ကူးနေမယ်",
+      "Rsync နှစ်ဖက်လုံး sync လုပ်ပြီး တူအောင် ထားမယ်",
+      "Sticky နဲ့ user ကို key ရှိတဲ့ server ပို့မယ်"
+     ],
+     "question": "VPN subscription key စာရင်းက server နှစ်လုံးစီရဲ့ local file ထဲမှာ ရှိတယ်။ Key အသစ် ထည့်ရင် တစ်လုံးမှာပဲ ထည့်မိပြီး နောက်တစ်လုံးမှာ မရှိလို့ user တချို့ ချိတ်မရဘူး။ ဘယ်လို ပြင်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — school admin system တစ်ခုမှာ ဆရာတွေက student ပုံတွေ upload လုပ်တယ်။ Server နှစ်လုံး တင်လိုက်ပြီးမှ ပုံတချို့က ပေါ်လိုက် ပျောက်လိုက် ဖြစ်တယ်။ စစ်ကြည့်တော့ ပုံတွေက server တစ်ခုချင်းစီရဲ့ local folder ထဲမှာ ကွဲနေတာ — upload ရောက်တဲ့ server မှာပဲ ရှိတယ်။ ပြင်နည်းက ပုံတွေကို shared object storage ကို ရွှေ့ပြီး database ထဲမှာ URL ပဲ သိမ်းတာ။ ဒီကြားထဲမှာ file တွေကို server နှစ်လုံးကြား rsync နဲ့ ကူးပေးတဲ့ ယာယီနည်းကိုလည်း သုံးခဲ့ရတယ် — အလုပ်ဖြစ်ပေမယ့် ရှုပ်ပြီး နောက်ကျနေတတ်တယ်။",
+   "theory": [
+    "Session ပြဿနာနဲ့ အမျိုးအစားတူ နောက်တစ်ခုက **file upload** ပဲ။ User က profile ပုံ upload လုပ်ရင် အဲဒီ file က request ရောက်သွားတဲ့ server ရဲ့ local disk ပေါ်မှာ သိမ်းသွားတယ်။ နောက် request မှာ ပုံကို ပြန်တောင်းရင် တခြား server ဆီ ရောက်သွားရင် အဲဒီ server မှာ file မရှိလို့ **404 Not Found** ပြတယ်။ User အတွက်တော့ ပုံက ပေါ်လိုက် ပျောက်လိုက် ဖြစ်နေတယ် — refresh လုပ်တိုင်း အခြေအနေ ပြောင်းနေတာ ဒီပြဿနာရဲ့ လက္ခဏာပဲ။",
+    "ဖြေရှင်းနည်းက session နဲ့ အတူတူပဲ — **shared storage** ထဲ ထားတာ။ ရွေးစရာတွေ — object storage (S3 လိုမျိုး၊ Week 21 မှာ သင်မယ်) က အခုခေတ် စံပဲ၊ file တွေကို server တွေနဲ့ သီးခြား သိမ်းပြီး URL နဲ့ ဖတ်တယ်။ နောက်တစ်ခုက network filesystem (NFS) — server အားလုံးက folder တစ်ခုကို မျှသုံးတာ၊ ဒါပေမယ့် နှေးတတ်ပြီး NFS server ကိုယ်တိုင်က SPOF ဖြစ်နိုင်တယ်။ Database ထဲ file သိမ်းတာကတော့ file ကြီးရင် မသင့်တော်ဘူး။ အဓိက စည်းကမ်း — **user data ကို app server ရဲ့ local disk ပေါ်မှာ မထားရ**။",
+    "File တင်မကဘူး၊ **local state အမျိုးမျိုး** ရှိသေးတယ် — local disk ပေါ် ရေးတဲ့ log file တွေ (server တစ်ခုချင်းစီမှာ log ကွဲနေမယ်)၊ memory ထဲက cache (server တိုင်းမှာ cache မတူဘူး)၊ scheduled job/cron (server သုံးလုံးမှာ cron run ရင် email သုံးခါ ပို့မိမယ်)၊ local counter/rate limit (server တိုင်းက သီးခြား ရေတွက်နေမယ်)။ ဒါတွေအားလုံးက \"server တစ်လုံးတည်း\" ဆိုတဲ့ ယူဆချက်ပေါ် တည်ဆောက်ထားတာမို့ scale လုပ်ရင် ပျက်တယ်။",
+    "**Database ကိုယ်တိုင်လည်း state ပဲ** — ဒါပေမယ့် database ကို server အားလုံး မျှသုံးဖို့ design လုပ်ထားတာမို့ ပုံမှန်အားဖြင့် app server တွေက database တစ်ခုတည်းကို ချိတ်သုံးတယ်။ ပြဿနာက database က bottleneck ဖြစ်လာတဲ့အခါမှ စတာ (Week 20 replication မှာ သင်မယ်)။ အခုအဆင့်မှာ မှတ်ထားရမှာက — app server တွေက state မသိမ်းဘဲ database/Redis/object storage လို **shared service** တွေဆီ state ကို လွှဲထားရမယ် ဆိုတာပဲ။",
+    "ကိုယ့် VPN စနစ်နဲ့ ချိတ်စဉ်းစားပါ — subscription key တွေက ဘယ်မှာ ရှိလဲ။ Server နှစ်လုံး ဖြစ်သွားရင် key စာရင်းက နှစ်နေရာ ကွဲသွားမလား၊ တစ်ခုတည်းကနေ ဖတ်မလား။ User က key အသစ် ဝယ်ရင် server နှစ်လုံးလုံး သိဖို့ လိုတယ်။ ဒါက upload ပြဿနာနဲ့ သဘောတရား အတူတူပဲ — **အမှန်တရား တစ်ခုတည်း (single source of truth)** ရှိရမယ်။ Lab မှာ file တစ်ခုကို instance A မှာ တင်ပြီး B ကနေ ဖတ်ကြည့်လို့ မရတာကို ကိုယ်တိုင် စမ်းမယ်။"
+   ],
+   "title": "Module 3 — Uploads and Shared State: Files That Vanish"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "env | grep -i app",
+     "explain": "App config ကို environment variable ကနေ ဖတ်ထားလား စစ်တဲ့ ဥပမာ။ Expected output: APP_ နဲ့ စတဲ့ variable တွေ (ရှိရင်)။ Common failure: ဘာမှ မထွက်ရင် config က code/file ထဲမှာ ရှိနေနိုင်တယ် — server တိုင်း တူအောင် ထိန်းရခက်တယ်။ သတိ — secret တန်ဖိုးတွေကို screen မှာ မပြပါနဲ့၊ lab ဥပမာပဲ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "environment variable အကုန် ပြပါ",
+       "text": "env"
+      },
+      {
+       "label": "app ပါတဲ့ ကြောင်း ရွေးပြ (case မခွဲ)",
+       "text": "| grep -i app"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://127.0.0.1:8001/health",
+     "explain": "Instance A က ကျန်းမာလား စစ်တဲ့ health endpoint။ Expected output: \"ok\" လို စာသား။ Common failure: connection refused ဆိုရင် instance မ run ဘူး။ LB က ဒီ endpoint ကို ကြည့်ပြီး ကျန်းမာတဲ့ server ဆီပဲ ပို့တယ် (Week 20/23)။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး request ပို့",
+       "text": "curl -s"
+      },
+      {
+       "label": "ကျန်းမာရေး စစ်တဲ့ endpoint",
+       "text": "/health"
+      }
+     ]
+    },
+    {
+     "cmd": "ps aux | grep -E '8001|8002' | grep -v grep",
+     "explain": "Lab app instance နှစ်ခု run နေလား စစ်တယ်။ Expected output: python process နှစ်ကြောင်း။ Common failure: တစ်ကြောင်းပဲ ရှိရင် instance တစ်ခု သေနေတာ — log ကြည့်ပြီး ပြန်စပါ။",
+     "parts": [
+      {
+       "label": "process အကုန် စာရင်းပြ",
+       "text": "ps aux"
+      },
+      {
+       "label": "port နံပါတ် ပါတဲ့ ကြောင်း ရွေး",
+       "text": "grep -E '8001|8002'"
+      },
+      {
+       "label": "grep ကိုယ်တိုင်ရဲ့ ကြောင်း ဖယ်ပါ",
+       "text": "grep -v grep"
+      }
+     ]
+    }
+   ],
+   "id": "m4-stateless-design",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "'Server ကို သတ်ကြည့်ပါ' ဆိုတာ stateless ဖြစ်မဖြစ် စမ်းတဲ့ အကောင်းဆုံး နည်းပဲ။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Server က အစားထိုးလို့ရတဲ့ အရာဖြစ်နေလို့ တစ်လုံး ကျလည်း ဆက်လုပ်နိုင်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Memory session ဆိုရင် server သတ်ရင် login ပြုတ်မှာပဲ။ server တစ်လုံးတည်း ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Local upload ဆိုရင် ပုံတွေ ပျောက်သွားမှာပဲ။ file ကို တစ်လုံးတည်းက serve လုပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Hardcode က server အစားထိုးရင် ပြဿနာ ဖြစ်စေတယ်။ config မပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Stateless design ဖြစ်နေတယ်",
+      "Session က server memory ထဲမှာ ရှိနေတယ်",
+      "Upload က local disk ပေါ်မှာ ရှိနေတယ်",
+      "Config က code ထဲမှာ hardcode လုပ်ထားတယ်"
+     ],
+     "question": "App server တစ်လုံးကို သတ်ကြည့်တဲ့ စမ်းသပ်မှုမှာ request တွေက နောက် server ဆီ သွားပြီး login လည်း မပြုတ်ဘူး၊ upload ပုံလည်း ပေါ်တယ်။ ဒီ app က ဘယ်လို design ဖြစ်နေလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Local cache က server များရင် မတူညီတဲ့ အဖြေတွေ ပေးတတ်တယ်။ Shared cache က ဒါကို ဖြေရှင်းတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "User မတူရင် ဈေး မတူတာ ဆက်ဖြစ်နေမယ်။ session ထိန်းရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ဈေးပြင်တိုင်း restart လုပ်ရတာ မဖြစ်နိုင်ဘူး။ တစ်ခါတည်း ပြင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Cache တစ်ခုတည်း ရှိမှ နှစ်လုံးလုံး တူညီတဲ့ ဈေး မြင်ရမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "ပြဿနာက server cache မှာ ဖြစ်နေတာမို့ browser နဲ့ မဆိုင်ဘူး။ page အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Sticky session နဲ့ user ကို server တစ်ခုတည်း ပို့မယ်",
+      "Server နှစ်လုံးလုံး restart လုပ်ပြီး cache ရှင်းမယ်",
+      "Shared cache (Redis) သုံးပြီး ပြင်တိုင်း invalidate လုပ်မယ်",
+      "Browser cache ကို ရှင်းခိုင်းမယ်"
+     ],
+     "question": "ဈေးနှုန်း cache ကို server တစ်ခုချင်းစီရဲ့ memory ထဲ ထားတယ်။ Admin က ဈေးပြင်လိုက်တော့ app1 က ဈေးအသစ်၊ app2 က ဈေးအဟောင်း ပြနေပြီး user တွေ ရှုပ်ကုန်တယ်။ ချက်ချင်း တူစေချင်ရင် ဘယ်လို လုပ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — VPN service တစ်ခုက server တစ်လုံးတည်းကနေ နှစ်လုံး တိုးချင်တယ်။ စစ်ကြည့်တော့ subscription key စာရင်းက server ရဲ့ local file ထဲမှာ ရှိပြီး user ဝယ်တိုင်း အဲဒီ file ကို ပြင်နေတာ။ ဒီပုံစံနဲ့ server နှစ်လုံး လုပ်ရင် key စာရင်း နှစ်ခု ကွဲသွားမယ်။ ပြင်နည်းက key တွေကို database တစ်ခုတည်းထဲ ရွှေ့ပြီး server နှစ်လုံးလုံးက အဲဒီ database ကနေ ဖတ်တာ — app server တွေက stateless ဖြစ်သွားပြီး ဘယ်နှစ်လုံး တိုးတိုး ရတယ်။ ကိုယ့် subscription စနစ်ကို ဒီမျက်လုံးနဲ့ ပြန်ကြည့်ပါ။",
+   "theory": [
+    "**Stateless design** ရဲ့ စည်းကမ်းက ရှင်းတယ် — app server က request တစ်ခုကို ဖြေဖို့ ကိုယ့် memory/disk ထဲက ဘာကိုမှ မမှီခိုရ။ လိုတဲ့ အချက်အလက်က request ထဲမှာ ပါလာရမယ် (cookie/token) ဒါမှမဟုတ် shared store (database/Redis/object storage) ကနေ ဖတ်ရမယ်။ ဒါဆိုရင် server တစ်လုံး ရပ်လိုက်လည်း၊ အသစ် ထပ်တိုးလိုက်လည်း user က ဘာမှ မသိလိုက်ဘူး။ ဒါက horizontal scaling ရဲ့ ရည်မှန်းချက်ပဲ — **server တွေက အစားထိုးလို့ရတဲ့ အရာတွေ (cattle, not pets)** ဖြစ်လာတယ်။",
+    "State ကို ဘယ်ပို့မလဲ ဆိုတဲ့ မြေပုံ — session/cart က Redis ထဲ၊ user data နဲ့ order တွေက database ထဲ၊ upload file တွေက object storage ထဲ၊ config က environment variable ဒါမှမဟုတ် config service ထဲ၊ log တွေက central log စနစ်ထဲ (local file မဟုတ်)။ App server ပေါ်မှာ ကျန်တာက code ပဲ ရှိရမယ် — code က server တိုင်းမှာ အတူတူ ဖြစ်ပြီး deploy လုပ်ရင် အစားထိုးလို့ရတယ်။ ဒီမြေပုံကို မှတ်ထားရင် scaling design မေးခွန်းအများစု ဖြေနိုင်တယ်။",
+    "ဒါပေမယ့် stateless က အလကား မရဘူး။ Shared store ကို request တိုင်း သွားဖတ်ရတော့ network round-trip တစ်ခု ပိုလာတယ် — Redis က မြန်လို့ ပုံမှန်အားဖြင့် ပြဿနာ မရှိပေမယ့် database ကို အကြိမ်ကြိမ် တောင်းရင် နှေးနိုင်တယ် (caching က Week 19)။ ပြီးတော့ shared store ကိုယ်တိုင်က **single point of failure** အသစ် ဖြစ်လာတယ် — Redis ကျရင် login အကုန် ကျတယ်။ ဒါကြောင့် HA design (Week 20) မှာ shared store ကိုလည်း အရန် ထားရတယ်။ Engineering ဆိုတာ ပြဿနာကို ဖျောက်တာ မဟုတ်ဘဲ **နေရာရွှေ့ပြီး စီမံတာ** ပဲ။",
+    "**12-factor app** ဆိုတဲ့ စည်းကမ်းစုထဲက အချက်တစ်ခုက ဒါကို အတိအကျ ပြောထားတယ် — process တွေက stateless ဖြစ်ရမယ်၊ state ကို backing service (database/Redis) ထဲ ထားရမယ်။ နောက်အချက်က config ကို code ထဲ မထည့်ဘဲ environment ကနေ ဖတ်ရမယ် — ဒါမှ server အသစ်တိုးရင် config မတူတဲ့ ပြဿနာ မတက်ဘူး။ ဒီ စည်းကမ်းတွေက Kubernetes (နောက်ပိုင်း အပတ်တွေ) ရဲ့ အခြေခံလည်း ဖြစ်တယ် — container တွေက အစားထိုးလို့ရမှ အလုပ်ဖြစ်တာ။",
+    "လက်တွေ့ စစ်ဆေးနည်းက **\"server ကို သတ်ကြည့်ပါ\"** ဆိုတဲ့ စမ်းသပ်ချက်ပဲ။ App server တစ်လုံးကို ရပ်လိုက်လို့ user data ပျောက်ရင်၊ login ပြုတ်ကျရင် အဲဒီ server မှာ state ရှိနေသေးတယ်။ ဘာမှ မဖြစ်ရင် stateless ဖြစ်ပြီ။ Production မှာ တမင် မသတ်ပါနဲ့ — lab မှာပဲ စမ်းပါ။ ဒီအပတ် lab ရဲ့ နောက်ဆုံးအဆင့်က အဲဒါပဲ — session ကို shared file/store ကို ရွှေ့ပြီးရင် instance တစ်ခုကို ရပ်ကြည့်ပြီး login ဆက်ရှိနေလား စစ်မယ်။"
+   ],
+   "title": "Module 4 — Stateless Design: Make Any Server Able to Answer"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "အဆင့် ၁ — lab server ထဲ SSH ဝင်ပါ (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab IP နဲ့ အစားထိုးပါ)။ ဝင်ပြီးရင် `hostname` စစ်ပါ။ Common failure: hostname က production ဖြစ်နေရင် တန်းထွက်ပါ။",
+     "parts": [
+      {
+       "label": "SSH နဲ့ ဝင်တဲ့ command",
+       "text": "ssh"
+      },
+      {
+       "label": "user@lab-server-IP (ဥပမာ)",
+       "text": "root@203.0.113.10"
+      }
+     ]
+    },
+    {
+     "cmd": "python3 --version && curl --version | head -1",
+     "explain": "Prerequisite စစ်တယ် — python3 နဲ့ curl ရှိလား။ Expected output: Python 3.x.x နဲ့ curl version ကြောင်း။ Common failure: command not found ဆိုရင် lab မှာ `apt update && apt install -y python3 curl` နဲ့ တင်ပါ (root မဟုတ်ရင် sudo ထည့်ပါ)။",
+     "parts": [
+      {
+       "label": "python version ပြပါ",
+       "text": "python3 --version"
+      },
+      {
+       "label": "အောင်မြင်မှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "curl version ပထမကြောင်း",
+       "text": "curl --version | head -1"
+      }
+     ]
+    },
+    {
+     "cmd": "mkdir -p ~/scaling-lab && cd ~/scaling-lab && pwd",
+     "explain": "Lab folder ဆောက်ပြီး ဝင်တယ်။ Expected output: /root/scaling-lab လို path။ Common failure: pwd က production app folder ဖြစ်နေရင် ရပ်ပြီး lab folder ကိုပဲ သုံးပါ။",
+     "parts": [
+      {
+       "label": "folder ဆောက် (ရှိပြီးသားဆိုလည်း error မပြ)",
+       "text": "mkdir -p"
+      },
+      {
+       "label": "lab folder ထဲ ဝင်",
+       "text": "cd ~/scaling-lab"
+      },
+      {
+       "label": "လက်ရှိနေရာ အတည်ပြု",
+       "text": "pwd"
+      }
+     ]
+    },
+    {
+     "cmd": "PORT=8001 python3 app.py & PORT=8002 python3 app.py & jobs",
+     "explain": "App instance နှစ်ခုကို port မတူဘဲ background မှာ စတယ် (app.py ကို notes ထဲက code နဲ့ အရင် ဖန်တီးထားရမယ်)။ Expected output: job နှစ်ခု Running။ Common failure: address already in use ဆိုရင် port ကို တခြား process သုံးနေတာ — `ss -tlnp` နဲ့ စစ်ပြီး အဟောင်းကို ရပ်ပါ။",
+     "parts": [
+      {
+       "label": "instance A ရဲ့ port",
+       "text": "PORT=8001"
+      },
+      {
+       "label": "background မှာ run ပါ",
+       "text": "python3 app.py &"
+      },
+      {
+       "label": "background job စာရင်း ပြပါ",
+       "text": "jobs"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -c cookies.txt http://127.0.0.1:8001/login && curl -s -b cookies.txt http://127.0.0.1:8002/me",
+     "explain": "အဓိက စမ်းသပ်ချက် — A မှာ login ဝင်ပြီး B ကို တောင်းတယ်။ Expected output: ပထမက login အောင်မြင်၊ ဒုတိယက \"not logged in\" (ပြဿနာ သက်သေ)။ Shared-store version နဲ့ ပြန်စပြီးရင် ဒုတိယက user နာမည် ပြန်ရမယ်။ Common failure: connection refused ဆိုရင် instance တွေ မ run သေးဘူး — jobs နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "cookie သိမ်းပြီး login ဝင်",
+       "text": "curl -c cookies.txt"
+      },
+      {
+       "label": "ပြီးမှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "အဲဒီ cookie နဲ့ B ကို တောင်း",
+       "text": "curl -b cookies.txt ...:8002/me"
+      }
+     ]
+    },
+    {
+     "cmd": "kill %1 %2; sleep 1; ss -tlnp | grep -E '8001|8002' || echo \"lab stopped\"",
+     "explain": "Lab ပြီးရင် instance နှစ်ခုလုံး ရပ်ပြီး port လွတ်သွားတာ အတည်ပြုတယ်။ Expected output: \"lab stopped\"။ Common failure: job နံပါတ် မတူရင် `jobs` နဲ့ အရင် စစ်ပြီး မှန်တဲ့ နံပါတ် သုံးပါ။ Lab process တွေ မေ့ပြီး ထားခဲ့တာ မလုပ်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "job နှစ်ခုကို SIGTERM နဲ့ ရပ်",
+       "text": "kill %1 %2"
+      },
+      {
+       "label": "port ကျန်သေးလား စစ်",
+       "text": "ss -tlnp | grep ..."
+      },
+      {
+       "label": "မတွေ့ရင် lab stopped လို့ ပြ",
+       "text": "|| echo"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "ဒီ lab က production မှာ LB တင်ပြီး login ပြုတ်တဲ့ ပြဿနာရဲ့ အသေးစား ပုံစံပဲ။",
+     "id": "m5q1",
+     "optionExplains": [
+      "8001/me ရနေတာက cookie သိမ်းထားကြောင်း ပြတယ်။ login နောက် တန်းပြုတ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Response ပြန်လာတာက port ဖွင့်ထားကြောင်း ပြတယ်။ connection refused ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "8001 မှာ login ရနေလို့ password မှန်တယ်။ login လုံးဝ မရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Cookie က မှန်နေပြီး 8002 က session ကို မသိတာက local state ကြောင့်ပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Cookie ကို မသိမ်းမိလို့ login ပျောက်တာ",
+      "Port 8002 က ပိတ်နေလို့ ချိတ်မရတာ",
+      "Password မှားလို့ login မရတာ",
+      "Session က 8001 memory ထဲမှာပဲ ရှိတယ်"
+     ],
+     "question": "Lab မှာ port 8001 မှာ login ဝင်ပြီး cookie သိမ်းတယ်။ အဲဒီ cookie နဲ့ 8001/me က ရပြီး 8002/me က login မဝင်ရသေးဘူးလို့ ပြောတယ်။ ဒါက ဘာကို သက်သေပြသလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Sticky မသုံးဘဲ ပြင်ချင်ရင် session ကို shared store ကို ရွှေ့ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Port တစ်ခုတည်းမှာ နှစ်ခု run လို့ မရဘူး။ instance တစ်ခုတည်း ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Session က တစ်နေရာတည်းမှာ ရှိရင် ဘယ် instance ရောက်ရောက် မှတ်မိမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Domain ပြဿနာ မဟုတ်ဘဲ session ရှိတဲ့ နေရာ ပြဿနာပဲ။ subdomain ကြား cookie မရောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Traffic ညီလည်း session က တစ်နေရာတည်းမှာ ရှိနေဆဲပဲ။ load မညီတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Instance နှစ်ခုကို port တစ်ခုတည်းမှာ run စေမယ်",
+      "Shared session store တစ်ခု သုံးစေမယ်",
+      "Cookie domain ကို ပြောင်းပြီး ပြန်စမ်းမယ်",
+      "LB weight ကို ညှိပြီး traffic ညီအောင် လုပ်မယ်"
+     ],
+     "question": "Lab app instance နှစ်ခုလုံးမှာ login အလုပ်လုပ်စေချင်တယ်၊ sticky လည်း မသုံးချင်ဘူး။ ဘယ်လို ပြင်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က exam case ရဲ့ အတုယူပုံပဲ။ Production မှာ LB တင်ပြီးမှ login ပြုတ်ကျရင် အစဉ်လိုက် စစ်ရမှာက — session က ဘယ်မှာ သိမ်းထားလဲ (memory/file/Redis)၊ LB မှာ sticky ဖွင့်ထားလား၊ server တစ်ခုချင်းစီကို တိုက်ရိုက် တောင်းကြည့်ရင် ဘာပြန်လဲ။ Lab မှာ ကိုယ်တိုင် ဖျက်ပြီး ပြင်ဖူးရင် production မှာ လန့်စရာ မလိုတော့ဘူး။",
+   "theory": [
+    "ဒီ lab က **$1/month lab VPS ပေါ်မှာပဲ** လုပ်ပါ။ Prerequisite တွေ — lab server ကို SSH ဝင်တတ်ရမယ် (Week 1)၊ python3 ရှိရမယ် (Ubuntu မှာ default ပါတယ်၊ `python3 --version` နဲ့ စစ်ပါ)၊ curl ရှိရမယ်။ nginx မလိုဘူး — app instance နှစ်ခုကို port 8001/8002 မှာ run ပြီး ကိုယ်တိုင် အလှည့်ကျ တောင်းကြည့်တာက LB round-robin ကို အတုယူတာပဲ။ Production မှာ ဒီ app ကို လုံးဝ မ run ပါနဲ့။",
+    "Lab app က သေးသေးလေးပဲ — login လုပ်ရင် session ကို **ကိုယ့် memory ထဲမှာ** သိမ်းပြီး cookie ပြန်ပေးတယ်၊ /me က cookie ကို ကြည့်ပြီး user ကို ပြန်ပြောတယ်။ Instance နှစ်ခုက memory သီးခြားစီ ဖြစ်လို့ A မှာ login ဝင်ပြီး B ကို တောင်းရင် B က မသိဘူး။ ဒါက တမင် ပျက်အောင် လုပ်ထားတာ — ပြဿနာကို ကိုယ်တိုင် မြင်ရမှ ပြင်နည်းက အဓိပ္ပာယ် ရှိတယ်။",
+    "အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ် (lab ဖြစ်တာ အတည်ပြု)၊ ၂) app.py ဖန်တီးပြီး instance နှစ်ခု စ၊ ၃) A မှာ login ဝင် cookie သိမ်း၊ ၄) B ကို အဲဒီ cookie နဲ့ တောင်း — \"not logged in\" မြင်ရမယ် (ပြဿနာ သက်သေ)၊ ၅) session ကို shared file (/tmp/shared-sessions.json) ကို ရွှေ့တဲ့ version နဲ့ ပြန်စ၊ ၆) A မှာ login ဝင်ပြီး B ကနေ တောင်း — အခု မှတ်မိရမယ်၊ ၇) instance တစ်ခု ရပ်ကြည့်ပြီး ကျန်တစ်ခုနဲ့ ဆက်အလုပ်လုပ်လား စစ်။",
+    "Shared file က lab အတွက် အရိုးရှင်းဆုံး shared store ပဲ — production မှာတော့ Redis သုံးရတယ် (file က server နှစ်လုံး ခွဲသွားရင် မျှသုံးလို့မရဘူး၊ တစ်ပြိုင်တည်း ရေးရင် ပျက်နိုင်တယ်)။ ဒီ lab ရဲ့ ရည်ရွယ်ချက်က tool မဟုတ်ဘဲ **သဘောတရား** ပဲ — state ကို app server အပြင်ထုတ်လိုက်ရင် ဘယ် instance ကမဆို ဖြေနိုင်တယ် ဆိုတာကို လက်တွေ့ မြင်ဖို့ပဲ။ Lab ပြီးရင် process တွေ ရပ်ပြီး ရလဒ်ကို linux-notes repo ထဲ commit လုပ်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: Break a Session, Then Fix It"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-18-study.pdf",
+   "title": "Week 18 Study PDF — Scaling Problems (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 18 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "curl -s http://127.0.0.1:8001/",
+   "hint": "curl -s + URL",
+   "id": "tp1",
+   "prompt": "Instance A (port 8001) ကို တိတ်တိတ်လေး တောင်းတဲ့ command"
+  },
+  {
+   "expected": "curl -s -c cookies.txt http://127.0.0.1:8001/login",
+   "hint": "-c က cookie သိမ်း",
+   "id": "tp2",
+   "prompt": "Cookie သိမ်းပြီး login ဝင်တဲ့ curl option"
+  },
+  {
+   "expected": "curl -s -b cookies.txt http://127.0.0.1:8002/me",
+   "hint": "-b က cookie ပို့",
+   "id": "tp3",
+   "prompt": "သိမ်းထားတဲ့ cookie နဲ့ instance B ရဲ့ /me ကို တောင်းတဲ့ command"
+  },
+  {
+   "expected": "ss -tlnp | grep -E '8001|8002'",
+   "hint": "ss -tlnp + grep",
+   "id": "tp4",
+   "prompt": "Port 8001/8002 နားထောင်နေလား စစ်တဲ့ command"
+  },
+  {
+   "expected": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8002/uploads/lab-upload.txt",
+   "hint": "-w %{http_code}",
+   "id": "tp5",
+   "prompt": "HTTP status code ပဲ ပြတဲ့ curl command (B ရဲ့ upload file)"
+  },
+  {
+   "expected": "jobs",
+   "hint": "job ရဲ့ အများကိန်း",
+   "id": "tp6",
+   "prompt": "Background job စာရင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "mkdir -p ~/scaling-lab && cd ~/scaling-lab",
+   "hint": "mkdir -p + cd",
+   "id": "tp7",
+   "prompt": "Lab folder ဆောက်ပြီး ဝင်တဲ့ command"
+  }
+ ],
+ "title": "Scaling Problems — What Breaks When You Add Servers",
+ "week": 18
 }

@@ -1,608 +1,681 @@
 {
-  "week": 47,
-  "title": "System Design Basics",
-  "intro": "ဒီအပတ်မှာ **ကြီးမားတဲ့ စနစ်ကို design လုပ်ပုံ စဉ်းစားနည်း** ကို သင်မယ်။ System design interview က အဖြေအမှန် တစ်ခုတည်း ရှိတဲ့ မေးခွန်း မဟုတ်ဘူး — စဉ်းစားပုံကို ပြရတဲ့ မေးခွန်း။ အဆင့်တွေက — requirement မေး၊ scale ခန့်မှန်း၊ diagram ဆွဲ၊ bottleneck ရှာ၊ trade-off ပြော။ Building block တွေ — load balancer၊ cache၊ queue၊ database၊ CDN — တစ်ခုချင်း ဘာကြောင့် လိုလဲ နားလည်ရမယ်။ Example အဖြစ် URL shortener နဲ့ chat app ကို design လုပ်မယ်၊ ပြီးတော့ ကိုယ့် VPN ကို scale လုပ်ရင် ဘယ်လိုဖြစ်မလဲ စဉ်းစားမယ်။ ဒါက ခရီးရဲ့ နောက်ဆုံးအပတ်တွေထဲက တစ်ခု — သင်ထားတာအကုန် စုပြီး စဉ်းစားရမယ့်အပတ်။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "design-steps",
+   "label": "Design အဆင့်တွေ (requirement → scale → diagram → bottleneck → trade-off) သိပြီ"
+  },
+  {
+   "id": "scale-estimation",
+   "label": "QPS နဲ့ storage ကို ကြမ်းဖျင်း ခန့်မှန်းတတ်ပြီ"
+  },
+  {
+   "id": "building-blocks",
+   "label": "LB, cache, queue, DB, CDN တစ်ခုချင်း ဘာကြောင့်လိုလဲ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "trade-offs",
+   "label": "Block တစ်ခုချင်းရဲ့ trade-off ပြောတတ်ပြီ"
+  },
+  {
+   "id": "url-shortener",
+   "label": "URL shortener design လုပ်ဖူးပြီ"
+  },
+  {
+   "id": "chat-app",
+   "label": "Chat app design လုပ်ဖူးပြီး real-time လိုအပ်ချက် နားလည်ပြီ"
+  },
+  {
+   "id": "vpn-scale",
+   "label": "ကိုယ့် VPN ကို scale လုပ်တဲ့ plan ရေးပြီးပြီ"
+  },
+  {
+   "id": "design-presented",
+   "label": "System design တစ်ခုကို diagram နဲ့ အသံထွက် တင်ပြပြီး commit လုပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: 'လူ ၁ သန်း သုံးတဲ့ site design လုပ်ပြ' ဆိုရင် ဘယ်က စမလဲ။",
+   "guide": "Requirement မေးခွန်းတွေကနေ စပုံ စဉ်းစားပါ — ဘာ site လဲ၊ user တွေ ဘာလုပ်မှာလဲ၊ ဖတ်/ရေး အချိုး၊ မြန်နှုန်း/uptime လိုအပ်ချက်။ ပြီးမှ scale ခန့်မှန်း (QPS၊ storage)၊ diagram (LB → server → cache → DB → CDN)၊ bottleneck နဲ့ trade-off ပြောပုံ စဉ်းစားပါ။ Diagram တန်းမဆွဲဖို့ မှတ်ပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: site က user တိုးလာပြီး နှေးလာတယ်။ ဘယ် building block တွေ ထည့်မလဲ၊ ဘယ်အစဉ်နဲ့လဲ?",
+   "guide": "Bottleneck ကို အရင် ရှာပုံ စဉ်းစားပါ — database လား၊ server လား၊ static file လား။ Cache၊ CDN၊ load balancer + server ထပ်ထည့်တာ၊ queue စတာတွေကို ပြဿနာအလိုက် ရွေးပုံနဲ့ trade-off တွေ စဉ်းစားပါ။ Over-engineering မလုပ်ဖို့ မှတ်ပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: ကိုယ့် VPN ကို user ၁၀၀,၀၀၀ အထိ scale လုပ်ရင် ဘာတွေ ပြောင်းရမလဲ?",
+   "guide": "Server အများကြီးနဲ့ load balancing၊ subscription service scale (cache၊ database replica)၊ monitoring/alerting၊ bandwidth ကုန်ကျစရိတ် စီမံပုံ စဉ်းစားပါ။ Bottleneck က ဘယ်မှာ ဖြစ်မလဲ၊ trade-off တွေ ဘာလဲ ပြောပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ **ကြီးမားတဲ့ စနစ်ကို design လုပ်ပုံ စဉ်းစားနည်း** ကို သင်မယ်။ System design interview က အဖြေအမှန် တစ်ခုတည်း ရှိတဲ့ မေးခွန်း မဟုတ်ဘူး — စဉ်းစားပုံကို ပြရတဲ့ မေးခွန်း။ အဆင့်တွေက — requirement မေး၊ scale ခန့်မှန်း၊ diagram ဆွဲ၊ bottleneck ရှာ၊ trade-off ပြော။ Building block တွေ — load balancer၊ cache၊ queue၊ database၊ CDN — တစ်ခုချင်း ဘာကြောင့် လိုလဲ နားလည်ရမယ်။ Example အဖြစ် URL shortener နဲ့ chat app ကို design လုပ်မယ်၊ ပြီးတော့ ကိုယ့် VPN ကို scale လုပ်ရင် ဘယ်လိုဖြစ်မလဲ စဉ်းစားမယ်။ ဒါက ခရီးရဲ့ နောက်ဆုံးအပတ်တွေထဲက တစ်ခု — သင်ထားတာအကုန် စုပြီး စဉ်းစားရမယ့်အပတ်။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-design-steps",
-      "title": "Module 1 — Design Steps: Requirements First",
-      "theory": [
-        "**System design ရဲ့ ပထမအဆင့်က requirement မေးတာ** ပဲ။ 'လူ ၁ သန်း သုံးတဲ့ site design လုပ်ပြ' လို့ မေးရင် တန်းပြီး diagram မဆွဲပါနဲ့။ အရင် မေးပါ — ဘာ site လဲ (ဘာလုပ်တာလဲ)၊ user တွေ ဘာလုပ်မှာလဲ (ဖတ်တာများလား ရေးတာများလား)၊ data ဘယ်လောက် သိမ်းရမလဲ၊ ဘယ်လောက် မြန်ရမလဲ၊ ဘယ်နိုင်ငံတွေက သုံးမှာလဲ။ Requirement မသိဘဲ design လုပ်ရင် မှားတဲ့ စနစ်ကို ဆောက်မိမယ်။ Interviewer က မေးခွန်းမေးတာကို ကြိုက်တယ် — စဉ်းစားတတ်တာကို ပြတာပဲ။",
-        "**Functional vs non-functional requirement** — **Functional** က စနစ်က ဘာလုပ်ရမလဲ (ဥပမာ user က link အတို ဆောက်နိုင်ရမယ်၊ link ကို နှိပ်ရင် မူရင်း site ကို သွားရမယ်)။ **Non-functional** က ဘယ်လောက် ကောင်းရမလဲ (ဥပမာ တစ်စက္ကန့်အတွင်း တုံ့ပြန်ရမယ်၊ 99.9% uptime ရှိရမယ်၊ လူ ၁ သန်း သုံးနိုင်ရမယ်)။ နှစ်မျိုးလုံး မေးရမယ်။ Non-functional က design ဆုံးဖြတ်ချက်တွေကို မောင်းနှင်တယ် — uptime မြင့်ရမယ်ဆိုရင် server အများကြီး လိုတယ်၊ မြန်ရမယ်ဆိုရင် cache လိုတယ်။",
-        "**Design အဆင့် အစဉ်** — (၁) **Requirements**: မေးခွန်းမေးပြီး ရှင်းအောင်လုပ် (၅ မိနစ်)၊ (၂) **Scale estimation**: user/data/request ခန့်မှန်း (Module 2)၊ (၃) **High-level design**: အဓိက အပိုင်းတွေနဲ့ diagram ဆွဲ (Week 45 diagram skill)၊ (၄) **Deep dive**: အရေးကြီးဆုံး အပိုင်းကို အသေးစိတ် စဉ်းစား၊ (၅) **Bottleneck & trade-off**: ဘယ်မှာ ပိတ်နိုင်လဲ၊ ဘာနဲ့ ဘာကို လဲလှယ်ရလဲ ပြော။ ဒီအစဉ်ကို လိုက်ရင် စကားဝိုင်းက စနစ်ကျတယ်။",
-        "**Bottleneck ဆိုတာ** စနစ်တစ်ခုလုံးကို နှေးစေတဲ့ အပိုင်းပဲ။ ဥပမာ server ၁၀ လုံး ရှိပေမယ့် database က တစ်ခုတည်းဆိုရင် database က bottleneck ဖြစ်နိုင်တယ် — request အကုန်က သူ့ဆီ သွားရလို့။ Design လုပ်တဲ့အခါ 'user ၁၀ ဆ တိုးလာရင် ဘယ်အပိုင်း အရင် ကျမလဲ' လို့ စဉ်းစားပါ။ အဲဒီအပိုင်းကို အားကောင်းအောင် လုပ်တာ ဒါမှမဟုတ် ခွဲပစ်တာက design ရဲ့ အဓိက အလုပ်ပဲ။",
-        "**Trade-off ဆိုတာ** တစ်ခုရဖို့ တစ်ခုကို စွန့်လွှတ်ရတာ။ ဥပမာ cache သုံးရင် မြန်တယ် ဒါပေမယ့် data အဟောင်း ပေါ်နိုင်တယ် (consistency vs speed)။ Server အများကြီး ထားရင် uptime ကောင်းတယ် ဒါပေမယ့် ကုန်ကျစရိတ် များတယ်။ Perfect design မရှိဘူး — requirement နဲ့ ကိုက်တဲ့ trade-off ပဲ ရှိတယ်။ Interview မှာ trade-off ကို ပြောနိုင်တာက အမှတ်အများဆုံး ရစေတယ်။"
-      ],
-      "realLife": "Real life case — Engineer တစ်ယောက်က requirement မမေးဘဲ ကြီးမားတဲ့ စနစ်ကို design လုပ်တယ်။ နောက်မှ သိရတာက user က တစ်နေ့ကို လူ ၁၀၀ ပဲ သုံးမှာ ဖြစ်နေတယ် — design က အလွန်အကျွံ ဖြစ်သွားတယ်၊ ကုန်ကျစရိတ် များတယ်။ နောက် engineer က အရင် မေးတယ် — 'လူ ဘယ်နှစ်ယောက်၊ ဘာလုပ်မှာလဲ' — ပြီးမှ ကိုက်ညီတဲ့ design ကို ဆွဲတယ်။ Requirement မေးတာက အချိန်ဖြုန်းတာ မဟုတ်ဘူး — မှားတဲ့ စနစ် မဆောက်မိအောင် ကာကွယ်တာ။",
-      "commands": [
-        {
-          "cmd": "Task: ask clarifying questions first",
-          "explain": "Task card — Design မေးခွန်း ရရင် တန်းမဆွဲဘဲ မေးခွန်း ၄-၅ ခု အရင် မေးပါ (ဘာလုပ်တာလဲ၊ user ဘယ်နှစ်ယောက်၊ ဖတ်/ရေး အချိုး၊ မြန်နှုန်း၊ uptime)။ Expected result: requirement ရှင်းသွားတယ်။ Common failure: requirement မသိဘဲ diagram စဆွဲတာ။",
-          "parts": [
-            {
-              "text": "Task: ask clarifying questions",
-              "label": "ရှင်းလင်းမေးခွန်းတွေ မေးပါ"
-            },
-            {
-              "text": "first",
-              "label": "အရင်ဆုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: list functional and non-functional requirements",
-          "explain": "Task card — Requirement တွေကို နှစ်မျိုး ခွဲရေးပါ — စနစ်က ဘာလုပ်ရမလဲ (functional) နဲ့ ဘယ်လောက် ကောင်းရမလဲ (non-functional)။ Expected result: စာရင်းနှစ်ခု။ Common failure: functional ပဲ စဉ်းစားပြီး scale/uptime ကို မေ့တာ။",
-          "parts": [
-            {
-              "text": "Task: list requirements",
-              "label": "requirement စာရင်းလုပ်ပါ"
-            },
-            {
-              "text": "functional and non-functional",
-              "label": "နှစ်မျိုးလုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: draw the high-level diagram",
-          "explain": "Task card — အဓိက အပိုင်းတွေနဲ့ diagram ဆွဲပါ (user → load balancer → server → database ပုံစံ)။ Week 45 diagram skill ကို သုံးပါ။ Expected result: ရှင်းတဲ့ diagram။ Common failure: အသေးစိတ် အကုန် ထည့်ဆွဲပြီး ရှုပ်သွားတာ — အဓိက လမ်းကြောင်းပဲ ပြပါ။",
-          "parts": [
-            {
-              "text": "Task: draw the diagram",
-              "label": "diagram ဆွဲပါ"
-            },
-            {
-              "text": "high-level",
-              "label": "အဓိက အပိုင်းတွေပဲ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "System design မေးခွန်းရရင် ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "Diagram တန်းဆွဲ",
-            "Requirement မေးခွန်းတွေ မေးပြီး ရှင်းအောင်လုပ်",
-            "Database ရွေး",
-            "Code ရေး"
-          ],
-          "answer": 1,
-          "explain": "Requirement မသိရင် မှားတဲ့ စနစ် ဆောက်မိမယ်။ မေးတာက စဉ်းစားတတ်တာကို ပြတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Bottleneck ဆိုတာ?",
-          "options": [
-            "အမြန်ဆုံး အပိုင်း",
-            "စနစ်တစ်ခုလုံးကို နှေးစေတဲ့ အပိုင်း",
-            "အလှဆုံး အပိုင်း",
-            "နောက်ဆုံး အပိုင်း"
-          ],
-          "answer": 1,
-          "explain": "'User ၁၀ ဆ တိုးရင် ဘယ်အပိုင်း အရင် ကျမလဲ' လို့ စဉ်းစားပါ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Trade-off ဆိုတာ?",
-          "options": [
-            "အကုန်ရတာ",
-            "တစ်ခုရဖို့ တစ်ခုကို စွန့်လွှတ်ရတာ (ဥပမာ speed vs consistency)",
-            "စျေးနှုန်း",
-            "အချိန်"
-          ],
-          "answer": 1,
-          "explain": "Perfect design မရှိဘူး။ Requirement နဲ့ ကိုက်တဲ့ trade-off ပဲ ရှိတယ်။"
-        }
-      ]
+     "cmd": "Task: ask clarifying questions first",
+     "explain": "Task card — Design မေးခွန်း ရရင် တန်းမဆွဲဘဲ မေးခွန်း ၄-၅ ခု အရင် မေးပါ (ဘာလုပ်တာလဲ၊ user ဘယ်နှစ်ယောက်၊ ဖတ်/ရေး အချိုး၊ မြန်နှုန်း၊ uptime)။ Expected result: requirement ရှင်းသွားတယ်။ Common failure: requirement မသိဘဲ diagram စဆွဲတာ။",
+     "parts": [
+      {
+       "label": "ရှင်းလင်းမေးခွန်းတွေ မေးပါ",
+       "text": "Task: ask clarifying questions"
+      },
+      {
+       "label": "အရင်ဆုံး",
+       "text": "first"
+      }
+     ]
     },
     {
-      "id": "m2-scale-estimation",
-      "title": "Module 2 — Scale Estimation: Back-of-the-Envelope Math",
-      "theory": [
-        "**Scale estimation ဆိုတာ** ကြမ်းဖျင်း ခန့်မှန်း တွက်ချက်တာပဲ — အတိအကျ မလိုဘူး၊ အဆင့်အတန်း (order of magnitude) သိရင် ရတယ်။ ဥပမာ 'တစ်နေ့ကို request ဘယ်လောက် လာမလဲ' ကို ခန့်မှန်းနိုင်ရင် server ဘယ်နှစ်လုံး လိုလဲ၊ database ဘယ်လောက် ကြီးမလဲ ဆုံးဖြတ်နိုင်တယ်။ Interview မှာ ဒီတွက်ချက်ပုံကို အသံထွက် စဉ်းစားပြတာက အမှတ်ရတယ်။",
-        "**အခြေခံ နံပါတ်တွေ မှတ်ထားပါ** — တစ်နေ့မှာ စက္ကန့် ၈၆,၄၀၀ ရှိတယ်၊ ကြမ်းဖျင်း **၁၀၀,၀၀၀ စက္ကန့်** လို့ ယူပါ (တွက်ရလွယ်အောင်)။ ဥပမာ လူ ၁ သန်း က တစ်နေ့ကို ၁၀ ခါ သုံးရင် request ၁၀ သန်း/နေ့ = ၁၀,၀၀၀,၀၀၀ ÷ ၁၀၀,၀၀၀ = **တစ်စက္ကန့်ကို request ၁၀၀** (100 QPS)။ Peak အချိန်မှာ ၂-၃ ဆ ပိုနိုင်တယ် — ၃၀၀ QPS လောက် စီစဉ်ပါ။ ဒီလို ကြမ်းဖျင်း တွက်တာက design ဆုံးဖြတ်ချက်အတွက် လုံလောက်တယ်။",
-        "**Storage ခန့်မှန်းနည်း** — Data တစ်ခုရဲ့ အရွယ်အစား × အရေအတွက်။ ဥပမာ URL shortener မှာ link တစ်ခုကို 500 bytes လောက် သိမ်းရင်၊ တစ်နေ့ကို link ၁ သန်း ဆောက်ရင် တစ်နေ့ 500 MB၊ တစ်နှစ်ဆို ၁၈၀ GB လောက်။ ဒါက server တစ်ခုတည်းရဲ့ disk မှာ ဆန့်နိုင်တဲ့ ပမာဏပဲ — database အကြီးကြီး မလိုဘူးဆိုတာ သိရတယ်။ ပြောင်းပြန် video site ဆိုရင် storage က အများကြီး ကြီးမယ်။ ခန့်မှန်းချက်က design ကို မောင်းနှင်တယ်။",
-        "**Read/write အချိုး** — စနစ်အများစုက ဖတ်တာ (read) က ရေးတာ (write) ထက် များတယ်။ URL shortener မှာ link ဆောက်တာ (write) ထက် link နှိပ်တာ (read) က အဆ ၁၀၀ လောက် များတယ်။ Read များရင် cache က အရမ်းအသုံးဝင်တယ်။ Chat app မှာတော့ write လည်း များတယ်။ ဒီအချိုးကို မေးပြီး design မှာ ထည့်စဉ်းစားပါ။",
-        "**ခန့်မှန်းချက်ကို အသံထွက် ပြောပါ** — Interview မှာ တိတ်တိတ်တွက်နေရင် interviewer က စဉ်းစားပုံကို မမြင်ရဘူး။ 'လူ ၁ သန်း၊ တစ်ယောက် တစ်နေ့ ၁၀ ခါ ဆိုရင် တစ်စက္ကန့်ကို ၁၀၀ လောက်၊ peak မှာ ၃၀၀ လောက် စီစဉ်မယ်' လို့ ပြောပြပါ။ နံပါတ် အတိအကျ မှားရင်တောင် စဉ်းစားပုံ မှန်ရင် အမှတ်ရတယ်။"
-      ],
-      "realLife": "Real life case — Engineer တစ်ယောက်က scale မခန့်မှန်းဘဲ ကြီးမားတဲ့ distributed စနစ်ကို design လုပ်တယ်။ နောက်မှ တွက်ကြည့်တော့ request က တစ်စက္ကန့်ကို ၁၀ ခုပဲ ရှိတယ် — server တစ်လုံးတည်းနဲ့ လုံလောက်တယ်။ Over-engineering က ကုန်ကျစရိတ်နဲ့ ရှုပ်ထွေးမှု တိုးစေတယ်။ ခန့်မှန်းချက်က 'ဘယ်လောက် ကြီးတဲ့ စနစ် လိုလဲ' ကို ဆုံးဖြတ်ပေးတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: estimate requests per second",
-          "explain": "Task card — User အရေအတွက် × တစ်နေ့သုံးတဲ့ အကြိမ်ကို တွက်ပြီး ၁၀၀,၀၀၀ စက္ကန့်နဲ့ စားပါ။ Peak အတွက် ၃ ဆ မြှောက်ပါ။ Expected result: QPS ခန့်မှန်းချက်။ Common failure: peak ကို မေ့တာ — ပျမ်းမျှနဲ့ စီစဉ်ရင် peak မှာ ကျမယ်။",
-          "parts": [
-            {
-              "text": "Task: estimate",
-              "label": "ခန့်မှန်းပါ"
-            },
-            {
-              "text": "requests per second",
-              "label": "တစ်စက္ကန့် request အရေအတွက်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: estimate storage for one year",
-          "explain": "Task card — Data တစ်ခုရဲ့ အရွယ်အစား × တစ်နေ့အရေအတွက် × ၃၆၅ ရက် တွက်ပါ။ Expected result: တစ်နှစ် storage ပမာဏ။ Common failure: ယူနစ် မှားတာ — bytes/KB/MB/GB ကို သတိထားပါ။",
-          "parts": [
-            {
-              "text": "Task: estimate storage",
-              "label": "storage ခန့်မှန်းပါ"
-            },
-            {
-              "text": "for one year",
-              "label": "တစ်နှစ်စာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: state the read/write ratio",
-          "explain": "Task card — စနစ်ရဲ့ read/write အချိုးကို ခန့်မှန်းပြီး design မှာ ဘယ်လို သက်ရောက်လဲ ပြောပါ (read များရင် cache)။ Expected result: အချိုးနဲ့ အကြောင်းပြချက်။ Common failure: အချိုးကို မစဉ်းစားဘဲ design လုပ်တာ။",
-          "parts": [
-            {
-              "text": "Task: state the ratio",
-              "label": "အချိုးကို ပြောပါ"
-            },
-            {
-              "text": "read/write",
-              "label": "ဖတ်/ရေး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: sanity-check the estimate",
-          "explain": "Task card — ခန့်မှန်းချက်ကို ပြန်စစ်ပါ — QPS က server တစ်လုံး ခံနိုင်တဲ့ ပမာဏလား၊ အများကြီး လိုလား။ အဆင့်အတန်း မှန်ရင် ရတယ်၊ အတိအကျ မလိုဘူး။ Expected result: design ဆုံးဖြတ်ချက်နဲ့ ကိုက်တဲ့ ခန့်မှန်းချက်။ Common failure: နံပါတ် အတိအကျ ရဖို့ အချိန်အများကြီး ကုန်တာ။",
-          "parts": [
-            {
-              "text": "Task: sanity-check",
-              "label": "ပြန်စစ်ပါ"
-            },
-            {
-              "text": "the estimate",
-              "label": "ခန့်မှန်းချက်ကို"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "လူ ၁ သန်း၊ တစ်ယောက် တစ်နေ့ ၁၀ ခါ သုံးရင် QPS ကြမ်းဖျင်း ဘယ်လောက်လဲ?",
-          "options": [
-            "၁၀",
-            "၁၀၀ (၁၀ သန်း ÷ ၁၀၀,၀၀၀ စက္ကန့်)",
-            "၁၀,၀၀၀",
-            "၁ သန်း"
-          ],
-          "answer": 1,
-          "explain": "တစ်နေ့ကို စက္ကန့် ၁၀၀,၀၀၀ လို့ ကြမ်းဖျင်း ယူပါ။ Peak မှာ ၂-၃ ဆ ပိုစီစဉ်ပါ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Read က write ထက် အများကြီး များတဲ့ စနစ်မှာ ဘာက အသုံးဝင်လဲ?",
-          "options": [
-            "Cache",
-            "Server လျှော့တာ",
-            "Database ဖျက်တာ",
-            "ဘာမှ မလိုဘူး"
-          ],
-          "answer": 0,
-          "explain": "Read များရင် cache က database load ကို အများကြီး လျှော့ပေးတယ်။"
-        }
-      ]
+     "cmd": "Task: list functional and non-functional requirements",
+     "explain": "Task card — Requirement တွေကို နှစ်မျိုး ခွဲရေးပါ — စနစ်က ဘာလုပ်ရမလဲ (functional) နဲ့ ဘယ်လောက် ကောင်းရမလဲ (non-functional)။ Expected result: စာရင်းနှစ်ခု။ Common failure: functional ပဲ စဉ်းစားပြီး scale/uptime ကို မေ့တာ။",
+     "parts": [
+      {
+       "label": "requirement စာရင်းလုပ်ပါ",
+       "text": "Task: list requirements"
+      },
+      {
+       "label": "နှစ်မျိုးလုံး",
+       "text": "functional and non-functional"
+      }
+     ]
     },
     {
-      "id": "m3-building-blocks",
-      "title": "Module 3 — Building Blocks: LB, Cache, Queue, DB, CDN",
-      "theory": [
-        "**Load balancer** — Request တွေကို server အများကြီးဆီ ခွဲဝေပေးတယ် (Week 46 မှာ ရှင်းပြခဲ့တယ်)။ ဘာကြောင့် လိုလဲ — server တစ်ခုတည်းက user များလာရင် ပိတ်သွားမယ်၊ ကျသွားရင် အကုန်ကျမယ်။ Load balancer က load ကို ခွဲပြီး ကျတဲ့ server ကို ရှောင်ပေးတယ်။ Stateless server (data ကို server ထဲမှာ မသိမ်းတဲ့ server) တွေနဲ့ တွဲသုံးရင် server ထပ်ထည့်ရုံနဲ့ scale လုပ်လို့ရတယ် (horizontal scaling)။",
-        "**Cache** — မကြာခဏ သုံးတဲ့ data ကို မြန်တဲ့နေရာမှာ (memory ထဲမှာ) သိမ်းထားတာ။ ဘာကြောင့် လိုလဲ — database ကို အကြိမ်တိုင်း မေးရင် နှေးပြီး database ပိတ်သွားနိုင်တယ်။ Cache က အဖြေကို memory ကနေ တန်းပေးတယ်။ Trade-off — data အဟောင်း ပေါ်နိုင်တယ် (database မှာ ပြောင်းသွားပေမယ့် cache မှာ အဟောင်း ကျန်နေတာ)။ ဘယ်လောက်ကြာ သိမ်းမလဲ (TTL) ကို ဆုံးဖြတ်ရတယ်။ Redis က အသုံးများတဲ့ cache tool ပဲ။",
-        "**Queue** — အလုပ်တွေကို တန်းစီထားပြီး နောက်ကွယ်မှာ ဖြည်းဖြည်း လုပ်ခိုင်းတာ။ ဘာကြောင့် လိုလဲ — တချို့အလုပ်က ချက်ချင်း ပြီးဖို့ မလိုဘူး (ဥပမာ email ပို့တာ၊ video process လုပ်တာ)။ User ကို 'လက်ခံပြီးပြီ' လို့ တန်းပြောပြီး အလုပ်ကို queue ထဲ ထည့်ထားရင် user က စောင့်စရာ မလိုဘူး၊ စနစ်ကလည်း load ကို ဖြည်းဖြည်း ခွဲလုပ်နိုင်တယ်။ Peak အချိန်မှာ request တွေ ရုတ်တရက် များလာရင် queue က ကြားခံ (buffer) အဖြစ် ကာကွယ်ပေးတယ်။",
-        "**Database** — Data ကို အမြဲတမ်း သိမ်းတဲ့နေရာ။ အမျိုးအစား နှစ်ခု — **SQL** (ဥပမာ PostgreSQL, MySQL — table ပုံစံ၊ ဆက်သွယ်မှု ရှင်းတယ်၊ consistency ကောင်းတယ်) နဲ့ **NoSQL** (ဥပမာ MongoDB, DynamoDB — ပုံစံ လွတ်လပ်တယ်၊ scale လုပ်ရလွယ်တယ်)။ ရွေးချယ်မှုက data ပုံစံနဲ့ scale လိုအပ်ချက်ပေါ် မူတည်တယ်။ Database က bottleneck ဖြစ်တတ်လို့ read replica (ဖတ်ဖို့ မိတ္တူ)၊ sharding (data ကို ခွဲသိမ်းတာ) စတဲ့ နည်းတွေ ရှိတယ် — ဒါပေမယ့် အရင် cache နဲ့ ဖြေရှင်းလို့ ရမရ စဉ်းစားပါ၊ ရိုးရှင်းတာ အရင်ပဲ။",
-        "**CDN (Content Delivery Network)** — Static file တွေ (ပုံ၊ video၊ CSS/JS) ကို user နဲ့ နီးတဲ့ server တွေမှာ မိတ္တူထားပေးတာ။ ဘာကြောင့် လိုလဲ — Myanmar user က US server ကနေ ပုံယူရင် နှေးတယ်။ CDN က နီးတဲ့နေရာကနေ ပေးလို့ မြန်တယ်၊ မူရင်း server load လည်း လျော့တယ်။ Cloudflare က CDN ပေးတဲ့ company တစ်ခုပဲ — William က Cloudflare သုံးနေပြီးသားမို့ ဒါက ရင်းနှီးပြီးသား ဖြစ်မယ်။"
-      ],
-      "realLife": "Real life case — Site တစ်ခု viral ဖြစ်သွားပြီး user တွေ ရုတ်တရက် ၁၀ ဆ တိုးလာတယ်။ Server တစ်ခုတည်းက ပိတ်သွားပြီး site ကျသွားတယ်။ ပြန်ဆောက်တဲ့အခါ load balancer + server အများကြီး၊ cache၊ CDN ထည့်လိုက်တယ်။ နောက်တစ်ခါ viral ဖြစ်တော့ site က မကျတော့ဘူး။ Building block တစ်ခုချင်းက ပြဿနာတစ်ခုချင်းကို ဖြေရှင်းတာ — ဘာကြောင့် လိုလဲ သိမှ မှန်မှန် ထည့်နိုင်မယ်။",
-      "commands": [
-        {
-          "cmd": "Task: explain why each block is needed",
-          "explain": "Task card — LB, cache, queue, DB, CDN တစ်ခုချင်းကို 'ဘာပြဿနာကို ဖြေရှင်းလဲ' ဆိုပြီး တစ်ကြောင်းစီ ရေးပါ။ Expected result: ငါးကြောင်း ရှင်းလင်းချက်။ Common failure: နာမည်ပဲ မှတ်ပြီး ဘာကြောင့်လိုလဲ မသိတာ။",
-          "parts": [
-            {
-              "text": "Task: explain why",
-              "label": "ဘာကြောင့် လိုလဲ ရှင်းပြပါ"
-            },
-            {
-              "text": "each block is needed",
-              "label": "block တစ်ခုချင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: match blocks to a design problem",
-          "explain": "Task card — ပြဿနာတစ်ခုကို ယူပြီး (ဥပမာ ပုံတွေ နှေးနေတယ်) ဘယ် block က ဖြေရှင်းမလဲ ရွေးပါ (CDN)။ ပြဿနာ ၄-၅ ခုနဲ့ လေ့ကျင့်ပါ။ Expected result: မှန်တဲ့ block ရွေးနိုင်တယ်။ Common failure: ပြဿနာနဲ့ မကိုက်တဲ့ block ထည့်တာ။",
-          "parts": [
-            {
-              "text": "Task: match blocks",
-              "label": "block တွေ ကိုက်ညီအောင် ရွေးပါ"
-            },
-            {
-              "text": "to a design problem",
-              "label": "design ပြဿနာနဲ့"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: state one trade-off per block",
-          "explain": "Task card — Block တစ်ခုချင်းရဲ့ trade-off ကို ပြောပါ (ဥပမာ cache မြန်တယ် ဒါပေမယ့် data အဟောင်း ပေါ်နိုင်တယ်)။ Expected result: trade-off ငါးခု။ Common failure: ကောင်းတာပဲ ပြောပြီး ဆိုးတာ မပြောတာ — interviewer က trade-off ကို ကြားချင်တာ။",
-          "parts": [
-            {
-              "text": "Task: state one trade-off",
-              "label": "trade-off တစ်ခု ပြောပါ"
-            },
-            {
-              "text": "per block",
-              "label": "block တစ်ခုချင်းအတွက်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Cache ရဲ့ trade-off က?",
-          "options": [
-            "မြန်တယ် ဒါပေမယ့် data အဟောင်း ပေါ်နိုင်တယ်",
-            "နှေးတယ်",
-            "စျေးကြီးတယ်",
-            "ခက်တယ်"
-          ],
-          "answer": 0,
-          "explain": "Speed vs consistency trade-off ပဲ။ TTL နဲ့ ထိန်းရတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Queue က ဘာအတွက် လိုလဲ?",
-          "options": [
-            "Data သိမ်းဖို့",
-            "ချက်ချင်း မပြီးရတဲ့ အလုပ်ကို နောက်ကွယ်မှာ လုပ်ဖို့နဲ့ peak load ကို buffer လုပ်ဖို့",
-            "ပုံတွေ ပြဖို့",
-            "Login လုပ်ဖို့"
-          ],
-          "answer": 1,
-          "explain": "User ကို စောင့်မခိုင်းဘဲ အလုပ်ကို တန်းစီထားတာ။"
-        },
-        {
-          "id": "m3q3",
-          "question": "CDN က ဘာကို မြန်စေလဲ?",
-          "options": [
-            "Database query",
-            "Static file တွေကို user နဲ့ နီးတဲ့နေရာကနေ ပေးတာ",
-            "Code ရေးတာ",
-            "Email ပို့တာ"
-          ],
-          "answer": 1,
-          "explain": "နီးတဲ့ server ကနေ ပေးလို့ မြန်ပြီး မူရင်း server load လျော့တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-example-designs",
-      "title": "Module 4 — Example Designs: URL Shortener and Chat App",
-      "theory": [
-        "**URL shortener design** — Functional requirement: user က link အရှည် ပေးရင် link အတို ပြန်ရမယ်၊ link အတိုကို နှိပ်ရင် မူရင်းကို သွားရမယ်။ Scale ခန့်မှန်း: တစ်နေ့ link ၁ သန်း ဆောက် (write ~၁၀ QPS)၊ နှိပ်တာ အဆ ၁၀၀ (read ~၁,၀၀၀ QPS)။ High-level design: User → Load Balancer → App Server → Database (link အတို → link အရှည် သိမ်း)၊ read များလို့ Cache ထည့်။ Link အတို ဆောက်နည်း: နံပါတ်တစ်ခုကို base62 (a-z, A-Z, 0-9) နဲ့ ပြောင်းရင် တိုတဲ့ code ရတယ်။ Bottleneck: database read — cache နဲ့ ဖြေရှင်းတယ်။",
-        "**Chat app design** — Functional: user တွေ message ပို့/လက်ခံနိုင်ရမယ်၊ online ဖြစ်နေရင် ချက်ချင်း ရရမယ်၊ offline ဆိုရင် နောက်မှ ရရမယ်။ URL shortener နဲ့ ကွာတာက — chat က **real-time** ဖြစ်တယ်၊ server က user ဆီ message ကို တွန်းပို့ (push) ရတယ်။ ဒါကြောင့် WebSocket လို အမြဲဖွင့်ထားတဲ့ connection လိုတယ်။ Design: User ↔ Chat Server (WebSocket) → Queue → Database (message သိမ်း)၊ user offline ဆိုရင် push notification။ Scale ပြဿနာ: user တစ်ယောက်က ဘယ် chat server မှာ ချိတ်ထားလဲ သိဖို့ လိုတယ်။",
-        "**နှစ်ခုကို နှိုင်းယှဉ်ပါ** — URL shortener က read များတယ်၊ real-time မလိုဘူး၊ cache က အဓိက။ Chat app က real-time လိုတယ်၊ connection အများကြီး ထိန်းရတယ်၊ queue က အဓိက။ Design က requirement ပေါ် မူတည်ပြီး ကွာတယ် — ဒါကြောင့် requirement မေးတာ အရင်ဖြစ်ရတာ။ တူညီတဲ့ building block တွေကိုပဲ သုံးပေမယ့် စီပုံ ကွာတယ်။",
-        "**ကိုယ့် VPN ကို scale လုပ်ရင်** — အခု server အနည်းငယ်နဲ့ user ရာဂဏန်း ရှိတယ်။ User ၁၀၀,၀၀၀ ဖြစ်လာရင် ဘာတွေ လိုမလဲ စဉ်းစားပါ — နိုင်ငံအလိုက် server အများကြီး၊ load balancing (user ကို အားအနည်းဆုံး/အနီးဆုံး server ဆီ ပို့)၊ subscription service ကို scale လုပ်တာ (cache၊ database replica)၊ monitoring နဲ့ alerting (server ကျရင် သိဖို့)၊ bandwidth ကုန်ကျစရိတ် စီမံတာ။ ဒါက interview မှာ ပြောလို့ အကောင်းဆုံး story ပဲ — ကိုယ့်တကယ့် စနစ်ကို scale လုပ်တဲ့ စဉ်းစားပုံ။",
-        "**Design ကို တင်ပြနည်း** — အဆင့်အတိုင်း ပြောပါ: requirement → scale → diagram → deep dive → bottleneck/trade-off။ Diagram ဆွဲရင်း ပြောပါ။ Interviewer က ကြားဖြတ်မေးရင် အဲဒီအပိုင်းကို နက်နက် သွားပါ — အဲဒါက သူ စိတ်ဝင်စားတဲ့နေရာပဲ။ အချိန်ကို စီမံပါ — requirement မှာတင် အချိန်အကုန် မကုန်ပါနဲ့။"
-      ],
-      "realLife": "Real life case — Interview မှာ URL shortener design မေးတယ်။ Candidate တစ်ယောက်က တန်းပြီး database schema ဆွဲတယ်။ နောက်တစ်ယောက်က requirement မေး၊ scale တွက်၊ diagram ဆွဲ၊ cache trade-off ပြောတယ်။ ဒုတိယလူက စနစ်ကျတဲ့ စဉ်းစားပုံကို ပြလို့ အမှတ်ပိုရတယ်။ System design က အဖြေမဟုတ်ဘူး — စဉ်းစားပုံပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: design a URL shortener on paper",
-          "explain": "Task card — စာရွက်ပေါ်မှာ URL shortener ကို design လုပ်ပါ — requirement၊ scale ခန့်မှန်း၊ diagram၊ bottleneck။ Timer ၂၀ မိနစ် သတ်မှတ်ပါ။ Expected result: diagram နဲ့ မှတ်ချက်တွေ။ Common failure: requirement/scale ကျော်ပြီး diagram တန်းဆွဲတာ။",
-          "parts": [
-            {
-              "text": "Task: design a URL shortener",
-              "label": "URL shortener design လုပ်ပါ"
-            },
-            {
-              "text": "on paper",
-              "label": "စာရွက်ပေါ်မှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: design a chat app on paper",
-          "explain": "Task card — Chat app ကို design လုပ်ပါ။ Real-time လိုအပ်ချက်နဲ့ WebSocket ကို ထည့်စဉ်းစားပါ။ Expected result: diagram နဲ့ မှတ်ချက်တွေ။ Common failure: URL shortener design ကို ကူးပြီး real-time ကို မေ့တာ။",
-          "parts": [
-            {
-              "text": "Task: design a chat app",
-              "label": "chat app design လုပ်ပါ"
-            },
-            {
-              "text": "on paper",
-              "label": "စာရွက်ပေါ်မှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: plan scaling your own VPN",
-          "explain": "Task card — ကိုယ့် VPN ကို user ၁၀၀,၀၀၀ အထိ scale လုပ်ရင် ဘာတွေ လိုမလဲ ရေးပါ (server အများကြီး၊ load balancing၊ cache၊ monitoring၊ ကုန်ကျစရိတ်)။ Expected result: scale plan စာရင်း။ Common failure: server ထပ်ဝယ်ရုံနဲ့ ရတယ်လို့ ထင်တာ — subscription service နဲ့ monitoring ကိုပါ စဉ်းစားပါ။",
-          "parts": [
-            {
-              "text": "Task: plan scaling",
-              "label": "scale လုပ်ဖို့ စီစဉ်ပါ"
-            },
-            {
-              "text": "your own VPN",
-              "label": "ကိုယ့် VPN ကို"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: compare the two designs",
-          "explain": "Task card — URL shortener နဲ့ chat app design ကို နှိုင်းယှဉ်ပါ — read/write အချိုး၊ real-time လိုအပ်ချက်၊ အဓိက building block ကွာခြားချက်။ Expected result: ကွာခြားချက် စာရင်း။ Common failure: design နှစ်ခုကို တူတယ်လို့ ထင်တာ — requirement က design ကို ပြောင်းစေတယ်။",
-          "parts": [
-            {
-              "text": "Task: compare",
-              "label": "နှိုင်းယှဉ်ပါ"
-            },
-            {
-              "text": "the two designs",
-              "label": "design နှစ်ခုကို"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "URL shortener မှာ အဓိက bottleneck နဲ့ ဖြေရှင်းနည်းက?",
-          "options": [
-            "Write များတာ — queue",
-            "Read များတာ — cache",
-            "Storage — CDN",
-            "Login — password"
-          ],
-          "answer": 1,
-          "explain": "နှိပ်တာ (read) က ဆောက်တာ (write) ထက် အဆများစွာ များတယ်။ Cache က database load လျှော့တယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Chat app က URL shortener နဲ့ အဓိက ကွာတာက?",
-          "options": [
-            "အရောင်",
-            "Real-time push လိုတယ် — WebSocket connection ထိန်းရတယ်",
-            "Database မလိုဘူး",
-            "User မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "Server က user ဆီ message တွန်းပို့ရတယ်။ ဒါက design ကို ပြောင်းစေတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Present a System Design",
-      "theory": [
-        "ဒီ lab မှာ **system design တစ်ခုကို diagram နဲ့ ရှင်းပြ** ရမယ် — roadmap lab အတိုင်းပဲ။ 'လူ ၁ သန်း သုံးတဲ့ site' ဒါမှမဟုတ် ကိုယ့် VPN scale plan ကို ရွေးပါ။ Timer ၃၀ မိနစ် သတ်မှတ်ပြီး အဆင့်အတိုင်း လုပ်ပါ — requirement၊ scale၊ diagram၊ bottleneck၊ trade-off။ ပြီးရင် အသံထွက် တင်ပြပြီး record လုပ်ပါ။",
-        "**Prerequisite တွေ** — စာရွက်/whiteboard ဒါမှမဟုတ် ကိုယ့် computer မှာ diagram tool (Mermaid/draw.io)၊ timer၊ record လုပ်ဖို့ phone/computer။ ပိုက်ဆံကုန်စရာ မရှိဘူး။ Week 45 diagram skill နဲ့ Week 46 ရှင်းပြတဲ့ skill ကို ပေါင်းသုံးရမယ်။",
-        "**Lab အစဉ်** — (၁) Requirement မေးခွန်းတွေကို ကိုယ့်ကိုယ်ကို မေးပြီး အဖြေတွေ သတ်မှတ်ပါ (၅ မိနစ်)။ (၂) Scale ခန့်မှန်းပါ — QPS၊ storage (၅ မိနစ်)။ (၃) Diagram ဆွဲပါ (၁၀ မိနစ်)။ (၄) Bottleneck နဲ့ trade-off တွေ မှတ်ပါ (၅ မိနစ်)။ (၅) အသံထွက် တင်ပြပြီး record လုပ်ပါ (၅ မိနစ်)။",
-        "**ကိုယ့်ကိုယ်ကို အကဲဖြတ်ပါ** — Record ကို ပြန်နားထောင်ပြီး စစ်ပါ — requirement ကနေ စခဲ့လား၊ scale နံပါတ် ပါလား၊ diagram က ရှင်းလား၊ bottleneck/trade-off ပြောခဲ့လား။ အားနည်းတဲ့ အပိုင်းကို မှတ်ပြီး နောက်တစ်ခါ ပြန်လေ့ကျင့်ပါ။",
-        "**ခရီးရဲ့ အဆုံးသတ် မှတ်တမ်း** — Design document နဲ့ diagram ကို notes repo ထဲ commit လုပ်ပါ။ ဒါက Week 1 ကနေ စခဲ့တဲ့ ခရီးရဲ့ အဆုံးပိုင်း မှတ်တမ်းပဲ — portfolio မှာ ထည့်လို့ရတယ်။ နောက်အဆင့်က အလုပ်လျှောက်တာနဲ့ ဆက်သင်ယူတာပဲ။"
-      ],
-      "realLife": "Real life case — System design ကို လေ့ကျင့်ထားတဲ့လူက interview မှာ အဆင့်အတိုင်း စနစ်ကျစွာ တင်ပြနိုင်တယ်။ မလေ့ကျင့်ထားတဲ့လူက diagram ကနေ တန်းစပြီး လမ်းကြောင်း ပျောက်သွားတယ်။ လေ့ကျင့်ခန်း တစ်ခါကတောင် ကွာခြားချက် အများကြီး ရှိတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: pick a design problem and set a timer",
-          "explain": "Task card — Design ပြဿနာတစ်ခု ရွေးပါ (လူ ၁ သန်း site ဒါမှမဟုတ် VPN scale)။ Timer ၃၀ မိနစ် သတ်မှတ်ပါ။ Expected result: ပြဿနာနဲ့ timer အသင့်။ Common failure: timer မရှိဘဲ လုပ်ပြီး အချိန်စီမံပုံ မလေ့ကျင့်မိတာ။",
-          "parts": [
-            {
-              "text": "Task: pick a design problem",
-              "label": "design ပြဿနာ ရွေးပါ"
-            },
-            {
-              "text": "set a timer",
-              "label": "timer သတ်မှတ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: write requirements and scale estimates",
-          "explain": "Task card — Requirement တွေနဲ့ scale ခန့်မှန်းချက် (QPS၊ storage) ကို ရေးပါ။ Expected result: နံပါတ်တွေ ပါတဲ့ မှတ်ချက်။ Common failure: နံပါတ် မပါဘဲ 'user များတယ်' လို့ပဲ ပြောတာ။",
-          "parts": [
-            {
-              "text": "Task: write requirements",
-              "label": "requirement ရေးပါ"
-            },
-            {
-              "text": "scale estimates",
-              "label": "scale ခန့်မှန်းချက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: draw the diagram with building blocks",
-          "explain": "Task card — LB, cache, queue, DB, CDN ထဲက လိုတာတွေနဲ့ diagram ဆွဲပါ။ တစ်ခုချင်း ဘာကြောင့် ထည့်လဲ မှတ်ပါ။ Expected result: ရှင်းတဲ့ diagram။ Common failure: မလိုတဲ့ block တွေ အကုန်ထည့်တာ — requirement နဲ့ ကိုက်တာပဲ ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "Task: draw the diagram",
-              "label": "diagram ဆွဲပါ"
-            },
-            {
-              "text": "with building blocks",
-              "label": "building block တွေနဲ့"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: present out loud and record it",
-          "explain": "Task card — Design ကို အသံထွက် တင်ပြပြီး record လုပ်ပါ။ Requirement → scale → diagram → bottleneck → trade-off အစဉ်အတိုင်း။ Expected result: record နဲ့ တင်ပြချက်။ Common failure: စိတ်ထဲမှာပဲ လုပ်တာ — အသံထွက် တင်ပြမှ interview နဲ့ တူတယ်။",
-          "parts": [
-            {
-              "text": "Task: present out loud",
-              "label": "အသံထွက် တင်ပြပါ"
-            },
-            {
-              "text": "record it",
-              "label": "record လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 47 system design\" && git push",
-          "explain": "Design document နဲ့ diagram ကို commit + push လုပ်တယ်။ Expected output: push အောင်မြင်တဲ့ စာကြောင်းတွေ။ Common failure: push မလုပ်ဘဲ local မှာပဲ ထားတာ။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "commit လုပ်"
-            },
-            {
-              "text": "git push",
-              "label": "GitHub ကို တင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "System design တင်ပြတဲ့ အစဉ်က?",
-          "options": [
-            "Diagram → requirement → scale",
-            "Requirement → scale → diagram → bottleneck/trade-off",
-            "Code → diagram → requirement",
-            "Trade-off → diagram → scale"
-          ],
-          "answer": 1,
-          "explain": "Requirement ကနေ စမှ design က ကိုက်ညီမယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Building block တွေ ထည့်တဲ့အခါ စည်းကမ်းက?",
-          "options": [
-            "အကုန်ထည့်",
-            "Requirement နဲ့ ကိုက်တာပဲ ထည့်ပြီး ဘာကြောင့်လဲ ပြောနိုင်",
-            "တစ်ခုမှ မထည့်",
-            "အလှဆုံးတွေ ထည့်"
-          ],
-          "answer": 1,
-          "explain": "Block တိုင်းမှာ အကြောင်းပြချက် ရှိရမယ်။ Over-engineering က အမှတ်ကျစေတယ်။"
-        }
-      ]
+     "cmd": "Task: draw the high-level diagram",
+     "explain": "Task card — အဓိက အပိုင်းတွေနဲ့ diagram ဆွဲပါ (user → load balancer → server → database ပုံစံ)။ Week 45 diagram skill ကို သုံးပါ။ Expected result: ရှင်းတဲ့ diagram။ Common failure: အသေးစိတ် အကုန် ထည့်ဆွဲပြီး ရှုပ်သွားတာ — အဓိက လမ်းကြောင်းပဲ ပြပါ။",
+     "parts": [
+      {
+       "label": "diagram ဆွဲပါ",
+       "text": "Task: draw the diagram"
+      },
+      {
+       "label": "အဓိက အပိုင်းတွေပဲ",
+       "text": "high-level"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-design-steps",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command",
-      "expected": "git add .",
-      "hint": "git add + dot"
+     "answer": 1,
+     "explain": "System design ပထမအဆင့်က requirement မေးတာပဲ — scope မသိဘဲ design လုပ်လို့ မရဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Schema က requirement သိပြီးမှ ဆွဲရတယ်။ Requirement ရှင်းပြီးသား case မှာ schema က စလို့ရတယ်။",
+      "Requirement သိမှ scale နဲ့ building block ရွေးနိုင်တယ်။",
+      "Tool ကို အရင် ရွေးတာက ပြဿနာနဲ့ မကိုက်နိုင်ဘူး။ Tool သတ်မှတ်ပေးထားတဲ့ case မှာ အဲဒီ tool နဲ့ စရတယ်။",
+      "Code က design အဆင့် မဟုတ်ဘူး။ Prototype case မှာ code အရင် ရေးတာ ရတယ်။"
+     ],
+     "options": [
+      "Database schema ကို တန်းဆွဲပြီး table တွေ သတ်မှတ်မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားပြီး အစီအစဉ် ချမယ်",
+      "Functional/non-functional requirement တွေ မေးပြီး scope ကို အရင် သတ်မှတ်မယ်",
+      "Kafka နဲ့ Kubernetes သုံးမယ်လို့ တန်းကြေညာပြီး စမယ်",
+      "Code ရေးပြီး demo ပြကာ design ကို နောက်မှ ရှင်းမယ်"
+     ],
+     "question": "Interviewer က 'Chat app တစ်ခု design လုပ်ပါ' လို့ ပြောတယ်။ User အရေအတွက်၊ feature တွေ မပြောသေးဘူး။ ပထမဆုံး ဘာလုပ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Commit လုပ်တဲ့ command ပုံစံ (message နဲ့)",
-      "expected": "git commit -m",
-      "hint": "git commit -m + message"
+     "answer": 3,
+     "explain": "Bottleneck ဆိုတာ စနစ်ကို ကန့်သတ်နေတဲ့ အစိတ်အပိုင်းပဲ — ဒီမှာ database ဖြစ်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Trade-off က ရွေးချယ်မှု အကြောင်းပဲ၊ ပြည့်နေတဲ့ အစိတ်အပိုင်း မဟုတ်ဘူး။ Cache သုံးမသုံး ဆုံးဖြတ်တဲ့ case မှာ trade-off စဉ်းစားရတယ်။",
+      "Traffic ညီမျှမနေလို့ load balancing မဟုတ်ဘူး။ Server တွေ ညီညီမျှမျှ အလုပ်လုပ်တဲ့ case မှာ load balancing မှန်တယ်။",
+      "Data သိမ်းထားတာ မဖော်ပြထားဘူး။ Read များပြီး cache ထည့်တဲ့ case မှာ caching မှန်တယ်။",
+      "တစ်ခုတည်း ပြည့်ပြီး ကျန်တာ အားနေတာက bottleneck လက္ခဏာပဲ။"
+     ],
+     "options": [
+      "Trade-off — ရွေးချယ်မှု တစ်ခုရဲ့ ကောင်းကျိုး ဆိုးကျိုး မျှတနေတယ်",
+      "Load balancing — traffic ကို ညီညီမျှမျှ ခွဲပေးနေတယ်",
+      "Caching — data ကို မြန်မြန် ရအောင် သိမ်းထားတယ်",
+      "Bottleneck — စနစ်တစ်ခုလုံးရဲ့ အမြန်နှုန်းကို database က ကန့်သတ်နေတယ်"
+     ],
+     "question": "Design တစ်ခုမှာ database တစ်ခုတည်းက request အားလုံး လက်ခံနေပြီး CPU 100% ဖြစ်နေတယ်၊ တခြား server တွေ အားနေတယ်။ ဒါ ဘာလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "GitHub ကို push လုပ်တဲ့ command",
-      "expected": "git push",
-      "hint": "git push"
-    },
-    {
-      "id": "tp4",
-      "prompt": "နားထောင်နေတဲ့ TCP port ပြတဲ့ command",
-      "expected": "ss -tlnp",
-      "hint": "ss + t l n p"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Load average ကြည့်တဲ့ command",
-      "expected": "uptime",
-      "hint": "uptime"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Disk ပြည့်မပြည့် စစ်တဲ့ command",
-      "expected": "df -h",
-      "hint": "df + human-readable"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Website header စစ်တဲ့ command (site: example.com)",
-      "expected": "curl -I https://example.com",
-      "hint": "curl -I + URL"
+     "answer": 0,
+     "explain": "Trade-off ဆိုတာ တစ်ခုရဖို့ တစ်ခုပေးရတာပဲ — အမြန်နှုန်းနဲ့ data အသစ်ဖြစ်မှု လဲရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "ခံနိုင်တဲ့ အတိုင်းအတာပေါ် မူတည်ပြီး ဆုံးဖြတ်တာက မှန်တယ်။",
+      "Cache က bottleneck မဟုတ်ဘူး၊ ရွေးချယ်မှု တစ်ခုပဲ။ Cache ပြည့်ပြီး နှေးတဲ့ case မှာ bottleneck ဖြစ်နိုင်တယ်။",
+      "Data ဟောင်းတာက cache ရဲ့ သဘာဝပဲ၊ bug မဟုတ်ဘူး။ TTL မသတ်မှတ်မိတဲ့ case မှာ bug ဖြစ်နိုင်တယ်။",
+      "Server တိုးတာက data ဟောင်းတာကို မဖြေရှင်းဘူး။ Traffic များတဲ့ case မှာ server တိုးတာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Trade-off ဖြစ်ပြီး data ဟောင်းတာ ခံနိုင်မခံနိုင်ပေါ် မူတည်ပြီး ဆုံးဖြတ်မယ်",
+      "Bottleneck ဖြစ်ပြီး cache ကို ချက်ချင်း ဖြုတ်ပစ်ရမယ်",
+      "Bug ဖြစ်ပြီး cache ကို ပြင်ပြီး data အမြဲ အသစ်ဖြစ်အောင် လုပ်မယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်ကာ ရလဒ်ကို စောင့်ကြည့်မယ်",
+      "Scale ပြဿနာ ဖြစ်ပြီး server တွေ ထပ်တိုးရမယ်"
+     ],
+     "question": "Cache ထည့်ရင် မြန်လာပေမယ့် data ဟောင်း ပြနိုင်တယ်။ ဒီအခြေအနေကို ဘယ်လို ခေါ်ပြီး ဘယ်လို ဆုံးဖြတ်မလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — Engineer တစ်ယောက်က requirement မမေးဘဲ ကြီးမားတဲ့ စနစ်ကို design လုပ်တယ်။ နောက်မှ သိရတာက user က တစ်နေ့ကို လူ ၁၀၀ ပဲ သုံးမှာ ဖြစ်နေတယ် — design က အလွန်အကျွံ ဖြစ်သွားတယ်၊ ကုန်ကျစရိတ် များတယ်။ နောက် engineer က အရင် မေးတယ် — 'လူ ဘယ်နှစ်ယောက်၊ ဘာလုပ်မှာလဲ' — ပြီးမှ ကိုက်ညီတဲ့ design ကို ဆွဲတယ်။ Requirement မေးတာက အချိန်ဖြုန်းတာ မဟုတ်ဘူး — မှားတဲ့ စနစ် မဆောက်မိအောင် ကာကွယ်တာ။",
+   "theory": [
+    "**System design ရဲ့ ပထမအဆင့်က requirement မေးတာ** ပဲ။ 'လူ ၁ သန်း သုံးတဲ့ site design လုပ်ပြ' လို့ မေးရင် တန်းပြီး diagram မဆွဲပါနဲ့။ အရင် မေးပါ — ဘာ site လဲ (ဘာလုပ်တာလဲ)၊ user တွေ ဘာလုပ်မှာလဲ (ဖတ်တာများလား ရေးတာများလား)၊ data ဘယ်လောက် သိမ်းရမလဲ၊ ဘယ်လောက် မြန်ရမလဲ၊ ဘယ်နိုင်ငံတွေက သုံးမှာလဲ။ Requirement မသိဘဲ design လုပ်ရင် မှားတဲ့ စနစ်ကို ဆောက်မိမယ်။ Interviewer က မေးခွန်းမေးတာကို ကြိုက်တယ် — စဉ်းစားတတ်တာကို ပြတာပဲ။",
+    "**Functional vs non-functional requirement** — **Functional** က စနစ်က ဘာလုပ်ရမလဲ (ဥပမာ user က link အတို ဆောက်နိုင်ရမယ်၊ link ကို နှိပ်ရင် မူရင်း site ကို သွားရမယ်)။ **Non-functional** က ဘယ်လောက် ကောင်းရမလဲ (ဥပမာ တစ်စက္ကန့်အတွင်း တုံ့ပြန်ရမယ်၊ 99.9% uptime ရှိရမယ်၊ လူ ၁ သန်း သုံးနိုင်ရမယ်)။ နှစ်မျိုးလုံး မေးရမယ်။ Non-functional က design ဆုံးဖြတ်ချက်တွေကို မောင်းနှင်တယ် — uptime မြင့်ရမယ်ဆိုရင် server အများကြီး လိုတယ်၊ မြန်ရမယ်ဆိုရင် cache လိုတယ်။",
+    "**Design အဆင့် အစဉ်** — (၁) **Requirements**: မေးခွန်းမေးပြီး ရှင်းအောင်လုပ် (၅ မိနစ်)၊ (၂) **Scale estimation**: user/data/request ခန့်မှန်း (Module 2)၊ (၃) **High-level design**: အဓိက အပိုင်းတွေနဲ့ diagram ဆွဲ (Week 45 diagram skill)၊ (၄) **Deep dive**: အရေးကြီးဆုံး အပိုင်းကို အသေးစိတ် စဉ်းစား၊ (၅) **Bottleneck & trade-off**: ဘယ်မှာ ပိတ်နိုင်လဲ၊ ဘာနဲ့ ဘာကို လဲလှယ်ရလဲ ပြော။ ဒီအစဉ်ကို လိုက်ရင် စကားဝိုင်းက စနစ်ကျတယ်။",
+    "**Bottleneck ဆိုတာ** စနစ်တစ်ခုလုံးကို နှေးစေတဲ့ အပိုင်းပဲ။ ဥပမာ server ၁၀ လုံး ရှိပေမယ့် database က တစ်ခုတည်းဆိုရင် database က bottleneck ဖြစ်နိုင်တယ် — request အကုန်က သူ့ဆီ သွားရလို့။ Design လုပ်တဲ့အခါ 'user ၁၀ ဆ တိုးလာရင် ဘယ်အပိုင်း အရင် ကျမလဲ' လို့ စဉ်းစားပါ။ အဲဒီအပိုင်းကို အားကောင်းအောင် လုပ်တာ ဒါမှမဟုတ် ခွဲပစ်တာက design ရဲ့ အဓိက အလုပ်ပဲ။",
+    "**Trade-off ဆိုတာ** တစ်ခုရဖို့ တစ်ခုကို စွန့်လွှတ်ရတာ။ ဥပမာ cache သုံးရင် မြန်တယ် ဒါပေမယ့် data အဟောင်း ပေါ်နိုင်တယ် (consistency vs speed)။ Server အများကြီး ထားရင် uptime ကောင်းတယ် ဒါပေမယ့် ကုန်ကျစရိတ် များတယ်။ Perfect design မရှိဘူး — requirement နဲ့ ကိုက်တဲ့ trade-off ပဲ ရှိတယ်။ Interview မှာ trade-off ကို ပြောနိုင်တာက အမှတ်အများဆုံး ရစေတယ်။"
+   ],
+   "title": "Module 1 — Design Steps: Requirements First"
+  },
+  {
+   "commands": [
     {
-      "id": "design-steps",
-      "label": "Design အဆင့်တွေ (requirement → scale → diagram → bottleneck → trade-off) သိပြီ"
+     "cmd": "Task: estimate requests per second",
+     "explain": "Task card — User အရေအတွက် × တစ်နေ့သုံးတဲ့ အကြိမ်ကို တွက်ပြီး ၁၀၀,၀၀၀ စက္ကန့်နဲ့ စားပါ။ Peak အတွက် ၃ ဆ မြှောက်ပါ။ Expected result: QPS ခန့်မှန်းချက်။ Common failure: peak ကို မေ့တာ — ပျမ်းမျှနဲ့ စီစဉ်ရင် peak မှာ ကျမယ်။",
+     "parts": [
+      {
+       "label": "ခန့်မှန်းပါ",
+       "text": "Task: estimate"
+      },
+      {
+       "label": "တစ်စက္ကန့် request အရေအတွက်",
+       "text": "requests per second"
+      }
+     ]
     },
     {
-      "id": "scale-estimation",
-      "label": "QPS နဲ့ storage ကို ကြမ်းဖျင်း ခန့်မှန်းတတ်ပြီ"
+     "cmd": "Task: estimate storage for one year",
+     "explain": "Task card — Data တစ်ခုရဲ့ အရွယ်အစား × တစ်နေ့အရေအတွက် × ၃၆၅ ရက် တွက်ပါ။ Expected result: တစ်နှစ် storage ပမာဏ။ Common failure: ယူနစ် မှားတာ — bytes/KB/MB/GB ကို သတိထားပါ။",
+     "parts": [
+      {
+       "label": "storage ခန့်မှန်းပါ",
+       "text": "Task: estimate storage"
+      },
+      {
+       "label": "တစ်နှစ်စာ",
+       "text": "for one year"
+      }
+     ]
     },
     {
-      "id": "building-blocks",
-      "label": "LB, cache, queue, DB, CDN တစ်ခုချင်း ဘာကြောင့်လိုလဲ ရှင်းပြတတ်ပြီ"
+     "cmd": "Task: state the read/write ratio",
+     "explain": "Task card — စနစ်ရဲ့ read/write အချိုးကို ခန့်မှန်းပြီး design မှာ ဘယ်လို သက်ရောက်လဲ ပြောပါ (read များရင် cache)။ Expected result: အချိုးနဲ့ အကြောင်းပြချက်။ Common failure: အချိုးကို မစဉ်းစားဘဲ design လုပ်တာ။",
+     "parts": [
+      {
+       "label": "အချိုးကို ပြောပါ",
+       "text": "Task: state the ratio"
+      },
+      {
+       "label": "ဖတ်/ရေး",
+       "text": "read/write"
+      }
+     ]
     },
     {
-      "id": "trade-offs",
-      "label": "Block တစ်ခုချင်းရဲ့ trade-off ပြောတတ်ပြီ"
-    },
-    {
-      "id": "url-shortener",
-      "label": "URL shortener design လုပ်ဖူးပြီ"
-    },
-    {
-      "id": "chat-app",
-      "label": "Chat app design လုပ်ဖူးပြီး real-time လိုအပ်ချက် နားလည်ပြီ"
-    },
-    {
-      "id": "vpn-scale",
-      "label": "ကိုယ့် VPN ကို scale လုပ်တဲ့ plan ရေးပြီးပြီ"
-    },
-    {
-      "id": "design-presented",
-      "label": "System design တစ်ခုကို diagram နဲ့ အသံထွက် တင်ပြပြီး commit လုပ်ပြီးပြီ"
+     "cmd": "Task: sanity-check the estimate",
+     "explain": "Task card — ခန့်မှန်းချက်ကို ပြန်စစ်ပါ — QPS က server တစ်လုံး ခံနိုင်တဲ့ ပမာဏလား၊ အများကြီး လိုလား။ အဆင့်အတန်း မှန်ရင် ရတယ်၊ အတိအကျ မလိုဘူး။ Expected result: design ဆုံးဖြတ်ချက်နဲ့ ကိုက်တဲ့ ခန့်မှန်းချက်။ Common failure: နံပါတ် အတိအကျ ရဖို့ အချိန်အများကြီး ကုန်တာ။",
+     "parts": [
+      {
+       "label": "ပြန်စစ်ပါ",
+       "text": "Task: sanity-check"
+      },
+      {
+       "label": "ခန့်မှန်းချက်ကို",
+       "text": "the estimate"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-scale-estimation",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: 'လူ ၁ သန်း သုံးတဲ့ site design လုပ်ပြ' ဆိုရင် ဘယ်က စမလဲ။",
-      "guide": "Requirement မေးခွန်းတွေကနေ စပုံ စဉ်းစားပါ — ဘာ site လဲ၊ user တွေ ဘာလုပ်မှာလဲ၊ ဖတ်/ရေး အချိုး၊ မြန်နှုန်း/uptime လိုအပ်ချက်။ ပြီးမှ scale ခန့်မှန်း (QPS၊ storage)၊ diagram (LB → server → cache → DB → CDN)၊ bottleneck နဲ့ trade-off ပြောပုံ စဉ်းစားပါ။ Diagram တန်းမဆွဲဖို့ မှတ်ပါ။"
+     "answer": 2,
+     "explain": "တစ်ရက် စက္ကန့် ၁၀၀,၀၀၀ ဝန်းကျင်လို့ မှတ်ပြီး 10M/100k = 100 QPS ရတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "၁၀,၀၀၀ က တွက်ချက်မှု လွဲတယ်။ Request ပိုများတဲ့ case မှာ QPS ၁၀,၀၀၀ ဖြစ်နိုင်တယ်။",
+      "၁၀ က နည်းလွန်းတယ်။ User နည်းတဲ့ case မှာ QPS ၁၀ ဖြစ်နိုင်တယ်။",
+      "Back-of-the-envelope တွက်ချက်မှုက ဒီအတိုင်းပဲ လုပ်ရတယ်။",
+      "၁ သန်းက user အရေအတွက်ကို QPS နဲ့ ရောထားတာပဲ။ User တိုင်း တစ်စက္ကန့် request ပို့တဲ့ case မှာ အဲလောက် ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "QPS ၁၀,၀၀၀ ဝန်းကျင် ဖြစ်ပြီး server အများကြီး လိုမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်ပြီး မှတ်တမ်း ရေးထားမယ်",
+      "QPS ၁၀ ဝန်းကျင်ပဲ ဖြစ်ပြီး server တစ်လုံး လုံလောက်တယ်",
+      "တစ်နေ့ request ၁၀ သန်းကို စက္ကန့် ၁၀၀,၀၀၀ နဲ့ စားရင် QPS ၁၀၀ ဝန်းကျင်",
+      "QPS ၁ သန်း ဖြစ်ပြီး အကြီးစား စနစ် လိုမယ်"
+     ],
+     "question": "User ၁ သန်း ရှိတယ်၊ တစ်ယောက် တစ်နေ့ ၁၀ ကြိမ် request ပို့တယ်။ QPS ကြမ်းဖျင်း ဘယ်လောက်လဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: site က user တိုးလာပြီး နှေးလာတယ်။ ဘယ် building block တွေ ထည့်မလဲ၊ ဘယ်အစဉ်နဲ့လဲ?",
-      "guide": "Bottleneck ကို အရင် ရှာပုံ စဉ်းစားပါ — database လား၊ server လား၊ static file လား။ Cache၊ CDN၊ load balancer + server ထပ်ထည့်တာ၊ queue စတာတွေကို ပြဿနာအလိုက် ရွေးပုံနဲ့ trade-off တွေ စဉ်းစားပါ။ Over-engineering မလုပ်ဖို့ မှတ်ပါ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: ကိုယ့် VPN ကို user ၁၀၀,၀၀၀ အထိ scale လုပ်ရင် ဘာတွေ ပြောင်းရမလဲ?",
-      "guide": "Server အများကြီးနဲ့ load balancing၊ subscription service scale (cache၊ database replica)၊ monitoring/alerting၊ bandwidth ကုန်ကျစရိတ် စီမံပုံ စဉ်းစားပါ။ Bottleneck က ဘယ်မှာ ဖြစ်မလဲ၊ trade-off တွေ ဘာလဲ ပြောပါ။"
+     "answer": 2,
+     "explain": "Read များတဲ့ စနစ်မှာ cache က အထိရောက်ဆုံးပဲ — တူညီတဲ့ data ကို ထပ်ထပ် ဖတ်နေလို့ပဲ။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Index က write ကို နှေးစေနိုင်ပြီး read ပြဿနာ အဓိက မဟုတ်ဘူး။ Query နှေးတဲ့ case မှာ index အသုံးဝင်တယ်။",
+      "Queue က read ကို ပိုနှေးစေတယ်၊ user စောင့်ရမယ်။ Background job case မှာ queue အသုံးဝင်တယ်။",
+      "Cache က database load ကို လျှော့ပြီး အမြန်နှုန်း တက်စေတယ်။",
+      "CDN ဖြုတ်ရင် ပိုနှေးသွားမယ်။ CDN config မှားတဲ့ case မှာ ဖြုတ်ပြီး စမ်းတာ ရတယ်။"
+     ],
+     "options": [
+      "Write ကို မြန်အောင် database index တွေ အများကြီး ထည့်မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားပြီး အစီအစဉ် ချမယ်",
+      "Queue ထည့်ပြီး read request တွေကို တန်းစီထားမယ်",
+      "Cache ထည့်ပြီး ဖတ်များတဲ့ page တွေကို မြန်မြန် ပြန်ပေးမယ်",
+      "CDN ကို ဖြုတ်ပြီး origin server ကနေပဲ တိုက်ရိုက် ပေးမယ်"
+     ],
+     "question": "News site တစ်ခုမှာ read က write ထက် အဆ ၁၀၀ များတယ်။ Page တွေ နှေးနေတယ်။ ဘာက အသုံးအဝင်ဆုံးလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — Engineer တစ်ယောက်က scale မခန့်မှန်းဘဲ ကြီးမားတဲ့ distributed စနစ်ကို design လုပ်တယ်။ နောက်မှ တွက်ကြည့်တော့ request က တစ်စက္ကန့်ကို ၁၀ ခုပဲ ရှိတယ် — server တစ်လုံးတည်းနဲ့ လုံလောက်တယ်။ Over-engineering က ကုန်ကျစရိတ်နဲ့ ရှုပ်ထွေးမှု တိုးစေတယ်။ ခန့်မှန်းချက်က 'ဘယ်လောက် ကြီးတဲ့ စနစ် လိုလဲ' ကို ဆုံးဖြတ်ပေးတယ်။",
+   "theory": [
+    "**Scale estimation ဆိုတာ** ကြမ်းဖျင်း ခန့်မှန်း တွက်ချက်တာပဲ — အတိအကျ မလိုဘူး၊ အဆင့်အတန်း (order of magnitude) သိရင် ရတယ်။ ဥပမာ 'တစ်နေ့ကို request ဘယ်လောက် လာမလဲ' ကို ခန့်မှန်းနိုင်ရင် server ဘယ်နှစ်လုံး လိုလဲ၊ database ဘယ်လောက် ကြီးမလဲ ဆုံးဖြတ်နိုင်တယ်။ Interview မှာ ဒီတွက်ချက်ပုံကို အသံထွက် စဉ်းစားပြတာက အမှတ်ရတယ်။",
+    "**အခြေခံ နံပါတ်တွေ မှတ်ထားပါ** — တစ်နေ့မှာ စက္ကန့် ၈၆,၄၀၀ ရှိတယ်၊ ကြမ်းဖျင်း **၁၀၀,၀၀၀ စက္ကန့်** လို့ ယူပါ (တွက်ရလွယ်အောင်)။ ဥပမာ လူ ၁ သန်း က တစ်နေ့ကို ၁၀ ခါ သုံးရင် request ၁၀ သန်း/နေ့ = ၁၀,၀၀၀,၀၀၀ ÷ ၁၀၀,၀၀၀ = **တစ်စက္ကန့်ကို request ၁၀၀** (100 QPS)။ Peak အချိန်မှာ ၂-၃ ဆ ပိုနိုင်တယ် — ၃၀၀ QPS လောက် စီစဉ်ပါ။ ဒီလို ကြမ်းဖျင်း တွက်တာက design ဆုံးဖြတ်ချက်အတွက် လုံလောက်တယ်။",
+    "**Storage ခန့်မှန်းနည်း** — Data တစ်ခုရဲ့ အရွယ်အစား × အရေအတွက်။ ဥပမာ URL shortener မှာ link တစ်ခုကို 500 bytes လောက် သိမ်းရင်၊ တစ်နေ့ကို link ၁ သန်း ဆောက်ရင် တစ်နေ့ 500 MB၊ တစ်နှစ်ဆို ၁၈၀ GB လောက်။ ဒါက server တစ်ခုတည်းရဲ့ disk မှာ ဆန့်နိုင်တဲ့ ပမာဏပဲ — database အကြီးကြီး မလိုဘူးဆိုတာ သိရတယ်။ ပြောင်းပြန် video site ဆိုရင် storage က အများကြီး ကြီးမယ်။ ခန့်မှန်းချက်က design ကို မောင်းနှင်တယ်။",
+    "**Read/write အချိုး** — စနစ်အများစုက ဖတ်တာ (read) က ရေးတာ (write) ထက် များတယ်။ URL shortener မှာ link ဆောက်တာ (write) ထက် link နှိပ်တာ (read) က အဆ ၁၀၀ လောက် များတယ်။ Read များရင် cache က အရမ်းအသုံးဝင်တယ်။ Chat app မှာတော့ write လည်း များတယ်။ ဒီအချိုးကို မေးပြီး design မှာ ထည့်စဉ်းစားပါ။",
+    "**ခန့်မှန်းချက်ကို အသံထွက် ပြောပါ** — Interview မှာ တိတ်တိတ်တွက်နေရင် interviewer က စဉ်းစားပုံကို မမြင်ရဘူး။ 'လူ ၁ သန်း၊ တစ်ယောက် တစ်နေ့ ၁၀ ခါ ဆိုရင် တစ်စက္ကန့်ကို ၁၀၀ လောက်၊ peak မှာ ၃၀၀ လောက် စီစဉ်မယ်' လို့ ပြောပြပါ။ နံပါတ် အတိအကျ မှားရင်တောင် စဉ်းစားပုံ မှန်ရင် အမှတ်ရတယ်။"
+   ],
+   "title": "Module 2 — Scale Estimation: Back-of-the-Envelope Math"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-47-study.pdf",
-      "title": "Week 47 Study PDF — System Design Basics (complete theory)"
+     "cmd": "Task: explain why each block is needed",
+     "explain": "Task card — LB, cache, queue, DB, CDN တစ်ခုချင်းကို 'ဘာပြဿနာကို ဖြေရှင်းလဲ' ဆိုပြီး တစ်ကြောင်းစီ ရေးပါ။ Expected result: ငါးကြောင်း ရှင်းလင်းချက်။ Common failure: နာမည်ပဲ မှတ်ပြီး ဘာကြောင့်လိုလဲ မသိတာ။",
+     "parts": [
+      {
+       "label": "ဘာကြောင့် လိုလဲ ရှင်းပြပါ",
+       "text": "Task: explain why"
+      },
+      {
+       "label": "block တစ်ခုချင်း",
+       "text": "each block is needed"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 47 Notes (also readable in the Notes tab)"
+     "cmd": "Task: match blocks to a design problem",
+     "explain": "Task card — ပြဿနာတစ်ခုကို ယူပြီး (ဥပမာ ပုံတွေ နှေးနေတယ်) ဘယ် block က ဖြေရှင်းမလဲ ရွေးပါ (CDN)။ ပြဿနာ ၄-၅ ခုနဲ့ လေ့ကျင့်ပါ။ Expected result: မှန်တဲ့ block ရွေးနိုင်တယ်။ Common failure: ပြဿနာနဲ့ မကိုက်တဲ့ block ထည့်တာ။",
+     "parts": [
+      {
+       "label": "block တွေ ကိုက်ညီအောင် ရွေးပါ",
+       "text": "Task: match blocks"
+      },
+      {
+       "label": "design ပြဿနာနဲ့",
+       "text": "to a design problem"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: state one trade-off per block",
+     "explain": "Task card — Block တစ်ခုချင်းရဲ့ trade-off ကို ပြောပါ (ဥပမာ cache မြန်တယ် ဒါပေမယ့် data အဟောင်း ပေါ်နိုင်တယ်)။ Expected result: trade-off ငါးခု။ Common failure: ကောင်းတာပဲ ပြောပြီး ဆိုးတာ မပြောတာ — interviewer က trade-off ကို ကြားချင်တာ။",
+     "parts": [
+      {
+       "label": "trade-off တစ်ခု ပြောပါ",
+       "text": "Task: state one trade-off"
+      },
+      {
+       "label": "block တစ်ခုချင်းအတွက်",
+       "text": "per block"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-building-blocks",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Traffic ခွဲပေးဖို့ load balancer လိုတယ် — server တွေ ရှိပြီး မသုံးရတာ အဲဒါကြောင့်ပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Load balancer က server အားလုံးကို အလုပ်ခွဲပေးတယ်။",
+      "Cache က မြန်စေပေမယ့် traffic ခွဲမပေးဘူး။ Read များတဲ့ case မှာ cache အသုံးဝင်တယ်။",
+      "Queue က request ကို နှေးစေပြီး web page အတွက် မသင့်ဘူး။ Background task case မှာ queue အသုံးဝင်တယ်။",
+      "Database အသစ်က traffic ခွဲတာနဲ့ မဆိုင်ဘူး။ Data များလာတဲ့ case မှာ database ခွဲတာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Load balancer ထည့်ပြီး traffic ကို server တွေဆီ ခွဲပေးမယ်",
+      "Cache ထည့်ပြီး page တွေကို သိမ်းထားကာ မြန်အောင် လုပ်မယ်",
+      "Queue ထည့်ပြီး request တွေကို တန်းစီပြီး တစ်ခုချင်း လုပ်မယ်",
+      "Database အသစ် ထည့်ပြီး data ကို ခွဲသိမ်းမယ်"
+     ],
+     "question": "Web server ၃ လုံး ရှိတယ်၊ တစ်လုံးတည်းဆီ traffic အကုန် ရောက်ပြီး ကျန်နှစ်လုံး အားနေတယ်။ ဘာထည့်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "User စောင့်စရာ မလိုတဲ့ အလုပ်ကို queue ထဲ ထည့်ရတယ် — email က ဥပမာ အကောင်းဆုံးပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Cache က email ပို့တာကို မမြန်စေဘူး။ Read များတဲ့ case မှာ cache အသုံးဝင်တယ်။",
+      "Load balancer က email ကြာချိန်ကို မလျှော့ဘူး။ Server များတဲ့ case မှာ load balancer အသုံးဝင်တယ်။",
+      "CDN က static file အတွက်ပဲ၊ email အတွက် မဟုတ်ဘူး။ Image/file ပေးတဲ့ case မှာ CDN အသုံးဝင်တယ်။",
+      "Queue က signup ကို ချက်ချင်း ပြီးစေပြီး email က နောက်မှ သွားတယ်။"
+     ],
+     "options": [
+      "Cache ထည့်ပြီး email ကို သိမ်းထားကာ မြန်မြန် ပြန်ပေးမယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်ကာ ရလဒ်ကို စောင့်ကြည့်မယ်",
+      "Load balancer ထည့်ပြီး signup traffic ကို ခွဲပေးမယ်",
+      "CDN ထည့်ပြီး email ကို user အနီးကနေ ပို့မယ်",
+      "Email အလုပ်ကို queue ထဲ ထည့်ပြီး worker က နောက်မှ ပို့အောင် လုပ်မယ်"
+     ],
+     "question": "Email ပို့တဲ့ အလုပ်က ၅ စက္ကန့် ကြာပြီး user က signup လုပ်တိုင်း စောင့်နေရတယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "CDN က static content ကို user အနီးက ပေးလို့ ဝေးတဲ့ user တွေ မြန်လာတယ်။",
+     "id": "m3q3",
+     "optionExplains": [
+      "Queue က image ဖွင့်တာကို ပိုနှေးစေတယ်။ Background processing case မှာ queue အသုံးဝင်တယ်။",
+      "မပြောင်းတဲ့ image က CDN အတွက် အကိုက်ဆုံးပဲ။",
+      "Database ရွှေ့တာက image နှေးတာနဲ့ မဆိုင်ဘူး။ Data latency case မှာ database နေရာ စဉ်းစားရတယ်။",
+      "Server cache က အကွာအဝေး ပြဿနာကို မဖြေရှင်းဘူး။ Origin နှေးတဲ့ case မှာ server cache အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Queue သုံးပြီး image request တွေကို တန်းစီထားမယ်",
+      "CDN သုံးပြီး image တွေကို user အနီးဆုံး နေရာကနေ ပေးမယ်",
+      "Database ကို US ကနေ မြန်မာကို ရွှေ့ပြီး အနီးကပ် ထားမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်ပြီး မှတ်တမ်း ရေးထားမယ်",
+      "Cache ကို server မှာပဲ ထည့်ပြီး image ကို သိမ်းထားမယ်"
+     ],
+     "question": "မြန်မာက user တွေ US server က image တွေ ဖွင့်ရင် နှေးတယ်။ Image တွေက မပြောင်းဘူး။ ဘာသုံးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Site တစ်ခု viral ဖြစ်သွားပြီး user တွေ ရုတ်တရက် ၁၀ ဆ တိုးလာတယ်။ Server တစ်ခုတည်းက ပိတ်သွားပြီး site ကျသွားတယ်။ ပြန်ဆောက်တဲ့အခါ load balancer + server အများကြီး၊ cache၊ CDN ထည့်လိုက်တယ်။ နောက်တစ်ခါ viral ဖြစ်တော့ site က မကျတော့ဘူး။ Building block တစ်ခုချင်းက ပြဿနာတစ်ခုချင်းကို ဖြေရှင်းတာ — ဘာကြောင့် လိုလဲ သိမှ မှန်မှန် ထည့်နိုင်မယ်။",
+   "theory": [
+    "**Load balancer** — Request တွေကို server အများကြီးဆီ ခွဲဝေပေးတယ် (Week 46 မှာ ရှင်းပြခဲ့တယ်)။ ဘာကြောင့် လိုလဲ — server တစ်ခုတည်းက user များလာရင် ပိတ်သွားမယ်၊ ကျသွားရင် အကုန်ကျမယ်။ Load balancer က load ကို ခွဲပြီး ကျတဲ့ server ကို ရှောင်ပေးတယ်။ Stateless server (data ကို server ထဲမှာ မသိမ်းတဲ့ server) တွေနဲ့ တွဲသုံးရင် server ထပ်ထည့်ရုံနဲ့ scale လုပ်လို့ရတယ် (horizontal scaling)။",
+    "**Cache** — မကြာခဏ သုံးတဲ့ data ကို မြန်တဲ့နေရာမှာ (memory ထဲမှာ) သိမ်းထားတာ။ ဘာကြောင့် လိုလဲ — database ကို အကြိမ်တိုင်း မေးရင် နှေးပြီး database ပိတ်သွားနိုင်တယ်။ Cache က အဖြေကို memory ကနေ တန်းပေးတယ်။ Trade-off — data အဟောင်း ပေါ်နိုင်တယ် (database မှာ ပြောင်းသွားပေမယ့် cache မှာ အဟောင်း ကျန်နေတာ)။ ဘယ်လောက်ကြာ သိမ်းမလဲ (TTL) ကို ဆုံးဖြတ်ရတယ်။ Redis က အသုံးများတဲ့ cache tool ပဲ။",
+    "**Queue** — အလုပ်တွေကို တန်းစီထားပြီး နောက်ကွယ်မှာ ဖြည်းဖြည်း လုပ်ခိုင်းတာ။ ဘာကြောင့် လိုလဲ — တချို့အလုပ်က ချက်ချင်း ပြီးဖို့ မလိုဘူး (ဥပမာ email ပို့တာ၊ video process လုပ်တာ)။ User ကို 'လက်ခံပြီးပြီ' လို့ တန်းပြောပြီး အလုပ်ကို queue ထဲ ထည့်ထားရင် user က စောင့်စရာ မလိုဘူး၊ စနစ်ကလည်း load ကို ဖြည်းဖြည်း ခွဲလုပ်နိုင်တယ်။ Peak အချိန်မှာ request တွေ ရုတ်တရက် များလာရင် queue က ကြားခံ (buffer) အဖြစ် ကာကွယ်ပေးတယ်။",
+    "**Database** — Data ကို အမြဲတမ်း သိမ်းတဲ့နေရာ။ အမျိုးအစား နှစ်ခု — **SQL** (ဥပမာ PostgreSQL, MySQL — table ပုံစံ၊ ဆက်သွယ်မှု ရှင်းတယ်၊ consistency ကောင်းတယ်) နဲ့ **NoSQL** (ဥပမာ MongoDB, DynamoDB — ပုံစံ လွတ်လပ်တယ်၊ scale လုပ်ရလွယ်တယ်)။ ရွေးချယ်မှုက data ပုံစံနဲ့ scale လိုအပ်ချက်ပေါ် မူတည်တယ်။ Database က bottleneck ဖြစ်တတ်လို့ read replica (ဖတ်ဖို့ မိတ္တူ)၊ sharding (data ကို ခွဲသိမ်းတာ) စတဲ့ နည်းတွေ ရှိတယ် — ဒါပေမယ့် အရင် cache နဲ့ ဖြေရှင်းလို့ ရမရ စဉ်းစားပါ၊ ရိုးရှင်းတာ အရင်ပဲ။",
+    "**CDN (Content Delivery Network)** — Static file တွေ (ပုံ၊ video၊ CSS/JS) ကို user နဲ့ နီးတဲ့ server တွေမှာ မိတ္တူထားပေးတာ။ ဘာကြောင့် လိုလဲ — Myanmar user က US server ကနေ ပုံယူရင် နှေးတယ်။ CDN က နီးတဲ့နေရာကနေ ပေးလို့ မြန်တယ်၊ မူရင်း server load လည်း လျော့တယ်။ Cloudflare က CDN ပေးတဲ့ company တစ်ခုပဲ — William က Cloudflare သုံးနေပြီးသားမို့ ဒါက ရင်းနှီးပြီးသား ဖြစ်မယ်။"
+   ],
+   "title": "Module 3 — Building Blocks: LB, Cache, Queue, DB, CDN"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: design a URL shortener on paper",
+     "explain": "Task card — စာရွက်ပေါ်မှာ URL shortener ကို design လုပ်ပါ — requirement၊ scale ခန့်မှန်း၊ diagram၊ bottleneck။ Timer ၂၀ မိနစ် သတ်မှတ်ပါ။ Expected result: diagram နဲ့ မှတ်ချက်တွေ။ Common failure: requirement/scale ကျော်ပြီး diagram တန်းဆွဲတာ။",
+     "parts": [
+      {
+       "label": "URL shortener design လုပ်ပါ",
+       "text": "Task: design a URL shortener"
+      },
+      {
+       "label": "စာရွက်ပေါ်မှာ",
+       "text": "on paper"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: design a chat app on paper",
+     "explain": "Task card — Chat app ကို design လုပ်ပါ။ Real-time လိုအပ်ချက်နဲ့ WebSocket ကို ထည့်စဉ်းစားပါ။ Expected result: diagram နဲ့ မှတ်ချက်တွေ။ Common failure: URL shortener design ကို ကူးပြီး real-time ကို မေ့တာ။",
+     "parts": [
+      {
+       "label": "chat app design လုပ်ပါ",
+       "text": "Task: design a chat app"
+      },
+      {
+       "label": "စာရွက်ပေါ်မှာ",
+       "text": "on paper"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: plan scaling your own VPN",
+     "explain": "Task card — ကိုယ့် VPN ကို user ၁၀၀,၀၀၀ အထိ scale လုပ်ရင် ဘာတွေ လိုမလဲ ရေးပါ (server အများကြီး၊ load balancing၊ cache၊ monitoring၊ ကုန်ကျစရိတ်)။ Expected result: scale plan စာရင်း။ Common failure: server ထပ်ဝယ်ရုံနဲ့ ရတယ်လို့ ထင်တာ — subscription service နဲ့ monitoring ကိုပါ စဉ်းစားပါ။",
+     "parts": [
+      {
+       "label": "scale လုပ်ဖို့ စီစဉ်ပါ",
+       "text": "Task: plan scaling"
+      },
+      {
+       "label": "ကိုယ့် VPN ကို",
+       "text": "your own VPN"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: compare the two designs",
+     "explain": "Task card — URL shortener နဲ့ chat app design ကို နှိုင်းယှဉ်ပါ — read/write အချိုး၊ real-time လိုအပ်ချက်၊ အဓိက building block ကွာခြားချက်။ Expected result: ကွာခြားချက် စာရင်း။ Common failure: design နှစ်ခုကို တူတယ်လို့ ထင်တာ — requirement က design ကို ပြောင်းစေတယ်။",
+     "parts": [
+      {
+       "label": "နှိုင်းယှဉ်ပါ",
+       "text": "Task: compare"
+      },
+      {
+       "label": "design နှစ်ခုကို",
+       "text": "the two designs"
+      }
+     ]
+    }
+   ],
+   "id": "m4-example-designs",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "URL shortener ရဲ့ bottleneck က read ပဲ — cache က အဖြေပဲ။",
+     "id": "m4q1",
+     "optionExplains": [
+      "လူကြိုက်များတဲ့ link တွေ cache မှာရှိရင် database မထိဘူး။",
+      "Write က နည်းလို့ queue မလိုဘူး။ Write များတဲ့ case မှာ queue အသုံးဝင်တယ်။",
+      "Real-time push က link နှိပ်တာနဲ့ မဆိုင်ဘူး။ Chat app case မှာ real-time connection လိုတယ်။",
+      "File ထဲ သိမ်းရင် ရှာရခက်ပြီး scale မရဘူး။ အသေးစား prototype case မှာ file ရတယ်။"
+     ],
+     "options": [
+      "လူကြိုက်များတဲ့ short link တွေကို cache ထည့်ပြီး database load လျှော့မယ်",
+      "Write ကို မြန်အောင် queue ထည့်ပြီး link ဆောက်တာ တန်းစီမယ်",
+      "Chat လို real-time connection တွေ ထည့်ပြီး link ကို push လုပ်မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားပြီး အစီအစဉ် ချမယ်",
+      "Database ကို ဖြုတ်ပြီး link တွေကို file ထဲ သိမ်းမယ်"
+     ],
+     "question": "URL shortener design လုပ်နေတယ်။ Short link ကို နှိပ်တိုင်း database ကို ဖတ်ရပြီး read က write ထက် အများကြီး များတယ်။ ဘာထည့်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Chat ရဲ့ အဓိက စိန်ခေါ်မှုက real-time delivery နဲ့ connection ထိန်းတာပဲ။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Chat လည်း message သိမ်းဖို့ database လိုတယ်။ Ephemeral chat case မှာ database မလိုနိုင်ဘူး။",
+      "Requirement မတူလို့ design မတူဘူး။ Requirement တူတဲ့ case မှာ building block တူနိုင်တယ်။",
+      "Real-time လိုအပ်ချက်က design ကို လုံးဝ ပြောင်းစေတယ်။",
+      "ပြောင်းပြန် ဖြစ်နေတယ် — shortener က real-time မလိုဘူး။ Live update လိုတဲ့ shortener case မှာ real-time ထည့်နိုင်တယ်။"
+     ],
+     "options": [
+      "Chat က database မလိုဘဲ shortener က database လိုတယ်",
+      "နှစ်ခုလုံး အတူတူပဲ ဖြစ်ပြီး building block အတူတူ သုံးရတယ်",
+      "Chat က real-time message ပို့ရပြီး connection တွေ ထိန်းထားရတယ်၊ shortener က read များတာပဲ",
+      "Shortener က real-time လိုပြီး chat က cache ပဲ လိုတယ်"
+     ],
+     "question": "Chat app နဲ့ URL shortener design ကွာခြားချက် အဓိကက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Interview မှာ URL shortener design မေးတယ်။ Candidate တစ်ယောက်က တန်းပြီး database schema ဆွဲတယ်။ နောက်တစ်ယောက်က requirement မေး၊ scale တွက်၊ diagram ဆွဲ၊ cache trade-off ပြောတယ်။ ဒုတိယလူက စနစ်ကျတဲ့ စဉ်းစားပုံကို ပြလို့ အမှတ်ပိုရတယ်။ System design က အဖြေမဟုတ်ဘူး — စဉ်းစားပုံပဲ။",
+   "theory": [
+    "**URL shortener design** — Functional requirement: user က link အရှည် ပေးရင် link အတို ပြန်ရမယ်၊ link အတိုကို နှိပ်ရင် မူရင်းကို သွားရမယ်။ Scale ခန့်မှန်း: တစ်နေ့ link ၁ သန်း ဆောက် (write ~၁၀ QPS)၊ နှိပ်တာ အဆ ၁၀၀ (read ~၁,၀၀၀ QPS)။ High-level design: User → Load Balancer → App Server → Database (link အတို → link အရှည် သိမ်း)၊ read များလို့ Cache ထည့်။ Link အတို ဆောက်နည်း: နံပါတ်တစ်ခုကို base62 (a-z, A-Z, 0-9) နဲ့ ပြောင်းရင် တိုတဲ့ code ရတယ်။ Bottleneck: database read — cache နဲ့ ဖြေရှင်းတယ်။",
+    "**Chat app design** — Functional: user တွေ message ပို့/လက်ခံနိုင်ရမယ်၊ online ဖြစ်နေရင် ချက်ချင်း ရရမယ်၊ offline ဆိုရင် နောက်မှ ရရမယ်။ URL shortener နဲ့ ကွာတာက — chat က **real-time** ဖြစ်တယ်၊ server က user ဆီ message ကို တွန်းပို့ (push) ရတယ်။ ဒါကြောင့် WebSocket လို အမြဲဖွင့်ထားတဲ့ connection လိုတယ်။ Design: User ↔ Chat Server (WebSocket) → Queue → Database (message သိမ်း)၊ user offline ဆိုရင် push notification။ Scale ပြဿနာ: user တစ်ယောက်က ဘယ် chat server မှာ ချိတ်ထားလဲ သိဖို့ လိုတယ်။",
+    "**နှစ်ခုကို နှိုင်းယှဉ်ပါ** — URL shortener က read များတယ်၊ real-time မလိုဘူး၊ cache က အဓိက။ Chat app က real-time လိုတယ်၊ connection အများကြီး ထိန်းရတယ်၊ queue က အဓိက။ Design က requirement ပေါ် မူတည်ပြီး ကွာတယ် — ဒါကြောင့် requirement မေးတာ အရင်ဖြစ်ရတာ။ တူညီတဲ့ building block တွေကိုပဲ သုံးပေမယ့် စီပုံ ကွာတယ်။",
+    "**ကိုယ့် VPN ကို scale လုပ်ရင်** — အခု server အနည်းငယ်နဲ့ user ရာဂဏန်း ရှိတယ်။ User ၁၀၀,၀၀၀ ဖြစ်လာရင် ဘာတွေ လိုမလဲ စဉ်းစားပါ — နိုင်ငံအလိုက် server အများကြီး၊ load balancing (user ကို အားအနည်းဆုံး/အနီးဆုံး server ဆီ ပို့)၊ subscription service ကို scale လုပ်တာ (cache၊ database replica)၊ monitoring နဲ့ alerting (server ကျရင် သိဖို့)၊ bandwidth ကုန်ကျစရိတ် စီမံတာ။ ဒါက interview မှာ ပြောလို့ အကောင်းဆုံး story ပဲ — ကိုယ့်တကယ့် စနစ်ကို scale လုပ်တဲ့ စဉ်းစားပုံ။",
+    "**Design ကို တင်ပြနည်း** — အဆင့်အတိုင်း ပြောပါ: requirement → scale → diagram → deep dive → bottleneck/trade-off။ Diagram ဆွဲရင်း ပြောပါ။ Interviewer က ကြားဖြတ်မေးရင် အဲဒီအပိုင်းကို နက်နက် သွားပါ — အဲဒါက သူ စိတ်ဝင်စားတဲ့နေရာပဲ။ အချိန်ကို စီမံပါ — requirement မှာတင် အချိန်အကုန် မကုန်ပါနဲ့။"
+   ],
+   "title": "Module 4 — Example Designs: URL Shortener and Chat App"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: pick a design problem and set a timer",
+     "explain": "Task card — Design ပြဿနာတစ်ခု ရွေးပါ (လူ ၁ သန်း site ဒါမှမဟုတ် VPN scale)။ Timer ၃၀ မိနစ် သတ်မှတ်ပါ။ Expected result: ပြဿနာနဲ့ timer အသင့်။ Common failure: timer မရှိဘဲ လုပ်ပြီး အချိန်စီမံပုံ မလေ့ကျင့်မိတာ။",
+     "parts": [
+      {
+       "label": "design ပြဿနာ ရွေးပါ",
+       "text": "Task: pick a design problem"
+      },
+      {
+       "label": "timer သတ်မှတ်ပါ",
+       "text": "set a timer"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: write requirements and scale estimates",
+     "explain": "Task card — Requirement တွေနဲ့ scale ခန့်မှန်းချက် (QPS၊ storage) ကို ရေးပါ။ Expected result: နံပါတ်တွေ ပါတဲ့ မှတ်ချက်။ Common failure: နံပါတ် မပါဘဲ 'user များတယ်' လို့ပဲ ပြောတာ။",
+     "parts": [
+      {
+       "label": "requirement ရေးပါ",
+       "text": "Task: write requirements"
+      },
+      {
+       "label": "scale ခန့်မှန်းချက်ပါ",
+       "text": "scale estimates"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: draw the diagram with building blocks",
+     "explain": "Task card — LB, cache, queue, DB, CDN ထဲက လိုတာတွေနဲ့ diagram ဆွဲပါ။ တစ်ခုချင်း ဘာကြောင့် ထည့်လဲ မှတ်ပါ။ Expected result: ရှင်းတဲ့ diagram။ Common failure: မလိုတဲ့ block တွေ အကုန်ထည့်တာ — requirement နဲ့ ကိုက်တာပဲ ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "diagram ဆွဲပါ",
+       "text": "Task: draw the diagram"
+      },
+      {
+       "label": "building block တွေနဲ့",
+       "text": "with building blocks"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: present out loud and record it",
+     "explain": "Task card — Design ကို အသံထွက် တင်ပြပြီး record လုပ်ပါ။ Requirement → scale → diagram → bottleneck → trade-off အစဉ်အတိုင်း။ Expected result: record နဲ့ တင်ပြချက်။ Common failure: စိတ်ထဲမှာပဲ လုပ်တာ — အသံထွက် တင်ပြမှ interview နဲ့ တူတယ်။",
+     "parts": [
+      {
+       "label": "အသံထွက် တင်ပြပါ",
+       "text": "Task: present out loud"
+      },
+      {
+       "label": "record လုပ်ပါ",
+       "text": "record it"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 47 system design\" && git push",
+     "explain": "Design document နဲ့ diagram ကို commit + push လုပ်တယ်။ Expected output: push အောင်မြင်တဲ့ စာကြောင်းတွေ။ Common failure: push မလုပ်ဘဲ local မှာပဲ ထားတာ။",
+     "parts": [
+      {
+       "label": "stage လုပ်",
+       "text": "git add ."
+      },
+      {
+       "label": "commit လုပ်",
+       "text": "git commit -m \"...\""
+      },
+      {
+       "label": "GitHub ကို တင်",
+       "text": "git push"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Design တင်ပြတဲ့ အစဉ်က requirement က စပြီး trade-off နဲ့ ပိတ်ရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Requirement မသိဘဲ design စရင် လမ်းလွဲမယ်။ Requirement ရှင်းပြီးသား case မှာ design က စလို့ရတယ်။",
+      "အစဉ်မှန်မှ interviewer က စဉ်းစားပုံကို လိုက်နိုင်တယ်။",
+      "Deep dive ကို အရင် လုပ်ရင် အခြေခံ မရှိဘူး။ အပိုင်းတစ်ခုပဲ မေးတဲ့ case မှာ deep dive က စရတယ်။",
+      "Tool စာရင်းက စဉ်းစားပုံ မပြဘူး။ Tool ရွေးချယ်မှု မေးတဲ့ case မှာ tool က စပြောရတယ်။"
+     ],
+     "options": [
+      "High-level design → code → requirements → scale estimation",
+      "Requirements → scale estimation → high-level design → deep dive → bottleneck/trade-off",
+      "Deep dive → bottleneck → requirements → high-level design",
+      "Building block စာရင်း → tool နာမည်တွေ → ပြီးမှ requirements"
+     ],
+     "question": "System design ကို present လုပ်မယ်။ အချိန် ၃၀ မိနစ် ရတယ်။ အစဉ် ဘယ်လို ထားမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Building block က လိုမှ ထည့်ရတယ် — တစ်ခုချင်းစီ အကြောင်းရင်း ရှိရမယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "များများ ထည့်ရင် complexity တက်ပြီး ပျက်နိုင်ခြေ များတယ်။ Scale ကြီးတဲ့ case မှာ block များများ လိုနိုင်တယ်။",
+      "Technology ကို အရင် ရွေးတာက ပြဿနာနဲ့ မကိုက်နိုင်ဘူး။ သင်ယူဖို့ စမ်းတဲ့ case မှာ technology အသစ် စမ်းတာ ရတယ်။",
+      "Scale ကြီးလာရင် server တစ်လုံး မလုံလောက်ဘူး။ အသေးစား စနစ် case မှာ server တစ်လုံး အကောင်းဆုံးပဲ။",
+      "အကြောင်းရင်း ရှင်းပြနိုင်တာက design ရင့်ကျက်မှု ပြတယ်။"
+     ],
+     "options": [
+      "Building block များများ ထည့်လေ design ကောင်းလေပဲ",
+      "အသစ်ဆုံး technology တွေကို အရင် ထည့်ပြီး နောက်မှ အကြောင်းရှာမယ်",
+      "Building block လုံးဝ မထည့်ဘဲ server တစ်လုံးတည်းနဲ့ အမြဲ လုပ်မယ်",
+      "လိုအပ်ချက်ရှိမှ ထည့်ပြီး တစ်ခုချင်းစီရဲ့ အကြောင်းရင်းကို ရှင်းပြနိုင်ရမယ်"
+     ],
+     "question": "Design မှာ building block တွေ ထည့်နေတယ်။ Cache, queue, CDN အားလုံး ထည့်ချင်နေတယ်။ စည်းကမ်း ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — System design ကို လေ့ကျင့်ထားတဲ့လူက interview မှာ အဆင့်အတိုင်း စနစ်ကျစွာ တင်ပြနိုင်တယ်။ မလေ့ကျင့်ထားတဲ့လူက diagram ကနေ တန်းစပြီး လမ်းကြောင်း ပျောက်သွားတယ်။ လေ့ကျင့်ခန်း တစ်ခါကတောင် ကွာခြားချက် အများကြီး ရှိတယ်။",
+   "theory": [
+    "ဒီ lab မှာ **system design တစ်ခုကို diagram နဲ့ ရှင်းပြ** ရမယ် — roadmap lab အတိုင်းပဲ။ 'လူ ၁ သန်း သုံးတဲ့ site' ဒါမှမဟုတ် ကိုယ့် VPN scale plan ကို ရွေးပါ။ Timer ၃၀ မိနစ် သတ်မှတ်ပြီး အဆင့်အတိုင်း လုပ်ပါ — requirement၊ scale၊ diagram၊ bottleneck၊ trade-off။ ပြီးရင် အသံထွက် တင်ပြပြီး record လုပ်ပါ။",
+    "**Prerequisite တွေ** — စာရွက်/whiteboard ဒါမှမဟုတ် ကိုယ့် computer မှာ diagram tool (Mermaid/draw.io)၊ timer၊ record လုပ်ဖို့ phone/computer။ ပိုက်ဆံကုန်စရာ မရှိဘူး။ Week 45 diagram skill နဲ့ Week 46 ရှင်းပြတဲ့ skill ကို ပေါင်းသုံးရမယ်။",
+    "**Lab အစဉ်** — (၁) Requirement မေးခွန်းတွေကို ကိုယ့်ကိုယ်ကို မေးပြီး အဖြေတွေ သတ်မှတ်ပါ (၅ မိနစ်)။ (၂) Scale ခန့်မှန်းပါ — QPS၊ storage (၅ မိနစ်)။ (၃) Diagram ဆွဲပါ (၁၀ မိနစ်)။ (၄) Bottleneck နဲ့ trade-off တွေ မှတ်ပါ (၅ မိနစ်)။ (၅) အသံထွက် တင်ပြပြီး record လုပ်ပါ (၅ မိနစ်)။",
+    "**ကိုယ့်ကိုယ်ကို အကဲဖြတ်ပါ** — Record ကို ပြန်နားထောင်ပြီး စစ်ပါ — requirement ကနေ စခဲ့လား၊ scale နံပါတ် ပါလား၊ diagram က ရှင်းလား၊ bottleneck/trade-off ပြောခဲ့လား။ အားနည်းတဲ့ အပိုင်းကို မှတ်ပြီး နောက်တစ်ခါ ပြန်လေ့ကျင့်ပါ။",
+    "**ခရီးရဲ့ အဆုံးသတ် မှတ်တမ်း** — Design document နဲ့ diagram ကို notes repo ထဲ commit လုပ်ပါ။ ဒါက Week 1 ကနေ စခဲ့တဲ့ ခရီးရဲ့ အဆုံးပိုင်း မှတ်တမ်းပဲ — portfolio မှာ ထည့်လို့ရတယ်။ နောက်အဆင့်က အလုပ်လျှောက်တာနဲ့ ဆက်သင်ယူတာပဲ။"
+   ],
+   "title": "Module 5 — Guided Lab: Present a System Design"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-47-study.pdf",
+   "title": "Week 47 Study PDF — System Design Basics (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 47 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "git add .",
+   "hint": "git add + dot",
+   "id": "tp1",
+   "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command"
+  },
+  {
+   "expected": "git commit -m",
+   "hint": "git commit -m + message",
+   "id": "tp2",
+   "prompt": "Commit လုပ်တဲ့ command ပုံစံ (message နဲ့)"
+  },
+  {
+   "expected": "git push",
+   "hint": "git push",
+   "id": "tp3",
+   "prompt": "GitHub ကို push လုပ်တဲ့ command"
+  },
+  {
+   "expected": "ss -tlnp",
+   "hint": "ss + t l n p",
+   "id": "tp4",
+   "prompt": "နားထောင်နေတဲ့ TCP port ပြတဲ့ command"
+  },
+  {
+   "expected": "uptime",
+   "hint": "uptime",
+   "id": "tp5",
+   "prompt": "Load average ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "df -h",
+   "hint": "df + human-readable",
+   "id": "tp6",
+   "prompt": "Disk ပြည့်မပြည့် စစ်တဲ့ command"
+  },
+  {
+   "expected": "curl -I https://example.com",
+   "hint": "curl -I + URL",
+   "id": "tp7",
+   "prompt": "Website header စစ်တဲ့ command (site: example.com)"
+  }
+ ],
+ "title": "System Design Basics",
+ "week": 47
 }

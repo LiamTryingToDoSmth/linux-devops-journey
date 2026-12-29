@@ -1,570 +1,643 @@
 {
-  "week": 52,
-  "title": "Final Capstone — Build End to End",
-  "intro": "ဒီအပတ်က final capstone — တစ်နှစ်လုံး သင်ထားတာ အကုန် ပေါင်းပြီး စနစ်တစ်ခု အစကနေ အဆုံး ဆောက်မယ်။ Cloud network + Kubernetes + CI/CD + monitoring + backup အပြည့်။ အပတ်ကုန်ရင် ကိုယ်တိုင် design ဆွဲ၊ ဆောက်၊ server တစ်လုံး ပိတ်စမ်းပြီး HA ကို သက်သေပြ၊ demo ပြနိုင်ရမယ်။ ⚠️ Cost warning — cloud resource တွေက ပိုက်ဆံ ကုန်တယ်။ မစခင် budget alert ထားပါ၊ free-tier/lab အရွယ်အစားပဲ သုံးပါ၊ ပြီးရင် terraform destroy နဲ့ အကုန် ဖျက်ပါ။ ပိုက်ဆံ မသုံးချင်ရင် local kind cluster + Docker Compose နဲ့ အတူတူ လုပ်လို့ရတယ် — သင်ယူမှုက အတူတူပဲ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "design-done",
+   "label": "Design doc (diagram, SPOF, cost) ရေးပြီးပြီ"
+  },
+  {
+   "id": "budget-alert",
+   "label": "Budget alert ထားပြီးပြီ (ဒါမှမဟုတ် local kind ရွေးထားပြီ)"
+  },
+  {
+   "id": "infra-built",
+   "label": "Terraform/local နဲ့ network + cluster ဆောက်ပြီးပြီ"
+  },
+  {
+   "id": "app-deployed",
+   "label": "App ကို container + K8s နဲ့ deploy လုပ်ပြီးပြီ (probe, limit ပါပြီး)"
+  },
+  {
+   "id": "cicd-working",
+   "label": "CI/CD pipeline အလုပ်လုပ်နေပြီ (push → test → deploy)"
+  },
+  {
+   "id": "monitoring-live",
+   "label": "Dashboard + alert စမ်းပြီးပြီ"
+  },
+  {
+   "id": "failure-tested",
+   "label": "Pod သတ် / node ပိတ် / load စမ်းပြီး HA သက်သေပြပြီးပြီ"
+  },
+  {
+   "id": "demo-teardown",
+   "label": "Demo ပြပြီး teardown (destroy) လုပ်ပြီး billing စစ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: capstone demo မှာ server တစ်လုံး တမင် ပိတ်ပြခိုင်းတယ်။ ဘာဖြစ်သင့်ပြီး ဘာကြောင့်လဲ။",
+   "guide": "HA design ကို ရှင်းပြပါ — app replica အများကြီး AZ/node အများကြီးမှာ ခွဲထားတာ, load balancer health check က ပျက်တဲ့နေရာကို traffic မပို့တာ, Kubernetes က pod တွေကို တခြား node မှာ ပြန်ဆောက်တာ။ User က error မမြင်ရသင့်ဘူး (ခဏ latency တက်နိုင်တယ်)။ DB က managed Multi-AZ ဖြစ်လို့ data မပျောက်တာ, SPOF ကျန်သေးရင် ဘယ်နေရာလဲ ဆိုတာပါ ရိုးသားစွာ ပြောပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: capstone ကို ဆောက်ပြီး တစ်လ ကြာတော့ cloud bill အကြီးကြီး ရောက်လာတယ်။ ဘာဖြစ်ခဲ့ပြီး နောက်မဖြစ်အောင် ဘယ်လို လုပ်မလဲ။",
+   "guide": "ဖျက်ဖို့ မေ့တဲ့ resource (NAT gateway, load balancer, disk, snapshot) ကို စဉ်းစားပါ။ Budget alert မထားခဲ့တာ, Terraform destroy မလုပ်ခဲ့တာ, console မစစ်ခဲ့တာ ဖြစ်နိုင်တယ်။ နောက်အတွက် — budget alert အရင်ထား, IaC နဲ့ ဆောက်/ဖျက်, teardown checklist, billing ပုံမှန် စစ် ဆိုတာတွေ ပါပါစေ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: demo နေ့မှာ live deploy က ပျက်သွားတယ်။ ဘာလုပ်မလဲ။",
+   "guide": "ထိတ်မလန့်ရ — rollback လုပ်ပြီး အရင် version က ဆက် run နေတာ ပြပါ, ဒါကိုက ကောင်းတဲ့ demo ဖြစ်တယ် (failure handling ပြတာ)။ Log/dashboard ကနေ အကြောင်း ရှာပြပါ။ Screenshot/video backup ရှိရင် သုံးပါ။ ပြဿနာကို ရိုးသားစွာ ရှင်းပြပြီး သင်ခန်းစာကို ပြောပါ — interviewer က ပြဿနာ ကိုင်တွယ်ပုံကို ကြည့်နေတာ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်က final capstone — တစ်နှစ်လုံး သင်ထားတာ အကုန် ပေါင်းပြီး စနစ်တစ်ခု အစကနေ အဆုံး ဆောက်မယ်။ Cloud network + Kubernetes + CI/CD + monitoring + backup အပြည့်။ အပတ်ကုန်ရင် ကိုယ်တိုင် design ဆွဲ၊ ဆောက်၊ server တစ်လုံး ပိတ်စမ်းပြီး HA ကို သက်သေပြ၊ demo ပြနိုင်ရမယ်။ ⚠️ Cost warning — cloud resource တွေက ပိုက်ဆံ ကုန်တယ်။ မစခင် budget alert ထားပါ၊ free-tier/lab အရွယ်အစားပဲ သုံးပါ၊ ပြီးရင် terraform destroy နဲ့ အကုန် ဖျက်ပါ။ ပိုက်ဆံ မသုံးချင်ရင် local kind cluster + Docker Compose နဲ့ အတူတူ လုပ်လို့ရတယ် — သင်ယူမှုက အတူတူပဲ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-design",
-      "title": "Module 1 — Design: Architecture, Diagram and Cost Estimate",
-      "theory": [
-        "**Capstone က ဆောက်တာထက် design က အရင်။** ဘာဆောက်မလဲ အရင် ဆုံးဖြတ်ပါ — ရိုးရှင်းတဲ့ web app တစ်ခု (ဥပမာ notes app / status page) ကို production ပုံစံနဲ့ ဆောက်တာ အကောင်းဆုံးပဲ။ App က ရိုးရှင်းလေ infrastructure ကို အာရုံစိုက်လို့ ရလေပဲ။ Requirement ရေးပါ — user က ဘာလုပ်နိုင်ရမလဲ, data က ဘာလဲ, တစ်နေ့ user ဘယ်နှစ်ယောက် ခန့်မှန်းလဲ။ ဒီ requirement က design ဆုံးဖြတ်ချက်တွေကို ချပေးတယ်။",
-        "**Architecture ပုံစံ** — ဒီ course မှာ သင်ထားတာတွေ ပေါင်းထားတဲ့ ပုံစံ: Cloudflare (DNS + HTTPS + DDoS ကာကွယ်) → Load Balancer → Kubernetes cluster (app pod အများကြီး, AZ နှစ်ခုမှာ ခွဲ) → Database (managed, private subnet) + Redis cache + Queue/worker (background အလုပ်) → Monitoring (Prometheus/Grafana + alert) + Backup (DB snapshot + offsite)။ ဒါက 3-tier (Week 24) + K8s + queue + observability ပေါင်းထားတာပဲ။ အပိုင်းတိုင်းအတွက် \"ဘာကြောင့် ဒါကို ထည့်တာလဲ\" လို့ ဖြေနိုင်ရမယ် — အကြောင်း မရှိရင် မထည့်ရ (complexity က ရန်သူ — Week 49/50 က သင်ခန်းစာ)။",
-        "**Diagram ဆွဲပါ** — box နဲ့ မြှားတွေနဲ့ စနစ်တစ်ခုလုံး ဆွဲပါ: user ကနေ request က ဘယ်လမ်းသွားလဲ, data က ဘယ်မှာ သိမ်းလဲ, ဘယ်နေရာက SPOF (single point of failure) လဲ။ Diagram ကို README ထဲ ထည့်ပါ — interview/demo မှာ ဒါကို ပြပြီး ရှင်းပြရမယ်။ Diagram ဆွဲရင်း SPOF တွေ့ရင် design မှာ ပြင်ပါ (ဥပမာ DB တစ်လုံးတည်းဆိုရင် managed Multi-AZ သုံး, app pod တစ်ခုတည်းဆိုရင် replica တိုး)။",
-        "**Cost တွက်ပါ — မဆောက်ခင်။** Resource တိုင်းရဲ့ တစ်နာရီ/တစ်လ ကုန်ကျစရိတ်ကို စာရင်းချပါ: cluster node, load balancer, database, storage, data transfer။ Lab အရွယ်အစားနဲ့ တစ်ပတ် run ရင် ဘယ်လောက် ကုန်မလဲ တွက်ပါ။ **Budget alert ကို ပထမဆုံး ထားပါ** (ဥပမာ $10 ကျော်ရင် email ပို့)။ Free tier ရှိရင် သုံးပါ။ ပိုက်ဆံ လုံးဝ မသုံးချင်ရင် **local alternative** — kind/minikube cluster ကိုယ့် computer/lab server မှာ + Docker Compose DB/Redis နဲ့ architecture အတူတူ ဆောက်လို့ရတယ်။ Cloud အပိုင်းကို diagram နဲ့ ရှင်းပြပြီး local မှာ သက်သေပြတာ လက်ခံနိုင်တဲ့ capstone ပဲ။",
-        "**ဆောက်မယ့် အစဉ် စီစဉ်ပါ** — (၁) Terraform နဲ့ network + cluster (ဒါမှမဟုတ် local kind)။ (၂) App ကို container ဆောက်ပြီး registry တင်။ (၃) Kubernetes manifest / Helm နဲ့ deploy။ (၄) CI/CD pipeline ချိတ် (push → test → build → deploy)။ (၅) Monitoring + alert။ (၆) Backup + restore စမ်း။ (၇) Failure စမ်းသပ်မှု (pod သတ်, node ပိတ်, load စမ်း)။ (၈) Demo + teardown (destroy)။ တစ်ဆင့်ချင်း စစ်ပြီးမှ နောက်တစ်ဆင့် သွားပါ — အကုန် တစ်ပြိုင်တည်း ဆောက်ပြီး ဘယ်နေရာ ပျက်လဲ မသိတာ အဖြစ်အများဆုံး အမှားပဲ။"
-      ],
-      "realLife": "Capstone demo မှာ interviewer က \"ဒီ diagram မှာ SPOF ဘယ်နေရာလဲ\" လို့ မေးတယ်။ Design အဆင့်မှာ SPOF ကို ကိုယ်တိုင် ရှာပြီး ပြင်ထားတဲ့သူက တန်းဖြေနိုင်တယ်။ ဆောက်ပြီးမှ စဉ်းစားတဲ့သူက တုံ့ဆိုင်းသွားတယ်။ Design က demo ရဲ့ တစ်ဝက်ပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: Write the capstone design doc (requirements, diagram, SPOF list, cost estimate)",
-          "explain": "ကိုယ့် computer မှာ design doc ရေးပါ — app က ဘာလဲ, architecture diagram (box + မြှား), အပိုင်းတိုင်းရဲ့ အကြောင်း, SPOF စာရင်းနဲ့ ကာကွယ်နည်း, cost ခန့်မှန်း။ Expected result: တစ်မျက်နှာ doc, demo မှာ ဒါကို ပြပြီး ရှင်းပြနိုင်ရမယ်။ Common failure: diagram မဆွဲဘဲ တန်းဆောက်တာ — SPOF ကို နောက်မှ တွေ့ရင် ပြန်ပြင်ရတာ ကြာတယ်။",
-          "parts": [
-            {
-              "text": "design doc",
-              "label": "requirement + diagram + SPOF + cost"
-            },
-            {
-              "text": "SPOF list",
-              "label": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: Set a cloud budget alert BEFORE creating any resource",
-          "explain": "Cloud console မှာ budget alert ထားပါ (ဥပမာ $10 — ကိုယ် ခံနိုင်တဲ့ ပမာဏ)။ AWS ဆိုရင် Billing → Budgets, တခြား cloud လည်း ဆင်တူပဲ။ Expected result: ကုန်ကျစရိတ် ကျော်ရင် email ရမယ်။ Common failure: ဆောက်ပြီးမှ alert ထားတာ — အဲဒီအချိန်မှာ bill က တက်ပြီးသား ဖြစ်နိုင်တယ်။ Local kind ပဲ သုံးမယ်ဆိုရင် ဒီအဆင့် ကျော်လို့ရတယ်။",
-          "parts": [
-            {
-              "text": "budget alert",
-              "label": "ကုန်ကျစရိတ် ကျော်ရင် အသိပေး"
-            },
-            {
-              "text": "before creating",
-              "label": "မဆောက်ခင် အရင် ထား"
-            }
-          ]
-        },
-        {
-          "cmd": "kind create cluster --name capstone",
-          "explain": "Local alternative — kind (Kubernetes in Docker) cluster ကို ကိုယ့် computer/lab server မှာ ဆောက်တယ်။ Prerequisite: Docker တင်ထားပြီး kind တင်ထားရမယ် (kind.sigs.k8s.io ကနေ binary download လုပ်ပြီး PATH ထဲ ထည့်ပါ — ကိုယ့် OS အလိုက် နည်းလမ်းကို site မှာ ကြည့်ပါ)။ Expected output: cluster ဆောက်ပြီးတဲ့ စာကြောင်းတွေ, `kubectl cluster-info` နဲ့ စစ်လို့ရတယ်။ Common failure: Docker မရှိရင် kind အလုပ်မလုပ်ဘူး — Docker အရင် တင်ပါ။ Cloud cluster သုံးမယ်ဆိုရင် ဒီအစား Terraform နဲ့ ဆောက်ပါ (Module 2)။",
-          "parts": [
-            {
-              "text": "kind create cluster",
-              "label": "local K8s cluster ဆောက် (အခမဲ့)"
-            },
-            {
-              "text": "--name capstone",
-              "label": "cluster နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl get nodes",
-          "explain": "Cluster node တွေ ပြတယ်။ Expected output: node စာရင်း STATUS `Ready`။ Common failure: `connection refused` ဆိုရင် cluster မတက်သေးဘူး ဒါမှမဟုတ် kubeconfig မှားနေတာ — `kind get clusters` နဲ့ စစ်ပါ။ Cloud cluster ဆိုရင်လည်း command က အတူတူပဲ။",
-          "parts": [
-            {
-              "text": "kubectl get nodes",
-              "label": "node တွေ Ready ဖြစ်လား စစ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Capstone မှာ ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "Server ဝယ်",
-            "Design — requirement, diagram, SPOF, cost တွက်",
-            "Code ရေး",
-            "Demo လုပ်"
-          ],
-          "answer": 1,
-          "explain": "Design က demo ရဲ့ တစ်ဝက် — SPOF ကို ဆောက်မတိုင်ခင် ရှာပါ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Cloud resource မဆောက်ခင် အရင် လုပ်ရမှာက?",
-          "options": [
-            "Budget alert ထား",
-            "အကုန် ဆောက်",
-            "Password မျှဝေ",
-            "Production နဲ့ ရော"
-          ],
-          "answer": 0,
-          "explain": "မေ့ထားတဲ့ resource က လတိုင်း ပိုက်ဆံ စားတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "ပိုက်ဆံ မသုံးဘဲ capstone လုပ်လို့ရလား?",
-          "options": [
-            "မရဘူး",
-            "ရတယ် — local kind cluster + Docker Compose နဲ့ architecture အတူတူ ဆောက်လို့ရတယ်",
-            "Cloud မရှိရင် မရ",
-            "Demo မရ"
-          ],
-          "answer": 1,
-          "explain": "သင်ယူမှုက အတူတူပဲ — cost က ရွေးချယ်မှုပဲ။"
-        }
-      ]
+     "cmd": "Task: Write the capstone design doc (requirements, diagram, SPOF list, cost estimate)",
+     "explain": "ကိုယ့် computer မှာ design doc ရေးပါ — app က ဘာလဲ, architecture diagram (box + မြှား), အပိုင်းတိုင်းရဲ့ အကြောင်း, SPOF စာရင်းနဲ့ ကာကွယ်နည်း, cost ခန့်မှန်း။ Expected result: တစ်မျက်နှာ doc, demo မှာ ဒါကို ပြပြီး ရှင်းပြနိုင်ရမယ်။ Common failure: diagram မဆွဲဘဲ တန်းဆောက်တာ — SPOF ကို နောက်မှ တွေ့ရင် ပြန်ပြင်ရတာ ကြာတယ်။",
+     "parts": [
+      {
+       "label": "requirement + diagram + SPOF + cost",
+       "text": "design doc"
+      },
+      {
+       "label": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာ",
+       "text": "SPOF list"
+      }
+     ]
     },
     {
-      "id": "m2-build-foundation",
-      "title": "Module 2 — Build the Foundation: Terraform and the Network",
-      "theory": [
-        "**Infrastructure ကို code နဲ့ ဆောက်ပါ (Week 25–26)။** Terraform file တွေမှာ network (VPC, subnet public/private, route), cluster, database ကို ကြေညာထားပါ။ `terraform plan` နဲ့ ဘာဖြစ်မလဲ ကြိုကြည့်ပြီး `terraform apply` နဲ့ ဆောက်ပါ။ ဒီလိုဆောက်ထားရင် capstone ပြီးရင် `terraform destroy` နဲ့ သန့်သန့် ဖျက်လို့ရတယ် — cost ကာကွယ်မှုလည်း ဖြစ်တယ်, ပြန်ဆောက်ချင်ရင်လည်း အတူတူ ပြန်ရတယ်။ လက်နဲ့ console မှာ နှိပ်ဆောက်ရင် ဘာတွေ ဆောက်ထားမှန်း မေ့ပြီး ဖျက်ဖို့ ကျန်ခဲ့တတ်တယ်။",
-        "**Network design ကို Week 22 အတိုင်း** — public subnet မှာ load balancer ပဲ, app/database က private subnet မှာ။ Security group တွေကို least privilege နဲ့ (Week 51) — DB က app ကပဲ လက်ခံ, SSH က ကိုယ့် IP ကပဲ (ဒါမှမဟုတ် bastion ကနေ)။ Local kind ဆိုရင် network အပိုင်းက ရိုးရှင်းသွားပေမယ့် concept ကို design doc မှာ ရှင်းပြပါ — cloud မှာ ဘယ်လို ဖြစ်မလဲ ဆိုတာ။",
-        "**State ကို လုံခြုံအောင် ထားပါ** — Terraform state file ထဲမှာ resource အချက်အလက် (တခါတလေ secret) ပါတတ်တယ်။ Git ထဲ မတင်ရ (.gitignore ထဲ ထည့်ပါ), remote state (S3 + lock) သုံးရင် ပိုကောင်းတယ် (Week 26)။ Capstone အသေးအတွက်တော့ local state နဲ့ ရပေမယ့် .gitignore ကို မမေ့ရ။",
-        "**တစ်ဆင့်ချင်း စစ်ပါ** — network ဆောက်ပြီးရင် subnet/route မှန်လား စစ်, cluster တက်လာရင် `kubectl get nodes` နဲ့ စစ်, DB ဆောက်ပြီးရင် app က ချိတ်လို့ရလား စမ်း။ အကုန် ဆောက်ပြီးမှ စစ်ရင် ဘယ်အဆင့်မှာ ပျက်လဲ ရှာရခက်တယ်။ Terraform output တွေကို မှတ်ထားပါ (cluster endpoint, DB address) — နောက်အဆင့်တွေမှာ လိုမယ်။",
-        "**Cost ကို ဆောက်နေတုန်း စောင့်ကြည့်ပါ** — billing dashboard ကို နေ့တိုင်း ကြည့်ပါ, budget alert က အလုပ်လုပ်လား စစ်ပါ။ မလိုတဲ့ resource (ကြီးတဲ့ node, NAT gateway လို ဈေးကြီးတာ) ကို သတိထားပါ — NAT gateway က တစ်နာရီကို ကုန်ကျစရိတ် ရှိပြီး lab မှာ မေ့ထားတတ်တဲ့ အရာပဲ။ Local kind ဆိုရင် ဒီစိုးရိမ်မှု မရှိဘူး။"
-      ],
-      "realLife": "Capstone ဆောက်ပြီး နှစ်ပတ် ကြာတော့ bill မှာ $80 တွေ့တယ် — NAT gateway နဲ့ load balancer ကို ဖျက်ဖို့ မေ့သွားတာ။ Terraform နဲ့ ဆောက်ထားပြီး destroy လုပ်ခဲ့ရင် ဒါမျိုး မဖြစ်ဘူး။ IaC က cost ကာကွယ်မှုလည်း ဖြစ်တယ်။",
-      "commands": [
-        {
-          "cmd": "terraform init && terraform plan",
-          "explain": "Terraform ကို စပြီး ဘာတွေ ဆောက်မလဲ ကြိုကြည့်တယ် (ကိုယ့် computer က capstone folder ထဲမှာ — Terraform တင်ထားရမယ်, Week 25)။ Expected output: ဆောက်မယ့် resource စာရင်းနဲ့ `Plan: X to add`။ Plan ကို သေချာ ဖတ်ပါ — မမျှော်လင့်တဲ့ resource (ဈေးကြီးတာ) ပါရင် မဆောက်ခင် ပြင်ပါ။ Common failure: cloud credential မရှိရင် error ပြမယ် — provider အလိုက် login/key ပြင်ပါ (key ကို code ထဲ မထည့်ရ, env variable သုံးပါ)။",
-          "parts": [
-            {
-              "text": "terraform init",
-              "label": "provider download + ပြင်ဆင်"
-            },
-            {
-              "text": "terraform plan",
-              "label": "ဘာဖြစ်မလဲ ကြိုကြည့် (မဆောက်သေး)"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform apply",
-          "explain": "Plan အတိုင်း တကယ် ဆောက်တယ်။ Expected output: `yes` လို့ အတည်ပြုပြီးရင် resource တွေ ဆောက်သွားပြီး `Apply complete!` ပြမယ်။ ကြာချိန် မိနစ်အနည်းငယ် (cluster ဆိုရင် ပိုကြာ)။ Common failure: quota limit / permission error ဆိုရင် cloud account ရဲ့ limit စစ်ပါ — အသေးဆုံး size သုံးတာ ဒီပြဿနာကို လျှော့ပေးတယ်။ ⚠️ ဒီ command က ပိုက်ဆံ စသုံးတာ — budget alert ထားပြီးမှ run ပါ။",
-          "parts": [
-            {
-              "text": "terraform apply",
-              "label": "တကယ် ဆောက် (cost စတယ်)"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl get pods -A",
-          "explain": "Cluster ထဲက pod အကုန် ပြတယ် (system pod တွေ အပါအဝင်)။ Expected output: kube-system pod တွေ `Running` ဖြစ်နေရမယ်။ Common failure: pod တွေ `Pending` ဖြစ်နေရင် node resource မလောက်တာ ဒါမှမဟုတ် node မတက်သေးတာ — `kubectl describe pod` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "kubectl get pods -A",
-              "label": "namespace အကုန်က pod တွေ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform output",
-          "explain": "Terraform က ထုတ်ပေးတဲ့ တန်ဖိုးတွေ (endpoint, address) ပြတယ်။ Expected output: ကိုယ် သတ်မှတ်ထားတဲ့ output တွေ။ ဒါတွေကို နောက် deploy အဆင့်မှာ သုံးရမယ်။ Common failure: output မသတ်မှတ်ထားရင် ဘာမှ မပြဘူး — outputs.tf မှာ ထည့်ပါ။ Secret output ကို screen မှာ မပြအောင် sensitive = true ထားပါ။",
-          "parts": [
-            {
-              "text": "terraform output",
-              "label": "ဆောက်ပြီးသား resource အချက်အလက် ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Capstone infra ကို Terraform နဲ့ ဆောက်တဲ့ အကျိုးက?",
-          "options": [
-            "မြန်တယ်",
-            "ပြန်ဆောက်လို့ရ, destroy နဲ့ သန့်သန့် ဖျက်လို့ရ (cost ကာကွယ်), မှတ်တမ်း ကျန်တယ်",
-            "အခမဲ့",
-            "Code မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "လက်နဲ့ ဆောက်ရင် ဖျက်ဖို့ ကျန်ခဲ့ပြီး bill တက်တတ်တယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Terraform state file ကို Git ထဲ တင်သင့်လား?",
-          "options": [
-            "တင်သင့်တယ်",
-            "မတင်ရ — secret ပါနိုင်တယ်, .gitignore ထဲ ထည့်, remote state သုံး",
-            "အမြဲ တင်",
-            "အရေးမကြီးဘူး"
-          ],
-          "answer": 1,
-          "explain": "State ထဲမှာ အချက်အလက် အများကြီး ပါတယ်။"
-        }
-      ]
+     "cmd": "Task: Set a cloud budget alert BEFORE creating any resource",
+     "explain": "Cloud console မှာ budget alert ထားပါ (ဥပမာ $10 — ကိုယ် ခံနိုင်တဲ့ ပမာဏ)။ AWS ဆိုရင် Billing → Budgets, တခြား cloud လည်း ဆင်တူပဲ။ Expected result: ကုန်ကျစရိတ် ကျော်ရင် email ရမယ်။ Common failure: ဆောက်ပြီးမှ alert ထားတာ — အဲဒီအချိန်မှာ bill က တက်ပြီးသား ဖြစ်နိုင်တယ်။ Local kind ပဲ သုံးမယ်ဆိုရင် ဒီအဆင့် ကျော်လို့ရတယ်။",
+     "parts": [
+      {
+       "label": "ကုန်ကျစရိတ် ကျော်ရင် အသိပေး",
+       "text": "budget alert"
+      },
+      {
+       "label": "မဆောက်ခင် အရင် ထား",
+       "text": "before creating"
+      }
+     ]
     },
     {
-      "id": "m3-deploy-cicd-gitops",
-      "title": "Module 3 — Deploy: Containers, CI/CD and GitOps",
-      "theory": [
-        "**App ကို container အဖြစ် ဆောက်ပါ (Week 29)။** Multi-stage Dockerfile နဲ့ image သေးသေး လုံခြုံအောင် ဆောက်, registry ကို တင် (Docker Hub / GHCR / cloud registry), tag ကို version နဲ့ ပေးပါ (`app:v1.2.3` ဒါမှမဟုတ် commit hash — `latest` သက်သက် မသုံးရ, ဘယ် version run နေလဲ မသိဖြစ်သွားမယ်)။ Image ကို non-root user နဲ့ run ပါ (Week 51 least privilege)။",
-        "**Kubernetes manifest တွေ** — Deployment (replica ၃ ခု, resource limit, readiness/liveness probe), Service, Ingress (HTTPS), ConfigMap/Secret (secret ကို Git ထဲ အလွတ် မထည့်ရ — sealed/external secret ဒါမှမဟုတ် CI ကနေ ထည့်), HPA (load တက်ရင် pod တိုး)။ Probe တွေက အရေးကြီးတယ် — readiness probe မရှိရင် မပြင်ဆင်ရသေးတဲ့ pod ကို traffic ပို့မိပြီး error ရမယ်။ Resource limit မထားရင် pod တစ်ခုက node တစ်ခုလုံး စားပစ်နိုင်တယ်။",
-        "**CI/CD pipeline (Week 30)** — GitHub Actions: push → test → image build → registry တင် → deploy။ Test fail ရင် deploy မလုပ်ရ။ Production deploy ကို approval ခံတာ ဒါမှမဟုတ် main branch ကနေပဲ deploy တာမျိုး စည်းကမ်း ထားပါ။ **GitOps (Argo CD လို)** — Git repo ထဲက manifest က အမှန်တရား, cluster က အဲဒါနဲ့ ကိုက်အောင် အလိုအလျောက် ပြင်တယ်။ Git မှာ ပြင်လိုက်ရင် cluster မှာ ပြောင်းသွားတယ်, cluster မှာ လက်နဲ့ ပြင်ရင် GitOps က ပြန်ပြင်ပစ်တယ် (drift ကာကွယ် — Week 26)။ Capstone အတွက် GitOps က အမှတ်ပိုရစေပေမယ့် CI ကနေ kubectl apply တိုက်ရိုက်လုပ်တာလည်း လက်ခံနိုင်တယ် — ဘာကြောင့် ရွေးလဲ ရှင်းပြနိုင်ဖို့ အရေးကြီးတယ်။",
-        "**Database migration ကို သတိထားပါ** — app version အသစ်က DB schema အသစ် လိုရင် migration ကို deploy အစဉ်မှာ ထည့်ပါ။ Rolling update အတွင်း app အဟောင်းရော အသစ်ရော တစ်ပြိုင်တည်း run နေတာမို့ schema က နှစ်မျိုးလုံးနဲ့ ကိုက်ရမယ် (backward compatible migration)။ ဒါက production deploy ရဲ့ အခက်ဆုံး အပိုင်းတွေထဲက တစ်ခုပဲ — capstone မှာ ရှင်းပြနိုင်ရင် အမှတ် ရတယ်။",
-        "**Rollback လမ်း ထားပါ (Week 30–31)** — deploy အသစ် ပျက်ရင် အရင် version ကို ပြန်ချတဲ့ နည်း ကြိုစမ်းထားပါ (`kubectl rollout undo` ဒါမှမဟုတ် Git revert + GitOps sync)။ Demo မှာ rollback ပြနိုင်ရင် အားကောင်းတယ်။ Deploy strategy ကို ရွေးပါ — rolling (ပုံမှန်), blue-green, canary (Week 31) — capstone အတွက် rolling + probe က လုံလောက်ပြီး အကြောင်းကို ရှင်းပြပါ။"
-      ],
-      "realLife": "Demo မှာ app version အသစ် deploy လုပ်ပြပြီး တမင် ပျက်တဲ့ version တင်ပြတယ်။ Readiness probe က ပျက်တဲ့ pod ကို traffic မပို့လို့ user မထိခိုက်ဘူး, ပြီးတော့ rollout undo နဲ့ ပြန်ချပြတယ်။ ဒီမြင်ကွင်းက slide အများကြီးထက် ပိုပြောတယ်။",
-      "commands": [
-        {
-          "cmd": "docker build -t ghcr.io/example/capstone-app:v1 .",
-          "explain": "App image ဆောက်တယ် (ကိုယ့် computer က app folder ထဲမှာ, Dockerfile ရှိရမယ်)။ `example` က ဥပမာ — ကိုယ့် registry username နဲ့ အစားထိုးပါ။ Expected output: build အဆင့်တွေနဲ့ `naming to ...` စာကြောင်း။ Common failure: Dockerfile မရှိရင် error — Week 29 နည်းအတိုင်း အရင် ရေးပါ။",
-          "parts": [
-            {
-              "text": "docker build -t",
-              "label": "image ဆောက် + tag ပေး"
-            },
-            {
-              "text": "ghcr.io/example/capstone-app:v1",
-              "label": "registry + နာမည် + version (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl apply -f k8s/",
-          "explain": "Kubernetes manifest တွေကို cluster ထဲ apply လုပ်တယ်။ Expected output: `deployment.apps/capstone created`, `service/capstone created` လိုမျိုး။ Common failure: manifest syntax မှားရင် error မှာ ဘယ်ဖိုင် ဘယ်ကြောင်း ဆိုတာ ပြမယ် — ပြင်ပြီး ပြန် apply လုပ်ပါ (apply က idempotent — ထပ်လုပ်လည်း ရတယ်)။",
-          "parts": [
-            {
-              "text": "kubectl apply -f k8s/",
-              "label": "manifest folder တစ်ခုလုံး apply"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl rollout status deployment/capstone",
-          "explain": "Deploy ပြီးစီးလား စောင့်ကြည့်တယ်။ Expected output: `deployment \"capstone\" successfully rolled out`။ Common failure: ကြာနေရင် pod တွေ မတက်တာ — `kubectl get pods` နဲ့ `kubectl describe pod` စစ်ပါ (image pull error, probe fail က အဖြစ်များတယ်)။",
-          "parts": [
-            {
-              "text": "kubectl rollout status",
-              "label": "deploy အခြေအနေ စောင့်ကြည့်"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl rollout undo deployment/capstone",
-          "explain": "အရင် version ကို ပြန်ချတယ် (rollback)။ Expected output: `deployment.apps/capstone rolled back`။ Demo မတိုင်ခင် ဒါကို စမ်းထားပါ။ Common failure: အရင် version မရှိရင် (ပထမဆုံး deploy ဆိုရင်) undo လုပ်စရာ မရှိဘူး — version နှစ်ခု deploy လုပ်ပြီးမှ စမ်းပါ။",
-          "parts": [
-            {
-              "text": "kubectl rollout undo",
-              "label": "အရင် version ပြန်ချ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Image tag ကို latest သက်သက် မသုံးသင့်တဲ့ အကြောင်းက?",
-          "options": [
-            "ရှည်လို့",
-            "ဘယ် version run နေလဲ မသိဖြစ်ပြီး rollback ခက်တယ်",
-            "နှေးလို့",
-            "Registry က မခံလို့"
-          ],
-          "answer": 1,
-          "explain": "Version tag (သို့ commit hash) က မှတ်တမ်း ကျန်စေတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Readiness probe ရဲ့ အလုပ်က?",
-          "options": [
-            "Pod သတ်",
-            "မပြင်ဆင်ရသေးတဲ့ pod ကို traffic မပို့အောင် ကာကွယ်",
-            "Image ဆောက်",
-            "Log ထုတ်"
-          ],
-          "answer": 1,
-          "explain": "Deploy အတွင်း error ကို ကာကွယ်ပေးတယ်။"
-        },
-        {
-          "id": "m3q3",
-          "question": "GitOps ဆိုတာ?",
-          "options": [
-            "Git မှာ code သိမ်း",
-            "Git repo က အမှန်တရား — cluster က အဲဒါနဲ့ ကိုက်အောင် အလိုအလျောက် ပြင်တယ်",
-            "Manual deploy",
-            "Backup"
-          ],
-          "answer": 1,
-          "explain": "Drift ကာကွယ်ပြီး မှတ်တမ်း ကျန်တယ်။"
-        }
-      ]
+     "cmd": "kind create cluster --name capstone",
+     "explain": "Local alternative — kind (Kubernetes in Docker) cluster ကို ကိုယ့် computer/lab server မှာ ဆောက်တယ်။ Prerequisite: Docker တင်ထားပြီး kind တင်ထားရမယ် (kind.sigs.k8s.io ကနေ binary download လုပ်ပြီး PATH ထဲ ထည့်ပါ — ကိုယ့် OS အလိုက် နည်းလမ်းကို site မှာ ကြည့်ပါ)။ Expected output: cluster ဆောက်ပြီးတဲ့ စာကြောင်းတွေ, `kubectl cluster-info` နဲ့ စစ်လို့ရတယ်။ Common failure: Docker မရှိရင် kind အလုပ်မလုပ်ဘူး — Docker အရင် တင်ပါ။ Cloud cluster သုံးမယ်ဆိုရင် ဒီအစား Terraform နဲ့ ဆောက်ပါ (Module 2)။",
+     "parts": [
+      {
+       "label": "local K8s cluster ဆောက် (အခမဲ့)",
+       "text": "kind create cluster"
+      },
+      {
+       "label": "cluster နာမည်",
+       "text": "--name capstone"
+      }
+     ]
     },
     {
-      "id": "m4-operate",
-      "title": "Module 4 — Operate: Load Balancer, Cache, Database, Backup, Monitoring",
-      "theory": [
-        "**Operate အပိုင်းက capstone ကို \"ဆောက်ထားတာ\" ကနေ \"run နေတဲ့ စနစ်\" ဖြစ်စေတာ။** Load balancer က traffic ကို pod တွေဆီ ခွဲပို့ပြီး health check နဲ့ ပျက်တဲ့ pod ကို ဖယ်တယ် (Week 17)။ Cache (Redis) က ထပ်ခါထပ်ခါ ဖတ်တာကို မြန်စေပြီး DB ဝန် လျှော့တယ် (Week 19/50)။ Database က private subnet မှာ, backup အလိုအလျောက်, restore စမ်းထားပြီး။ Queue/worker က background အလုပ် (email လို) ကို ကိုင်တွယ်တယ် (Week 49)။ အပိုင်းတိုင်းက သင်ထားတဲ့ အပတ်တွေနဲ့ ဆက်စပ်နေတာ သတိထားပါ — capstone က အကုန် ပေါင်းပြတာ။",
-        "**Monitoring + alert (Week 32)** — Prometheus က metric စု, Grafana က graph ပြ, alert က ပြဿနာ ရှိရင် အသိပေး။ Capstone အတွက် အနည်းဆုံး — app ရဲ့ request rate/error rate/latency (RED metric), pod CPU/memory, DB connection, queue depth။ Dashboard တစ်ခုကို demo မှာ ပြနိုင်အောင် လုပ်ထားပါ။ Alert ကို စမ်းပါ — pod တစ်ခု သတ်ကြည့်ပြီး alert လာလား ကြည့်ပါ။ **Alert မလာတဲ့ monitoring က အလှဆင်ရုံပဲ။**",
-        "**Backup + restore စမ်းသပ်ချက်** — DB backup ကို အလိုအလျောက် ယူအောင် လုပ်ပြီး restore ကို တကယ် စမ်းပါ (Week 13)။ Demo မှာ \"backup ရှိတယ်\" လို့ ပြောတာထက် \"မနေ့က restore စမ်းထားတယ်, ဒီလောက် ကြာတယ်\" လို့ ပြောတာက ပိုအားကောင်းတယ်။ Backup ကို offsite (တခြား region/account) ထားပါ (Week 51)။",
-        "**Security အပိုင်း** — HTTPS (Cloudflare/Ingress cert), secret management, least-privilege service account, network policy (pod အချင်းချင်း လိုတာပဲ ချိတ်လို့ရ), image scan (Week 29)။ Capstone demo မှာ security ဆုံးဖြတ်ချက်တွေကို ရှင်းပြပါ — \"DB က private subnet မှာ, app ကပဲ ချိတ်လို့ရတယ်, secret က Git ထဲ မရှိဘူး\" လိုမျိုး။ ဒါတွေက Week 51 audit checklist ကနေ လာတာ။",
-        "**Runbook ရေးပါ** — ပြဿနာ ဖြစ်ရင် ဘာလုပ်မလဲ ဆိုတဲ့ တိုတို လမ်းညွှန်: site ကျရင် ဘယ်မှာ အရင် ကြည့်မလဲ (dashboard → log → pod status), rollback ဘယ်လို လုပ်မလဲ, DB ပြဿနာဆိုရင် ဘယ်သူ့ကို ခေါ်မလဲ။ Runbook ရှိတာက production စနစ်ရဲ့ လက္ခဏာပဲ — demo မှာ ပြနိုင်တယ်။"
-      ],
-      "realLife": "Demo မှာ dashboard ကို ဖွင့်ပြပြီး pod တစ်ခု သတ်လိုက်တယ်။ Graph မှာ pod အရေအတွက် ကျသွားပြီး ပြန်တက်လာတာ, error rate မတက်တာ, alert က အသိပေးတာ မြင်ရတယ်။ ဒါက \"HA ရှိတယ်\" ဆိုတဲ့ စကားထက် သက်သေ ပိုခိုင်တယ်။",
-      "commands": [
-        {
-          "cmd": "kubectl get pods,svc,ingress",
-          "explain": "App pod, service, ingress အခြေအနေ တစ်ခါတည်း ပြတယ်။ Expected output: pod တွေ `Running`, service က ClusterIP/LoadBalancer, ingress က address ရှိရမယ်။ Common failure: ingress address မရှိရင် ingress controller မတင်ရသေးတာ — local kind မှာ သီးသန့် တင်ရတတ်တယ်, ဒါမှမဟုတ် port-forward နဲ့ စမ်းပါ (နောက် command)။",
-          "parts": [
-            {
-              "text": "kubectl get pods,svc,ingress",
-              "label": "အဓိက resource တွေ တစ်ခါတည်း ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl port-forward svc/capstone 8080:80",
-          "explain": "Service ကို ကိုယ့် computer ရဲ့ port 8080 ကနေ ဝင်လို့ရအောင် ချိတ်တယ် (local စမ်းသပ်ဖို့)။ Expected output: `Forwarding from 127.0.0.1:8080 -> 80`။ တခြား terminal မှာ `curl http://127.0.0.1:8080` ရိုက်ရင် app အဖြေ ရရမယ်။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: port 8080 ကို တခြားဟာ သုံးနေရင် 18080 လို တခြား port သုံးပါ။",
-          "parts": [
-            {
-              "text": "kubectl port-forward",
-              "label": "local port ကနေ service ကို ချိတ်"
-            },
-            {
-              "text": "8080:80",
-              "label": "local 8080 → service 80"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl logs deployment/capstone --tail=50",
-          "explain": "App log နောက်ဆုံး ၅၀ ကြောင်း ပြတယ်။ Expected output: app စတက်တဲ့ log, request log တွေ။ Error ပါနေရင် ဒီမှာ မြင်ရမယ်။ Common failure: pod အများကြီးရှိရင် တစ်ခုချင်းရဲ့ log ကို `kubectl logs <pod-name>` နဲ့ ကြည့်ပါ။ Production မှာတော့ centralized logging သုံးရတယ် (Week 51)။",
-          "parts": [
-            {
-              "text": "kubectl logs --tail=50",
-              "label": "log နောက်ဆုံး ၅၀ ကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl top pods",
-          "explain": "Pod တစ်ခုချင်းရဲ့ CPU/memory သုံးစွဲမှု ပြတယ်။ Expected output: pod စာရင်းနဲ့ CPU/memory နံပါတ်တွေ။ Common failure: `Metrics API not available` ဆိုရင် metrics-server မတင်ရသေးဘူး — local kind မှာ သီးသန့် တင်ရတယ်, ဒါမှမဟုတ် Grafana dashboard က ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "kubectl top pods",
-              "label": "pod resource သုံးစွဲမှု ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Monitoring မှာ အရေးအကြီးဆုံးက?",
-          "options": [
-            "Graph လှတာ",
-            "Alert က တကယ် လာတာ — စမ်းထားရမယ်",
-            "Metric အများကြီး",
-            "Dashboard အများကြီး"
-          ],
-          "answer": 1,
-          "explain": "Alert မလာတဲ့ monitoring က အလှဆင်ရုံပဲ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Runbook ဆိုတာ?",
-          "options": [
-            "Code စာအုပ်",
-            "ပြဿနာ ဖြစ်ရင် ဘာအရင် စစ်, ဘယ်လို rollback လုပ်မလဲ ဆိုတဲ့ တိုတို လမ်းညွှန်",
-            "Backup",
-            "Invoice"
-          ],
-          "answer": 1,
-          "explain": "Production စနစ်ရဲ့ လက္ခဏာ — demo မှာ ပြနိုင်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Break It on Purpose, Demo, Then Tear Down",
-      "theory": [
-        "ဒီ module က capstone ရဲ့ အဆုံးသတ် lab ပဲ — **စနစ်ကို တမင် ဖျက်စမ်းပြီး HA ကို သက်သေပြမယ်။** ဆောက်ထားရုံနဲ့ မလုံလောက်ဘူး — ပျက်ရင် ဘာဖြစ်လဲ ကိုယ်တိုင် မြင်ဖူးမှ ယုံကြည်လို့ရတယ်။ ဒါကို chaos testing / incident simulation လို့ ခေါ်တယ်။ Capstone စနစ်မှာပဲ လုပ်ပါ — production မှာ တမင် မဖျက်ရ။",
-        "**စမ်းသပ်ချက် ၁ — pod သတ်တာ။** App pod တစ်ခုကို `kubectl delete pod` နဲ့ သတ်လိုက်ပါ။ Kubernetes က replica အရေအတွက် ထိန်းဖို့ pod အသစ် အလိုအလျောက် ဆောက်ပေးရမယ်, load balancer က ပျက်တဲ့ pod ကို traffic မပို့ရဘူး, user က error မမြင်ရဘူး။ စမ်းနေတုန်း `curl` ကို loop နဲ့ ဆက်တိုက် ထိုးထားပြီး အဖြေ ပြတ်တောက်မှု ရှိလား ကြည့်ပါ။",
-        "**စမ်းသပ်ချက် ၂ — node/server ပိတ်တာ။** Cloud cluster ဆိုရင် node တစ်လုံးကို ပိတ် (ဒါမှမဟုတ် drain) ကြည့်ပါ — pod တွေ တခြား node မှာ ပြန်တက်လာရမယ် (AZ နှစ်ခု ခွဲထားတဲ့ အကျိုး)။ Local kind ဆိုရင် worker container တစ်ခု ရပ်ကြည့်ပါ။ **စမ်းသပ်ချက် ၃ — load စမ်းတာ။** Request အများကြီး ပို့ကြည့်ပြီး HPA က pod တိုးလား, latency ဘယ်လို ပြောင်းလဲ dashboard မှာ ကြည့်ပါ။ Load tool ကို ကိုယ့် capstone ကိုပဲ ထိုးပါ — သူများ site ကို လုံးဝ မထိုးရ (DDoS ဖြစ်သွားမယ်)။",
-        "**Demo ပြင်ဆင်မှု** — ၁၀ မိနစ် demo အစဉ် ရေးပါ: (၁) Diagram နဲ့ design ဆုံးဖြတ်ချက်တွေ။ (၂) Live site/app ပြတာ။ (၃) Code push လုပ်ပြီး CI/CD deploy ဖြစ်သွားတာ ပြတာ။ (၄) Pod သတ်ပြီး HA ပြတာ + dashboard။ (၅) Rollback ပြတာ။ (၆) Cost နဲ့ teardown အစီအစဉ်။ Demo ကို အရင် လေ့ကျင့်ပါ — live demo မှာ ပျက်တတ်လို့ screenshot/video backup ထားပါ။",
-        "**Teardown — အရေးအကြီးဆုံး နောက်ဆုံး အဆင့်။** Demo ပြီးရင် `terraform destroy` နဲ့ cloud resource အကုန် ဖျက်ပါ, console မှာ ကျန်တာ မရှိတာ စစ်ပါ (load balancer, disk, snapshot တွေ ကျန်တတ်တယ်), billing ကို နောက်ရက်မှာ ပြန်စစ်ပါ။ Local kind ဆိုရင် `kind delete cluster --name capstone`။ ပြီးရင် capstone မှတ်တမ်း (diagram, ဆုံးဖြတ်ချက်တွေ, စမ်းသပ်ချက် ရလဒ်, သင်ခန်းစာ) ကို linux-notes repo + GitHub README ထဲ commit လုပ်ပါ — ဒါက portfolio ဖြစ်လာမယ်။"
-      ],
-      "realLife": "Demo မှာ \"server တစ်လုံး ပိတ်ပြပါ\" လို့ ခိုင်းတယ်။ Pod တွေ တခြား node မှာ ပြန်တက်လာပြီး site က ဆက် run နေတာ မြင်ရတော့ မေးခွန်းတွေ ရပ်သွားတယ်။ HA ကို စကားနဲ့ ရှင်းပြတာထက် လက်တွေ့ ပြတာက အနိုင်ရတယ် — exam case 1 က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "kubectl delete pod -l app=capstone --wait=false",
-          "explain": "App pod တစ်ခုကို သတ်တယ် (label နဲ့ ရွေးတာ — pod နာမည် အတိအကျ သိရင် အဲဒါကို သုံးပါ)။ Expected output: `pod \"capstone-...\" deleted`။ `kubectl get pods -w` နဲ့ pod အသစ် တက်လာတာ ကြည့်ပါ (Ctrl+C နဲ့ ထွက်)။ Common failure: label မှားရင် `No resources found` — `kubectl get pods --show-labels` နဲ့ စစ်ပါ။ Capstone မှာပဲ လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "kubectl delete pod",
-              "label": "pod သတ် — K8s က အသစ် ပြန်ဆောက်ရမယ်"
-            },
-            {
-              "text": "-l app=capstone",
-              "label": "label နဲ့ ရွေး"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in $(seq 1 20); do curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8080/; sleep 1; done",
-          "explain": "App ကို စက္ကန့်တိုင်း request ပို့ပြီး status code ကြည့်တယ် (port-forward ဖွင့်ထားရမယ်)။ Expected output: `200` ကြောင်း ၂၀ ကြောင်း — pod သတ်နေတုန်းမှာတောင် 200 ပဲ ဖြစ်ရမယ် (HA သက်သေ)။ 502/503 ပေါ်ရင် readiness probe / LB health check ကို စစ်ပါ။ Common failure: port-forward မဖွင့်ထားရင် connection error — Module 4 က command အရင် run ပါ။ ကိုယ့် capstone ကိုပဲ ထိုးပါ။",
-          "parts": [
-            {
-              "text": "curl -w \"%{http_code}\"",
-              "label": "status code ပဲ ပြ"
-            },
-            {
-              "text": "seq 1 20",
-              "label": "၂၀ ကြိမ် loop"
-            }
-          ]
-        },
-        {
-          "cmd": "kubectl get hpa",
-          "explain": "Horizontal Pod Autoscaler အခြေအနေ ပြတယ်။ Expected output: HPA စာရင်းနဲ့ လက်ရှိ/desired replica အရေအတွက်။ Load စမ်းနေတုန်း replica တိုးလာတာ မြင်ရမယ်။ Common failure: HPA မရှိရင် `No resources found` — manifest မှာ HPA ထည့်ပြီး metrics-server ရှိတာ သေချာပါစေ။",
-          "parts": [
-            {
-              "text": "kubectl get hpa",
-              "label": "autoscaler အခြေအနေ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform destroy",
-          "explain": "Cloud resource အကုန် ဖျက်တယ် (demo ပြီးမှ!)။ Expected output: ဖျက်မယ့် စာရင်း ပြပြီး `yes` အတည်ပြုပြီးရင် `Destroy complete!`။ ပြီးရင် cloud console မှာ ကျန်တာ (disk, snapshot, load balancer) မရှိတာ စစ်ပါ, billing ကို နောက်ရက် ပြန်ကြည့်ပါ။ Common failure: state နဲ့ မကိုက်တဲ့ resource ကျန်ခဲ့တတ်တယ် — console စစ်ဆေးမှုက မရှိမဖြစ်ပဲ။ Local kind ဆိုရင် `kind delete cluster --name capstone` သုံးပါ။",
-          "parts": [
-            {
-              "text": "terraform destroy",
-              "label": "resource အကုန် ဖျက် — cost ရပ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Pod သတ်လိုက်ရင် ဘာဖြစ်သင့်လဲ?",
-          "options": [
-            "Site ကျတယ်",
-            "K8s က pod အသစ် ဆောက်တယ်, LB က ပျက်တဲ့ pod ကို traffic မပို့ဘူး, user error မမြင်ရဘူး",
-            "DB ပျက်တယ်",
-            "Manual ပြင်ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "ဒါက HA ရဲ့ သက်သေပဲ — demo မှာ ပြရမယ့်ဟာ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Capstone ပြီးရင် နောက်ဆုံး အဆင့်က?",
-          "options": [
-            "ဒီအတိုင်း ထား",
-            "Teardown — destroy လုပ်ပြီး console မှာ ကျန်တာ မရှိတာ စစ်, billing ပြန်ကြည့်",
-            "Password မျှဝေ",
-            "Production နဲ့ ချိတ်"
-          ],
-          "answer": 1,
-          "explain": "မေ့ထားတဲ့ resource က လတိုင်း ပိုက်ဆံ စားတယ်။"
-        }
-      ]
+     "cmd": "kubectl get nodes",
+     "explain": "Cluster node တွေ ပြတယ်။ Expected output: node စာရင်း STATUS `Ready`။ Common failure: `connection refused` ဆိုရင် cluster မတက်သေးဘူး ဒါမှမဟုတ် kubeconfig မှားနေတာ — `kind get clusters` နဲ့ စစ်ပါ။ Cloud cluster ဆိုရင်လည်း command က အတူတူပဲ။",
+     "parts": [
+      {
+       "label": "node တွေ Ready ဖြစ်လား စစ်",
+       "text": "kubectl get nodes"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-design",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Local K8s cluster ဆောက်တဲ့ tool",
-      "expected": "kind",
-      "hint": "Kubernetes in Docker"
+     "answer": 2,
+     "explain": "Capstone မှာ app ရိုးရှင်းလေ infrastructure ကို အာရုံစိုက်လို့ ရလေ ဖြစ်တယ်။ မလိုတဲ့ complexity က ကုန်ကျစရိတ်နဲ့ ပျက်နိုင်ခြေပဲ တိုးစေတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "User သန်းချီနဲ့ write အရမ်းများတဲ့ case မှာ အဲဒီ အပိုင်းတွေ လိုနိုင်ပေမယ့် ဒီ case ရဲ့ scale/budget နဲ့ မကိုက်ဘူး။",
+      "တစ်ရက်သုံး demo case မှာ VM တစ်လုံး ရနိုင်ပေမယ့် ဒီ case က HA/backup/monitoring သက်သေပြဖို့ လိုတယ်။",
+      "ဒီ case မှာ requirement နဲ့ ကိုက်ပြီး failure test လုပ်လို့ရတဲ့ design ဖြစ်တယ်။",
+      "Design စာရွက်ပဲ လိုတဲ့ case မှာ diagram က အဓိက ဖြစ်ပေမယ့် ဒီ case မှာ ဆောက်ပြီး ဖျက်စမ်းပြဖို့ လိုတယ်။"
+     ],
+     "options": [
+      "Kubernetes + Kafka + sharding + multi-region ကို အစကတည်းက ထည့်ပြီး အကြီးဆုံး design ဆွဲမယ်",
+      "VM တစ်လုံးမှာ app+DB ထားပြီး backup/monitoring မပါဘဲ မြန်မြန် ဆောက်ပြမယ်",
+      "LB → app replica → managed DB/cache design က စပြီး အပိုင်းတိုင်းရဲ့ အကြောင်း ရေးမယ်",
+      "Diagram ပဲ ဆွဲပြီး local မှာ မစမ်းတော့ဘူး၊ tool နာမည်များများ ပါရင် လုံလောက်ပြီလို့ ယူဆမယ်"
+     ],
+     "question": "Capstone က notes app ဖြစ်ပြီး user ၂၀၀/နေ့ ခန့်မှန်းထားတယ်။ Budget နည်းပြီး ရည်ရွယ်ချက်က production စနစ် ဆောက်/ထိန်း/ဖျက်စမ်းပြဖို့ ဖြစ်တယ်။ Design ဘယ်လို ရွေးသင့်လဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Node တွေ Ready ဖြစ်လား စစ်တဲ့ command",
-      "expected": "kubectl get nodes",
-      "hint": "kubectl get ..."
+     "answer": 0,
+     "explain": "Pod များပေမယ့် DB တစ်လုံးတည်းက SPOF ဖြစ်နေတယ်။ Failover နဲ့ restore စမ်းသပ်မှုက အဲဒီ အန္တရာယ်ကို လျှော့တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "ဒီ case မှာ DB ကျတာကို ကိုင်တွယ်နိုင်ပြီး data ပြန်ရချိန်ကိုပါ သိနိုင်တယ်။",
+      "App CPU ပြည့်တဲ့ case မှာ pod တိုးတာ အဖြေဖြစ်ပေမယ့် ဒီ case မှာ pod အားလုံး DB တစ်ခုတည်းကို မှီခိုနေတယ်။",
+      "မပြောင်းတဲ့ content case မှာ cache က အသုံးဝင်ပေမယ့် ဒီ case မှာ notes data အသစ်ရေးတာကို cache က မဖြေနိုင်ဘူး။",
+      "DB CPU/RAM ပြည့်တဲ့ case မှာ instance ကြီးတာ ကူညီပေမယ့် ဒီ case မှာ အဲဒီ တစ်လုံး ကျရင် စနစ်တစ်ခုလုံး ကျမယ်။"
+     ],
+     "options": [
+      "Managed DB Multi-AZ/failover ထည့်ပြီး restore အချိန်ကိုပါ စမ်းထားမယ်",
+      "App pod ကို ၁၀ ခု တိုးမယ်၊ DB ကျရင်လည်း pod များများ ရှိနေစေမယ်",
+      "CDN cache ကို ပိုကြာကြာ ထားမယ်၊ DB ကျချိန်မှာ cache ကပဲ ဖြေစေမယ်",
+      "DB instance ကို ပိုကြီးတာ ပြောင်းမယ်၊ တစ်လုံးတည်းကို ပိုအားကောင်းအောင် လုပ်မယ်"
+     ],
+     "question": "Diagram မှာ LB က AZ နှစ်ခု၊ app pod ၃ ခု AZ နှစ်ခု ခွဲထားပေမယ့် DB က တစ်လုံးတည်း Multi-AZ မရှိဘူး။ Backup က နေ့တိုင်း ရှိတယ်။ SPOF အရင် ပြင်ရမှာက?"
     },
     {
-      "id": "tp3",
-      "prompt": "Deploy အခြေအနေ စောင့်ကြည့်တဲ့ command",
-      "expected": "kubectl rollout status deployment/capstone",
-      "hint": "rollout status"
-    },
-    {
-      "id": "tp4",
-      "prompt": "အရင် version ပြန်ချတဲ့ command",
-      "expected": "kubectl rollout undo deployment/capstone",
-      "hint": "rollout undo"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Pod တွေ resource သုံးစွဲမှု ပြတဲ့ command",
-      "expected": "kubectl top pods",
-      "hint": "top"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Cloud resource အကုန် ဖျက်တဲ့ Terraform command",
-      "expected": "terraform destroy",
-      "hint": "destroy"
-    },
-    {
-      "id": "tp7",
-      "prompt": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာကို ခေါ်တဲ့ စကားလုံး (အတို)",
-      "expected": "SPOF",
-      "hint": "single point of failure"
+     "answer": 3,
+     "explain": "Cost ကို မဆောက်ခင် တွက်ပြီး budget alert ထားရတယ်။ ပိုက်ဆံ မသုံးချင်ရင် local alternative နဲ့ architecture တူ သက်သေပြလို့ရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Free tier အတွင်း သေချာတဲ့ case မှာ ဆောက်တာ ရနိုင်ပေမယ့် ဒီ case မှာ estimate က budget ထက် အများကြီး ကျော်နေတယ်။",
+      "တစ်လ လိုတဲ့ production case မှာ run ထားတာ မှန်နိုင်ပေမယ့် ဒီ case က တစ်ပတ် lab ဖြစ်ပြီး cost က မခံနိုင်ဘူး။",
+      "Performance test သီးသန့် case မှာ node ကြီး လိုနိုင်ပေမယ့် ဒီ case မှာ budget alert မရှိတာက bill အံ့အားသင့်စရာ ဖြစ်စေမယ်။",
+      "ဒီ case မှာ သင်ယူရမယ့် architecture ကို cost မကျော်ဘဲ သက်သေပြနိုင်တယ်။"
+     ],
+     "options": [
+      "အရင် ဆောက်ပြီး bill ကို နောက်မှ ကြည့်မယ်၊ free tier က အားလုံး ကာပေးမယ်လို့ ယူဆမယ်",
+      "Resource တွေကို တစ်လ run ထားပြီး demo ပြီးမှ destroy လုပ်ဖို့ မှတ်ထားမယ်",
+      "Budget alert မထားဘဲ node အကြီးတွေ သုံးမယ်၊ performance ကောင်းရင် cost က တန်တယ်လို့ ယူဆမယ်",
+      "Budget alert ထားပြီး local kind + Compose နဲ့ architecture တူ ဆောက်၊ cost ကို doc မှာ ရှင်းပြမယ်"
+     ],
+     "question": "Budget က $10 ပဲ ရှိပြီး cloud estimate က NAT gateway + LB + node တွေနဲ့ တစ်ပတ် $65 ဖြစ်နေတယ်။ Local computer မှာ kind run လို့ရတယ်။ မဆောက်ခင် ဘာလုပ်သင့်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Capstone demo မှာ interviewer က \"ဒီ diagram မှာ SPOF ဘယ်နေရာလဲ\" လို့ မေးတယ်။ Design အဆင့်မှာ SPOF ကို ကိုယ်တိုင် ရှာပြီး ပြင်ထားတဲ့သူက တန်းဖြေနိုင်တယ်။ ဆောက်ပြီးမှ စဉ်းစားတဲ့သူက တုံ့ဆိုင်းသွားတယ်။ Design က demo ရဲ့ တစ်ဝက်ပဲ။",
+   "theory": [
+    "**Capstone က ဆောက်တာထက် design က အရင်။** ဘာဆောက်မလဲ အရင် ဆုံးဖြတ်ပါ — ရိုးရှင်းတဲ့ web app တစ်ခု (ဥပမာ notes app / status page) ကို production ပုံစံနဲ့ ဆောက်တာ အကောင်းဆုံးပဲ။ App က ရိုးရှင်းလေ infrastructure ကို အာရုံစိုက်လို့ ရလေပဲ။ Requirement ရေးပါ — user က ဘာလုပ်နိုင်ရမလဲ, data က ဘာလဲ, တစ်နေ့ user ဘယ်နှစ်ယောက် ခန့်မှန်းလဲ။ ဒီ requirement က design ဆုံးဖြတ်ချက်တွေကို ချပေးတယ်။",
+    "**Architecture ပုံစံ** — ဒီ course မှာ သင်ထားတာတွေ ပေါင်းထားတဲ့ ပုံစံ: Cloudflare (DNS + HTTPS + DDoS ကာကွယ်) → Load Balancer → Kubernetes cluster (app pod အများကြီး, AZ နှစ်ခုမှာ ခွဲ) → Database (managed, private subnet) + Redis cache + Queue/worker (background အလုပ်) → Monitoring (Prometheus/Grafana + alert) + Backup (DB snapshot + offsite)။ ဒါက 3-tier (Week 24) + K8s + queue + observability ပေါင်းထားတာပဲ။ အပိုင်းတိုင်းအတွက် \"ဘာကြောင့် ဒါကို ထည့်တာလဲ\" လို့ ဖြေနိုင်ရမယ် — အကြောင်း မရှိရင် မထည့်ရ (complexity က ရန်သူ — Week 49/50 က သင်ခန်းစာ)။",
+    "**Diagram ဆွဲပါ** — box နဲ့ မြှားတွေနဲ့ စနစ်တစ်ခုလုံး ဆွဲပါ: user ကနေ request က ဘယ်လမ်းသွားလဲ, data က ဘယ်မှာ သိမ်းလဲ, ဘယ်နေရာက SPOF (single point of failure) လဲ။ Diagram ကို README ထဲ ထည့်ပါ — interview/demo မှာ ဒါကို ပြပြီး ရှင်းပြရမယ်။ Diagram ဆွဲရင်း SPOF တွေ့ရင် design မှာ ပြင်ပါ (ဥပမာ DB တစ်လုံးတည်းဆိုရင် managed Multi-AZ သုံး, app pod တစ်ခုတည်းဆိုရင် replica တိုး)။",
+    "**Cost တွက်ပါ — မဆောက်ခင်။** Resource တိုင်းရဲ့ တစ်နာရီ/တစ်လ ကုန်ကျစရိတ်ကို စာရင်းချပါ: cluster node, load balancer, database, storage, data transfer။ Lab အရွယ်အစားနဲ့ တစ်ပတ် run ရင် ဘယ်လောက် ကုန်မလဲ တွက်ပါ။ **Budget alert ကို ပထမဆုံး ထားပါ** (ဥပမာ $10 ကျော်ရင် email ပို့)။ Free tier ရှိရင် သုံးပါ။ ပိုက်ဆံ လုံးဝ မသုံးချင်ရင် **local alternative** — kind/minikube cluster ကိုယ့် computer/lab server မှာ + Docker Compose DB/Redis နဲ့ architecture အတူတူ ဆောက်လို့ရတယ်။ Cloud အပိုင်းကို diagram နဲ့ ရှင်းပြပြီး local မှာ သက်သေပြတာ လက်ခံနိုင်တဲ့ capstone ပဲ။",
+    "**ဆောက်မယ့် အစဉ် စီစဉ်ပါ** — (၁) Terraform နဲ့ network + cluster (ဒါမှမဟုတ် local kind)။ (၂) App ကို container ဆောက်ပြီး registry တင်။ (၃) Kubernetes manifest / Helm နဲ့ deploy။ (၄) CI/CD pipeline ချိတ် (push → test → build → deploy)။ (၅) Monitoring + alert။ (၆) Backup + restore စမ်း။ (၇) Failure စမ်းသပ်မှု (pod သတ်, node ပိတ်, load စမ်း)။ (၈) Demo + teardown (destroy)။ တစ်ဆင့်ချင်း စစ်ပြီးမှ နောက်တစ်ဆင့် သွားပါ — အကုန် တစ်ပြိုင်တည်း ဆောက်ပြီး ဘယ်နေရာ ပျက်လဲ မသိတာ အဖြစ်အများဆုံး အမှားပဲ။"
+   ],
+   "title": "Module 1 — Design: Architecture, Diagram and Cost Estimate"
+  },
+  {
+   "commands": [
     {
-      "id": "design-done",
-      "label": "Design doc (diagram, SPOF, cost) ရေးပြီးပြီ"
+     "cmd": "terraform init && terraform plan",
+     "explain": "Terraform ကို စပြီး ဘာတွေ ဆောက်မလဲ ကြိုကြည့်တယ် (ကိုယ့် computer က capstone folder ထဲမှာ — Terraform တင်ထားရမယ်, Week 25)။ Expected output: ဆောက်မယ့် resource စာရင်းနဲ့ `Plan: X to add`။ Plan ကို သေချာ ဖတ်ပါ — မမျှော်လင့်တဲ့ resource (ဈေးကြီးတာ) ပါရင် မဆောက်ခင် ပြင်ပါ။ Common failure: cloud credential မရှိရင် error ပြမယ် — provider အလိုက် login/key ပြင်ပါ (key ကို code ထဲ မထည့်ရ, env variable သုံးပါ)။",
+     "parts": [
+      {
+       "label": "provider download + ပြင်ဆင်",
+       "text": "terraform init"
+      },
+      {
+       "label": "ဘာဖြစ်မလဲ ကြိုကြည့် (မဆောက်သေး)",
+       "text": "terraform plan"
+      }
+     ]
     },
     {
-      "id": "budget-alert",
-      "label": "Budget alert ထားပြီးပြီ (ဒါမှမဟုတ် local kind ရွေးထားပြီ)"
+     "cmd": "terraform apply",
+     "explain": "Plan အတိုင်း တကယ် ဆောက်တယ်။ Expected output: `yes` လို့ အတည်ပြုပြီးရင် resource တွေ ဆောက်သွားပြီး `Apply complete!` ပြမယ်။ ကြာချိန် မိနစ်အနည်းငယ် (cluster ဆိုရင် ပိုကြာ)။ Common failure: quota limit / permission error ဆိုရင် cloud account ရဲ့ limit စစ်ပါ — အသေးဆုံး size သုံးတာ ဒီပြဿနာကို လျှော့ပေးတယ်။ ⚠️ ဒီ command က ပိုက်ဆံ စသုံးတာ — budget alert ထားပြီးမှ run ပါ။",
+     "parts": [
+      {
+       "label": "တကယ် ဆောက် (cost စတယ်)",
+       "text": "terraform apply"
+      }
+     ]
     },
     {
-      "id": "infra-built",
-      "label": "Terraform/local နဲ့ network + cluster ဆောက်ပြီးပြီ"
+     "cmd": "kubectl get pods -A",
+     "explain": "Cluster ထဲက pod အကုန် ပြတယ် (system pod တွေ အပါအဝင်)။ Expected output: kube-system pod တွေ `Running` ဖြစ်နေရမယ်။ Common failure: pod တွေ `Pending` ဖြစ်နေရင် node resource မလောက်တာ ဒါမှမဟုတ် node မတက်သေးတာ — `kubectl describe pod` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "namespace အကုန်က pod တွေ ပြ",
+       "text": "kubectl get pods -A"
+      }
+     ]
     },
     {
-      "id": "app-deployed",
-      "label": "App ကို container + K8s နဲ့ deploy လုပ်ပြီးပြီ (probe, limit ပါပြီး)"
-    },
-    {
-      "id": "cicd-working",
-      "label": "CI/CD pipeline အလုပ်လုပ်နေပြီ (push → test → deploy)"
-    },
-    {
-      "id": "monitoring-live",
-      "label": "Dashboard + alert စမ်းပြီးပြီ"
-    },
-    {
-      "id": "failure-tested",
-      "label": "Pod သတ် / node ပိတ် / load စမ်းပြီး HA သက်သေပြပြီးပြီ"
-    },
-    {
-      "id": "demo-teardown",
-      "label": "Demo ပြပြီး teardown (destroy) လုပ်ပြီး billing စစ်ပြီးပြီ"
+     "cmd": "terraform output",
+     "explain": "Terraform က ထုတ်ပေးတဲ့ တန်ဖိုးတွေ (endpoint, address) ပြတယ်။ Expected output: ကိုယ် သတ်မှတ်ထားတဲ့ output တွေ။ ဒါတွေကို နောက် deploy အဆင့်မှာ သုံးရမယ်။ Common failure: output မသတ်မှတ်ထားရင် ဘာမှ မပြဘူး — outputs.tf မှာ ထည့်ပါ။ Secret output ကို screen မှာ မပြအောင် sensitive = true ထားပါ။",
+     "parts": [
+      {
+       "label": "ဆောက်ပြီးသား resource အချက်အလက် ပြ",
+       "text": "terraform output"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-build-foundation",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: capstone demo မှာ server တစ်လုံး တမင် ပိတ်ပြခိုင်းတယ်။ ဘာဖြစ်သင့်ပြီး ဘာကြောင့်လဲ။",
-      "guide": "HA design ကို ရှင်းပြပါ — app replica အများကြီး AZ/node အများကြီးမှာ ခွဲထားတာ, load balancer health check က ပျက်တဲ့နေရာကို traffic မပို့တာ, Kubernetes က pod တွေကို တခြား node မှာ ပြန်ဆောက်တာ။ User က error မမြင်ရသင့်ဘူး (ခဏ latency တက်နိုင်တယ်)။ DB က managed Multi-AZ ဖြစ်လို့ data မပျောက်တာ, SPOF ကျန်သေးရင် ဘယ်နေရာလဲ ဆိုတာပါ ရိုးသားစွာ ပြောပါ။"
+     "answer": 1,
+     "explain": "IaC က ပြန်ဆောက်လို့ရပြီး destroy နဲ့ သန့်သန့် ဖျက်လို့ရတယ်။ Console လက်နှိပ်တာက မှတ်တမ်းနဲ့ teardown မှာ အားနည်းတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "တစ်ခါသုံး စမ်းသပ်ချက် case မှာ screenshot က လုံလောက်နိုင်ပေမယ့် ဒီ case မှာ ပြန်ဆောက်တာနဲ့ အကုန်ဖျက်တာကို အာမ မခံနိုင်ဘူး။",
+      "ဒီ case မှာ code က မှတ်တမ်းဖြစ်ပြီး plan နဲ့ ပြောင်းလဲမှုကို ကြိုမြင်နိုင်တယ်။",
+      "ရိုးရှင်းတဲ့ automation case မှာ CLI script က အသုံးဝင်ပေမယ့် ဒီ case မှာ state မရှိရင် ဘာကျန်ခဲ့လဲ ခြေရာခံရ ခက်တယ်။",
+      "အမြဲလိုတဲ့ production case မှာ ထားတာ မှန်ပေမယ့် ဒီ case က lab ဖြစ်ပြီး cost က ဆက်ကုန်နေမယ်။"
+     ],
+     "options": [
+      "Screenshot တွေ ရိုက်ထားပြီး နောက်တစ်ခါ console မှာ အစဉ်လိုက် ပြန်နှိပ်ဆောက်မယ်",
+      "Terraform နဲ့ network/cluster/DB ကို code မှာ ရေးပြီး plan/apply/destroy အစဉ်ကို သုံးမယ်",
+      "Shell script မှာ cloud CLI command တွေ စုထားပြီး state မပါဘဲ ပြန်ဆောက်မယ်",
+      "Resource တွေကို မဖျက်ဘဲ ထားမယ်၊ နောက်တစ်ခါ ဆောက်စရာ မလိုအောင် ထိန်းထားမယ်"
+     ],
+     "question": "Capstone infra ကို console မှာ လက်နဲ့ နှိပ်ဆောက်ထားပြီး ဘာတွေ ဆောက်ထားလဲ မမှတ်မိတော့ဘူး။ Demo ပြီးရင် ဖျက်ပြီး နောက်တစ်ခါ အတူတူ ပြန်ဆောက်ချင်တယ်။ ဘာပြောင်းသင့်လဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: capstone ကို ဆောက်ပြီး တစ်လ ကြာတော့ cloud bill အကြီးကြီး ရောက်လာတယ်။ ဘာဖြစ်ခဲ့ပြီး နောက်မဖြစ်အောင် ဘယ်လို လုပ်မလဲ။",
-      "guide": "ဖျက်ဖို့ မေ့တဲ့ resource (NAT gateway, load balancer, disk, snapshot) ကို စဉ်းစားပါ။ Budget alert မထားခဲ့တာ, Terraform destroy မလုပ်ခဲ့တာ, console မစစ်ခဲ့တာ ဖြစ်နိုင်တယ်။ နောက်အတွက် — budget alert အရင်ထား, IaC နဲ့ ဆောက်/ဖျက်, teardown checklist, billing ပုံမှန် စစ် ဆိုတာတွေ ပါပါစေ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: demo နေ့မှာ live deploy က ပျက်သွားတယ်။ ဘာလုပ်မလဲ။",
-      "guide": "ထိတ်မလန့်ရ — rollback လုပ်ပြီး အရင် version က ဆက် run နေတာ ပြပါ, ဒါကိုက ကောင်းတဲ့ demo ဖြစ်တယ် (failure handling ပြတာ)။ Log/dashboard ကနေ အကြောင်း ရှာပြပါ။ Screenshot/video backup ရှိရင် သုံးပါ။ ပြဿနာကို ရိုးသားစွာ ရှင်းပြပြီး သင်ခန်းစာကို ပြောပါ — interviewer က ပြဿနာ ကိုင်တွယ်ပုံကို ကြည့်နေတာ။"
+     "answer": 2,
+     "explain": "State ထဲမှာ secret ပါနိုင်လို့ Git ထဲ မတင်သင့်ဘူး။ Remote state + lock က လုံခြုံမှုနဲ့ အတူတကွ အလုပ်လုပ်မှုကို ကူညီတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Secret မပါတဲ့ public example state case မှာတောင် commit က အလေ့အကျင့် မကောင်းဘူး။ ဒီ case မှာ password ပါနေလို့ လုံးဝ မတင်သင့်ဘူး။",
+      "Encrypted backup ကို သီးခြား vault မှာ ထားတဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ password ကို README မှာ ရေးတာက encryption ကို အသုံးမဝင်အောင် လုပ်တယ်။",
+      "ဒီ case မှာ state ကို စီမံလို့ရပြီး secret ကို public repo ကနေ ဖယ်ထားနိုင်တယ်။",
+      "တစ်ခါသုံး resource case မှာ state ဖျက်တာ စဉ်းစားနိုင်ပေမယ့် ဒီ case မှာ destroy/update လုပ်ဖို့ state လိုတယ်။"
+     ],
+     "options": [
+      "State ကို repo ထဲ commit လုပ်မယ်၊ portfolio ဖတ်သူက infra အသေးစိတ် မြင်ရအောင် လုပ်မယ်",
+      "State ကို zip encrypt လုပ်ပြီး password ကို README မှာ ရေးထားကာ repo ထဲ တင်မယ်",
+      "State ကို .gitignore ထည့်ပြီး remote state + lock သုံးမယ်၊ secret ကို repo ထဲ မတင်ဘူး",
+      "Apply ပြီးရင် state ကို ဖျက်မယ်၊ နောက်ပိုင်း Terraform က resource တွေကို အလိုအလျောက် ပြန်ရှာမယ်"
+     ],
+     "question": "Terraform state file ထဲမှာ DB password ပါနေပြီး capstone repo ကို public portfolio အဖြစ် တင်မယ်။ State ကို ဘယ်လို ကိုင်တွယ်သင့်လဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Capstone ဆောက်ပြီး နှစ်ပတ် ကြာတော့ bill မှာ $80 တွေ့တယ် — NAT gateway နဲ့ load balancer ကို ဖျက်ဖို့ မေ့သွားတာ။ Terraform နဲ့ ဆောက်ထားပြီး destroy လုပ်ခဲ့ရင် ဒါမျိုး မဖြစ်ဘူး။ IaC က cost ကာကွယ်မှုလည်း ဖြစ်တယ်။",
+   "theory": [
+    "**Infrastructure ကို code နဲ့ ဆောက်ပါ (Week 25–26)။** Terraform file တွေမှာ network (VPC, subnet public/private, route), cluster, database ကို ကြေညာထားပါ။ `terraform plan` နဲ့ ဘာဖြစ်မလဲ ကြိုကြည့်ပြီး `terraform apply` နဲ့ ဆောက်ပါ။ ဒီလိုဆောက်ထားရင် capstone ပြီးရင် `terraform destroy` နဲ့ သန့်သန့် ဖျက်လို့ရတယ် — cost ကာကွယ်မှုလည်း ဖြစ်တယ်, ပြန်ဆောက်ချင်ရင်လည်း အတူတူ ပြန်ရတယ်။ လက်နဲ့ console မှာ နှိပ်ဆောက်ရင် ဘာတွေ ဆောက်ထားမှန်း မေ့ပြီး ဖျက်ဖို့ ကျန်ခဲ့တတ်တယ်။",
+    "**Network design ကို Week 22 အတိုင်း** — public subnet မှာ load balancer ပဲ, app/database က private subnet မှာ။ Security group တွေကို least privilege နဲ့ (Week 51) — DB က app ကပဲ လက်ခံ, SSH က ကိုယ့် IP ကပဲ (ဒါမှမဟုတ် bastion ကနေ)။ Local kind ဆိုရင် network အပိုင်းက ရိုးရှင်းသွားပေမယ့် concept ကို design doc မှာ ရှင်းပြပါ — cloud မှာ ဘယ်လို ဖြစ်မလဲ ဆိုတာ။",
+    "**State ကို လုံခြုံအောင် ထားပါ** — Terraform state file ထဲမှာ resource အချက်အလက် (တခါတလေ secret) ပါတတ်တယ်။ Git ထဲ မတင်ရ (.gitignore ထဲ ထည့်ပါ), remote state (S3 + lock) သုံးရင် ပိုကောင်းတယ် (Week 26)။ Capstone အသေးအတွက်တော့ local state နဲ့ ရပေမယ့် .gitignore ကို မမေ့ရ။",
+    "**တစ်ဆင့်ချင်း စစ်ပါ** — network ဆောက်ပြီးရင် subnet/route မှန်လား စစ်, cluster တက်လာရင် `kubectl get nodes` နဲ့ စစ်, DB ဆောက်ပြီးရင် app က ချိတ်လို့ရလား စမ်း။ အကုန် ဆောက်ပြီးမှ စစ်ရင် ဘယ်အဆင့်မှာ ပျက်လဲ ရှာရခက်တယ်။ Terraform output တွေကို မှတ်ထားပါ (cluster endpoint, DB address) — နောက်အဆင့်တွေမှာ လိုမယ်။",
+    "**Cost ကို ဆောက်နေတုန်း စောင့်ကြည့်ပါ** — billing dashboard ကို နေ့တိုင်း ကြည့်ပါ, budget alert က အလုပ်လုပ်လား စစ်ပါ။ မလိုတဲ့ resource (ကြီးတဲ့ node, NAT gateway လို ဈေးကြီးတာ) ကို သတိထားပါ — NAT gateway က တစ်နာရီကို ကုန်ကျစရိတ် ရှိပြီး lab မှာ မေ့ထားတတ်တဲ့ အရာပဲ။ Local kind ဆိုရင် ဒီစိုးရိမ်မှု မရှိဘူး။"
+   ],
+   "title": "Module 2 — Build the Foundation: Terraform and the Network"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-52-study.pdf",
-      "title": "Week 52 Study PDF — Final Capstone (complete theory)"
+     "cmd": "docker build -t ghcr.io/example/capstone-app:v1 .",
+     "explain": "App image ဆောက်တယ် (ကိုယ့် computer က app folder ထဲမှာ, Dockerfile ရှိရမယ်)။ `example` က ဥပမာ — ကိုယ့် registry username နဲ့ အစားထိုးပါ။ Expected output: build အဆင့်တွေနဲ့ `naming to ...` စာကြောင်း။ Common failure: Dockerfile မရှိရင် error — Week 29 နည်းအတိုင်း အရင် ရေးပါ။",
+     "parts": [
+      {
+       "label": "image ဆောက် + tag ပေး",
+       "text": "docker build -t"
+      },
+      {
+       "label": "registry + နာမည် + version (ဥပမာ)",
+       "text": "ghcr.io/example/capstone-app:v1"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 52 Notes (also readable in the Notes tab)"
+     "cmd": "kubectl apply -f k8s/",
+     "explain": "Kubernetes manifest တွေကို cluster ထဲ apply လုပ်တယ်။ Expected output: `deployment.apps/capstone created`, `service/capstone created` လိုမျိုး။ Common failure: manifest syntax မှားရင် error မှာ ဘယ်ဖိုင် ဘယ်ကြောင်း ဆိုတာ ပြမယ် — ပြင်ပြီး ပြန် apply လုပ်ပါ (apply က idempotent — ထပ်လုပ်လည်း ရတယ်)။",
+     "parts": [
+      {
+       "label": "manifest folder တစ်ခုလုံး apply",
+       "text": "kubectl apply -f k8s/"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl rollout status deployment/capstone",
+     "explain": "Deploy ပြီးစီးလား စောင့်ကြည့်တယ်။ Expected output: `deployment \"capstone\" successfully rolled out`။ Common failure: ကြာနေရင် pod တွေ မတက်တာ — `kubectl get pods` နဲ့ `kubectl describe pod` စစ်ပါ (image pull error, probe fail က အဖြစ်များတယ်)။",
+     "parts": [
+      {
+       "label": "deploy အခြေအနေ စောင့်ကြည့်",
+       "text": "kubectl rollout status"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl rollout undo deployment/capstone",
+     "explain": "အရင် version ကို ပြန်ချတယ် (rollback)။ Expected output: `deployment.apps/capstone rolled back`။ Demo မတိုင်ခင် ဒါကို စမ်းထားပါ။ Common failure: အရင် version မရှိရင် (ပထမဆုံး deploy ဆိုရင်) undo လုပ်စရာ မရှိဘူး — version နှစ်ခု deploy လုပ်ပြီးမှ စမ်းပါ။",
+     "parts": [
+      {
+       "label": "အရင် version ပြန်ချ",
+       "text": "kubectl rollout undo"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-deploy-cicd-gitops",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Immutable tag က ဘယ် version run နေလဲ သိစေပြီး rollback ကို တိကျစေတယ်။ Latest က အချိန်အလိုက် ပြောင်းနေတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "ဒီ case မှာ deployment တိုင်းက တိကျတဲ့ image ကို ညွှန်းပြီး ပြန်ချလို့ရတယ်။",
+      "တစ်ယောက်တည်း စမ်းတဲ့ lab case မှာ latest က အဆင်ပြေနိုင်ပေမယ့် ဒီ case မှာ pod တွေ version မတူတာ ဖြစ်နေပြီ။",
+      "Tag နာမည် ပြောင်းတဲ့ case မှာ အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ overwrite လုပ်ရင် အဲဒီ tag က ဘာကို ညွှန်းလဲ မသေချာတော့ဘူး။",
+      "အရေးပေါ် hotfix case မှာ server build က မြန်နိုင်ပေမယ့် ဒီ case မှာ reproducibility နဲ့ rollback က ပိုဆိုးသွားမယ်။"
+     ],
+     "options": [
+      "Version/commit hash tag ကို immutable အဖြစ် သုံးပြီး deployment မှာ အဲဒီ tag ကို သတ်မှတ်မယ်",
+      "`latest` ကို ဆက်သုံးပြီး pod အားလုံး restart လုပ်မယ်၊ အသစ်ဆုံးပဲ ရမယ်လို့ ယူဆမယ်",
+      "`latest-v2` tag ကို ထပ်ခါထပ်ခါ overwrite လုပ်မယ်၊ နာမည်မှာ version ပါရင် လုံလောက်ပြီလို့ ယူဆမယ်",
+      "Server ပေါ်မှာ code ကို တိုက်ရိုက် build လုပ်မယ်၊ registry tag ပြဿနာကို ကျော်သွားမယ်"
+     ],
+     "question": "App image ကို `latest` tag ပဲ သုံးထားပြီး pod အချို့က version အဟောင်း၊ အချို့က အသစ် run နေတယ်။ Rollback လုပ်ဖို့ ဘယ် version လဲ မသိဘူး။ ဘာပြင်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Readiness probe က အဆင်သင့်မဖြစ်တဲ့ pod ကို traffic မပို့အောင် ကာကွယ်တယ်။ Liveness က process သေမသေ စစ်တာ ဖြစ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Process တကယ် hang ဖြစ်တဲ့ case မှာ liveness က အသုံးဝင်ပေမယ့် ဒီ case မှာ pod က warm-up လုပ်နေတာကို restart လုပ်ရင် ပိုကြာမယ်။",
+      "Load များတဲ့ case မှာ replica တိုးတာ ကူညီနိုင်ပေမယ့် ဒီ case မှာ pod အသစ်တိုင်းက မပြင်ဆင်ရသေးဘဲ traffic ရနေဦးမယ်။",
+      "Downstream နှေးတဲ့ case မှာ timeout တိုးတာ စဉ်းစားနိုင်ပေမယ့် ဒီ case မှာ မပြင်ဆင်ရသေးတဲ့ pod ကို traffic ပို့နေတာက အရင်းအမြစ် ဖြစ်တယ်။",
+      "ဒီ case မှာ traffic က အဆင်သင့်ဖြစ်တဲ့ pod တွေဆီပဲ သွားလို့ deploy error လျော့မယ်။"
+     ],
+     "options": [
+      "Liveness probe ကို ပိုတင်းကျပ်မယ်၊ warm-up မပြီးတဲ့ pod ကို restart ထပ်လုပ်စေမယ်",
+      "Replica ကို ပိုတိုးမယ်၊ error ပြန်တဲ့ pod အသစ်တွေ များလာတာကို လက်ခံမယ်",
+      "Ingress မှာ timeout တိုးမယ်၊ user က error အစား ကြာကြာ စောင့်ရအောင် လုပ်မယ်",
+      "Readiness probe ထည့်ပြီး အဆင်သင့်ဖြစ်မှ Service traffic ကို လက်ခံစေမယ်"
+     ],
+     "question": "Deploy အသစ်မှာ pod က process တက်လာပေမယ့် warm-up ၃၀ စက္ကန့် ကြာပြီး အဲဒီအတွင်း traffic ရရင် error ပြန်တယ်။ Liveness probe က pass ဖြစ်နေတယ်။ ဘာထည့်သင့်လဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "GitOps မှာ Git repo က အမှန်တရားဖြစ်ပြီး cluster drift ကို ပြန်ပြင်တယ်။ ပြောင်းလဲမှုကို Git မှာ လုပ်ရမယ်။",
+     "id": "m3q3",
+     "optionExplains": [
+      "GitOps မသုံးတဲ့ အသေးစား case မှာ လက်ပြင်တာ ရနိုင်ပေမယ့် ဒီ case မှာ drift ကာကွယ်ဖို့ GitOps ထည့်ထားတာ ဖြစ်တယ်။",
+      "ဒီ case မှာ မှတ်တမ်းကျန်ပြီး cluster က Git နဲ့ အမြဲ ကိုက်နေမယ်။",
+      "အရေးပေါ် incident case မှာ လက်ပြင်ပြီး နောက်မှ Git ပြင်တာ ဖြစ်နိုင်ပေမယ့် ဒီ case မှာ sync က ပြန်ဖျက်မယ်ဆိုတာ သိထားရမယ်။",
+      "Load spike case မှာ replica များတာ ကူညီနိုင်ပေမယ့် ဒီ case ရဲ့ ပြဿနာက source of truth မကိုက်တာ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "GitOps ကို ပိတ်ပြီး cluster မှာ လက်ပြင်တာကိုပဲ အမှန်တရားအဖြစ် ထားမယ်",
+      "ပြောင်းလဲမှုကို Git repo manifest မှာ ပြင်ပြီး GitOps က cluster ကို sync လုပ်စေမယ်",
+      "Cluster မှာ ပြင်ပြီး Git မှာ နောက်မှ မှတ်မယ်၊ နှစ်နေရာလုံး တစ်ချိန်တည်း မကိုက်တာကို လက်ခံမယ်",
+      "Replica ကို အမြဲ အများကြီး ထားမယ်၊ GitOps ပြန်ပြင်လည်း အရေးမကြီးအောင် လုပ်မယ်"
+     ],
+     "question": "GitOps သုံးနေပြီး admin က cluster မှာ kubectl နဲ့ replica ကို လက်ပြင်လိုက်တယ်။ နောက်နေ့ GitOps sync က အဟောင်းကို ပြန်ထားလိုက်တယ်။ မှန်တဲ့ လုပ်နည်းက?"
+    }
+   ],
+   "realLife": "Demo မှာ app version အသစ် deploy လုပ်ပြပြီး တမင် ပျက်တဲ့ version တင်ပြတယ်။ Readiness probe က ပျက်တဲ့ pod ကို traffic မပို့လို့ user မထိခိုက်ဘူး, ပြီးတော့ rollout undo နဲ့ ပြန်ချပြတယ်။ ဒီမြင်ကွင်းက slide အများကြီးထက် ပိုပြောတယ်။",
+   "theory": [
+    "**App ကို container အဖြစ် ဆောက်ပါ (Week 29)။** Multi-stage Dockerfile နဲ့ image သေးသေး လုံခြုံအောင် ဆောက်, registry ကို တင် (Docker Hub / GHCR / cloud registry), tag ကို version နဲ့ ပေးပါ (`app:v1.2.3` ဒါမှမဟုတ် commit hash — `latest` သက်သက် မသုံးရ, ဘယ် version run နေလဲ မသိဖြစ်သွားမယ်)။ Image ကို non-root user နဲ့ run ပါ (Week 51 least privilege)။",
+    "**Kubernetes manifest တွေ** — Deployment (replica ၃ ခု, resource limit, readiness/liveness probe), Service, Ingress (HTTPS), ConfigMap/Secret (secret ကို Git ထဲ အလွတ် မထည့်ရ — sealed/external secret ဒါမှမဟုတ် CI ကနေ ထည့်), HPA (load တက်ရင် pod တိုး)။ Probe တွေက အရေးကြီးတယ် — readiness probe မရှိရင် မပြင်ဆင်ရသေးတဲ့ pod ကို traffic ပို့မိပြီး error ရမယ်။ Resource limit မထားရင် pod တစ်ခုက node တစ်ခုလုံး စားပစ်နိုင်တယ်။",
+    "**CI/CD pipeline (Week 30)** — GitHub Actions: push → test → image build → registry တင် → deploy။ Test fail ရင် deploy မလုပ်ရ။ Production deploy ကို approval ခံတာ ဒါမှမဟုတ် main branch ကနေပဲ deploy တာမျိုး စည်းကမ်း ထားပါ။ **GitOps (Argo CD လို)** — Git repo ထဲက manifest က အမှန်တရား, cluster က အဲဒါနဲ့ ကိုက်အောင် အလိုအလျောက် ပြင်တယ်။ Git မှာ ပြင်လိုက်ရင် cluster မှာ ပြောင်းသွားတယ်, cluster မှာ လက်နဲ့ ပြင်ရင် GitOps က ပြန်ပြင်ပစ်တယ် (drift ကာကွယ် — Week 26)။ Capstone အတွက် GitOps က အမှတ်ပိုရစေပေမယ့် CI ကနေ kubectl apply တိုက်ရိုက်လုပ်တာလည်း လက်ခံနိုင်တယ် — ဘာကြောင့် ရွေးလဲ ရှင်းပြနိုင်ဖို့ အရေးကြီးတယ်။",
+    "**Database migration ကို သတိထားပါ** — app version အသစ်က DB schema အသစ် လိုရင် migration ကို deploy အစဉ်မှာ ထည့်ပါ။ Rolling update အတွင်း app အဟောင်းရော အသစ်ရော တစ်ပြိုင်တည်း run နေတာမို့ schema က နှစ်မျိုးလုံးနဲ့ ကိုက်ရမယ် (backward compatible migration)။ ဒါက production deploy ရဲ့ အခက်ဆုံး အပိုင်းတွေထဲက တစ်ခုပဲ — capstone မှာ ရှင်းပြနိုင်ရင် အမှတ် ရတယ်။",
+    "**Rollback လမ်း ထားပါ (Week 30–31)** — deploy အသစ် ပျက်ရင် အရင် version ကို ပြန်ချတဲ့ နည်း ကြိုစမ်းထားပါ (`kubectl rollout undo` ဒါမှမဟုတ် Git revert + GitOps sync)။ Demo မှာ rollback ပြနိုင်ရင် အားကောင်းတယ်။ Deploy strategy ကို ရွေးပါ — rolling (ပုံမှန်), blue-green, canary (Week 31) — capstone အတွက် rolling + probe က လုံလောက်ပြီး အကြောင်းကို ရှင်းပြပါ။"
+   ],
+   "title": "Module 3 — Deploy: Containers, CI/CD and GitOps"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "kubectl get pods,svc,ingress",
+     "explain": "App pod, service, ingress အခြေအနေ တစ်ခါတည်း ပြတယ်။ Expected output: pod တွေ `Running`, service က ClusterIP/LoadBalancer, ingress က address ရှိရမယ်။ Common failure: ingress address မရှိရင် ingress controller မတင်ရသေးတာ — local kind မှာ သီးသန့် တင်ရတတ်တယ်, ဒါမှမဟုတ် port-forward နဲ့ စမ်းပါ (နောက် command)။",
+     "parts": [
+      {
+       "label": "အဓိက resource တွေ တစ်ခါတည်း ပြ",
+       "text": "kubectl get pods,svc,ingress"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl port-forward svc/capstone 8080:80",
+     "explain": "Service ကို ကိုယ့် computer ရဲ့ port 8080 ကနေ ဝင်လို့ရအောင် ချိတ်တယ် (local စမ်းသပ်ဖို့)။ Expected output: `Forwarding from 127.0.0.1:8080 -> 80`။ တခြား terminal မှာ `curl http://127.0.0.1:8080` ရိုက်ရင် app အဖြေ ရရမယ်။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: port 8080 ကို တခြားဟာ သုံးနေရင် 18080 လို တခြား port သုံးပါ။",
+     "parts": [
+      {
+       "label": "local port ကနေ service ကို ချိတ်",
+       "text": "kubectl port-forward"
+      },
+      {
+       "label": "local 8080 → service 80",
+       "text": "8080:80"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl logs deployment/capstone --tail=50",
+     "explain": "App log နောက်ဆုံး ၅၀ ကြောင်း ပြတယ်။ Expected output: app စတက်တဲ့ log, request log တွေ။ Error ပါနေရင် ဒီမှာ မြင်ရမယ်။ Common failure: pod အများကြီးရှိရင် တစ်ခုချင်းရဲ့ log ကို `kubectl logs <pod-name>` နဲ့ ကြည့်ပါ။ Production မှာတော့ centralized logging သုံးရတယ် (Week 51)။",
+     "parts": [
+      {
+       "label": "log နောက်ဆုံး ၅၀ ကြောင်း",
+       "text": "kubectl logs --tail=50"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl top pods",
+     "explain": "Pod တစ်ခုချင်းရဲ့ CPU/memory သုံးစွဲမှု ပြတယ်။ Expected output: pod စာရင်းနဲ့ CPU/memory နံပါတ်တွေ။ Common failure: `Metrics API not available` ဆိုရင် metrics-server မတင်ရသေးဘူး — local kind မှာ သီးသန့် တင်ရတယ်, ဒါမှမဟုတ် Grafana dashboard က ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "pod resource သုံးစွဲမှု ပြ",
+       "text": "kubectl top pods"
+      }
+     ]
+    }
+   ],
+   "id": "m4-operate",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Alert မလာတဲ့ monitoring က အလှဆင်ရုံပဲ ဖြစ်တယ်။ Alert ကို တကယ် စမ်းပြီး ရောက်တာ အတည်ပြုရမယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Dashboard design case မှာ graph က အသုံးဝင်ပေမယ့် ဒီ case မှာ ပြဿနာ ဖြစ်ချိန် အသိမပေးတာက အဓိက ဖြစ်တယ်။",
+      "အမြဲ စောင့်ကြည့်တဲ့ team case မှာ manual check က အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ ညဘက်/မကြည့်ချိန် ပြဿနာကို လွတ်သွားမယ်။",
+      "ဒီ case မှာ failure ကို မြင်ရုံမက အသိပေးစနစ် အလုပ်လုပ်တာကိုပါ သက်သေပြနိုင်တယ်။",
+      "Incident နောက် စုံစမ်းတဲ့ case မှာ log retention က အသုံးဝင်ပေမယ့် ဒီ case မှာ ဖြစ်နေတုန်း သိဖို့ alert လိုတယ်။"
+     ],
+     "options": [
+      "Graph တွေ ထပ်ထည့်မယ်၊ dashboard ပိုလှရင် monitoring ကောင်းပြီလို့ ယူဆမယ်",
+      "Dashboard ကို တစ်နာရီတစ်ခါ ကိုယ်တိုင် ကြည့်မယ်၊ alert မလိုဘဲ ပြဿနာ မြင်နိုင်အောင် လုပ်မယ်",
+      "Error/pod-down alert သတ်မှတ်ပြီး failure စမ်းကာ alert ရောက်မရောက် စစ်မယ်",
+      "Log retention ကို တိုးမယ်၊ alert မလာလည်း နောက်မှ log ပြန်ရှာနိုင်အောင် လုပ်မယ်"
+     ],
+     "question": "Grafana dashboard ရှိပေမယ့် pod သတ်စမ်းတုန်းက alert တစ်ခု မလာဘူး။ Demo မှာ monitoring ကို သက်သေပြချင်တယ်။ အရင် ဘာလုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "မစမ်းတဲ့ backup က backup မဟုတ်ဘူး။ Restore စမ်းပြီး အချိန်တိုင်းမှ RTO ကို ယုံကြည်စွာ ပြောနိုင်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "ဒီ case မှာ backup က တကယ် အသုံးဝင်မဝင် သက်သေရပြီး ပြဿနာရှိရင် demo မတိုင်ခင် ပြင်နိုင်တယ်။",
+      "Offsite copy က region ပျက်တဲ့ case မှာ အရေးကြီးပေမယ့် ဒီ case မှာ restore လုပ်လို့ရမရ မသိသေးဘူး။",
+      "Size စစ်တာက backup မပြည့်တဲ့ case ကို ဖမ်းနိုင်ပေမယ့် ဒီ case မှာ file ရှိတိုင်း restore အောင်မယ် အာမ မခံဘူး။",
+      "PITR က အချိန်တိကျ ပြန်သွားရတဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ စမ်းမထားရင် အလုပ်လုပ်မလုပ် မသိနိုင်ဘူး။"
+     ],
+     "options": [
+      "Isolated environment မှာ restore စမ်းပြီး ကြာချိန်/data မှန်မမှန် တိုင်းထားမယ်",
+      "Backup ကို တခြား region ကို ကူးမယ်၊ restore မစမ်းဘဲ RTO ကို ကြေညာမယ်",
+      "Backup file size ကို စစ်မယ်၊ size ကြီးရင် restore ရမယ်လို့ ယူဆမယ်",
+      "Point-in-time recovery ဖွင့်မယ်၊ feature ရှိရင် restore အလုပ်လုပ်မယ်လို့ ယူဆမယ်"
+     ],
+     "question": "DB backup က နေ့တိုင်း success ပြနေပေမယ့် restore ကို တစ်ခါမှ မစမ်းဖူးဘူး။ Demo မှာ RTO ၁ နာရီလို့ ပြောချင်တယ်။ ဘာအရင် လုပ်သင့်လဲ?"
+    }
+   ],
+   "realLife": "Demo မှာ dashboard ကို ဖွင့်ပြပြီး pod တစ်ခု သတ်လိုက်တယ်။ Graph မှာ pod အရေအတွက် ကျသွားပြီး ပြန်တက်လာတာ, error rate မတက်တာ, alert က အသိပေးတာ မြင်ရတယ်။ ဒါက \"HA ရှိတယ်\" ဆိုတဲ့ စကားထက် သက်သေ ပိုခိုင်တယ်။",
+   "theory": [
+    "**Operate အပိုင်းက capstone ကို \"ဆောက်ထားတာ\" ကနေ \"run နေတဲ့ စနစ်\" ဖြစ်စေတာ။** Load balancer က traffic ကို pod တွေဆီ ခွဲပို့ပြီး health check နဲ့ ပျက်တဲ့ pod ကို ဖယ်တယ် (Week 17)။ Cache (Redis) က ထပ်ခါထပ်ခါ ဖတ်တာကို မြန်စေပြီး DB ဝန် လျှော့တယ် (Week 19/50)။ Database က private subnet မှာ, backup အလိုအလျောက်, restore စမ်းထားပြီး။ Queue/worker က background အလုပ် (email လို) ကို ကိုင်တွယ်တယ် (Week 49)။ အပိုင်းတိုင်းက သင်ထားတဲ့ အပတ်တွေနဲ့ ဆက်စပ်နေတာ သတိထားပါ — capstone က အကုန် ပေါင်းပြတာ။",
+    "**Monitoring + alert (Week 32)** — Prometheus က metric စု, Grafana က graph ပြ, alert က ပြဿနာ ရှိရင် အသိပေး။ Capstone အတွက် အနည်းဆုံး — app ရဲ့ request rate/error rate/latency (RED metric), pod CPU/memory, DB connection, queue depth။ Dashboard တစ်ခုကို demo မှာ ပြနိုင်အောင် လုပ်ထားပါ။ Alert ကို စမ်းပါ — pod တစ်ခု သတ်ကြည့်ပြီး alert လာလား ကြည့်ပါ။ **Alert မလာတဲ့ monitoring က အလှဆင်ရုံပဲ။**",
+    "**Backup + restore စမ်းသပ်ချက်** — DB backup ကို အလိုအလျောက် ယူအောင် လုပ်ပြီး restore ကို တကယ် စမ်းပါ (Week 13)။ Demo မှာ \"backup ရှိတယ်\" လို့ ပြောတာထက် \"မနေ့က restore စမ်းထားတယ်, ဒီလောက် ကြာတယ်\" လို့ ပြောတာက ပိုအားကောင်းတယ်။ Backup ကို offsite (တခြား region/account) ထားပါ (Week 51)။",
+    "**Security အပိုင်း** — HTTPS (Cloudflare/Ingress cert), secret management, least-privilege service account, network policy (pod အချင်းချင်း လိုတာပဲ ချိတ်လို့ရ), image scan (Week 29)။ Capstone demo မှာ security ဆုံးဖြတ်ချက်တွေကို ရှင်းပြပါ — \"DB က private subnet မှာ, app ကပဲ ချိတ်လို့ရတယ်, secret က Git ထဲ မရှိဘူး\" လိုမျိုး။ ဒါတွေက Week 51 audit checklist ကနေ လာတာ။",
+    "**Runbook ရေးပါ** — ပြဿနာ ဖြစ်ရင် ဘာလုပ်မလဲ ဆိုတဲ့ တိုတို လမ်းညွှန်: site ကျရင် ဘယ်မှာ အရင် ကြည့်မလဲ (dashboard → log → pod status), rollback ဘယ်လို လုပ်မလဲ, DB ပြဿနာဆိုရင် ဘယ်သူ့ကို ခေါ်မလဲ။ Runbook ရှိတာက production စနစ်ရဲ့ လက္ခဏာပဲ — demo မှာ ပြနိုင်တယ်။"
+   ],
+   "title": "Module 4 — Operate: Load Balancer, Cache, Database, Backup, Monitoring"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "kubectl delete pod -l app=capstone --wait=false",
+     "explain": "App pod တစ်ခုကို သတ်တယ် (label နဲ့ ရွေးတာ — pod နာမည် အတိအကျ သိရင် အဲဒါကို သုံးပါ)။ Expected output: `pod \"capstone-...\" deleted`။ `kubectl get pods -w` နဲ့ pod အသစ် တက်လာတာ ကြည့်ပါ (Ctrl+C နဲ့ ထွက်)။ Common failure: label မှားရင် `No resources found` — `kubectl get pods --show-labels` နဲ့ စစ်ပါ။ Capstone မှာပဲ လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "pod သတ် — K8s က အသစ် ပြန်ဆောက်ရမယ်",
+       "text": "kubectl delete pod"
+      },
+      {
+       "label": "label နဲ့ ရွေး",
+       "text": "-l app=capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "for i in $(seq 1 20); do curl -s -o /dev/null -w \"%{http_code}\\n\" http://127.0.0.1:8080/; sleep 1; done",
+     "explain": "App ကို စက္ကန့်တိုင်း request ပို့ပြီး status code ကြည့်တယ် (port-forward ဖွင့်ထားရမယ်)။ Expected output: `200` ကြောင်း ၂၀ ကြောင်း — pod သတ်နေတုန်းမှာတောင် 200 ပဲ ဖြစ်ရမယ် (HA သက်သေ)။ 502/503 ပေါ်ရင် readiness probe / LB health check ကို စစ်ပါ။ Common failure: port-forward မဖွင့်ထားရင် connection error — Module 4 က command အရင် run ပါ။ ကိုယ့် capstone ကိုပဲ ထိုးပါ။",
+     "parts": [
+      {
+       "label": "status code ပဲ ပြ",
+       "text": "curl -w \"%{http_code}\""
+      },
+      {
+       "label": "၂၀ ကြိမ် loop",
+       "text": "seq 1 20"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get hpa",
+     "explain": "Horizontal Pod Autoscaler အခြေအနေ ပြတယ်။ Expected output: HPA စာရင်းနဲ့ လက်ရှိ/desired replica အရေအတွက်။ Load စမ်းနေတုန်း replica တိုးလာတာ မြင်ရမယ်။ Common failure: HPA မရှိရင် `No resources found` — manifest မှာ HPA ထည့်ပြီး metrics-server ရှိတာ သေချာပါစေ။",
+     "parts": [
+      {
+       "label": "autoscaler အခြေအနေ ပြ",
+       "text": "kubectl get hpa"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform destroy",
+     "explain": "Cloud resource အကုန် ဖျက်တယ် (demo ပြီးမှ!)။ Expected output: ဖျက်မယ့် စာရင်း ပြပြီး `yes` အတည်ပြုပြီးရင် `Destroy complete!`။ ပြီးရင် cloud console မှာ ကျန်တာ (disk, snapshot, load balancer) မရှိတာ စစ်ပါ, billing ကို နောက်ရက် ပြန်ကြည့်ပါ။ Common failure: state နဲ့ မကိုက်တဲ့ resource ကျန်ခဲ့တတ်တယ် — console စစ်ဆေးမှုက မရှိမဖြစ်ပဲ။ Local kind ဆိုရင် `kind delete cluster --name capstone` သုံးပါ။",
+     "parts": [
+      {
+       "label": "resource အကုန် ဖျက် — cost ရပ်",
+       "text": "terraform destroy"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "HA သက်သေက user မထိခိုက်ဘဲ စနစ် ပြန်တက်လာတာ ဖြစ်တယ်။ Pod အသစ်ပေါ်ရုံက မလုံလောက်ဘူး။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Pod ပြန်ဆောက်တာ စစ်တဲ့ case မှာ နာမည်အသစ်က အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ user error ကို မတိုင်းရင် HA ကို သက်သေမပြနိုင်ဘူး။",
+      "Resource သက်သာတာ ကြည့်တဲ့ case မှာ CPU က အသုံးဝင်ပေမယ့် ဒီ case မှာ service ဆက်ရမရက အဓိက ဖြစ်တယ်။",
+      "Design review case မှာ YAML က အထောက်အကူ ဖြစ်ပေမယ့် ဒီ case မှာ တကယ် failure မှာ ဘာဖြစ်လဲ ပြဖို့ လိုတယ်။",
+      "ဒီ case မှာ user အမြင်၊ ပြန်တက်လာချိန်နဲ့ alert သုံးခုလုံးကို သက်သေပြနိုင်တယ်။"
+     ],
+     "options": [
+      "Pod နာမည် အသစ် ပေါ်လာတာကိုပဲ ကြည့်မယ်၊ user error ရှိမရှိ မတိုင်းတော့ဘူး",
+      "CPU အသုံးပြုမှု ကျသွားတာကိုပဲ ကြည့်မယ်၊ site ဆက်အလုပ်လုပ်မလုပ် မစစ်တော့ဘူး",
+      "Deployment YAML မှာ replicas: 3 ပါတာကို ပြမယ်၊ တကယ် သတ်စမ်းဖို့ မလိုဘူးလို့ ယူဆမယ်",
+      "Curl loop မှာ error မရှိဘဲ pod အသစ် ready ဖြစ်လာတာနဲ့ dashboard/alert ကို ကြည့်မယ်"
+     ],
+     "question": "Capstone မှာ app replica ၃ ခု ရှိပြီး pod တစ်ခုကို သတ်စမ်းမယ်။ HA သက်သေပြဖို့ ဘယ်ရလဒ်ကို ကြည့်ရမလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Teardown က capstone ရဲ့ နောက်ဆုံး အရေးကြီးအဆင့် ဖြစ်တယ်။ Destroy ပြီးရင်လည်း ကျန်တဲ့ resource နဲ့ billing ကို စစ်ရမယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ခဏရပ်ထားမယ့် production case မှာ stop က အသုံးဝင်ပေမယ့် ဒီ case မှာ LB/disk/NAT က ဆက်ကုန်နေနိုင်တယ်။",
+      "ဒီ case မှာ cost ကို ရပ်ပြီး ကျန်ခဲ့တဲ့ resource ကို ဖမ်းနိုင်တယ်။",
+      "Cluster ပဲ အရေးကြီးတဲ့ case မှာ အဲဒါဖျက်တာ အပိုင်းတစ်ခု ဖြစ်ပေမယ့် ဒီ case မှာ ကျန်တဲ့ အရာတွေက bill ဆက်တက်စေမယ်။",
+      "Budget alert က ကာကွယ်မှု အလွှာတစ်ခုဖြစ်တဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ alert စောင့်တာက ပိုက်ဆံ ကုန်ပြီးမှ သိရမှာ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Node တွေကို stop လုပ်ထားမယ်၊ ကျန်တဲ့ resource တွေက ပိုက်ဆံ မကုန်ဘူးလို့ ယူဆမယ်",
+      "Terraform destroy လုပ်ပြီး console မှာ ကျန်တာ စစ်ကာ billing ကို နောက်ရက် ပြန်ကြည့်မယ်",
+      "Cluster ကိုပဲ ဖျက်မယ်၊ LB/disk/snapshot တွေကို နောက်မှ သတိရရင် ဖျက်မယ်",
+      "Budget alert ကို စောင့်မယ်၊ bill တက်လာမှ ဘာကျန်လဲ ရှာပြီး ဖျက်မယ်"
+     ],
+     "question": "Demo ပြီးသွားပြီ၊ cloud မှာ NAT gateway၊ load balancer၊ disk၊ snapshot တွေ ကျန်နိုင်တယ်။ နောက်ဆုံး အဆင့်က ဘာလဲ?"
+    }
+   ],
+   "realLife": "Demo မှာ \"server တစ်လုံး ပိတ်ပြပါ\" လို့ ခိုင်းတယ်။ Pod တွေ တခြား node မှာ ပြန်တက်လာပြီး site က ဆက် run နေတာ မြင်ရတော့ မေးခွန်းတွေ ရပ်သွားတယ်။ HA ကို စကားနဲ့ ရှင်းပြတာထက် လက်တွေ့ ပြတာက အနိုင်ရတယ် — exam case 1 က ဒါပဲ။",
+   "theory": [
+    "ဒီ module က capstone ရဲ့ အဆုံးသတ် lab ပဲ — **စနစ်ကို တမင် ဖျက်စမ်းပြီး HA ကို သက်သေပြမယ်။** ဆောက်ထားရုံနဲ့ မလုံလောက်ဘူး — ပျက်ရင် ဘာဖြစ်လဲ ကိုယ်တိုင် မြင်ဖူးမှ ယုံကြည်လို့ရတယ်။ ဒါကို chaos testing / incident simulation လို့ ခေါ်တယ်။ Capstone စနစ်မှာပဲ လုပ်ပါ — production မှာ တမင် မဖျက်ရ။",
+    "**စမ်းသပ်ချက် ၁ — pod သတ်တာ။** App pod တစ်ခုကို `kubectl delete pod` နဲ့ သတ်လိုက်ပါ။ Kubernetes က replica အရေအတွက် ထိန်းဖို့ pod အသစ် အလိုအလျောက် ဆောက်ပေးရမယ်, load balancer က ပျက်တဲ့ pod ကို traffic မပို့ရဘူး, user က error မမြင်ရဘူး။ စမ်းနေတုန်း `curl` ကို loop နဲ့ ဆက်တိုက် ထိုးထားပြီး အဖြေ ပြတ်တောက်မှု ရှိလား ကြည့်ပါ။",
+    "**စမ်းသပ်ချက် ၂ — node/server ပိတ်တာ။** Cloud cluster ဆိုရင် node တစ်လုံးကို ပိတ် (ဒါမှမဟုတ် drain) ကြည့်ပါ — pod တွေ တခြား node မှာ ပြန်တက်လာရမယ် (AZ နှစ်ခု ခွဲထားတဲ့ အကျိုး)။ Local kind ဆိုရင် worker container တစ်ခု ရပ်ကြည့်ပါ။ **စမ်းသပ်ချက် ၃ — load စမ်းတာ။** Request အများကြီး ပို့ကြည့်ပြီး HPA က pod တိုးလား, latency ဘယ်လို ပြောင်းလဲ dashboard မှာ ကြည့်ပါ။ Load tool ကို ကိုယ့် capstone ကိုပဲ ထိုးပါ — သူများ site ကို လုံးဝ မထိုးရ (DDoS ဖြစ်သွားမယ်)။",
+    "**Demo ပြင်ဆင်မှု** — ၁၀ မိနစ် demo အစဉ် ရေးပါ: (၁) Diagram နဲ့ design ဆုံးဖြတ်ချက်တွေ။ (၂) Live site/app ပြတာ။ (၃) Code push လုပ်ပြီး CI/CD deploy ဖြစ်သွားတာ ပြတာ။ (၄) Pod သတ်ပြီး HA ပြတာ + dashboard။ (၅) Rollback ပြတာ။ (၆) Cost နဲ့ teardown အစီအစဉ်။ Demo ကို အရင် လေ့ကျင့်ပါ — live demo မှာ ပျက်တတ်လို့ screenshot/video backup ထားပါ။",
+    "**Teardown — အရေးအကြီးဆုံး နောက်ဆုံး အဆင့်။** Demo ပြီးရင် `terraform destroy` နဲ့ cloud resource အကုန် ဖျက်ပါ, console မှာ ကျန်တာ မရှိတာ စစ်ပါ (load balancer, disk, snapshot တွေ ကျန်တတ်တယ်), billing ကို နောက်ရက်မှာ ပြန်စစ်ပါ။ Local kind ဆိုရင် `kind delete cluster --name capstone`။ ပြီးရင် capstone မှတ်တမ်း (diagram, ဆုံးဖြတ်ချက်တွေ, စမ်းသပ်ချက် ရလဒ်, သင်ခန်းစာ) ကို linux-notes repo + GitHub README ထဲ commit လုပ်ပါ — ဒါက portfolio ဖြစ်လာမယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: Break It on Purpose, Demo, Then Tear Down"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-52-study.pdf",
+   "title": "Week 52 Study PDF — Final Capstone (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 52 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "kind",
+   "hint": "Kubernetes in Docker",
+   "id": "tp1",
+   "prompt": "Local K8s cluster ဆောက်တဲ့ tool"
+  },
+  {
+   "expected": "kubectl get nodes",
+   "hint": "kubectl get ...",
+   "id": "tp2",
+   "prompt": "Node တွေ Ready ဖြစ်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "kubectl rollout status deployment/capstone",
+   "hint": "rollout status",
+   "id": "tp3",
+   "prompt": "Deploy အခြေအနေ စောင့်ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "kubectl rollout undo deployment/capstone",
+   "hint": "rollout undo",
+   "id": "tp4",
+   "prompt": "အရင် version ပြန်ချတဲ့ command"
+  },
+  {
+   "expected": "kubectl top pods",
+   "hint": "top",
+   "id": "tp5",
+   "prompt": "Pod တွေ resource သုံးစွဲမှု ပြတဲ့ command"
+  },
+  {
+   "expected": "terraform destroy",
+   "hint": "destroy",
+   "id": "tp6",
+   "prompt": "Cloud resource အကုန် ဖျက်တဲ့ Terraform command"
+  },
+  {
+   "expected": "SPOF",
+   "hint": "single point of failure",
+   "id": "tp7",
+   "prompt": "တစ်ခုတည်းရှိပြီး ကျရင် အကုန်ကျတဲ့ နေရာကို ခေါ်တဲ့ စကားလုံး (အတို)"
+  }
+ ],
+ "title": "Final Capstone — Build End to End",
+ "week": 52
 }

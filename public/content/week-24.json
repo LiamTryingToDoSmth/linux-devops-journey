@@ -1,634 +1,707 @@
 {
-  "week": 24,
-  "title": "3-Tier Architecture Capstone",
-  "intro": "ဒီအပတ်က Cloud phase ရဲ့ capstone ပဲ — Week 21–23 မှာ သီးခြားသင်ခဲ့တဲ့ EC2, VPC, ALB, RDS တွေကို big production site တွေရဲ့ အခြေခံပုံစံဖြစ်တဲ့ 3-tier architecture အဖြစ် ပေါင်းဆောက်မယ်။ Public load balancer → private app (AZ နှစ်ခု) → private DB (Multi-AZ)။ အပတ်ကုန်ရင် diagram ဆွဲတတ်၊ တစ်ဆင့်ချင်း ဆောက်ပြီး စစ်တတ်၊ app တစ်လုံး ချိုးစမ်းပြီး HA ကို ကိုယ်တိုင်မြင်တတ်၊ VPC peering နဲ့ Transit Gateway ကွာခြားချက် ရှင်းပြတတ်ရမယ်။ ⚠️ Cost warning: ALB/EC2/RDS/NAT က ပိုက်ဆံကုန်တယ် — budget alert အရင်စစ်၊ အသေးဆုံး size သုံး၊ lab ပြီးတာနဲ့ အကုန်ဖျက်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "design-drawn",
+   "label": "3-tier diagram ကို CIDR plan + SG chain + traffic flow နဲ့ စာရွက်ပေါ်မှာ ဆွဲပြီးပြီ"
+  },
+  {
+   "id": "network-built",
+   "label": "VPC/subnet ၆ ခု/route/SG တွေ ဆောက်ပြီး public/private ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "alb-healthy",
+   "label": "ALB + target group ဆောက်၊ target healthy ဖြစ်အောင် လုပ်တတ်ပြီ"
+  },
+  {
+   "id": "app-private",
+   "label": "App EC2 နှစ်လုံး private subnet (AZ မတူ) မှာ public IP မပါဘဲ ဆောက်ပြီးပြီ"
+  },
+  {
+   "id": "rds-private",
+   "label": "RDS Multi-AZ ကို private မှာ PubliclyAccessible=No နဲ့ ဆောက်ပြီးပြီ"
+  },
+  {
+   "id": "ha-tested",
+   "label": "App တစ်လုံး ရပ်စမ်းပြီး ALB က ဆက်ဖြေတာ ကိုယ်တိုင် မြင်ပြီးပြီ"
+  },
+  {
+   "id": "peering-tgw",
+   "label": "VPC peering ကန့်သတ်ချက်နဲ့ Transit Gateway ဘယ်အချိန် သုံးရလဲ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "cleanup-done",
+   "label": "Lab resource အကုန် ဖျက်ပြီး bill စစ်ပြီးပြီ၊ diagram+မှတ်စု commit ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: interview မှာ 3-tier architecture ကို whiteboard မှာ ဆွဲပြခိုင်းတယ်။ ဘယ်လို ရှင်းပြမလဲ?",
+   "guide": "အရင် user ကနေ DB အထိ traffic flow ကို မြှားနဲ့ ဆွဲပြပါ။ Tier တိုင်း ဘယ် subnet မှာ ရှိလဲ, AZ နှစ်ခု ဘာကြောင့် လိုလဲ, SG chain က ဘယ်သူ့ကို ဘယ်သူက ဝင်လို့ရလဲ ရှင်းပြပါ။ တစ်ခုခု ကျရင် ဘာဖြစ်မလဲ (app ကျရင်, AZ ကျရင်, DB ကျရင်) ထည့်ပြောပါ — ဒါက design ကို နားလည်ကြောင်း သက်သေပဲ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: ALB က 503 ပြနေတယ်။ App server တွေက run နေတယ်လို့ console မှာ ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?",
+   "guide": "Target health state နဲ့ reason ကို အရင်ကြည့်ပါ။ Health check path က 200 ပြန်လား, app SG က ALB SG ကနေ app port ဖွင့်ထားလား, app က တကယ် နားထောင်နေလား (port စစ်) အစဉ်လိုက် စဉ်းစားပါ။ Instance run နေတာနဲ့ app ကျန်းမာတာ မတူဘူး ဆိုတာ သတိရပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: VPC နှစ်ခုကို peering ချိတ်ပြီး accept လည်း လုပ်ပြီးပြီ, ဒါပေမယ့် private IP နဲ့ ping မရဘူး။ ဘာလိုနေလဲ?",
+   "guide": "Route table နှစ်ဖက်လုံးမှာ တစ်ဖက် CIDR ဆီ peering ကို ညွှန်းတဲ့ route ရှိလား စစ်ပါ။ SG က ping/လိုတဲ့ port ကို တစ်ဖက် CIDR ကနေ ဖွင့်ထားလား စစ်ပါ။ CIDR ထပ်နေလား ဆိုတာလည်း စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်က Cloud phase ရဲ့ capstone ပဲ — Week 21–23 မှာ သီးခြားသင်ခဲ့တဲ့ EC2, VPC, ALB, RDS တွေကို big production site တွေရဲ့ အခြေခံပုံစံဖြစ်တဲ့ 3-tier architecture အဖြစ် ပေါင်းဆောက်မယ်။ Public load balancer → private app (AZ နှစ်ခု) → private DB (Multi-AZ)။ အပတ်ကုန်ရင် diagram ဆွဲတတ်၊ တစ်ဆင့်ချင်း ဆောက်ပြီး စစ်တတ်၊ app တစ်လုံး ချိုးစမ်းပြီး HA ကို ကိုယ်တိုင်မြင်တတ်၊ VPC peering နဲ့ Transit Gateway ကွာခြားချက် ရှင်းပြတတ်ရမယ်။ ⚠️ Cost warning: ALB/EC2/RDS/NAT က ပိုက်ဆံကုန်တယ် — budget alert အရင်စစ်၊ အသေးဆုံး size သုံး၊ lab ပြီးတာနဲ့ အကုန်ဖျက်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-design-the-three-tiers",
-      "title": "Module 1 — Design: Public LB, Private App, Private DB",
-      "theory": [
-        "**3-tier architecture** ဆိုတာ စနစ်ကို အလွှာသုံးလွှာ ခွဲတာပဲ — **presentation/web tier** (user တိုက်ရိုက်ထိတဲ့ အပိုင်း၊ ဒီမှာတော့ load balancer), **application tier** (logic run တဲ့ app server တွေ), **data tier** (database)။ ဘာကြောင့် ခွဲရလဲ — အလွှာတစ်ခုချင်းကို သီးခြား scale လုပ်လို့ရတယ် (app နှေးရင် app server ပဲ တိုး), သီးခြား လုံခြုံအောင် ပိတ်လို့ရတယ် (DB ကို internet ကနေ လုံးဝ မမြင်ရအောင်), တစ်ခုပျက်ရင် ကျန်တာ မကျဘူး။ Week 21–23 မှာ သင်ခဲ့တဲ့ EC2, VPC, ALB, RDS တွေက ဒီအပတ်မှာ တစ်ခုတည်း ပေါင်းသွားမယ်။",
-        "**Traffic flow ကို အရင် ဆွဲပါ။** User browser → DNS (example.com) → **ALB** (public subnet, port 443) → **app EC2** တွေ (private subnet, port 8080 လိုမျိုး app port) → **RDS** (private subnet, port 5432)။ အရေးကြီးတဲ့ စည်းကမ်း — **user က ALB ကိုပဲ မြင်ရတယ်**။ App နဲ့ DB မှာ public IP မရှိဘူး၊ internet ကနေ တိုက်ရိုက် ဝင်လို့မရဘူး။ Attacker က app server တစ်ခုကို ရသွားရင်တောင် DB ကို သူ့ကနေပဲ ဝင်လို့ရပြီး တခြားလမ်းမရှိဘူး — ဒါကို **defense in depth** လို့ခေါ်တယ်၊ အလွှာတိုင်းမှာ တံခါးတစ်ခု။",
-        "**CIDR plan အရင် ချပါ** (Week 8/22 ပြန်သုံး)။ ဥပမာ VPC = `10.0.0.0/16` (65,536 address)။ AZ-a public `10.0.1.0/24`, AZ-b public `10.0.2.0/24`, AZ-a private app `10.0.11.0/24`, AZ-b private app `10.0.12.0/24`, AZ-a private DB `10.0.21.0/24`, AZ-b private DB `10.0.22.0/24`။ နံပါတ်တွေ မထပ်အောင်, နောက်တိုးဖို့ နေရာကျန်အောင် ချထားတာ — စာရွက်ပေါ်မှာ အရင်ဆွဲပြီးမှ console မှာ ဆောက်ပါ။ Interview မှာလည်း ဒီလို plan ကို အရင် ပြတာက အမှတ်ရတယ်။",
-        "**Availability Zone (AZ) နှစ်ခုမှာ ခွဲထားခြင်း = HA ရဲ့ အခြေခံ။** AZ တစ်ခုက data center တစ်ခုလောက် သီးခြားဖြစ်လို့ AZ-a တစ်ခုလုံး ကျသွားရင်တောင် AZ-b က app server နဲ့ DB standby က ဆက် run နေတယ်။ ALB က AZ နှစ်ခုလုံးမှာ node ရှိပြီး ကျန်းမာတဲ့ app ဆီပဲ ပို့တယ်။ ဒါက Week 20 SPOF သင်ခန်းစာရဲ့ cloud version ပဲ — **tier တိုင်းမှာ အနည်းဆုံး နှစ်ခု, AZ မတူတဲ့နေရာမှာ**။ တစ်ခုတည်းရှိတဲ့ tier က SPOF ပဲ။",
-        "**Security group chain က ဒီ design ရဲ့ နှလုံးသား။** ALB SG: internet ကနေ 443 ဖွင့်။ App SG: **ALB SG ကနေပဲ** app port ဖွင့် (IP မဟုတ်ဘဲ SG ကို ညွှန်းတာ — Week 22)။ DB SG: **app SG ကနေပဲ** 5432 ဖွင့်။ ဒီလို chain ချိတ်ထားရင် app server အသစ်တိုးလည်း rule ပြင်စရာမလိုဘူး, DB ကို app မဟုတ်တဲ့ ဘယ်သူမှ မထိနိုင်ဘူး။ Diagram ဆွဲတဲ့အခါ မြှားတိုင်းပေါ်မှာ port နဲ့ source SG ကို ရေးပါ။"
-      ],
-      "realLife": "Real life case — e-commerce site တစ်ခုက app server တွေကို public subnet မှာ ထားပြီး DB port ကိုလည်း ဖွင့်ထားမိလို့ scanner တွေက DB ကို တိုက်ရိုက် ထိုးနေတာ တွေ့ရတယ်။ 3-tier ပုံစံ ပြောင်းလိုက်တော့ internet က မြင်ရတာက ALB တစ်ခုတည်းပဲ ကျန်တယ်။ မင်းရဲ့ VPN စနစ်နဲ့ နှိုင်းကြည့်ပါ — Cloudflare (ရှေ့တံခါး) → subscription service → နောက်က data — အလွှာခွဲထားတဲ့ အတွေးအခေါ် အတူတူပဲ။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-availability-zones --region ap-southeast-1 --query 'AvailabilityZones[].ZoneName'",
-          "explain": "ကိုယ့် region မှာ AZ ဘယ်နှစ်ခု ရှိလဲ အရင်စစ်တယ် (ကိုယ့် computer terminal မှာ, AWS CLI configure လုပ်ပြီးသားလို့ ယူဆတယ် — Week 21)။ Expected output: `[\"ap-southeast-1a\", \"ap-southeast-1b\", ...]` လိုမျိုး စာရင်း။ Common failure: `Unable to locate credentials` ဆိုရင် `aws configure` အရင်လုပ်ပါ (access key ကို ဘယ်သူ့ကိုမှ မမျှရ)။ Region နာမည် မှားရင် empty/error ပြမယ်။",
-          "parts": [
-            {
-              "text": "aws ec2",
-              "label": "EC2 service ကို ခေါ်ပါ"
-            },
-            {
-              "text": "describe-availability-zones",
-              "label": "AZ စာရင်း ပြပါ"
-            },
-            {
-              "text": "--query ...",
-              "label": "ZoneName တွေပဲ ထုတ်ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ipcalc 10.0.0.0/16",
-          "explain": "VPC CIDR ရဲ့ address အရေအတွက်နဲ့ range ကို တွက်ကြည့်တယ် (ကိုယ့် computer မှာ; ipcalc မရှိရင် online CIDR calculator သုံးပါ ဒါမှမဟုတ် လက်နဲ့တွက် — /16 = 65,536, /24 = 256)။ Expected output: Network, HostMin/Max, Hosts/Net ပြတယ်။ Common failure: `command not found` ဆိုရင် install မလုပ်ဘဲ စာရွက်ပေါ်မှာ တွက်တာက ပိုမြန်တယ်။",
-          "parts": [
-            {
-              "text": "ipcalc",
-              "label": "CIDR တွက်တဲ့ tool"
-            },
-            {
-              "text": "10.0.0.0/16",
-              "label": "VPC အတွက် ရွေးထားတဲ့ range"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short example.com",
-          "explain": "DNS က domain ကို ဘယ် IP ဆီ ညွှန်းလဲ စစ်တယ် — design မှာ user က ALB DNS name ကို ရောက်မယ့် ပထမခြေလှမ်း။ Expected output: IP တစ်ခု/အများကြီး (ALB ဆိုရင် IP အများကြီး ဖြစ်တတ်တယ်, AZ တိုင်းမှာ node ရှိလို့)။ Common failure: ဘာမှ မထွက်ရင် DNS record မရှိသေးတာ ဒါမှမဟုတ် propagation စောင့်ရတာ။",
-          "parts": [
-            {
-              "text": "dig",
-              "label": "DNS မေးတဲ့ command"
-            },
-            {
-              "text": "+short",
-              "label": "အဖြေတိုတိုပဲ ပြပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "3-tier မှာ user က တိုက်ရိုက် မြင်ရတဲ့ tier က?",
-          "options": [
-            "Database tier",
-            "Application tier",
-            "Load balancer (web tier)",
-            "AZ နှစ်ခုလုံး"
-          ],
-          "answer": 2,
-          "explain": "ALB ပဲ public ဖြစ်တယ်။ App နဲ့ DB က private subnet ထဲမှာ public IP မရှိဘူး။"
-        },
-        {
-          "id": "m1q2",
-          "question": "App SG rule မှာ source ကို ဘာထားသင့်လဲ?",
-          "options": [
-            "0.0.0.0/0",
-            "ALB ရဲ့ security group",
-            "DB ရဲ့ security group",
-            "ကိုယ့် အိမ် IP"
-          ],
-          "answer": 1,
-          "explain": "SG-to-SG chain — ALB ကနေပဲ app port ကို ဝင်လို့ရတယ်။ Server တိုးလည်း rule မပြင်ရဘူး။"
-        },
-        {
-          "id": "m1q3",
-          "question": "AZ နှစ်ခုမှာ ခွဲထားရတဲ့ အကြောင်းရင်းက?",
-          "options": [
-            "ပိုမြန်လို့",
-            "AZ တစ်ခုကျရင် ကျန်တစ်ခုက ဆက် run နိုင်ဖို့ (HA, SPOF ဖယ်တာ)",
-            "ပိုစျေးသက်သာလို့",
-            "DNS အတွက်"
-          ],
-          "answer": 1,
-          "explain": "Tier တိုင်းမှာ အနည်းဆုံး နှစ်ခု, AZ မတူတဲ့နေရာ — တစ်ခုတည်းရှိရင် SPOF ပဲ။"
-        }
-      ]
+     "cmd": "aws ec2 describe-availability-zones --region ap-southeast-1 --query 'AvailabilityZones[].ZoneName'",
+     "explain": "ကိုယ့် region မှာ AZ ဘယ်နှစ်ခု ရှိလဲ အရင်စစ်တယ် (ကိုယ့် computer terminal မှာ, AWS CLI configure လုပ်ပြီးသားလို့ ယူဆတယ် — Week 21)။ Expected output: `[\"ap-southeast-1a\", \"ap-southeast-1b\", ...]` လိုမျိုး စာရင်း။ Common failure: `Unable to locate credentials` ဆိုရင် `aws configure` အရင်လုပ်ပါ (access key ကို ဘယ်သူ့ကိုမှ မမျှရ)။ Region နာမည် မှားရင် empty/error ပြမယ်။",
+     "parts": [
+      {
+       "label": "EC2 service ကို ခေါ်ပါ",
+       "text": "aws ec2"
+      },
+      {
+       "label": "AZ စာရင်း ပြပါ",
+       "text": "describe-availability-zones"
+      },
+      {
+       "label": "ZoneName တွေပဲ ထုတ်ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "id": "m2-build-network-and-alb",
-      "title": "Module 2 — Build Part 1: VPC, Subnets, Routes, ALB",
-      "theory": [
-        "ဆောက်တဲ့ အစဉ်က အရေးကြီးတယ် — **network အရင်, ပြီးမှ server**။ အစဉ်: VPC → subnet ၆ ခု (public ၂, private app ၂, private DB ၂) → internet gateway (IGW) ကို VPC နဲ့ attach → public route table မှာ `0.0.0.0/0 → IGW` → private route table မှာ default route မရှိ (ဒါမှမဟုတ် NAT ဆီ, အောက်မှာကြည့်) → security group ၃ ခု → ALB + target group။ Console မှာ နှိပ်ဆောက်တာက ဒီအပတ်အတွက် အဆင်ပြေတယ် — နောက်အပတ် Terraform နဲ့ ဒါတွေကို code ပြောင်းမယ်။",
-        "**Public vs private ကို route table က ဆုံးဖြတ်တယ်** (Week 22 ပြန်သတိရ) — subnet နာမည်က မဟုတ်ဘူး။ Public subnet = route table မှာ IGW ဆီ default route ရှိတယ်။ Private subnet = မရှိဘူး။ App server တွေက update ဆွဲဖို့ internet လိုရင် **NAT gateway** ကို public subnet မှာ ထားပြီး private route ကို NAT ဆီ ညွှန်းရတယ် — ဒါပေမယ့် **NAT gateway က ပိုက်ဆံကုန်တယ်** (နာရီကြေး + data ကြေး)။ Lab အတွက် NAT မထားဘဲ app ကို ကြိုပြင်ထားတဲ့ image ကနေ ဆောက်တာ ပိုသက်သာတယ်။ ဆောက်မယ်ဆိုရင် lab ပြီးတာနဲ့ ချက်ချင်း ဖျက်ပါ။",
-        "**ALB ဆောက်ပုံ** — internet-facing ALB ကို public subnet နှစ်ခုလုံးမှာ ထားပါ (AZ နှစ်ခုမှာ node ရှိအောင်)။ Listener က port 80 (lab) ဒါမှမဟုတ် 443 (certificate ရှိရင်) ကနေ နားထောင်ပြီး **target group** ဆီ forward လုပ်တယ်။ Target group က app EC2 တွေရဲ့ စာရင်း + health check setting (ဥပမာ GET `/health` ကို စက္ကန့် ၃၀ တိုင်း စစ်, 200 ပြန်ရင် healthy)။ App မဆောက်ရသေးခင် ALB ဆောက်ထားလို့ရတယ် — target တွေ unhealthy ပြနေမှာပဲ, အဲဒါ ပုံမှန်ပဲ။",
-        "**Health check က ဘာကြောင့် အရေးကြီးလဲ** — ALB က healthy target ဆီပဲ traffic ပို့တယ်။ App တစ်လုံး ကျသွားရင် health check fail ဖြစ်ပြီး ALB က အဲဒီအလုံးကို အလိုအလျောက် ဖယ်ထုတ်တယ်, user က မသိလိုက်ဘူး။ ဒါက Week 17 health check ရဲ့ managed version ပဲ။ Health check path ကို app က တကယ် ဖြေတဲ့ path ထားရမယ် — `/` က 404 ပြန်ရင် target က unhealthy ဖြစ်နေပြီး ALB က 503 ပြမယ်, ဒါက အဖြစ်အများဆုံး lab အမှားပဲ။",
-        "**Cost warning — ဒီ lab က ပိုက်ဆံကုန်နိုင်တယ်။** ALB က free tier မှာ နာရီ အကန့်အသတ်နဲ့ ပါတတ်ပေမယ့် ကျော်ရင် ကုန်တယ်, NAT gateway က free tier မရှိသလောက်ပဲ, EC2/RDS လည်း အချိန်နဲ့ ကုန်တယ်။ စည်းကမ်း: (၁) Week 21 budget alert ရှိနေလား အရင်စစ်, (၂) အသေးဆုံး instance size သုံး, (၃) lab ပြီးတာနဲ့ Module 5 cleanup checklist အတိုင်း အကုန်ဖျက်, (၄) မသေချာရင် console မှာ မဆောက်ဘဲ diagram + CLI `--dry-run`/plan အဆင့်နဲ့ ရပ်လို့ရတယ် — သင်ယူမှုက design မှာပဲ အဓိက။"
-      ],
-      "realLife": "Real life case — startup တစ်ခုက NAT gateway ကို AZ တိုင်းမှာ ထားပြီး lab ပြီးတော့ မဖျက်ဘဲ မေ့ထားလိုက်တာ, လကုန်တော့ bill က မမျှော်လင့်ဘဲ တက်လာတယ်။ Traffic မရှိလည်း NAT က နာရီကြေး ကောက်နေတာ။ ဒါကြောင့် cleanup က lab ရဲ့ အစိတ်အပိုင်းပဲ, အပိုအလုပ် မဟုတ်ဘူး။",
-      "commands": [
-        {
-          "cmd": "aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=lab-3tier}]'",
-          "explain": "VPC အသစ် ဆောက်တယ် (ကိုယ့် computer ကနေ AWS CLI နဲ့; console မှာ နှိပ်ဆောက်လည်း ရတယ်)။ Expected output: JSON ထဲမှာ `VpcId: vpc-0abc...` (ဥပမာ ID) — ဒီ ID ကို မှတ်ထားပါ, နောက် command တွေမှာ လိုမယ်။ Common failure: region မှားနေရင် VPC က တခြား region မှာ ဆောက်သွားမယ် — `--region` ကို အမြဲ သတိထားပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 create-vpc",
-              "label": "VPC ဆောက်ပါ"
-            },
-            {
-              "text": "--cidr-block 10.0.0.0/16",
-              "label": "IP range သတ်မှတ်ပါ"
-            },
-            {
-              "text": "--tag-specifications ...",
-              "label": "Name tag တပ်ပါ (နောက်ရှာရလွယ်အောင်)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 create-subnet --vpc-id vpc-0abc123 --cidr-block 10.0.1.0/24 --availability-zone ap-southeast-1a",
-          "explain": "Public subnet တစ်ခု ဆောက်တယ် (vpc-0abc123 က ဥပမာ — ကိုယ့် VPC ID နဲ့ အစားထိုးပါ)။ ဒီပုံစံနဲ့ subnet ၆ ခုလုံး ဆောက်ပါ, CIDR နဲ့ AZ ပဲ ပြောင်းပါ။ Expected output: `SubnetId: subnet-0abc...`။ Common failure: CIDR ထပ်နေရင် `InvalidSubnet.Conflict` error — plan စာရွက်နဲ့ ပြန်တိုက်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "create-subnet",
-              "label": "Subnet ဆောက်ပါ"
-            },
-            {
-              "text": "--vpc-id vpc-0abc123",
-              "label": "ဘယ် VPC ထဲမှာလဲ (ဥပမာ ID)"
-            },
-            {
-              "text": "--cidr-block 10.0.1.0/24",
-              "label": "ဒီ subnet ရဲ့ range"
-            },
-            {
-              "text": "--availability-zone ...1a",
-              "label": "ဘယ် AZ မှာလဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-0abc123",
-          "explain": "VPC ရဲ့ route table တွေကို စစ်တယ် — public subnet တွေက IGW route ပါတဲ့ table နဲ့ ချိတ်ထားလား, private တွေက မပါဘူးလား အတည်ပြုဖို့။ Expected output: route table JSON, `0.0.0.0/0` route ရဲ့ target က `igw-...` ဆိုရင် public, `local` ပဲဆိုရင် private။ Common failure: subnet ဆောက်ပြီးပေမယ့် route table နဲ့ မချိတ်ထားရင် default table ကို သုံးနေမယ် — association ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "describe-route-tables",
-              "label": "Route table တွေ ပြပါ"
-            },
-            {
-              "text": "--filters Name=vpc-id,...",
-              "label": "ဒီ VPC ရဲ့ဟာပဲ စစ်ထုတ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 describe-target-health --target-group-arn arn:aws:elasticloadbalancing:...:targetgroup/lab-app/abc123",
-          "explain": "Target group ထဲက app တွေ healthy ဖြစ်လား စစ်တယ် (ARN က ဥပမာ — console/CLI output က တကယ့် ARN သုံးပါ)။ Expected output: target တိုင်းအတွက် `State: healthy` ဒါမှမဟုတ် `unhealthy` + reason။ Common failure: `Target.Timeout` ဆိုရင် SG က ALB ကနေ app port မဖွင့်ထားတာ, `Target.ResponseCodeMismatch` ဆိုရင် health path က 200 မပြန်တာ။",
-          "parts": [
-            {
-              "text": "aws elbv2",
-              "label": "Load balancer service"
-            },
-            {
-              "text": "describe-target-health",
-              "label": "Target ကျန်းမာရေး စစ်ပါ"
-            },
-            {
-              "text": "--target-group-arn ...",
-              "label": "ဘယ် target group လဲ (ဥပမာ ARN)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Subnet တစ်ခုက public ဖြစ်မဖြစ် ဘာက ဆုံးဖြတ်လဲ?",
-          "options": [
-            "Subnet နာမည်",
-            "Route table မှာ IGW ဆီ default route ရှိမရှိ",
-            "Subnet size",
-            "AZ"
-          ],
-          "answer": 1,
-          "explain": "နာမည်က အရေးမကြီးဘူး — route table က ဆုံးဖြတ်တယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "ALB က 503 ပြနေတယ်, target တွေ unhealthy။ ပထမဆုံး စစ်ရမှာက?",
-          "options": [
-            "DNS",
-            "Health check path က 200 ပြန်လား + app SG က ALB ကနေ ဖွင့်ထားလား",
-            "VPC CIDR",
-            "Certificate"
-          ],
-          "answer": 1,
-          "explain": "Health check fail ရဲ့ အဖြစ်အများဆုံး အကြောင်းနှစ်ခုက path မှားတာနဲ့ SG ပိတ်ထားတာပဲ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "NAT gateway နဲ့ ပတ်သက်ပြီး သတိထားရမှာက?",
-          "options": [
-            "Free ဖြစ်တယ်",
-            "Traffic မရှိလည်း နာရီကြေး ကုန်တယ် — lab ပြီးရင် ဖျက်ရမယ်",
-            "AZ တိုင်းမှာ မဖြစ်မနေ လိုတယ်",
-            "DB အတွက် လိုတယ်"
-          ],
-          "answer": 1,
-          "explain": "NAT က မေ့ထားရင် bill တက်စေတဲ့ အဓိက resource ပဲ။"
-        }
-      ]
+     "cmd": "ipcalc 10.0.0.0/16",
+     "explain": "VPC CIDR ရဲ့ address အရေအတွက်နဲ့ range ကို တွက်ကြည့်တယ် (ကိုယ့် computer မှာ; ipcalc မရှိရင် online CIDR calculator သုံးပါ ဒါမှမဟုတ် လက်နဲ့တွက် — /16 = 65,536, /24 = 256)။ Expected output: Network, HostMin/Max, Hosts/Net ပြတယ်။ Common failure: `command not found` ဆိုရင် install မလုပ်ဘဲ စာရွက်ပေါ်မှာ တွက်တာက ပိုမြန်တယ်။",
+     "parts": [
+      {
+       "label": "CIDR တွက်တဲ့ tool",
+       "text": "ipcalc"
+      },
+      {
+       "label": "VPC အတွက် ရွေးထားတဲ့ range",
+       "text": "10.0.0.0/16"
+      }
+     ]
     },
     {
-      "id": "m3-build-app-and-db",
-      "title": "Module 3 — Build Part 2: App Servers and RDS",
-      "theory": [
-        "**App tier** — EC2 နှစ်လုံး, AZ-a private app subnet မှာ တစ်လုံး, AZ-b မှာ တစ်လုံး, public IP **မပေး**ရ။ App SG က ALB SG ကနေပဲ app port (ဥပမာ 8080) လက်ခံတယ်။ SSH ဝင်ချင်ရင် တိုက်ရိုက်မရဘူး — Week 23 bastion host ကနေတစ်ဆင့် ဒါမှမဟုတ် SSM Session Manager နဲ့ ဝင်ရတယ်။ ဒါက အစမှာ အလုပ်ရှုပ်သလို ထင်ရပေမယ့် production ရဲ့ ပုံမှန်ပဲ — **private server ကို internet ကနေ တိုက်ရိုက် မဝင်ရဘူး**။",
-        "**App ကို ဘယ်လို run မလဲ** — lab အတွက် ရိုးရှင်းတဲ့ web app တစ်ခု (ဥပမာ Python `http.server` ဒါမှမဟုတ် Week 9/15 က app) ကို systemd service အဖြစ် run ထားပြီး `/health` မှာ 200 ပြန်အောင် လုပ်ပါ။ App က DB ချိတ်တဲ့ အချက်အလက် (RDS endpoint, username, password) ကို code ထဲ မရေးဘဲ **environment variable** နဲ့ ပေးပါ (Week 14 secrets)။ Password ကို console မှာ ရိုက်တဲ့အခါ မှတ်ထားပြီး Git ထဲ လုံးဝ မထည့်ရ။",
-        "**RDS tier** — DB subnet group ကို private DB subnet နှစ်ခုနဲ့ ဆောက်ပြီး RDS instance ကို **Multi-AZ** ဖွင့်ပါ (primary တစ်ခု, standby တစ်ခုက တခြား AZ မှာ အလိုအလျောက်)။ Publicly accessible ကို **No** ထားပါ — ဒါက အရေးကြီးဆုံး setting ပဲ။ DB SG က app SG ကနေပဲ 5432 လက်ခံတယ်။ Instance size အသေးဆုံး သုံးပါ, lab ပြီးရင် snapshot မယူဘဲ ဖျက်ပါ (snapshot က storage ကြေး ဆက်ကုန်တယ်)။",
-        "**တစ်ဆင့်ချင်း စစ်ဆေးပါ** (roadmap ရဲ့ \"တစ်ဆင့်ချင်း စစ်ဆေး\") — အကုန်ဆောက်ပြီးမှ စစ်ရင် ဘယ်အလွှာ ပျက်နေလဲ မသိဘူး။ အစဉ်: (၁) app server ထဲကနေ DB port ကို `nc -vz <rds-endpoint> 5432` နဲ့ ရောက်လား, (၂) target group healthy ဖြစ်လား, (၃) ALB DNS name ကို `curl` လုပ်ရင် app အဖြေ ရလား, (၄) app တစ်လုံး ရပ်ကြည့်ပြီး ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေလား (HA စမ်းသပ်ချက်)။ ဒီ လေးဆင့်က exam မှာလည်း troubleshooting အစဉ်အဖြစ် သုံးလို့ရတယ်။",
-        "**AZ ကျတဲ့ scenario ကို စိတ်ကူးနဲ့ လေ့ကျင့်ပါ** — AZ-a တစ်ခုလုံး ကျသွားရင်: ALB node တစ်ခု ကျန်တယ်, app တစ်လုံး ကျန်တယ်, RDS က standby (AZ-b) ကို failover လုပ်တယ် (မိနစ်အနည်းငယ် ကြာနိုင်တယ်, endpoint နာမည် မပြောင်းဘူး)။ User က ခဏနှေးတာ ခံစားရနိုင်ပေမယ့် site က ဆက်တက်နေတယ်။ ဒါက 3-tier + Multi-AZ design ရဲ့ တန်ဖိုးပဲ — **တစ်ခုခု ကျတာက ပုံမှန်, စနစ်တစ်ခုလုံး ကျတာက design အမှား**။"
-      ],
-      "realLife": "Real life case — app server တစ်လုံး disk ပြည့်ပြီး ကျသွားတယ်။ Health check fail ဖြစ်လို့ ALB က အဲဒီအလုံးဆီ traffic မပို့တော့ဘဲ ကျန် app တွေက ဆက်ဖြေနေတယ်, user တွေ မသိလိုက်ဘူး။ Admin က အေးအေးဆေးဆေး ပြင်လို့ရတယ်။ Server တစ်လုံးတည်းရှိတဲ့ စနစ်မှာဆိုရင် ဒါက downtime ပဲ ဖြစ်မှာ။",
-      "commands": [
-        {
-          "cmd": "aws ec2 run-instances --image-id ami-0abc123 --instance-type t3.micro --subnet-id subnet-0abc123 --security-group-ids sg-0abc123 --no-associate-public-ip-address",
-          "explain": "App EC2 တစ်လုံး private subnet မှာ ဆောက်တယ် (ID တွေအကုန် ဥပမာ — console က တကယ့် ID တွေ သုံးပါ; AMI ID က region အလိုက် ကွဲတယ်)။ Expected output: `InstanceId: i-0abc...`, PrivateIpAddress က 10.0.11.x လိုမျိုး, PublicIpAddress မပါဘူး။ Common failure: `--no-associate-public-ip-address` မေ့ပြီး public subnet မှာ ဆောက်မိရင် public IP ရသွားမယ် — subnet ရွေးတာ အရင်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "run-instances",
-              "label": "EC2 ဆောက်ပါ"
-            },
-            {
-              "text": "--instance-type t3.micro",
-              "label": "အသေးဆုံး size (lab, cost သက်သာ)"
-            },
-            {
-              "text": "--subnet-id subnet-0abc123",
-              "label": "Private app subnet (ဥပမာ ID)"
-            },
-            {
-              "text": "--no-associate-public-ip-address",
-              "label": "Public IP မပေးရ"
-            }
-          ]
-        },
-        {
-          "cmd": "nc -vz db.example.internal 5432",
-          "explain": "App server ထဲကနေ DB port ရောက်လား စစ်တယ် (endpoint က ဥပမာ — တကယ့် RDS endpoint သုံးပါ, bastion/SSM ကနေ app ထဲ ဝင်ပြီးမှ ရိုက်ရတယ်)။ Expected output: `Connection to ... 5432 port [tcp/postgresql] succeeded!`။ Common failure: timeout ဆိုရင် DB SG က app SG ကနေ မဖွင့်ထားတာ ဒါမှမဟုတ် route ပြဿနာ; connection refused ဆိုရင် ရောက်ပေမယ့် DB က နားမထောင်နေတာ။",
-          "parts": [
-            {
-              "text": "nc",
-              "label": "Network connection စစ်တဲ့ tool"
-            },
-            {
-              "text": "-vz",
-              "label": "အသေးစိတ်ပြ, data မပို့ဘဲ စစ်ရုံ"
-            },
-            {
-              "text": "db.example.internal 5432",
-              "label": "DB endpoint နဲ့ port (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/health",
-          "explain": "ALB ကနေတစ်ဆင့် app ကို စမ်းခေါ်တယ် (ALB DNS name က ဥပမာ — console က တကယ့် DNS name သုံးပါ; ကိုယ့် computer ကနေ ရိုက်လို့ရတယ်, ALB က public မို့)။ Expected output: app ရဲ့ health အဖြေ (ဥပမာ `ok`)။ Common failure: 503 ဆိုရင် target unhealthy (Module 2 ကို ပြန်ကြည့်), timeout ဆိုရင် ALB SG က port မဖွင့်ထားတာ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "HTTP request ပို့ပြီး တိတ်တိတ်ပြ"
-            },
-            {
-              "text": "http://lab-alb-.../health",
-              "label": "ALB DNS name + health path (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws rds describe-db-instances --query 'DBInstances[].{id:DBInstanceIdentifier,public:PubliclyAccessible,multiAZ:MultiAZ}'",
-          "explain": "RDS setting တွေ စစ်တယ် — အထူးသဖြင့် PubliclyAccessible က false ဖြစ်ရမယ်။ Expected output: `[{\"id\": \"lab-db\", \"public\": false, \"multiAZ\": true}]` လိုမျိုး။ Common failure: public true ဖြစ်နေရင် ချက်ချင်း ပြင်ပါ — DB က internet ကနေ မြင်ရနေတာ အန္တရာယ်အကြီးဆုံးပဲ။",
-          "parts": [
-            {
-              "text": "aws rds describe-db-instances",
-              "label": "RDS စာရင်း ပြပါ"
-            },
-            {
-              "text": "--query ...",
-              "label": "id/public/multiAZ ပဲ ထုတ်ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Private app server ထဲ SSH ဝင်ချင်ရင်?",
-          "options": [
-            "Public IP ပေးပြီး တိုက်ရိုက်ဝင်",
-            "Bastion host / SSM ကနေတစ်ဆင့် ဝင်",
-            "ALB ကနေဝင်",
-            "DB ကနေဝင်"
-          ],
-          "answer": 1,
-          "explain": "Private server ကို internet ကနေ တိုက်ရိုက် မဝင်ရဘူး — bastion/SSM က လမ်းမှန်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "RDS မှာ အရေးကြီးဆုံး setting က?",
-          "options": [
-            "Instance size ကြီးတာ",
-            "PubliclyAccessible = No, private subnet ထဲမှာပဲ ထား",
-            "Snapshot နေ့တိုင်းယူ",
-            "Port ပြောင်း"
-          ],
-          "answer": 1,
-          "explain": "DB ကို internet ကနေ မြင်ရတာက အန္တရာယ်အကြီးဆုံး အမှားပဲ (Week 23 exam)။"
-        }
-      ]
-    },
-    {
-      "id": "m4-vpc-peering-and-transit",
-      "title": "Module 4 — VPC Peering Intro and Transit Gateway",
-      "theory": [
-        "**VPC peering** ဆိုတာ VPC နှစ်ခုကို private network အဖြစ် တိုက်ရိုက် ချိတ်တာပဲ — ဥပမာ production VPC နဲ့ shared-services VPC (monitoring, backup) ကို ချိတ်တာ, ဒါမှမဟုတ် company နှစ်ခု ပေါင်းလိုက်လို့ network နှစ်ခု ချိတ်ရတာ။ Peering ချိတ်ပြီးရင် နှစ်ဖက်လုံးရဲ့ route table မှာ တစ်ဖက် CIDR ဆီ peering connection ကို ညွှန်းတဲ့ route ထည့်ရတယ် — **route မထည့်ရင် traffic မသွားဘူး**, ဒါက အဖြစ်အများဆုံး မေ့တတ်တဲ့ အဆင့်ပဲ။",
-        "**Peering ရဲ့ ကန့်သတ်ချက်တွေ** — (၁) CIDR ထပ်နေရင် peering လုပ်လို့မရဘူး (10.0.0.0/16 နှစ်ခုကို ချိတ်လို့မရ — ဒါကြောင့် CIDR plan က အစကတည်းက အရေးကြီးတာ), (၂) **transitive routing မရဘူး** — A-B peering, B-C peering ရှိရင် A က B ကနေတစ်ဆင့် C ကို သွားလို့မရဘူး, A-C ကို သီးခြား ချိတ်ရတယ်။ VPC ၁၀ ခုဆိုရင် peering အတွဲ ၄၅ တွဲ လိုမယ် — ဒါက scale မဖြစ်ဘူး။",
-        "**Transit Gateway (TGW)** က ဒီပြဿနာရဲ့ အဖြေပဲ — အလယ်မှာ hub တစ်ခုထားပြီး VPC တိုင်းက TGW နဲ့ တစ်ခါပဲ ချိတ်ရတယ်, TGW က route တွေကို စီမံပေးတယ်။ VPC ၁၀ ခုဆိုရင် ချိတ်ဆက်မှု ၁၀ ခုပဲ လိုတယ်။ On-premise office network ကိုလည်း VPN/Direct Connect နဲ့ TGW ထဲ ချိတ်လို့ရတယ်။ ဒါပေမယ့် TGW က **ပိုက်ဆံကုန်တယ်** (attachment နာရီကြေး + data) — lab မှာ ဆောက်စရာမလိုဘူး, concept ကို နားလည်ရင် လုံလောက်တယ်။ Interview မှာ \"VPC အများကြီး ဘယ်လို ချိတ်မလဲ\" ဆိုရင် TGW က အဖြေပဲ။",
-        "**ဘယ်အချိန် ဘယ်ဟာ ရွေးမလဲ** — VPC နှစ်ခုတည်း, ရိုးရိုးရှင်းရှင်း ဆိုရင် peering (စျေးသက်သာ, setup လွယ်)။ VPC အများကြီး, နောက်တိုးဖို့ ရှိတယ်, office ပါ ချိတ်ရမယ် ဆိုရင် TGW။ ဒါက Week 17 L4/L7 ရွေးချယ်မှုလိုပဲ — **အရွယ်အစားနဲ့ အနာဂတ် plan က ဆုံးဖြတ်တယ်**, တစ်ခုက အမြဲ ပိုကောင်းတာ မဟုတ်ဘူး။",
-        "ဒီ module က concept အဓိကပဲ — command card တွေက peering ဆောက်ပုံကို ဖတ်တတ်အောင် ပြထားတာ, lab မှာ တကယ် ဆောက်ချင်ရင် VPC အသေးနှစ်ခုနဲ့ စမ်းလို့ရတယ် ဒါပေမယ့် route table နှစ်ဖက်လုံး ပြင်ဖို့ မမေ့ပါနဲ့, ပြီးရင် ဖျက်ပါ။ Cost က peering ကိုယ်တိုင်က အခမဲ့သလောက်ပဲ (data transfer ကြေးတော့ ရှိတယ်), TGW က မဟုတ်ဘူး။"
-      ],
-      "realLife": "Real life case — company တစ်ခုက VPC တွေကို peering နဲ့ တစ်တွဲချင်း ချိတ်လာတာ VPC ၁၅ ခုရောက်တော့ route table တွေက ရှုပ်ပွပြီး ဘယ်ဟာက ဘယ်ကို သွားလဲ ဘယ်သူမှ မသိတော့ဘူး။ TGW ကို ပြောင်းလိုက်မှ ရှင်းသွားတယ်။ အစမှာ peering က မှန်တယ်, ကြီးလာရင် hub လိုတယ် — ဒါက scaling သင်ခန်းစာပဲ။",
-      "commands": [
-        {
-          "cmd": "aws ec2 create-vpc-peering-connection --vpc-id vpc-0aaa111 --peer-vpc-id vpc-0bbb222",
-          "explain": "VPC နှစ်ခုကြား peering တောင်းတယ် (ID တွေ ဥပမာ)။ Expected output: `VpcPeeringConnectionId: pcx-0abc...`, status က pending-acceptance။ တစ်ဖက်က accept လုပ်မှ active ဖြစ်တယ်။ Common failure: CIDR ထပ်နေရင် error တန်းပြမယ် — plan ကို ပြန်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "create-vpc-peering-connection",
-              "label": "Peering တောင်းပါ"
-            },
-            {
-              "text": "--vpc-id / --peer-vpc-id",
-              "label": "နှစ်ဖက် VPC ID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id pcx-0abc123",
-          "explain": "Peering တောင်းဆိုမှုကို လက်ခံတယ် (ID ဥပမာ)။ Expected output: status active ဖြစ်သွားတယ်။ ဒါပေမယ့် ဒီအဆင့်နဲ့ traffic မသွားသေးဘူး — route table နှစ်ဖက်လုံးမှာ route ထည့်ရဦးမယ်။ Common failure: accept လုပ်ပြီး ပြီးပြီထင်တာ အဖြစ်အများဆုံး အမှားပဲ။",
-          "parts": [
-            {
-              "text": "accept-vpc-peering-connection",
-              "label": "တောင်းဆိုမှု လက်ခံပါ"
-            },
-            {
-              "text": "--vpc-peering-connection-id pcx-...",
-              "label": "Peering ID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 create-route --route-table-id rtb-0abc123 --destination-cidr-block 10.1.0.0/16 --vpc-peering-connection-id pcx-0abc123",
-          "explain": "Route table မှာ \"10.1.0.0/16 ဆီ သွားချင်ရင် peering ကနေ သွား\" လို့ ထည့်တယ် (ID တွေ ဥပမာ)။ **နှစ်ဖက်လုံး** လုပ်ရမယ် — တစ်ဖက်တည်းဆိုရင် အသွားရပြီး အပြန် မရဘူး။ Expected output: `Return: true`။ Common failure: တစ်ဖက်တည်း route ထည့်ပြီး ping မရလို့ ရှုပ်တာ။",
-          "parts": [
-            {
-              "text": "create-route",
-              "label": "Route ထည့်ပါ"
-            },
-            {
-              "text": "--destination-cidr-block 10.1.0.0/16",
-              "label": "တစ်ဖက် VPC ရဲ့ range"
-            },
-            {
-              "text": "--vpc-peering-connection-id pcx-...",
-              "label": "Peering ကနေသွားပါ (ဥပမာ ID)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "A-B peering နဲ့ B-C peering ရှိတယ်။ A က C ကို သွားလို့ရလား?",
-          "options": [
-            "ရတယ်, B ကနေတစ်ဆင့်",
-            "မရဘူး — peering က transitive မဖြစ်ဘူး, A-C သီးခြားချိတ်ရတယ်",
-            "DNS ရှိရင် ရတယ်",
-            "SG ဖွင့်ရင် ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Peering ရဲ့ အဓိက ကန့်သတ်ချက်ပဲ — VPC များလာရင် TGW လိုလာတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Peering accept လုပ်ပြီးပေမယ့် ping မရဘူး။ အဖြစ်အများဆုံး အကြောင်းက?",
-          "options": [
-            "Certificate",
-            "Route table နှစ်ဖက်လုံးမှာ route မထည့်ရသေးတာ",
-            "AZ မတူတာ",
-            "Instance size"
-          ],
-          "answer": 1,
-          "explain": "Peering က လမ်းဖောက်ပေးရုံပဲ — route က ညွှန်ပြမှ traffic သွားတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab-and-cleanup",
-      "title": "Module 5 — Guided Lab: Build, Diagram, Break, Clean Up",
-      "theory": [
-        "ဒီ lab က အပတ်ရဲ့ အနှစ်ချုပ်ပဲ — **diagram အရင်ဆွဲ, ပြီးမှ ဆောက်, ပြီးရင် တစ်လုံးချိုးစမ်း, နောက်ဆုံး အကုန်ဖျက်**။ Cost warning ထပ်ပြောမယ်: ALB + EC2 ၂ လုံး + RDS Multi-AZ က free tier ကျော်ရင် နာရီနဲ့ ကုန်တယ်။ Budget alert ရှိလား အရင်စစ်, အသေးဆုံး size သုံး, ဒီနေ့ ဆောက်ရင် ဒီနေ့ ဖျက်ပါ။ ပိုက်ဆံ မသုံးချင်ရင် diagram + console ကို ဆောက်ခါနီး အဆင့်ထိ ကြည့်ပြီး ရပ်တာလည်း သင်ယူမှုပဲ — ဒါပေမယ့် ဆောက်ဖူးရင် interview မှာ ပိုယုံကြည်မှုရှိတယ်။",
-        "**Step 1–2: Plan and network.** စာရွက်ပေါ်မှာ VPC 10.0.0.0/16, subnet ၆ ခု, SG chain ၃ ခု, traffic flow မြှားတွေ ဆွဲပါ။ ပြီးမှ console/CLI နဲ့ VPC, subnet, IGW, route table, SG တွေ ဆောက်ပါ။ NAT gateway **မဆောက်**ပါနဲ့ (cost) — app ကို ကြိုပြင်ထားတဲ့ ပုံစံနဲ့ run ပါ။",
-        "**Step 3–4: App, DB, ALB.** RDS ကို private DB subnet မှာ Multi-AZ, PubliclyAccessible=No နဲ့ ဆောက်။ App EC2 နှစ်လုံးကို AZ မတူတဲ့ private app subnet တွေမှာ ဆောက်, health endpoint ပါအောင်လုပ်။ ALB + target group ဆောက်ပြီး target နှစ်ခုလုံး healthy ဖြစ်အောင် စောင့်ကြည့်။ တစ်ဆင့်ချင်း စစ်တဲ့ အစဉ် (app→DB, target health, ALB curl) ကို လိုက်ပါ။",
-        "**Step 5: Break it on purpose.** App တစ်လုံးကို ရပ်ပစ်ပါ (stop instance)။ ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေနေလား curl နဲ့ စစ်ပါ။ ဒါက HA ကို ကိုယ်တိုင် မြင်ရတဲ့ အခိုက်အတန့်ပဲ — diagram ပေါ်က အတွေးက တကယ် အလုပ်လုပ်တာ သက်သေပြတာ။ ပြီးရင် instance ကို ပြန်စပြီး healthy ပြန်ဖြစ်တာ စောင့်ကြည့်ပါ။",
-        "**Step 6: Cleanup and commit.** အစဉ်အတိုင်း ဖျက်ပါ: ALB → target group → EC2 → RDS (snapshot မယူဘဲ) → SG → subnet → IGW detach/delete → VPC။ တစ်ခုခု မဖျက်ရင် နောက်တစ်ခုက မပျက်ဘဲ error ပြမယ် — error စာကို ဖတ်ပြီး အစဉ်ပြင်ပါ။ နောက်ဆုံး Billing console မှာ ကျန်နေတဲ့ resource ရှိလား စစ်ပြီး diagram + မှတ်စုကို linux-notes repo ထဲ commit လုပ်ပါ။"
-      ],
-      "realLife": "Real life case — interview မှာ \"ကြီးတဲ့ site တစ်ခု design လုပ်ပြ\" ဆိုရင် အဖြေက ဒီ lab ပဲ: ALB public, app private AZ နှစ်ခု, DB private Multi-AZ, SG chain, health check, တစ်ခုကျရင် ကျန်တာ ဆက်လုပ်။ ကိုယ်တိုင် ဆောက်ပြီး ချိုးစမ်းဖူးထားရင် စကားလုံးတွေက အလွတ်ကျက်တာ မဟုတ်ဘဲ အတွေ့အကြုံ ဖြစ်သွားတယ်။",
-      "commands": [
-        {
-          "cmd": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/",
-          "explain": "Lab စစ်ဆေးချက် — ALB ကနေတစ်ဆင့် site တက်လား (DNS name ဥပမာ)။ Expected output: app ရဲ့ page/`ok` အဖြေ။ App တစ်လုံး ရပ်ပြီးနောက်လည်း ဒီအဖြေ ဆက်ရနေရင် HA အလုပ်လုပ်နေပြီ။ Common failure: 503 ဆိုရင် target health ကို အရင်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "HTTP request ပို့ပါ"
-            },
-            {
-              "text": "http://lab-alb-.../",
-              "label": "ALB DNS name (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 stop-instances --instance-ids i-0abc123",
-          "explain": "App တစ်လုံးကို တမင်ရပ်ပြီး HA စမ်းတယ် (ID ဥပမာ)။ Expected output: state က stopping → stopped ပြောင်းသွားတာ ပြတယ်။ Target group မှာ အဲဒီ target က unhealthy ဖြစ်သွားပြီး ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေရမယ်။ Common failure: နှစ်လုံးလုံး ရပ်မိရင် site ကျမယ် — ID ကို သေချာစစ်ပါ။",
-          "parts": [
-            {
-              "text": "stop-instances",
-              "label": "Instance ရပ်ပါ"
-            },
-            {
-              "text": "--instance-ids i-0abc123",
-              "label": "ရပ်မယ့် app (ဥပမာ ID)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:...:loadbalancer/app/lab-alb/abc123",
-          "explain": "Cleanup ပထမအဆင့် — ALB ဖျက်တယ် (ARN ဥပမာ)။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတယ်)။ ဒီနောက် target group, EC2, RDS, SG, subnet, IGW, VPC အစဉ်အတိုင်း ဖျက်ပါ။ Common failure: ALB မဖျက်ဘဲ SG ဖျက်ဖို့ ကြိုးစားရင် \"in use\" error — အစဉ်မှန်အောင် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "delete-load-balancer",
-              "label": "ALB ဖျက်ပါ"
-            },
-            {
-              "text": "--load-balancer-arn ...",
-              "label": "ALB ARN (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ce get-cost-and-usage --time-period Start=2027-06-07,End=2027-06-14 --granularity DAILY --metrics UnblendedCost",
-          "explain": "Lab အပတ်ရဲ့ ကုန်ကျစရိတ် စစ်တယ် (ကိုယ့် computer ကနေ; Cost Explorer က ဖွင့်ထားဖို့ လိုတတ်တယ်)။ Expected output: နေ့အလိုက် cost JSON။ Common failure: Cost Explorer မဖွင့်ရသေးရင် error ပြမယ် — Billing console မှာ လက်နဲ့ ကြည့်တာလည်း ရတယ်။ အဓိကက bill ကို ကြည့်တဲ့ အလေ့အကျင့်ပဲ။",
-          "parts": [
-            {
-              "text": "aws ce",
-              "label": "Cost Explorer"
-            },
-            {
-              "text": "get-cost-and-usage",
-              "label": "ကုန်ကျစရိတ် ပြပါ"
-            },
-            {
-              "text": "--time-period Start=...,End=...",
-              "label": "Lab အပတ် ရက်စွဲတွေ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Cleanup အစဉ် မှန်တာက?",
-          "options": [
-            "VPC အရင်ဖျက်",
-            "ALB → target group → EC2/RDS → SG/subnet/IGW → VPC",
-            "SG အရင်ဖျက်",
-            "ဖျက်စရာမလို, အလိုအလျောက် ပျောက်တယ်"
-          ],
-          "answer": 1,
-          "explain": "သုံးနေဆဲ resource ကို ဖျက်လို့မရဘူး — အပြင်ကနေ အတွင်းကို အစဉ်အတိုင်း ဖျက်ရတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "App တစ်လုံး ရပ်လိုက်ပေမယ့် site ဆက်တက်နေတယ်။ ဘာကြောင့်လဲ?",
-          "options": [
-            "Cache ကြောင့်",
-            "Health check fail ဖြစ်လို့ ALB က ကျန်တဲ့ healthy app ဆီပဲ ပို့နေတာ",
-            "DNS ကြောင့်",
-            "RDS က ဖြေနေတာ"
-          ],
-          "answer": 1,
-          "explain": "ဒါက HA ရဲ့ သက်သေပဲ — တစ်ခုကျတာ user ကို မထိခိုက်ဘူး။"
-        }
-      ]
+     "cmd": "dig +short example.com",
+     "explain": "DNS က domain ကို ဘယ် IP ဆီ ညွှန်းလဲ စစ်တယ် — design မှာ user က ALB DNS name ကို ရောက်မယ့် ပထမခြေလှမ်း။ Expected output: IP တစ်ခု/အများကြီး (ALB ဆိုရင် IP အများကြီး ဖြစ်တတ်တယ်, AZ တိုင်းမှာ node ရှိလို့)။ Common failure: ဘာမှ မထွက်ရင် DNS record မရှိသေးတာ ဒါမှမဟုတ် propagation စောင့်ရတာ။",
+     "parts": [
+      {
+       "label": "DNS မေးတဲ့ command",
+       "text": "dig"
+      },
+      {
+       "label": "အဖြေတိုတိုပဲ ပြပါ",
+       "text": "+short"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-design-the-three-tiers",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "AZ စာရင်းကို CLI နဲ့ ကြည့်တဲ့ command (region ap-southeast-1)",
-      "expected": "aws ec2 describe-availability-zones --region ap-southeast-1",
-      "hint": "describe-availability-zones"
+     "answer": 2,
+     "explain": "3-tier မှာ user က တိုက်ရိုက်မြင်ရတာက load balancer tier ပဲ ဖြစ်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "App ကို တိုက်ရိုက်ပေါ်စေရင် LB ရဲ့ အကျိုးပျောက်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ LB မပါတဲ့ single-server website case မှာ user က app ကို တိုက်ရိုက်ချိတ်တာ အသုံးဝင်တယ်။",
+      "DB ကို user ဆီ တိုက်ရိုက်ပေါ်စေတာက အန္တရာယ်ကြီးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public API ကနေတစ်ဆင့် data ပေးတဲ့ case မှာ API tier က အသုံးဝင်တယ်။",
+      "မှန်တယ် — user က LB ကိုပဲ ချိတ်ပြီး နောက်ကွယ်က app/DB ကို မမြင်ရဘူး။ ဒီ case ရဲ့ tier ခွဲထားတဲ့ design နဲ့ ကိုက်တယ်။",
+      "Tier အားလုံး ပေါ်နေရင် ခွဲထားတဲ့ အဓိပ္ပာယ် မရှိတော့ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Internal admin tool case မှာ tier တွေကို အဖွဲ့အတွင်း မြင်ရတာက အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "App server tier ကို မြင်ရတယ် — user က app IP ကို တိုက်ရိုက် ချိတ်ရတယ်",
+      "Database tier ကို မြင်ရတယ် — user က data ကို တိုက်ရိုက် ဆွဲယူရတယ်",
+      "Load balancer (web tier) ကိုပဲ မြင်ရပြီး app/DB က အတွင်းမှာပဲ နေတယ်",
+      "Tier သုံးခုလုံးကို မြင်ရတယ် — user က လိုတဲ့ tier ကို ရွေးချိတ်နိုင်တယ်"
+     ],
+     "question": "3-tier design မှာ user က browser ကနေ ဝင်လာတယ်။ User က တိုက်ရိုက် မြင်ရပြီး ချိတ်ရတဲ့ tier က ဘယ်ဟာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Domain ရဲ့ DNS အဖြေ တိုတိုကြည့်တဲ့ command (example.com)",
-      "expected": "dig +short example.com",
-      "hint": "dig +short"
+     "answer": 3,
+     "explain": "App SG rule ရဲ့ source ကို ALB SG ထားတာက အတိအကျ ကန့်သတ်တဲ့ နည်းပဲ ဖြစ်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "App port က ကမ္ဘာလုံးပေါ်သွားပြီး LB ကျော်ဝင်လို့ရမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public web port 443 ကို ALB မှာ ဖွင့်တဲ့ case မှာ 0.0.0.0/0 က အသုံးဝင်တယ်။",
+      "User traffic က ALB ကနေလာတာမို့ laptop IP ဖွင့်ရုံနဲ့ site မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ SSH ကို ကိုယ့် IP ပဲ ဖွင့်တဲ့ bastion case မှာ laptop IP က အသုံးဝင်တယ်။",
+      "VPC အတွင်းက ဘယ် server မဆို app port ကို စမ်းနိုင်သွားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Internal service အချင်းချင်း ကျယ်ကျယ်ဖွင့်တဲ့ lab case မှာ VPC CIDR က အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — SG ကို source အဖြစ်ထားရင် ALB ကနေလာတဲ့ traffic ပဲ ဝင်နိုင်တယ်။ ဒီ case ရဲ့ user က ALB ကိုပဲ ချိတ်တဲ့ ပုံစံနဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "0.0.0.0/0 ကို source ထားမယ် — user IP တွေ ပြောင်းနေလို့ ကျယ်ကျယ်ဖွင့်ရမယ်",
+      "ကိုယ့် laptop IP ကို source ထားမယ် — admin က app ကို စမ်းရလွယ်အောင် ဖြစ်တယ်",
+      "VPC CIDR တစ်ခုလုံးကို source ထားမယ် — အတွင်းကမို့ လုံခြုံတယ်လို့ ယူဆမယ်",
+      "ALB ရဲ့ security group ကိုပဲ source အဖြစ် ထားပြီး အဲဒီကနေပဲ ဖွင့်မယ်"
+     ],
+     "question": "App server SG မှာ inbound 8080 ကို ဘယ် source ကနေ ဖွင့်မလဲ? ALB က app ဆီ ပို့တယ်၊ user က ALB ကိုပဲ ချိတ်တယ်။"
     },
     {
-      "id": "tp3",
-      "prompt": "App server ကနေ DB port 5432 ရောက်လား စစ်တဲ့ command (endpoint db.example.internal)",
-      "expected": "nc -vz db.example.internal 5432",
-      "hint": "nc -vz host port"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Target group health စစ်တဲ့ AWS CLI command အစ (elbv2)",
-      "expected": "aws elbv2 describe-target-health",
-      "hint": "elbv2 + describe-target-health"
-    },
-    {
-      "id": "tp5",
-      "prompt": "RDS PubliclyAccessible စစ်တဲ့ AWS CLI command အစ",
-      "expected": "aws rds describe-db-instances",
-      "hint": "rds + describe-db-instances"
-    },
-    {
-      "id": "tp6",
-      "prompt": "App instance တစ်လုံး ရပ်တဲ့ command (ID i-0abc123)",
-      "expected": "aws ec2 stop-instances --instance-ids i-0abc123",
-      "hint": "stop-instances + ID"
-    },
-    {
-      "id": "tp7",
-      "prompt": "ALB DNS ကို curl နဲ့ စမ်းတဲ့ ပုံစံ (health path)",
-      "expected": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/health",
-      "hint": "curl -s + ALB DNS + /health"
+     "answer": 0,
+     "explain": "AZ နှစ်ခုမှာ ခွဲထားတာက AZ တစ်ခုကျရင် ကျန်တစ်ခုက ဆက် run နိုင်ဖို့ ဖြစ်တယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "မှန်တယ် — AZ ခွဲတာက single point of failure ကို ဖယ်ပေးတယ်။ ဒီ case ရဲ့ HA လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "AZ တစ်ခုလုံး ကျရင် နှစ်လုံးလုံး ပါသွားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Server တစ်လုံးချင်း ပျက်တဲ့ case မှာ နှစ်လုံးထားတာက အသုံးဝင်တယ်။",
+      "အဓိကအကြောင်းက HA ဖြစ်ပြီး latency က အဓိကမဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ User နဲ့ နီးတဲ့ region ရွေးတဲ့ latency case မှာ နေရာရွေးတာက အသုံးဝင်တယ်။",
+      "Cost က အဓိကအကြောင်းမဟုတ်ဘဲ HA က အဓိကပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Reserved capacity နဲ့ cost လျှော့တဲ့ case မှာ နေရာရွေးတာက အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "AZ-a ကျရင် နှစ်လုံးလုံး ကျမယ် — AZ ခွဲထားမှ တစ်ခုကျရင် ကျန်တစ်ခု ဆက် run နိုင်မယ်",
+      "အန္တရာယ် မရှိဘူး — server နှစ်လုံးရှိရင် တစ်လုံးကျလည်း ကျန်တစ်လုံး ရှိသေးတယ်",
+      "AZ ခွဲထားရင် latency ပိုနည်းလို့ site က ပိုမြန်လာမယ် ဆိုတာပဲ အကြောင်းရင်းပဲ",
+      "AZ ခွဲထားရင် cost သက်သာတယ် — AZ တစ်ခုတည်းမှာ ထားရင် ပိုကုန်ကျတယ်"
+     ],
+     "question": "App server နှစ်လုံးကို AZ-a မှာပဲ နှစ်လုံးလုံး ထားလိုက်ရင် ဘာအန္တရာယ် ရှိလဲ? AZ နှစ်ခု ခွဲထားတဲ့ အကြောင်းရင်းက ဘာလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — e-commerce site တစ်ခုက app server တွေကို public subnet မှာ ထားပြီး DB port ကိုလည်း ဖွင့်ထားမိလို့ scanner တွေက DB ကို တိုက်ရိုက် ထိုးနေတာ တွေ့ရတယ်။ 3-tier ပုံစံ ပြောင်းလိုက်တော့ internet က မြင်ရတာက ALB တစ်ခုတည်းပဲ ကျန်တယ်။ မင်းရဲ့ VPN စနစ်နဲ့ နှိုင်းကြည့်ပါ — Cloudflare (ရှေ့တံခါး) → subscription service → နောက်က data — အလွှာခွဲထားတဲ့ အတွေးအခေါ် အတူတူပဲ။",
+   "theory": [
+    "**3-tier architecture** ဆိုတာ စနစ်ကို အလွှာသုံးလွှာ ခွဲတာပဲ — **presentation/web tier** (user တိုက်ရိုက်ထိတဲ့ အပိုင်း၊ ဒီမှာတော့ load balancer), **application tier** (logic run တဲ့ app server တွေ), **data tier** (database)။ ဘာကြောင့် ခွဲရလဲ — အလွှာတစ်ခုချင်းကို သီးခြား scale လုပ်လို့ရတယ် (app နှေးရင် app server ပဲ တိုး), သီးခြား လုံခြုံအောင် ပိတ်လို့ရတယ် (DB ကို internet ကနေ လုံးဝ မမြင်ရအောင်), တစ်ခုပျက်ရင် ကျန်တာ မကျဘူး။ Week 21–23 မှာ သင်ခဲ့တဲ့ EC2, VPC, ALB, RDS တွေက ဒီအပတ်မှာ တစ်ခုတည်း ပေါင်းသွားမယ်။",
+    "**Traffic flow ကို အရင် ဆွဲပါ။** User browser → DNS (example.com) → **ALB** (public subnet, port 443) → **app EC2** တွေ (private subnet, port 8080 လိုမျိုး app port) → **RDS** (private subnet, port 5432)။ အရေးကြီးတဲ့ စည်းကမ်း — **user က ALB ကိုပဲ မြင်ရတယ်**။ App နဲ့ DB မှာ public IP မရှိဘူး၊ internet ကနေ တိုက်ရိုက် ဝင်လို့မရဘူး။ Attacker က app server တစ်ခုကို ရသွားရင်တောင် DB ကို သူ့ကနေပဲ ဝင်လို့ရပြီး တခြားလမ်းမရှိဘူး — ဒါကို **defense in depth** လို့ခေါ်တယ်၊ အလွှာတိုင်းမှာ တံခါးတစ်ခု။",
+    "**CIDR plan အရင် ချပါ** (Week 8/22 ပြန်သုံး)။ ဥပမာ VPC = `10.0.0.0/16` (65,536 address)။ AZ-a public `10.0.1.0/24`, AZ-b public `10.0.2.0/24`, AZ-a private app `10.0.11.0/24`, AZ-b private app `10.0.12.0/24`, AZ-a private DB `10.0.21.0/24`, AZ-b private DB `10.0.22.0/24`။ နံပါတ်တွေ မထပ်အောင်, နောက်တိုးဖို့ နေရာကျန်အောင် ချထားတာ — စာရွက်ပေါ်မှာ အရင်ဆွဲပြီးမှ console မှာ ဆောက်ပါ။ Interview မှာလည်း ဒီလို plan ကို အရင် ပြတာက အမှတ်ရတယ်။",
+    "**Availability Zone (AZ) နှစ်ခုမှာ ခွဲထားခြင်း = HA ရဲ့ အခြေခံ။** AZ တစ်ခုက data center တစ်ခုလောက် သီးခြားဖြစ်လို့ AZ-a တစ်ခုလုံး ကျသွားရင်တောင် AZ-b က app server နဲ့ DB standby က ဆက် run နေတယ်။ ALB က AZ နှစ်ခုလုံးမှာ node ရှိပြီး ကျန်းမာတဲ့ app ဆီပဲ ပို့တယ်။ ဒါက Week 20 SPOF သင်ခန်းစာရဲ့ cloud version ပဲ — **tier တိုင်းမှာ အနည်းဆုံး နှစ်ခု, AZ မတူတဲ့နေရာမှာ**။ တစ်ခုတည်းရှိတဲ့ tier က SPOF ပဲ။",
+    "**Security group chain က ဒီ design ရဲ့ နှလုံးသား။** ALB SG: internet ကနေ 443 ဖွင့်။ App SG: **ALB SG ကနေပဲ** app port ဖွင့် (IP မဟုတ်ဘဲ SG ကို ညွှန်းတာ — Week 22)။ DB SG: **app SG ကနေပဲ** 5432 ဖွင့်။ ဒီလို chain ချိတ်ထားရင် app server အသစ်တိုးလည်း rule ပြင်စရာမလိုဘူး, DB ကို app မဟုတ်တဲ့ ဘယ်သူမှ မထိနိုင်ဘူး။ Diagram ဆွဲတဲ့အခါ မြှားတိုင်းပေါ်မှာ port နဲ့ source SG ကို ရေးပါ။"
+   ],
+   "title": "Module 1 — Design: Public LB, Private App, Private DB"
+  },
+  {
+   "commands": [
     {
-      "id": "design-drawn",
-      "label": "3-tier diagram ကို CIDR plan + SG chain + traffic flow နဲ့ စာရွက်ပေါ်မှာ ဆွဲပြီးပြီ"
+     "cmd": "aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=lab-3tier}]'",
+     "explain": "VPC အသစ် ဆောက်တယ် (ကိုယ့် computer ကနေ AWS CLI နဲ့; console မှာ နှိပ်ဆောက်လည်း ရတယ်)။ Expected output: JSON ထဲမှာ `VpcId: vpc-0abc...` (ဥပမာ ID) — ဒီ ID ကို မှတ်ထားပါ, နောက် command တွေမှာ လိုမယ်။ Common failure: region မှားနေရင် VPC က တခြား region မှာ ဆောက်သွားမယ် — `--region` ကို အမြဲ သတိထားပါ။",
+     "parts": [
+      {
+       "label": "VPC ဆောက်ပါ",
+       "text": "aws ec2 create-vpc"
+      },
+      {
+       "label": "IP range သတ်မှတ်ပါ",
+       "text": "--cidr-block 10.0.0.0/16"
+      },
+      {
+       "label": "Name tag တပ်ပါ (နောက်ရှာရလွယ်အောင်)",
+       "text": "--tag-specifications ..."
+      }
+     ]
     },
     {
-      "id": "network-built",
-      "label": "VPC/subnet ၆ ခု/route/SG တွေ ဆောက်ပြီး public/private ခွဲတတ်ပြီ"
+     "cmd": "aws ec2 create-subnet --vpc-id vpc-0abc123 --cidr-block 10.0.1.0/24 --availability-zone ap-southeast-1a",
+     "explain": "Public subnet တစ်ခု ဆောက်တယ် (vpc-0abc123 က ဥပမာ — ကိုယ့် VPC ID နဲ့ အစားထိုးပါ)။ ဒီပုံစံနဲ့ subnet ၆ ခုလုံး ဆောက်ပါ, CIDR နဲ့ AZ ပဲ ပြောင်းပါ။ Expected output: `SubnetId: subnet-0abc...`။ Common failure: CIDR ထပ်နေရင် `InvalidSubnet.Conflict` error — plan စာရွက်နဲ့ ပြန်တိုက်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Subnet ဆောက်ပါ",
+       "text": "create-subnet"
+      },
+      {
+       "label": "ဘယ် VPC ထဲမှာလဲ (ဥပမာ ID)",
+       "text": "--vpc-id vpc-0abc123"
+      },
+      {
+       "label": "ဒီ subnet ရဲ့ range",
+       "text": "--cidr-block 10.0.1.0/24"
+      },
+      {
+       "label": "ဘယ် AZ မှာလဲ",
+       "text": "--availability-zone ...1a"
+      }
+     ]
     },
     {
-      "id": "alb-healthy",
-      "label": "ALB + target group ဆောက်၊ target healthy ဖြစ်အောင် လုပ်တတ်ပြီ"
+     "cmd": "aws ec2 describe-route-tables --filters Name=vpc-id,Values=vpc-0abc123",
+     "explain": "VPC ရဲ့ route table တွေကို စစ်တယ် — public subnet တွေက IGW route ပါတဲ့ table နဲ့ ချိတ်ထားလား, private တွေက မပါဘူးလား အတည်ပြုဖို့။ Expected output: route table JSON, `0.0.0.0/0` route ရဲ့ target က `igw-...` ဆိုရင် public, `local` ပဲဆိုရင် private။ Common failure: subnet ဆောက်ပြီးပေမယ့် route table နဲ့ မချိတ်ထားရင် default table ကို သုံးနေမယ် — association ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Route table တွေ ပြပါ",
+       "text": "describe-route-tables"
+      },
+      {
+       "label": "ဒီ VPC ရဲ့ဟာပဲ စစ်ထုတ်ပါ",
+       "text": "--filters Name=vpc-id,..."
+      }
+     ]
     },
     {
-      "id": "app-private",
-      "label": "App EC2 နှစ်လုံး private subnet (AZ မတူ) မှာ public IP မပါဘဲ ဆောက်ပြီးပြီ"
-    },
-    {
-      "id": "rds-private",
-      "label": "RDS Multi-AZ ကို private မှာ PubliclyAccessible=No နဲ့ ဆောက်ပြီးပြီ"
-    },
-    {
-      "id": "ha-tested",
-      "label": "App တစ်လုံး ရပ်စမ်းပြီး ALB က ဆက်ဖြေတာ ကိုယ်တိုင် မြင်ပြီးပြီ"
-    },
-    {
-      "id": "peering-tgw",
-      "label": "VPC peering ကန့်သတ်ချက်နဲ့ Transit Gateway ဘယ်အချိန် သုံးရလဲ ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "cleanup-done",
-      "label": "Lab resource အကုန် ဖျက်ပြီး bill စစ်ပြီးပြီ၊ diagram+မှတ်စု commit ပြီးပြီ"
+     "cmd": "aws elbv2 describe-target-health --target-group-arn arn:aws:elasticloadbalancing:...:targetgroup/lab-app/abc123",
+     "explain": "Target group ထဲက app တွေ healthy ဖြစ်လား စစ်တယ် (ARN က ဥပမာ — console/CLI output က တကယ့် ARN သုံးပါ)။ Expected output: target တိုင်းအတွက် `State: healthy` ဒါမှမဟုတ် `unhealthy` + reason။ Common failure: `Target.Timeout` ဆိုရင် SG က ALB ကနေ app port မဖွင့်ထားတာ, `Target.ResponseCodeMismatch` ဆိုရင် health path က 200 မပြန်တာ။",
+     "parts": [
+      {
+       "label": "Load balancer service",
+       "text": "aws elbv2"
+      },
+      {
+       "label": "Target ကျန်းမာရေး စစ်ပါ",
+       "text": "describe-target-health"
+      },
+      {
+       "label": "ဘယ် target group လဲ (ဥပမာ ARN)",
+       "text": "--target-group-arn ..."
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-build-network-and-alb",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: interview မှာ 3-tier architecture ကို whiteboard မှာ ဆွဲပြခိုင်းတယ်။ ဘယ်လို ရှင်းပြမလဲ?",
-      "guide": "အရင် user ကနေ DB အထိ traffic flow ကို မြှားနဲ့ ဆွဲပြပါ။ Tier တိုင်း ဘယ် subnet မှာ ရှိလဲ, AZ နှစ်ခု ဘာကြောင့် လိုလဲ, SG chain က ဘယ်သူ့ကို ဘယ်သူက ဝင်လို့ရလဲ ရှင်းပြပါ။ တစ်ခုခု ကျရင် ဘာဖြစ်မလဲ (app ကျရင်, AZ ကျရင်, DB ကျရင်) ထည့်ပြောပါ — ဒါက design ကို နားလည်ကြောင်း သက်သေပဲ။"
+     "answer": 1,
+     "explain": "Subnet က public ဖြစ်မဖြစ်ကို route table မှာ IGW route ရှိမရှိက ဆုံးဖြတ်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "နာမည်က route ကို မပြောင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Resource ရှာရလွယ်အောင် နာမည်ပေးတဲ့ case မှာ label က အသုံးဝင်တယ်။",
+      "မှန်တယ် — NAT route က outbound ပဲပေးပြီး အပြင်က ဝင်လို့မရဘူး။ ဒီ case မှာ IGW route မရှိလို့ private ပဲ ဖြစ်တယ်။",
+      "NAT က outbound စတာပဲ လက်ခံပြီး inbound အသစ်ကို လက်မခံဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Private server update ဆွဲတဲ့ case မှာ NAT က အသုံးဝင်တယ်။",
+      "ဘာထားထားလဲက route သဘောကို မပြောင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ App ကို ဘယ် tier မှာ ထားမလဲ ဆုံးဖြတ်တဲ့ design case မှာ placement အချက်က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Public ဖြစ်တယ် — နာမည်မှာ public လို့ ပါထားလို့ AWS က အဲဒီလို သတ်မှတ်မယ်",
+      "Public မဟုတ်ဘူး — IGW default route ရှိမရှိက ဆုံးဖြတ်တယ်",
+      "Public ဖြစ်တယ် — NAT gateway က internet နဲ့ ချိတ်ထားလို့ အပြင်က ဝင်နိုင်မယ်",
+      "Public ဖြစ်တယ် — app server ထားတဲ့ subnet က အမြဲတမ်း public ဖြစ်နေမယ်"
+     ],
+     "question": "Subnet တစ်ခုကို 'public-app' လို့ နာမည်ပေးထားပေမယ့် route table မှာ IGW route မရှိဘူး၊ NAT route ပဲ ရှိတယ်။ ဒီ subnet က public လား?"
     },
     {
-      "id": "exam2",
-      "case": "Case: ALB က 503 ပြနေတယ်။ App server တွေက run နေတယ်လို့ console မှာ ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?",
-      "guide": "Target health state နဲ့ reason ကို အရင်ကြည့်ပါ။ Health check path က 200 ပြန်လား, app SG က ALB SG ကနေ app port ဖွင့်ထားလား, app က တကယ် နားထောင်နေလား (port စစ်) အစဉ်လိုက် စဉ်းစားပါ။ Instance run နေတာနဲ့ app ကျန်းမာတာ မတူဘူး ဆိုတာ သတိရပါ။"
+     "answer": 3,
+     "explain": "Target unhealthy ရဲ့ အဖြစ်အများဆုံး အကြောင်းက health path နဲ့ SG rule ပဲ ဖြစ်တယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "503 က ALB ဆီ ရောက်ပြီးမှ ပြန်တာမို့ DNS က အလုပ်လုပ်နေပြီ၊ ဒီနေရာမှာ အရင်မစစ်သင့်ဘူး။ Domain resolve မဖြစ်တဲ့ case မှာ DNS စစ်တာက အသုံးဝင်တယ်။",
+      "Health path/SG မစစ်ဘဲ DB restart က အကြောင်းရင်း မသိဘဲ လုပ်တာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ App log မှာ DB error တွေ့တဲ့ case မှာ DB စစ်တာက အသုံးဝင်တယ်။",
+      "Target ပြဿနာက ပိုဖြစ်များပြီး ALB ပြန်ဆောက်တာက အချိန်ကုန်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Listener ကို လုံးဝမှားဆောက်မိတဲ့ lab case မှာ ပြန်ဆောက်တာက အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — process run နေပေမယ့် health path မှားတာ ဒါမှမဟုတ် SG ပိတ်နေတာက unhealthy ဖြစ်စေတယ်။ ဒီ case ရဲ့ လက္ခဏာနဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "DNS record ကို စစ်မယ် — domain က ALB ကို ညွှန်နေလား အရင် ကြည့်မယ်",
+      "RDS ကို restart လုပ်မယ် — DB နှေးရင် target တွေ unhealthy ဖြစ်တတ်တယ်",
+      "ALB ကို ဖျက်ပြီး အသစ်ဆောက်မယ် — LB config က ပျက်နေတာ ဖြစ်နိုင်တယ်",
+      "Health check path က 200 ပြန်လား နဲ့ app SG က ALB ကနေ ဖွင့်ထားလား စစ်မယ်"
+     ],
+     "question": "Capstone မှာ ALB က 503 ပြတယ်၊ target တွေ unhealthy ဖြစ်နေတယ်။ App process က run နေပြီး port 8080 မှာ နားထောင်နေတယ်။ ဘာစစ်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: VPC နှစ်ခုကို peering ချိတ်ပြီး accept လည်း လုပ်ပြီးပြီ, ဒါပေမယ့် private IP နဲ့ ping မရဘူး။ ဘာလိုနေလဲ?",
-      "guide": "Route table နှစ်ဖက်လုံးမှာ တစ်ဖက် CIDR ဆီ peering ကို ညွှန်းတဲ့ route ရှိလား စစ်ပါ။ SG က ping/လိုတဲ့ port ကို တစ်ဖက် CIDR ကနေ ဖွင့်ထားလား စစ်ပါ။ CIDR ထပ်နေလား ဆိုတာလည်း စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "NAT gateway က traffic မရှိလည်း နာရီကြေးကုန်လို့ lab ပြီးရင် ဖျက်ရတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "မှန်တယ် — NAT က အသုံးမပြုလည်း ကုန်ကျတယ်။ ဒီ case ရဲ့ lab ပြီးသွားတဲ့ အခြေအနေနဲ့ ကိုက်တယ်။",
+      "နာရီကြေးက traffic နဲ့ မဆိုင်ဘဲ ဆက်ကုန်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Data transfer ကြေးပဲ ရှိတဲ့ service case မှာ traffic မရှိရင် မကုန်တာက မှန်တယ်။",
+      "NAT က ကိုယ်တိုင်မဖျက်သရွေ့ ဆက်ရှိနေပြီး ကုန်ကျတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Auto-scaling လို အလိုလို ချိန်ညှိတဲ့ service case မှာ ဒီအထင်က အသုံးဝင်နိုင်တယ်။",
+      "NAT ဖျက်တာက subnet ကို မဖျက်ဘူး၊ outbound လမ်းပဲ ပျောက်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Production မှာ outbound လိုနေသေးတဲ့ case မှာ NAT ကို မဖျက်ဘဲ ထားတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Traffic မရှိလည်း နာရီကြေး ဆက်ကုန်နေမယ် — lab ပြီးရင် ဖျက်ရမယ်",
+      "Traffic မရှိရင် ကြေးမကုန်လို့ နောက်မှ သုံးဖို့ ဒီအတိုင်း ထားလို့ရတယ်",
+      "NAT က အလိုလို ပိတ်သွားပြီး နောက်မှ ပြန်ဖွင့်ရင် အသင့်ဖြစ်နေမယ်",
+      "NAT ကို ဖျက်ရင် private subnet ပါ အလိုလို ပျက်သွားလို့ မဖျက်သင့်ဘူး"
+     ],
+     "question": "Private app server တွေ update ဆွဲဖို့ NAT gateway ဆောက်ထားတယ်။ Capstone ပြီးသွားပြီ၊ traffic မရှိတော့ဘူး။ NAT ကို ဒီအတိုင်းထားရင် ဘာဖြစ်မလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — startup တစ်ခုက NAT gateway ကို AZ တိုင်းမှာ ထားပြီး lab ပြီးတော့ မဖျက်ဘဲ မေ့ထားလိုက်တာ, လကုန်တော့ bill က မမျှော်လင့်ဘဲ တက်လာတယ်။ Traffic မရှိလည်း NAT က နာရီကြေး ကောက်နေတာ။ ဒါကြောင့် cleanup က lab ရဲ့ အစိတ်အပိုင်းပဲ, အပိုအလုပ် မဟုတ်ဘူး။",
+   "theory": [
+    "ဆောက်တဲ့ အစဉ်က အရေးကြီးတယ် — **network အရင်, ပြီးမှ server**။ အစဉ်: VPC → subnet ၆ ခု (public ၂, private app ၂, private DB ၂) → internet gateway (IGW) ကို VPC နဲ့ attach → public route table မှာ `0.0.0.0/0 → IGW` → private route table မှာ default route မရှိ (ဒါမှမဟုတ် NAT ဆီ, အောက်မှာကြည့်) → security group ၃ ခု → ALB + target group။ Console မှာ နှိပ်ဆောက်တာက ဒီအပတ်အတွက် အဆင်ပြေတယ် — နောက်အပတ် Terraform နဲ့ ဒါတွေကို code ပြောင်းမယ်။",
+    "**Public vs private ကို route table က ဆုံးဖြတ်တယ်** (Week 22 ပြန်သတိရ) — subnet နာမည်က မဟုတ်ဘူး။ Public subnet = route table မှာ IGW ဆီ default route ရှိတယ်။ Private subnet = မရှိဘူး။ App server တွေက update ဆွဲဖို့ internet လိုရင် **NAT gateway** ကို public subnet မှာ ထားပြီး private route ကို NAT ဆီ ညွှန်းရတယ် — ဒါပေမယ့် **NAT gateway က ပိုက်ဆံကုန်တယ်** (နာရီကြေး + data ကြေး)။ Lab အတွက် NAT မထားဘဲ app ကို ကြိုပြင်ထားတဲ့ image ကနေ ဆောက်တာ ပိုသက်သာတယ်။ ဆောက်မယ်ဆိုရင် lab ပြီးတာနဲ့ ချက်ချင်း ဖျက်ပါ။",
+    "**ALB ဆောက်ပုံ** — internet-facing ALB ကို public subnet နှစ်ခုလုံးမှာ ထားပါ (AZ နှစ်ခုမှာ node ရှိအောင်)။ Listener က port 80 (lab) ဒါမှမဟုတ် 443 (certificate ရှိရင်) ကနေ နားထောင်ပြီး **target group** ဆီ forward လုပ်တယ်။ Target group က app EC2 တွေရဲ့ စာရင်း + health check setting (ဥပမာ GET `/health` ကို စက္ကန့် ၃၀ တိုင်း စစ်, 200 ပြန်ရင် healthy)။ App မဆောက်ရသေးခင် ALB ဆောက်ထားလို့ရတယ် — target တွေ unhealthy ပြနေမှာပဲ, အဲဒါ ပုံမှန်ပဲ။",
+    "**Health check က ဘာကြောင့် အရေးကြီးလဲ** — ALB က healthy target ဆီပဲ traffic ပို့တယ်။ App တစ်လုံး ကျသွားရင် health check fail ဖြစ်ပြီး ALB က အဲဒီအလုံးကို အလိုအလျောက် ဖယ်ထုတ်တယ်, user က မသိလိုက်ဘူး။ ဒါက Week 17 health check ရဲ့ managed version ပဲ။ Health check path ကို app က တကယ် ဖြေတဲ့ path ထားရမယ် — `/` က 404 ပြန်ရင် target က unhealthy ဖြစ်နေပြီး ALB က 503 ပြမယ်, ဒါက အဖြစ်အများဆုံး lab အမှားပဲ။",
+    "**Cost warning — ဒီ lab က ပိုက်ဆံကုန်နိုင်တယ်။** ALB က free tier မှာ နာရီ အကန့်အသတ်နဲ့ ပါတတ်ပေမယ့် ကျော်ရင် ကုန်တယ်, NAT gateway က free tier မရှိသလောက်ပဲ, EC2/RDS လည်း အချိန်နဲ့ ကုန်တယ်။ စည်းကမ်း: (၁) Week 21 budget alert ရှိနေလား အရင်စစ်, (၂) အသေးဆုံး instance size သုံး, (၃) lab ပြီးတာနဲ့ Module 5 cleanup checklist အတိုင်း အကုန်ဖျက်, (၄) မသေချာရင် console မှာ မဆောက်ဘဲ diagram + CLI `--dry-run`/plan အဆင့်နဲ့ ရပ်လို့ရတယ် — သင်ယူမှုက design မှာပဲ အဓိက။"
+   ],
+   "title": "Module 2 — Build Part 1: VPC, Subnets, Routes, ALB"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-24-study.pdf",
-      "title": "Week 24 Study PDF — 3-Tier Architecture Capstone (complete theory)"
+     "cmd": "aws ec2 run-instances --image-id ami-0abc123 --instance-type t3.micro --subnet-id subnet-0abc123 --security-group-ids sg-0abc123 --no-associate-public-ip-address",
+     "explain": "App EC2 တစ်လုံး private subnet မှာ ဆောက်တယ် (ID တွေအကုန် ဥပမာ — console က တကယ့် ID တွေ သုံးပါ; AMI ID က region အလိုက် ကွဲတယ်)။ Expected output: `InstanceId: i-0abc...`, PrivateIpAddress က 10.0.11.x လိုမျိုး, PublicIpAddress မပါဘူး။ Common failure: `--no-associate-public-ip-address` မေ့ပြီး public subnet မှာ ဆောက်မိရင် public IP ရသွားမယ် — subnet ရွေးတာ အရင်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "EC2 ဆောက်ပါ",
+       "text": "run-instances"
+      },
+      {
+       "label": "အသေးဆုံး size (lab, cost သက်သာ)",
+       "text": "--instance-type t3.micro"
+      },
+      {
+       "label": "Private app subnet (ဥပမာ ID)",
+       "text": "--subnet-id subnet-0abc123"
+      },
+      {
+       "label": "Public IP မပေးရ",
+       "text": "--no-associate-public-ip-address"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 24 Notes (also readable in the Notes tab)"
+     "cmd": "nc -vz db.example.internal 5432",
+     "explain": "App server ထဲကနေ DB port ရောက်လား စစ်တယ် (endpoint က ဥပမာ — တကယ့် RDS endpoint သုံးပါ, bastion/SSM ကနေ app ထဲ ဝင်ပြီးမှ ရိုက်ရတယ်)။ Expected output: `Connection to ... 5432 port [tcp/postgresql] succeeded!`။ Common failure: timeout ဆိုရင် DB SG က app SG ကနေ မဖွင့်ထားတာ ဒါမှမဟုတ် route ပြဿနာ; connection refused ဆိုရင် ရောက်ပေမယ့် DB က နားမထောင်နေတာ။",
+     "parts": [
+      {
+       "label": "Network connection စစ်တဲ့ tool",
+       "text": "nc"
+      },
+      {
+       "label": "အသေးစိတ်ပြ, data မပို့ဘဲ စစ်ရုံ",
+       "text": "-vz"
+      },
+      {
+       "label": "DB endpoint နဲ့ port (ဥပမာ)",
+       "text": "db.example.internal 5432"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/health",
+     "explain": "ALB ကနေတစ်ဆင့် app ကို စမ်းခေါ်တယ် (ALB DNS name က ဥပမာ — console က တကယ့် DNS name သုံးပါ; ကိုယ့် computer ကနေ ရိုက်လို့ရတယ်, ALB က public မို့)။ Expected output: app ရဲ့ health အဖြေ (ဥပမာ `ok`)။ Common failure: 503 ဆိုရင် target unhealthy (Module 2 ကို ပြန်ကြည့်), timeout ဆိုရင် ALB SG က port မဖွင့်ထားတာ။",
+     "parts": [
+      {
+       "label": "HTTP request ပို့ပြီး တိတ်တိတ်ပြ",
+       "text": "curl -s"
+      },
+      {
+       "label": "ALB DNS name + health path (ဥပမာ)",
+       "text": "http://lab-alb-.../health"
+      }
+     ]
+    },
+    {
+     "cmd": "aws rds describe-db-instances --query 'DBInstances[].{id:DBInstanceIdentifier,public:PubliclyAccessible,multiAZ:MultiAZ}'",
+     "explain": "RDS setting တွေ စစ်တယ် — အထူးသဖြင့် PubliclyAccessible က false ဖြစ်ရမယ်။ Expected output: `[{\"id\": \"lab-db\", \"public\": false, \"multiAZ\": true}]` လိုမျိုး။ Common failure: public true ဖြစ်နေရင် ချက်ချင်း ပြင်ပါ — DB က internet ကနေ မြင်ရနေတာ အန္တရာယ်အကြီးဆုံးပဲ။",
+     "parts": [
+      {
+       "label": "RDS စာရင်း ပြပါ",
+       "text": "aws rds describe-db-instances"
+      },
+      {
+       "label": "id/public/multiAZ ပဲ ထုတ်ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-build-app-and-db",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Private app server ကို bastion/SSM ကနေတစ်ဆင့်ပဲ SSH ဝင်ရတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Private IP က internet ကနေ route မရှိလို့ မရောက်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ VPN ချိတ်ထားတဲ့ internal network case မှာ private IP တိုက်ရိုက်ချိတ်တာ အသုံးဝင်တယ်။",
+      "မှန်တယ် — private server ကို ထိန်းချုပ်ထားတဲ့ လမ်းကနေပဲ ဝင်ရတယ်။ ဒီ case ရဲ့ public IP မရှိတဲ့ constraint နဲ့ ကိုက်တယ်။",
+      "ရွှေ့တာက design ကို ပျက်စေပြီး အချိန်ကုန်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီ lab server ကို စမ်းတဲ့ case မှာ public ထားတာက အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "Public IP/route မရှိရင် SG တစ်ခုတည်းနဲ့ မရောက်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public bastion ရဲ့ SSH ကို ကိုယ့် IP ကန့်သတ်တဲ့ case မှာ SG ပြင်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Laptop ကနေ private IP ကို တိုက်ရိုက် ssh ရိုက်လိုက်ရင် ဝင်နိုင်မယ်",
+      "Bastion host ဒါမှမဟုတ် SSM ကနေတစ်ဆင့် ဝင်မယ် — တိုက်ရိုက် ဝင်လို့မရဘူး",
+      "App server ကို public subnet ရွှေ့ပြီး SSH ဝင်ပြီးမှ ပြန်ရွှေ့လိုက်မယ်",
+      "SG မှာ SSH ကို 0.0.0.0/0 ဖွင့်လိုက်ရင် laptop ကနေ တိုက်ရိုက် ဝင်နိုင်မယ်"
+     ],
+     "question": "Private app server ထဲ SSH ဝင်ပြီး log ကြည့်ချင်တယ်။ Server မှာ public IP မရှိဘူး။ ဘယ်လိုဝင်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "RDS မှာ အရေးကြီးဆုံး setting က publicly accessible ပိတ်ပြီး private မှာထားတာပဲ ဖြစ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Size က performance ကိစ္စဖြစ်ပြီး လုံခြုံရေးအခြေခံကို မအစားထိုးဘူး၊ ဒီနေရာမှာ အရေးကြီးဆုံးလို့ မသုံးသင့်ဘူး။ DB က CPU ပြည့်နေတဲ့ performance case မှာ size တင်တာက အသုံးဝင်တယ်။",
+      "Backup က အရေးကြီးပေမယ့် DB ပေါ်နေရင် အရင်ဆုံး ပြဿနာဖြစ်တယ်၊ ဒီနေရာမှာ အရေးကြီးဆုံးလို့ မသုံးသင့်ဘူး။ Data recovery စီစဉ်တဲ့ case မှာ backup retention က အသုံးဝင်တယ်။",
+      "မှန်တယ် — DB ကို အပြင်က မရောက်စေတာက 3-tier design ရဲ့ အခြေခံပဲ။ ဒီ case ရဲ့ private DB tier နဲ့ ကိုက်တယ်။",
+      "HA က အရေးကြီးပေမယ့် private placement က အခြေခံအကျဆုံးပဲ၊ ဒီနေရာမှာ အရေးကြီးဆုံးလို့ မသုံးသင့်ဘူး။ AZ ကျရင် site မကျစေချင်တဲ့ HA case မှာ Multi-AZ က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Instance size ကို အကြီးဆုံး ရွေးရမယ် — DB က မြန်မှ site က မြန်မယ်",
+      "Backup retention ကို အရှည်ဆုံး ထားရမယ် — data က အရေးကြီးဆုံးပဲ",
+      "PubliclyAccessible = No ထားပြီး private subnet ထဲမှာပဲ ထားရမယ်",
+      "Multi-AZ ကို ဖွင့်ရမယ် — HA က design ရဲ့ အရေးကြီးဆုံး အချက်ပဲ"
+     ],
+     "question": "RDS ဆောက်တဲ့ wizard မှာ setting အများကြီး ရှိတယ်။ Capstone design အရ အရေးကြီးဆုံး တစ်ခုက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — app server တစ်လုံး disk ပြည့်ပြီး ကျသွားတယ်။ Health check fail ဖြစ်လို့ ALB က အဲဒီအလုံးဆီ traffic မပို့တော့ဘဲ ကျန် app တွေက ဆက်ဖြေနေတယ်, user တွေ မသိလိုက်ဘူး။ Admin က အေးအေးဆေးဆေး ပြင်လို့ရတယ်။ Server တစ်လုံးတည်းရှိတဲ့ စနစ်မှာဆိုရင် ဒါက downtime ပဲ ဖြစ်မှာ။",
+   "theory": [
+    "**App tier** — EC2 နှစ်လုံး, AZ-a private app subnet မှာ တစ်လုံး, AZ-b မှာ တစ်လုံး, public IP **မပေး**ရ။ App SG က ALB SG ကနေပဲ app port (ဥပမာ 8080) လက်ခံတယ်။ SSH ဝင်ချင်ရင် တိုက်ရိုက်မရဘူး — Week 23 bastion host ကနေတစ်ဆင့် ဒါမှမဟုတ် SSM Session Manager နဲ့ ဝင်ရတယ်။ ဒါက အစမှာ အလုပ်ရှုပ်သလို ထင်ရပေမယ့် production ရဲ့ ပုံမှန်ပဲ — **private server ကို internet ကနေ တိုက်ရိုက် မဝင်ရဘူး**။",
+    "**App ကို ဘယ်လို run မလဲ** — lab အတွက် ရိုးရှင်းတဲ့ web app တစ်ခု (ဥပမာ Python `http.server` ဒါမှမဟုတ် Week 9/15 က app) ကို systemd service အဖြစ် run ထားပြီး `/health` မှာ 200 ပြန်အောင် လုပ်ပါ။ App က DB ချိတ်တဲ့ အချက်အလက် (RDS endpoint, username, password) ကို code ထဲ မရေးဘဲ **environment variable** နဲ့ ပေးပါ (Week 14 secrets)။ Password ကို console မှာ ရိုက်တဲ့အခါ မှတ်ထားပြီး Git ထဲ လုံးဝ မထည့်ရ။",
+    "**RDS tier** — DB subnet group ကို private DB subnet နှစ်ခုနဲ့ ဆောက်ပြီး RDS instance ကို **Multi-AZ** ဖွင့်ပါ (primary တစ်ခု, standby တစ်ခုက တခြား AZ မှာ အလိုအလျောက်)။ Publicly accessible ကို **No** ထားပါ — ဒါက အရေးကြီးဆုံး setting ပဲ။ DB SG က app SG ကနေပဲ 5432 လက်ခံတယ်။ Instance size အသေးဆုံး သုံးပါ, lab ပြီးရင် snapshot မယူဘဲ ဖျက်ပါ (snapshot က storage ကြေး ဆက်ကုန်တယ်)။",
+    "**တစ်ဆင့်ချင်း စစ်ဆေးပါ** (roadmap ရဲ့ \"တစ်ဆင့်ချင်း စစ်ဆေး\") — အကုန်ဆောက်ပြီးမှ စစ်ရင် ဘယ်အလွှာ ပျက်နေလဲ မသိဘူး။ အစဉ်: (၁) app server ထဲကနေ DB port ကို `nc -vz <rds-endpoint> 5432` နဲ့ ရောက်လား, (၂) target group healthy ဖြစ်လား, (၃) ALB DNS name ကို `curl` လုပ်ရင် app အဖြေ ရလား, (၄) app တစ်လုံး ရပ်ကြည့်ပြီး ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေလား (HA စမ်းသပ်ချက်)။ ဒီ လေးဆင့်က exam မှာလည်း troubleshooting အစဉ်အဖြစ် သုံးလို့ရတယ်။",
+    "**AZ ကျတဲ့ scenario ကို စိတ်ကူးနဲ့ လေ့ကျင့်ပါ** — AZ-a တစ်ခုလုံး ကျသွားရင်: ALB node တစ်ခု ကျန်တယ်, app တစ်လုံး ကျန်တယ်, RDS က standby (AZ-b) ကို failover လုပ်တယ် (မိနစ်အနည်းငယ် ကြာနိုင်တယ်, endpoint နာမည် မပြောင်းဘူး)။ User က ခဏနှေးတာ ခံစားရနိုင်ပေမယ့် site က ဆက်တက်နေတယ်။ ဒါက 3-tier + Multi-AZ design ရဲ့ တန်ဖိုးပဲ — **တစ်ခုခု ကျတာက ပုံမှန်, စနစ်တစ်ခုလုံး ကျတာက design အမှား**။"
+   ],
+   "title": "Module 3 — Build Part 2: App Servers and RDS"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "aws ec2 create-vpc-peering-connection --vpc-id vpc-0aaa111 --peer-vpc-id vpc-0bbb222",
+     "explain": "VPC နှစ်ခုကြား peering တောင်းတယ် (ID တွေ ဥပမာ)။ Expected output: `VpcPeeringConnectionId: pcx-0abc...`, status က pending-acceptance။ တစ်ဖက်က accept လုပ်မှ active ဖြစ်တယ်။ Common failure: CIDR ထပ်နေရင် error တန်းပြမယ် — plan ကို ပြန်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Peering တောင်းပါ",
+       "text": "create-vpc-peering-connection"
+      },
+      {
+       "label": "နှစ်ဖက် VPC ID (ဥပမာ)",
+       "text": "--vpc-id / --peer-vpc-id"
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id pcx-0abc123",
+     "explain": "Peering တောင်းဆိုမှုကို လက်ခံတယ် (ID ဥပမာ)။ Expected output: status active ဖြစ်သွားတယ်။ ဒါပေမယ့် ဒီအဆင့်နဲ့ traffic မသွားသေးဘူး — route table နှစ်ဖက်လုံးမှာ route ထည့်ရဦးမယ်။ Common failure: accept လုပ်ပြီး ပြီးပြီထင်တာ အဖြစ်အများဆုံး အမှားပဲ။",
+     "parts": [
+      {
+       "label": "တောင်းဆိုမှု လက်ခံပါ",
+       "text": "accept-vpc-peering-connection"
+      },
+      {
+       "label": "Peering ID (ဥပမာ)",
+       "text": "--vpc-peering-connection-id pcx-..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 create-route --route-table-id rtb-0abc123 --destination-cidr-block 10.1.0.0/16 --vpc-peering-connection-id pcx-0abc123",
+     "explain": "Route table မှာ \"10.1.0.0/16 ဆီ သွားချင်ရင် peering ကနေ သွား\" လို့ ထည့်တယ် (ID တွေ ဥပမာ)။ **နှစ်ဖက်လုံး** လုပ်ရမယ် — တစ်ဖက်တည်းဆိုရင် အသွားရပြီး အပြန် မရဘူး။ Expected output: `Return: true`။ Common failure: တစ်ဖက်တည်း route ထည့်ပြီး ping မရလို့ ရှုပ်တာ။",
+     "parts": [
+      {
+       "label": "Route ထည့်ပါ",
+       "text": "create-route"
+      },
+      {
+       "label": "တစ်ဖက် VPC ရဲ့ range",
+       "text": "--destination-cidr-block 10.1.0.0/16"
+      },
+      {
+       "label": "Peering ကနေသွားပါ (ဥပမာ ID)",
+       "text": "--vpc-peering-connection-id pcx-..."
+      }
+     ]
+    }
+   ],
+   "id": "m4-vpc-peering-and-transit",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "VPC peering က transitive မဖြစ်လို့ လိုတဲ့ pair တိုင်းကို သီးခြားချိတ်ရတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "မှန်တယ် — B က ကြားခံအဖြစ် traffic ကို ဆက်မပို့ပေးဘူး။ ဒီ case ရဲ့ A ကနေ C သွားချင်တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "Peering က B ကို transit router အဖြစ် မသုံးနိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Transit Gateway သုံးတဲ့ hub-and-spoke case မှာ ကြားခံက ဆက်ပို့ပေးတာက အသုံးဝင်တယ်။",
+      "Route ထည့်လည်း peering က transitive traffic ကို လက်မခံဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ A-B တိုက်ရိုက်သွားတဲ့ peering case မှာ route ထည့်တာက အသုံးဝင်တယ်။",
+      "Peering အရေအတွက် ကန့်သတ်ချက်က ပြဿနာမဟုတ်ဘူး၊ transitive မဖြစ်တာပဲ ပြဿနာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ VPC အများကြီး ချိတ်ရတဲ့ ကြီးမားတဲ့ network case မှာ Transit Gateway က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "မရဘူး — peering က transitive မဖြစ်လို့ A-C သီးခြား peering ချိတ်ရမယ်",
+      "ရတယ် — B က router လို အလုပ်လုပ်ပြီး A က traffic ကို C ဆီ ဆက်ပို့ပေးမယ်",
+      "ရတယ် — route table မှာ C ရဲ့ CIDR ကို B peering ဆီ ညွှန်လိုက်ရုံပဲ",
+      "မရဘူး — VPC သုံးခုထက် ပိုချိတ်လို့မရလို့ C ကို ဖျက်ပြီး B ထဲ ရွှေ့ရမယ်"
+     ],
+     "question": "VPC A-B peering နဲ့ B-C peering ရှိတယ်။ A က app က C က DB ကို peering ကနေတစ်ဆင့် သွားချင်တယ်။ ရမလား?"
+    },
+    {
+     "answer": 1,
+     "explain": "Peering accept ပြီးပေမယ့် route table နှစ်ဖက်လုံးမှာ route ထည့်မှ traffic သွားနိုင်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Route မထည့်ရင် စောင့်လည်း မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ DNS propagation လို စောင့်ရတဲ့ case မှာ စောင့်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — peering ချိတ်ရုံနဲ့ route က အလိုလို မဖြစ်ဘူး၊ နှစ်ဖက်လုံး ထည့်ရတယ်။ ဒီ case ရဲ့ accept ပြီးပေမယ့် မရောက်တဲ့ လက္ခဏာနဲ့ ကိုက်တယ်။",
+      "CIDR ထပ်ရင် peering ကိုယ်တိုင် ဆောက်လို့မရဘူး၊ accept ရပြီးသားမို့ ဒါက အကြောင်းမဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Peering ဆောက်မရတဲ့ case မှာ CIDR ထပ်မထပ် စစ်တာက အသုံးဝင်တယ်။",
+      "IGW က peering route ကို မပိတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public subnet traffic လမ်းမှားတဲ့ routing case မှာ IGW route စစ်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Peering ကို accept လုပ်ပြီးရင် နာရီအနည်းငယ် စောင့်ရတယ် — အလိုလို ရလာမယ်",
+      "Route table နှစ်ဖက်လုံးမှာ peering ဆီ သွားတဲ့ route မထည့်ရသေးတာ ဖြစ်တယ်",
+      "CIDR တွေ ထပ်နေလို့ ping မရတာပဲ — VPC တစ်ခုကို ပြန်ဆောက်ရမယ်",
+      "IGW ကို နှစ်ဖက်လုံး ဖျက်ရမယ် — IGW က peering traffic ကို ပိတ်ထားတယ်"
+     ],
+     "question": "A-B peering ကို accept လုပ်ပြီးပြီ၊ ဒါပေမယ့် A ကနေ B ကို ping မရဘူး။ SG မှာ ICMP ဖွင့်ထားတယ်။ အဖြစ်အများဆုံး အကြောင်းက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — company တစ်ခုက VPC တွေကို peering နဲ့ တစ်တွဲချင်း ချိတ်လာတာ VPC ၁၅ ခုရောက်တော့ route table တွေက ရှုပ်ပွပြီး ဘယ်ဟာက ဘယ်ကို သွားလဲ ဘယ်သူမှ မသိတော့ဘူး။ TGW ကို ပြောင်းလိုက်မှ ရှင်းသွားတယ်။ အစမှာ peering က မှန်တယ်, ကြီးလာရင် hub လိုတယ် — ဒါက scaling သင်ခန်းစာပဲ။",
+   "theory": [
+    "**VPC peering** ဆိုတာ VPC နှစ်ခုကို private network အဖြစ် တိုက်ရိုက် ချိတ်တာပဲ — ဥပမာ production VPC နဲ့ shared-services VPC (monitoring, backup) ကို ချိတ်တာ, ဒါမှမဟုတ် company နှစ်ခု ပေါင်းလိုက်လို့ network နှစ်ခု ချိတ်ရတာ။ Peering ချိတ်ပြီးရင် နှစ်ဖက်လုံးရဲ့ route table မှာ တစ်ဖက် CIDR ဆီ peering connection ကို ညွှန်းတဲ့ route ထည့်ရတယ် — **route မထည့်ရင် traffic မသွားဘူး**, ဒါက အဖြစ်အများဆုံး မေ့တတ်တဲ့ အဆင့်ပဲ။",
+    "**Peering ရဲ့ ကန့်သတ်ချက်တွေ** — (၁) CIDR ထပ်နေရင် peering လုပ်လို့မရဘူး (10.0.0.0/16 နှစ်ခုကို ချိတ်လို့မရ — ဒါကြောင့် CIDR plan က အစကတည်းက အရေးကြီးတာ), (၂) **transitive routing မရဘူး** — A-B peering, B-C peering ရှိရင် A က B ကနေတစ်ဆင့် C ကို သွားလို့မရဘူး, A-C ကို သီးခြား ချိတ်ရတယ်။ VPC ၁၀ ခုဆိုရင် peering အတွဲ ၄၅ တွဲ လိုမယ် — ဒါက scale မဖြစ်ဘူး။",
+    "**Transit Gateway (TGW)** က ဒီပြဿနာရဲ့ အဖြေပဲ — အလယ်မှာ hub တစ်ခုထားပြီး VPC တိုင်းက TGW နဲ့ တစ်ခါပဲ ချိတ်ရတယ်, TGW က route တွေကို စီမံပေးတယ်။ VPC ၁၀ ခုဆိုရင် ချိတ်ဆက်မှု ၁၀ ခုပဲ လိုတယ်။ On-premise office network ကိုလည်း VPN/Direct Connect နဲ့ TGW ထဲ ချိတ်လို့ရတယ်။ ဒါပေမယ့် TGW က **ပိုက်ဆံကုန်တယ်** (attachment နာရီကြေး + data) — lab မှာ ဆောက်စရာမလိုဘူး, concept ကို နားလည်ရင် လုံလောက်တယ်။ Interview မှာ \"VPC အများကြီး ဘယ်လို ချိတ်မလဲ\" ဆိုရင် TGW က အဖြေပဲ။",
+    "**ဘယ်အချိန် ဘယ်ဟာ ရွေးမလဲ** — VPC နှစ်ခုတည်း, ရိုးရိုးရှင်းရှင်း ဆိုရင် peering (စျေးသက်သာ, setup လွယ်)။ VPC အများကြီး, နောက်တိုးဖို့ ရှိတယ်, office ပါ ချိတ်ရမယ် ဆိုရင် TGW။ ဒါက Week 17 L4/L7 ရွေးချယ်မှုလိုပဲ — **အရွယ်အစားနဲ့ အနာဂတ် plan က ဆုံးဖြတ်တယ်**, တစ်ခုက အမြဲ ပိုကောင်းတာ မဟုတ်ဘူး။",
+    "ဒီ module က concept အဓိကပဲ — command card တွေက peering ဆောက်ပုံကို ဖတ်တတ်အောင် ပြထားတာ, lab မှာ တကယ် ဆောက်ချင်ရင် VPC အသေးနှစ်ခုနဲ့ စမ်းလို့ရတယ် ဒါပေမယ့် route table နှစ်ဖက်လုံး ပြင်ဖို့ မမေ့ပါနဲ့, ပြီးရင် ဖျက်ပါ။ Cost က peering ကိုယ်တိုင်က အခမဲ့သလောက်ပဲ (data transfer ကြေးတော့ ရှိတယ်), TGW က မဟုတ်ဘူး။"
+   ],
+   "title": "Module 4 — VPC Peering Intro and Transit Gateway"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/",
+     "explain": "Lab စစ်ဆေးချက် — ALB ကနေတစ်ဆင့် site တက်လား (DNS name ဥပမာ)။ Expected output: app ရဲ့ page/`ok` အဖြေ။ App တစ်လုံး ရပ်ပြီးနောက်လည်း ဒီအဖြေ ဆက်ရနေရင် HA အလုပ်လုပ်နေပြီ။ Common failure: 503 ဆိုရင် target health ကို အရင်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "HTTP request ပို့ပါ",
+       "text": "curl -s"
+      },
+      {
+       "label": "ALB DNS name (ဥပမာ)",
+       "text": "http://lab-alb-.../"
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 stop-instances --instance-ids i-0abc123",
+     "explain": "App တစ်လုံးကို တမင်ရပ်ပြီး HA စမ်းတယ် (ID ဥပမာ)။ Expected output: state က stopping → stopped ပြောင်းသွားတာ ပြတယ်။ Target group မှာ အဲဒီ target က unhealthy ဖြစ်သွားပြီး ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေရမယ်။ Common failure: နှစ်လုံးလုံး ရပ်မိရင် site ကျမယ် — ID ကို သေချာစစ်ပါ။",
+     "parts": [
+      {
+       "label": "Instance ရပ်ပါ",
+       "text": "stop-instances"
+      },
+      {
+       "label": "ရပ်မယ့် app (ဥပမာ ID)",
+       "text": "--instance-ids i-0abc123"
+      }
+     ]
+    },
+    {
+     "cmd": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:...:loadbalancer/app/lab-alb/abc123",
+     "explain": "Cleanup ပထမအဆင့် — ALB ဖျက်တယ် (ARN ဥပမာ)။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတယ်)။ ဒီနောက် target group, EC2, RDS, SG, subnet, IGW, VPC အစဉ်အတိုင်း ဖျက်ပါ။ Common failure: ALB မဖျက်ဘဲ SG ဖျက်ဖို့ ကြိုးစားရင် \"in use\" error — အစဉ်မှန်အောင် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "ALB ဖျက်ပါ",
+       "text": "delete-load-balancer"
+      },
+      {
+       "label": "ALB ARN (ဥပမာ)",
+       "text": "--load-balancer-arn ..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ce get-cost-and-usage --time-period Start=2027-06-07,End=2027-06-14 --granularity DAILY --metrics UnblendedCost",
+     "explain": "Lab အပတ်ရဲ့ ကုန်ကျစရိတ် စစ်တယ် (ကိုယ့် computer ကနေ; Cost Explorer က ဖွင့်ထားဖို့ လိုတတ်တယ်)။ Expected output: နေ့အလိုက် cost JSON။ Common failure: Cost Explorer မဖွင့်ရသေးရင် error ပြမယ် — Billing console မှာ လက်နဲ့ ကြည့်တာလည်း ရတယ်။ အဓိကက bill ကို ကြည့်တဲ့ အလေ့အကျင့်ပဲ။",
+     "parts": [
+      {
+       "label": "Cost Explorer",
+       "text": "aws ce"
+      },
+      {
+       "label": "ကုန်ကျစရိတ် ပြပါ",
+       "text": "get-cost-and-usage"
+      },
+      {
+       "label": "Lab အပတ် ရက်စွဲတွေ",
+       "text": "--time-period Start=...,End=..."
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab-and-cleanup",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Cleanup အစဉ်က dependency ကို လိုက်ပြီး အပြင်ကအရာ ကနေ အတွင်းကို သွားရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "VPC ထဲမှာ resource ရှိနေသရွေ့ ဖျက်လို့မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Empty VPC ကို ရှင်းတဲ့ case မှာ VPC တိုက်ရိုက်ဖျက်တာ အသုံးဝင်တယ်။",
+      "EC2/RDS က သုံးနေတဲ့ SG ကို ဖျက်လို့မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ဘယ်သူမှ မသုံးတော့တဲ့ SG ကို ရှင်းတဲ့ case မှာ SG အရင်ဖျက်တာ အသုံးဝင်တယ်။",
+      "မှန်တယ် — တွဲနေတဲ့အရာကို အရင်ဖယ်မှ နောက်ကဟာကို ဖျက်လို့ရတယ်။ ဒီ case ရဲ့ dependency အစဉ်နဲ့ ကိုက်တယ်။",
+      "ALB/RDS/VPC က သီးခြား resource မို့ ကိုယ်တိုင် ဖျက်ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Auto Scaling group က instance ဖျက်တဲ့ case မှာ အလိုလို ရှင်းတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "VPC → subnet → EC2/RDS → ALB အစဉ်နဲ့ ဖျက်ရင် အမြန်ဆုံး ပြီးမယ်",
+      "SG ကို အရင်ဖျက်ပြီး ကျန်တာကို နောက်မှ ဖျက်ရင် dependency မရှိတော့ဘူး",
+      "ALB → target group → EC2/RDS → SG/subnet/IGW → VPC အစဉ်နဲ့ ဖျက်မယ်",
+      "EC2 ကိုပဲ ဖျက်ရင် ကျန်တာအားလုံး အလိုလို လိုက်ပျက်သွားမယ်"
+     ],
+     "question": "Capstone cleanup လုပ်မယ် — ALB, target group, EC2, RDS, SG, subnet, IGW, VPC ရှိတယ်။ အစဉ်မှန်တာက ဘယ်ဟာလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "App တစ်လုံးကျရင် health check ကြောင့် ALB က healthy target ဆီပဲ ပို့တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Cache က page အဟောင်းပြနိုင်ပေမယ့် အဓိကအကြောင်းက healthy target ကျန်နေတာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Update ပြီးပေမယ့် page အဟောင်းပြတဲ့ case မှာ cache စစ်တာက အသုံးဝင်တယ်။",
+      "DNS က ALB ကိုပဲ ညွှန်ပြီး target ရွေးတာက ALB အလုပ်ပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Domain ကို region အလိုက် ညွှန်တဲ့ case မှာ DNS က အသုံးဝင်တယ်။",
+      "RDS က database ပဲ၊ app request ကို မကိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ DB failover ဖြစ်တဲ့ case မှာ RDS က ဆက်အလုပ်လုပ်ပေးတာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — ဒါက HA design အတိုင်း အလုပ်လုပ်နေတာပဲ။ ဒီ case ရဲ့ တစ်လုံးရပ်ပေမယ့် site တက်နေတဲ့ လက္ခဏာနဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Browser cache ကြောင့် site တက်နေသလို ထင်ရတာပဲ — တကယ်တော့ ကျသွားပြီ",
+      "DNS က app server အသစ်ကို အလိုလို ရှာပေးလို့ site ဆက်တက်နေတယ်",
+      "RDS က app အလုပ်ကိုပါ လုပ်ပေးလို့ site က ဆက်တက်နေတယ်",
+      "Health check fail ဖြစ်လို့ ALB က ကျန်တဲ့ healthy app ဆီပဲ traffic ပို့နေတယ်"
+     ],
+     "question": "App server တစ်လုံးကို တမင်ရပ်လိုက်တယ်၊ ဒါပေမယ့် site က ဆက်တက်နေတယ်။ ဘာကြောင့်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — interview မှာ \"ကြီးတဲ့ site တစ်ခု design လုပ်ပြ\" ဆိုရင် အဖြေက ဒီ lab ပဲ: ALB public, app private AZ နှစ်ခု, DB private Multi-AZ, SG chain, health check, တစ်ခုကျရင် ကျန်တာ ဆက်လုပ်။ ကိုယ်တိုင် ဆောက်ပြီး ချိုးစမ်းဖူးထားရင် စကားလုံးတွေက အလွတ်ကျက်တာ မဟုတ်ဘဲ အတွေ့အကြုံ ဖြစ်သွားတယ်။",
+   "theory": [
+    "ဒီ lab က အပတ်ရဲ့ အနှစ်ချုပ်ပဲ — **diagram အရင်ဆွဲ, ပြီးမှ ဆောက်, ပြီးရင် တစ်လုံးချိုးစမ်း, နောက်ဆုံး အကုန်ဖျက်**။ Cost warning ထပ်ပြောမယ်: ALB + EC2 ၂ လုံး + RDS Multi-AZ က free tier ကျော်ရင် နာရီနဲ့ ကုန်တယ်။ Budget alert ရှိလား အရင်စစ်, အသေးဆုံး size သုံး, ဒီနေ့ ဆောက်ရင် ဒီနေ့ ဖျက်ပါ။ ပိုက်ဆံ မသုံးချင်ရင် diagram + console ကို ဆောက်ခါနီး အဆင့်ထိ ကြည့်ပြီး ရပ်တာလည်း သင်ယူမှုပဲ — ဒါပေမယ့် ဆောက်ဖူးရင် interview မှာ ပိုယုံကြည်မှုရှိတယ်။",
+    "**Step 1–2: Plan and network.** စာရွက်ပေါ်မှာ VPC 10.0.0.0/16, subnet ၆ ခု, SG chain ၃ ခု, traffic flow မြှားတွေ ဆွဲပါ။ ပြီးမှ console/CLI နဲ့ VPC, subnet, IGW, route table, SG တွေ ဆောက်ပါ။ NAT gateway **မဆောက်**ပါနဲ့ (cost) — app ကို ကြိုပြင်ထားတဲ့ ပုံစံနဲ့ run ပါ။",
+    "**Step 3–4: App, DB, ALB.** RDS ကို private DB subnet မှာ Multi-AZ, PubliclyAccessible=No နဲ့ ဆောက်။ App EC2 နှစ်လုံးကို AZ မတူတဲ့ private app subnet တွေမှာ ဆောက်, health endpoint ပါအောင်လုပ်။ ALB + target group ဆောက်ပြီး target နှစ်ခုလုံး healthy ဖြစ်အောင် စောင့်ကြည့်။ တစ်ဆင့်ချင်း စစ်တဲ့ အစဉ် (app→DB, target health, ALB curl) ကို လိုက်ပါ။",
+    "**Step 5: Break it on purpose.** App တစ်လုံးကို ရပ်ပစ်ပါ (stop instance)။ ALB က ကျန်တစ်လုံးနဲ့ ဆက်ဖြေနေလား curl နဲ့ စစ်ပါ။ ဒါက HA ကို ကိုယ်တိုင် မြင်ရတဲ့ အခိုက်အတန့်ပဲ — diagram ပေါ်က အတွေးက တကယ် အလုပ်လုပ်တာ သက်သေပြတာ။ ပြီးရင် instance ကို ပြန်စပြီး healthy ပြန်ဖြစ်တာ စောင့်ကြည့်ပါ။",
+    "**Step 6: Cleanup and commit.** အစဉ်အတိုင်း ဖျက်ပါ: ALB → target group → EC2 → RDS (snapshot မယူဘဲ) → SG → subnet → IGW detach/delete → VPC။ တစ်ခုခု မဖျက်ရင် နောက်တစ်ခုက မပျက်ဘဲ error ပြမယ် — error စာကို ဖတ်ပြီး အစဉ်ပြင်ပါ။ နောက်ဆုံး Billing console မှာ ကျန်နေတဲ့ resource ရှိလား စစ်ပြီး diagram + မှတ်စုကို linux-notes repo ထဲ commit လုပ်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: Build, Diagram, Break, Clean Up"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-24-study.pdf",
+   "title": "Week 24 Study PDF — 3-Tier Architecture Capstone (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 24 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "aws ec2 describe-availability-zones --region ap-southeast-1",
+   "hint": "describe-availability-zones",
+   "id": "tp1",
+   "prompt": "AZ စာရင်းကို CLI နဲ့ ကြည့်တဲ့ command (region ap-southeast-1)"
+  },
+  {
+   "expected": "dig +short example.com",
+   "hint": "dig +short",
+   "id": "tp2",
+   "prompt": "Domain ရဲ့ DNS အဖြေ တိုတိုကြည့်တဲ့ command (example.com)"
+  },
+  {
+   "expected": "nc -vz db.example.internal 5432",
+   "hint": "nc -vz host port",
+   "id": "tp3",
+   "prompt": "App server ကနေ DB port 5432 ရောက်လား စစ်တဲ့ command (endpoint db.example.internal)"
+  },
+  {
+   "expected": "aws elbv2 describe-target-health",
+   "hint": "elbv2 + describe-target-health",
+   "id": "tp4",
+   "prompt": "Target group health စစ်တဲ့ AWS CLI command အစ (elbv2)"
+  },
+  {
+   "expected": "aws rds describe-db-instances",
+   "hint": "rds + describe-db-instances",
+   "id": "tp5",
+   "prompt": "RDS PubliclyAccessible စစ်တဲ့ AWS CLI command အစ"
+  },
+  {
+   "expected": "aws ec2 stop-instances --instance-ids i-0abc123",
+   "hint": "stop-instances + ID",
+   "id": "tp6",
+   "prompt": "App instance တစ်လုံး ရပ်တဲ့ command (ID i-0abc123)"
+  },
+  {
+   "expected": "curl -s http://lab-alb-123456.ap-southeast-1.elb.amazonaws.com/health",
+   "hint": "curl -s + ALB DNS + /health",
+   "id": "tp7",
+   "prompt": "ALB DNS ကို curl နဲ့ စမ်းတဲ့ ပုံစံ (health path)"
+  }
+ ],
+ "title": "3-Tier Architecture Capstone",
+ "week": 24
 }

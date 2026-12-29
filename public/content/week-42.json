@@ -1,638 +1,711 @@
 {
-  "week": 42,
-  "title": "Exam Practice — Timed Labs",
-  "intro": "ဒီအပတ်က အသစ်သင်တဲ့အပတ် မဟုတ်ဘူး — သင်ထားတာတွေကို **အချိန်ဖိအားအောက်မှာ** တကယ်သုံးနိုင်အောင် လေ့ကျင့်တဲ့အပတ်။ Exam မှာ ကျတာက မသိလို့ကျတာ နည်းတယ်၊ အချိန်ကုန်လို့၊ panic ဖြစ်လို့၊ တစ်ပုဒ်မှာ ကြာကြာပိတ်နေလို့ ကျတာများတယ်။ ဒီအပတ်မှာ timed practice exam ဖြေနည်း၊ မရတဲ့မေးခွန်းကို ကျော်သွားတတ်တဲ့ strategy၊ command drill နဲ့ လက်မြန်အောင်လုပ်နည်း၊ man page မြန်မြန်ရှာနည်း၊ မှားတဲ့ topic ကို error log နဲ့ ပြန်ပြင်နည်းတွေ လေ့ကျင့်မယ်။ Lab server ($1/month lab VPS) နဲ့ ကိုယ့် computer ပဲ သုံးမယ် — အပိုကုန်ကျစရိတ် မရှိဘူး။ Practice exam platform တစ်ခုခုကို ဝယ်ဖို့ စဉ်းစားရင် အရင် free sample/mock ရှိလား စစ်ပါ၊ ပိုက်ဆံပေးခင် စျေးနဲ့ သက်တမ်းကို သေချာဖတ်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "timed-lab-done",
+   "label": "Timed lab တစ်ခု အပြည့်အစုံ ဖြေပြီးပြီ (timer နဲ့၊ notes မကြည့်ဘဲ)"
+  },
+  {
+   "id": "skip-strategy",
+   "label": "မရတဲ့မေးခွန်းကို flag လုပ်ပြီး ကျော်သွားတတ်ပြီ"
+  },
+  {
+   "id": "time-budget",
+   "label": "တစ်ပုဒ်ချင်း အချိန် budget ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "man-fast",
+   "label": "man page မှာ `/` နဲ့ keyword မြန်မြန် ရှာတတ်ပြီ"
+  },
+  {
+   "id": "apropos-used",
+   "label": "Command မေ့ရင် apropos/--help နဲ့ ရှာတတ်ပြီ"
+  },
+  {
+   "id": "drills-done",
+   "label": "Command drill တွေ လုပ်ပြီး လက်မြန်လာပြီ"
+  },
+  {
+   "id": "error-log",
+   "label": "Error log ရေးပြီး အားနည်းဆုံး topic ကို ပြန်လေ့ကျင့်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab ရလဒ်နဲ့ error log ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: exam မှာ command မေ့သွားတယ်။ အမှတ်ရအောင် ဘယ်လို ဆက်ဖြေမလဲ။",
+   "guide": "အရင် panic မဖြစ်ဘဲ စဉ်းစားပါ — ဒါက ဘယ် topic လဲ၊ အဲဒီ topic ရဲ့ အဓိက command က ဘာလဲ။ man page/apropos/--help သုံးခွင့်ရှိလား စဉ်းစားပါ။ မရရင် flag လုပ်ပြီး ကျော်သွားပြီး လွယ်တဲ့ပုဒ်တွေ အရင်ဖြေပုံ၊ partial credit အတွက် သိသလောက် လုပ်ထားပုံ စဉ်းစားပါ။ တစ်ပုဒ်မှာ ပိတ်နေတာက အမှတ်အများဆုံး ဆုံးရှုံးစေတာ မှတ်ပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: practice exam မှာ အမှတ်က ၆၀% မှာ ရပ်နေတယ်၊ ထပ်ဖြေလည်း မတက်ဘူး။ ဘာလုပ်မလဲ?",
+   "guide": "Error log မှာ အမှားတွေကို အမျိုးအစားခွဲပါ — knowledge gap လား၊ careless လား၊ time လား။ အမှားအများဆုံး topic ကို ရှာပြီး lab နဲ့ ပြန်လေ့ကျင့်ပုံ စဉ်းစားပါ။ Practice ချည်းပဲ ဖြေပြီး review မလုပ်ရင် ဘာဖြစ်မလဲ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: exam မှာ ပထမမေးခွန်းက အခက်ဆုံးဖြစ်နေပြီး ၁၀ မိနစ် ကုန်သွားပြီ၊ လမ်းမပေါ်သေးဘူး။ ဘာလုပ်မလဲ?",
+   "guide": "Time budget ကို ပြန်တွက်ပါ — တစ်ပုဒ်ပျမ်းမျှ ဘယ်လောက်ရလဲ၊ အခု ဘယ်လောက် ကျော်သွားပြီလဲ။ Skip and flag လုပ်ပြီး လွယ်တဲ့ပုဒ်တွေ အရင်ဖြေရင် အမှတ် ဘယ်လိုကွာမလဲ စဉ်းစားပါ။ Panic က နောက်ပုဒ်တွေကို ဘယ်လို ကူးစက်တတ်လဲ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်က အသစ်သင်တဲ့အပတ် မဟုတ်ဘူး — သင်ထားတာတွေကို **အချိန်ဖိအားအောက်မှာ** တကယ်သုံးနိုင်အောင် လေ့ကျင့်တဲ့အပတ်။ Exam မှာ ကျတာက မသိလို့ကျတာ နည်းတယ်၊ အချိန်ကုန်လို့၊ panic ဖြစ်လို့၊ တစ်ပုဒ်မှာ ကြာကြာပိတ်နေလို့ ကျတာများတယ်။ ဒီအပတ်မှာ timed practice exam ဖြေနည်း၊ မရတဲ့မေးခွန်းကို ကျော်သွားတတ်တဲ့ strategy၊ command drill နဲ့ လက်မြန်အောင်လုပ်နည်း၊ man page မြန်မြန်ရှာနည်း၊ မှားတဲ့ topic ကို error log နဲ့ ပြန်ပြင်နည်းတွေ လေ့ကျင့်မယ်။ Lab server ($1/month lab VPS) နဲ့ ကိုယ့် computer ပဲ သုံးမယ် — အပိုကုန်ကျစရိတ် မရှိဘူး။ Practice exam platform တစ်ခုခုကို ဝယ်ဖို့ စဉ်းစားရင် အရင် free sample/mock ရှိလား စစ်ပါ၊ ပိုက်ဆံပေးခင် စျေးနဲ့ သက်တမ်းကို သေချာဖတ်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-practice-exams",
-      "title": "Module 1 — Practice Exams: Set Up Like the Real Thing",
-      "theory": [
-        "**Practice exam ရဲ့ ရည်ရွယ်ချက်**က အမှတ်သိဖို့ သက်သက် မဟုတ်ဘူး။ တကယ့် exam ရဲ့ အခြေအနေတွေကို ကြိုပြီး အသားကျအောင် လုပ်တာ — အချိန်ကန့်သတ်ချက်၊ မသိတဲ့မေးခွန်း တွေ့ရင် ခံစားချက်၊ keyboard/layout အဆင်မပြေမှု၊ ပင်ပန်းလာတဲ့အခါ အာရုံစူးစိုက်မှု ကျတာ။ ဒါတွေကို exam နေ့မှ ပထမဆုံးကြုံရင် အမှတ်ကျတယ်။ Practice မှာ ကြုံဖူးထားရင် exam နေ့မှာ ပုံမှန်လိုပဲ ဖြစ်သွားတယ်။",
-        "**စတင်ဖို့ prerequisite တွေ** — (၁) ကိုယ့် computer မှာ timer တစ်ခု (phone timer လည်း ရတယ်၊ ဒါပေမယ့် phone ကို Do Not Disturb ထားပါ)၊ (၂) lab server ကို SSH ဝင်လို့ရတဲ့ terminal၊ (၃) notes နဲ့ error log ရေးဖို့ linux-notes repo၊ (၄) practice မေးခွန်းအစု — ကိုယ့် notes ထဲက exam case တွေ၊ အရင်အပတ်တွေက lab တွေ ပြန်လုပ်တာ၊ ဒါမှမဟုတ် free mock တွေ။ ဘယ် machine မှာ ဘာလုပ်လဲ ရှင်းအောင်ထားပါ — မေးခွန်းဖတ်တာ/timer က ကိုယ့် computer၊ command ရိုက်တာက lab server။ Production server ကို practice အတွက် လုံးဝ မသုံးရ။",
-        "**Exam အတိုင်း အခြေအနေ ဖန်တီးပါ** — notes မကြည့်ရ၊ Google မရှာရ၊ AI ကို မမေးရ၊ အချိန်ပြည့်ရင် ရပ်ရမယ်။ ဒီစည်းကမ်းကို ကိုယ့်ကိုယ်ကို လိမ်ရင် practice က အသုံးမဝင်တော့ဘူး။ ဒါပေမယ့် **man page ကြည့်ခွင့်က exam အမျိုးအစားပေါ် မူတည်တယ်** — တချို့ performance-based exam (ဥပမာ LFCS ပုံစံ) မှာ man page သုံးခွင့်ပေးတယ်၊ တချို့ multiple-choice exam မှာ ဘာမှ မကြည့်ရဘူး။ ကိုယ်ဖြေမယ့် exam ရဲ့ စည်းကမ်းကို အရင် စစ်ပြီး practice ကို အဲဒီအတိုင်း လုပ်ပါ။ မသေချာရင် ပိုတင်းကျပ်တဲ့ စည်းကမ်း (ဘာမှမကြည့်ရ) နဲ့ လေ့ကျင့်တာ ပိုလုံခြုံတယ်။",
-        "**အချိန်ကို မှတ်ပါ၊ အမှတ်တင်မကဘူး** — မေးခွန်းတိုင်းမှာ ဘယ်လောက်ကြာလဲ မှတ်ထားပါ။ အမှတ်ကောင်းပေမယ့် အချိန်လွန်နေရင် exam မှာ ကျမယ်။ ပြောင်းပြန် — မြန်ပေမယ့် မှားများရင် ဂရုမစိုက်လို့ မှားတာ။ Practice ပြီးတိုင်း သုံးခု မှတ်ပါ — ရတဲ့အမှတ် (ရာခိုင်နှုန်း)၊ သုံးတဲ့အချိန်၊ မှားတဲ့မေးခွန်းတွေရဲ့ topic။ ဒီ data က Module 4 ရဲ့ error log ဖြစ်လာမယ်။",
-        "**Practice exam ကို အရမ်းများများ မဖြေပါနဲ့** — တစ်ပတ်ကို အပြည့် timed lab ၂ ခါ၊ ၃ ခါဆို လုံလောက်တယ်။ ကျန်တဲ့အချိန်က မှားတာကို ပြန်လေ့ကျင့်ဖို့ သုံးရမယ်။ Exam ဖြေတာချည်းပဲ လုပ်ပြီး ပြန်မပြင်ရင် တူညီတဲ့အမှားကိုပဲ ထပ်ခါထပ်ခါ လုပ်နေမယ်။ စည်းကမ်း — **practice ၁ နာရီ ဆိုရင် review အနည်းဆုံး ၃၀ မိနစ်**။"
-      ],
-      "realLife": "Real life case — လူတစ်ယောက်က အိမ်မှာ notes ကြည့်ပြီး လေ့ကျင့်တော့ အကုန်ရတယ် ထင်တယ်။ Exam ခန်းထဲရောက်တော့ အချိန်ဖိအားနဲ့ ပထမမေးခွန်းမှာ ၁၅ မိနစ် ပိတ်နေပြီး panic ဖြစ်သွားတယ်။ သိတာတွေ အကုန်မေ့ကုန်တယ်။ ပြဿနာက knowledge မဟုတ်ဘူး — အချိန်နဲ့ ဖြေတဲ့ အလေ့အကျင့် မရှိတာ။ ဒီအပတ်က အဲဒီကွက်လပ်ကို ဖြည့်တာ။",
-      "commands": [
-        {
-          "cmd": "date",
-          "explain": "လေ့ကျင့်ခန်း မစခင် လက်ရှိအချိန်ကို မှတ်တယ်။ ကိုယ့် computer ဒါမှမဟုတ် lab server terminal မှာ ရိုက်ပါ။ Expected output: `Mon Oct 11 09:00:00 +0630 2027` လိုမျိုး။ ပြီးရင် timer ကို စပါ။ Common failure: timer စဖို့ မေ့ပြီး နာရီဝက်လောက် လုပ်ပြီးမှ သတိရတာ — အဲဒီ session က timed practice အဖြစ် မရေတွက်ပါနဲ့၊ ပြန်စပါ။",
-          "parts": [
-            {
-              "text": "date",
-              "label": "လက်ရှိရက်စွဲနဲ့ အချိန် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "Lab server ထဲ ဝင်တယ် (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ)။ Expected output: password/key လက်ခံပြီး lab server ရဲ့ prompt ပေါ်လာမယ်။ Common failure: production server IP ကို မှားဝင်မိတာ — ဝင်ပြီးရင် `hostname` နဲ့ lab ဟုတ်မဟုတ် အရင် အတည်ပြုပါ။",
-          "parts": [
-            {
-              "text": "ssh",
-              "label": "အဝေးက server ကို encrypted လမ်းကြောင်းက ဝင်"
-            },
-            {
-              "text": "root@203.0.113.10",
-              "label": "user@server — IP က ဥပမာ"
-            }
-          ]
-        },
-        {
-          "cmd": "hostname",
-          "explain": "ကိုယ် ဘယ် server ပေါ်ရောက်နေလဲ အတည်ပြုတယ်။ Expected output: lab server ရဲ့ နာမည်။ Production နာမည် ပေါ်နေရင် တန်းထွက်ပါ (`exit`)။ Common failure: ဒီအဆင့်ကို ကျော်ပြီး production မှာ practice command တွေ ရိုက်မိတာ — အန္တရာယ်အကြီးဆုံး အမှားပဲ။",
-          "parts": [
-            {
-              "text": "hostname",
-              "label": "server နာမည် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: start the timer, close notes and chat",
-          "explain": "Task card — ကိုယ့် computer မှာ timer ကို exam အချိန်အတိုင်း (ဥပမာ ၆၀ မိနစ်) သတ်မှတ်ပြီး စပါ။ Notes tab၊ chat၊ browser ကို ပိတ်ပါ။ Expected result: screen ပေါ်မှာ terminal နဲ့ timer ပဲ ကျန်တယ်။ Common failure: 'ခဏလေး ကြည့်မယ်' ဆိုပြီး notes ဖွင့်မိတာ — အဲဒီအခါ session ကို ပျက်ပြီလို့ သတ်မှတ်ပြီး အစက ပြန်စပါ၊ ကိုယ့်ကိုယ်ကို မလိမ်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "Task: start the timer",
-              "label": "အချိန်မှတ်စက် စပါ"
-            },
-            {
-              "text": "close notes and chat",
-              "label": "notes နဲ့ chat ပိတ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Practice exam ရဲ့ အဓိက ရည်ရွယ်ချက်က?",
-          "options": [
-            "အမှတ်အမြင့်ဆုံး ရဖို့",
-            "Exam အခြေအနေ (အချိန်ဖိအား၊ panic) ကို ကြိုအသားကျဖို့နဲ့ အားနည်းချက် ရှာဖို့",
-            "Notes ကို အလွတ်ကျက်ဖို့",
-            "မြန်မြန်ပြီးဖို့"
-          ],
-          "answer": 1,
-          "explain": "အမှတ်က ရလဒ်တစ်ခုတည်းပဲ။ အချိန်နဲ့ ဖြေတဲ့ အလေ့အကျင့်နဲ့ error data က တကယ့်တန်ဖိုး။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Practice လုပ်တဲ့အခါ ဘယ် server ကို သုံးရမလဲ?",
-          "options": [
-            "Production VPN server",
-            "Lab server ($1/month lab VPS)",
-            "သူငယ်ချင်းရဲ့ server",
-            "ဘယ်ဟာဖြစ်ဖြစ် ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Practice command တွေက service ရပ်တာ၊ config ပျက်တာ ဖြစ်နိုင်တယ်။ Lab မှာပဲ လုပ်ပါ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Practice ၁ နာရီ ဖြေပြီးရင် နောက်ဘာလုပ်ရမလဲ?",
-          "options": [
-            "ချက်ချင်း နောက်တစ်ခု ထပ်ဖြေ",
-            "အနည်းဆုံး ၃၀ မိနစ် review လုပ်ပြီး မှားတာတွေ မှတ်",
-            "အိပ်လိုက်",
-            "အမှတ်ကိုပဲ ကြည့်ပြီး မေ့လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Review မလုပ်ရင် တူညီတဲ့အမှား ထပ်ဖြစ်မယ်။ Practice:review အချိုးကို ထိန်းပါ။"
-        }
-      ]
+     "cmd": "date",
+     "explain": "လေ့ကျင့်ခန်း မစခင် လက်ရှိအချိန်ကို မှတ်တယ်။ ကိုယ့် computer ဒါမှမဟုတ် lab server terminal မှာ ရိုက်ပါ။ Expected output: `Mon Oct 11 09:00:00 +0630 2027` လိုမျိုး။ ပြီးရင် timer ကို စပါ။ Common failure: timer စဖို့ မေ့ပြီး နာရီဝက်လောက် လုပ်ပြီးမှ သတိရတာ — အဲဒီ session က timed practice အဖြစ် မရေတွက်ပါနဲ့၊ ပြန်စပါ။",
+     "parts": [
+      {
+       "label": "လက်ရှိရက်စွဲနဲ့ အချိန် ပြပါ",
+       "text": "date"
+      }
+     ]
     },
     {
-      "id": "m2-exam-strategy",
-      "title": "Module 2 — Exam Strategy: Skip, Flag and Budget Time",
-      "theory": [
-        "**အချိန် budget ခွဲပါ** — Exam မစခင် တွက်ပါ။ ဥပမာ မေးခွန်း ၂၀ ပုဒ်၊ အချိန် ၁၂၀ မိနစ် ဆိုရင် တစ်ပုဒ်ကို ပျမ်းမျှ ၆ မိနစ်။ ဒါပေမယ့် မေးခွန်းတိုင်း အတူတူ မခက်ဘူး — လွယ်တာက ၂ မိနစ်၊ ခက်တာက ၁၀ မိနစ် ကြာနိုင်တယ်။ စည်းကမ်း — **တစ်ပုဒ်မှာ budget ရဲ့ နှစ်ဆထက် ပိုမကုန်စေနဲ့**။ ၆ မိနစ် budget ဆိုရင် ၁၂ မိနစ် ကျော်ရင် ကျော်သွားတော့။ အဲဒီအချိန်ကို တခြားပုဒ်တွေမှာ သုံးရင် အမှတ်ပိုရတယ်။",
-        "**Skip and flag technique** — မေးခွန်းကို ဖတ်ပြီး ၃၀ စက္ကန့်အတွင်း 'ဘယ်ကစရမလဲ' မသိရင် flag လုပ်ပြီး ကျော်သွားပါ။ ပထမ round မှာ ရတာအကုန် ဖြေပါ။ ဒုတိယ round မှာ flag လုပ်ထားတာတွေ ပြန်လာပါ။ ဒါက အရေးကြီးတာ ဘာလို့လဲဆိုတော့ — ခက်တဲ့တစ်ပုဒ်မှာ အချိန်ကုန်ပြီး လွယ်တဲ့ပုဒ်တွေကို မဖြေလိုက်ရတာက အမှတ်အများဆုံး ဆုံးရှုံးတဲ့နည်းပဲ။ လွယ်တဲ့ပုဒ်က အမှတ် အတူတူပဲ ပေးတယ်။",
-        "**Partial credit ကို နားလည်ပါ** — Performance-based exam တွေမှာ မေးခွန်းတစ်ပုဒ်မှာ အဆင့်များစွာ ပါတယ် (ဥပမာ user ဆောက်၊ group ထဲ ထည့်၊ file permission ပေး)။ အကုန်မရရင်တောင် ရတဲ့အဆင့်ထိ လုပ်ထားရင် အမှတ်တစ်စိတ်တစ်ပိုင်း ရနိုင်တယ်။ ဒါကြောင့် 'အကုန်မသိလို့ ဘာမှမလုပ်ဘူး' ဆိုတာ အမှားပဲ — သိသလောက် လုပ်ထားပါ။ Multiple-choice မှာလည်း အလားတူပဲ — ဗလာမထားခဲ့နဲ့၊ ခန့်မှန်းဖြေတာက ဗလာထက် အမြဲသာတယ် (အမှားအတွက် အမှတ်နှုတ်တဲ့ exam မဟုတ်ရင်)။",
-        "**မေးခွန်းကို သေချာဖတ်ပါ** — Exam မှာ အမှားများတာက command မသိလို့ မဟုတ်ဘူး၊ မေးခွန်းကို တစ်ဝက်ပဲဖတ်ပြီး ဖြေလို့။ ဥပမာ 'user ကို group ထဲ ထည့်ပါ' ဆိုတာနဲ့ 'user ရဲ့ primary group ကို ပြောင်းပါ' က မတူဘူး။ File path၊ user နာမည်၊ permission နံပါတ်တွေကို ဖြေပြီးရင် ပြန်စစ်ပါ။ **Verify step** — ဖြေပြီးတိုင်း ကိုယ့်အဖြေကို စစ်တဲ့ command တစ်ခု ရိုက်ပါ (ဥပမာ `id username`၊ `ls -l file`၊ `systemctl status service`)။ Exam မှာ verify လုပ်တဲ့အချိန်က အမှတ်ကာကွယ်တဲ့ အချိန်ပဲ။",
-        "**Panic ထိန်းနည်း** — မသိတဲ့မေးခွန်း တွေ့ရင် နှလုံးခုန် မြန်လာတာ ပုံမှန်ပဲ။ အဲဒီအခါ လုပ်ရမှာက — အသက်ပြင်းပြင်း ရှူ၊ မေးခွန်းကို ဖြည်းဖြည်း ပြန်ဖတ်၊ 'ဒါနဲ့ နီးစပ်တာ ဘာသိလဲ' စဉ်းစား၊ ၂ မိနစ်အတွင်း လမ်းမပေါ်ရင် flag လုပ်ပြီး ကျော်။ Panic က ကူးစက်တတ်တယ် — တစ်ပုဒ်မှာ panic ဖြစ်ရင် နောက်ပုဒ်တွေပါ ထိတယ်။ ကျော်သွားတာက panic ကို ဖြတ်တဲ့နည်းပဲ။"
-      ],
-      "realLife": "Real life case — Exam ဖြေသူတစ်ယောက်က ပထမမေးခွန်း (အခက်ဆုံး) မှာ မိနစ် ၄၀ ကုန်သွားတယ်။ နောက်ဆုံး လွယ်တဲ့မေးခွန်း ၅ ပုဒ်ကို အချိန်မရှိလို့ မဖြေလိုက်ရဘူး။ သူ သိတဲ့ အမှတ်တွေ ဆုံးရှုံးသွားတာ။ တခြားတစ်ယောက်က ခက်တာကို flag လုပ်ကျော်ပြီး လွယ်တာအကုန် ဖြေတယ်၊ ပြီးမှ ပြန်လာတယ် — အမှတ်ပိုရတယ်။ Knowledge အတူတူ၊ strategy က ကွာတာ။",
-      "commands": [
-        {
-          "cmd": "Task: read the whole question before typing",
-          "explain": "Task card — မေးခွန်းတစ်ပုဒ်ကို အဆုံးထိ ဖတ်ပြီးမှ terminal ကို ထိပါ။ User နာမည်၊ file path၊ နံပါတ်တွေကို စိတ်ထဲမှာ မှတ်ပါ။ Expected result: ဘာလုပ်ရမလဲ တစ်ကြောင်းတည်း ပြောနိုင်တယ်။ Common failure: ပထမကြောင်းဖတ်ပြီး command စရိုက်တာ — နောက်ကြောင်းမှာ အခြေအနေပြောင်းထားတာ ရှိတတ်တယ်။",
-          "parts": [
-            {
-              "text": "Task: read the whole question",
-              "label": "မေးခွန်းတစ်ခုလုံး ဖတ်ပါ"
-            },
-            {
-              "text": "before typing",
-              "label": "command မရိုက်ခင်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: flag it and move on after 2x budget",
-          "explain": "Task card — တစ်ပုဒ်မှာ budget နှစ်ဆ ကျော်သွားရင် flag မှတ်ပြီး နောက်ပုဒ်ကို သွားပါ။ စာရွက်ပေါ်မှာ မေးခွန်းနံပါတ်နဲ့ ကုန်တဲ့အချိန် မှတ်ပါ။ Expected result: ပထမ round မှာ ရတာအကုန် ပြီးတယ်။ Common failure: 'နောက်နည်းနည်းပဲ' ဆိုပြီး ဆက်ပိတ်နေတာ — အဲဒီနည်းနည်းက ၁၅ မိနစ် ဖြစ်သွားတတ်တယ်။",
-          "parts": [
-            {
-              "text": "Task: flag it",
-              "label": "မှတ်ထားပါ"
-            },
-            {
-              "text": "move on after 2x budget",
-              "label": "budget နှစ်ဆကျော်ရင် ကျော်သွားပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "id exampleuser",
-          "explain": "User ရဲ့ group တွေကို verify လုပ်တယ် (exampleuser က ဥပမာ နာမည်)။ Expected output: `uid=1001(exampleuser) gid=1001(exampleuser) groups=...` လိုမျိုး။ Exam မှာ user/group မေးခွန်း ဖြေပြီးတိုင်း ဒါနဲ့ စစ်ပါ။ Common failure: `id: 'exampleuser': no such user` ဆိုရင် user မဆောက်ရသေး ဒါမှမဟုတ် နာမည်မှားနေတာ။",
-          "parts": [
-            {
-              "text": "id",
-              "label": "user/group အချက်အလက် ပြပါ"
-            },
-            {
-              "text": "exampleuser",
-              "label": "စစ်မယ့် user နာမည် (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "ls -l /tmp/example.txt",
-          "explain": "File ရဲ့ permission နဲ့ owner ကို verify လုပ်တယ် (path က ဥပမာ)။ Expected output: `-rw-r--r-- 1 root root ...` လိုမျိုး permission စာလုံးတွေ။ Common failure: `No such file or directory` ဆိုရင် file ကို မှားတဲ့နေရာမှာ ဆောက်ထားတာ — မေးခွန်းထဲက path နဲ့ ပြန်တိုက်ပါ။",
-          "parts": [
-            {
-              "text": "ls -l",
-              "label": "အသေးစိတ် စာရင်းပြ"
-            },
-            {
-              "text": "/tmp/example.txt",
-              "label": "စစ်မယ့် file path (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "မေးခွန်း ၂၀ ပုဒ်၊ ၁၂၀ မိနစ် exam မှာ တစ်ပုဒ်ကို အများဆုံး ဘယ်လောက်အချိန် ပေးသင့်လဲ?",
-          "options": [
-            "အကန့်အသတ်မရှိ",
-            "ပျမ်းမျှ ၆ မိနစ်ရဲ့ နှစ်ဆခန့် (၁၂ မိနစ်) ကျော်ရင် ကျော်သွား",
-            "၁ မိနစ်",
-            "၃၀ မိနစ်"
-          ],
-          "answer": 1,
-          "explain": "Budget နှစ်ဆကျော်ရင် flag လုပ်ပြီး ကျော်ပါ။ လွယ်တဲ့ပုဒ်တွေက အမှတ် အတူတူပေးတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "မေးခွန်းတစ်ပုဒ်ရဲ့ အဆင့်အားလုံးကို မသိဘူး။ ဘာလုပ်မလဲ?",
-          "options": [
-            "ဗလာထားခဲ့",
-            "သိတဲ့အဆင့်ထိ လုပ်ထား (partial credit ရနိုင်တယ်)",
-            "Exam က ထွက်သွား",
-            "နောက်ပုဒ်ကို အချိန်ပိုပေး"
-          ],
-          "answer": 1,
-          "explain": "အဆင့်တစ်စိတ်တစ်ပိုင်း လုပ်ထားရင်လည်း အမှတ်ရနိုင်တယ်။ ဗလာက သုညပဲ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "အဖြေတစ်ခု လုပ်ပြီးတိုင်း ဘာလုပ်သင့်လဲ?",
-          "options": [
-            "တန်းနောက်ပုဒ်သွား",
-            "Verify command နဲ့ ကိုယ့်အဖြေ မှန်မမှန် စစ်",
-            "Terminal ပိတ်",
-            "Reboot လုပ်"
-          ],
-          "answer": 1,
-          "explain": "`id`၊ `ls -l`၊ `systemctl status` လို verify က အမှတ်ကာကွယ်တယ်။"
-        }
-      ]
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "Lab server ထဲ ဝင်တယ် (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ)။ Expected output: password/key လက်ခံပြီး lab server ရဲ့ prompt ပေါ်လာမယ်။ Common failure: production server IP ကို မှားဝင်မိတာ — ဝင်ပြီးရင် `hostname` နဲ့ lab ဟုတ်မဟုတ် အရင် အတည်ပြုပါ။",
+     "parts": [
+      {
+       "label": "အဝေးက server ကို encrypted လမ်းကြောင်းက ဝင်",
+       "text": "ssh"
+      },
+      {
+       "label": "user@server — IP က ဥပမာ",
+       "text": "root@203.0.113.10"
+      }
+     ]
     },
     {
-      "id": "m3-command-drills",
-      "title": "Module 3 — Command Drills and Fast man Page Lookup",
-      "theory": [
-        "**Command recall မြန်ဖို့**က အလွတ်ကျက်တာ မဟုတ်ဘူး — လက်က အလိုအလျောက် ရိုက်တတ်အောင် ထပ်ခါထပ်ခါ လုပ်တာ (muscle memory)။ Exam မှာ command စဉ်းစားနေရတဲ့ အချိန်က ဖြေတဲ့အချိန်ကနေ နှုတ်တယ်။ အသုံးအများဆုံး command တွေ — `ps aux`၊ `systemctl status`၊ `journalctl -u`၊ `ss -tlnp`၊ `chmod`၊ `chown`၊ `grep -r`၊ `find`၊ `tar`၊ `ip a` — ဒါတွေကို မစဉ်းစားဘဲ ရိုက်နိုင်ရမယ်။ Drill နည်းက ရိုးရှင်းတယ် — command တစ်ခုကို lab မှာ ၅ ခါ ရိုက်၊ output ကို ဖတ်၊ နောက်တစ်ခု သွား။ နေ့တိုင်း ၁၅ မိနစ် လုပ်တာ တစ်ပတ်လုံး တစ်ခါတည်း ၂ နာရီ လုပ်တာထက် ပိုထိရောက်တယ်။",
-        "**man page မြန်မြန် ရှာနည်း** — Command မေ့သွားရင် man page က ကယ်တင်ရှင်ပဲ (exam မှာ သုံးခွင့်ရှိရင်)။ ဒါပေမယ့် man page က ရှည်တယ် — အစအဆုံး ဖတ်နေလို့ မရဘူး။ နည်းလမ်း — `man command` ဖွင့်ပြီး `/` နှိပ်ပြီး keyword ရှာ (ဥပမာ `/recursive`)၊ `n` နဲ့ နောက်တစ်ခုသွား၊ `q` နဲ့ ထွက်။ Option တစ်ခုတည်း သိချင်ရင် `command --help | head` က ပိုမြန်တတ်တယ်။ ဘယ် command သုံးရမလဲ မသိရင် `apropos keyword` က keyword နဲ့ ဆိုင်တဲ့ command တွေ ရှာပေးတယ်။",
-        "**Tab completion နဲ့ history** — Command အရှည်ကြီးတွေ အကုန်ရိုက်စရာ မလိုဘူး။ File နာမည်/path ရိုက်ရင် Tab နှိပ်ပါ — shell က ဖြည့်ပေးမယ်၊ မှားရိုက်မိတာလည်း လျော့တယ်။ အရင်ရိုက်ဖူးတဲ့ command ကို ပြန်လိုချင်ရင် `history` ကြည့်တာ ဒါမှမဟုတ် Ctrl+R နှိပ်ပြီး စာလုံးအနည်းငယ် ရိုက်ရှာတာ သုံးပါ။ Exam မှာ ဒီနှစ်ခုက အချိန်အများကြီး သက်သာစေတယ်။ သတိ — Tab က ဘာမှ မဖြည့်ပေးရင် အဲဒီ file/path မရှိတာ ဖြစ်နိုင်တယ်၊ အဲဒါကိုယ်တိုင်က သတင်းအချက်အလက်ပဲ။",
-        "**Drill ကို game လို လုပ်ပါ** — Timer ၁၀ မိနစ် သတ်မှတ်ပြီး task စာရင်း (ဥပမာ 'port 80 မှာ ဘယ်သူ နားထောင်နေလဲ ရှာ'၊ 'disk ဘယ်လောက် ပြည့်နေလဲ စစ်') ကို တစ်ခုပြီးတစ်ခု လုပ်ပါ။ မှားရင် မှတ်ထား၊ နောက်နေ့ ပြန်လုပ်။ ကိုယ့်ရဲ့ အမြန်နှုန်းကို မှတ်ထားရင် တိုးတက်တာ မြင်ရပြီး စိတ်အားလည်း တက်တယ်။ Drill task တွေကို ကိုယ့် notes ထဲက cheat sheet တွေကနေ ယူပါ — အဲဒါတွေက ကိုယ်တကယ် သုံးတဲ့ command တွေပဲ။",
-        "**မသိတဲ့ command ကို exam မှာ တွေ့ရင်** — Panic မဖြစ်ပါနဲ့။ အဆင့်ဆင့် စဉ်းစားပါ — (၁) ဒါက ဘယ် topic လဲ (user? network? disk?)၊ (၂) အဲဒီ topic ရဲ့ အဓိက command က ဘာလဲ၊ (၃) `apropos` ဒါမှမဟုတ် `--help` နဲ့ ရှာလို့ရလား၊ (၄) မရရင် flag လုပ်ပြီး ကျော်။ Command တစ်ခုမေ့တာက exam ကျတာ မဟုတ်ဘူး — အဲဒီတစ်ပုဒ်မှာ ပိတ်နေတာကမှ ကျစေတာ။"
-      ],
-      "realLife": "Real life case — Admin တစ်ယောက်က server ပြဿနာဖြစ်တိုင်း command တွေကို Google ရှာနေရတယ်။ နောက်တစ်ယောက်က `ss -tlnp`၊ `journalctl -u nginx`၊ `df -h` တွေကို လက်က အလိုအလျောက် ရိုက်တယ်။ ဒုတိယလူက ပြဿနာကို မိနစ်ပိုင်းနဲ့ တွေ့တယ်။ ကွာခြားချက်က ဉာဏ်မဟုတ်ဘူး — drill လုပ်ထားတဲ့ muscle memory ပဲ။ Exam မှာလည်း အတူတူပဲ။",
-      "commands": [
-        {
-          "cmd": "man grep",
-          "explain": "grep ရဲ့ manual page ဖွင့်တယ်။ Expected output: NAME၊ SYNOPSIS၊ DESCRIPTION စတဲ့ အပိုင်းတွေနဲ့ စာမျက်နှာ။ `/` နှိပ်ပြီး keyword ရှာပါ၊ `q` နဲ့ ထွက်ပါ။ Common failure: man page ထဲမှာ ပိတ်နေပြီး ထွက်မရဘူးထင်တာ — `q` ကိုပဲ နှိပ်ပါ။",
-          "parts": [
-            {
-              "text": "man",
-              "label": "manual page ဖွင့်ပါ"
-            },
-            {
-              "text": "grep",
-              "label": "ကြည့်မယ့် command"
-            }
-          ]
-        },
-        {
-          "cmd": "apropos disk",
-          "explain": "'disk' နဲ့ ဆိုင်တဲ့ command တွေ ရှာတယ်။ Expected output: command နာမည်နဲ့ တစ်ကြောင်းရှင်းလင်းချက် စာရင်း။ Common failure: `apropos: nothing appropriate` ဆိုရင် keyword ပြောင်းရှာပါ (ဥပမာ `apropos filesystem`)၊ ဒါမှမဟုတ် man database မရှိတာ ဖြစ်နိုင်တယ် — `--help` နည်းကို သုံးပါ။",
-          "parts": [
-            {
-              "text": "apropos",
-              "label": "keyword နဲ့ command ရှာပါ"
-            },
-            {
-              "text": "disk",
-              "label": "ရှာမယ့် keyword"
-            }
-          ]
-        },
-        {
-          "cmd": "ss -tlnp",
-          "explain": "နားထောင်နေတဲ့ TCP port တွေနဲ့ process တွေ ပြတယ်။ Expected output: `LISTEN 0 511 0.0.0.0:80 ... users:((\"nginx\",pid=1234,...))` လိုမျိုး။ Common failure: process နာမည် မပေါ်ရင် sudo လိုတာ ဖြစ်နိုင်တယ် — `sudo ss -tlnp` ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "ss",
-              "label": "socket/port အခြေအနေ ပြပါ"
-            },
-            {
-              "text": "-tlnp",
-              "label": "TCP၊ listening၊ နံပါတ်နဲ့ပြ၊ process ပါပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "history | tail -20",
-          "explain": "အရင်ရိုက်ခဲ့တဲ့ command နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: နံပါတ်နဲ့ command စာရင်း။ `!123` လို့ ရိုက်ရင် 123 နံပါတ် command ကို ပြန် run တယ် (သတိထားသုံးပါ)။ Common failure: တခြား terminal/session ရဲ့ history မပါတာ — history က session အလိုက် ဖြစ်တတ်တယ်။",
-          "parts": [
-            {
-              "text": "history",
-              "label": "command မှတ်တမ်း ပြပါ"
-            },
-            {
-              "text": "| tail -20",
-              "label": "နောက်ဆုံး ၂၀ ကြောင်းပဲ ယူပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "df -h",
-          "explain": "Disk partition တွေ ဘယ်လောက် ပြည့်နေလဲ ပြတယ်။ Expected output: Filesystem၊ Size၊ Used၊ Avail၊ Use% column တွေ။ Use% 100% ဆိုရင် disk ပြည့်နေတာ။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် Use% ကိုပဲ ကြည့်ပြီး Avail ကို မကြည့်တာ အမှားဖြစ်တတ်တယ်။",
-          "parts": [
-            {
-              "text": "df",
-              "label": "disk free space ပြပါ"
-            },
-            {
-              "text": "-h",
-              "label": "MB/GB ပုံစံနဲ့ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "man page ထဲမှာ keyword ရှာတဲ့နည်းက?",
-          "options": [
-            "Ctrl+F",
-            "`/` နှိပ်ပြီး keyword ရိုက်၊ `n` နဲ့ နောက်တစ်ခုသွား",
-            "အစအဆုံး ဖတ်",
-            "Esc နှိပ်"
-          ],
-          "answer": 1,
-          "explain": "man page က pager (less) နဲ့ ဖွင့်တာ — `/` က ရှာတာ၊ `q` က ထွက်တာ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "ဘယ် command သုံးရမလဲ မသိဘူး၊ keyword ပဲ သိတယ်။ ဘာသုံးမလဲ?",
-          "options": [
-            "reboot",
-            "`apropos keyword`",
-            "`kill -9`",
-            "`rm -rf`"
-          ],
-          "answer": 1,
-          "explain": "apropos က keyword နဲ့ ဆိုင်တဲ့ command စာရင်း ရှာပေးတယ်။"
-        }
-      ]
+     "cmd": "hostname",
+     "explain": "ကိုယ် ဘယ် server ပေါ်ရောက်နေလဲ အတည်ပြုတယ်။ Expected output: lab server ရဲ့ နာမည်။ Production နာမည် ပေါ်နေရင် တန်းထွက်ပါ (`exit`)။ Common failure: ဒီအဆင့်ကို ကျော်ပြီး production မှာ practice command တွေ ရိုက်မိတာ — အန္တရာယ်အကြီးဆုံး အမှားပဲ။",
+     "parts": [
+      {
+       "label": "server နာမည် ပြပါ",
+       "text": "hostname"
+      }
+     ]
     },
     {
-      "id": "m4-fix-weak-spots",
-      "title": "Module 4 — Fix Weak Spots: The Error Log Method",
-      "theory": [
-        "**Error log ဆိုတာ** ကိုယ်မှားသမျှကို မှတ်ထားတဲ့ စာရင်းပဲ။ Practice exam တစ်ခုပြီးတိုင်း မှားတဲ့မေးခွန်းတိုင်းအတွက် သုံးခု ရေးပါ — (၁) topic (ဥပမာ 'file permissions')၊ (၂) ဘာကြောင့် မှားလဲ (မသိလို့လား၊ မေးခွန်းဖတ်မှားလို့လား၊ အချိန်မရှိလို့လား)၊ (၃) မှန်တဲ့နည်း တစ်ကြောင်း။ ဒီစာရင်းက ကိုယ့်ရဲ့ အားနည်းချက် မြေပုံပဲ။ တစ်ပတ်လောက် မှတ်ပြီးရင် pattern ပေါ်လာမယ် — ဥပမာ 'network မေးခွန်းတိုင်း မှားတယ်' ဒါမှမဟုတ် 'သိပေမယ့် အချိန်မလောက်ဘူး'။",
-        "**အမှား အမျိုးအစား သုံးမျိုး** — (၁) **Knowledge gap**: တကယ် မသိတာ။ ကုသနည်း — notes ပြန်ဖတ်၊ lab လုပ်။ (၂) **Careless mistake**: သိပေမယ့် ဖတ်မှား/ရိုက်မှားတာ။ ကုသနည်း — verify step ထည့်၊ ဖြည်းဖြည်းဖတ်။ (၃) **Time mistake**: သိပေမယ့် အချိန်မလောက်တာ။ ကုသနည်း — drill လုပ်၊ skip strategy သုံး။ အမျိုးအစားခွဲတတ်မှ ကုသနည်း မှန်မယ်။ Knowledge gap ကို drill နဲ့ ကုလို့မရဘူး၊ careless mistake ကို notes ပြန်ဖတ်ရုံနဲ့ မပျောက်ဘူး။",
-        "**Weak spot ကို lab နဲ့ ပြန်လေ့ကျင့်ပါ** — ဖတ်ရုံနဲ့ မလုံလောက်ဘူး။ ဥပမာ permissions မှားရင် lab server မှာ file ဆောက်၊ chmod အမျိုးမျိုး ပေး၊ `ls -l` နဲ့ စစ်၊ user ပြောင်းပြီး ဖတ်လို့ရမရ စမ်းကြည့်။ လက်နဲ့လုပ်ဖူးတာက ဖတ်ဖူးတာထက် မှတ်မိတယ်။ Lab ပြီးရင် error log မှာ 'fixed' လို့ မှတ်ပြီး ရက်စွဲထည့်ပါ။ နောက် practice မှာ အဲဒီ topic ပြန်မှားရင် ပိုနက်နက် လေ့ကျင့်ရမယ် ဆိုတာ သိရမယ်။",
-        "**Notes ကို ပြန်ဖတ်ပြီး commit လုပ်ပါ** — Weak spot တစ်ခုကို ပြင်ပြီးတိုင်း ကိုယ့် notes ထဲမှာ ကိုယ့်စကားနဲ့ တစ်ပိုဒ် ထပ်ရေးပြီး git commit လုပ်ပါ။ ဒါက နှစ်ခုအကျိုးရှိတယ် — ရေးတာကိုယ်တိုင်က မှတ်ဉာဏ်ကို အားကောင်းစေတယ်၊ commit history က ကိုယ့်တိုးတက်မှု သက်သေဖြစ်တယ် (Week 45 portfolio မှာ သုံးရမယ်)။ Notes ကို သူများစကားနဲ့ ကူးမရေးပါနဲ့ — ကိုယ့်စကားနဲ့ ရေးမှ တကယ်နားလည်တာ။",
-        "**အကုန်လုံးကို တစ်ပြိုင်တည်း မပြင်ပါနဲ့** — Error log မှာ topic ၁၀ ခု ရှိရင် အမှားအများဆုံး ၂ ခု၊ ၃ ခုကိုပဲ အရင် ပြင်ပါ။ အဲဒါတွေက အမှတ်အများဆုံး ပြန်ရစေမယ်။ ကျန်တာကို နောက်အပတ် ဆက်လုပ်ပါ။ Exam နီးလာရင် အသစ်သင်တာထက် မှားတတ်တာကို ပြင်တာက အမှတ်ပိုရတယ်။"
-      ],
-      "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က practice exam ၁၀ ခု ဖြေတယ်၊ အမှတ်က ၆၀% မှာ ရပ်နေတယ်။ Error log စမှတ်တော့မှ တွေ့တယ် — မှားတာရဲ့ တစ်ဝက်က 'မေးခွန်းဖတ်မှားတာ' ဖြစ်နေတယ်။ Verify step ထည့်ပြီး ဖြည်းဖြည်းဖတ်တော့ အမှတ်က ၇၅% တက်သွားတယ်။ Knowledge အသစ် မသင်ရဘူး — အမှား pattern ကို တွေ့လို့ ပြင်လိုက်တာပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: write the error log entry",
-          "explain": "Task card — ကိုယ့် computer မှာ linux-notes repo ထဲက error-log.md ကို ဖွင့်ပြီး မှားတဲ့မေးခွန်းတိုင်းအတွက် topic / ဘာကြောင့်မှား / မှန်တဲ့နည်း သုံးခု ရေးပါ။ Expected result: တစ်ကြောင်းစီ ရှင်းလင်းတဲ့ စာရင်း။ Common failure: 'မှားတယ်' လို့ပဲ ရေးပြီး အကြောင်းရင်း မရေးတာ — အကြောင်းရင်း မသိရင် ပြင်လို့မရဘူး။",
-          "parts": [
-            {
-              "text": "Task: write the error log",
-              "label": "အမှားမှတ်တမ်း ရေးပါ"
-            },
-            {
-              "text": "entry",
-              "label": "တစ်ကြောင်းချင်း မှတ်ချက်"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -c \"permissions\" error-log.md",
-          "explain": "Error log ထဲမှာ 'permissions' ဘယ်နှစ်ခါ ပါလဲ ရေတွက်တယ် (ကိုယ့် computer မှာ repo folder ထဲက ရိုက်ပါ)။ Expected output: နံပါတ်တစ်ခု။ များနေရင် အဲဒီ topic က အားနည်းချက်။ Common failure: file မရှိရင် error ပြမယ် — အရင် error-log.md ဆောက်ထားပါ။",
-          "parts": [
-            {
-              "text": "grep -c",
-              "label": "ကိုက်ညီတဲ့ စာကြောင်း အရေအတွက် ရေပါ"
-            },
-            {
-              "text": "\"permissions\"",
-              "label": "ရှာမယ့် topic စာသား"
-            },
-            {
-              "text": "error-log.md",
-              "label": "error log file"
-            }
-          ]
-        },
-        {
-          "cmd": "git add error-log.md",
-          "explain": "Error log အပြောင်းအလဲကို stage လုပ်တယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတယ်)။ `git status` နဲ့ စစ်ပါ။ Common failure: repo folder ထဲမှာ မဟုတ်ရင် `not a git repository` error ပြမယ် — `cd` နဲ့ repo ထဲ အရင်ဝင်ပါ။",
-          "parts": [
-            {
-              "text": "git add",
-              "label": "အပြောင်းအလဲကို stage လုပ်ပါ"
-            },
-            {
-              "text": "error-log.md",
-              "label": "stage လုပ်မယ့် file"
-            }
-          ]
-        },
-        {
-          "cmd": "git commit -m \"week 42 error log: permissions fixed\"",
-          "explain": "Error log ကို commit လုပ်တယ်။ Expected output: `[main abc1234] week 42 error log...` လိုမျိုး။ Common failure: commit message မထည့်ရင် editor ပွင့်လာမယ် — `-m` နဲ့ message တန်းထည့်ပါ။",
-          "parts": [
-            {
-              "text": "git commit",
-              "label": "snapshot သိမ်းပါ"
-            },
-            {
-              "text": "-m \"...\"",
-              "label": "commit message"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Error log မှာ မှတ်ရမယ့် သုံးခုက?",
-          "options": [
-            "ရက်စွဲ၊ အချိန်၊ နေရာ",
-            "Topic၊ ဘာကြောင့်မှားလဲ၊ မှန်တဲ့နည်း",
-            "အမှတ်၊ ရာခိုင်နှုန်း၊ အဆင့်",
-            "Command၊ output၊ error"
-          ],
-          "answer": 1,
-          "explain": "အကြောင်းရင်း (knowledge/careless/time) ကို သိမှ ကုသနည်း ရွေးနိုင်မယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "သိပေမယ့် မေးခွန်းဖတ်မှားလို့ မှားတာကို ဘယ်လိုပြင်မလဲ?",
-          "options": [
-            "Notes အကုန် ပြန်ဖတ်",
-            "Verify step ထည့်ပြီး ဖြည်းဖြည်းဖတ်",
-            "Drill ပိုလုပ်",
-            "Exam မဖြေတော့ဘူး"
-          ],
-          "answer": 1,
-          "explain": "Careless mistake ရဲ့ ကုသနည်းက verify နဲ့ ဖြည်းဖြည်းဖတ်တာပဲ။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: One Full Timed Lab",
-      "theory": [
-        "ဒီ module က **lab အပြည့်အစုံ** ပဲ — timed lab တစ်ခုကို အစကအဆုံး ဖြေပြီး error log ရေးပြီး commit လုပ်ရမယ်။ Roadmap lab အတိုင်း — 'timed lab တစ်ခု အပြည့်အစုံ ဖြေ'။ အချိန် ၆၀ မိနစ် သတ်မှတ်ပါ (ကိုယ့် exam အချိန်နဲ့ နီးစပ်အောင် ညှိပါ)။ Task စာရင်းကို အောက်က step တွေမှာ ပေးထားတယ် — မစခင် အကုန်ဖတ်ပြီး၊ timer စပြီးရင် notes မကြည့်ဘဲ လုပ်ပါ။",
-        "**Prerequisite စစ်ဆေးချက်** — ကိုယ့် computer မှာ timer အသင့်၊ phone ကို Do Not Disturb၊ lab server ကို SSH ဝင်လို့ရ၊ linux-notes repo က ကိုယ့် computer မှာ ရှိ။ Lab server မှာ အရေးကြီးတာ ဘာမှ မရှိဘူးဆိုတာ အတည်ပြုပါ — ဒီ lab က user ဆောက်၊ file ဆောက်၊ service စစ်တာတွေ လုပ်မှာမို့ lab မှာပဲ လုပ်ရမယ်။ Production မှာ လုံးဝ မလုပ်ရ။",
-        "**Task တွေက အရင်အပတ်တွေက သင်ထားတာတွေပဲ** — user/group၊ permission၊ process၊ service၊ network port၊ disk၊ log ရှာတာ။ အသစ်မပါဘူး။ ရည်ရွယ်ချက်က 'သိလား' မဟုတ်ဘူး၊ 'အချိန်အတွင်း လုပ်နိုင်လား' ပဲ။ တစ်ပုဒ်မှာ ပိတ်နေရင် Module 2 strategy အတိုင်း flag လုပ်ပြီး ကျော်ပါ — lab မှာလည်း အဲဒီအလေ့အကျင့်ကို လေ့ကျင့်ရမယ်။",
-        "**ပြီးရင် review က lab ရဲ့ တစ်ဝက်ပဲ** — Timer ပြည့်ရင် ရပ်ပါ။ Task တစ်ခုချင်း verify လုပ်ပြီး အမှတ်ပေးပါ (ရတယ်/မရဘူး)။ မှားတာတွေကို error log ထဲ ထည့်ပါ။ ပြီးရင် အားနည်းဆုံး topic တစ်ခုကို ရွေးပြီး ၂၀ မိနစ် ပြန်လေ့ကျင့်ပါ။ ဒီ review မလုပ်ရင် lab က တစ်ဝက်ပဲ ပြီးတာ။",
-        "**Commit လုပ်ပါ** — Lab ရလဒ်၊ အချိန်၊ အမှတ်၊ error log ကို linux-notes repo ထဲ commit + push လုပ်ပါ။ နောက်အပတ်တွေမှာ ဒီမှတ်တမ်းကို ပြန်ကြည့်ပြီး တိုးတက်မှု တိုင်းလို့ရမယ်။"
-      ],
-      "realLife": "Real life case — Timed lab ကို ပထမဆုံးဖြေတဲ့အခါ အမှတ်နည်းတာ ပုံမှန်ပဲ။ အရေးကြီးတာက အမှတ်မဟုတ်ဘူး — ဘယ်မှာ အချိန်ကုန်လဲ၊ ဘယ် topic မှားလဲ ဆိုတဲ့ data ပဲ။ ဒုတိယအကြိမ်မှာ strategy သုံးတတ်လာပြီး အမှတ်တက်လာတာ ကိုယ်တိုင်မြင်ရမယ်။",
-      "commands": [
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "Lab server ထဲ ဝင်ပြီး `hostname` နဲ့ lab ဟုတ်မဟုတ် အတည်ပြုပါ (IP က ဥပမာ)။ Expected output: lab server prompt။ Common failure: production ကို ဝင်မိတာ — hostname စစ်တဲ့ အဆင့်ကို မကျော်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "ssh root@203.0.113.10",
-              "label": "lab server ထဲ ဝင် (IP ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: create user examuser in group examgroup",
-          "explain": "Task card — lab server မှာ group ဆောက်ပြီး user ကို အဲဒီ group ထဲ ထည့်ပါ။ ပြီးရင် `id examuser` နဲ့ verify လုပ်ပါ။ Expected result: groups စာရင်းထဲမှာ examgroup ပါတယ်။ Common failure: user အရင်ဆောက်ပြီး group ထဲ ထည့်ဖို့ မေ့တာ — verify က ဖမ်းပေးမယ်။",
-          "parts": [
-            {
-              "text": "Task: create user examuser",
-              "label": "user ဆောက်ပါ"
-            },
-            {
-              "text": "in group examgroup",
-              "label": "group ထဲ ထည့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: make /tmp/exam.txt with mode 640",
-          "explain": "Task card — file ဆောက်ပြီး permission 640 ပေးပါ။ `ls -l /tmp/exam.txt` နဲ့ verify — `-rw-r-----` ဖြစ်ရမယ်။ Expected result: owner ဖတ်+ရေး၊ group ဖတ်၊ others ဘာမှမရ။ Common failure: 640 နဲ့ 604 မှားတာ — နံပါတ်အစဉ်က owner/group/others ပဲ။",
-          "parts": [
-            {
-              "text": "Task: make /tmp/exam.txt",
-              "label": "file ဆောက်ပါ"
-            },
-            {
-              "text": "mode 640",
-              "label": "permission 640 ပေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ss -tlnp | head",
-          "explain": "နားထောင်နေတဲ့ port တွေကို စာရင်းပြပါ။ Expected output: port 22 (SSH) အနည်းဆုံး ပါရမယ်။ Common failure: process နာမည် မပေါ်ရင် sudo နဲ့ ပြန်ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "ss -tlnp",
-              "label": "listening TCP port + process"
-            },
-            {
-              "text": "| head",
-              "label": "အပေါ်ပိုင်းပဲ ယူပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -u ssh --no-pager | tail -5",
-          "explain": "SSH service ရဲ့ log နောက်ဆုံး ၅ ကြောင်း ကြည့်ပါ (service နာမည် ssh ဒါမှမဟုတ် sshd ဖြစ်နိုင်တယ်)။ Expected output: log စာကြောင်းတွေ။ Common failure: `-- No entries --` ဆိုရင် service နာမည် မှားနေတာ — `systemctl list-units | grep ssh` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl -u ssh",
-              "label": "ssh service log"
-            },
-            {
-              "text": "--no-pager | tail -5",
-              "label": "pager မဖွင့်ဘဲ နောက်ဆုံး ၅ ကြောင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Timed lab မှာ တစ်ပုဒ်ပိတ်နေရင် ဘာလုပ်မလဲ?",
-          "options": [
-            "ပြီးတဲ့အထိ ဆက်လုပ်",
-            "Flag လုပ်ပြီး ကျော်၊ နောက်မှ ပြန်လာ",
-            "Lab ကို ရပ်လိုက်",
-            "Notes ဖွင့်ကြည့်"
-          ],
-          "answer": 1,
-          "explain": "Lab မှာလည်း exam strategy ကိုပဲ လေ့ကျင့်ရမယ် — skip and flag။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Lab ပြီးရင် မဖြစ်မနေ လုပ်ရမှာက?",
-          "options": [
-            "အိပ်လိုက်",
-            "Review လုပ်ပြီး error log ရေး၊ commit လုပ်",
-            "Server reboot လုပ်",
-            "အမှတ်ကို မေ့လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Review က lab ရဲ့ တစ်ဝက်ပဲ။ Error log မရှိရင် တိုးတက်မှု မတိုင်းနိုင်ဘူး။"
-        }
-      ]
+     "cmd": "Task: start the timer, close notes and chat",
+     "explain": "Task card — ကိုယ့် computer မှာ timer ကို exam အချိန်အတိုင်း (ဥပမာ ၆၀ မိနစ်) သတ်မှတ်ပြီး စပါ။ Notes tab၊ chat၊ browser ကို ပိတ်ပါ။ Expected result: screen ပေါ်မှာ terminal နဲ့ timer ပဲ ကျန်တယ်။ Common failure: 'ခဏလေး ကြည့်မယ်' ဆိုပြီး notes ဖွင့်မိတာ — အဲဒီအခါ session ကို ပျက်ပြီလို့ သတ်မှတ်ပြီး အစက ပြန်စပါ၊ ကိုယ့်ကိုယ်ကို မလိမ်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "အချိန်မှတ်စက် စပါ",
+       "text": "Task: start the timer"
+      },
+      {
+       "label": "notes နဲ့ chat ပိတ်ပါ",
+       "text": "close notes and chat"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-practice-exams",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Process အကုန်လုံးကို CPU% ပါပြီး ပြတဲ့ command",
-      "expected": "ps aux",
-      "hint": "ps + a u x"
+     "answer": 3,
+     "explain": "Practice exam ရဲ့ ရည်ရွယ်ချက်က အမှတ်သိဖို့တင် မဟုတ်ဘဲ အချိန်ဖိအားနဲ့ panic ကို ကြိုကြုံဖူးအောင် လုပ်ဖို့ ဖြစ်တယ်။ Exam နေ့မှာ ပထမဆုံး ကြုံရင် အမှတ်ကျတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "အချိန်ဖိအား ပြဿနာကို မထိဘူး။ Untimed က အကြောင်းအရာ သင်ယူတဲ့ case မှာ အသုံးဝင်တယ်။",
+      "ဒီမှာ သိပေမယ့် ဖိအားအောက်မှာ မှားနေတာ ဖြစ်တယ်။ ပိုဖတ်တာက knowledge gap case မှာ လုပ်ရတယ်။",
+      "Practice က lab မှာပဲ လုပ်ရမယ်။ Production မှာ လုပ်တာက user ထိခိုက်နိုင်တဲ့ case ဖြစ်တယ်။",
+      "မှန်တယ် — မေးခွန်းတိုင်းမှာ ကြာချိန်ကို မှတ်ထားရင် အမြန်နှုန်း ပြဿနာကိုပါ မြင်ရတယ်။"
+     ],
+     "options": [
+      "Untimed ပဲ ဆက်လုပ်ပြီး အသိပညာ ပြည့်စုံမှ timer ထည့်မယ်",
+      "အကြောင်းအရာ အသစ်တွေ ပိုဖတ်ပြီး panic က အသိနည်းလို့ ဖြစ်တာကို ဖြေရှင်းမယ်",
+      "Production server မှာ လုပ်ပြီး တကယ့် ဖိအားကို ခံစားခိုင်းမယ်",
+      "Exam အခြေအနေအတိုင်း အချိန်ထား၊ notes မကြည့်ဘဲ ဖြေပြီး အချိန်ဖိအားကို ကြိုအသားကျအောင် လုပ်မယ်"
+     ],
+     "question": "Untimed practice မှာ အမှတ်ကောင်းပေမယ့် timer ထားလိုက်ရင် panic ဖြစ်ပြီး အမှား များလာတယ်။ Practice exam ကို ဘယ်လို သုံးမလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "နားထောင်နေတဲ့ TCP port နဲ့ process ပြတဲ့ command",
-      "expected": "ss -tlnp",
-      "hint": "ss + t l n p"
+     "answer": 2,
+     "explain": "Practice task တွေက system ကို ပြောင်းလဲစေလို့ lab မှာပဲ လုပ်ရမယ်။ Production မှာ လုပ်ရင် တကယ့် user ထိခိုက်နိုင်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Practice အတွက် production ကို မထိသင့်ဘူး။ ညဘက် လုပ်တာက maintenance window case မှာ စဉ်းစားနိုင်တယ်။",
+      "ဒါပေမယ့် practice ကို production မှာ လုပ်ဖို့ အကြောင်း မဖြစ်ဘူး။ Backup ယူတာက production ပြောင်းလဲမှု case မှာ လုပ်ရတယ်။",
+      "မှန်တယ် — lab က မှားလို့ ရတဲ့ နေရာ ဖြစ်တယ်။",
+      "Permission ပြောင်းရင် ကိုယ့်အလုပ်ပါ ထိခိုက်နိုင်တယ်။ Laptop အဓိက account က ကိုယ်ပိုင် စမ်းသပ်တဲ့ case မှာ ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "Production VPN server မှာ ညဘက် user နည်းချိန် လုပ်မယ်",
+      "Production မှာ backup ယူပြီးမှ လုပ်ပြီး ပြီးရင် ပြန်တင်မယ်",
+      "Lab server မှာ လုပ်ပြီး အရေးကြီးတာ မရှိတာ အရင် အတည်ပြုမယ်",
+      "ကိုယ့် laptop ရဲ့ အဓိက account မှာ လုပ်ပြီး permission တွေ စမ်းမယ်"
+     ],
+     "question": "Timed lab task တွေမှာ user ဆောက်၊ permission ပြင်၊ service စစ်တာတွေ ပါတယ်။ ဘယ် server မှာ လုပ်မလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Disk ပြည့်မပြည့် စစ်တဲ့ command",
-      "expected": "df -h",
-      "hint": "df + human-readable"
-    },
-    {
-      "id": "tp4",
-      "prompt": "grep ရဲ့ manual page ဖွင့်တဲ့ command",
-      "expected": "man grep",
-      "hint": "man + command နာမည်"
-    },
-    {
-      "id": "tp5",
-      "prompt": "'disk' keyword နဲ့ command ရှာတဲ့ command",
-      "expected": "apropos disk",
-      "hint": "apropos + keyword"
-    },
-    {
-      "id": "tp6",
-      "prompt": "User ရဲ့ group တွေ verify လုပ်တဲ့ command (user: examuser)",
-      "expected": "id examuser",
-      "hint": "id + user နာမည်"
-    },
-    {
-      "id": "tp7",
-      "prompt": "အရင်ရိုက်ခဲ့တဲ့ command မှတ်တမ်း ပြတဲ့ command",
-      "expected": "history",
-      "hint": "history"
+     "answer": 0,
+     "explain": "Review မလုပ်ဘဲ practice ပဲ ဖြေရင် တူညီတဲ့ အမှားကို ထပ်ခါထပ်ခါ လုပ်နေမယ်။ Practice ၁ နာရီဆိုရင် review အနည်းဆုံး ၃၀ မိနစ် လိုတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "မှန်တယ် — error log က နောက် လေ့လာမှုရဲ့ လမ်းညွှန် ဖြစ်တယ်။",
+      "ပြင်ဆင်မှု မပါရင် တိုးတက်မှု မရှိဘူး။ ပိုဖြေတာက အဆင်သင့် ဖြစ်မှုကို တိုင်းတဲ့ နောက်ဆုံး အဆင့် case မှာ အသုံးဝင်တယ်။",
+      "ဘာပြင်ရမလဲ မပြောဘူး။ အမှတ်ပဲ မှတ်တာက တိုးတက်မှု ကြည့်တဲ့ case မှာ အသုံးဝင်တယ်။",
+      "အချိန် နည်းရင် မှားတဲ့ topic ကို တိုက်ရိုက် ပြင်တာ ပိုကောင်းတယ်။ Notes အကုန် ပြန်ဖတ်တာက အခြေခံ ပျောက်နေတဲ့ case မှာ လိုနိုင်တယ်။"
+     ],
+     "options": [
+      "၃၀ မိနစ် review လုပ်ပြီး error log မှတ်ကာ မှားတာတွေ ပြန်လေ့ကျင့်မယ်",
+      "Practice ကို ပိုများများ ဖြေပြီး အရေအတွက်နဲ့ အမှားကို ကျော်သွားမယ်",
+      "အမှတ်ကိုပဲ မှတ်ထားပြီး topic တွေကို နောက်မှ စုကြည့်မယ်",
+      "Notes အားလုံးကို ပြန်ဖတ်ပြီး မှားတဲ့ topic ကို သီးသန့် မရှာဘဲ ထားမယ်"
+     ],
+     "question": "Practice ၁ နာရီ ဖြေပြီးတိုင်း နောက် practice ကို တန်းဖြေပြီး တူညီတဲ့ အမှားတွေပဲ ထပ်ဖြစ်နေတယ်။ ဘာပြောင်းမလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — လူတစ်ယောက်က အိမ်မှာ notes ကြည့်ပြီး လေ့ကျင့်တော့ အကုန်ရတယ် ထင်တယ်။ Exam ခန်းထဲရောက်တော့ အချိန်ဖိအားနဲ့ ပထမမေးခွန်းမှာ ၁၅ မိနစ် ပိတ်နေပြီး panic ဖြစ်သွားတယ်။ သိတာတွေ အကုန်မေ့ကုန်တယ်။ ပြဿနာက knowledge မဟုတ်ဘူး — အချိန်နဲ့ ဖြေတဲ့ အလေ့အကျင့် မရှိတာ။ ဒီအပတ်က အဲဒီကွက်လပ်ကို ဖြည့်တာ။",
+   "theory": [
+    "**Practice exam ရဲ့ ရည်ရွယ်ချက်**က အမှတ်သိဖို့ သက်သက် မဟုတ်ဘူး။ တကယ့် exam ရဲ့ အခြေအနေတွေကို ကြိုပြီး အသားကျအောင် လုပ်တာ — အချိန်ကန့်သတ်ချက်၊ မသိတဲ့မေးခွန်း တွေ့ရင် ခံစားချက်၊ keyboard/layout အဆင်မပြေမှု၊ ပင်ပန်းလာတဲ့အခါ အာရုံစူးစိုက်မှု ကျတာ။ ဒါတွေကို exam နေ့မှ ပထမဆုံးကြုံရင် အမှတ်ကျတယ်။ Practice မှာ ကြုံဖူးထားရင် exam နေ့မှာ ပုံမှန်လိုပဲ ဖြစ်သွားတယ်။",
+    "**စတင်ဖို့ prerequisite တွေ** — (၁) ကိုယ့် computer မှာ timer တစ်ခု (phone timer လည်း ရတယ်၊ ဒါပေမယ့် phone ကို Do Not Disturb ထားပါ)၊ (၂) lab server ကို SSH ဝင်လို့ရတဲ့ terminal၊ (၃) notes နဲ့ error log ရေးဖို့ linux-notes repo၊ (၄) practice မေးခွန်းအစု — ကိုယ့် notes ထဲက exam case တွေ၊ အရင်အပတ်တွေက lab တွေ ပြန်လုပ်တာ၊ ဒါမှမဟုတ် free mock တွေ။ ဘယ် machine မှာ ဘာလုပ်လဲ ရှင်းအောင်ထားပါ — မေးခွန်းဖတ်တာ/timer က ကိုယ့် computer၊ command ရိုက်တာက lab server။ Production server ကို practice အတွက် လုံးဝ မသုံးရ။",
+    "**Exam အတိုင်း အခြေအနေ ဖန်တီးပါ** — notes မကြည့်ရ၊ Google မရှာရ၊ AI ကို မမေးရ၊ အချိန်ပြည့်ရင် ရပ်ရမယ်။ ဒီစည်းကမ်းကို ကိုယ့်ကိုယ်ကို လိမ်ရင် practice က အသုံးမဝင်တော့ဘူး။ ဒါပေမယ့် **man page ကြည့်ခွင့်က exam အမျိုးအစားပေါ် မူတည်တယ်** — တချို့ performance-based exam (ဥပမာ LFCS ပုံစံ) မှာ man page သုံးခွင့်ပေးတယ်၊ တချို့ multiple-choice exam မှာ ဘာမှ မကြည့်ရဘူး။ ကိုယ်ဖြေမယ့် exam ရဲ့ စည်းကမ်းကို အရင် စစ်ပြီး practice ကို အဲဒီအတိုင်း လုပ်ပါ။ မသေချာရင် ပိုတင်းကျပ်တဲ့ စည်းကမ်း (ဘာမှမကြည့်ရ) နဲ့ လေ့ကျင့်တာ ပိုလုံခြုံတယ်။",
+    "**အချိန်ကို မှတ်ပါ၊ အမှတ်တင်မကဘူး** — မေးခွန်းတိုင်းမှာ ဘယ်လောက်ကြာလဲ မှတ်ထားပါ။ အမှတ်ကောင်းပေမယ့် အချိန်လွန်နေရင် exam မှာ ကျမယ်။ ပြောင်းပြန် — မြန်ပေမယ့် မှားများရင် ဂရုမစိုက်လို့ မှားတာ။ Practice ပြီးတိုင်း သုံးခု မှတ်ပါ — ရတဲ့အမှတ် (ရာခိုင်နှုန်း)၊ သုံးတဲ့အချိန်၊ မှားတဲ့မေးခွန်းတွေရဲ့ topic။ ဒီ data က Module 4 ရဲ့ error log ဖြစ်လာမယ်။",
+    "**Practice exam ကို အရမ်းများများ မဖြေပါနဲ့** — တစ်ပတ်ကို အပြည့် timed lab ၂ ခါ၊ ၃ ခါဆို လုံလောက်တယ်။ ကျန်တဲ့အချိန်က မှားတာကို ပြန်လေ့ကျင့်ဖို့ သုံးရမယ်။ Exam ဖြေတာချည်းပဲ လုပ်ပြီး ပြန်မပြင်ရင် တူညီတဲ့အမှားကိုပဲ ထပ်ခါထပ်ခါ လုပ်နေမယ်။ စည်းကမ်း — **practice ၁ နာရီ ဆိုရင် review အနည်းဆုံး ၃၀ မိနစ်**။"
+   ],
+   "title": "Module 1 — Practice Exams: Set Up Like the Real Thing"
+  },
+  {
+   "commands": [
     {
-      "id": "timed-lab-done",
-      "label": "Timed lab တစ်ခု အပြည့်အစုံ ဖြေပြီးပြီ (timer နဲ့၊ notes မကြည့်ဘဲ)"
+     "cmd": "Task: read the whole question before typing",
+     "explain": "Task card — မေးခွန်းတစ်ပုဒ်ကို အဆုံးထိ ဖတ်ပြီးမှ terminal ကို ထိပါ။ User နာမည်၊ file path၊ နံပါတ်တွေကို စိတ်ထဲမှာ မှတ်ပါ။ Expected result: ဘာလုပ်ရမလဲ တစ်ကြောင်းတည်း ပြောနိုင်တယ်။ Common failure: ပထမကြောင်းဖတ်ပြီး command စရိုက်တာ — နောက်ကြောင်းမှာ အခြေအနေပြောင်းထားတာ ရှိတတ်တယ်။",
+     "parts": [
+      {
+       "label": "မေးခွန်းတစ်ခုလုံး ဖတ်ပါ",
+       "text": "Task: read the whole question"
+      },
+      {
+       "label": "command မရိုက်ခင်",
+       "text": "before typing"
+      }
+     ]
     },
     {
-      "id": "skip-strategy",
-      "label": "မရတဲ့မေးခွန်းကို flag လုပ်ပြီး ကျော်သွားတတ်ပြီ"
+     "cmd": "Task: flag it and move on after 2x budget",
+     "explain": "Task card — တစ်ပုဒ်မှာ budget နှစ်ဆ ကျော်သွားရင် flag မှတ်ပြီး နောက်ပုဒ်ကို သွားပါ။ စာရွက်ပေါ်မှာ မေးခွန်းနံပါတ်နဲ့ ကုန်တဲ့အချိန် မှတ်ပါ။ Expected result: ပထမ round မှာ ရတာအကုန် ပြီးတယ်။ Common failure: 'နောက်နည်းနည်းပဲ' ဆိုပြီး ဆက်ပိတ်နေတာ — အဲဒီနည်းနည်းက ၁၅ မိနစ် ဖြစ်သွားတတ်တယ်။",
+     "parts": [
+      {
+       "label": "မှတ်ထားပါ",
+       "text": "Task: flag it"
+      },
+      {
+       "label": "budget နှစ်ဆကျော်ရင် ကျော်သွားပါ",
+       "text": "move on after 2x budget"
+      }
+     ]
     },
     {
-      "id": "time-budget",
-      "label": "တစ်ပုဒ်ချင်း အချိန် budget ခွဲတတ်ပြီ"
+     "cmd": "id exampleuser",
+     "explain": "User ရဲ့ group တွေကို verify လုပ်တယ် (exampleuser က ဥပမာ နာမည်)။ Expected output: `uid=1001(exampleuser) gid=1001(exampleuser) groups=...` လိုမျိုး။ Exam မှာ user/group မေးခွန်း ဖြေပြီးတိုင်း ဒါနဲ့ စစ်ပါ။ Common failure: `id: 'exampleuser': no such user` ဆိုရင် user မဆောက်ရသေး ဒါမှမဟုတ် နာမည်မှားနေတာ။",
+     "parts": [
+      {
+       "label": "user/group အချက်အလက် ပြပါ",
+       "text": "id"
+      },
+      {
+       "label": "စစ်မယ့် user နာမည် (ဥပမာ)",
+       "text": "exampleuser"
+      }
+     ]
     },
     {
-      "id": "man-fast",
-      "label": "man page မှာ `/` နဲ့ keyword မြန်မြန် ရှာတတ်ပြီ"
-    },
-    {
-      "id": "apropos-used",
-      "label": "Command မေ့ရင် apropos/--help နဲ့ ရှာတတ်ပြီ"
-    },
-    {
-      "id": "drills-done",
-      "label": "Command drill တွေ လုပ်ပြီး လက်မြန်လာပြီ"
-    },
-    {
-      "id": "error-log",
-      "label": "Error log ရေးပြီး အားနည်းဆုံး topic ကို ပြန်လေ့ကျင့်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab ရလဒ်နဲ့ error log ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "ls -l /tmp/example.txt",
+     "explain": "File ရဲ့ permission နဲ့ owner ကို verify လုပ်တယ် (path က ဥပမာ)။ Expected output: `-rw-r--r-- 1 root root ...` လိုမျိုး permission စာလုံးတွေ။ Common failure: `No such file or directory` ဆိုရင် file ကို မှားတဲ့နေရာမှာ ဆောက်ထားတာ — မေးခွန်းထဲက path နဲ့ ပြန်တိုက်ပါ။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် စာရင်းပြ",
+       "text": "ls -l"
+      },
+      {
+       "label": "စစ်မယ့် file path (ဥပမာ)",
+       "text": "/tmp/example.txt"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-exam-strategy",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: exam မှာ command မေ့သွားတယ်။ အမှတ်ရအောင် ဘယ်လို ဆက်ဖြေမလဲ။",
-      "guide": "အရင် panic မဖြစ်ဘဲ စဉ်းစားပါ — ဒါက ဘယ် topic လဲ၊ အဲဒီ topic ရဲ့ အဓိက command က ဘာလဲ။ man page/apropos/--help သုံးခွင့်ရှိလား စဉ်းစားပါ။ မရရင် flag လုပ်ပြီး ကျော်သွားပြီး လွယ်တဲ့ပုဒ်တွေ အရင်ဖြေပုံ၊ partial credit အတွက် သိသလောက် လုပ်ထားပုံ စဉ်းစားပါ။ တစ်ပုဒ်မှာ ပိတ်နေတာက အမှတ်အများဆုံး ဆုံးရှုံးစေတာ မှတ်ပါ။"
+     "answer": 1,
+     "explain": "တစ်ပုဒ်ကို ပျမ်းမျှ ၆ မိနစ် ရပြီး budget ရဲ့ နှစ်ဆ ကျော်ရင် ကျော်သင့်တယ်။ လွယ်တဲ့ ပုဒ်ကလည်း အမှတ် အတူတူပဲ ပေးတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "မဟုတ်ရင် လွယ်တဲ့ အမှတ်တွေ ဆုံးရှုံးမယ်။ ရင်းထားပြီးသား အချိန်ကို ဆက်ရင်းတာက အဖြေ နီးနေတဲ့ case မှာပဲ မှန်တယ်။",
+      "မှန်တယ် — skip and flag က အမှတ် ဆုံးရှုံးမှု အများဆုံး နည်းကို ကာကွယ်တယ်။",
+      "အလယ်မှာ စဉ်းစားနေရင် အချိန် ပိုကုန်မယ်။ Budget ပြန်ချတာက exam မစခင် case မှာ လုပ်ရတယ်။",
+      "လွယ်နိုင်တဲ့ ပုဒ်တွေကို မကြည့်ဘဲ ခန့်မှန်းတာ အမှတ် ဖြုန်းတာ ဖြစ်တယ်။ ခန့်မှန်းဖြေတာက အချိန် ကုန်ခါနီး case မှာ လုပ်ရတယ်။"
+     ],
+     "options": [
+      "ဒီပုဒ်ကို ပြီးတဲ့အထိ ဆက်လုပ်မယ် — ၁၂ မိနစ် ရင်းထားပြီးသားမို့ မဆုံးရှုံးချင်ဘူး",
+      "Flag လုပ်ပြီး ကျော်ကာ ကျန်ပုဒ်တွေ အရင် ဖြေပြီး အချိန်ကျန်မှ ပြန်လာမယ်",
+      "Exam ကို အစကနေ ပြန်စဉ်းစားပြီး အချိန် budget ကို အသစ် ချမယ်",
+      "ကျန်ပုဒ်တွေကို ခန့်မှန်းဖြေပြီး ဒီပုဒ်မှာပဲ အချိန် အကုန် သုံးမယ်"
+     ],
+     "question": "မေးခွန်း ၂၀ ပုဒ်၊ အချိန် ၁၂၀ မိနစ် exam မှာ တစ်ပုဒ်မှာ ၁၂ မိနစ် ကုန်နေပြီး မပြီးသေးဘူး။ ကျန် ၈ ပုဒ် မထိရသေးဘူး။ ဘာလုပ်မလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: practice exam မှာ အမှတ်က ၆၀% မှာ ရပ်နေတယ်၊ ထပ်ဖြေလည်း မတက်ဘူး။ ဘာလုပ်မလဲ?",
-      "guide": "Error log မှာ အမှားတွေကို အမျိုးအစားခွဲပါ — knowledge gap လား၊ careless လား၊ time လား။ အမှားအများဆုံး topic ကို ရှာပြီး lab နဲ့ ပြန်လေ့ကျင့်ပုံ စဉ်းစားပါ။ Practice ချည်းပဲ ဖြေပြီး review မလုပ်ရင် ဘာဖြစ်မလဲ စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "Partial credit ရနိုင်လို့ သိသလောက် လုပ်ထားသင့်တယ်။ အကုန်မသိလို့ ဘာမှ မလုပ်တာက အမှတ် အလကား ဆုံးရှုံးတာ ဖြစ်တယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "ဒီမှာ ၂ ဆင့် သိနေတယ်။ ကျော်သွားတာက လုံးဝ လမ်းမပေါ်တဲ့ case မှာ မှန်တယ်။",
+      "မှန်တယ် — verify လုပ်ထားရင် လုပ်ပြီးသား အဆင့် မှန်ကြောင်း သေချာတယ်။",
+      "Exam မှာ system ကို ပိုပျက်စေနိုင်တယ်။ မှန်း run တာက lab မှာ စမ်းတဲ့ case မှာ ဖြစ်နိုင်တယ်။",
+      "ကျန်ပုဒ်တွေ ရှိသေးရင် အမှတ် ဆုံးရှုံးမယ်။ အချိန် အကုန် သုံးတာက နောက်ဆုံး ပုဒ် case မှာပဲ စဉ်းစားနိုင်တယ်။"
+     ],
+     "options": [
+      "ဘာမှ မလုပ်ဘဲ ကျော်သွားမယ် — အကုန် မရရင် အမှတ် မရဘူးလို့ ယူဆမယ်",
+      "သိတဲ့ ၂ ဆင့် လုပ်၊ verify လုပ်ပြီး flag ကာ ကျော်မယ်",
+      "မသိတဲ့ အဆင့်တွေကို မှန်းပြီး command တွေ အကုန် run ကြည့်မယ်",
+      "ဒီပုဒ်မှာပဲ အချိန် အကုန် သုံးပြီး ၄ ဆင့်လုံး ရအောင် ကြိုးစားမယ်"
+     ],
+     "question": "Performance task တစ်ခုမှာ အဆင့် ၄ ဆင့် ပါပြီး ၂ ဆင့်ပဲ သိတယ်။ ကျန် ၂ ဆင့်ကို မသိဘူး။ ဘာလုပ်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: exam မှာ ပထမမေးခွန်းက အခက်ဆုံးဖြစ်နေပြီး ၁၀ မိနစ် ကုန်သွားပြီ၊ လမ်းမပေါ်သေးဘူး။ ဘာလုပ်မလဲ?",
-      "guide": "Time budget ကို ပြန်တွက်ပါ — တစ်ပုဒ်ပျမ်းမျှ ဘယ်လောက်ရလဲ၊ အခု ဘယ်လောက် ကျော်သွားပြီလဲ။ Skip and flag လုပ်ပြီး လွယ်တဲ့ပုဒ်တွေ အရင်ဖြေရင် အမှတ် ဘယ်လိုကွာမလဲ စဉ်းစားပါ။ Panic က နောက်ပုဒ်တွေကို ဘယ်လို ကူးစက်တတ်လဲ စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "Verify step က မေးခွန်း ဖတ်မှားတာကို ဖမ်းပေးတယ်။ Primary group နဲ့ supplementary group က မတူလို့ id နဲ့ စစ်ရမယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "မှန်တယ် — ဖြေပြီးတိုင်း စစ်တဲ့ command တစ်ခု ရိုက်တဲ့ အလေ့အကျင့်က အမှတ် ကာကွယ်တယ်။",
+      "ရလဒ် မှန်မမှန်ကို မပြဘူး။ History က ရိုက်ခဲ့တဲ့ command ကို ပြတဲ့ case မှာ အသုံးဝင်တယ်။",
+      "Group membership အတွက် မလိုဘူး။ Reboot က kernel သို့မဟုတ် service အသစ် case မှာ လိုနိုင်တယ်။",
+      "Verify မလုပ်ရင် ဖတ်မှားတဲ့ အမှား ကျန်သွားမယ်။ တန်းသွားတာက အချိန် အရမ်းနည်းတဲ့ case မှာ ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "id username နဲ့ user က လိုတဲ့ group ထဲ ပါမပါ စစ်မယ်",
+      "history ကြည့်ပြီး command ရိုက်ခဲ့တာ မှန်ကြောင်း အတည်ပြုမယ်",
+      "Server ကို reboot လုပ်ပြီး group အသစ် အသက်ဝင်မလား စောင့်မယ်",
+      "နောက်ပုဒ်ကို တန်းသွားပြီး အချိန် သက်သာအောင် လုပ်မယ်"
+     ],
+     "question": "Task က user ကို group ထဲ ထည့်ခိုင်းတာ ဖြစ်ပြီး primary group ပြောင်းခိုင်းတာ မဟုတ်ဘူး။ လုပ်ပြီးရင် ဘာနဲ့ verify လုပ်မလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — Exam ဖြေသူတစ်ယောက်က ပထမမေးခွန်း (အခက်ဆုံး) မှာ မိနစ် ၄၀ ကုန်သွားတယ်။ နောက်ဆုံး လွယ်တဲ့မေးခွန်း ၅ ပုဒ်ကို အချိန်မရှိလို့ မဖြေလိုက်ရဘူး။ သူ သိတဲ့ အမှတ်တွေ ဆုံးရှုံးသွားတာ။ တခြားတစ်ယောက်က ခက်တာကို flag လုပ်ကျော်ပြီး လွယ်တာအကုန် ဖြေတယ်၊ ပြီးမှ ပြန်လာတယ် — အမှတ်ပိုရတယ်။ Knowledge အတူတူ၊ strategy က ကွာတာ။",
+   "theory": [
+    "**အချိန် budget ခွဲပါ** — Exam မစခင် တွက်ပါ။ ဥပမာ မေးခွန်း ၂၀ ပုဒ်၊ အချိန် ၁၂၀ မိနစ် ဆိုရင် တစ်ပုဒ်ကို ပျမ်းမျှ ၆ မိနစ်။ ဒါပေမယ့် မေးခွန်းတိုင်း အတူတူ မခက်ဘူး — လွယ်တာက ၂ မိနစ်၊ ခက်တာက ၁၀ မိနစ် ကြာနိုင်တယ်။ စည်းကမ်း — **တစ်ပုဒ်မှာ budget ရဲ့ နှစ်ဆထက် ပိုမကုန်စေနဲ့**။ ၆ မိနစ် budget ဆိုရင် ၁၂ မိနစ် ကျော်ရင် ကျော်သွားတော့။ အဲဒီအချိန်ကို တခြားပုဒ်တွေမှာ သုံးရင် အမှတ်ပိုရတယ်။",
+    "**Skip and flag technique** — မေးခွန်းကို ဖတ်ပြီး ၃၀ စက္ကန့်အတွင်း 'ဘယ်ကစရမလဲ' မသိရင် flag လုပ်ပြီး ကျော်သွားပါ။ ပထမ round မှာ ရတာအကုန် ဖြေပါ။ ဒုတိယ round မှာ flag လုပ်ထားတာတွေ ပြန်လာပါ။ ဒါက အရေးကြီးတာ ဘာလို့လဲဆိုတော့ — ခက်တဲ့တစ်ပုဒ်မှာ အချိန်ကုန်ပြီး လွယ်တဲ့ပုဒ်တွေကို မဖြေလိုက်ရတာက အမှတ်အများဆုံး ဆုံးရှုံးတဲ့နည်းပဲ။ လွယ်တဲ့ပုဒ်က အမှတ် အတူတူပဲ ပေးတယ်။",
+    "**Partial credit ကို နားလည်ပါ** — Performance-based exam တွေမှာ မေးခွန်းတစ်ပုဒ်မှာ အဆင့်များစွာ ပါတယ် (ဥပမာ user ဆောက်၊ group ထဲ ထည့်၊ file permission ပေး)။ အကုန်မရရင်တောင် ရတဲ့အဆင့်ထိ လုပ်ထားရင် အမှတ်တစ်စိတ်တစ်ပိုင်း ရနိုင်တယ်။ ဒါကြောင့် 'အကုန်မသိလို့ ဘာမှမလုပ်ဘူး' ဆိုတာ အမှားပဲ — သိသလောက် လုပ်ထားပါ။ Multiple-choice မှာလည်း အလားတူပဲ — ဗလာမထားခဲ့နဲ့၊ ခန့်မှန်းဖြေတာက ဗလာထက် အမြဲသာတယ် (အမှားအတွက် အမှတ်နှုတ်တဲ့ exam မဟုတ်ရင်)။",
+    "**မေးခွန်းကို သေချာဖတ်ပါ** — Exam မှာ အမှားများတာက command မသိလို့ မဟုတ်ဘူး၊ မေးခွန်းကို တစ်ဝက်ပဲဖတ်ပြီး ဖြေလို့။ ဥပမာ 'user ကို group ထဲ ထည့်ပါ' ဆိုတာနဲ့ 'user ရဲ့ primary group ကို ပြောင်းပါ' က မတူဘူး။ File path၊ user နာမည်၊ permission နံပါတ်တွေကို ဖြေပြီးရင် ပြန်စစ်ပါ။ **Verify step** — ဖြေပြီးတိုင်း ကိုယ့်အဖြေကို စစ်တဲ့ command တစ်ခု ရိုက်ပါ (ဥပမာ `id username`၊ `ls -l file`၊ `systemctl status service`)။ Exam မှာ verify လုပ်တဲ့အချိန်က အမှတ်ကာကွယ်တဲ့ အချိန်ပဲ။",
+    "**Panic ထိန်းနည်း** — မသိတဲ့မေးခွန်း တွေ့ရင် နှလုံးခုန် မြန်လာတာ ပုံမှန်ပဲ။ အဲဒီအခါ လုပ်ရမှာက — အသက်ပြင်းပြင်း ရှူ၊ မေးခွန်းကို ဖြည်းဖြည်း ပြန်ဖတ်၊ 'ဒါနဲ့ နီးစပ်တာ ဘာသိလဲ' စဉ်းစား၊ ၂ မိနစ်အတွင်း လမ်းမပေါ်ရင် flag လုပ်ပြီး ကျော်။ Panic က ကူးစက်တတ်တယ် — တစ်ပုဒ်မှာ panic ဖြစ်ရင် နောက်ပုဒ်တွေပါ ထိတယ်။ ကျော်သွားတာက panic ကို ဖြတ်တဲ့နည်းပဲ။"
+   ],
+   "title": "Module 2 — Exam Strategy: Skip, Flag and Budget Time"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-42-study.pdf",
-      "title": "Week 42 Study PDF — Timed Labs (complete theory)"
+     "cmd": "man grep",
+     "explain": "grep ရဲ့ manual page ဖွင့်တယ်။ Expected output: NAME၊ SYNOPSIS၊ DESCRIPTION စတဲ့ အပိုင်းတွေနဲ့ စာမျက်နှာ။ `/` နှိပ်ပြီး keyword ရှာပါ၊ `q` နဲ့ ထွက်ပါ။ Common failure: man page ထဲမှာ ပိတ်နေပြီး ထွက်မရဘူးထင်တာ — `q` ကိုပဲ နှိပ်ပါ။",
+     "parts": [
+      {
+       "label": "manual page ဖွင့်ပါ",
+       "text": "man"
+      },
+      {
+       "label": "ကြည့်မယ့် command",
+       "text": "grep"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 42 Notes (also readable in the Notes tab)"
+     "cmd": "apropos disk",
+     "explain": "'disk' နဲ့ ဆိုင်တဲ့ command တွေ ရှာတယ်။ Expected output: command နာမည်နဲ့ တစ်ကြောင်းရှင်းလင်းချက် စာရင်း။ Common failure: `apropos: nothing appropriate` ဆိုရင် keyword ပြောင်းရှာပါ (ဥပမာ `apropos filesystem`)၊ ဒါမှမဟုတ် man database မရှိတာ ဖြစ်နိုင်တယ် — `--help` နည်းကို သုံးပါ။",
+     "parts": [
+      {
+       "label": "keyword နဲ့ command ရှာပါ",
+       "text": "apropos"
+      },
+      {
+       "label": "ရှာမယ့် keyword",
+       "text": "disk"
+      }
+     ]
+    },
+    {
+     "cmd": "ss -tlnp",
+     "explain": "နားထောင်နေတဲ့ TCP port တွေနဲ့ process တွေ ပြတယ်။ Expected output: `LISTEN 0 511 0.0.0.0:80 ... users:((\"nginx\",pid=1234,...))` လိုမျိုး။ Common failure: process နာမည် မပေါ်ရင် sudo လိုတာ ဖြစ်နိုင်တယ် — `sudo ss -tlnp` ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "socket/port အခြေအနေ ပြပါ",
+       "text": "ss"
+      },
+      {
+       "label": "TCP၊ listening၊ နံပါတ်နဲ့ပြ၊ process ပါပြ",
+       "text": "-tlnp"
+      }
+     ]
+    },
+    {
+     "cmd": "history | tail -20",
+     "explain": "အရင်ရိုက်ခဲ့တဲ့ command နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: နံပါတ်နဲ့ command စာရင်း။ `!123` လို့ ရိုက်ရင် 123 နံပါတ် command ကို ပြန် run တယ် (သတိထားသုံးပါ)။ Common failure: တခြား terminal/session ရဲ့ history မပါတာ — history က session အလိုက် ဖြစ်တတ်တယ်။",
+     "parts": [
+      {
+       "label": "command မှတ်တမ်း ပြပါ",
+       "text": "history"
+      },
+      {
+       "label": "နောက်ဆုံး ၂၀ ကြောင်းပဲ ယူပါ",
+       "text": "| tail -20"
+      }
+     ]
+    },
+    {
+     "cmd": "df -h",
+     "explain": "Disk partition တွေ ဘယ်လောက် ပြည့်နေလဲ ပြတယ်။ Expected output: Filesystem၊ Size၊ Used၊ Avail၊ Use% column တွေ။ Use% 100% ဆိုရင် disk ပြည့်နေတာ။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် Use% ကိုပဲ ကြည့်ပြီး Avail ကို မကြည့်တာ အမှားဖြစ်တတ်တယ်။",
+     "parts": [
+      {
+       "label": "disk free space ပြပါ",
+       "text": "df"
+      },
+      {
+       "label": "MB/GB ပုံစံနဲ့ ပြပါ",
+       "text": "-h"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-command-drills",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "man page ထဲမှာ / နဲ့ keyword ရှာတာက အမြန်ဆုံး နည်းပဲ။ အစအဆုံး ဖတ်နေရင် အချိန် ကုန်သွားမယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Exam အချိန်မှာ မဖြစ်နိုင်ဘူး။ အစအဆုံး ဖတ်တာက လေ့လာတဲ့ case မှာ ကောင်းတယ်။",
+      "ဒီမှာ command သိပြီး option ပဲ ရှာချင်တာ ဖြစ်တယ်။ apropos က ဘယ် command သုံးရမလဲ မသိတဲ့ case မှာ သုံးတယ်။",
+      "မှန်တယ် — ဒီနည်းကို လေ့ကျင့်ထားမှ exam မှာ မြန်မြန် သုံးနိုင်မယ်။",
+      "Exam မှာ မှားတဲ့ option က အချိန် ကုန်စေမယ်။ မှန်း run တာက lab case မှာ စမ်းနိုင်တယ်။"
+     ],
+     "options": [
+      "man page ကို အစကနေ အဆုံး ဖတ်ပြီး option အားလုံးကို နားလည်အောင် လုပ်မယ်",
+      "apropos recursive လို့ ရိုက်ပြီး command အသစ် ရှာမယ်",
+      "/ နဲ့ recursive ရှာ၊ n နဲ့ နောက်တစ်ခုသွား၊ q နဲ့ ထွက်မယ်",
+      "Command ကို --help မကြည့်ဘဲ option ကို မှန်းပြီး run ကြည့်မယ်"
+     ],
+     "question": "man page က ရှည်ပြီး recursive option ကို ရှာချင်တယ်။ Exam မှာ man သုံးခွင့် ရှိပြီး အချိန် နည်းတယ်။ ဘယ်လို ရှာမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "apropos က keyword နဲ့ command ရှာပေးတဲ့ tool ဖြစ်တယ်။ Command နာမည် မသိတဲ့အခါ ဒါက စတင်ရာ နေရာပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "disk ဆိုတာ command နာမည် မဟုတ်ဘူး။ man က command နာမည် သိတဲ့ case မှာ သုံးတယ်။",
+      "မသုံးဖူးရင် မရှိဘူး။ History က အရင် သုံးဖူးတဲ့ case မှာ ကူညီနိုင်တယ်။",
+      "Command ရွေးပေးတဲ့ အလုပ် မလုပ်ဘူး။ Tab completion က file/path ဖြည့်တဲ့ case မှာ အသုံးဝင်တယ်။",
+      "မှန်တယ် — စာရင်းထဲက သင့်တော်တဲ့ command ကို ရွေးပြီး man/--help ဆက်ကြည့်နိုင်တယ်။"
+     ],
+     "options": [
+      "man disk လို့ ရိုက်ပြီး disk ဆိုတဲ့ command ရဲ့ page ကို ဖွင့်မယ်",
+      "history ထဲမှာ အရင်က သုံးဖူးတဲ့ command ကို ရှာမယ်",
+      "Tab completion ကို နှိပ်ပြီး shell က command ကို အလိုအလျောက် ရွေးပေးမလား စောင့်မယ်",
+      "apropos disk လို့ ရိုက်ပြီး keyword ပါတဲ့ command စာရင်းကို ရှာမယ်"
+     ],
+     "question": "Disk usage စစ်ချင်ပေမယ့် ဘယ် command သုံးရမလဲ မသိဘူး။ Keyword က disk ပဲ သိတယ်။ ဘာသုံးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Admin တစ်ယောက်က server ပြဿနာဖြစ်တိုင်း command တွေကို Google ရှာနေရတယ်။ နောက်တစ်ယောက်က `ss -tlnp`၊ `journalctl -u nginx`၊ `df -h` တွေကို လက်က အလိုအလျောက် ရိုက်တယ်။ ဒုတိယလူက ပြဿနာကို မိနစ်ပိုင်းနဲ့ တွေ့တယ်။ ကွာခြားချက်က ဉာဏ်မဟုတ်ဘူး — drill လုပ်ထားတဲ့ muscle memory ပဲ။ Exam မှာလည်း အတူတူပဲ။",
+   "theory": [
+    "**Command recall မြန်ဖို့**က အလွတ်ကျက်တာ မဟုတ်ဘူး — လက်က အလိုအလျောက် ရိုက်တတ်အောင် ထပ်ခါထပ်ခါ လုပ်တာ (muscle memory)။ Exam မှာ command စဉ်းစားနေရတဲ့ အချိန်က ဖြေတဲ့အချိန်ကနေ နှုတ်တယ်။ အသုံးအများဆုံး command တွေ — `ps aux`၊ `systemctl status`၊ `journalctl -u`၊ `ss -tlnp`၊ `chmod`၊ `chown`၊ `grep -r`၊ `find`၊ `tar`၊ `ip a` — ဒါတွေကို မစဉ်းစားဘဲ ရိုက်နိုင်ရမယ်။ Drill နည်းက ရိုးရှင်းတယ် — command တစ်ခုကို lab မှာ ၅ ခါ ရိုက်၊ output ကို ဖတ်၊ နောက်တစ်ခု သွား။ နေ့တိုင်း ၁၅ မိနစ် လုပ်တာ တစ်ပတ်လုံး တစ်ခါတည်း ၂ နာရီ လုပ်တာထက် ပိုထိရောက်တယ်။",
+    "**man page မြန်မြန် ရှာနည်း** — Command မေ့သွားရင် man page က ကယ်တင်ရှင်ပဲ (exam မှာ သုံးခွင့်ရှိရင်)။ ဒါပေမယ့် man page က ရှည်တယ် — အစအဆုံး ဖတ်နေလို့ မရဘူး။ နည်းလမ်း — `man command` ဖွင့်ပြီး `/` နှိပ်ပြီး keyword ရှာ (ဥပမာ `/recursive`)၊ `n` နဲ့ နောက်တစ်ခုသွား၊ `q` နဲ့ ထွက်။ Option တစ်ခုတည်း သိချင်ရင် `command --help | head` က ပိုမြန်တတ်တယ်။ ဘယ် command သုံးရမလဲ မသိရင် `apropos keyword` က keyword နဲ့ ဆိုင်တဲ့ command တွေ ရှာပေးတယ်။",
+    "**Tab completion နဲ့ history** — Command အရှည်ကြီးတွေ အကုန်ရိုက်စရာ မလိုဘူး။ File နာမည်/path ရိုက်ရင် Tab နှိပ်ပါ — shell က ဖြည့်ပေးမယ်၊ မှားရိုက်မိတာလည်း လျော့တယ်။ အရင်ရိုက်ဖူးတဲ့ command ကို ပြန်လိုချင်ရင် `history` ကြည့်တာ ဒါမှမဟုတ် Ctrl+R နှိပ်ပြီး စာလုံးအနည်းငယ် ရိုက်ရှာတာ သုံးပါ။ Exam မှာ ဒီနှစ်ခုက အချိန်အများကြီး သက်သာစေတယ်။ သတိ — Tab က ဘာမှ မဖြည့်ပေးရင် အဲဒီ file/path မရှိတာ ဖြစ်နိုင်တယ်၊ အဲဒါကိုယ်တိုင်က သတင်းအချက်အလက်ပဲ။",
+    "**Drill ကို game လို လုပ်ပါ** — Timer ၁၀ မိနစ် သတ်မှတ်ပြီး task စာရင်း (ဥပမာ 'port 80 မှာ ဘယ်သူ နားထောင်နေလဲ ရှာ'၊ 'disk ဘယ်လောက် ပြည့်နေလဲ စစ်') ကို တစ်ခုပြီးတစ်ခု လုပ်ပါ။ မှားရင် မှတ်ထား၊ နောက်နေ့ ပြန်လုပ်။ ကိုယ့်ရဲ့ အမြန်နှုန်းကို မှတ်ထားရင် တိုးတက်တာ မြင်ရပြီး စိတ်အားလည်း တက်တယ်။ Drill task တွေကို ကိုယ့် notes ထဲက cheat sheet တွေကနေ ယူပါ — အဲဒါတွေက ကိုယ်တကယ် သုံးတဲ့ command တွေပဲ။",
+    "**မသိတဲ့ command ကို exam မှာ တွေ့ရင်** — Panic မဖြစ်ပါနဲ့။ အဆင့်ဆင့် စဉ်းစားပါ — (၁) ဒါက ဘယ် topic လဲ (user? network? disk?)၊ (၂) အဲဒီ topic ရဲ့ အဓိက command က ဘာလဲ၊ (၃) `apropos` ဒါမှမဟုတ် `--help` နဲ့ ရှာလို့ရလား၊ (၄) မရရင် flag လုပ်ပြီး ကျော်။ Command တစ်ခုမေ့တာက exam ကျတာ မဟုတ်ဘူး — အဲဒီတစ်ပုဒ်မှာ ပိတ်နေတာကမှ ကျစေတာ။"
+   ],
+   "title": "Module 3 — Command Drills and Fast man Page Lookup"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: write the error log entry",
+     "explain": "Task card — ကိုယ့် computer မှာ linux-notes repo ထဲက error-log.md ကို ဖွင့်ပြီး မှားတဲ့မေးခွန်းတိုင်းအတွက် topic / ဘာကြောင့်မှား / မှန်တဲ့နည်း သုံးခု ရေးပါ။ Expected result: တစ်ကြောင်းစီ ရှင်းလင်းတဲ့ စာရင်း။ Common failure: 'မှားတယ်' လို့ပဲ ရေးပြီး အကြောင်းရင်း မရေးတာ — အကြောင်းရင်း မသိရင် ပြင်လို့မရဘူး။",
+     "parts": [
+      {
+       "label": "အမှားမှတ်တမ်း ရေးပါ",
+       "text": "Task: write the error log"
+      },
+      {
+       "label": "တစ်ကြောင်းချင်း မှတ်ချက်",
+       "text": "entry"
+      }
+     ]
+    },
+    {
+     "cmd": "grep -c \"permissions\" error-log.md",
+     "explain": "Error log ထဲမှာ 'permissions' ဘယ်နှစ်ခါ ပါလဲ ရေတွက်တယ် (ကိုယ့် computer မှာ repo folder ထဲက ရိုက်ပါ)။ Expected output: နံပါတ်တစ်ခု။ များနေရင် အဲဒီ topic က အားနည်းချက်။ Common failure: file မရှိရင် error ပြမယ် — အရင် error-log.md ဆောက်ထားပါ။",
+     "parts": [
+      {
+       "label": "ကိုက်ညီတဲ့ စာကြောင်း အရေအတွက် ရေပါ",
+       "text": "grep -c"
+      },
+      {
+       "label": "ရှာမယ့် topic စာသား",
+       "text": "\"permissions\""
+      },
+      {
+       "label": "error log file",
+       "text": "error-log.md"
+      }
+     ]
+    },
+    {
+     "cmd": "git add error-log.md",
+     "explain": "Error log အပြောင်းအလဲကို stage လုပ်တယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်နေတယ်)။ `git status` နဲ့ စစ်ပါ။ Common failure: repo folder ထဲမှာ မဟုတ်ရင် `not a git repository` error ပြမယ် — `cd` နဲ့ repo ထဲ အရင်ဝင်ပါ။",
+     "parts": [
+      {
+       "label": "အပြောင်းအလဲကို stage လုပ်ပါ",
+       "text": "git add"
+      },
+      {
+       "label": "stage လုပ်မယ့် file",
+       "text": "error-log.md"
+      }
+     ]
+    },
+    {
+     "cmd": "git commit -m \"week 42 error log: permissions fixed\"",
+     "explain": "Error log ကို commit လုပ်တယ်။ Expected output: `[main abc1234] week 42 error log...` လိုမျိုး။ Common failure: commit message မထည့်ရင် editor ပွင့်လာမယ် — `-m` နဲ့ message တန်းထည့်ပါ။",
+     "parts": [
+      {
+       "label": "snapshot သိမ်းပါ",
+       "text": "git commit"
+      },
+      {
+       "label": "commit message",
+       "text": "-m \"...\""
+      }
+     ]
+    }
+   ],
+   "id": "m4-fix-weak-spots",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Error log က အားနည်းချက် မြေပုံ ဖြစ်ဖို့ topic၊ အကြောင်း၊ မှန်တဲ့နည်း လိုတယ်။ တစ်ပတ်လောက် မှတ်ပြီးရင် pattern ပေါ်လာမယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ဘာပြင်ရမလဲ မပြောဘူး။ အမှတ်မှတ်တာက တိုးတက်မှု တိုင်းတဲ့ case မှာ အသုံးဝင်တယ်။",
+      "ခွဲခြမ်းစိတ်ဖြာမှု မပါရင် pattern မပေါ်ဘူး။ Screenshot သိမ်းတာက ပြန်ကြည့်ဖို့ case မှာ ဖြစ်နိုင်တယ်။",
+      "မှန်တယ် — အမှား အမျိုးအစား ခွဲတတ်မှ ကုသနည်း မှန်တယ်။",
+      "ကိုယ့်စကားနဲ့ ရေးတာက ပိုထိရောက်တယ်။ ကူးရေးတာက မှတ်ဉာဏ် အားကောင်းစေတဲ့ case မှာ အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "အမှတ်နဲ့ ရက်စွဲပဲ မှတ်ပြီး တိုးတက်မှုကို graph နဲ့ ကြည့်မယ်",
+      "မေးခွန်း screenshot အားလုံးကို သိမ်းပြီး နောက်မှ ပြန်ဖတ်မယ်",
+      "Topic၊ အကြောင်း၊ မှန်တဲ့နည်း သုံးခုကို မှတ်မယ်",
+      "Notes အားလုံးကို ကူးရေးပြီး မှားတဲ့ နေရာကို highlight လုပ်မယ်"
+     ],
+     "question": "Error log ဆောက်မယ်။ Practice ပြီးတိုင်း မှားတဲ့ မေးခွန်းအတွက် ဘာတွေ မှတ်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "ဒါက careless mistake ဖြစ်ပြီး knowledge gap မဟုတ်ဘူး။ ကုသနည်းက verify step နဲ့ ဖြည်းဖြည်း ဖတ်တာ ဖြစ်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "ဒီမှာ သိပေမယ့် ဖတ်မှားနေတာ ဖြစ်တယ်။ Theory ပြန်ဖတ်တာက မသိတဲ့ case မှာ လုပ်ရတယ်။",
+      "မြန်လေ ဖတ်မှားလေ ဖြစ်နိုင်တယ်။ Drill မြန်တာက time mistake case မှာ အသုံးဝင်တယ်။",
+      "တူညီတဲ့ အမှား ထပ်ဖြစ်မယ်။ Review မပါတဲ့ practice က အဆင်သင့် တိုင်းတဲ့ case မှာပဲ အသုံးဝင်တယ်။",
+      "မှန်တယ် — အမှား အမျိုးအစားအလိုက် ကုသနည်း ကွာတယ်။"
+     ],
+     "options": [
+      "Permissions theory ကို အစကနေ ပြန်ဖတ်ပြီး အသိပညာ တိုးအောင် လုပ်မယ်",
+      "Command drill ကို ပိုမြန်အောင် လုပ်ပြီး အချိန် ပိုရအောင် လုပ်မယ်",
+      "Practice exam ပိုများများ ဖြေပြီး review မလုပ်ဘဲ အရေအတွက် တိုးမယ်",
+      "ဖြည်းဖြည်း ဖတ်ပြီး verify step နဲ့ စစ်တဲ့ အလေ့အကျင့် ထည့်မယ်"
+     ],
+     "question": "Permissions task ကို သိပေမယ့် မေးခွန်းဖတ်မှားပြီး မှားသွားတာ ထပ်ခါထပ်ခါ ဖြစ်နေတယ်။ ဘယ်လို ပြင်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က practice exam ၁၀ ခု ဖြေတယ်၊ အမှတ်က ၆၀% မှာ ရပ်နေတယ်။ Error log စမှတ်တော့မှ တွေ့တယ် — မှားတာရဲ့ တစ်ဝက်က 'မေးခွန်းဖတ်မှားတာ' ဖြစ်နေတယ်။ Verify step ထည့်ပြီး ဖြည်းဖြည်းဖတ်တော့ အမှတ်က ၇၅% တက်သွားတယ်။ Knowledge အသစ် မသင်ရဘူး — အမှား pattern ကို တွေ့လို့ ပြင်လိုက်တာပဲ။",
+   "theory": [
+    "**Error log ဆိုတာ** ကိုယ်မှားသမျှကို မှတ်ထားတဲ့ စာရင်းပဲ။ Practice exam တစ်ခုပြီးတိုင်း မှားတဲ့မေးခွန်းတိုင်းအတွက် သုံးခု ရေးပါ — (၁) topic (ဥပမာ 'file permissions')၊ (၂) ဘာကြောင့် မှားလဲ (မသိလို့လား၊ မေးခွန်းဖတ်မှားလို့လား၊ အချိန်မရှိလို့လား)၊ (၃) မှန်တဲ့နည်း တစ်ကြောင်း။ ဒီစာရင်းက ကိုယ့်ရဲ့ အားနည်းချက် မြေပုံပဲ။ တစ်ပတ်လောက် မှတ်ပြီးရင် pattern ပေါ်လာမယ် — ဥပမာ 'network မေးခွန်းတိုင်း မှားတယ်' ဒါမှမဟုတ် 'သိပေမယ့် အချိန်မလောက်ဘူး'။",
+    "**အမှား အမျိုးအစား သုံးမျိုး** — (၁) **Knowledge gap**: တကယ် မသိတာ။ ကုသနည်း — notes ပြန်ဖတ်၊ lab လုပ်။ (၂) **Careless mistake**: သိပေမယ့် ဖတ်မှား/ရိုက်မှားတာ။ ကုသနည်း — verify step ထည့်၊ ဖြည်းဖြည်းဖတ်။ (၃) **Time mistake**: သိပေမယ့် အချိန်မလောက်တာ။ ကုသနည်း — drill လုပ်၊ skip strategy သုံး။ အမျိုးအစားခွဲတတ်မှ ကုသနည်း မှန်မယ်။ Knowledge gap ကို drill နဲ့ ကုလို့မရဘူး၊ careless mistake ကို notes ပြန်ဖတ်ရုံနဲ့ မပျောက်ဘူး။",
+    "**Weak spot ကို lab နဲ့ ပြန်လေ့ကျင့်ပါ** — ဖတ်ရုံနဲ့ မလုံလောက်ဘူး။ ဥပမာ permissions မှားရင် lab server မှာ file ဆောက်၊ chmod အမျိုးမျိုး ပေး၊ `ls -l` နဲ့ စစ်၊ user ပြောင်းပြီး ဖတ်လို့ရမရ စမ်းကြည့်။ လက်နဲ့လုပ်ဖူးတာက ဖတ်ဖူးတာထက် မှတ်မိတယ်။ Lab ပြီးရင် error log မှာ 'fixed' လို့ မှတ်ပြီး ရက်စွဲထည့်ပါ။ နောက် practice မှာ အဲဒီ topic ပြန်မှားရင် ပိုနက်နက် လေ့ကျင့်ရမယ် ဆိုတာ သိရမယ်။",
+    "**Notes ကို ပြန်ဖတ်ပြီး commit လုပ်ပါ** — Weak spot တစ်ခုကို ပြင်ပြီးတိုင်း ကိုယ့် notes ထဲမှာ ကိုယ့်စကားနဲ့ တစ်ပိုဒ် ထပ်ရေးပြီး git commit လုပ်ပါ။ ဒါက နှစ်ခုအကျိုးရှိတယ် — ရေးတာကိုယ်တိုင်က မှတ်ဉာဏ်ကို အားကောင်းစေတယ်၊ commit history က ကိုယ့်တိုးတက်မှု သက်သေဖြစ်တယ် (Week 45 portfolio မှာ သုံးရမယ်)။ Notes ကို သူများစကားနဲ့ ကူးမရေးပါနဲ့ — ကိုယ့်စကားနဲ့ ရေးမှ တကယ်နားလည်တာ။",
+    "**အကုန်လုံးကို တစ်ပြိုင်တည်း မပြင်ပါနဲ့** — Error log မှာ topic ၁၀ ခု ရှိရင် အမှားအများဆုံး ၂ ခု၊ ၃ ခုကိုပဲ အရင် ပြင်ပါ။ အဲဒါတွေက အမှတ်အများဆုံး ပြန်ရစေမယ်။ ကျန်တာကို နောက်အပတ် ဆက်လုပ်ပါ။ Exam နီးလာရင် အသစ်သင်တာထက် မှားတတ်တာကို ပြင်တာက အမှတ်ပိုရတယ်။"
+   ],
+   "title": "Module 4 — Fix Weak Spots: The Error Log Method"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "Lab server ထဲ ဝင်ပြီး `hostname` နဲ့ lab ဟုတ်မဟုတ် အတည်ပြုပါ (IP က ဥပမာ)။ Expected output: lab server prompt။ Common failure: production ကို ဝင်မိတာ — hostname စစ်တဲ့ အဆင့်ကို မကျော်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "lab server ထဲ ဝင် (IP ဥပမာ)",
+       "text": "ssh root@203.0.113.10"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: create user examuser in group examgroup",
+     "explain": "Task card — lab server မှာ group ဆောက်ပြီး user ကို အဲဒီ group ထဲ ထည့်ပါ။ ပြီးရင် `id examuser` နဲ့ verify လုပ်ပါ။ Expected result: groups စာရင်းထဲမှာ examgroup ပါတယ်။ Common failure: user အရင်ဆောက်ပြီး group ထဲ ထည့်ဖို့ မေ့တာ — verify က ဖမ်းပေးမယ်။",
+     "parts": [
+      {
+       "label": "user ဆောက်ပါ",
+       "text": "Task: create user examuser"
+      },
+      {
+       "label": "group ထဲ ထည့်ပါ",
+       "text": "in group examgroup"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: make /tmp/exam.txt with mode 640",
+     "explain": "Task card — file ဆောက်ပြီး permission 640 ပေးပါ။ `ls -l /tmp/exam.txt` နဲ့ verify — `-rw-r-----` ဖြစ်ရမယ်။ Expected result: owner ဖတ်+ရေး၊ group ဖတ်၊ others ဘာမှမရ။ Common failure: 640 နဲ့ 604 မှားတာ — နံပါတ်အစဉ်က owner/group/others ပဲ။",
+     "parts": [
+      {
+       "label": "file ဆောက်ပါ",
+       "text": "Task: make /tmp/exam.txt"
+      },
+      {
+       "label": "permission 640 ပေးပါ",
+       "text": "mode 640"
+      }
+     ]
+    },
+    {
+     "cmd": "ss -tlnp | head",
+     "explain": "နားထောင်နေတဲ့ port တွေကို စာရင်းပြပါ။ Expected output: port 22 (SSH) အနည်းဆုံး ပါရမယ်။ Common failure: process နာမည် မပေါ်ရင် sudo နဲ့ ပြန်ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "listening TCP port + process",
+       "text": "ss -tlnp"
+      },
+      {
+       "label": "အပေါ်ပိုင်းပဲ ယူပါ",
+       "text": "| head"
+      }
+     ]
+    },
+    {
+     "cmd": "journalctl -u ssh --no-pager | tail -5",
+     "explain": "SSH service ရဲ့ log နောက်ဆုံး ၅ ကြောင်း ကြည့်ပါ (service နာမည် ssh ဒါမှမဟုတ် sshd ဖြစ်နိုင်တယ်)။ Expected output: log စာကြောင်းတွေ။ Common failure: `-- No entries --` ဆိုရင် service နာမည် မှားနေတာ — `systemctl list-units | grep ssh` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "ssh service log",
+       "text": "journalctl -u ssh"
+      },
+      {
+       "label": "pager မဖွင့်ဘဲ နောက်ဆုံး ၅ ကြောင်း",
+       "text": "--no-pager | tail -5"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Lab မှာလည်း skip and flag ကို လေ့ကျင့်ရမယ်။ အလေ့အကျင့်က exam နေ့မှာ အလိုအလျောက် ဖြစ်လာဖို့ လိုတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Timed lab ရဲ့ ရည်ရွယ်ချက်ကို ပျက်စေတယ်။ အချိန်လွန်ခွင့် ပေးတာက လေ့လာတဲ့ lab case မှာ ဖြစ်နိုင်တယ်။",
+      "မှန်တယ် — ပိတ်နေတာကို ဖြတ်ကျော်တာက panic ကို ထိန်းတဲ့ နည်းလည်း ဖြစ်တယ်။",
+      "Timer အတွင်းမှာ ကြည့်ရင် တိုင်းတာမှု ပျက်တယ်။ Notes ကြည့်တာက lab ပြီးမှ review case မှာ လုပ်ရတယ်။",
+      "ပုံမှန် ပိတ်တာအတွက်တော့ ကျော်တာက မှန်တယ်။ ရပ်တာက အနှောင့်အယှက် ကြီးတဲ့ case မှာ ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "ပြီးတဲ့အထိ ဆက်လုပ်ပြီး lab မို့လို့ အချိန် လွန်လည်း ရတယ်လို့ ထားမယ်",
+      "Flag လုပ်ပြီး ကျော်ကာ ကျန်တာတွေ လုပ်ပြီး အချိန်ကျန်မှ ပြန်လာမယ်",
+      "Notes ဖွင့်ကြည့်ပြီး အဖြေကို လေ့လာပြီးမှ ဆက်လုပ်မယ်",
+      "Lab ကို ရပ်ပြီး နောက်နေ့မှ အစကနေ ပြန်လုပ်မယ်"
+     ],
+     "question": "Timed lab အလယ်မှာ တစ်ပုဒ် ပိတ်နေပြီး timer က ဆက်သွားနေတယ်။ Lab မှာလည်း exam strategy ကို လေ့ကျင့်ချင်တယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Review က lab ရဲ့ တစ်ဝက် ဖြစ်တယ်။ Error log မရှိရင် တိုးတက်မှုကို တိုင်းလို့ မရဘူး။",
+     "id": "m5q2",
+     "optionExplains": [
+      "မှန်တယ် — commit က တိုးတက်မှု သက်သေအဖြစ်လည်း portfolio မှာ သုံးနိုင်တယ်။",
+      "ဒါပေမယ့် review ကို နောက်ရက် ရွှေ့ရင် အသေးစိတ် မေ့သွားမယ်။ အိပ်တာက ပင်ပန်းနေတဲ့ case မှာ လိုအပ်တယ်။",
+      "မပြင်ဘဲ ဖြေရင် တူညီတဲ့ အမှား ထပ်ဖြစ်မယ်။ Lab အသစ် တန်းဖြေတာက review ပြီးသား case မှာ လုပ်နိုင်တယ်။",
+      "သင်ယူမှုနဲ့ မဆိုင်ဘူး။ Reboot က lab ရှင်းလင်းတဲ့ case မှာ လုပ်နိုင်တယ်။"
+     ],
+     "options": [
+      "Error log ရေး၊ အားနည်းဆုံး topic ပြန်လေ့ကျင့်၊ commit လုပ်မယ်",
+      "အမှတ်ကို မှတ်ပြီး အိပ်လိုက်မယ် — lab ပြီးတာနဲ့ လေ့လာမှု ပြီးပြီ",
+      "Lab အသစ် တစ်ခု တန်းဖြေပြီး အမှတ် ပိုကောင်းမလား စမ်းမယ်",
+      "Server ကို reboot လုပ်ပြီး lab အခြေအနေကို ရှင်းပစ်မယ်"
+     ],
+     "question": "Timed lab ပြီးသွားပြီး အမှတ်က 70% ဖြစ်တယ်။ Timer လည်း ပြည့်ပြီ။ နောက် ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Timed lab ကို ပထမဆုံးဖြေတဲ့အခါ အမှတ်နည်းတာ ပုံမှန်ပဲ။ အရေးကြီးတာက အမှတ်မဟုတ်ဘူး — ဘယ်မှာ အချိန်ကုန်လဲ၊ ဘယ် topic မှားလဲ ဆိုတဲ့ data ပဲ။ ဒုတိယအကြိမ်မှာ strategy သုံးတတ်လာပြီး အမှတ်တက်လာတာ ကိုယ်တိုင်မြင်ရမယ်။",
+   "theory": [
+    "ဒီ module က **lab အပြည့်အစုံ** ပဲ — timed lab တစ်ခုကို အစကအဆုံး ဖြေပြီး error log ရေးပြီး commit လုပ်ရမယ်။ Roadmap lab အတိုင်း — 'timed lab တစ်ခု အပြည့်အစုံ ဖြေ'။ အချိန် ၆၀ မိနစ် သတ်မှတ်ပါ (ကိုယ့် exam အချိန်နဲ့ နီးစပ်အောင် ညှိပါ)။ Task စာရင်းကို အောက်က step တွေမှာ ပေးထားတယ် — မစခင် အကုန်ဖတ်ပြီး၊ timer စပြီးရင် notes မကြည့်ဘဲ လုပ်ပါ။",
+    "**Prerequisite စစ်ဆေးချက်** — ကိုယ့် computer မှာ timer အသင့်၊ phone ကို Do Not Disturb၊ lab server ကို SSH ဝင်လို့ရ၊ linux-notes repo က ကိုယ့် computer မှာ ရှိ။ Lab server မှာ အရေးကြီးတာ ဘာမှ မရှိဘူးဆိုတာ အတည်ပြုပါ — ဒီ lab က user ဆောက်၊ file ဆောက်၊ service စစ်တာတွေ လုပ်မှာမို့ lab မှာပဲ လုပ်ရမယ်။ Production မှာ လုံးဝ မလုပ်ရ။",
+    "**Task တွေက အရင်အပတ်တွေက သင်ထားတာတွေပဲ** — user/group၊ permission၊ process၊ service၊ network port၊ disk၊ log ရှာတာ။ အသစ်မပါဘူး။ ရည်ရွယ်ချက်က 'သိလား' မဟုတ်ဘူး၊ 'အချိန်အတွင်း လုပ်နိုင်လား' ပဲ။ တစ်ပုဒ်မှာ ပိတ်နေရင် Module 2 strategy အတိုင်း flag လုပ်ပြီး ကျော်ပါ — lab မှာလည်း အဲဒီအလေ့အကျင့်ကို လေ့ကျင့်ရမယ်။",
+    "**ပြီးရင် review က lab ရဲ့ တစ်ဝက်ပဲ** — Timer ပြည့်ရင် ရပ်ပါ။ Task တစ်ခုချင်း verify လုပ်ပြီး အမှတ်ပေးပါ (ရတယ်/မရဘူး)။ မှားတာတွေကို error log ထဲ ထည့်ပါ။ ပြီးရင် အားနည်းဆုံး topic တစ်ခုကို ရွေးပြီး ၂၀ မိနစ် ပြန်လေ့ကျင့်ပါ။ ဒီ review မလုပ်ရင် lab က တစ်ဝက်ပဲ ပြီးတာ။",
+    "**Commit လုပ်ပါ** — Lab ရလဒ်၊ အချိန်၊ အမှတ်၊ error log ကို linux-notes repo ထဲ commit + push လုပ်ပါ။ နောက်အပတ်တွေမှာ ဒီမှတ်တမ်းကို ပြန်ကြည့်ပြီး တိုးတက်မှု တိုင်းလို့ရမယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: One Full Timed Lab"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-42-study.pdf",
+   "title": "Week 42 Study PDF — Timed Labs (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 42 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "ps aux",
+   "hint": "ps + a u x",
+   "id": "tp1",
+   "prompt": "Process အကုန်လုံးကို CPU% ပါပြီး ပြတဲ့ command"
+  },
+  {
+   "expected": "ss -tlnp",
+   "hint": "ss + t l n p",
+   "id": "tp2",
+   "prompt": "နားထောင်နေတဲ့ TCP port နဲ့ process ပြတဲ့ command"
+  },
+  {
+   "expected": "df -h",
+   "hint": "df + human-readable",
+   "id": "tp3",
+   "prompt": "Disk ပြည့်မပြည့် စစ်တဲ့ command"
+  },
+  {
+   "expected": "man grep",
+   "hint": "man + command နာမည်",
+   "id": "tp4",
+   "prompt": "grep ရဲ့ manual page ဖွင့်တဲ့ command"
+  },
+  {
+   "expected": "apropos disk",
+   "hint": "apropos + keyword",
+   "id": "tp5",
+   "prompt": "'disk' keyword နဲ့ command ရှာတဲ့ command"
+  },
+  {
+   "expected": "id examuser",
+   "hint": "id + user နာမည်",
+   "id": "tp6",
+   "prompt": "User ရဲ့ group တွေ verify လုပ်တဲ့ command (user: examuser)"
+  },
+  {
+   "expected": "history",
+   "hint": "history",
+   "id": "tp7",
+   "prompt": "အရင်ရိုက်ခဲ့တဲ့ command မှတ်တမ်း ပြတဲ့ command"
+  }
+ ],
+ "title": "Exam Practice — Timed Labs",
+ "week": 42
 }

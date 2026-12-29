@@ -1,703 +1,776 @@
 {
-  "week": 5,
-  "title": "Processes — What Is Running?",
-  "intro": "ဒီအပတ်မှာ server ပေါ်မှာ တကယ် run နေတာတွေကို ကြည့်တတ်အောင် သင်မယ်။ nginx နဲ့ xray က file တွေ မဟုတ်ဘူး — run နေတဲ့ process တွေပဲ။ အပတ်ကုန်ရင် process ဆိုတာ ဘာလဲ၊ PID ဆိုတာ ဘာလဲ ရှင်းပြတတ်၊ ps aux နဲ့ top/htop သုံးပြီး CPU/RAM ဘယ်သူ စားနေလဲ ရှာတတ်၊ process တစ်ခုကို kill နဲ့ ယဉ်ယဉ်ကျေးကျေး ရပ်တတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — production မှာ CPU စားတဲ့ dummy process လုံးဝ မလုပ်ရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "process-explained",
+   "label": "Program vs process၊ PID၊ parent/PPID ကို ကိုယ့်စကားနဲ့ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "states-known",
+   "label": "Process state R/S/D/Z ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "ps-aux-read",
+   "label": "ps aux ကို ဖတ်တတ်၊ nginx/xray process ရှာတတ်ပြီ (pgrep အပါအဝင်)"
+  },
+  {
+   "id": "top-htop-used",
+   "label": "top သုံးတတ်၊ htop ကို lab မှာ တင်ကြည့်ပြီးပြီ (မရရင် top fallback သိပြီ)"
+  },
+  {
+   "id": "load-average-read",
+   "label": "Load average ကို core အရေအတွက်နဲ့ နှိုင်းဖတ်တတ်ပြီ (uptime + nproc)"
+  },
+  {
+   "id": "memory-read",
+   "label": "free -h မှာ available ကို ကြည့်တတ်၊ RSS vs VSZ ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "lab-done",
+   "label": "Lab server မှာ CPU dummy စပြီး top နဲ့ ရှာ၊ kill နဲ့ ရပ်ပြီးပြီ (production မှာ မလုပ်ခဲ့)"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: Server အရမ်းနှေးနေတယ်၊ user တွေ လိုင်းကျတယ်လို့ ပြောတယ်။ စစ်ကြည့်တော့ CPU 100% ဖြစ်နေတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ၊ ဘယ် command တွေနဲ့ တရားခံ process ကို ရှာမလဲ၊ တွေ့ရင် ဘာလုပ်မလဲ (ချက်ချင်း kill -9 လုပ်သင့်လား)?",
+   "guide": "အရင် load average နဲ့ core အရေအတွက်ကို နှိုင်းစစ်တဲ့ command တွေ စဉ်းစားပါ။ ပြီးရင် live မှာ ဘယ်သူ CPU စားနေလဲ ကြည့်တဲ့ tool၊ process ရဲ့ PID/parent/state ကို အတည်ပြုပုံ စဉ်းစားပါ။ ရပ်ရမယ်ဆိုရင် SIGTERM နဲ့ SIGKILL ဘယ်ဟာ အရင်လဲ၊ service ဖြစ်နေရင် systemd က ပြန်စမှာလား စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: ps aux မှာ Z state (zombie) process တွေ အများကြီး တွေ့တယ်။ CPU% က 0 ပဲ။ ဒါတွေက အန္တရာယ်ရှိလား၊ kill -9 လုပ်ရင် ပျောက်သွားမလား၊ တကယ် ဖြေရှင်းရမယ့်သူက ဘယ်သူလဲ?",
+   "guide": "Zombie ဆိုတာ သေပြီးသား process လား၊ အသက်ရှင်နေသေးလား စဉ်းစားပါ။ သူ့ကို စောင့်နေရမယ့်သူက parent လား စဉ်းစားပါ။ PPID ကို ကြည့်ပြီး parent က ဘယ်သူလဲ ရှာပုံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: မသိတဲ့ process တစ်ခုကို kill လုပ်လိုက်တယ်၊ ဒါပေမယ့် စက္ကန့်အနည်းငယ်အတွင်း PID အသစ်နဲ့ ပြန်ပေါ်လာတယ်။ ထပ်ခါထပ်ခါ kill လုပ်လည်း ပြန်ပြန်ပေါ်နေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို အပြီးတိုင် ရပ်မလဲ? (အရိပ်အမြွက် — parent က ဘယ်သူလဲ စစ်ကြည့်ပါ။)",
+   "guide": "Process ရဲ့ PPID ကို စစ်ပါ — parent က systemd (PID 1) ဖြစ်နေရင် service အဖြစ် စထားတာ ဖြစ်နိုင်တယ်။ Service ကို process kill နဲ့ ရပ်တာနဲ့ service ကို ရပ်တာ ဘာကွာလဲ စဉ်းစားပါ။ နောက်အပတ် systemd မှာ အသေးစိတ် လာမယ်။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ server ပေါ်မှာ တကယ် run နေတာတွေကို ကြည့်တတ်အောင် သင်မယ်။ nginx နဲ့ xray က file တွေ မဟုတ်ဘူး — run နေတဲ့ process တွေပဲ။ အပတ်ကုန်ရင် process ဆိုတာ ဘာလဲ၊ PID ဆိုတာ ဘာလဲ ရှင်းပြတတ်၊ ps aux နဲ့ top/htop သုံးပြီး CPU/RAM ဘယ်သူ စားနေလဲ ရှာတတ်၊ process တစ်ခုကို kill နဲ့ ယဉ်ယဉ်ကျေးကျေး ရပ်တတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — production မှာ CPU စားတဲ့ dummy process လုံးဝ မလုပ်ရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-what-a-process-is",
-      "title": "Module 1 — What a Process Is: Program, PID, Parent",
-      "theory": [
-        "**Program နဲ့ process က မတူဘူး။** Program ဆိုတာ disk ပေါ်မှာ သိမ်းထားတဲ့ file (ဥပမာ `/usr/sbin/nginx` ဆိုတဲ့ binary file) — အသက်မရှိဘူး၊ စာအုပ်တစ်အုပ်လိုပဲ။ အဲဒီ program ကို run လိုက်မှ memory ထဲမှာ အသက်ဝင်လာတဲ့ အရာကို **process** လို့ ခေါ်တယ်။ Program တစ်ခုတည်းက process အများကြီး ဖြစ်နိုင်တယ် — nginx master process တစ်ခုက worker process လေးခု ဖန်တီးထားတာမျိုး၊ ဒါမှမဟုတ် terminal နှစ်ခုမှာ `top` နှစ်ခု run ထားတာမျိုး။ မှတ်ထားပါ — **program = recipe စာအုပ်၊ process = တကယ် ချက်နေတဲ့ ဟင်းအိုး**။",
-        "Process တိုင်းမှာ **PID (Process ID)** ဆိုတဲ့ နံပါတ်တစ်ခု ရှိတယ် — kernel က ပေးတဲ့ မှတ်ပုံတင်နံပါတ်ပဲ။ Process တစ်ခုကို ရပ်ချင်ရင်၊ စစ်ချင်ရင် နာမည်နဲ့ မဟုတ်ဘဲ PID နဲ့ အတိအကျ ညွှန်းရတယ် (နာမည်တူတဲ့ process အများကြီး ရှိနိုင်လို့)။ PID 1 က အထူးပဲ — server စဖွင့်တဲ့အခါ kernel က ပထမဆုံး စတဲ့ process ဖြစ်ပြီး အခုခေတ်မှာ **systemd** ဖြစ်တယ်။ Service အကုန်လုံးက သူ့အောက်ကနေ စတယ်။",
-        "Process တိုင်းမှာ **parent** ရှိတယ် — သူ့ကို ဖန်တီးခဲ့တဲ့ process။ Parent ရဲ့ PID ကို **PPID** လို့ ခေါ်တယ်။ ဥပမာ ကိုယ်က shell ထဲမှာ `ls` ရိုက်ရင် shell က parent၊ `ls` က child ဖြစ်တယ်။ ဒီလို parent-child ဆက်နွယ်မှုတွေ စုလိုက်ရင် **process tree** ဖြစ်လာပြီး အမြစ်က PID 1 (systemd) ပဲ။ nginx ဆိုရင် systemd → nginx master → nginx worker ဆိုပြီး အဆင့်ဆင့် ဖြစ်တယ်။ Parent သေသွားရင် child ကို PID 1 က မွေးစားလိုက်တယ် (reparenting) — ဒါကြောင့် orphan process တွေ ဆက်ရှိနေတာ။",
-        "**Kernel scheduling အခြေခံ** — CPU core တစ်ခုက တစ်ချိန်မှာ process တစ်ခုတည်းကိုပဲ run လို့ရတယ်။ ဒါပေမယ့် server မှာ process ရာနဲ့ချီ ရှိတယ်။ Kernel ရဲ့ **scheduler** က process တွေကို အလှည့်ကျ မြန်မြန် လဲလှယ်ပေးတယ် (တစ်စက္ကန့်ကို အကြိမ်ရာချီ) — ဒါကြောင့် အကုန်လုံး တစ်ပြိုင်တည်း run နေသလို ထင်ရတာ။ Process တစ်ခုက CPU ကို ဆက်တိုက် စားနေရင် (infinite loop လိုမျိုး) တခြား process တွေ အလှည့်နည်းသွားပြီး server က နှေးသလို ခံစားရတယ်။ Week 5 exam case ရဲ့ အခြေခံက ဒါပဲ။",
-        "**Process state တွေ** — process တစ်ခုက အခြေအနေတစ်ခုခုမှာ အမြဲရှိတယ်။ **R (Running/Runnable)** = CPU မှာ run နေတယ် ဒါမှမဟုတ် အလှည့်စောင့်နေတယ်။ **S (Sleeping)** = တစ်ခုခု စောင့်နေတယ် (ဥပမာ xray က user connection စောင့်နေတာ — ဒါက ပုံမှန်ပဲ၊ CPU မစားဘူး)။ **D (Disk wait / uninterruptible sleep)** = disk I/O စောင့်နေတယ်၊ kill လုပ်လို့တောင် မရတတ်ဘူး။ **Z (Zombie)** = သေပြီးသား ဒါပေမယ့် parent က သူ့ရဲ့ exit status ကို လာမကောက်သေးလို့ စာရင်းမှာ ကျန်နေတာ — CPU/RAM မစားဘူး။ `ps aux` ရဲ့ STAT column မှာ ဒီအက္ခရာတွေကို မြင်ရမယ်။"
-      ],
-      "realLife": "Real life case — VPN user တွေက \"လိုင်းကျတယ်\" လို့ ပြောတယ်။ Server ထဲဝင်ကြည့်တော့ xray process က ရှိနေတုန်းပဲ ဒါပေမယ့် state က S မဟုတ်ဘဲ R ဖြစ်ပြီး CPU 100% စားနေတယ်။ Process ရှိနေတာနဲ့ ကောင်းကောင်း အလုပ်လုပ်နေတာ မတူဘူး — state နဲ့ CPU% ကိုပါ ကြည့်ရတယ်။ နောက်တစ်မျိုး — nginx worker တွေ အများကြီး မြင်ပြီး \"virus ဝင်နေတာလား\" လို့ လန့်တတ်တယ်။ မဟုတ်ဘူး၊ master တစ်ခုက worker အများကြီး ဖန်တီးတာ ပုံမှန်ပဲ။ Parent က ဘယ်သူလဲ ကြည့်တတ်ရင် မလန့်တော့ဘူး။",
-      "commands": [
-        {
-          "cmd": "echo $$",
-          "explain": "ကိုယ့် shell ရဲ့ PID ကို ပြတယ်။ Expected output: နံပါတ်တစ်ခု (ဥပမာ 1234)။ Shell ကိုယ်တိုင်ကလည်း process တစ်ခုပဲ ဆိုတာ သက်သေပြတာ။ Terminal အသစ်ဖွင့်ပြီး ထပ်ရိုက်ရင် နံပါတ် မတူတော့ဘူး — process အသစ်မို့။ Common failure: `$` တစ်ခုတည်းပဲ ရိုက်မိရင် စာသားပဲ ထွက်လာမယ် — `$$` နှစ်လုံး ဖြစ်ရမယ်။",
-          "parts": [
-            {
-              "text": "echo",
-              "label": "စာသား/တန်ဖိုး ပြပါ"
-            },
-            {
-              "text": "$$",
-              "label": "လက်ရှိ shell ရဲ့ PID"
-            }
-          ]
-        },
-        {
-          "cmd": "ps -p 1 -o pid,ppid,comm",
-          "explain": "PID 1 က ဘယ်သူလဲ စစ်တယ်။ Expected output: `PID PPID COMMAND` ခေါင်းစဉ်နဲ့ `1 0 systemd` လိုမျိုး တစ်ကြောင်း။ PPID က 0 ဆိုတာ parent မရှိဘူး၊ သူက အမြစ်ပဲ။ Common failure: `ps -p` နောက်မှာ နံပါတ် မထည့်ရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "ps",
-              "label": "process စာရင်း ပြတဲ့ command"
-            },
-            {
-              "text": "-p 1",
-              "label": "PID 1 ကိုပဲ ကြည့်ပါ"
-            },
-            {
-              "text": "-o pid,ppid,comm",
-              "label": "ပြမယ့် column တွေ ရွေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ps -ejH",
-          "explain": "Process tree ပုံစံနဲ့ ပြတယ် — indent ဝင်နေတာက child တွေ။ Expected output: systemd အောက်မှာ sshd, nginx master အောက်မှာ worker တွေ အဆင့်ဆင့်။ Common failure: output အရမ်းရှည်ရင် Shift+PageUp နဲ့ ပြန်ကြည့်ပါ၊ ဒါမှမဟုတ် `ps -ejH | head -30` နဲ့ အစောပိုင်းပဲ ကြည့်ပါ။ pstree ဆိုတဲ့ tool ရှိရင် ပိုလှတယ် ဒါပေမယ့် install မလုပ်ထားတတ်လို့ ps ကို အရင် ကျွမ်းအောင်လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "ps",
-              "label": "process စာရင်း ပြတဲ့ command"
-            },
-            {
-              "text": "-e",
-              "label": "process အကုန် ပြပါ"
-            },
-            {
-              "text": "-j",
-              "label": "job format (PPID ပါပြီး)"
-            },
-            {
-              "text": "-H",
-              "label": "tree ပုံစံ indent နဲ့ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Program နဲ့ process ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Program က disk ပေါ်က file၊ process က memory ထဲမှာ run နေတဲ့ အသက်ဝင်တဲ့ အရာ",
-            "Process က file၊ program က run နေတာ",
-            "Program က ပိုကြီးတယ်"
-          ],
-          "answer": 1,
-          "explain": "Program တစ်ခုတည်းက process အများကြီး ဖြစ်နိုင်တယ် — nginx master + worker တွေလိုမျိုး။"
-        },
-        {
-          "id": "m1q2",
-          "question": "PID 1 ဆိုတာ ဘာလဲ?",
-          "options": [
-            "ကိုယ့် shell",
-            "Kernel က ပထမဆုံး စတဲ့ process (systemd)၊ service အကုန်ရဲ့ အမြစ်",
-            "အကြီးဆုံး process",
-            "Root user"
-          ],
-          "answer": 1,
-          "explain": "PID 1 က systemd ဖြစ်ပြီး parent မရှိဘူး (PPID 0)။ Orphan process တွေကို သူက မွေးစားတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "xray process ရဲ့ state က S (Sleeping) ဖြစ်နေတယ်။ ဒါက?",
-          "options": [
-            "ပျက်နေတာ",
-            "ပုံမှန်ပဲ — connection စောင့်နေတာ၊ CPU မစားဘူး",
-            "သေတော့မယ်",
-            "Kill လုပ်ရမယ်"
-          ],
-          "answer": 1,
-          "explain": "Service အများစုက အလုပ်မရှိရင် S state နဲ့ စောင့်နေတယ်။ R ဖြစ်ပြီး CPU စားနေမှ စိုးရိမ်ရတာ။"
-        }
-      ]
+     "cmd": "echo $$",
+     "explain": "ကိုယ့် shell ရဲ့ PID ကို ပြတယ်။ Expected output: နံပါတ်တစ်ခု (ဥပမာ 1234)။ Shell ကိုယ်တိုင်ကလည်း process တစ်ခုပဲ ဆိုတာ သက်သေပြတာ။ Terminal အသစ်ဖွင့်ပြီး ထပ်ရိုက်ရင် နံပါတ် မတူတော့ဘူး — process အသစ်မို့။ Common failure: `$` တစ်ခုတည်းပဲ ရိုက်မိရင် စာသားပဲ ထွက်လာမယ် — `$$` နှစ်လုံး ဖြစ်ရမယ်။",
+     "parts": [
+      {
+       "label": "စာသား/တန်ဖိုး ပြပါ",
+       "text": "echo"
+      },
+      {
+       "label": "လက်ရှိ shell ရဲ့ PID",
+       "text": "$$"
+      }
+     ]
     },
     {
-      "id": "m2-listing-processes",
-      "title": "Module 2 — Listing Processes: ps aux and Friends",
-      "theory": [
-        "`ps` က process စာရင်းကို တစ်ချက်ကြည့်တဲ့ snapshot ပဲ — ရိုက်တဲ့အချိန်မှာ ရှိတဲ့ process တွေကို ပြတယ်။ အသုံးအများဆုံးက **`ps aux`** — a = user အကုန်ရဲ့ process၊ u = user-oriented format (CPU%, MEM%, စတဲ့အချိန် ပါတယ်)၊ x = terminal မရှိတဲ့ process တွေပါ (service တွေက terminal မရှိဘူး၊ ဒါ မပါရင် nginx/xray ကို မမြင်ရဘူး)။ Column တွေ — USER (ပိုင်ရှင်)၊ PID၊ %CPU၊ %MEM၊ VSZ၊ RSS၊ TTY၊ STAT (state)၊ START၊ TIME (CPU သုံးခဲ့တဲ့ စုစုပေါင်းအချိန်)၊ COMMAND။",
-        "**%CPU ကို သတိထားဖတ်ပါ** — `ps aux` မှာ %CPU က process စတဲ့အချိန်ကနေ အခုအထိ ပျမ်းမျှပဲ၊ အခုလက်ရှိ မဟုတ်ဘူး။ မနေ့က CPU စားခဲ့ပြီး အခု အိပ်နေတဲ့ process က %CPU မြင့်နေနိုင်တယ်။ လက်ရှိအခြေအနေကို ကြည့်ချင်ရင် `top` သုံးရတယ် (Module 3)။ TIME column ကတော့ အသုံးဝင်တယ် — CPU အချိန် မိနစ်များများ စားထားတဲ့ process က အလုပ်များခဲ့တဲ့ process ပဲ။",
-        "**Memory: VSZ vs RSS** — VSZ (virtual memory) က process က \"ငါ ဒီလောက် သုံးနိုင်တယ်\" လို့ ကြိုတောင်းထားတဲ့ ပမာဏ၊ တကယ်သုံးတာ မဟုတ်လို့ အရမ်းကြီးနေတတ်တယ်၊ လန့်စရာမလိုဘူး။ **RSS (Resident Set Size)** က RAM ထဲမှာ တကယ်ရှိနေတဲ့ ပမာဏ — ဒါကို ကြည့်ရမယ်။ `top` မှာတော့ VIRT နဲ့ RES လို့ ခေါ်တယ်၊ အဓိပ္ပာယ် အတူတူပဲ။ %MEM က RAM စုစုပေါင်းရဲ့ ရာခိုင်နှုန်း။ Lab VPS က RAM နည်းတယ် (512MB–1GB လောက်ပဲ ဖြစ်တတ်တယ်) — %MEM 20% ဆိုရင် တော်တော်များနေပြီ။",
-        "Process တစ်ခုတည်းကို ရှာဖို့ နည်းတွေ — `ps aux | grep nginx` က လူသုံးများပေမယ့် grep ကိုယ်တိုင်ရဲ့ process ကိုပါ ပြတတ်တယ် (grep nginx ဆိုတဲ့ စာသားပါလို့)။ ပိုသန့်တာက **`pgrep -a nginx`** — နာမည်နဲ့ ရှာပြီး PID + command ပြတယ်။ `pidof nginx` က PID နံပါတ်တွေပဲ ပြတယ်။ Script ထဲမှာ သုံးဖို့ဆိုရင် pgrep/pidof က ပိုကောင်းတယ်။",
-        "စာရင်းကို စီပြီး ကြည့်လို့လည်း ရတယ် — `ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head` ဆိုရင် CPU စားအများဆုံး အပေါ်ဆုံးမှာ။ Server နှေးတယ်ဆိုရင် ဒါက ပထမဆုံး ရိုက်ရမယ့် command တွေထဲက တစ်ခုပဲ။ မှတ်ထားပါ — **ဘယ်သူ စားနေလဲ မသိဘဲ ဘာမှ kill မလုပ်ရ**။ အရင်ကြည့်၊ ပြီးမှ ဆုံးဖြတ်။"
-      ],
-      "realLife": "Real life case — server နှေးနေလို့ `ps aux` ရိုက်ကြည့်တော့ မသိတဲ့ process တစ်ခုက %CPU 99 နဲ့ TIME က နာရီများစွာ ဖြစ်နေတယ်။ နာမည်က ပုံမှန်လို ထင်ရပေမယ့် USER က root မဟုတ်ဘဲ www-data ဖြစ်နေပြီး START က ညသန်းခေါင်။ ဒါမျိုးက compromise ဖြစ်နိုင်တဲ့ လက္ခဏာ — ဒါပေမယ့် ဒီအပတ်မှာ အဲဒီအဆင့်ထိ မသွားသေးဘူး။ အရေးကြီးတာက — ps aux ကို ဖတ်တတ်ရင် \"ပုံမှန်မဟုတ်တာ\" ကို မြင်တတ်လာတယ်။ ကိုယ့် nginx/xray ပုံမှန်ပုံစံကို အရင် ရင်းနှီးအောင် လုပ်ထားပါ။",
-      "commands": [
-        {
-          "cmd": "ps aux",
-          "explain": "Process အကုန်လုံးကို စာရင်းပြတယ်။ Expected output: USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND ခေါင်းစဉ်နဲ့ process အများကြီး။ systemd (PID 1)၊ sshd၊ nginx master/worker၊ xray တို့ကို ရှာကြည့်ပါ။ Common failure: `ps aux` အစား `ps` သက်သက်ရိုက်ရင် ကိုယ့် terminal process တွေပဲ မြင်ရမယ် — service တွေ မမြင်ရဘူး။",
-          "parts": [
-            {
-              "text": "ps",
-              "label": "process စာရင်း ပြတဲ့ command"
-            },
-            {
-              "text": "a",
-              "label": "user အကုန်ရဲ့ process ပြပါ"
-            },
-            {
-              "text": "u",
-              "label": "user format — %CPU/%MEM ပါပြီး"
-            },
-            {
-              "text": "x",
-              "label": "terminal မရှိတဲ့ service တွေပါ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ps aux | grep nginx",
-          "explain": "nginx process တွေကိုပဲ စစ်ထုတ်ကြည့်တယ်။ Expected output: nginx master + worker ကြောင်းတွေ၊ ပြီးတော့ `grep --color=auto nginx` ဆိုတဲ့ ကြောင်းတစ်ကြောင်း ပါနိုင်တယ် — အဲဒါက grep ကိုယ်တိုင်ပဲ၊ လန့်စရာမလိုဘူး။ Common failure: nginx မတင်ထားရင် grep ကြောင်းပဲ ထွက်လာမယ် — အဲဒါက nginx မရှိဘူး/run မနေဘူး ဆိုတဲ့ အဖြေပဲ။",
-          "parts": [
-            {
-              "text": "ps aux",
-              "label": "process အကုန် စာရင်းပြ"
-            },
-            {
-              "text": "|",
-              "label": "pipe — output ကို နောက် command ထဲ ပို့"
-            },
-            {
-              "text": "grep nginx",
-              "label": "nginx ပါတဲ့ ကြောင်းတွေပဲ ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "pgrep -a xray",
-          "explain": "xray နာမည်နဲ့ process ကို ရှာပြီး PID + command အပြည့်ပြတယ်။ Expected output: `1234 /usr/local/bin/xray run -config ...` လိုမျိုး တစ်ကြောင်း။ ဘာမှ မထွက်ရင် xray run မနေဘူး။ Common failure: နာမည် အတိအကျ မဟုတ်ရင် မတွေ့ဘူး — `pgrep -a xra` လို အစပိုင်းနဲ့လည်း ရတယ်။",
-          "parts": [
-            {
-              "text": "pgrep",
-              "label": "နာမည်နဲ့ process ရှာတဲ့ command"
-            },
-            {
-              "text": "-a",
-              "label": "PID အပြင် command အပြည့် ပြပါ"
-            },
-            {
-              "text": "xray",
-              "label": "ရှာမယ့် process နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "pidof nginx",
-          "explain": "nginx ရဲ့ PID နံပါတ်တွေပဲ ပြတယ်။ Expected output: `1234 1235 1236` လို နံပါတ်တွေ (master + worker)။ Common failure: ဘာမှ မထွက်ရင် nginx run မနေဘူး — error မဟုတ်ဘူး၊ အဖြေပဲ။",
-          "parts": [
-            {
-              "text": "pidof",
-              "label": "နာမည်ကနေ PID ရှာတဲ့ command"
-            },
-            {
-              "text": "nginx",
-              "label": "ရှာမယ့် program နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head",
-          "explain": "CPU စားအများဆုံးကနေ စီပြီး အပေါ်ဆုံး ၁၀ ကြောင်းပြတယ်။ Expected output: ခေါင်းစဉ်အောက်မှာ %CPU အများဆုံး process က ပထမ။ Server နှေးရင် ဒါ အရင်ရိုက်။ Common failure: `--sort=-%cpu` မှာ minus သင်္ကေတ မေ့ရင် အနည်းဆုံးကနေ စီသွားမယ်။",
-          "parts": [
-            {
-              "text": "ps -eo ...",
-              "label": "ကိုယ်လိုတဲ့ column တွေပဲ ရွေးပြ"
-            },
-            {
-              "text": "pid,ppid,stat,%cpu,%mem,comm",
-              "label": "ပြမယ့် column တွေ"
-            },
-            {
-              "text": "--sort=-%cpu",
-              "label": "%CPU အများဆုံးကနေ စီပါ"
-            },
-            {
-              "text": "| head",
-              "label": "အပေါ်ဆုံး ၁၀ ကြောင်းပဲ ယူပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "ps aux မှာ x မပါရင် ဘာဖြစ်မလဲ?",
-          "options": [
-            "Error ပြမယ်",
-            "Terminal မရှိတဲ့ service (nginx/xray) တွေကို မမြင်ရဘူး",
-            "CPU% မပါဘူး",
-            "Root process တွေ မပါဘူး"
-          ],
-          "answer": 1,
-          "explain": "Service တွေက terminal နဲ့ မချိတ်ထားဘူး။ x က အဲဒါတွေပါ ပြခိုင်းတာ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Process တစ်ခုရဲ့ VSZ က 2GB ဖြစ်နေတယ်။ လန့်ရမလား?",
-          "options": [
-            "လန့်ရမယ်၊ RAM ကုန်နေပြီ",
-            "မလန့်ရဘူး — VSZ က ကြိုတောင်းထားတာ၊ တကယ် RAM သုံးတာက RSS/RES ကို ကြည့်ရတယ်",
-            "Server restart လုပ်ရမယ်",
-            "Kill လုပ်ရမယ်"
-          ],
-          "answer": 1,
-          "explain": "VSZ/VIRT က virtual ပမာဏ။ RSS/RES ကမှ RAM ထဲ တကယ်ရှိတာ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "ps aux | grep nginx မှာ grep ကြောင်း ပါနေတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "Virus",
-            "grep ကိုယ်တိုင်ရဲ့ command မှာ nginx စာသားပါလို့ သူ့ကိုယ်သူ ပြန်တွေ့တာ",
-            "nginx က grep ကို စထားတာ",
-            "Error"
-          ],
-          "answer": 1,
-          "explain": "ဒါက ပုံမှန်ပဲ။ သန့်ချင်ရင် pgrep -a nginx သုံးပါ။"
-        }
-      ]
+     "cmd": "ps -p 1 -o pid,ppid,comm",
+     "explain": "PID 1 က ဘယ်သူလဲ စစ်တယ်။ Expected output: `PID PPID COMMAND` ခေါင်းစဉ်နဲ့ `1 0 systemd` လိုမျိုး တစ်ကြောင်း။ PPID က 0 ဆိုတာ parent မရှိဘူး၊ သူက အမြစ်ပဲ။ Common failure: `ps -p` နောက်မှာ နံပါတ် မထည့်ရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "process စာရင်း ပြတဲ့ command",
+       "text": "ps"
+      },
+      {
+       "label": "PID 1 ကိုပဲ ကြည့်ပါ",
+       "text": "-p 1"
+      },
+      {
+       "label": "ပြမယ့် column တွေ ရွေးပါ",
+       "text": "-o pid,ppid,comm"
+      }
+     ]
     },
     {
-      "id": "m3-watching-resources",
-      "title": "Module 3 — Watching Resources: top, htop and Load Average",
-      "theory": [
-        "`ps` က snapshot၊ **`top`** က live video ပဲ — စက္ကန့်အနည်းငယ်တိုင်း refresh လုပ်ပြီး CPU/RAM ဘယ်သူ စားနေလဲ အခုလက်ရှိ ပြတယ်။ အပေါ်ပိုင်းမှာ uptime၊ load average၊ task အရေအတွက်၊ CPU% ခွဲခြမ်းမှု (us=user, sy=system/kernel, id=idle အားနေတာ၊ wa=I/O wait)၊ memory နဲ့ swap အခြေအနေ ပြတယ်။ အောက်မှာ process စာရင်းကို %CPU အများဆုံးကနေ စီပြတယ်။ `top` ထဲမှာ **q** နှိပ်ရင် ထွက်တယ်၊ **M** နှိပ်ရင် memory အများဆုံးကနေ စီတယ်၊ **P** က CPU အများဆုံးကနေ ပြန်စီတယ်၊ **1** နှိပ်ရင် CPU core တစ်ခုချင်း ပြတယ်။",
-        "**htop** က top ရဲ့ ပိုလှပြီး လွယ်တဲ့ version — အရောင်ပါတယ်၊ mouse သုံးလို့ရတယ်၊ F9 နဲ့ kill လုပ်လို့ရတယ်။ ဒါပေမယ့် **htop က default install မလုပ်ထားတတ်ဘူး**။ Lab server မှာ မရှိရင် `sudo apt update && sudo apt install htop -y` နဲ့ တင်ပါ (root အဖြစ် ဝင်ထားရင် sudo မလိုဘူး — `apt update && apt install htop -y`)။ Internet မရရင် ဒါမှမဟုတ် တင်လို့မရရင် စိတ်မပူပါနဲ့ — **top က အမြဲရှိတယ်**၊ ဒီအပတ်အတွက် top ကျွမ်းရင် လုံလောက်တယ်။ Production server မှာ htop တင်တာက အန္တရာယ်မရှိပေမယ့် မလိုအပ်ဘဲ package မတင်တာ အလေ့အကျင့်ကောင်းပဲ။",
-        "**Load average ဖတ်နည်း** — `uptime` မှာ `load average: 0.50, 1.20, 2.00` လို နံပါတ်သုံးခု ပါတယ် — ပြီးခဲ့တဲ့ 1 မိနစ်၊ 5 မိနစ်၊ 15 မိနစ် ပျမ်းမျှ။ Load ဆိုတာ CPU စောင့်နေတဲ့ + run နေတဲ့ process အရေအတွက် ပျမ်းမျှပဲ။ **အရေးကြီးတာ — CPU core အရေအတွက်နဲ့ နှိုင်းဖတ်ရတယ်။** Core 1 ခုရှိတဲ့ lab VPS မှာ load 1.00 ဆိုရင် CPU အပြည့် အလုပ်လုပ်နေတာ၊ load 4.00 ဆိုရင် process ၄ ခုက core ၁ ခုကို လုနေတာ — အရမ်းနှေးမယ်။ Core 4 ခုရှိတဲ့ server မှာ load 4.00 က ပုံမှန်ပဲ။ ကိုယ့် core အရေအတွက်ကို `nproc` နဲ့ စစ်ပါ။ Load က တက်နေလား ကျသွားလားဆိုတာ နံပါတ်သုံးခုရဲ့ အစဉ်ကို ကြည့်ပါ — 1 မိနစ်က အကြီးဆုံးဆိုရင် ပြဿနာ တက်နေဆဲ၊ အသေးဆုံးဆိုရင် ပြန်ကောင်းလာနေပြီ။",
-        "**Memory ကြည့်နည်း** — `free -h` မှာ Mem ကြောင်းကို ကြည့်ပါ။ used = တကယ်သုံးနေတာ၊ free = လုံးဝအားနေတာ၊ **buff/cache** = disk cache အတွက် သုံးထားတာ ဒါပေမယ့် လိုရင် ပြန်လွှတ်ပေးတယ် — ဒါကြောင့် **available** column က အမှန်ဆုံး \"သုံးလို့ရသေးတဲ့ RAM\" ပဲ။ \"free နည်းနေတယ်\" ဆိုပြီး လန့်တတ်ကြတယ် — Linux က အားနေတဲ့ RAM ကို cache အဖြစ် သုံးတာ ပုံမှန်ပဲ၊ available ကို ကြည့်ပါ။ Swap က disk ပေါ်က အရေးပေါ် memory — swap အများကြီး သုံးနေရရင် RAM မလောက်တော့ဘူး၊ server အရမ်းနှေးမယ်။",
-        "**OOM killer** — RAM လုံးဝကုန်သွားရင် kernel က server တစ်ခုလုံး မသေအောင် process တစ်ခုကို ရွေးပြီး အတင်းသတ်ပစ်တယ် (Out Of Memory killer)။ များသောအားဖြင့် RAM အများဆုံး စားတဲ့ process ကို သတ်တယ် — xray/nginx ဖြစ်သွားတတ်တယ်။ \"မနေ့ညက xray ပျောက်သွားတယ်၊ ဘယ်သူမှ မရပ်ဘူး\" ဆိုရင် OOM killer ဖြစ်နိုင်တယ်။ Lab VPS က RAM နည်းလို့ ဒါက တကယ်ဖြစ်တတ်တဲ့ ပြဿနာ — memory စားတဲ့ dummy process ကို lab မှာတောင် သတိထားလုပ်ပါ၊ CPU dummy က ပိုလုံခြုံတယ်။"
-      ],
-      "realLife": "Real life case — server နှေးတယ်လို့ ပြောလို့ `uptime` ကြည့်တော့ load average က 8.50, 6.20, 3.10 — core က 2 ခုတည်း။ Load တက်နေဆဲ (1 မိနစ်က အကြီးဆုံး)။ `top` ဖွင့်ကြည့်တော့ process တစ်ခုက CPU 100% စားနေပြီး wa (I/O wait) ကလည်း မြင့်နေတယ်။ ဒီလို နံပါတ်တွေ ဖတ်တတ်ရင် \"နှေးတယ်\" ဆိုတဲ့ ခံစားချက်ကနေ \"ဘယ်သူကြောင့်၊ ဘယ်လောက်ကြာပြီလဲ\" ဆိုတဲ့ အဖြေကို ရောက်သွားတယ်။ Exam case 1 က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "top",
-          "explain": "Live resource monitor ဖွင့်တယ်။ Expected output: အပေါ်မှာ load average + CPU% + memory၊ အောက်မှာ process စာရင်း %CPU အများဆုံးကနေ။ q နှိပ်ရင် ထွက်တယ်။ Common failure: ထွက်မရဘူးထင်ရင် q ကို နှိပ်ပါ (Ctrl+C လည်း ရတယ်)။ စာရင်း ရွေ့နေလို့ ဖတ်ရခက်ရင် Space နှိပ်ပြီး refresh လုပ်ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "top",
-              "label": "live process/resource monitor"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo apt update && sudo apt install htop -y",
-          "explain": "htop မရှိရင် lab server မှာ တင်တယ်။ Expected output: package list update ဖြစ်ပြီး htop install ပြီးတဲ့ စာကြောင်းတွေ။ Root အဖြစ် ဝင်ထားရင် sudo ဖြုတ်ပြီး `apt update && apt install htop -y` လို့ ရိုက်ပါ။ Common failure: `htop: command not found` ဆိုရင် ဒီ command နဲ့ တင်ပါ။ Internet/DNS မရရင် apt error ပြမယ် — အဲဒါဆိုရင် top ကိုပဲ သုံးပါ၊ လုံလောက်တယ်။",
-          "parts": [
-            {
-              "text": "sudo",
-              "label": "admin အခွင့်အရေးနဲ့ run ပါ (root ဆိုရင် မလို)"
-            },
-            {
-              "text": "apt update",
-              "label": "package စာရင်း အသစ်ယူပါ"
-            },
-            {
-              "text": "&&",
-              "label": "အရင် command အောင်မြင်မှ နောက်ဟာ run ပါ"
-            },
-            {
-              "text": "apt install htop -y",
-              "label": "htop ကို တင်ပါ၊ -y က yes လို့ ကြိုဖြေထားတာ"
-            }
-          ]
-        },
-        {
-          "cmd": "htop",
-          "explain": "htop ဖွင့်တယ် (install လုပ်ပြီးမှ ရမယ်)။ Expected output: အပေါ်မှာ CPU core တစ်ခုချင်း bar တွေ၊ memory bar၊ အောက်မှာ အရောင်နဲ့ process စာရင်း။ q ဒါမှမဟုတ် F10 နဲ့ ထွက်တယ်။ Common failure: command not found ဆိုရင် အပေါ်က apt command နဲ့ အရင်တင်ပါ၊ မရရင် top သုံးပါ။",
-          "parts": [
-            {
-              "text": "htop",
-              "label": "top ရဲ့ ပိုလှတဲ့ version"
-            }
-          ]
-        },
-        {
-          "cmd": "uptime",
-          "explain": "Server ဘယ်လောက်ကြာ run နေပြီလဲနဲ့ load average ပြတယ်။ Expected output: `09:00:01 up 12 days, 3:24, 1 user, load average: 0.50, 0.30, 0.20` လိုမျိုး။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် load ကို core အရေအတွက်နဲ့ မနှိုင်းဘဲ ဆုံးဖြတ်တာ အမှားအများဆုံးပဲ၊ `nproc` နဲ့ core အရင်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "uptime",
-              "label": "run နေတဲ့အချိန် + load average ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "free -h",
-          "explain": "RAM နဲ့ swap အခြေအနေ ပြတယ်။ Expected output: Mem နဲ့ Swap ကြောင်းနှစ်ကြောင်း၊ total/used/free/buff-cache/available column တွေ။ available ကို အဓိက ကြည့်ပါ။ Common failure: free နည်းတာကို ကြည့်ပြီး လန့်တာ — cache ကြောင့်ပဲ၊ available ကျန်သေးရင် အဆင်ပြေတယ်။",
-          "parts": [
-            {
-              "text": "free",
-              "label": "memory အခြေအနေ ပြပါ"
-            },
-            {
-              "text": "-h",
-              "label": "human-readable — MB/GB ပုံစံနဲ့ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Core 1 ခုရှိတဲ့ lab VPS မှာ load average က 4.00 ဖြစ်နေတယ်။ အဓိပ္ပာယ်က?",
-          "options": [
-            "ပုံမှန်ပဲ",
-            "Process ၄ ခုလောက်က core ၁ ခုကို လုနေတယ် — အရမ်းနှေးမယ်",
-            "RAM ပြည့်နေတယ်",
-            "Disk ပြည့်နေတယ်"
-          ],
-          "answer": 1,
-          "explain": "Load ကို core အရေအတွက်နဲ့ နှိုင်းဖတ်ရတယ်။ Core 1 ခုမှာ load 1.00 က အပြည့်၊ 4.00 က လွန်နေပြီ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "free -h မှာ free က နည်းနေပေမယ့် available က များနေတယ်။?",
-          "options": [
-            "RAM ကုန်တော့မယ်",
-            "ပုံမှန်ပဲ — Linux က အားတဲ့ RAM ကို cache သုံးထားတာ၊ available က သုံးလို့ရသေးတဲ့ ပမာဏ",
-            "Swap သုံးရမယ်",
-            "Restart လုပ်ရမယ်"
-          ],
-          "answer": 1,
-          "explain": "available က အမှန်ဆုံး နံပါတ်ပဲ။ Cache က လိုရင် ပြန်လွှတ်ပေးတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-signals-and-kill",
-      "title": "Module 4 — Signals: kill, SIGTERM and SIGKILL",
-      "theory": [
-        "Process တစ်ခုကို ရပ်တယ်ဆိုတာ kernel ကနေတစ်ဆင့် **signal** ပို့တာပဲ။ Signal ဆိုတာ process ကို ပို့တဲ့ တိုတိုတုတ်တုတ် သတင်းစကား — \"ရပ်တော့\"၊ \"ခဏရပ်\"၊ \"ပြန်စ\" စသဖြင့်။ `kill` command က နာမည်ကြောင့် သတ်တာလို့ ထင်ရပေမယ့် တကယ်က **signal ပို့တဲ့ command** ပဲ။ `kill PID` လို့ ရိုက်ရင် default အနေနဲ့ **SIGTERM** (signal 15) ပို့တယ်။",
-        "**SIGTERM (15) — ယဉ်ကျေးတဲ့ တောင်းဆိုမှု။** Process က ဒီ signal ကို **catch** လုပ်လို့ရတယ် — ဆိုလိုတာက program က \"ရပ်တော့မယ်ဆိုရင် အရင် connection တွေ ပိတ်မယ်၊ file တွေ save မယ်၊ log ရေးမယ်\" လို့ ကြိုစီစဉ်ထားလို့ရတယ်။ nginx/xray လို service တွေက SIGTERM ရရင် သန့်သန့်ရှင်းရှင်း ရပ်တယ်။ **အမြဲ အရင် SIGTERM နဲ့ စပါ။** Process က SIGTERM ကို လျစ်လျူရှုထားရင်တော့ မရပ်ဘဲ ဆက်ရှိနေမယ် — အဲဒါဆိုမှ နောက်အဆင့် စဉ်းစားရတယ်။",
-        "**SIGKILL (9) — အတင်းသတ်တာ၊ နောက်ဆုံးနည်းလမ်း။** `kill -9 PID` က process ကို catch လုပ်ခွင့် မပေးဘူး — kernel က ချက်ချင်း ဖယ်ရှားပစ်တယ်။ Cleanup လုပ်ချိန် မရလို့ file ပျက်နိုင်တယ်၊ data ဆုံးနိုင်တယ်၊ lock file ကျန်ခဲ့ပြီး နောက်တစ်ခါ စလို့မရတာ ဖြစ်နိုင်တယ်။ ဒါပေမယ့် process က SIGTERM ကို မတုံ့ပြန်ရင်၊ D state မှာ ပိတ်နေရင် (D state ကတော့ SIGKILL တောင် မရတတ်ဘူး) SIGKILL က လိုအပ်တယ်။ **စည်းကမ်း — kill အရင်၊ စောင့်ကြည့်၊ မရမှ kill -9။** တစ်ခါတည်း kill -9 ရိုက်တဲ့ အလေ့အကျင့် မလုပ်ပါနဲ့။",
-        "တခြား signal တွေ — **SIGINT (2)** က Ctrl+C နှိပ်ရင် terminal က ပို့တာ၊ program က catch လုပ်ပြီး သန့်သန့် ရပ်တတ်တယ်။ **SIGSTOP / SIGCONT** က process ကို ခဏရပ်ထား/ပြန်စတာ။ **SIGHUP (1)** က terminal ပိတ်သွားရင် ပို့တာ — ဒါကြောင့် SSH ကနေ run ထားတဲ့ program က SSH ပြတ်ရင် သေသွားတတ်တာ။ Service တွေက systemd အောက်မှာ run တာမို့ ဒီပြဿနာ မရှိဘူး။ Signal စာရင်း အကုန်ကြည့်ချင်ရင် `kill -l` ရိုက်ပါ။",
-        "**Background job တွေ** — command နောက်မှာ `&` ထည့်ရင် background မှာ run ပြီး terminal ကို တန်းပြန်ရတယ်။ `jobs` က ကိုယ့် shell ရဲ့ background job တွေ ပြတယ်၊ `fg %1` က job 1 ကို foreground ပြန်ခေါ်တယ်၊ **Ctrl+Z** က run နေတဲ့ process ကို ခဏရပ်ပြီး background ပို့တယ်၊ `bg` က ရပ်ထားတာကို background မှာ ဆက် run ခိုင်းတယ်။ သတိ — ဒါတွေက ကိုယ့် shell session အတွင်းမှာပဲ အသက်ဝင်တယ်၊ SSH ပြတ်ရင် job တွေလည်း သေတတ်တယ်။ Service အတွက်တော့ systemd ကို သုံးရတယ် (နောက်အပတ်တွေ)။"
-      ],
-      "realLife": "Real life case — admin က xray ကို update လုပ်ဖို့ `kill -9` နဲ့ တစ်ခါတည်း သတ်ပစ်တယ်။ User connection အကုန် ချက်ချင်း ပြတ်သွားပြီး log file က တစ်ဝက်တစ်ပျက် ရေးလက်စနဲ့ ပျက်သွားတယ်။ SIGTERM နဲ့ ရပ်ခဲ့ရင် xray က connection တွေ သန့်သန့် ပိတ်ပြီး log ကို flush လုပ်ခဲ့မှာ။ နောက်တစ်မျိုး — process တစ်ခုက SIGTERM ကို လျစ်လျူရှုပြီး မရပ်ဘူး၊ အဲဒါဆိုရင် kill -9 က တကယ်လိုအပ်တဲ့ အချိန်ပဲ။ နှစ်မျိုးလုံး သိထားမှ မှန်မှန် ရွေးနိုင်မယ်။",
-      "commands": [
-        {
-          "cmd": "sleep 100 &",
-          "explain": "100 စက္ကန့် အိပ်နေတဲ့ process ကို background မှာ စတယ်။ Expected output: `[1] 12345` လိုမျိုး — [1] က job နံပါတ်၊ 12345 က PID။ Terminal ကို တန်းပြန်ရတယ်။ Common failure: & မေ့ရင် terminal က 100 စက္ကန့် ပိတ်နေမယ် — Ctrl+C နဲ့ ရပ်ပါ။",
-          "parts": [
-            {
-              "text": "sleep 100",
-              "label": "100 စက္ကန့် အိပ်နေပါ (ဘာမှ မလုပ်ဘူး)"
-            },
-            {
-              "text": "&",
-              "label": "background မှာ run ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "jobs",
-          "explain": "ကိုယ့် shell ရဲ့ background job တွေ ပြတယ်။ Expected output: `[1]+ Running sleep 100 &` လိုမျိုး။ Common failure: ဘာမှ မထွက်ရင် background job မရှိဘူး — ဒါမှမဟုတ် တခြား terminal/session မှာ စခဲ့တာ ဖြစ်မယ်။",
-          "parts": [
-            {
-              "text": "jobs",
-              "label": "background job စာရင်း ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "kill 12345",
-          "explain": "PID 12345 ကို SIGTERM ပို့ပြီး ယဉ်ယဉ်ကျေးကျေး ရပ်ခိုင်းတယ် (12345 က ဥပမာ — ကိုယ့် sleep process ရဲ့ တကယ့် PID နဲ့ အစားထိုးပါ)။ Expected output: ဘာမှ မပြဘူး (Linux မှာ အောင်မြင်ရင် တိတ်နေတတ်တယ်)၊ `jobs` ပြန်ရိုက်ရင် job ပျောက်သွားမယ်။ Common failure: `kill: (12345) - No such process` ဆိုရင် PID မှားနေတာ ဒါမှမဟုတ် process က သေပြီးသား။ `Operation not permitted` ဆိုရင် တခြား user ရဲ့ process ကို sudo မပါဘဲ သတ်ဖို့ ကြိုးစားနေတာ။",
-          "parts": [
-            {
-              "text": "kill",
-              "label": "signal ပို့တဲ့ command"
-            },
-            {
-              "text": "12345",
-              "label": "ရပ်မယ့် process ရဲ့ PID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "kill -9 12345",
-          "explain": "PID 12345 ကို SIGKILL ပို့ပြီး အတင်းသတ်တယ် (ဥပမာ PID — တကယ့် PID နဲ့ အစားထိုးပါ)။ Expected output: ဘာမှ မပြဘူး၊ process က ချက်ချင်း ပျောက်သွားတယ်။ Common failure: ဒါက နောက်ဆုံးနည်းလမ်းပဲ — SIGTERM အရင် မစမ်းဘဲ ဒါကို မသုံးပါနဲ့။ D state process ဆိုရင် kill -9 တောင် မရဘဲ စောင့်ရတတ်တယ်။",
-          "parts": [
-            {
-              "text": "kill",
-              "label": "signal ပို့တဲ့ command"
-            },
-            {
-              "text": "-9",
-              "label": "SIGKILL — catch လုပ်လို့မရတဲ့ အတင်းသတ်ခြင်း"
-            },
-            {
-              "text": "12345",
-              "label": "သတ်မယ့် process ရဲ့ PID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "fg %1",
-          "explain": "Background job 1 ကို foreground ပြန်ခေါ်တယ်။ Expected output: job ရဲ့ command က ပြန်ပေါ်လာပြီး terminal ကို သူက ကိုင်ထားတယ်၊ Ctrl+C နဲ့ ရပ်လို့ရတယ်။ Common failure: `fg: %1: no such job` ဆိုရင် job နံပါတ် မှားနေတာ — `jobs` နဲ့ အရင်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "fg",
-              "label": "foreground ကို ပြန်ခေါ်ပါ"
-            },
-            {
-              "text": "%1",
-              "label": "job နံပါတ် 1"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "kill PID (option မပါ) က ဘာ signal ပို့လဲ?",
-          "options": [
-            "SIGKILL (9)",
-            "SIGTERM (15) — ယဉ်ကျေးတဲ့ ရပ်ခိုင်းမှု",
-            "SIGINT (2)",
-            "SIGHUP (1)"
-          ],
-          "answer": 1,
-          "explain": "Default က SIGTERM ပဲ။ Process က catch လုပ်ပြီး သန့်သန့် ရပ်နိုင်တယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "kill -9 ကို ဘာကြောင့် နောက်ဆုံးမှ သုံးရတာလဲ?",
-          "options": [
-            "နှေးလို့",
-            "Process က cleanup လုပ်ချိန် မရဘဲ kernel က ချက်ချင်း ဖယ်ပစ်လို့ data/file ပျက်နိုင်တယ်",
-            "Permission လိုလို့",
-            "PID ပြောင်းသွားလို့"
-          ],
-          "answer": 1,
-          "explain": "SIGKILL ကို catch လုပ်လို့မရဘူး။ SIGTERM အရင်၊ မရမှ SIGKILL။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Hunt a CPU-Eating Process",
-      "theory": [
-        "ဒီ module က လက်တွေ့ lab ပဲ — **lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ၊ production မှာ လုံးဝ မလုပ်ရ။** ရည်ရွယ်ချက်က CPU စားတဲ့ dummy process တစ်ခု ကိုယ်တိုင် စပြီး၊ top နဲ့ ရှာပြီး၊ kill နဲ့ ရပ်ပြဖို့ပဲ။ ဒါက exam case 1 (server slow, CPU 100%) ရဲ့ လက်တွေ့ လေ့ကျင့်ခန်းပဲ။",
-        "Dummy process အဖြစ် `yes > /dev/null &` ကို သုံးမယ် — `yes` က \"y\" ကို အဆုံးမရှိ ထုတ်နေတဲ့ program၊ output ကို /dev/null (အမှိုက်ပုံး) ထဲ ပစ်လိုက်တော့ CPU ကိုပဲ စားပြီး disk မပြည့်ဘူး။ **သတိ — lab VPS က RAM နည်းတယ်၊ CPU dummy က လုံခြုံပေမယ့် memory စားတဲ့ dummy ကို မလုပ်ပါနဲ့** (OOM killer က တခြား process တွေ သတ်ပစ်နိုင်တယ်)။ Dummy ကို စပြီးရင် မမေ့ဘဲ ပြန်ရပ်ပါ — မေ့သွားရင် lab server က ဆက်နှေးနေမယ်။",
-        "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname/pwd စစ်၊ ၂) `uptime` နဲ့ `nproc` နဲ့ baseline ကြည့် (load ဘယ်လောက်၊ core ဘယ်နှစ်ခု)၊ ၃) dummy စပြီး PID မှတ်၊ ၄) `top` နဲ့ ရှာ — yes က အပေါ်ဆုံးမှာ CPU ~100% နဲ့ ရှိနေရမယ်၊ ၅) `kill PID` နဲ့ ယဉ်ကျေးစွာ ရပ်၊ ၆) `ps`/`jobs` နဲ့ ပျောက်သွားပြီလား အတည်ပြု၊ load ပြန်ကျလာတာ စောင့်ကြည့်။ htop တင်ချင်ရင် Module 3 က apt command နဲ့ lab မှာပဲ တင်ပါ — မရရင် top နဲ့ ဆက်လုပ်ပါ။",
-        "Lab ပြီးရင် ရလဒ်ကို Week 1 က **linux-notes GitHub repo** ထဲ ရေးပြီး commit + push လုပ်ပါ — baseline load/core၊ dummy PID၊ top မှာ မြင်ရတဲ့ %CPU၊ kill လုပ်ပြီးနောက် load ပြောင်းလဲမှု၊ ဒီအပတ် cheat-sheet။ ကိုယ့်စကားနဲ့ ရေးထားတဲ့ မှတ်တမ်းက နောက်ပိုင်း production မှာ CPU 100% ဖြစ်ရင် အရင်ဆုံး ပြန်ကြည့်ရမယ့် စာမျက်နှာ ဖြစ်လာမယ်။"
-      ],
-      "realLife": "Real life case — ည ၂ နာရီ VPN user တွေ လိုင်းကျတယ်လို့ ပြောတယ်။ လေ့ကျင့်ထားတဲ့သူက SSH ဝင်၊ uptime ကြည့် (load 6.00၊ core 2 ခု — လွန်နေပြီ)၊ top ဖွင့်၊ တရားခံ process ကို မြင်၊ PID မှတ်၊ log စစ်၊ ပြီးမှ SIGTERM နဲ့ ရပ် — ၁၀ မိနစ်။ မလေ့ကျင့်ထားတဲ့သူက server restart လုပ်ပစ်တယ် — user အကုန် ပြတ်၊ အကြောင်းရင်းလည်း မသိရ၊ နောက်နေ့ ပြန်ဖြစ်တယ်။ ဒီ lab က ပထမလူ ဖြစ်အောင် လေ့ကျင့်တာပဲ။",
-      "commands": [
-        {
-          "cmd": "ssh root@203.0.113.10",
-          "explain": "အဆင့် ၁ — lab server ထဲ SSH ဝင်ပါ (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ)။ ဝင်ပြီးရင် hostname နဲ့ pwd အရင်စစ်ပါ — production မဟုတ်ဘူးဆိုတာ အတည်ပြုပါ။ Common failure: hostname က production server နာမည်ဖြစ်နေရင် တန်းထွက်ပါ၊ lab IP မှားနေတာ။",
-          "parts": [
-            {
-              "text": "ssh",
-              "label": "SSH နဲ့ ဝင်တဲ့ command"
-            },
-            {
-              "text": "root",
-              "label": "user"
-            },
-            {
-              "text": "@",
-              "label": "ခြားတဲ့ သင်္ကေတ"
-            },
-            {
-              "text": "203.0.113.10",
-              "label": "lab server IP (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "uptime && nproc",
-          "explain": "အဆင့် ၂ — baseline ကြည့်ပါ။ Expected output: load average နဲ့ core အရေအတွက် (ဥပမာ 1 ဒါမှမဟုတ် 2)။ ဒီနံပါတ်တွေကို မှတ်ထားပါ — dummy စပြီးရင် load တက်လာတာ နှိုင်းကြည့်ရမယ်။ Common failure: မရှိသလောက်ပဲ။",
-          "parts": [
-            {
-              "text": "uptime",
-              "label": "load average ပြပါ"
-            },
-            {
-              "text": "&&",
-              "label": "ပြီးရင် နောက် command run ပါ"
-            },
-            {
-              "text": "nproc",
-              "label": "CPU core အရေအတွက် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "yes > /dev/null &",
-          "explain": "အဆင့် ၃ — CPU စားတဲ့ dummy process ကို background မှာ စပါ။ Expected output: `[1] 12345` လိုမျိုး job နံပါတ်နဲ့ PID — PID ကို မှတ်ထားပါ။ **Lab မှာပဲ လုပ်ပါ၊ production မှာ လုံးဝ မလုပ်ရ။** Common failure: & မေ့ရင် terminal ပိတ်နေမယ် — Ctrl+C နဲ့ ရပ်ပြီး & ပါအောင် ပြန်ရိုက်ပါ။ > /dev/null မေ့ရင် screen မှာ y တွေ ပြည့်သွားမယ် — Ctrl+C နဲ့ ရပ်ပါ။",
-          "parts": [
-            {
-              "text": "yes",
-              "label": "y ကို အဆုံးမရှိ ထုတ်တဲ့ program"
-            },
-            {
-              "text": "> /dev/null",
-              "label": "output ကို အမှိုက်ပုံးထဲ ပစ်ပါ"
-            },
-            {
-              "text": "&",
-              "label": "background မှာ run ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "top",
-          "explain": "အဆင့် ၄ — top ဖွင့်ပြီး တရားခံကို ရှာပါ။ Expected output: yes process က အပေါ်ဆုံးမှာ %CPU ~100 နဲ့၊ load average တက်လာနေမယ်။ PID က ကိုယ်မှတ်ထားတဲ့ PID နဲ့ တူရမယ်။ q နဲ့ ထွက်ပါ။ Common failure: yes က အပေါ်မှာ မရှိရင် dummy က သေသွားတာ ဖြစ်နိုင်တယ် — jobs နဲ့ စစ်ပြီး ပြန်စပါ။",
-          "parts": [
-            {
-              "text": "top",
-              "label": "live monitor — CPU စားအများဆုံး အပေါ်မှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "kill %1",
-          "explain": "အဆင့် ၅ — dummy ကို SIGTERM နဲ့ ယဉ်ကျေးစွာ ရပ်ပါ (%1 က job နံပါတ် 1 — jobs နဲ့ အရင်စစ်ပါ၊ ဒါမှမဟုတ် kill PID လို့ တကယ့် PID နဲ့ ရိုက်ပါ)။ Expected output: `[1]+ Terminated yes > /dev/null` လိုမျိုး စာကြောင်း။ ပြီးရင် ps aux | grep yes နဲ့ ပျောက်သွားပြီလား၊ uptime နဲ့ load ပြန်ကျလာလား စစ်ပါ (load က မိနစ်အနည်းငယ် ကြာမှ ကျတယ်)။ Common failure: job နံပါတ် မှားရင် error ပြမယ် — jobs နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "kill",
-              "label": "SIGTERM ပို့ပါ"
-            },
-            {
-              "text": "%1",
-              "label": "job နံပါတ် 1 ကို ရပ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "CPU dummy lab ကို ဘယ်မှာ လုပ်ရမလဲ?",
-          "options": [
-            "Production VPN server",
-            "Lab server ($1 lab VPS) မှာပဲ — production မှာ လုံးဝ မလုပ်ရ",
-            "နှစ်ခုလုံး",
-            "ဘယ်မှာမှ မလုပ်ရ"
-          ],
-          "answer": 1,
-          "explain": "Production မှာ CPU စားတဲ့ process စရင် user အကုန် ထိခိုက်မယ်။ Lab မှာပဲ လေ့ကျင့်ပါ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Dummy ကို ရပ်ဖို့ ပထမဆုံး သုံးရမယ့် နည်းက?",
-          "options": [
-            "kill -9 PID",
-            "kill PID (SIGTERM) — မရမှ kill -9",
-            "Server restart",
-            "SSH ပိတ်လိုက်"
-          ],
-          "answer": 1,
-          "explain": "အမြဲ SIGTERM အရင်။ yes က SIGTERM နဲ့ တန်းရပ်တယ်။"
-        }
-      ]
+     "cmd": "ps -ejH",
+     "explain": "Process tree ပုံစံနဲ့ ပြတယ် — indent ဝင်နေတာက child တွေ။ Expected output: systemd အောက်မှာ sshd, nginx master အောက်မှာ worker တွေ အဆင့်ဆင့်။ Common failure: output အရမ်းရှည်ရင် Shift+PageUp နဲ့ ပြန်ကြည့်ပါ၊ ဒါမှမဟုတ် `ps -ejH | head -30` နဲ့ အစောပိုင်းပဲ ကြည့်ပါ။ pstree ဆိုတဲ့ tool ရှိရင် ပိုလှတယ် ဒါပေမယ့် install မလုပ်ထားတတ်လို့ ps ကို အရင် ကျွမ်းအောင်လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "process စာရင်း ပြတဲ့ command",
+       "text": "ps"
+      },
+      {
+       "label": "process အကုန် ပြပါ",
+       "text": "-e"
+      },
+      {
+       "label": "job format (PPID ပါပြီး)",
+       "text": "-j"
+      },
+      {
+       "label": "tree ပုံစံ indent နဲ့ ပြပါ",
+       "text": "-H"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-what-a-process-is",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Process အကုန်လုံးကို %CPU/%MEM ပါပြီး စာရင်းပြတဲ့ command",
-      "expected": "ps aux",
-      "hint": "ps + a u x"
+     "answer": 0,
+     "explain": "Program က disk ပေါ်က file၊ process က run နေတဲ့ အသက်ဝင်တဲ့ မိတ္တူဖြစ်ပြီး တစ်ခုကနေ အများကြီး ဖြစ်နိုင်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ master process က worker တွေကို ဖန်တီးထားတာက ပုံမှန် nginx ပုံစံပဲ။",
+      "File copy ကူးစရာ မလိုဘူး၊ program တစ်ခုတည်းကို အကြိမ်များများ run လို့ရတယ်။ Version အမျိုးမျိုး ထားတဲ့ case မှာတော့ file အများကြီး ရှိနိုင်တယ်။",
+      "ps က process တစ်ခုချင်းကို တစ်ကြောင်းစီ ပြတာဖြစ်ပြီး PID တွေ မတူတာကို ကြည့်ရင် သိနိုင်တယ်။ Snapshot ဖတ်တဲ့ case မှာ PID က အဓိက ခွဲခြားချက်ပဲ။",
+      "User အရေအတွက်က worker အရေအတွက်ကို တိုက်ရိုက် မဆုံးဖြတ်ဘူး။ Login session စစ်တဲ့ case မှာတော့ user စာရင်းကို ကြည့်ရတယ်။"
+     ],
+     "options": [
+      "Program တစ်ခုတည်းက process အများကြီး ဖြစ်နိုင်တယ် — master က worker တွေ ဖန်တီးထားတာ",
+      "nginx file ကို လေးခု copy ကူးထားလို့ process လေးခု ဖြစ်နေတာ",
+      "ps က တစ်ခုတည်းကို လေးခါ ထပ်ပြနေတာ ဖြစ်တယ်",
+      "User လေးယောက် ဝင်ထားလို့ nginx က လေးခု ဖြစ်နေတာ"
+     ],
+     "question": "Server ပေါ်မှာ /usr/sbin/nginx file တစ်ခုတည်း ရှိပေမယ့် ps မှာ nginx process လေးခု မြင်နေရတယ်။ ဒါက ဘယ်လို ဖြစ်နိုင်တာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Live resource monitor ဖွင့်တဲ့ command (အမြဲရှိတဲ့ tool)",
-      "expected": "top",
-      "hint": "htop မဟုတ်ဘူး — default ပါတဲ့ tool"
+     "answer": 1,
+     "explain": "PID 1 (systemd) က ပထမဆုံး process ဖြစ်ပြီး service အားလုံးက သူ့အောက်က စတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "PID 1 ကို kill လုပ်တာက စနစ်တစ်ခုလုံးကို ထိခိုက်စေလို့ မလုပ်ရတာ ဖြစ်တယ်။ ပုံမှန် process ရပ်တဲ့ case မှာတော့ kill က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ parent က systemd ဖြစ်တာက xray က service အဖြစ် run နေကြောင်း ပြတယ်။",
+      "Terminal က run ရင် parent က shell ဖြစ်မှာဖြစ်ပြီး SSH ပြတ်ရင် သေနိုင်တယ်။ Shell ကနေ စတဲ့ case မှာတော့ PPID က shell ရဲ့ PID ဖြစ်တယ်။",
+      "Kernel က PID 1 ကိုပဲ စပေးပြီး ကျန်တာကို systemd က စပေးတယ်။ Boot အစဉ်ကို လေ့လာတဲ့ case မှာတော့ kernel ရဲ့ အခန်းကို ကြည့်ရတယ်။"
+     ],
+     "options": [
+      "PID 1 က အရေးအကြီးဆုံး user process ဖြစ်လို့ kill လုပ်လို့ မရတာ",
+      "systemd က service တွေကို စပေးတဲ့ PID 1 ဖြစ်ပြီး xray က သူ့အောက်က service ဖြစ်တယ်",
+      "xray က terminal မှာ run ထားလို့ parent က systemd ဖြစ်နေတာ",
+      "xray က server စဖွင့်ချိန်မှာ kernel က တိုက်ရိုက် စပေးတာ ဖြစ်တယ်"
+     ],
+     "question": "ps -ejH မှာ process tree ရဲ့ အမြစ်မှာ PID 1 ဖြစ်တဲ့ systemd ကို မြင်ရတယ်။ xray ရဲ့ parent က systemd ဖြစ်နေတယ်။ ဒါက ဘာကို ဆိုလိုတာလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Load average ကို ကြည့်တဲ့ command",
-      "expected": "uptime",
-      "hint": "Server up နေတဲ့အချိန်ပါ ပြတယ်"
-    },
-    {
-      "id": "tp4",
-      "prompt": "nginx process ရဲ့ PID နဲ့ command အပြည့် ရှာတဲ့ command",
-      "expected": "pgrep -a nginx",
-      "hint": "pgrep -a + နာမည်"
-    },
-    {
-      "id": "tp5",
-      "prompt": "PID 1234 ကို ယဉ်ယဉ်ကျေးကျေး (SIGTERM) ရပ်ခိုင်းတဲ့ command",
-      "expected": "kill 1234",
-      "hint": "kill + PID၊ option မလို"
-    },
-    {
-      "id": "tp6",
-      "prompt": "PID 1234 ကို အတင်းသတ်တဲ့ (SIGKILL) command — နောက်ဆုံးနည်းလမ်း",
-      "expected": "kill -9 1234",
-      "hint": "kill -9 + PID"
-    },
-    {
-      "id": "tp7",
-      "prompt": "ကိုယ့် shell ရဲ့ background job တွေ ပြတဲ့ command",
-      "expected": "jobs",
-      "hint": "job ရဲ့ အများကိန်း"
+     "answer": 2,
+     "explain": "S (Sleeping) က စောင့်နေတဲ့ ပုံမှန် service အခြေအနေဖြစ်ပြီး R နဲ့ CPU 100% က ပြဿနာ လက္ခဏာပဲ။",
+     "id": "m1q3",
+     "optionExplains": [
+      "User များရင် CPU တက်နိုင်ပေမယ့် 100% ဆက်တိုက်က စစ်ရမယ့် အခြေအနေပဲ။ Traffic များတဲ့ အချိန် case မှာတော့ load ကို core နဲ့ နှိုင်းကြည့်ရတယ်။",
+      "R ကိုယ်တိုင်က ဆိုးတာ မဟုတ်ပေမယ့် ဆက်တိုက် R နဲ့ CPU 100% က ပုံမှန် မဟုတ်ဘူး။ ခဏတာ အလုပ်များတဲ့ case မှာတော့ R က ပုံမှန် ဖြစ်နိုင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ process ရှိတာနဲ့ ကောင်းကောင်း အလုပ်လုပ်တာ မတူဘူးဆိုတာ ပြနေတယ်။",
+      "S က Sleeping (စောင့်နေ) ဖြစ်ပြီး ရပ်နေတာ မဟုတ်ဘူး၊ connection လာရင် နိုးလာတယ်။ ရပ်ထားတဲ့ process case မှာတော့ T state ကို မြင်ရတယ်။"
+     ],
+     "options": [
+      "CPU 100% က user များလို့ ဖြစ်ပြီး server က ကောင်းကောင်း အလုပ်လုပ်နေတာ",
+      "R က Running မို့ အကောင်းဆုံး အခြေအနေ ဖြစ်ပြီး စိတ်ပူစရာ မရှိဘူး",
+      "Process ရှိနေပေမယ့် CPU ကို ဆက်တိုက် စားနေလို့ ပုံမှန် မဟုတ်ဘူး၊ စစ်ဆေးရမယ်",
+      "S က Stopped မို့ ပုံမှန်အချိန်မှာ xray က ရပ်နေတာ ဖြစ်တယ်"
+     ],
+     "question": "VPN user တွေ လိုင်းနှေးတယ်လို့ ပြောတယ်။ xray process က ရှိနေပြီး state က R၊ CPU 100% စားနေတယ်။ ပုံမှန်အချိန်မှာ state က S ဖြစ်နေကျ။ ဒါက ဘာကို ပြတာလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — VPN user တွေက \"လိုင်းကျတယ်\" လို့ ပြောတယ်။ Server ထဲဝင်ကြည့်တော့ xray process က ရှိနေတုန်းပဲ ဒါပေမယ့် state က S မဟုတ်ဘဲ R ဖြစ်ပြီး CPU 100% စားနေတယ်။ Process ရှိနေတာနဲ့ ကောင်းကောင်း အလုပ်လုပ်နေတာ မတူဘူး — state နဲ့ CPU% ကိုပါ ကြည့်ရတယ်။ နောက်တစ်မျိုး — nginx worker တွေ အများကြီး မြင်ပြီး \"virus ဝင်နေတာလား\" လို့ လန့်တတ်တယ်။ မဟုတ်ဘူး၊ master တစ်ခုက worker အများကြီး ဖန်တီးတာ ပုံမှန်ပဲ။ Parent က ဘယ်သူလဲ ကြည့်တတ်ရင် မလန့်တော့ဘူး။",
+   "theory": [
+    "**Program နဲ့ process က မတူဘူး။** Program ဆိုတာ disk ပေါ်မှာ သိမ်းထားတဲ့ file (ဥပမာ `/usr/sbin/nginx` ဆိုတဲ့ binary file) — အသက်မရှိဘူး၊ စာအုပ်တစ်အုပ်လိုပဲ။ အဲဒီ program ကို run လိုက်မှ memory ထဲမှာ အသက်ဝင်လာတဲ့ အရာကို **process** လို့ ခေါ်တယ်။ Program တစ်ခုတည်းက process အများကြီး ဖြစ်နိုင်တယ် — nginx master process တစ်ခုက worker process လေးခု ဖန်တီးထားတာမျိုး၊ ဒါမှမဟုတ် terminal နှစ်ခုမှာ `top` နှစ်ခု run ထားတာမျိုး။ မှတ်ထားပါ — **program = recipe စာအုပ်၊ process = တကယ် ချက်နေတဲ့ ဟင်းအိုး**။",
+    "Process တိုင်းမှာ **PID (Process ID)** ဆိုတဲ့ နံပါတ်တစ်ခု ရှိတယ် — kernel က ပေးတဲ့ မှတ်ပုံတင်နံပါတ်ပဲ။ Process တစ်ခုကို ရပ်ချင်ရင်၊ စစ်ချင်ရင် နာမည်နဲ့ မဟုတ်ဘဲ PID နဲ့ အတိအကျ ညွှန်းရတယ် (နာမည်တူတဲ့ process အများကြီး ရှိနိုင်လို့)။ PID 1 က အထူးပဲ — server စဖွင့်တဲ့အခါ kernel က ပထမဆုံး စတဲ့ process ဖြစ်ပြီး အခုခေတ်မှာ **systemd** ဖြစ်တယ်။ Service အကုန်လုံးက သူ့အောက်ကနေ စတယ်။",
+    "Process တိုင်းမှာ **parent** ရှိတယ် — သူ့ကို ဖန်တီးခဲ့တဲ့ process။ Parent ရဲ့ PID ကို **PPID** လို့ ခေါ်တယ်။ ဥပမာ ကိုယ်က shell ထဲမှာ `ls` ရိုက်ရင် shell က parent၊ `ls` က child ဖြစ်တယ်။ ဒီလို parent-child ဆက်နွယ်မှုတွေ စုလိုက်ရင် **process tree** ဖြစ်လာပြီး အမြစ်က PID 1 (systemd) ပဲ။ nginx ဆိုရင် systemd → nginx master → nginx worker ဆိုပြီး အဆင့်ဆင့် ဖြစ်တယ်။ Parent သေသွားရင် child ကို PID 1 က မွေးစားလိုက်တယ် (reparenting) — ဒါကြောင့် orphan process တွေ ဆက်ရှိနေတာ။",
+    "**Kernel scheduling အခြေခံ** — CPU core တစ်ခုက တစ်ချိန်မှာ process တစ်ခုတည်းကိုပဲ run လို့ရတယ်။ ဒါပေမယ့် server မှာ process ရာနဲ့ချီ ရှိတယ်။ Kernel ရဲ့ **scheduler** က process တွေကို အလှည့်ကျ မြန်မြန် လဲလှယ်ပေးတယ် (တစ်စက္ကန့်ကို အကြိမ်ရာချီ) — ဒါကြောင့် အကုန်လုံး တစ်ပြိုင်တည်း run နေသလို ထင်ရတာ။ Process တစ်ခုက CPU ကို ဆက်တိုက် စားနေရင် (infinite loop လိုမျိုး) တခြား process တွေ အလှည့်နည်းသွားပြီး server က နှေးသလို ခံစားရတယ်။ Week 5 exam case ရဲ့ အခြေခံက ဒါပဲ။",
+    "**Process state တွေ** — process တစ်ခုက အခြေအနေတစ်ခုခုမှာ အမြဲရှိတယ်။ **R (Running/Runnable)** = CPU မှာ run နေတယ် ဒါမှမဟုတ် အလှည့်စောင့်နေတယ်။ **S (Sleeping)** = တစ်ခုခု စောင့်နေတယ် (ဥပမာ xray က user connection စောင့်နေတာ — ဒါက ပုံမှန်ပဲ၊ CPU မစားဘူး)။ **D (Disk wait / uninterruptible sleep)** = disk I/O စောင့်နေတယ်၊ kill လုပ်လို့တောင် မရတတ်ဘူး။ **Z (Zombie)** = သေပြီးသား ဒါပေမယ့် parent က သူ့ရဲ့ exit status ကို လာမကောက်သေးလို့ စာရင်းမှာ ကျန်နေတာ — CPU/RAM မစားဘူး။ `ps aux` ရဲ့ STAT column မှာ ဒီအက္ခရာတွေကို မြင်ရမယ်။"
+   ],
+   "title": "Module 1 — What a Process Is: Program, PID, Parent"
+  },
+  {
+   "commands": [
     {
-      "id": "process-explained",
-      "label": "Program vs process၊ PID၊ parent/PPID ကို ကိုယ့်စကားနဲ့ ရှင်းပြတတ်ပြီ"
+     "cmd": "ps aux",
+     "explain": "Process အကုန်လုံးကို စာရင်းပြတယ်။ Expected output: USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND ခေါင်းစဉ်နဲ့ process အများကြီး။ systemd (PID 1)၊ sshd၊ nginx master/worker၊ xray တို့ကို ရှာကြည့်ပါ။ Common failure: `ps aux` အစား `ps` သက်သက်ရိုက်ရင် ကိုယ့် terminal process တွေပဲ မြင်ရမယ် — service တွေ မမြင်ရဘူး။",
+     "parts": [
+      {
+       "label": "process စာရင်း ပြတဲ့ command",
+       "text": "ps"
+      },
+      {
+       "label": "user အကုန်ရဲ့ process ပြပါ",
+       "text": "a"
+      },
+      {
+       "label": "user format — %CPU/%MEM ပါပြီး",
+       "text": "u"
+      },
+      {
+       "label": "terminal မရှိတဲ့ service တွေပါ ပြပါ",
+       "text": "x"
+      }
+     ]
     },
     {
-      "id": "states-known",
-      "label": "Process state R/S/D/Z ကွာခြားချက် သိပြီ"
+     "cmd": "ps aux | grep nginx",
+     "explain": "nginx process တွေကိုပဲ စစ်ထုတ်ကြည့်တယ်။ Expected output: nginx master + worker ကြောင်းတွေ၊ ပြီးတော့ `grep --color=auto nginx` ဆိုတဲ့ ကြောင်းတစ်ကြောင်း ပါနိုင်တယ် — အဲဒါက grep ကိုယ်တိုင်ပဲ၊ လန့်စရာမလိုဘူး။ Common failure: nginx မတင်ထားရင် grep ကြောင်းပဲ ထွက်လာမယ် — အဲဒါက nginx မရှိဘူး/run မနေဘူး ဆိုတဲ့ အဖြေပဲ။",
+     "parts": [
+      {
+       "label": "process အကုန် စာရင်းပြ",
+       "text": "ps aux"
+      },
+      {
+       "label": "pipe — output ကို နောက် command ထဲ ပို့",
+       "text": "|"
+      },
+      {
+       "label": "nginx ပါတဲ့ ကြောင်းတွေပဲ ရွေးပြ",
+       "text": "grep nginx"
+      }
+     ]
     },
     {
-      "id": "ps-aux-read",
-      "label": "ps aux ကို ဖတ်တတ်၊ nginx/xray process ရှာတတ်ပြီ (pgrep အပါအဝင်)"
+     "cmd": "pgrep -a xray",
+     "explain": "xray နာမည်နဲ့ process ကို ရှာပြီး PID + command အပြည့်ပြတယ်။ Expected output: `1234 /usr/local/bin/xray run -config ...` လိုမျိုး တစ်ကြောင်း။ ဘာမှ မထွက်ရင် xray run မနေဘူး။ Common failure: နာမည် အတိအကျ မဟုတ်ရင် မတွေ့ဘူး — `pgrep -a xra` လို အစပိုင်းနဲ့လည်း ရတယ်။",
+     "parts": [
+      {
+       "label": "နာမည်နဲ့ process ရှာတဲ့ command",
+       "text": "pgrep"
+      },
+      {
+       "label": "PID အပြင် command အပြည့် ပြပါ",
+       "text": "-a"
+      },
+      {
+       "label": "ရှာမယ့် process နာမည်",
+       "text": "xray"
+      }
+     ]
     },
     {
-      "id": "top-htop-used",
-      "label": "top သုံးတတ်၊ htop ကို lab မှာ တင်ကြည့်ပြီးပြီ (မရရင် top fallback သိပြီ)"
+     "cmd": "pidof nginx",
+     "explain": "nginx ရဲ့ PID နံပါတ်တွေပဲ ပြတယ်။ Expected output: `1234 1235 1236` လို နံပါတ်တွေ (master + worker)။ Common failure: ဘာမှ မထွက်ရင် nginx run မနေဘူး — error မဟုတ်ဘူး၊ အဖြေပဲ။",
+     "parts": [
+      {
+       "label": "နာမည်ကနေ PID ရှာတဲ့ command",
+       "text": "pidof"
+      },
+      {
+       "label": "ရှာမယ့် program နာမည်",
+       "text": "nginx"
+      }
+     ]
     },
     {
-      "id": "load-average-read",
-      "label": "Load average ကို core အရေအတွက်နဲ့ နှိုင်းဖတ်တတ်ပြီ (uptime + nproc)"
-    },
-    {
-      "id": "memory-read",
-      "label": "free -h မှာ available ကို ကြည့်တတ်၊ RSS vs VSZ ကွာခြားချက် သိပြီ"
-    },
-    {
-      "id": "lab-done",
-      "label": "Lab server မှာ CPU dummy စပြီး top နဲ့ ရှာ၊ kill နဲ့ ရပ်ပြီးပြီ (production မှာ မလုပ်ခဲ့)"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head",
+     "explain": "CPU စားအများဆုံးကနေ စီပြီး အပေါ်ဆုံး ၁၀ ကြောင်းပြတယ်။ Expected output: ခေါင်းစဉ်အောက်မှာ %CPU အများဆုံး process က ပထမ။ Server နှေးရင် ဒါ အရင်ရိုက်။ Common failure: `--sort=-%cpu` မှာ minus သင်္ကေတ မေ့ရင် အနည်းဆုံးကနေ စီသွားမယ်။",
+     "parts": [
+      {
+       "label": "ကိုယ်လိုတဲ့ column တွေပဲ ရွေးပြ",
+       "text": "ps -eo ..."
+      },
+      {
+       "label": "ပြမယ့် column တွေ",
+       "text": "pid,ppid,stat,%cpu,%mem,comm"
+      },
+      {
+       "label": "%CPU အများဆုံးကနေ စီပါ",
+       "text": "--sort=-%cpu"
+      },
+      {
+       "label": "အပေါ်ဆုံး ၁၀ ကြောင်းပဲ ယူပါ",
+       "text": "| head"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-listing-processes",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: Server အရမ်းနှေးနေတယ်၊ user တွေ လိုင်းကျတယ်လို့ ပြောတယ်။ စစ်ကြည့်တော့ CPU 100% ဖြစ်နေတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ၊ ဘယ် command တွေနဲ့ တရားခံ process ကို ရှာမလဲ၊ တွေ့ရင် ဘာလုပ်မလဲ (ချက်ချင်း kill -9 လုပ်သင့်လား)?",
-      "guide": "အရင် load average နဲ့ core အရေအတွက်ကို နှိုင်းစစ်တဲ့ command တွေ စဉ်းစားပါ။ ပြီးရင် live မှာ ဘယ်သူ CPU စားနေလဲ ကြည့်တဲ့ tool၊ process ရဲ့ PID/parent/state ကို အတည်ပြုပုံ စဉ်းစားပါ။ ရပ်ရမယ်ဆိုရင် SIGTERM နဲ့ SIGKILL ဘယ်ဟာ အရင်လဲ၊ service ဖြစ်နေရင် systemd က ပြန်စမှာလား စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "ps aux မှာ x က terminal မရှိတဲ့ service တွေကို ပြပေးပြီး မပါရင် nginx/xray ကို မမြင်ရဘူး။",
+     "id": "m2q1",
+     "optionExplains": [
+      "a က user အကုန်ကို ပြတာဖြစ်ပြီး x က terminal မရှိတာတွေကို ထည့်ပြတာ ဖြစ်တယ်။ ကိုယ့် process ပဲ ကြည့်ချင်တဲ့ case မှာတော့ ps ကို option မပါဘဲ သုံးလို့ရတယ်။",
+      "grep က xray စာသားပါတဲ့ ကြောင်းကို ပြမှာဖြစ်ပြီး စစ်ထုတ်ပစ်တာ မဟုတ်ဘူး။ စာသား စစ်ထုတ်တဲ့ case မှာတော့ grep -v က ပြောင်းပြန် လုပ်တယ်။",
+      "VPN က cache နဲ့ အလုပ်မလုပ်ဘူး၊ xray ရပ်ရင် user တွေ ပြတ်ကျမယ်။ Website cache case မှာတော့ server ကျလည်း page ပေါ်နေတတ်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ user တွေ သုံးရနေတာက xray run နေကြောင်း သက်သေဖြစ်ပြီး ပြဿနာက ps option ပဲ။"
+     ],
+     "options": [
+      "x မပါရင် ကိုယ့် user ရဲ့ process ပဲ ပြလို့ root ရဲ့ xray ကို မမြင်ရတာ၊ အချိန်ကုန် သက်သာပြီး အဆင့်လည်း နည်းတယ်",
+      "grep က xray ကို စစ်ထုတ်ပစ်လို့ မပေါ်တာ",
+      "xray က ခဏ ရပ်နေပြီး user တွေက cache နဲ့ သုံးနေတာ",
+      "x မပါရင် terminal မရှိတဲ့ service process တွေကို မပြလို့ xray ကို မမြင်ရတာ"
+     ],
+     "question": "ps aux | grep xray ရိုက်တော့ xray process ကို မတွေ့ဘူး၊ ဒါပေမယ့် user တွေက VPN သုံးလို့ရနေတယ်။ ps au လို့ x မပါဘဲ ရိုက်မိတာ သတိရတယ်။ ဘာဖြစ်သွားတာလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: ps aux မှာ Z state (zombie) process တွေ အများကြီး တွေ့တယ်။ CPU% က 0 ပဲ။ ဒါတွေက အန္တရာယ်ရှိလား၊ kill -9 လုပ်ရင် ပျောက်သွားမလား၊ တကယ် ဖြေရှင်းရမယ့်သူက ဘယ်သူလဲ?",
-      "guide": "Zombie ဆိုတာ သေပြီးသား process လား၊ အသက်ရှင်နေသေးလား စဉ်းစားပါ။ သူ့ကို စောင့်နေရမယ့်သူက parent လား စဉ်းစားပါ။ PPID ကို ကြည့်ပြီး parent က ဘယ်သူလဲ ရှာပုံ စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "VSZ က virtual ကြိုတောင်းထားတာဖြစ်ပြီး RAM ထဲ တကယ်ရှိတာက RSS ပဲ ကြည့်ရမယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "RSS သေးတာက memory နည်းနည်းပဲ သုံးနေတာဖြစ်ပြီး သေခါနီး လက္ခဏာ မဟုတ်ဘူး။ Process state စစ်တဲ့ case မှာတော့ STAT column ကို ကြည့်ရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ RSS 80 MB က RAM 1 GB ရဲ့ အနည်းငယ်ပဲ ဖြစ်လို့ ပုံမှန်ပဲ။",
+      "RSS က တကယ့် RAM အသုံးပြုမှုကို ပြတဲ့ အသုံးဝင်တဲ့ နံပါတ် ဖြစ်တယ်။ Memory ပြဿနာ ရှာတဲ့ case မှာ RSS က အဓိက ကြည့်ရမှာ ဖြစ်တယ်။",
+      "VSZ က RAM ကို တကယ် မစားလို့ ကျော်နေတာက ပြဿနာ မဟုတ်ဘူး။ RSS က RAM နီးပါး ပြည့်တဲ့ case မှာတော့ OOM ကို စိုးရိမ်ရတယ်။"
+     ],
+     "options": [
+      "ပူရမယ် — RSS က သေးနေတာက process က သေခါနီး ဖြစ်နေတာ",
+      "မပူရဘူး — VSZ က ကြိုတောင်းထားတဲ့ virtual ပမာဏဖြစ်ပြီး တကယ့်သုံးတာက RSS 80 MB ပဲ",
+      "မပူရဘူး — VSZ နဲ့ RSS နှစ်ခုလုံးက အတုအယောင် နံပါတ်တွေပဲ ဖြစ်တယ်",
+      "ပူရမယ် — VSZ 2 GB က RAM 1 GB ကို ကျော်နေလို့ OOM killer လာတော့မယ်၊ ဒီနည်းက တခြားနေရာတွေမှာ အလုပ်ဖြစ်နေကျ ဖြစ်တယ်"
+     ],
+     "question": "ps aux မှာ process တစ်ခုရဲ့ VSZ က 2 GB ပြနေလို့ လန့်သွားတယ်။ Server RAM က 1 GB ပဲ ရှိတယ်။ RSS က 80 MB ပဲ ရှိတယ်။ စိတ်ပူရမလား?"
     },
     {
-      "id": "exam3",
-      "case": "Case: မသိတဲ့ process တစ်ခုကို kill လုပ်လိုက်တယ်၊ ဒါပေမယ့် စက္ကန့်အနည်းငယ်အတွင်း PID အသစ်နဲ့ ပြန်ပေါ်လာတယ်။ ထပ်ခါထပ်ခါ kill လုပ်လည်း ပြန်ပြန်ပေါ်နေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို အပြီးတိုင် ရပ်မလဲ? (အရိပ်အမြွက် — parent က ဘယ်သူလဲ စစ်ကြည့်ပါ။)",
-      "guide": "Process ရဲ့ PPID ကို စစ်ပါ — parent က systemd (PID 1) ဖြစ်နေရင် service အဖြစ် စထားတာ ဖြစ်နိုင်တယ်။ Service ကို process kill နဲ့ ရပ်တာနဲ့ service ကို ရပ်တာ ဘာကွာလဲ စဉ်းစားပါ။ နောက်အပတ် systemd မှာ အသေးစိတ် လာမယ်။"
+     "answer": 2,
+     "explain": "ps | grep က grep ကိုယ်တိုင်ကိုပါ ပြတတ်လို့ pgrep -a က ပိုသန့်တယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "grep ရဲ့ parent က shell ဖြစ်ပြီး nginx က စထားတာ မဟုတ်ဘူး။ Parent စစ်တဲ့ case မှာတော့ PPID ကို ကြည့်ရတယ်။",
+      "COMMAND column ကို ဖတ်ရင် grep nginx လို့ ပြနေပြီး nginx worker မဟုတ်တာ သိနိုင်တယ်။ Worker ခွဲတဲ့ case မှာတော့ master/worker စာသားကို ကြည့်ရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ grep ကြောင်းက ကိုယ်ရိုက်တဲ့ command ကိုယ်တိုင်ပဲ ဖြစ်တယ်။",
+      "ps က လက်ရှိ snapshot ကိုပဲ ပြပြီး အဟောင်း မပြဘူး။ အချိန်ကြာ စောင့်ကြည့်တဲ့ case မှာတော့ top က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ဟုတ်တယ် — nginx က grep ကို child process အဖြစ် စထားတာ",
+      "ဟုတ်တယ် — grep ဆိုတဲ့ နာမည်နဲ့ nginx worker တစ်ခု ရှိနေတာ၊ အရင်ဆုံး ဒါကို စမ်းကြည့်တာ အကျိုးရှိမယ်",
+      "မဟုတ်ဘူး — grep ကိုယ်တိုင်ရဲ့ command မှာ nginx စာသားပါလို့ ကိုယ့်ကိုယ်ကို ပြန်တွေ့တာ",
+      "မဟုတ်ဘူး — ps က အဟောင်း snapshot ကို ထပ်ပြနေတာ"
+     ],
+     "question": "ps aux | grep nginx ရိုက်တော့ nginx process တွေအပြင် grep nginx ဆိုတဲ့ ကြောင်းပါ ပါနေတယ်။ ဒါက nginx process နောက်တစ်ခု ထပ်ရှိတာလား?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — server နှေးနေလို့ `ps aux` ရိုက်ကြည့်တော့ မသိတဲ့ process တစ်ခုက %CPU 99 နဲ့ TIME က နာရီများစွာ ဖြစ်နေတယ်။ နာမည်က ပုံမှန်လို ထင်ရပေမယ့် USER က root မဟုတ်ဘဲ www-data ဖြစ်နေပြီး START က ညသန်းခေါင်။ ဒါမျိုးက compromise ဖြစ်နိုင်တဲ့ လက္ခဏာ — ဒါပေမယ့် ဒီအပတ်မှာ အဲဒီအဆင့်ထိ မသွားသေးဘူး။ အရေးကြီးတာက — ps aux ကို ဖတ်တတ်ရင် \"ပုံမှန်မဟုတ်တာ\" ကို မြင်တတ်လာတယ်။ ကိုယ့် nginx/xray ပုံမှန်ပုံစံကို အရင် ရင်းနှီးအောင် လုပ်ထားပါ။",
+   "theory": [
+    "`ps` က process စာရင်းကို တစ်ချက်ကြည့်တဲ့ snapshot ပဲ — ရိုက်တဲ့အချိန်မှာ ရှိတဲ့ process တွေကို ပြတယ်။ အသုံးအများဆုံးက **`ps aux`** — a = user အကုန်ရဲ့ process၊ u = user-oriented format (CPU%, MEM%, စတဲ့အချိန် ပါတယ်)၊ x = terminal မရှိတဲ့ process တွေပါ (service တွေက terminal မရှိဘူး၊ ဒါ မပါရင် nginx/xray ကို မမြင်ရဘူး)။ Column တွေ — USER (ပိုင်ရှင်)၊ PID၊ %CPU၊ %MEM၊ VSZ၊ RSS၊ TTY၊ STAT (state)၊ START၊ TIME (CPU သုံးခဲ့တဲ့ စုစုပေါင်းအချိန်)၊ COMMAND။",
+    "**%CPU ကို သတိထားဖတ်ပါ** — `ps aux` မှာ %CPU က process စတဲ့အချိန်ကနေ အခုအထိ ပျမ်းမျှပဲ၊ အခုလက်ရှိ မဟုတ်ဘူး။ မနေ့က CPU စားခဲ့ပြီး အခု အိပ်နေတဲ့ process က %CPU မြင့်နေနိုင်တယ်။ လက်ရှိအခြေအနေကို ကြည့်ချင်ရင် `top` သုံးရတယ် (Module 3)။ TIME column ကတော့ အသုံးဝင်တယ် — CPU အချိန် မိနစ်များများ စားထားတဲ့ process က အလုပ်များခဲ့တဲ့ process ပဲ။",
+    "**Memory: VSZ vs RSS** — VSZ (virtual memory) က process က \"ငါ ဒီလောက် သုံးနိုင်တယ်\" လို့ ကြိုတောင်းထားတဲ့ ပမာဏ၊ တကယ်သုံးတာ မဟုတ်လို့ အရမ်းကြီးနေတတ်တယ်၊ လန့်စရာမလိုဘူး။ **RSS (Resident Set Size)** က RAM ထဲမှာ တကယ်ရှိနေတဲ့ ပမာဏ — ဒါကို ကြည့်ရမယ်။ `top` မှာတော့ VIRT နဲ့ RES လို့ ခေါ်တယ်၊ အဓိပ္ပာယ် အတူတူပဲ။ %MEM က RAM စုစုပေါင်းရဲ့ ရာခိုင်နှုန်း။ Lab VPS က RAM နည်းတယ် (512MB–1GB လောက်ပဲ ဖြစ်တတ်တယ်) — %MEM 20% ဆိုရင် တော်တော်များနေပြီ။",
+    "Process တစ်ခုတည်းကို ရှာဖို့ နည်းတွေ — `ps aux | grep nginx` က လူသုံးများပေမယ့် grep ကိုယ်တိုင်ရဲ့ process ကိုပါ ပြတတ်တယ် (grep nginx ဆိုတဲ့ စာသားပါလို့)။ ပိုသန့်တာက **`pgrep -a nginx`** — နာမည်နဲ့ ရှာပြီး PID + command ပြတယ်။ `pidof nginx` က PID နံပါတ်တွေပဲ ပြတယ်။ Script ထဲမှာ သုံးဖို့ဆိုရင် pgrep/pidof က ပိုကောင်းတယ်။",
+    "စာရင်းကို စီပြီး ကြည့်လို့လည်း ရတယ် — `ps -eo pid,ppid,stat,%cpu,%mem,comm --sort=-%cpu | head` ဆိုရင် CPU စားအများဆုံး အပေါ်ဆုံးမှာ။ Server နှေးတယ်ဆိုရင် ဒါက ပထမဆုံး ရိုက်ရမယ့် command တွေထဲက တစ်ခုပဲ။ မှတ်ထားပါ — **ဘယ်သူ စားနေလဲ မသိဘဲ ဘာမှ kill မလုပ်ရ**။ အရင်ကြည့်၊ ပြီးမှ ဆုံးဖြတ်။"
+   ],
+   "title": "Module 2 — Listing Processes: ps aux and Friends"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-05-study.pdf",
-      "title": "Week 5 Study PDF — Processes (complete theory)"
+     "cmd": "top",
+     "explain": "Live resource monitor ဖွင့်တယ်။ Expected output: အပေါ်မှာ load average + CPU% + memory၊ အောက်မှာ process စာရင်း %CPU အများဆုံးကနေ။ q နှိပ်ရင် ထွက်တယ်။ Common failure: ထွက်မရဘူးထင်ရင် q ကို နှိပ်ပါ (Ctrl+C လည်း ရတယ်)။ စာရင်း ရွေ့နေလို့ ဖတ်ရခက်ရင် Space နှိပ်ပြီး refresh လုပ်ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "live process/resource monitor",
+       "text": "top"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 5 Notes (also readable in the Notes tab)"
+     "cmd": "sudo apt update && sudo apt install htop -y",
+     "explain": "htop မရှိရင် lab server မှာ တင်တယ်။ Expected output: package list update ဖြစ်ပြီး htop install ပြီးတဲ့ စာကြောင်းတွေ။ Root အဖြစ် ဝင်ထားရင် sudo ဖြုတ်ပြီး `apt update && apt install htop -y` လို့ ရိုက်ပါ။ Common failure: `htop: command not found` ဆိုရင် ဒီ command နဲ့ တင်ပါ။ Internet/DNS မရရင် apt error ပြမယ် — အဲဒါဆိုရင် top ကိုပဲ သုံးပါ၊ လုံလောက်တယ်။",
+     "parts": [
+      {
+       "label": "admin အခွင့်အရေးနဲ့ run ပါ (root ဆိုရင် မလို)",
+       "text": "sudo"
+      },
+      {
+       "label": "package စာရင်း အသစ်ယူပါ",
+       "text": "apt update"
+      },
+      {
+       "label": "အရင် command အောင်မြင်မှ နောက်ဟာ run ပါ",
+       "text": "&&"
+      },
+      {
+       "label": "htop ကို တင်ပါ၊ -y က yes လို့ ကြိုဖြေထားတာ",
+       "text": "apt install htop -y"
+      }
+     ]
+    },
+    {
+     "cmd": "htop",
+     "explain": "htop ဖွင့်တယ် (install လုပ်ပြီးမှ ရမယ်)။ Expected output: အပေါ်မှာ CPU core တစ်ခုချင်း bar တွေ၊ memory bar၊ အောက်မှာ အရောင်နဲ့ process စာရင်း။ q ဒါမှမဟုတ် F10 နဲ့ ထွက်တယ်။ Common failure: command not found ဆိုရင် အပေါ်က apt command နဲ့ အရင်တင်ပါ၊ မရရင် top သုံးပါ။",
+     "parts": [
+      {
+       "label": "top ရဲ့ ပိုလှတဲ့ version",
+       "text": "htop"
+      }
+     ]
+    },
+    {
+     "cmd": "uptime",
+     "explain": "Server ဘယ်လောက်ကြာ run နေပြီလဲနဲ့ load average ပြတယ်။ Expected output: `09:00:01 up 12 days, 3:24, 1 user, load average: 0.50, 0.30, 0.20` လိုမျိုး။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် load ကို core အရေအတွက်နဲ့ မနှိုင်းဘဲ ဆုံးဖြတ်တာ အမှားအများဆုံးပဲ၊ `nproc` နဲ့ core အရင်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "run နေတဲ့အချိန် + load average ပြပါ",
+       "text": "uptime"
+      }
+     ]
+    },
+    {
+     "cmd": "free -h",
+     "explain": "RAM နဲ့ swap အခြေအနေ ပြတယ်။ Expected output: Mem နဲ့ Swap ကြောင်းနှစ်ကြောင်း၊ total/used/free/buff-cache/available column တွေ။ available ကို အဓိက ကြည့်ပါ။ Common failure: free နည်းတာကို ကြည့်ပြီး လန့်တာ — cache ကြောင့်ပဲ၊ available ကျန်သေးရင် အဆင်ပြေတယ်။",
+     "parts": [
+      {
+       "label": "memory အခြေအနေ ပြပါ",
+       "text": "free"
+      },
+      {
+       "label": "human-readable — MB/GB ပုံစံနဲ့ ပြပါ",
+       "text": "-h"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-watching-resources",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Load ကို core အရေအတွက်နဲ့ နှိုင်းဖတ်ရပြီး 1 မိနစ်နံပါတ် အကြီးဆုံးဆိုရင် ပြဿနာ တက်နေဆဲပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Core 4 ခုရှိရင် load 4.00 က ပုံမှန်ဖြစ်ပေမယ့် core 1 ခုမှာတော့ လွန်နေတယ်။ Core များတဲ့ server case မှာတော့ ဒီနံပါတ်က အဆင်ပြေတယ်။",
+      "1 မိနစ်နံပါတ်က အကြီးဆုံးဖြစ်နေလို့ load က တက်နေတာ၊ ကျတာ မဟုတ်ဘူး။ 1 မိနစ်က အသေးဆုံး ဖြစ်တဲ့ case မှာတော့ ပြန်ကောင်းလာနေတာ ဖြစ်တယ်။",
+      "Load average က process အရေအတွက်ဖြစ်ပြီး CPU% မဟုတ်ဘူး။ CPU% ကြည့်ချင်တဲ့ case မှာတော့ top ကို သုံးရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ core 1 ခုမှာ load 4.00 က လွန်နေပြီး 1 မိနစ်က အကြီးဆုံးမို့ ပိုဆိုးလာနေတာ။"
+     ],
+     "options": [
+      "Load 4.00 က core 1 ခုအတွက် ပုံမှန်ဖြစ်ပြီး စိတ်ပူစရာ မရှိဘူး၊ ဒါက ပုံမှန် လုပ်နေကျ နည်းလမ်းတစ်ခုပဲ ဖြစ်တယ်",
+      "Load က ကျသွားနေပြီမို့ ပြဿနာ ပြီးသွားပြီ",
+      "နံပါတ်သုံးခုက CPU% ဖြစ်ပြီး 4% ပဲ သုံးနေလို့ အားနေတယ်",
+      "Process ၄ ခုက core ၁ ခုကို လုနေပြီး load က တက်နေဆဲမို့ server အရမ်းနှေးမယ်"
+     ],
+     "question": "Lab VPS က core 1 ခုပဲ ရှိတယ်။ uptime မှာ load average က 4.00, 2.50, 1.20 ပြနေတယ်။ အဓိပ္ပာယ်က ဘာလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Linux က အားတဲ့ RAM ကို cache အဖြစ် သုံးထားပြီး available ကပဲ တကယ် သုံးလို့ရတဲ့ ပမာဏကို ပြတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ available 600 MB ရှိသေးလို့ memory ဖိအား မရှိသေးဘူး။",
+      "available က kernel က တွက်ပေးတဲ့ တကယ့် ခန့်မှန်းချက်ဖြစ်ပြီး အတု မဟုတ်ဘူး။ Memory စီစဉ်တဲ့ case မှာ available က အဓိက နံပါတ်ပဲ။",
+      "Swap က disk ပေါ်မှာမို့ အရမ်းနှေးပြီး RAM အစားထိုး မဖြစ်နိုင်ဘူး။ Memory ကုန်ခါနီး case မှာတော့ swap က အသက်ကယ်နိုင်ပေမယ့် နှေးတယ်။",
+      "free နည်းတာက cache ကြောင့် ဖြစ်တတ်ပြီး OOM က available ကုန်မှပဲ လာတယ်။ available ပါ နည်းတဲ့ case မှာတော့ OOM ကို စိုးရိမ်ရတယ်။"
+     ],
+     "options": [
+      "မကုန်သေးဘူး — buff/cache က လိုရင် ပြန်ပေးလို့ရပြီး available က တကယ် သုံးလို့ရတဲ့ ပမာဏပဲ",
+      "ကုန်တော့မယ် — available က အတုအယောင် နံပါတ်ဖြစ်ပြီး free ကပဲ အစစ်ဖြစ်တယ်၊ အခြေအနေကို ကြည့်ပြီး ဆုံးဖြတ်တာ ပိုကောင်းမယ်",
+      "မကုန်သေးဘူး — swap ရှိရင် RAM က အရေးမကြီးတော့ဘူး",
+      "ကုန်တော့မယ် — free 50 MB ပဲ ကျန်ရင် OOM killer က process တွေ သတ်တော့မယ်"
+     ],
+     "question": "free -h မှာ free က 50 MB ပဲ ကျန်ပြီး available က 600 MB ပြနေတယ်။ RAM 1 GB server မှာ memory ကုန်တော့မှာလား?"
+    }
+   ],
+   "realLife": "Real life case — server နှေးတယ်လို့ ပြောလို့ `uptime` ကြည့်တော့ load average က 8.50, 6.20, 3.10 — core က 2 ခုတည်း။ Load တက်နေဆဲ (1 မိနစ်က အကြီးဆုံး)။ `top` ဖွင့်ကြည့်တော့ process တစ်ခုက CPU 100% စားနေပြီး wa (I/O wait) ကလည်း မြင့်နေတယ်။ ဒီလို နံပါတ်တွေ ဖတ်တတ်ရင် \"နှေးတယ်\" ဆိုတဲ့ ခံစားချက်ကနေ \"ဘယ်သူကြောင့်၊ ဘယ်လောက်ကြာပြီလဲ\" ဆိုတဲ့ အဖြေကို ရောက်သွားတယ်။ Exam case 1 က ဒါပဲ။",
+   "theory": [
+    "`ps` က snapshot၊ **`top`** က live video ပဲ — စက္ကန့်အနည်းငယ်တိုင်း refresh လုပ်ပြီး CPU/RAM ဘယ်သူ စားနေလဲ အခုလက်ရှိ ပြတယ်။ အပေါ်ပိုင်းမှာ uptime၊ load average၊ task အရေအတွက်၊ CPU% ခွဲခြမ်းမှု (us=user, sy=system/kernel, id=idle အားနေတာ၊ wa=I/O wait)၊ memory နဲ့ swap အခြေအနေ ပြတယ်။ အောက်မှာ process စာရင်းကို %CPU အများဆုံးကနေ စီပြတယ်။ `top` ထဲမှာ **q** နှိပ်ရင် ထွက်တယ်၊ **M** နှိပ်ရင် memory အများဆုံးကနေ စီတယ်၊ **P** က CPU အများဆုံးကနေ ပြန်စီတယ်၊ **1** နှိပ်ရင် CPU core တစ်ခုချင်း ပြတယ်။",
+    "**htop** က top ရဲ့ ပိုလှပြီး လွယ်တဲ့ version — အရောင်ပါတယ်၊ mouse သုံးလို့ရတယ်၊ F9 နဲ့ kill လုပ်လို့ရတယ်။ ဒါပေမယ့် **htop က default install မလုပ်ထားတတ်ဘူး**။ Lab server မှာ မရှိရင် `sudo apt update && sudo apt install htop -y` နဲ့ တင်ပါ (root အဖြစ် ဝင်ထားရင် sudo မလိုဘူး — `apt update && apt install htop -y`)။ Internet မရရင် ဒါမှမဟုတ် တင်လို့မရရင် စိတ်မပူပါနဲ့ — **top က အမြဲရှိတယ်**၊ ဒီအပတ်အတွက် top ကျွမ်းရင် လုံလောက်တယ်။ Production server မှာ htop တင်တာက အန္တရာယ်မရှိပေမယ့် မလိုအပ်ဘဲ package မတင်တာ အလေ့အကျင့်ကောင်းပဲ။",
+    "**Load average ဖတ်နည်း** — `uptime` မှာ `load average: 0.50, 1.20, 2.00` လို နံပါတ်သုံးခု ပါတယ် — ပြီးခဲ့တဲ့ 1 မိနစ်၊ 5 မိနစ်၊ 15 မိနစ် ပျမ်းမျှ။ Load ဆိုတာ CPU စောင့်နေတဲ့ + run နေတဲ့ process အရေအတွက် ပျမ်းမျှပဲ။ **အရေးကြီးတာ — CPU core အရေအတွက်နဲ့ နှိုင်းဖတ်ရတယ်။** Core 1 ခုရှိတဲ့ lab VPS မှာ load 1.00 ဆိုရင် CPU အပြည့် အလုပ်လုပ်နေတာ၊ load 4.00 ဆိုရင် process ၄ ခုက core ၁ ခုကို လုနေတာ — အရမ်းနှေးမယ်။ Core 4 ခုရှိတဲ့ server မှာ load 4.00 က ပုံမှန်ပဲ။ ကိုယ့် core အရေအတွက်ကို `nproc` နဲ့ စစ်ပါ။ Load က တက်နေလား ကျသွားလားဆိုတာ နံပါတ်သုံးခုရဲ့ အစဉ်ကို ကြည့်ပါ — 1 မိနစ်က အကြီးဆုံးဆိုရင် ပြဿနာ တက်နေဆဲ၊ အသေးဆုံးဆိုရင် ပြန်ကောင်းလာနေပြီ။",
+    "**Memory ကြည့်နည်း** — `free -h` မှာ Mem ကြောင်းကို ကြည့်ပါ။ used = တကယ်သုံးနေတာ၊ free = လုံးဝအားနေတာ၊ **buff/cache** = disk cache အတွက် သုံးထားတာ ဒါပေမယ့် လိုရင် ပြန်လွှတ်ပေးတယ် — ဒါကြောင့် **available** column က အမှန်ဆုံး \"သုံးလို့ရသေးတဲ့ RAM\" ပဲ။ \"free နည်းနေတယ်\" ဆိုပြီး လန့်တတ်ကြတယ် — Linux က အားနေတဲ့ RAM ကို cache အဖြစ် သုံးတာ ပုံမှန်ပဲ၊ available ကို ကြည့်ပါ။ Swap က disk ပေါ်က အရေးပေါ် memory — swap အများကြီး သုံးနေရရင် RAM မလောက်တော့ဘူး၊ server အရမ်းနှေးမယ်။",
+    "**OOM killer** — RAM လုံးဝကုန်သွားရင် kernel က server တစ်ခုလုံး မသေအောင် process တစ်ခုကို ရွေးပြီး အတင်းသတ်ပစ်တယ် (Out Of Memory killer)။ များသောအားဖြင့် RAM အများဆုံး စားတဲ့ process ကို သတ်တယ် — xray/nginx ဖြစ်သွားတတ်တယ်။ \"မနေ့ညက xray ပျောက်သွားတယ်၊ ဘယ်သူမှ မရပ်ဘူး\" ဆိုရင် OOM killer ဖြစ်နိုင်တယ်။ Lab VPS က RAM နည်းလို့ ဒါက တကယ်ဖြစ်တတ်တဲ့ ပြဿနာ — memory စားတဲ့ dummy process ကို lab မှာတောင် သတိထားလုပ်ပါ၊ CPU dummy က ပိုလုံခြုံတယ်။"
+   ],
+   "title": "Module 3 — Watching Resources: top, htop and Load Average"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sleep 100 &",
+     "explain": "100 စက္ကန့် အိပ်နေတဲ့ process ကို background မှာ စတယ်။ Expected output: `[1] 12345` လိုမျိုး — [1] က job နံပါတ်၊ 12345 က PID။ Terminal ကို တန်းပြန်ရတယ်။ Common failure: & မေ့ရင် terminal က 100 စက္ကန့် ပိတ်နေမယ် — Ctrl+C နဲ့ ရပ်ပါ။",
+     "parts": [
+      {
+       "label": "100 စက္ကန့် အိပ်နေပါ (ဘာမှ မလုပ်ဘူး)",
+       "text": "sleep 100"
+      },
+      {
+       "label": "background မှာ run ပါ",
+       "text": "&"
+      }
+     ]
+    },
+    {
+     "cmd": "jobs",
+     "explain": "ကိုယ့် shell ရဲ့ background job တွေ ပြတယ်။ Expected output: `[1]+ Running sleep 100 &` လိုမျိုး။ Common failure: ဘာမှ မထွက်ရင် background job မရှိဘူး — ဒါမှမဟုတ် တခြား terminal/session မှာ စခဲ့တာ ဖြစ်မယ်။",
+     "parts": [
+      {
+       "label": "background job စာရင်း ပြပါ",
+       "text": "jobs"
+      }
+     ]
+    },
+    {
+     "cmd": "kill 12345",
+     "explain": "PID 12345 ကို SIGTERM ပို့ပြီး ယဉ်ယဉ်ကျေးကျေး ရပ်ခိုင်းတယ် (12345 က ဥပမာ — ကိုယ့် sleep process ရဲ့ တကယ့် PID နဲ့ အစားထိုးပါ)။ Expected output: ဘာမှ မပြဘူး (Linux မှာ အောင်မြင်ရင် တိတ်နေတတ်တယ်)၊ `jobs` ပြန်ရိုက်ရင် job ပျောက်သွားမယ်။ Common failure: `kill: (12345) - No such process` ဆိုရင် PID မှားနေတာ ဒါမှမဟုတ် process က သေပြီးသား။ `Operation not permitted` ဆိုရင် တခြား user ရဲ့ process ကို sudo မပါဘဲ သတ်ဖို့ ကြိုးစားနေတာ။",
+     "parts": [
+      {
+       "label": "signal ပို့တဲ့ command",
+       "text": "kill"
+      },
+      {
+       "label": "ရပ်မယ့် process ရဲ့ PID (ဥပမာ)",
+       "text": "12345"
+      }
+     ]
+    },
+    {
+     "cmd": "kill -9 12345",
+     "explain": "PID 12345 ကို SIGKILL ပို့ပြီး အတင်းသတ်တယ် (ဥပမာ PID — တကယ့် PID နဲ့ အစားထိုးပါ)။ Expected output: ဘာမှ မပြဘူး၊ process က ချက်ချင်း ပျောက်သွားတယ်။ Common failure: ဒါက နောက်ဆုံးနည်းလမ်းပဲ — SIGTERM အရင် မစမ်းဘဲ ဒါကို မသုံးပါနဲ့။ D state process ဆိုရင် kill -9 တောင် မရဘဲ စောင့်ရတတ်တယ်။",
+     "parts": [
+      {
+       "label": "signal ပို့တဲ့ command",
+       "text": "kill"
+      },
+      {
+       "label": "SIGKILL — catch လုပ်လို့မရတဲ့ အတင်းသတ်ခြင်း",
+       "text": "-9"
+      },
+      {
+       "label": "သတ်မယ့် process ရဲ့ PID (ဥပမာ)",
+       "text": "12345"
+      }
+     ]
+    },
+    {
+     "cmd": "fg %1",
+     "explain": "Background job 1 ကို foreground ပြန်ခေါ်တယ်။ Expected output: job ရဲ့ command က ပြန်ပေါ်လာပြီး terminal ကို သူက ကိုင်ထားတယ်၊ Ctrl+C နဲ့ ရပ်လို့ရတယ်။ Common failure: `fg: %1: no such job` ဆိုရင် job နံပါတ် မှားနေတာ — `jobs` နဲ့ အရင်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "foreground ကို ပြန်ခေါ်ပါ",
+       "text": "fg"
+      },
+      {
+       "label": "job နံပါတ် 1",
+       "text": "%1"
+      }
+     ]
+    }
+   ],
+   "id": "m4-signals-and-kill",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "kill ရဲ့ default က SIGTERM (15) ဖြစ်ပြီး process က cleanup လုပ်ပြီး ရပ်နိုင်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Terminal ပိတ်တဲ့ signal က SIGHUP ဖြစ်ပြီး service တွေက systemd အောက်မှာ ရှိလို့ မထိဘူး။ SSH ကနေ run ထားတဲ့ program case မှာတော့ SIGHUP က ပြဿနာ ဖြစ်တယ်။",
+      "SIGKILL က kill -9 မှ ပို့တာဖြစ်ပြီး default မဟုတ်ဘူး။ Process က SIGTERM ကို မတုံ့ပြန်တဲ့ case မှာတော့ kill -9 က လိုအပ်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ user connection တွေကို သန့်သန့် ပိတ်ဖို့ SIGTERM က မှန်တဲ့ ရွေးချယ်မှုပဲ။",
+      "Pause လုပ်တာက SIGSTOP ဖြစ်ပြီး kill default မဟုတ်ဘူး။ Process ကို ခဏ ရပ်ထားချင်တဲ့ case မှာ SIGSTOP က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Terminal ပိတ်သွားတဲ့ signal ပို့ပြီး xray က ဆက် run နေမယ်",
+      "SIGKILL ပို့ပြီး connection အကုန် ချက်ချင်း ပြတ်ကျမယ်",
+      "SIGTERM ပို့ပြီး xray က connection တွေ သန့်သန့် ပိတ်ကာ log flush လုပ်ပြီး ရပ်မယ်",
+      "Process က ခဏ ရပ်ပြီး (pause) ပြန်စလို့ရတဲ့ အခြေအနေ ဖြစ်သွားမယ်၊ ဒီအချက်ကိုလည်း ထည့်စဉ်းစားဖို့ လိုတယ်"
+     ],
+     "question": "xray ကို update လုပ်ဖို့ ရပ်ချင်တယ်။ User connection ၁၀၀ ခန့် ချိတ်ထားတယ်။ kill <PID> လို့ option မပါဘဲ ရိုက်ရင် ဘာဖြစ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "SIGTERM ကို မတုံ့ပြန်ရင် SIGKILL က နောက်ဆုံးနည်းလမ်းဖြစ်ပြီး အရင် စောင့်ကြည့်ပြီးမှ သုံးရတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "SIGTERM ကို လျစ်လျူရှုထားတဲ့ process က ထပ်ပို့လည်း မရပ်ဘူး။ Signal ရောက်မရောက် စစ်တဲ့ case မှာတော့ တစ်ခါ ထပ်စမ်းတာ အဓိပ္ပာယ် ရှိတယ်။",
+      "Reboot က service အားလုံးကို ထိခိုက်ပြီး user အကုန် ပြတ်ကျမယ်။ စနစ်တစ်ခုလုံး ပျက်နေတဲ့ case မှာတော့ reboot က နောက်ဆုံးနည်း ဖြစ်နိုင်တယ်။",
+      "CPU စားနေတဲ့ process က အလိုလို ရပ်ဖို့ မသေချာဘဲ server ကို ဆက်နှေးစေမယ်။ ခဏတာ အလုပ်များတဲ့ process case မှာတော့ စောင့်ကြည့်တာက အဆင်ပြေတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ SIGTERM ကို စောင့်ပြီးပြီမို့ kill -9 က တရားဝင် နောက်အဆင့် ဖြစ်တယ်။"
+     ],
+     "options": [
+      "kill ကို ထပ်ခါထပ်ခါ ရိုက်နေရင် နောက်ဆုံး ရပ်သွားမယ်",
+      "Server ကို reboot လုပ်လိုက်ရင် process က ပျောက်သွားမယ်",
+      "Process ကို ဒီအတိုင်း ထားလိုက်ရင် သူ့အလိုလို ရပ်သွားမယ်၊ ဒါက အခြေအနေပေါ် မူတည်ပြီး စဉ်းစားရမယ့် အချက်ပဲ",
+      "kill -9 နဲ့ SIGKILL ပို့ပြီး အတင်း ရပ်ခိုင်းရမယ်၊ cleanup မရတာကို လက်ခံပြီး"
+     ],
+     "question": "Process တစ်ခုကို kill လုပ်ပြီး ၁၀ စက္ကန့် စောင့်ကြည့်တော့ ဆက် run နေတုန်းပဲ၊ CPU လည်း စားနေတုန်းပဲ။ နောက်အဆင့်က ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — admin က xray ကို update လုပ်ဖို့ `kill -9` နဲ့ တစ်ခါတည်း သတ်ပစ်တယ်။ User connection အကုန် ချက်ချင်း ပြတ်သွားပြီး log file က တစ်ဝက်တစ်ပျက် ရေးလက်စနဲ့ ပျက်သွားတယ်။ SIGTERM နဲ့ ရပ်ခဲ့ရင် xray က connection တွေ သန့်သန့် ပိတ်ပြီး log ကို flush လုပ်ခဲ့မှာ။ နောက်တစ်မျိုး — process တစ်ခုက SIGTERM ကို လျစ်လျူရှုပြီး မရပ်ဘူး၊ အဲဒါဆိုရင် kill -9 က တကယ်လိုအပ်တဲ့ အချိန်ပဲ။ နှစ်မျိုးလုံး သိထားမှ မှန်မှန် ရွေးနိုင်မယ်။",
+   "theory": [
+    "Process တစ်ခုကို ရပ်တယ်ဆိုတာ kernel ကနေတစ်ဆင့် **signal** ပို့တာပဲ။ Signal ဆိုတာ process ကို ပို့တဲ့ တိုတိုတုတ်တုတ် သတင်းစကား — \"ရပ်တော့\"၊ \"ခဏရပ်\"၊ \"ပြန်စ\" စသဖြင့်။ `kill` command က နာမည်ကြောင့် သတ်တာလို့ ထင်ရပေမယ့် တကယ်က **signal ပို့တဲ့ command** ပဲ။ `kill PID` လို့ ရိုက်ရင် default အနေနဲ့ **SIGTERM** (signal 15) ပို့တယ်။",
+    "**SIGTERM (15) — ယဉ်ကျေးတဲ့ တောင်းဆိုမှု။** Process က ဒီ signal ကို **catch** လုပ်လို့ရတယ် — ဆိုလိုတာက program က \"ရပ်တော့မယ်ဆိုရင် အရင် connection တွေ ပိတ်မယ်၊ file တွေ save မယ်၊ log ရေးမယ်\" လို့ ကြိုစီစဉ်ထားလို့ရတယ်။ nginx/xray လို service တွေက SIGTERM ရရင် သန့်သန့်ရှင်းရှင်း ရပ်တယ်။ **အမြဲ အရင် SIGTERM နဲ့ စပါ။** Process က SIGTERM ကို လျစ်လျူရှုထားရင်တော့ မရပ်ဘဲ ဆက်ရှိနေမယ် — အဲဒါဆိုမှ နောက်အဆင့် စဉ်းစားရတယ်။",
+    "**SIGKILL (9) — အတင်းသတ်တာ၊ နောက်ဆုံးနည်းလမ်း။** `kill -9 PID` က process ကို catch လုပ်ခွင့် မပေးဘူး — kernel က ချက်ချင်း ဖယ်ရှားပစ်တယ်။ Cleanup လုပ်ချိန် မရလို့ file ပျက်နိုင်တယ်၊ data ဆုံးနိုင်တယ်၊ lock file ကျန်ခဲ့ပြီး နောက်တစ်ခါ စလို့မရတာ ဖြစ်နိုင်တယ်။ ဒါပေမယ့် process က SIGTERM ကို မတုံ့ပြန်ရင်၊ D state မှာ ပိတ်နေရင် (D state ကတော့ SIGKILL တောင် မရတတ်ဘူး) SIGKILL က လိုအပ်တယ်။ **စည်းကမ်း — kill အရင်၊ စောင့်ကြည့်၊ မရမှ kill -9။** တစ်ခါတည်း kill -9 ရိုက်တဲ့ အလေ့အကျင့် မလုပ်ပါနဲ့။",
+    "တခြား signal တွေ — **SIGINT (2)** က Ctrl+C နှိပ်ရင် terminal က ပို့တာ၊ program က catch လုပ်ပြီး သန့်သန့် ရပ်တတ်တယ်။ **SIGSTOP / SIGCONT** က process ကို ခဏရပ်ထား/ပြန်စတာ။ **SIGHUP (1)** က terminal ပိတ်သွားရင် ပို့တာ — ဒါကြောင့် SSH ကနေ run ထားတဲ့ program က SSH ပြတ်ရင် သေသွားတတ်တာ။ Service တွေက systemd အောက်မှာ run တာမို့ ဒီပြဿနာ မရှိဘူး။ Signal စာရင်း အကုန်ကြည့်ချင်ရင် `kill -l` ရိုက်ပါ။",
+    "**Background job တွေ** — command နောက်မှာ `&` ထည့်ရင် background မှာ run ပြီး terminal ကို တန်းပြန်ရတယ်။ `jobs` က ကိုယ့် shell ရဲ့ background job တွေ ပြတယ်၊ `fg %1` က job 1 ကို foreground ပြန်ခေါ်တယ်၊ **Ctrl+Z** က run နေတဲ့ process ကို ခဏရပ်ပြီး background ပို့တယ်၊ `bg` က ရပ်ထားတာကို background မှာ ဆက် run ခိုင်းတယ်။ သတိ — ဒါတွေက ကိုယ့် shell session အတွင်းမှာပဲ အသက်ဝင်တယ်၊ SSH ပြတ်ရင် job တွေလည်း သေတတ်တယ်။ Service အတွက်တော့ systemd ကို သုံးရတယ် (နောက်အပတ်တွေ)။"
+   ],
+   "title": "Module 4 — Signals: kill, SIGTERM and SIGKILL"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ssh root@203.0.113.10",
+     "explain": "အဆင့် ၁ — lab server ထဲ SSH ဝင်ပါ (203.0.113.10 က ဥပမာ IP — ကိုယ့် lab server IP နဲ့ အစားထိုးပါ)။ ဝင်ပြီးရင် hostname နဲ့ pwd အရင်စစ်ပါ — production မဟုတ်ဘူးဆိုတာ အတည်ပြုပါ။ Common failure: hostname က production server နာမည်ဖြစ်နေရင် တန်းထွက်ပါ၊ lab IP မှားနေတာ။",
+     "parts": [
+      {
+       "label": "SSH နဲ့ ဝင်တဲ့ command",
+       "text": "ssh"
+      },
+      {
+       "label": "user",
+       "text": "root"
+      },
+      {
+       "label": "ခြားတဲ့ သင်္ကေတ",
+       "text": "@"
+      },
+      {
+       "label": "lab server IP (ဥပမာ)",
+       "text": "203.0.113.10"
+      }
+     ]
+    },
+    {
+     "cmd": "uptime && nproc",
+     "explain": "အဆင့် ၂ — baseline ကြည့်ပါ။ Expected output: load average နဲ့ core အရေအတွက် (ဥပမာ 1 ဒါမှမဟုတ် 2)။ ဒီနံပါတ်တွေကို မှတ်ထားပါ — dummy စပြီးရင် load တက်လာတာ နှိုင်းကြည့်ရမယ်။ Common failure: မရှိသလောက်ပဲ။",
+     "parts": [
+      {
+       "label": "load average ပြပါ",
+       "text": "uptime"
+      },
+      {
+       "label": "ပြီးရင် နောက် command run ပါ",
+       "text": "&&"
+      },
+      {
+       "label": "CPU core အရေအတွက် ပြပါ",
+       "text": "nproc"
+      }
+     ]
+    },
+    {
+     "cmd": "yes > /dev/null &",
+     "explain": "အဆင့် ၃ — CPU စားတဲ့ dummy process ကို background မှာ စပါ။ Expected output: `[1] 12345` လိုမျိုး job နံပါတ်နဲ့ PID — PID ကို မှတ်ထားပါ။ **Lab မှာပဲ လုပ်ပါ၊ production မှာ လုံးဝ မလုပ်ရ။** Common failure: & မေ့ရင် terminal ပိတ်နေမယ် — Ctrl+C နဲ့ ရပ်ပြီး & ပါအောင် ပြန်ရိုက်ပါ။ > /dev/null မေ့ရင် screen မှာ y တွေ ပြည့်သွားမယ် — Ctrl+C နဲ့ ရပ်ပါ။",
+     "parts": [
+      {
+       "label": "y ကို အဆုံးမရှိ ထုတ်တဲ့ program",
+       "text": "yes"
+      },
+      {
+       "label": "output ကို အမှိုက်ပုံးထဲ ပစ်ပါ",
+       "text": "> /dev/null"
+      },
+      {
+       "label": "background မှာ run ပါ",
+       "text": "&"
+      }
+     ]
+    },
+    {
+     "cmd": "top",
+     "explain": "အဆင့် ၄ — top ဖွင့်ပြီး တရားခံကို ရှာပါ။ Expected output: yes process က အပေါ်ဆုံးမှာ %CPU ~100 နဲ့၊ load average တက်လာနေမယ်။ PID က ကိုယ်မှတ်ထားတဲ့ PID နဲ့ တူရမယ်။ q နဲ့ ထွက်ပါ။ Common failure: yes က အပေါ်မှာ မရှိရင် dummy က သေသွားတာ ဖြစ်နိုင်တယ် — jobs နဲ့ စစ်ပြီး ပြန်စပါ။",
+     "parts": [
+      {
+       "label": "live monitor — CPU စားအများဆုံး အပေါ်မှာ",
+       "text": "top"
+      }
+     ]
+    },
+    {
+     "cmd": "kill %1",
+     "explain": "အဆင့် ၅ — dummy ကို SIGTERM နဲ့ ယဉ်ကျေးစွာ ရပ်ပါ (%1 က job နံပါတ် 1 — jobs နဲ့ အရင်စစ်ပါ၊ ဒါမှမဟုတ် kill PID လို့ တကယ့် PID နဲ့ ရိုက်ပါ)။ Expected output: `[1]+ Terminated yes > /dev/null` လိုမျိုး စာကြောင်း။ ပြီးရင် ps aux | grep yes နဲ့ ပျောက်သွားပြီလား၊ uptime နဲ့ load ပြန်ကျလာလား စစ်ပါ (load က မိနစ်အနည်းငယ် ကြာမှ ကျတယ်)။ Common failure: job နံပါတ် မှားရင် error ပြမယ် — jobs နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "SIGTERM ပို့ပါ",
+       "text": "kill"
+      },
+      {
+       "label": "job နံပါတ် 1 ကို ရပ်ပါ",
+       "text": "%1"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "လေ့ကျင့်ခန်းက lab မှာပဲ လုပ်ရပြီး production မှာ CPU စားတဲ့ dummy က user တွေကို ထိခိုက်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ ရည်ရွယ်ချက်က လေ့ကျင့်ဖို့ပဲမို့ user မရှိတဲ့ lab က မှန်တဲ့နေရာ ဖြစ်တယ်။",
+      "Output ကို /dev/null ထဲ ပစ်ထားလို့ disk မပြည့်ဘူး၊ အန္တရာယ်က CPU ပဲ။ Output ကို file ထဲ ရေးတဲ့ case မှာတော့ disk ပြည့်နိုင်တယ်။",
+      "Core 1 ခုရှိတဲ့ lab မှာတောင် yes က CPU 100% ရောက်ပြီး သင်ခန်းစာအတွက် လုံလောက်တယ်။ Load စမ်းသပ်တဲ့ case မှာတော့ အားကောင်းတဲ့ server က လိုနိုင်တယ်။",
+      "yes က အခြေခံ command ဖြစ်ပြီး server တိုင်းလိုလိုမှာ ရှိတယ်။ Command မရှိတဲ့ case မှာတော့ install စစ်ရတယ်။"
+     ],
+     "options": [
+      "Dummy က CPU 100% စားမှာမို့ production user တွေ အကုန် နှေးသွားမယ်၊ lab မှာပဲ လုပ်ရမယ်",
+      "Dummy က disk ကို ပြည့်စေမှာမို့ production မှာ အန္တရာယ်ရှိတယ်၊ လက်တွေ့မှာ ဒီလိုလုပ်တာ အဖြစ်များတယ်",
+      "Lab server က အားနည်းလို့ dummy က CPU 100% မရောက်နိုင်ဘူး",
+      "Production မှာ yes command က install မလုပ်ထားလို့ run မရဘူး"
+     ],
+     "question": "CPU dummy lab (yes > /dev/null &) ကို လုပ်ဖို့ production server က ပိုအားကောင်းလို့ အဲဒီမှာ လုပ်ချင်တယ်။ ဘာကြောင့် မလုပ်သင့်တာလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Background job ကို kill %1 နဲ့ SIGTERM ပို့ပြီး ရပ်တာက ပထမအဆင့် ဖြစ်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Reboot က lab တစ်ခုလုံးကို ပြန်စတာဖြစ်ပြီး dummy တစ်ခုအတွက် လွန်လွန်းတယ်။ စနစ် ပျက်နေတဲ့ case မှာတော့ reboot က နောက်ဆုံးနည်း ဖြစ်နိုင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ job နံပါတ် သိနေလို့ PID ရှာစရာ မလိုဘဲ SIGTERM နဲ့ ရပ်လို့ရတယ်။",
+      "Dummy ဖြစ်လည်း kill -9 အလေ့အကျင့်က ဆိုးပြီး SIGTERM နဲ့ ရပ်လို့ရတဲ့ process ကို အတင်း မသတ်သင့်ဘူး။ SIGTERM မရတဲ့ case မှာတော့ kill -9 က လိုအပ်တယ်။",
+      "Terminal ပိတ်ရင် SIGHUP ကြောင့် သေနိုင်ပေမယ့် သေချာမှုမရှိဘဲ ထိန်းချုပ်မှု ပျောက်သွားတယ်။ SSH ပြတ်သွားတဲ့ case မှာတော့ ဒီလို ဖြစ်တတ်တယ်။"
+     ],
+     "options": [
+      "Server ကို reboot လုပ်လိုက်ရင် dummy က ပျောက်သွားမယ်၊ အချိန်ကုန် သက်သာပြီး အဆင့်လည်း နည်းတယ်",
+      "kill %1 — job နံပါတ်နဲ့ SIGTERM ပို့ပြီး ယဉ်ကျေးစွာ ရပ်ခိုင်း",
+      "kill -9 %1 — dummy မို့ အတင်း သတ်လိုက်တာ မြန်တယ်",
+      "Terminal ကို ပိတ်လိုက်ရင် dummy က အလိုလို သေသွားမယ်"
+     ],
+     "question": "Lab မှာ yes dummy ကို background မှာ စထားပြီး PID ကို မမှတ်မိတော့ဘူး။ jobs မှာ %1 လို့ ပြနေတယ်။ ရပ်ဖို့ ပထမဆုံး သုံးရမယ့် နည်းက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ည ၂ နာရီ VPN user တွေ လိုင်းကျတယ်လို့ ပြောတယ်။ လေ့ကျင့်ထားတဲ့သူက SSH ဝင်၊ uptime ကြည့် (load 6.00၊ core 2 ခု — လွန်နေပြီ)၊ top ဖွင့်၊ တရားခံ process ကို မြင်၊ PID မှတ်၊ log စစ်၊ ပြီးမှ SIGTERM နဲ့ ရပ် — ၁၀ မိနစ်။ မလေ့ကျင့်ထားတဲ့သူက server restart လုပ်ပစ်တယ် — user အကုန် ပြတ်၊ အကြောင်းရင်းလည်း မသိရ၊ နောက်နေ့ ပြန်ဖြစ်တယ်။ ဒီ lab က ပထမလူ ဖြစ်အောင် လေ့ကျင့်တာပဲ။",
+   "theory": [
+    "ဒီ module က လက်တွေ့ lab ပဲ — **lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ၊ production မှာ လုံးဝ မလုပ်ရ။** ရည်ရွယ်ချက်က CPU စားတဲ့ dummy process တစ်ခု ကိုယ်တိုင် စပြီး၊ top နဲ့ ရှာပြီး၊ kill နဲ့ ရပ်ပြဖို့ပဲ။ ဒါက exam case 1 (server slow, CPU 100%) ရဲ့ လက်တွေ့ လေ့ကျင့်ခန်းပဲ။",
+    "Dummy process အဖြစ် `yes > /dev/null &` ကို သုံးမယ် — `yes` က \"y\" ကို အဆုံးမရှိ ထုတ်နေတဲ့ program၊ output ကို /dev/null (အမှိုက်ပုံး) ထဲ ပစ်လိုက်တော့ CPU ကိုပဲ စားပြီး disk မပြည့်ဘူး။ **သတိ — lab VPS က RAM နည်းတယ်၊ CPU dummy က လုံခြုံပေမယ့် memory စားတဲ့ dummy ကို မလုပ်ပါနဲ့** (OOM killer က တခြား process တွေ သတ်ပစ်နိုင်တယ်)။ Dummy ကို စပြီးရင် မမေ့ဘဲ ပြန်ရပ်ပါ — မေ့သွားရင် lab server က ဆက်နှေးနေမယ်။",
+    "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname/pwd စစ်၊ ၂) `uptime` နဲ့ `nproc` နဲ့ baseline ကြည့် (load ဘယ်လောက်၊ core ဘယ်နှစ်ခု)၊ ၃) dummy စပြီး PID မှတ်၊ ၄) `top` နဲ့ ရှာ — yes က အပေါ်ဆုံးမှာ CPU ~100% နဲ့ ရှိနေရမယ်၊ ၅) `kill PID` နဲ့ ယဉ်ကျေးစွာ ရပ်၊ ၆) `ps`/`jobs` နဲ့ ပျောက်သွားပြီလား အတည်ပြု၊ load ပြန်ကျလာတာ စောင့်ကြည့်။ htop တင်ချင်ရင် Module 3 က apt command နဲ့ lab မှာပဲ တင်ပါ — မရရင် top နဲ့ ဆက်လုပ်ပါ။",
+    "Lab ပြီးရင် ရလဒ်ကို Week 1 က **linux-notes GitHub repo** ထဲ ရေးပြီး commit + push လုပ်ပါ — baseline load/core၊ dummy PID၊ top မှာ မြင်ရတဲ့ %CPU၊ kill လုပ်ပြီးနောက် load ပြောင်းလဲမှု၊ ဒီအပတ် cheat-sheet။ ကိုယ့်စကားနဲ့ ရေးထားတဲ့ မှတ်တမ်းက နောက်ပိုင်း production မှာ CPU 100% ဖြစ်ရင် အရင်ဆုံး ပြန်ကြည့်ရမယ့် စာမျက်နှာ ဖြစ်လာမယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: Hunt a CPU-Eating Process"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-05-study.pdf",
+   "title": "Week 5 Study PDF — Processes (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 5 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "ps aux",
+   "hint": "ps + a u x",
+   "id": "tp1",
+   "prompt": "Process အကုန်လုံးကို %CPU/%MEM ပါပြီး စာရင်းပြတဲ့ command"
+  },
+  {
+   "expected": "top",
+   "hint": "htop မဟုတ်ဘူး — default ပါတဲ့ tool",
+   "id": "tp2",
+   "prompt": "Live resource monitor ဖွင့်တဲ့ command (အမြဲရှိတဲ့ tool)"
+  },
+  {
+   "expected": "uptime",
+   "hint": "Server up နေတဲ့အချိန်ပါ ပြတယ်",
+   "id": "tp3",
+   "prompt": "Load average ကို ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "pgrep -a nginx",
+   "hint": "pgrep -a + နာမည်",
+   "id": "tp4",
+   "prompt": "nginx process ရဲ့ PID နဲ့ command အပြည့် ရှာတဲ့ command"
+  },
+  {
+   "expected": "kill 1234",
+   "hint": "kill + PID၊ option မလို",
+   "id": "tp5",
+   "prompt": "PID 1234 ကို ယဉ်ယဉ်ကျေးကျေး (SIGTERM) ရပ်ခိုင်းတဲ့ command"
+  },
+  {
+   "expected": "kill -9 1234",
+   "hint": "kill -9 + PID",
+   "id": "tp6",
+   "prompt": "PID 1234 ကို အတင်းသတ်တဲ့ (SIGKILL) command — နောက်ဆုံးနည်းလမ်း"
+  },
+  {
+   "expected": "jobs",
+   "hint": "job ရဲ့ အများကိန်း",
+   "id": "tp7",
+   "prompt": "ကိုယ့် shell ရဲ့ background job တွေ ပြတဲ့ command"
+  }
+ ],
+ "title": "Processes — What Is Running?",
+ "week": 5
 }

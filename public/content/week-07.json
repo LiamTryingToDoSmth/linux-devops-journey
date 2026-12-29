@@ -1,670 +1,743 @@
 {
-  "week": 7,
-  "title": "Logs — Listening to the Server",
-  "intro": "ဒီအပတ်မှာ server ရဲ့ မှတ်တမ်းစာအုပ် log တွေကို ဖတ်တတ်အောင် သင်မယ်။ အပတ်ကုန်ရင် journalctl နဲ့ service log စစ်ထုတ်တတ်၊ error ကြောင်း ရှာတတ်၊ log rotation က disk မပြည့်အောင် ဘယ်လို ထိန်းလဲ ရှင်းပြတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — config တမင် မှားအောင် လုပ်တဲ့ lab ပါလို့ production မှာ လုံးဝ မလုပ်ရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "journalctl-fluent",
+   "label": "journalctl -u/-f/--since ကို လက်မြန်မြန် သုံးတတ်ပြီ"
+  },
+  {
+   "id": "find-errors",
+   "label": "-p err နဲ့ grep နဲ့ error ကြောင်း ရှာတတ်ပြီ"
+  },
+  {
+   "id": "log-locations",
+   "label": "journald နဲ့ /var/log file ကွာခြားချက် ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "rotation-explained",
+   "label": "Log rotation က ဘာလုပ်လဲ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "ssh-log",
+   "label": "SSH login ကြိုးစားမှုကို log မှာ စစ်တတ်ပြီ"
+  },
+  {
+   "id": "break-fix-lab",
+   "label": "Config တမင်မှားပြီး log ကနေ ရှာပြင် lab ပြီးပြီ"
+  },
+  {
+   "id": "backup-habit",
+   "label": "ပြင်ခါနီး backup ကူးတဲ့ အလေ့အကျင့် ရပြီ"
+  },
+  {
+   "id": "notes-commit",
+   "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: user တွေ connect မရဘူး၊ service က running ပြတယ်။ Log မှာ ဘာရှာမလဲ။",
+   "guide": "journalctl -u နဲ့ service log file နှစ်ခုလုံး စဉ်းစားပါ။ failed/refused/address already in use လို စာလုံးတွေ၊ ပြဿနာ စတဲ့အချိန် ဝန်းကျင် ကြောင်းတွေ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: မနက်က site ကျပြီး အခု ပြန်ကောင်းနေပြီ။ အကြောင်းရင်း ဘယ်လို ရှာမလဲ။",
+   "guide": "--since နဲ့ အချိန်အပိုင်း စစ်ထုတ်ပုံ၊ -p err နဲ့ error ပဲ ထုတ်ပုံ၊ OOM killer လို ကြောင်းမျိုး စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: disk ပြည့်ခါနီး ဖြစ်နေပြီး log folder က အကြီးဆုံး ဖြစ်နေတယ်။ ဘာလုပ်မလဲ။",
+   "guide": "du နဲ့ ဘယ် log ကြီးလဲ ရှာပုံ၊ rotation setting စစ်ပုံ၊ log ဖျက်ရုံတင် မဟုတ်ဘဲ error အမြစ်ကို ပြင်ရပုံ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ server ရဲ့ မှတ်တမ်းစာအုပ် log တွေကို ဖတ်တတ်အောင် သင်မယ်။ အပတ်ကုန်ရင် journalctl နဲ့ service log စစ်ထုတ်တတ်၊ error ကြောင်း ရှာတတ်၊ log rotation က disk မပြည့်အောင် ဘယ်လို ထိန်းလဲ ရှင်းပြတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ — config တမင် မှားအောင် လုပ်တဲ့ lab ပါလို့ production မှာ လုံးဝ မလုပ်ရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-where-logs-live",
-      "title": "Module 1 — Where Logs Live: journald and Log Files",
-      "theory": [
-        "**Log** ဆိုတာ server ရဲ့ မှတ်တမ်းစာအုပ်ပဲ — ဘယ်အချိန်မှာ ဘာ ဖြစ်ခဲ့လဲ၊ ဘယ်သူ login ဝင်ခဲ့လဲ၊ ဘာ error တက်ခဲ့လဲ ဆိုတာတွေ အချိန်နဲ့တကွ ရေးထားတယ်။ Service ကျသွားရင်၊ user connect မရရင် ပထမဆုံး ကြည့်ရမယ့်နေရာက log ပဲ။ Log မကြည့်ဘဲ မှန်းပြီး ပြင်တာက အချိန်ဖြုန်းတာပဲ — **အရင် log ဖတ်၊ ပြီးမှ ဆုံးဖြတ်** ဆိုတဲ့ အလေ့အကျင့် ဒီအပတ်မှာ တည်ဆောက်မယ်။",
-        "Log နှစ်မျိုး ရှိတယ်။ ပထမက **journald** — systemd ရဲ့ log စနစ်။ Service တွေရဲ့ output (stdout/stderr) ကို systemd က စုပြီး သိမ်းပေးတယ်၊ `journalctl` command နဲ့ ဖတ်ရတယ်။ Week 6 hello service ရဲ့ echo ကြောင်းတွေ journal ထဲ ရောက်သွားတာ မှတ်မိလား — အဲဒါ journald ပဲ။ Journal က binary format နဲ့ သိမ်းတာမို့ file ကို တိုက်ရိုက် cat လုပ်လို့မရဘူး၊ journalctl ကနေပဲ ဖတ်ရတယ်။",
-        "ဒုတိယက **log file** တွေ — `/var/log/` အောက်မှာ စာသား file အဖြစ် ရှိတယ်။ ဥပမာ `/var/log/nginx/access.log` (ဘယ်သူ ဘယ် page တောင်းလဲ)၊ `/var/log/nginx/error.log` (nginx error တွေ)၊ `/var/log/auth.log` (SSH login ကြိုးစားမှုတွေ)၊ `/var/log/syslog` (စနစ်တစ်ခုလုံး)။ ဒါတွေကို Week 3 သင်ခဲ့တဲ့ `tail`, `grep`, `less` နဲ့ ဖတ်လို့ရတယ်။",
-        "ဘယ်ဟာကို ဘယ်အချိန် ကြည့်မလဲ — service တစ်ခု fail ဖြစ်ရင် အရင် `journalctl -u <service>` (systemd က ဘာပြောလဲ)၊ ပြီးရင် အဲဒီ service ရဲ့ ကိုယ်ပိုင် log file ရှိရင် အဲဒါ (nginx ဆိုရင် error.log)။ နှစ်ခုလုံး ကြည့်တတ်မှ ပြည့်စုံတယ်။ **Prerequisite** — ဒီအပတ် command တွေကို lab server မှာ ရိုက်ရမယ်။ nginx မတင်ထားသေးရင် `sudo apt update && sudo apt install nginx -y` နဲ့ အရင်တင်ပါ (root ဆိုရင် sudo မလို)။",
-        "Log ကြောင်းတစ်ကြောင်းကို ဖတ်နည်း — အချိန်၊ server နာမည်၊ program နာမည် + PID၊ ပြီးတော့ message။ ဥပမာ `Feb 08 09:15:01 lab nginx[1234]: ...`။ အချိန်က အရေးအကြီးဆုံးပဲ — ပြဿနာ စတဲ့အချိန်နဲ့ ကိုက်တဲ့ ကြောင်းတွေကို ရှာရတယ်။ User က \"ည ၉ နာရီလောက်က ကျတယ်\" လို့ ပြောရင် ၉ နာရီ ဝန်းကျင် log ကို အရင် ကြည့်ရတယ်။"
-      ],
-      "realLife": "Real life case — xray က running ပြနေတယ် ဒါပေမယ့် user တွေ connect မရဘူး။ Process ရှိနေတာနဲ့ အလုပ်လုပ်နေတာ မတူဘူး (Week 5)။ Log ကို ကြည့်တော့ `failed to listen on port ... address already in use` ဆိုတဲ့ ကြောင်း တွေ့တယ် — တခြား program က port ကို ကိုင်ထားလို့ xray က တကယ် နားမထောင်နိုင်တာ။ Status က running ပြပေမယ့် log က အမှန်ကို ပြောတယ်။ ဒီအပတ် exam case က ဒါပဲ။",
-      "commands": [
-        {
-          "cmd": "ls -lh /var/log/",
-          "explain": "Log file တွေ စာရင်းနဲ့ အရွယ်အစား ပြတယ်။ Expected output: nginx folder, auth.log, syslog စတဲ့ file တွေနဲ့ size တွေ။ Common failure: permission error ပြတဲ့ file တွေ ရှိနိုင်တယ် — sudo နဲ့ ပြန်ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "ls -lh",
-              "label": "အသေးစိတ် + human-readable size"
-            },
-            {
-              "text": "/var/log/",
-              "label": "log file တွေ နေရာ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo tail -20 /var/log/nginx/error.log",
-          "explain": "nginx error log နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်နဲ့တကွ error/warn ကြောင်းတွေ (ဒါမှမဟုတ် ဘာမှ မရှိ — error မရှိသေးတာ ကောင်းတဲ့ လက္ခဏာ)။ Common failure: `No such file` ဆိုရင် nginx မတင်ထားသေးတာ — apt နဲ့ အရင်တင်ပါ။",
-          "parts": [
-            {
-              "text": "sudo",
-              "label": "admin အခွင့် (log ဖတ်ဖို့ လိုတတ်)"
-            },
-            {
-              "text": "tail -20",
-              "label": "နောက်ဆုံး ၂၀ ကြောင်း"
-            },
-            {
-              "text": "/var/log/nginx/error.log",
-              "label": "nginx error log file"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -n 20",
-          "explain": "Journal ရဲ့ နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်၊ program နာမည်နဲ့ message ကြောင်းတွေ။ Pager ဖွင့်ရင် q နဲ့ ထွက်ပါ။ Common failure: permission ကြောင့် ကိုယ့် log ပဲ မြင်ရရင် sudo ထည့်ပါ — `sudo journalctl -n 20`။",
-          "parts": [
-            {
-              "text": "journalctl",
-              "label": "journal log ဖတ်တဲ့ command"
-            },
-            {
-              "text": "-n 20",
-              "label": "နောက်ဆုံး ၂၀ ကြောင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Service fail ဖြစ်ရင် ပထမဆုံး ဘာလုပ်မလဲ?",
-          "options": [
-            "Reboot",
-            "Log ဖတ်မယ် — journalctl -u <service> နဲ့ service log file",
-            "kill -9",
-            "Reinstall"
-          ],
-          "answer": 1,
-          "explain": "အရင် log ဖတ်၊ ပြီးမှ ဆုံးဖြတ်။ မှန်းပြီး မပြင်ရ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "journald log ကို ဘယ်လို ဖတ်ရလဲ?",
-          "options": [
-            "cat နဲ့ file တိုက်ရိုက်",
-            "journalctl command နဲ့ — binary format မို့ တိုက်ရိုက် ဖတ်လို့မရဘူး",
-            "nano နဲ့",
-            "grep နဲ့ file ထဲ"
-          ],
-          "answer": 1,
-          "explain": "Journal က binary၊ journalctl က ဖတ်ပေးတဲ့ tool ပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "nginx error တွေ ဘယ်မှာ ရှိလဲ?",
-          "options": [
-            "/etc/nginx/",
-            "/var/log/nginx/error.log",
-            "/home/",
-            "/tmp/"
-          ],
-          "answer": 1,
-          "explain": "/var/log အောက်မှာ service အလိုက် folder ခွဲထားတယ်။"
-        }
-      ]
+     "cmd": "ls -lh /var/log/",
+     "explain": "Log file တွေ စာရင်းနဲ့ အရွယ်အစား ပြတယ်။ Expected output: nginx folder, auth.log, syslog စတဲ့ file တွေနဲ့ size တွေ။ Common failure: permission error ပြတဲ့ file တွေ ရှိနိုင်တယ် — sudo နဲ့ ပြန်ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် + human-readable size",
+       "text": "ls -lh"
+      },
+      {
+       "label": "log file တွေ နေရာ",
+       "text": "/var/log/"
+      }
+     ]
     },
     {
-      "id": "m2-journalctl-basics",
-      "title": "Module 2 — journalctl Basics: Service, Time and Live View",
-      "theory": [
-        "`journalctl` ရဲ့ အသုံးအများဆုံး ပုံစံက **`journalctl -u <service>`** — service တစ်ခုတည်းရဲ့ log ပဲ စစ်ထုတ်ပြတယ်။ `-u nginx` ဆိုရင် nginx log ပဲ၊ `-u ssh` ဆိုရင် SSH login မှတ်တမ်းပဲ။ ဒါမပါရင် စနစ်တစ်ခုလုံးရဲ့ log တွေ ရောနေပြီး လိုတာ ရှာရခက်တယ်။",
-        "အချိန်နဲ့ စစ်ထုတ်တာ — **`--since`** နဲ့ **`--until`**။ `journalctl -u nginx --since \"1 hour ago\"`၊ `--since today`၊ `--since \"2027-02-08 09:00\"` လို ပုံစံမျိုးစုံ ရတယ်။ ပြဿနာ ဖြစ်တဲ့အချိန် သိရင် အဲဒီအချိန် ဝန်းကျင်ကိုပဲ ကြည့်တာ အမြန်ဆုံးပဲ။ Boot တစ်ခုစာပဲ ကြည့်ချင်ရင် `-b` (ဒီ boot)၊ အရင် boot ဆိုရင် `-b -1` — reboot ပြီးနောက် ပြဿနာ ရှာရင် အသုံးဝင်တယ်။",
-        "**Live ကြည့်တာ — `-f` (follow)**။ `journalctl -u nginx -f` လို့ ရိုက်ရင် log အသစ် ဝင်တိုင်း screen မှာ ပေါ်လာတယ်။ Service ကို restart လုပ်ရင်း တစ်ဖက် terminal မှာ -f နဲ့ ကြည့်နေတာ admin တွေ လုပ်နေကျ နည်းပဲ။ Ctrl+C နဲ့ ရပ်ပါ။ Log file အတွက်လည်း `tail -f` က အတူတူပဲ (Week 3)။",
-        "Pager ပြဿနာ — journalctl က output ရှည်ရင် less လို pager ထဲ ဝင်သွားတယ် (q နဲ့ ထွက်၊ Space နဲ့ စာမျက်နှာလှန်၊ `/` နဲ့ ရှာ)။ Script ထဲမှာ သုံးချင်ရင် ဒါမှမဟုတ် grep နဲ့ ချိတ်ချင်ရင် `--no-pager` ထည့်ရတယ်။ ဥပမာ `journalctl -u nginx --no-pager | grep error`။",
-        "Log ကြောင်း အရေအတွက် ထိန်းတာ — `-n 50` က နောက်ဆုံး ၅၀ ကြောင်း။ အစဉ်ပြောင်းပြန် (အသစ်ဆုံး အပေါ်မှာ) ကြည့်ချင်ရင် `-r`။ ဒါတွေကို ပေါင်းသုံးလို့ရတယ် — `journalctl -u nginx -n 50 --no-pager` က နေ့တိုင်း သုံးရမယ့် ပုံစံပဲ။"
-      ],
-      "realLife": "Real life case — မနက်က site ကျသွားပြီး အခု ပြန်ကောင်းနေပြီ။ \"အခု ကောင်းနေတာပဲ\" ဆိုပြီး ထားလိုက်ရင် နောက်တစ်ခါ ထပ်ကျမယ်။ `journalctl -u nginx --since today` နဲ့ မနက်ပိုင်း log ကို ပြန်ကြည့်တော့ OOM killer က nginx ကို သတ်ခဲ့တဲ့ ကြောင်း တွေ့တယ် (Week 5)။ Log က အတိတ်ကို ပြန်ကြည့်လို့ရတဲ့ အချိန်စက်ပဲ — ပြဿနာ ပြီးသွားလည်း အကြောင်းရင်းကို ရှာလို့ရတယ်။",
-      "commands": [
-        {
-          "cmd": "journalctl -u nginx -n 50 --no-pager",
-          "explain": "nginx log နောက်ဆုံး ၅၀ ကြောင်း pager မပါဘဲ ပြတယ်။ Expected output: အချိန်နဲ့တကွ nginx ကြောင်းတွေ။ Common failure: ဘာမှ မထွက်ရင် nginx က journal ထဲ ဘာမှ မရေးသေးတာ ဖြစ်နိုင်တယ် — error.log ကိုလည်း ကြည့်ပါ။ Permission ဆိုရင် sudo ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl",
-              "label": "log ဖတ် command"
-            },
-            {
-              "text": "-u nginx",
-              "label": "nginx service ပဲ"
-            },
-            {
-              "text": "-n 50",
-              "label": "နောက်ဆုံး ၅၀ ကြောင်း"
-            },
-            {
-              "text": "--no-pager",
-              "label": "pager မဖွင့်ဘဲ တိုက်ရိုက်ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -u nginx --since \"1 hour ago\" --no-pager",
-          "explain": "ပြီးခဲ့တဲ့ ၁ နာရီအတွင်း nginx log ပဲ ပြတယ်။ Expected output: အဲဒီ အချိန်အတွင်း ကြောင်းတွေ (မရှိရင် `-- No entries --`)။ Common failure: quote မေ့ရင် shell က စာလုံးတွေ ခွဲပြီး error ပြမယ် — `\"1 hour ago\"` လို quote ပါအောင် ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "--since \"1 hour ago\"",
-              "label": "၁ နာရီအတွင်းကပဲ"
-            },
-            {
-              "text": "-u nginx",
-              "label": "nginx ပဲ"
-            },
-            {
-              "text": "--no-pager",
-              "label": "pager မပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -u nginx -f",
-          "explain": "nginx log ကို live လိုက်ကြည့်တယ်။ Expected output: အရင် ကြောင်းအနည်းငယ် ပြပြီး စောင့်နေမယ် — log အသစ် ဝင်တိုင်း ပေါ်လာမယ်။ စမ်းဖို့ တခြား terminal မှာ `sudo systemctl restart nginx` လုပ်ကြည့်ပါ။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: ဘာမှ မပေါ်လာရင် log အသစ် မဝင်သေးတာ — ပုံမှန်ပဲ။",
-          "parts": [
-            {
-              "text": "journalctl -u nginx",
-              "label": "nginx log"
-            },
-            {
-              "text": "-f",
-              "label": "follow — live လိုက်ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -b --no-pager | head -20",
-          "explain": "ဒီ boot စတဲ့အချိန်က log အစောပိုင်း ၂၀ ကြောင်း ပြတယ်။ Expected output: kernel စတဲ့အချိန်၊ service တွေ တက်လာတဲ့ ကြောင်းတွေ။ Common failure: `-b -1` (အရင် boot) က journal သိမ်းထားမှ ရတယ် — မရရင် ဒီ boot ပဲ ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "-b",
-              "label": "ဒီ boot ရဲ့ log ပဲ"
-            },
-            {
-              "text": "--no-pager",
-              "label": "pager မပါ"
-            },
-            {
-              "text": "| head -20",
-              "label": "အစောပိုင်း ၂၀ ကြောင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "journalctl -u nginx -f က ဘာလုပ်လဲ?",
-          "options": [
-            "File ဖျက်တယ်",
-            "nginx log ကို live လိုက်ပြတယ်၊ အသစ်ဝင်တိုင်း ပေါ်လာတယ်",
-            "nginx restart လုပ်တယ်",
-            "Log ကို file ထဲ သိမ်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "-f = follow။ Ctrl+C နဲ့ ရပ်ပါ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "မနေ့က ပြဿနာရဲ့ log ကို ဘယ်လို ရှာမလဲ?",
-          "options": [
-            "journalctl -f",
-            "journalctl -u <service> --since yesterday --until today",
-            "tail -f",
-            "ps aux"
-          ],
-          "answer": 1,
-          "explain": "--since/--until နဲ့ အချိန်အပိုင်း စစ်ထုတ်ပါ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "journalctl output ကို grep နဲ့ ချိတ်ချင်ရင် ဘာထည့်ရမလဲ?",
-          "options": [
-            "-f",
-            "--no-pager",
-            "-b",
-            "sudo အမြဲ"
-          ],
-          "answer": 1,
-          "explain": "Pager ဖွင့်ထားရင် pipe အလုပ်မလုပ်ဘူး — --no-pager ထည့်ပါ။"
-        }
-      ]
+     "cmd": "sudo tail -20 /var/log/nginx/error.log",
+     "explain": "nginx error log နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်နဲ့တကွ error/warn ကြောင်းတွေ (ဒါမှမဟုတ် ဘာမှ မရှိ — error မရှိသေးတာ ကောင်းတဲ့ လက္ခဏာ)။ Common failure: `No such file` ဆိုရင် nginx မတင်ထားသေးတာ — apt နဲ့ အရင်တင်ပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့် (log ဖတ်ဖို့ လိုတတ်)",
+       "text": "sudo"
+      },
+      {
+       "label": "နောက်ဆုံး ၂၀ ကြောင်း",
+       "text": "tail -20"
+      },
+      {
+       "label": "nginx error log file",
+       "text": "/var/log/nginx/error.log"
+      }
+     ]
     },
     {
-      "id": "m3-finding-errors",
-      "title": "Module 3 — Finding Errors in a Sea of Logs",
-      "theory": [
-        "Log ကြောင်း ထောင်ချီထဲက error ပဲ ထုတ်ဖို့ **priority** ကို သုံးတယ်။ Journal မှာ ကြောင်းတိုင်းမှာ အရေးကြီးမှု အဆင့် ပါတယ် — emerg, alert, crit, err, warning, notice, info, debug။ **`journalctl -p err`** ဆိုရင် error နဲ့ အဲဒီထက် ဆိုးတာတွေပဲ ပြတယ်။ `-p warning` ဆိုရင် warning နဲ့ အထက်။ ဒါက အမြန်ဆုံး စစ်ထုတ်နည်းပဲ။",
-        "grep နဲ့ ချိတ်တာလည်း အသုံးဝင်တယ် — `journalctl -u nginx --no-pager | grep -i error`။ `-i` က အကြီးအသေး မခွဲဘဲ ရှာတာ (Error, ERROR, error အကုန် မိတယ်)။ ရှာရမယ့် စာလုံးတွေ — error, failed, denied, refused, timeout, killed (OOM)။ Log file အတွက်လည်း အတူတူပဲ — `grep -i error /var/log/nginx/error.log | tail -20`။",
-        "**SSH login မှတ်တမ်း** — `journalctl -u ssh --no-pager | grep -i \"failed password\"` ဒါမှမဟုတ် `sudo grep \"Failed password\" /var/log/auth.log`။ မသိတဲ့ IP ကနေ login ကြိုးစားမှုတွေ အများကြီး တွေ့ရင် ဒါက brute-force ကြိုးစားမှု — internet ပေါ်က server တိုင်း ကြုံရတယ်။ Password login ပိတ်ပြီး key ပဲ သုံးတာ (Week 1) က ဒါကို ကာကွယ်တယ်။ Week 12 hardening မှာ အသေးစိတ် လာမယ်။",
-        "Error ကြောင်းတွေကို ဖတ်တဲ့အခါ **အစောဆုံး error ကို ရှာပါ** — နောက်က error တွေက အစောဆုံးရဲ့ ဆက်စပ်အကျိုးဆက်တွေ ဖြစ်တတ်တယ်။ ဥပမာ config မှားလို့ nginx fail ဖြစ် → port မဖွင့်နိုင် → user connect မရ ဆိုတဲ့ error သုံးခု ပေါ်ရင် အမြစ်က config အမှားပဲ။ အချိန်အစဉ်လိုက် ဖတ်ပြီး ပထမဆုံး မှားတဲ့နေရာကို ရှာတာ troubleshooting ရဲ့ အခြေခံပဲ။",
-        "Log ကို file ထဲ သိမ်းချင်ရင် redirection သုံးပါ (Week 3) — `journalctl -u nginx --since today --no-pager > /tmp/nginx-today.log`။ ပြဿနာ တစ်ခုကို နောက်မှ ပြန်ကြည့်ဖို့ ဒါမှမဟုတ် သူများကို ပြဖို့ အသုံးဝင်တယ်။ သတိ — log ထဲမှာ IP လိပ်စာတွေ၊ username တွေ ပါနိုင်တယ်၊ public နေရာမှာ မတင်ပါနဲ့။"
-      ],
-      "realLife": "Real life case — server နှေးနေပြီး ဘာကြောင့်လဲ မသိဘူး။ `journalctl -p err --since today` ရိုက်လိုက်တော့ disk I/O error ကြောင်းတွေ အများကြီး ပေါ်လာတယ် — disk ပျက်ခါနီး လက္ခဏာ။ Priority နဲ့ စစ်ထုတ်တာက မိနစ်ပိုင်းအတွင်း အဖြေပေးတယ်။ Log အကုန် ဖတ်နေရင် နာရီချီ ကြာမယ်။",
-      "commands": [
-        {
-          "cmd": "journalctl -p err -n 50 --no-pager",
-          "explain": "Error အဆင့်နဲ့ အထက် ကြောင်း နောက်ဆုံး ၅၀ ပြတယ်။ Expected output: error ကြောင်းတွေပဲ (မရှိရင် `-- No entries --` — ကောင်းတဲ့ လက္ခဏာ)။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl",
-              "label": "log ဖတ် command"
-            },
-            {
-              "text": "-p err",
-              "label": "error နဲ့ အထက်ပဲ"
-            },
-            {
-              "text": "-n 50",
-              "label": "နောက်ဆုံး ၅၀"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -u nginx --no-pager | grep -i error",
-          "explain": "nginx log ထဲက error စာလုံးပါတဲ့ ကြောင်းတွေ ထုတ်တယ်။ Expected output: error ကြောင်းတွေပဲ။ Common failure: ဘာမှ မထွက်ရင် error စာလုံး မပါတာ — failed, denied လို တခြား စာလုံးနဲ့ ရှာကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl -u nginx --no-pager",
-              "label": "nginx log အကုန်"
-            },
-            {
-              "text": "|",
-              "label": "pipe"
-            },
-            {
-              "text": "grep -i error",
-              "label": "error ပါတာ ရှာ (အကြီးအသေး မခွဲ)"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo grep -i \"failed password\" /var/log/auth.log | tail -20",
-          "explain": "SSH password မှားတဲ့ ကြိုးစားမှု နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်၊ username၊ IP ပါတဲ့ ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: auth.log မရှိရင် (တချို့ စနစ်မှာ) `journalctl -u ssh` နဲ့ ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "sudo grep -i",
-              "label": "admin အခွင့်နဲ့ ရှာပါ"
-            },
-            {
-              "text": "\"failed password\"",
-              "label": "ရှာမယ့် စာသား"
-            },
-            {
-              "text": "/var/log/auth.log",
-              "label": "login မှတ်တမ်း file"
-            },
-            {
-              "text": "| tail -20",
-              "label": "နောက်ဆုံး ၂၀"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl --disk-usage",
-          "explain": "Journal က disk ဘယ်လောက် သုံးထားလဲ ပြတယ်။ Expected output: `Archived and active journals take up ...` ဆိုတဲ့ ကြောင်း။ Common failure: မရှိဘူး။ Disk ပြည့်ပြဿနာ (Week 11) မှာ ဒါကို စစ်ရတယ်။",
-          "parts": [
-            {
-              "text": "journalctl",
-              "label": "log command"
-            },
-            {
-              "text": "--disk-usage",
-              "label": "journal အရွယ်အစား ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Error ကြောင်းတွေပဲ အမြန်ထုတ်တဲ့ နည်းက?",
-          "options": [
-            "journalctl -f",
-            "journalctl -p err",
-            "journalctl -b",
-            "ls /var/log"
-          ],
-          "answer": 1,
-          "explain": "-p err က error နဲ့ အထက်ပဲ စစ်ထုတ်ပေးတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Error အများကြီး တွေ့ရင် ဘယ်ဟာကို အရင် ကြည့်မလဲ?",
-          "options": [
-            "နောက်ဆုံးဟာ",
-            "အစောဆုံးဟာ — နောက်ဟာတွေက သူ့ရဲ့ ဆက်စပ်အကျိုးဆက် ဖြစ်တတ်တယ်",
-            "အရှည်ဆုံးဟာ",
-            "ကျပန်း"
-          ],
-          "answer": 1,
-          "explain": "အမြစ်အကြောင်းရင်းက ပထမဆုံး error မှာ ရှိတတ်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-log-rotation",
-      "title": "Module 4 — Log Rotation: Stopping Logs from Eating the Disk",
-      "theory": [
-        "Log က အမြဲ တိုးနေတယ် — nginx access.log က request တိုင်း တစ်ကြောင်း တိုးတယ်။ မထိန်းရင် လအနည်းငယ်အတွင်း disk ပြည့်ပြီး service အကုန် ကျသွားမယ်။ ဒါကြောင့် **log rotation** ရှိတယ် — log file ကြီးလာရင် ဒါမှမဟုတ် အချိန်ပြည့်ရင် အဟောင်းကို နာမည်ပြောင်း၊ ချုံ့ (gzip)၊ အသစ်စ၊ အရမ်းဟောင်းတာကို ဖျက်။ ဒီအလုပ်ကို **logrotate** ဆိုတဲ့ tool က လုပ်ပေးတယ်။",
-        "Logrotate setting တွေ — အဓိက file က `/etc/logrotate.conf`၊ service အလိုက် setting က `/etc/logrotate.d/` အောက်မှာ (ဥပမာ `/etc/logrotate.d/nginx`)။ အထဲမှာ `daily` (နေ့တိုင်း လှည့်)၊ `rotate 14` (၁၄ ခု သိမ်း)၊ `compress` (gzip ချုံ့)၊ `missingok`၊ `notifempty` စတဲ့ စာကြောင်းတွေ ပါတယ်။ ဖတ်တတ်ရင် လုံလောက်တယ် — default setting က များသောအားဖြင့် အဆင်ပြေတယ်။",
-        "Rotation ပြီးသွားတဲ့ file တွေကို `/var/log/nginx/` မှာ မြင်ရမယ် — `access.log` (အခု)၊ `access.log.1` (မနေ့က)၊ `access.log.2.gz` (ချုံ့ထားတဲ့ အဟောင်း) စသဖြင့်။ .gz file ကို ဖတ်ချင်ရင် `zcat` ဒါမှမဟုတ် `zgrep` သုံးရတယ် — `zgrep error /var/log/nginx/error.log.2.gz`။",
-        "Journal အတွက်ကတော့ journald ကိုယ်တိုင် ထိန်းတယ် — အရွယ်အစား ကန့်သတ်ချက် ရှိပြီး ဟောင်းတာကို အလိုအလျောက် ဖျက်တယ်။ `journalctl --disk-usage` နဲ့ စစ်လို့ရတယ်၊ အရေးပေါ် ရှင်းချင်ရင် `sudo journalctl --vacuum-size=100M` က journal ကို 100MB အထိ လျှော့ပေးတယ်။ **သတိ — log ဖျက်တာက သက်သေ ဖျက်တာပဲ**၊ ပြဿနာ စစ်ဆေးနေတုန်းမှာ log မဖျက်ပါနဲ့။",
-        "Disk ပြည့်ပြဿနာရဲ့ အဖြစ်အများဆုံး အကြောင်းက log ပဲ — error တစ်ခု ထပ်ခါထပ်ခါ ဖြစ်ပြီး log ကြောင်း သန်းချီ ရေးနေတာ။ Week 11 မှာ disk ပြည့်တာကို အပြည့်အစုံ သင်မယ်။ ဒီအပတ်မှာ သိထားရမှာက — log ကြီးလာတာကို logrotate က ထိန်းတယ်၊ ဒါပေမယ့် error storm ဖြစ်ရင် rotation မတိုင်ခင် disk ပြည့်နိုင်တယ်။"
-      ],
-      "realLife": "Real life case — ည ၂ နာရီ server ကျသွားတယ်၊ စစ်ကြည့်တော့ disk 100% ပြည့်နေတယ်။ တရားခံက xray error log — config မှားတစ်ခုကြောင့် စက္ကန့်တိုင်း error ကြောင်း ရေးနေပြီး ရက်အနည်းငယ်အတွင်း GB များစွာ ဖြစ်သွားတာ။ Logrotate က နေ့တိုင်း လှည့်ပေမယ့် error storm က rotation ထက် မြန်တယ်။ အဖြေက log ဖျက်ရုံတင် မဟုတ်ဘူး — error ဖြစ်စေတဲ့ config ကိုပါ ပြင်ရတယ်။",
-      "commands": [
-        {
-          "cmd": "ls -lh /var/log/nginx/",
-          "explain": "nginx log file တွေနဲ့ rotation ဖြစ်ပြီးသား အဟောင်းတွေ ပြတယ်။ Expected output: access.log, error.log, access.log.1, *.gz file တွေ size နဲ့တကွ။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "ls -lh",
-              "label": "အသေးစိတ် + size"
-            },
-            {
-              "text": "/var/log/nginx/",
-              "label": "nginx log folder"
-            }
-          ]
-        },
-        {
-          "cmd": "cat /etc/logrotate.d/nginx",
-          "explain": "nginx အတွက် logrotate setting ဖတ်တယ်။ Expected output: daily, rotate, compress စတဲ့ စာကြောင်းတွေ။ Common failure: file မရှိရင် nginx package က logrotate setting မတင်ထားတာ — /etc/logrotate.conf ကို ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "cat",
-              "label": "file အကြောင်းအရာ ပြပါ"
-            },
-            {
-              "text": "/etc/logrotate.d/nginx",
-              "label": "nginx rotation setting"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo du -sh /var/log/* | sort -h | tail",
-          "explain": "/var/log အောက်က folder/file တွေရဲ့ size ကို အကြီးဆုံး အပေါ်ဆုံးမှာ စီပြတယ်။ Expected output: size နဲ့ path ကြောင်းတွေ၊ အကြီးဆုံးက အောက်ဆုံးမှာ။ Common failure: permission error ကြောင်းတွေ ရောပါနိုင်တယ် — sudo နဲ့ ရိုက်ထားလို့ အဆင်ပြေတယ်။",
-          "parts": [
-            {
-              "text": "du -sh",
-              "label": "folder size စုစုပေါင်း"
-            },
-            {
-              "text": "/var/log/*",
-              "label": "log အောက်က အကုန်"
-            },
-            {
-              "text": "| sort -h | tail",
-              "label": "size အလိုက် စီပြီး အကြီးဆုံးတွေ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo journalctl --vacuum-size=100M",
-          "explain": "Journal ကို 100MB အထိ လျှော့ချတယ် (အဟောင်းတွေ ဖျက်တယ်)။ Expected output: ဘယ်လောက် ရှင်းလိုက်လဲ ဆိုတဲ့ ကြောင်း။ **သတိ — ပြဿနာ စစ်နေတုန်းမှာ မလုပ်ပါနဲ့၊ သက်သေ ပျောက်သွားမယ်။** Common failure: မရှိဘူး — ဒါပေမယ့် အရေးပေါ် disk ပြည့်မှ သုံးပါ။",
-          "parts": [
-            {
-              "text": "sudo journalctl",
-              "label": "admin အခွင့်နဲ့ journal"
-            },
-            {
-              "text": "--vacuum-size=100M",
-              "label": "100MB အထိ လျှော့ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Log rotation က ဘာလုပ်ပေးလဲ?",
-          "options": [
-            "Log ကို မြန်အောင်",
-            "Log အဟောင်းကို နာမည်ပြောင်း၊ ချုံ့၊ အရမ်းဟောင်းတာ ဖျက်ပြီး disk မပြည့်အောင် ထိန်းတယ်",
-            "Log ကို encrypt လုပ်တယ်",
-            "Log ကို email ပို့တယ်"
-          ],
-          "answer": 1,
-          "explain": "logrotate က ဒီအလုပ်ကို အလိုအလျောက် လုပ်ပေးတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "access.log.2.gz ကို ဘယ်လို ဖတ်မလဲ?",
-          "options": [
-            "cat",
-            "zcat / zgrep — ချုံ့ထားတဲ့ file အတွက်",
-            "nano",
-            "journalctl"
-          ],
-          "answer": 1,
-          "explain": ".gz က gzip ချုံ့ထားတာ၊ zcat/zgrep နဲ့ ဖတ်ရတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Break It, Find the Error, Fix It",
-      "theory": [
-        "ဒီ lab က **lab server မှာပဲ** — nginx config ကို တမင် မှားအောင် လုပ်ပြီး log ထဲက error ကို ရှာထုတ်မယ်။ Production မှာ လုံးဝ မလုပ်ရ။ အရင် config ကို backup ကူးထားမယ် — ဒါက admin အလေ့အကျင့်ကောင်းပဲ၊ **ပြင်မယ့် file တိုင်းကို အရင် backup ကူး**။",
-        "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ် (lab ဟုတ်တာ အတည်ပြု)၊ nginx တင်ထားတာ သေချာအောင် လုပ်၊ ၂) config backup ကူး၊ ၃) config ထဲ မှားတဲ့ စာကြောင်း တစ်ကြောင်း ထည့်၊ ၄) `sudo nginx -t` နဲ့ စစ် — error ကြောင်း ပေါ်လာမယ်၊ file နာမည်နဲ့ စာကြောင်းနံပါတ် ပါမယ်၊ ၅) restart ကြိုးစားပြီး fail ဖြစ်တာ ကြည့်၊ `systemctl status nginx` နဲ့ `journalctl -u nginx` မှာ error ရှာ၊ ၆) backup ကနေ ပြန်ထား၊ `nginx -t` အောင်မြင်၊ restart လုပ်၊ active ပြန်ဖြစ်တာ စစ်။",
-        "Error ကြောင်းကို ဖတ်နည်း လေ့ကျင့်ပါ — nginx error က `nginx: [emerg] unknown directive \"...\" in /etc/nginx/nginx.conf:5` လို ပုံစံ ဖြစ်တတ်တယ်။ အချက်သုံးခု ပါတယ် — ဘာမှားလဲ (unknown directive)၊ ဘယ် file လဲ၊ ဘယ်စာကြောင်းလဲ (5)။ ဒီသုံးခု ဖတ်တတ်ရင် ပြင်ရမယ့်နေရာ တန်းသိတယ်။",
-        "ပြီးရင် live log လေ့ကျင့်ခန်း — terminal နှစ်ခု ဖွင့်ပါ (SSH session နှစ်ခု)။ တစ်ခုမှာ `journalctl -u nginx -f` ဒါမှမဟုတ် `sudo tail -f /var/log/nginx/access.log` နဲ့ စောင့်ကြည့်၊ နောက်တစ်ခုမှာ `curl http://127.0.0.1/` နဲ့ request ပို့ — access log ကြောင်း live ပေါ်လာတာ မြင်ရမယ်။ Ctrl+C နဲ့ ရပ်ပါ။",
-        "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — ထည့်ခဲ့တဲ့ အမှား၊ nginx -t error ကြောင်း အတိအကျ၊ journal မှာ တွေ့တဲ့ ကြောင်း၊ ပြန်ပြင်တဲ့ အဆင့်တွေ၊ ဒီအပတ် cheat-sheet။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production မှာ တကယ် ဖြစ်တတ်တဲ့ အဖြစ်အပျက်ရဲ့ အတုပဲ။ Config ပြင်ပြီး restart လုပ်တာ service ကျသွားတယ်။ Backup ရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်ထားလို့ရတယ်၊ log ဖတ်တတ်ရင် ဘာမှားလဲ တန်းသိတယ်။ Backup မရှိ၊ log မဖတ်တတ်ရင် နာရီချီ ကြာပြီး user တွေ ထိခိုက်တယ်။",
-      "commands": [
-        {
-          "cmd": "sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak",
-          "explain": "nginx config ကို backup ကူးတယ်။ Expected output: တိတ်နေမယ် — `ls -l /etc/nginx/nginx.conf.bak` နဲ့ စစ်ပါ။ Common failure: file မရှိရင် nginx မတင်ထားသေးတာ — apt နဲ့ အရင်တင်ပါ။",
-          "parts": [
-            {
-              "text": "sudo cp",
-              "label": "admin အခွင့်နဲ့ ကူးပါ"
-            },
-            {
-              "text": "/etc/nginx/nginx.conf",
-              "label": "မူရင်း config"
-            },
-            {
-              "text": "/etc/nginx/nginx.conf.bak",
-              "label": "backup file"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo nginx -t",
-          "explain": "nginx config မှန်လား စစ်တယ် (restart မလုပ်ဘဲ)။ Expected output: မှန်ရင် `syntax is ok` + `test is successful`၊ မှားရင် file နာမည်နဲ့ စာကြောင်းနံပါတ် ပါတဲ့ error ကြောင်း။ Common failure: ဒါကိုက lab ရဲ့ ရည်ရွယ်ချက်ပဲ — error ကြောင်းကို သေချာ ဖတ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo nginx",
-              "label": "admin အခွင့်နဲ့ nginx"
-            },
-            {
-              "text": "-t",
-              "label": "config စစ်ပါ (test)"
-            }
-          ]
-        },
-        {
-          "cmd": "journalctl -u nginx -n 30 --no-pager",
-          "explain": "nginx journal log နောက်ဆုံး ၃၀ ကြောင်း ပြတယ် — restart fail ဖြစ်တဲ့ အကြောင်းရင်း ဒီမှာ ရှိမယ်။ Expected output: failed, emerg စတဲ့ စာလုံးပါတဲ့ ကြောင်းတွေ။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl -u nginx",
-              "label": "nginx log ပဲ"
-            },
-            {
-              "text": "-n 30",
-              "label": "နောက်ဆုံး ၃၀"
-            },
-            {
-              "text": "--no-pager",
-              "label": "pager မပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo cp /etc/nginx/nginx.conf.bak /etc/nginx/nginx.conf && sudo nginx -t && sudo systemctl restart nginx",
-          "explain": "Backup ကနေ ပြန်ထား၊ config စစ်၊ restart လုပ်တယ်။ Expected output: `test is successful` ပြီးရင် တိတ်နေမယ် — `systemctl is-active nginx` က `active` ပြရမယ်။ Common failure: အစဉ် မှားရင် (စစ်မပြီး restart) service ဆက် ကျနေမယ် — အစဉ်လိုက် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "cp ...bak ...conf",
-              "label": "backup ပြန်ထား"
-            },
-            {
-              "text": "&& nginx -t",
-              "label": "စစ်ပါ"
-            },
-            {
-              "text": "&& systemctl restart nginx",
-              "label": "restart လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo tail -f /var/log/nginx/access.log",
-          "explain": "Access log ကို live ကြည့်တယ်။ တခြား terminal မှာ `curl http://127.0.0.1/` ရိုက်ရင် log ကြောင်း ပေါ်လာမယ် — IP, အချိန်, တောင်းတဲ့ page, status code 200 ပါမယ်။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: ဘာမှ မပေါ်ရင် curl ကို တခြား terminal/session မှာ ရိုက်တာ သေချာအောင် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo tail -f",
-              "label": "live လိုက်ပြ"
-            },
-            {
-              "text": "/var/log/nginx/access.log",
-              "label": "access log file"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Config ပြင်ခါနီး ပထမဆုံး လုပ်ရမယ့်ဟာက?",
-          "options": [
-            "Restart",
-            "Backup ကူးထားတာ",
-            "Reboot",
-            "Log ဖျက်တာ"
-          ],
-          "answer": 1,
-          "explain": "Backup ရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်ထားလို့ရတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "nginx -t error ကြောင်းမှာ ဘာတွေ ပါလဲ?",
-          "options": [
-            "ဘာမှ မပါ",
-            "ဘာမှားလဲ၊ ဘယ် file လဲ၊ ဘယ်စာကြောင်းနံပါတ်လဲ",
-            "Password",
-            "IP လိပ်စာ"
-          ],
-          "answer": 1,
-          "explain": "ဒီသုံးခု ဖတ်တတ်ရင် ပြင်ရမယ့်နေရာ တန်းသိတယ်။"
-        }
-      ]
+     "cmd": "journalctl -n 20",
+     "explain": "Journal ရဲ့ နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်၊ program နာမည်နဲ့ message ကြောင်းတွေ။ Pager ဖွင့်ရင် q နဲ့ ထွက်ပါ။ Common failure: permission ကြောင့် ကိုယ့် log ပဲ မြင်ရရင် sudo ထည့်ပါ — `sudo journalctl -n 20`။",
+     "parts": [
+      {
+       "label": "journal log ဖတ်တဲ့ command",
+       "text": "journalctl"
+      },
+      {
+       "label": "နောက်ဆုံး ၂၀ ကြောင်း",
+       "text": "-n 20"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-where-logs-live",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "nginx service log နောက်ဆုံး ၅၀ ကြောင်း pager မပါဘဲ ပြတဲ့ command",
-      "expected": "journalctl -u nginx -n 50 --no-pager",
-      "hint": "-u + -n + --no-pager"
+     "answer": 0,
+     "explain": "အရင် log ဖတ်၊ ပြီးမှ ဆုံးဖြတ် — log မကြည့်ဘဲ မှန်းပြင်တာက အချိန်ဖြုန်းတာပဲ။",
+     "id": "m1q1",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ running ပြနေပေမယ့် အလုပ်မလုပ်တာမို့ log ကပဲ တကယ့် အကြောင်းကို ပြောနိုင်တယ်။",
+      "Kill -9 က အကြောင်းရင်း မသိဘဲ လုပ်တာဖြစ်ပြီး ပြဿနာ ပြန်ဖြစ်နိုင်တယ်။ Process က ပိတ်နေပြီး တုံ့ပြန်မှု မရှိတဲ့ case မှာတော့ kill က လိုအပ်တယ်။",
+      "Reboot က user အကုန် ပြတ်စေပြီး အကြောင်းရင်း သက်သေပါ ပျောက်သွားနိုင်တယ်။ စနစ် လုံးဝ ပိတ်နေတဲ့ case မှာတော့ reboot က နောက်ဆုံးနည်း ဖြစ်နိုင်တယ်။",
+      "Config အသစ်ရေးတာက မှားနေတဲ့နေရာ မသိဘဲ လုပ်တာဖြစ်ပြီး ပိုဆိုးသွားနိုင်တယ်။ Config ပျက်နေတာ သေချာတဲ့ case မှာတော့ ပြန်ရေးတာက လိုအပ်တယ်။"
+     ],
+     "options": [
+      "Log ကို အရင်ဖတ် — journalctl -u xray မှာ အကြောင်းရင်း (ဥပမာ port ကိုင်ထားတာ) ရှိနိုင်တယ်",
+      "Process ကို kill -9 လုပ်ပြီး ပြန်စလိုက်ရင် အများစု ပြန်ကောင်းတယ်",
+      "Server ကို reboot လုပ်လိုက်ရင် အကုန် အသစ်ပြန်စပြီး ကောင်းသွားမယ်",
+      "Config ကို အသစ် ပြန်ရေးလိုက်ရင် ပြဿနာ ပျောက်သွားမယ်"
+     ],
+     "question": "xray က running ပြနေပေမယ့် user တွေ connect မရဘူး။ Process ကို kill လုပ်ပြီး ပြန်စဖို့ စဉ်းစားနေတယ်။ ပထမဆုံး လုပ်သင့်တာက ဘာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "nginx log ကို live လိုက်ကြည့်တဲ့ command",
-      "expected": "journalctl -u nginx -f",
-      "hint": "-f = follow"
+     "answer": 1,
+     "explain": "Service output က journald မှာ binary format နဲ့ သိမ်းထားလို့ journalctl ကနေပဲ ဖတ်ရတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "syslog မှာ အချို့ ပါနိုင်ပေမယ့် service အလိုက် စစ်ထုတ်ဖို့ journalctl -u က မှန်တဲ့နည်း ဖြစ်တယ်။ စနစ်တစ်ခုလုံး ကြည့်တဲ့ case မှာတော့ syslog က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ hello.log မရှိတာက ပုံမှန်ဖြစ်ပြီး journal က မှန်တဲ့နေရာ ဖြစ်တယ်။",
+      "systemctl cat က unit file ကိုပဲ ပြပြီး output မပြဘူး။ Unit setting စစ်တဲ့ case မှာတော့ systemctl cat က အသုံးဝင်တယ်။",
+      "Journal က binary format မို့ cat နဲ့ ဖတ်လို့ မရဘူး။ စာသား log file case မှာတော့ cat/tail က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "tail /var/log/syslog ထဲမှာ hello ကြောင်းတွေ အကုန် ပါမယ်",
+      "journalctl -u hello — service output က journald ထဲမှာ ရှိပြီး journalctl နဲ့ပဲ ဖတ်ရတယ်",
+      "systemctl cat hello လုပ်ရင် output ကြောင်းတွေ ပေါ်လာမယ်",
+      "cat /var/log/journal/hello.log — journal file ကို တိုက်ရိုက် ဖတ်ရတယ်"
+     ],
+     "question": "hello service ရဲ့ echo ကြောင်းတွေကို ဖတ်ချင်တယ်။ /var/log အောက်မှာ hello.log ဆိုပြီး ရှာတော့ မတွေ့ဘူး။ ဘယ်လို ဖတ်ရမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Error အဆင့်နဲ့ အထက် ကြောင်းတွေပဲ ပြတဲ့ command",
-      "expected": "journalctl -p err",
-      "hint": "-p err"
-    },
-    {
-      "id": "tp4",
-      "prompt": "ပြီးခဲ့တဲ့ ၁ နာရီ log ပဲ ပြတဲ့ command",
-      "expected": "journalctl --since \"1 hour ago\"",
-      "hint": "--since"
-    },
-    {
-      "id": "tp5",
-      "prompt": "nginx error log နောက်ဆုံး ၂၀ ကြောင်း ပြတဲ့ command",
-      "expected": "sudo tail -20 /var/log/nginx/error.log",
-      "hint": "tail -20"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Journal disk အရွယ်အစား စစ်တဲ့ command",
-      "expected": "journalctl --disk-usage",
-      "hint": "--disk-usage"
-    },
-    {
-      "id": "tp7",
-      "prompt": "nginx config မှန်လား စစ်တဲ့ command",
-      "expected": "sudo nginx -t",
-      "hint": "nginx -t"
+     "answer": 2,
+     "explain": "Service fail ရင် journal နဲ့ service ရဲ့ ကိုယ်ပိုင် log file နှစ်ခုလုံး ကြည့်မှ ပြည့်စုံတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "auth.log က login မှတ်တမ်းဖြစ်ပြီး website error နဲ့ မဆိုင်ဘူး။ SSH login စစ်တဲ့ case မှာတော့ auth.log က အသုံးဝင်တယ်။",
+      "access.log က ဘယ်သူ ဘာတောင်းလဲ ဆိုတဲ့ မှတ်တမ်းဖြစ်ပြီး error အကြောင်းရင်း မပါဘူး။ Traffic စစ်တဲ့ case မှာတော့ access.log က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ nginx ကိုယ်ပိုင် error.log နဲ့ systemd journal နှစ်ခုလုံးမှာ သဲလွန်စ ရှိနိုင်တယ်။",
+      "Config file က setting ပဲ ဖြစ်ပြီး အဖြစ်အပျက် မှတ်တမ်း မဟုတ်ဘူး။ Setting စစ်တဲ့ case မှာတော့ config ကို ကြည့်ရတယ်။"
+     ],
+     "options": [
+      "/var/log/auth.log မှာ website error တွေ စုထားမယ်",
+      "/var/log/nginx/access.log မှာ error အကြောင်းရင်း အပြည့်အစုံ ပါမယ်",
+      "/var/log/nginx/error.log နဲ့ journalctl -u nginx နှစ်ခုလုံး ကြည့်ရမယ်",
+      "/etc/nginx/nginx.conf ထဲမှာ error မှတ်တမ်း ရေးထားမယ်"
+     ],
+     "question": "Website က 502 error ပြနေတယ်။ nginx process က run နေတယ်။ nginx ရဲ့ error မှတ်တမ်းကို ဘယ်မှာ အရင် ကြည့်ရမလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — xray က running ပြနေတယ် ဒါပေမယ့် user တွေ connect မရဘူး။ Process ရှိနေတာနဲ့ အလုပ်လုပ်နေတာ မတူဘူး (Week 5)။ Log ကို ကြည့်တော့ `failed to listen on port ... address already in use` ဆိုတဲ့ ကြောင်း တွေ့တယ် — တခြား program က port ကို ကိုင်ထားလို့ xray က တကယ် နားမထောင်နိုင်တာ။ Status က running ပြပေမယ့် log က အမှန်ကို ပြောတယ်။ ဒီအပတ် exam case က ဒါပဲ။",
+   "theory": [
+    "**Log** ဆိုတာ server ရဲ့ မှတ်တမ်းစာအုပ်ပဲ — ဘယ်အချိန်မှာ ဘာ ဖြစ်ခဲ့လဲ၊ ဘယ်သူ login ဝင်ခဲ့လဲ၊ ဘာ error တက်ခဲ့လဲ ဆိုတာတွေ အချိန်နဲ့တကွ ရေးထားတယ်။ Service ကျသွားရင်၊ user connect မရရင် ပထမဆုံး ကြည့်ရမယ့်နေရာက log ပဲ။ Log မကြည့်ဘဲ မှန်းပြီး ပြင်တာက အချိန်ဖြုန်းတာပဲ — **အရင် log ဖတ်၊ ပြီးမှ ဆုံးဖြတ်** ဆိုတဲ့ အလေ့အကျင့် ဒီအပတ်မှာ တည်ဆောက်မယ်။",
+    "Log နှစ်မျိုး ရှိတယ်။ ပထမက **journald** — systemd ရဲ့ log စနစ်။ Service တွေရဲ့ output (stdout/stderr) ကို systemd က စုပြီး သိမ်းပေးတယ်၊ `journalctl` command နဲ့ ဖတ်ရတယ်။ Week 6 hello service ရဲ့ echo ကြောင်းတွေ journal ထဲ ရောက်သွားတာ မှတ်မိလား — အဲဒါ journald ပဲ။ Journal က binary format နဲ့ သိမ်းတာမို့ file ကို တိုက်ရိုက် cat လုပ်လို့မရဘူး၊ journalctl ကနေပဲ ဖတ်ရတယ်။",
+    "ဒုတိယက **log file** တွေ — `/var/log/` အောက်မှာ စာသား file အဖြစ် ရှိတယ်။ ဥပမာ `/var/log/nginx/access.log` (ဘယ်သူ ဘယ် page တောင်းလဲ)၊ `/var/log/nginx/error.log` (nginx error တွေ)၊ `/var/log/auth.log` (SSH login ကြိုးစားမှုတွေ)၊ `/var/log/syslog` (စနစ်တစ်ခုလုံး)။ ဒါတွေကို Week 3 သင်ခဲ့တဲ့ `tail`, `grep`, `less` နဲ့ ဖတ်လို့ရတယ်။",
+    "ဘယ်ဟာကို ဘယ်အချိန် ကြည့်မလဲ — service တစ်ခု fail ဖြစ်ရင် အရင် `journalctl -u <service>` (systemd က ဘာပြောလဲ)၊ ပြီးရင် အဲဒီ service ရဲ့ ကိုယ်ပိုင် log file ရှိရင် အဲဒါ (nginx ဆိုရင် error.log)။ နှစ်ခုလုံး ကြည့်တတ်မှ ပြည့်စုံတယ်။ **Prerequisite** — ဒီအပတ် command တွေကို lab server မှာ ရိုက်ရမယ်။ nginx မတင်ထားသေးရင် `sudo apt update && sudo apt install nginx -y` နဲ့ အရင်တင်ပါ (root ဆိုရင် sudo မလို)။",
+    "Log ကြောင်းတစ်ကြောင်းကို ဖတ်နည်း — အချိန်၊ server နာမည်၊ program နာမည် + PID၊ ပြီးတော့ message။ ဥပမာ `Feb 08 09:15:01 lab nginx[1234]: ...`။ အချိန်က အရေးအကြီးဆုံးပဲ — ပြဿနာ စတဲ့အချိန်နဲ့ ကိုက်တဲ့ ကြောင်းတွေကို ရှာရတယ်။ User က \"ည ၉ နာရီလောက်က ကျတယ်\" လို့ ပြောရင် ၉ နာရီ ဝန်းကျင် log ကို အရင် ကြည့်ရတယ်။"
+   ],
+   "title": "Module 1 — Where Logs Live: journald and Log Files"
+  },
+  {
+   "commands": [
     {
-      "id": "journalctl-fluent",
-      "label": "journalctl -u/-f/--since ကို လက်မြန်မြန် သုံးတတ်ပြီ"
+     "cmd": "journalctl -u nginx -n 50 --no-pager",
+     "explain": "nginx log နောက်ဆုံး ၅၀ ကြောင်း pager မပါဘဲ ပြတယ်။ Expected output: အချိန်နဲ့တကွ nginx ကြောင်းတွေ။ Common failure: ဘာမှ မထွက်ရင် nginx က journal ထဲ ဘာမှ မရေးသေးတာ ဖြစ်နိုင်တယ် — error.log ကိုလည်း ကြည့်ပါ။ Permission ဆိုရင် sudo ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "log ဖတ် command",
+       "text": "journalctl"
+      },
+      {
+       "label": "nginx service ပဲ",
+       "text": "-u nginx"
+      },
+      {
+       "label": "နောက်ဆုံး ၅၀ ကြောင်း",
+       "text": "-n 50"
+      },
+      {
+       "label": "pager မဖွင့်ဘဲ တိုက်ရိုက်ပြ",
+       "text": "--no-pager"
+      }
+     ]
     },
     {
-      "id": "find-errors",
-      "label": "-p err နဲ့ grep နဲ့ error ကြောင်း ရှာတတ်ပြီ"
+     "cmd": "journalctl -u nginx --since \"1 hour ago\" --no-pager",
+     "explain": "ပြီးခဲ့တဲ့ ၁ နာရီအတွင်း nginx log ပဲ ပြတယ်။ Expected output: အဲဒီ အချိန်အတွင်း ကြောင်းတွေ (မရှိရင် `-- No entries --`)။ Common failure: quote မေ့ရင် shell က စာလုံးတွေ ခွဲပြီး error ပြမယ် — `\"1 hour ago\"` လို quote ပါအောင် ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "၁ နာရီအတွင်းကပဲ",
+       "text": "--since \"1 hour ago\""
+      },
+      {
+       "label": "nginx ပဲ",
+       "text": "-u nginx"
+      },
+      {
+       "label": "pager မပါ",
+       "text": "--no-pager"
+      }
+     ]
     },
     {
-      "id": "log-locations",
-      "label": "journald နဲ့ /var/log file ကွာခြားချက် ရှင်းပြတတ်ပြီ"
+     "cmd": "journalctl -u nginx -f",
+     "explain": "nginx log ကို live လိုက်ကြည့်တယ်။ Expected output: အရင် ကြောင်းအနည်းငယ် ပြပြီး စောင့်နေမယ် — log အသစ် ဝင်တိုင်း ပေါ်လာမယ်။ စမ်းဖို့ တခြား terminal မှာ `sudo systemctl restart nginx` လုပ်ကြည့်ပါ။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: ဘာမှ မပေါ်လာရင် log အသစ် မဝင်သေးတာ — ပုံမှန်ပဲ။",
+     "parts": [
+      {
+       "label": "nginx log",
+       "text": "journalctl -u nginx"
+      },
+      {
+       "label": "follow — live လိုက်ပြ",
+       "text": "-f"
+      }
+     ]
     },
     {
-      "id": "rotation-explained",
-      "label": "Log rotation က ဘာလုပ်လဲ ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "ssh-log",
-      "label": "SSH login ကြိုးစားမှုကို log မှာ စစ်တတ်ပြီ"
-    },
-    {
-      "id": "break-fix-lab",
-      "label": "Config တမင်မှားပြီး log ကနေ ရှာပြင် lab ပြီးပြီ"
-    },
-    {
-      "id": "backup-habit",
-      "label": "ပြင်ခါနီး backup ကူးတဲ့ အလေ့အကျင့် ရပြီ"
-    },
-    {
-      "id": "notes-commit",
-      "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+     "cmd": "journalctl -b --no-pager | head -20",
+     "explain": "ဒီ boot စတဲ့အချိန်က log အစောပိုင်း ၂၀ ကြောင်း ပြတယ်။ Expected output: kernel စတဲ့အချိန်၊ service တွေ တက်လာတဲ့ ကြောင်းတွေ။ Common failure: `-b -1` (အရင် boot) က journal သိမ်းထားမှ ရတယ် — မရရင် ဒီ boot ပဲ ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "ဒီ boot ရဲ့ log ပဲ",
+       "text": "-b"
+      },
+      {
+       "label": "pager မပါ",
+       "text": "--no-pager"
+      },
+      {
+       "label": "အစောပိုင်း ၂၀ ကြောင်း",
+       "text": "| head -20"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-journalctl-basics",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: user တွေ connect မရဘူး၊ service က running ပြတယ်။ Log မှာ ဘာရှာမလဲ။",
-      "guide": "journalctl -u နဲ့ service log file နှစ်ခုလုံး စဉ်းစားပါ။ failed/refused/address already in use လို စာလုံးတွေ၊ ပြဿနာ စတဲ့အချိန် ဝန်းကျင် ကြောင်းတွေ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "-f (follow) က log အသစ်ကို live ပြပေးပြီး journal အတွက်ရော tail အတွက်ပါ ရှိတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "-n 50 က တစ်ခါပဲ ပြပြီး live update မဖြစ်ဘူး။ အတိတ် log ကြည့်တဲ့ case မှာတော့ -n က အသုံးဝင်တယ်။",
+      "-r က အစဉ်ပြောင်းပြန် ပြတာဖြစ်ပြီး live မဟုတ်ဘူး။ အသစ်ဆုံးကို အရင် ကြည့်ချင်တဲ့ case မှာတော့ -r က အသုံးဝင်တယ်။",
+      "tail သက်သက်က တစ်ခါပဲ ပြပြီး follow မလုပ်ဘူး၊ tail -f မှ live ဖြစ်တယ်။ Log file live ကြည့်တဲ့ case မှာတော့ tail -f က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ restart လုပ်ရင်း အသစ်ပေါ်လာတာကို ကြည့်ဖို့ follow က မှန်တဲ့နည်း ဖြစ်တယ်။"
+     ],
+     "options": [
+      "journalctl -u nginx -n 50 — နောက်ဆုံး ၅၀ ကြောင်းကို ထပ်ခါထပ်ခါ ပြပေးမယ်",
+      "journalctl -u nginx -r — အသစ်ဆုံးကို အပေါ်မှာ ပြပြီး live update ဖြစ်မယ်",
+      "tail /var/log/nginx/error.log — နောက်ဆုံး ကြောင်းတွေကို ဆက်တိုက် ပြပေးမယ်၊ ဒီနည်းက တခြားနေရာတွေမှာ အလုပ်ဖြစ်နေကျ ဖြစ်တယ်",
+      "journalctl -u nginx -f — log အသစ် ဝင်တိုင်း တန်းပြပေးပြီး Ctrl+C နဲ့ ရပ်ရတယ်"
+     ],
+     "question": "Service restart လုပ်ရင်း log အသစ်တွေ live ပေါ်လာတာ ကြည့်ချင်တယ်။ Terminal နှစ်ခု ရှိတယ်။ တစ်ခုမှာ ဘာ run ထားရမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: မနက်က site ကျပြီး အခု ပြန်ကောင်းနေပြီ။ အကြောင်းရင်း ဘယ်လို ရှာမလဲ။",
-      "guide": "--since နဲ့ အချိန်အပိုင်း စစ်ထုတ်ပုံ၊ -p err နဲ့ error ပဲ ထုတ်ပုံ၊ OOM killer လို ကြောင်းမျိုး စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "ပြဿနာ အချိန်သိရင် --since/--until နဲ့ အဲဒီဝန်းကျင်ကိုပဲ ကြည့်တာ အမြန်ဆုံးပဲ။",
+     "id": "m2q2",
+     "optionExplains": [
+      "နောက်ဆုံး ၂၀ ကြောင်းက အခုအချိန်နဲ့ နီးတာတွေဖြစ်ပြီး မနေ့ညက ဟာ မပါဘူး။ အခုလေးတင် ပြဿနာ case မှာတော့ -n 20 က လုံလောက်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ အချိန်ကို သိနေလို့ အဲဒီတစ်နာရီစာပဲ စစ်ထုတ်ရင် အကြောင်းရင်း မြန်မြန် တွေ့မယ်။",
+      "Log ဖျက်တာက သက်သေ ဖျက်တာဖြစ်ပြီး အကြောင်းရင်း ဘယ်တော့မှ မသိတော့ဘူး။ Disk ပြည့်ပြီး အရေးပေါ် ရှင်းရတဲ့ case မှာတော့ log ရှင်းတာ လိုနိုင်တယ်။",
+      "-f က အခုကစပြီး အသစ်တွေကိုပဲ ပြတာဖြစ်ပြီး အတိတ်ကို မပြဘူး။ Live စောင့်ကြည့်တဲ့ case မှာတော့ -f က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "journalctl -n 20 နဲ့ နောက်ဆုံး ၂၀ ကြောင်းကြည့်ရင် မနေ့ညက အကြောင်း ပါမယ်၊ အရင်ဆုံး ဒါကို စမ်းကြည့်တာ အကျိုးရှိမယ်",
+      "journalctl -u nginx --since 'yesterday 20:30' --until 'yesterday 21:30' နဲ့ အချိန်ဝန်းကျင်ပဲ ကြည့်",
+      "Log ကို ဖျက်ပြီး နောက်တစ်ခါ ကျမှ ကြည့်တာ ပိုသေချာတယ်",
+      "journalctl -u nginx -f နဲ့ live ကြည့်နေရင် မနေ့က အကြောင်း ပြန်ပေါ်လာမယ်"
+     ],
+     "question": "မနေ့ည ၉ နာရီလောက်က site ကျသွားပြီး အခု ပြန်ကောင်းနေတယ်။ အကြောင်းရင်း ရှာဖို့ log ကို ဘယ်လို စစ်ထုတ်ရမလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: disk ပြည့်ခါနီး ဖြစ်နေပြီး log folder က အကြီးဆုံး ဖြစ်နေတယ်။ ဘာလုပ်မလဲ။",
-      "guide": "du နဲ့ ဘယ် log ကြီးလဲ ရှာပုံ၊ rotation setting စစ်ပုံ၊ log ဖျက်ရုံတင် မဟုတ်ဘဲ error အမြစ်ကို ပြင်ရပုံ စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Script/pipe နဲ့ သုံးရင် --no-pager ထည့်မှ output က တိုက်ရိုက် ထွက်လာတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Permission ပြဿနာဆိုရင် error message ပြမှာဖြစ်ပြီး pager ပိတ်မိတာ မဟုတ်ဘူး။ Log ဖတ်ခွင့် မရှိတဲ့ case မှာတော့ sudo က လိုနိုင်တယ်။",
+      "-f က live follow ဖြစ်ပြီး pipe ပြဿနာကို မရှင်းဘူး။ Live log ကြည့်တဲ့ case မှာတော့ -f က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ pager က ကြားခံနေတာဖြစ်ပြီး --no-pager က အဲဒါကို ကျော်ပေးတယ်။",
+      "-n 0 က ကြောင်း မပြတာဖြစ်ပြီး grep ဆီ ဘာမှ မရောက်တော့ဘူး။ ကြောင်းအရေအတွက် ကန့်သတ်တဲ့ case မှာတော့ -n က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "sudo ထည့်ရမယ် — permission မရှိလို့ pipe က ပိတ်နေတာ",
+      "-f ထည့်ရမယ် — follow လုပ်မှ pipe က အလုပ်လုပ်မယ်",
+      "--no-pager ထည့်ရမယ် — journalctl -u nginx --no-pager | grep error",
+      "-n 0 ထည့်ရမယ် — ကြောင်းအရေအတွက် သုညမှ pager မပွင့်ဘူး၊ ဒါက ပုံမှန် လုပ်နေကျ နည်းလမ်းတစ်ခုပဲ ဖြစ်တယ်"
+     ],
+     "question": "journalctl -u nginx | grep error လို့ ရိုက်တော့ output က pager ထဲ ပိတ်မိနေပြီး grep ဆီ မရောက်ဘူး။ ဘာထည့်ရမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — မနက်က site ကျသွားပြီး အခု ပြန်ကောင်းနေပြီ။ \"အခု ကောင်းနေတာပဲ\" ဆိုပြီး ထားလိုက်ရင် နောက်တစ်ခါ ထပ်ကျမယ်။ `journalctl -u nginx --since today` နဲ့ မနက်ပိုင်း log ကို ပြန်ကြည့်တော့ OOM killer က nginx ကို သတ်ခဲ့တဲ့ ကြောင်း တွေ့တယ် (Week 5)။ Log က အတိတ်ကို ပြန်ကြည့်လို့ရတဲ့ အချိန်စက်ပဲ — ပြဿနာ ပြီးသွားလည်း အကြောင်းရင်းကို ရှာလို့ရတယ်။",
+   "theory": [
+    "`journalctl` ရဲ့ အသုံးအများဆုံး ပုံစံက **`journalctl -u <service>`** — service တစ်ခုတည်းရဲ့ log ပဲ စစ်ထုတ်ပြတယ်။ `-u nginx` ဆိုရင် nginx log ပဲ၊ `-u ssh` ဆိုရင် SSH login မှတ်တမ်းပဲ။ ဒါမပါရင် စနစ်တစ်ခုလုံးရဲ့ log တွေ ရောနေပြီး လိုတာ ရှာရခက်တယ်။",
+    "အချိန်နဲ့ စစ်ထုတ်တာ — **`--since`** နဲ့ **`--until`**။ `journalctl -u nginx --since \"1 hour ago\"`၊ `--since today`၊ `--since \"2027-02-08 09:00\"` လို ပုံစံမျိုးစုံ ရတယ်။ ပြဿနာ ဖြစ်တဲ့အချိန် သိရင် အဲဒီအချိန် ဝန်းကျင်ကိုပဲ ကြည့်တာ အမြန်ဆုံးပဲ။ Boot တစ်ခုစာပဲ ကြည့်ချင်ရင် `-b` (ဒီ boot)၊ အရင် boot ဆိုရင် `-b -1` — reboot ပြီးနောက် ပြဿနာ ရှာရင် အသုံးဝင်တယ်။",
+    "**Live ကြည့်တာ — `-f` (follow)**။ `journalctl -u nginx -f` လို့ ရိုက်ရင် log အသစ် ဝင်တိုင်း screen မှာ ပေါ်လာတယ်။ Service ကို restart လုပ်ရင်း တစ်ဖက် terminal မှာ -f နဲ့ ကြည့်နေတာ admin တွေ လုပ်နေကျ နည်းပဲ။ Ctrl+C နဲ့ ရပ်ပါ။ Log file အတွက်လည်း `tail -f` က အတူတူပဲ (Week 3)။",
+    "Pager ပြဿနာ — journalctl က output ရှည်ရင် less လို pager ထဲ ဝင်သွားတယ် (q နဲ့ ထွက်၊ Space နဲ့ စာမျက်နှာလှန်၊ `/` နဲ့ ရှာ)။ Script ထဲမှာ သုံးချင်ရင် ဒါမှမဟုတ် grep နဲ့ ချိတ်ချင်ရင် `--no-pager` ထည့်ရတယ်။ ဥပမာ `journalctl -u nginx --no-pager | grep error`။",
+    "Log ကြောင်း အရေအတွက် ထိန်းတာ — `-n 50` က နောက်ဆုံး ၅၀ ကြောင်း။ အစဉ်ပြောင်းပြန် (အသစ်ဆုံး အပေါ်မှာ) ကြည့်ချင်ရင် `-r`။ ဒါတွေကို ပေါင်းသုံးလို့ရတယ် — `journalctl -u nginx -n 50 --no-pager` က နေ့တိုင်း သုံးရမယ့် ပုံစံပဲ။"
+   ],
+   "title": "Module 2 — journalctl Basics: Service, Time and Live View"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-07-study.pdf",
-      "title": "Week 7 Study PDF — Logs (complete theory)"
+     "cmd": "journalctl -p err -n 50 --no-pager",
+     "explain": "Error အဆင့်နဲ့ အထက် ကြောင်း နောက်ဆုံး ၅၀ ပြတယ်။ Expected output: error ကြောင်းတွေပဲ (မရှိရင် `-- No entries --` — ကောင်းတဲ့ လက္ခဏာ)။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "log ဖတ် command",
+       "text": "journalctl"
+      },
+      {
+       "label": "error နဲ့ အထက်ပဲ",
+       "text": "-p err"
+      },
+      {
+       "label": "နောက်ဆုံး ၅၀",
+       "text": "-n 50"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 7 Notes (also readable in the Notes tab)"
+     "cmd": "journalctl -u nginx --no-pager | grep -i error",
+     "explain": "nginx log ထဲက error စာလုံးပါတဲ့ ကြောင်းတွေ ထုတ်တယ်။ Expected output: error ကြောင်းတွေပဲ။ Common failure: ဘာမှ မထွက်ရင် error စာလုံး မပါတာ — failed, denied လို တခြား စာလုံးနဲ့ ရှာကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "nginx log အကုန်",
+       "text": "journalctl -u nginx --no-pager"
+      },
+      {
+       "label": "pipe",
+       "text": "|"
+      },
+      {
+       "label": "error ပါတာ ရှာ (အကြီးအသေး မခွဲ)",
+       "text": "grep -i error"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo grep -i \"failed password\" /var/log/auth.log | tail -20",
+     "explain": "SSH password မှားတဲ့ ကြိုးစားမှု နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: အချိန်၊ username၊ IP ပါတဲ့ ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: auth.log မရှိရင် (တချို့ စနစ်မှာ) `journalctl -u ssh` နဲ့ ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ ရှာပါ",
+       "text": "sudo grep -i"
+      },
+      {
+       "label": "ရှာမယ့် စာသား",
+       "text": "\"failed password\""
+      },
+      {
+       "label": "login မှတ်တမ်း file",
+       "text": "/var/log/auth.log"
+      },
+      {
+       "label": "နောက်ဆုံး ၂၀",
+       "text": "| tail -20"
+      }
+     ]
+    },
+    {
+     "cmd": "journalctl --disk-usage",
+     "explain": "Journal က disk ဘယ်လောက် သုံးထားလဲ ပြတယ်။ Expected output: `Archived and active journals take up ...` ဆိုတဲ့ ကြောင်း။ Common failure: မရှိဘူး။ Disk ပြည့်ပြဿနာ (Week 11) မှာ ဒါကို စစ်ရတယ်။",
+     "parts": [
+      {
+       "label": "log command",
+       "text": "journalctl"
+      },
+      {
+       "label": "journal အရွယ်အစား ပြပါ",
+       "text": "--disk-usage"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-finding-errors",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Priority နဲ့ စစ်ထုတ်တာက အမြန်ဆုံးဖြစ်ပြီး -p err က error နဲ့ အထက်ကိုပဲ ပြတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "grep error က အသုံးဝင်ပေမယ့် Error/ERROR ကို လွတ်နိုင်ပြီး priority ကို မသုံးဘူး။ စာသားအတိအကျ ရှာတဲ့ case မှာတော့ grep က အသုံးဝင်တယ်။",
+      "အစဉ်ပြောင်းပြန်က error ကိုပဲ စစ်ထုတ်တာ မဟုတ်လို့ ကြောင်းအများကြီး ဆက်ဖတ်ရမယ်။ အသစ်ဆုံး အရင် ကြည့်ချင်တဲ့ case မှာတော့ -r က အသုံးဝင်တယ်။",
+      "less နဲ့ တစ်ခုချင်း ရှာတာက ကြာပြီး အရေအတွက် များရင် မဖြစ်နိုင်ဘူး။ Log ကို အစဉ်လိုက် လေ့လာတဲ့ case မှာတော့ less က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ service ရောနေတာမို့ priority စစ်ထုတ်တာက စာသားရှာတာထက် ပိုမြန်ပြီး ပိုပြည့်စုံတယ်။"
+     ],
+     "options": [
+      "journalctl --no-pager | grep error — error စာသားပါတာကိုပဲ ရှာတယ်",
+      "journalctl -r --no-pager — အသစ်ဆုံးကနေ စဖတ်ရင် error က အပေါ်မှာ ရှိမယ်၊ အခြေအနေကို ကြည့်ပြီး ဆုံးဖြတ်တာ ပိုကောင်းမယ်",
+      "less နဲ့ ဖွင့်ပြီး /error နဲ့ တစ်ခုချင်း လိုက်ရှာတယ်",
+      "journalctl -p err -n 50 --no-pager — priority err နဲ့ အထက်ကိုပဲ စစ်ထုတ်ပြတယ်"
+     ],
+     "question": "Log ကြောင်း ထောင်ချီထဲက error တွေပဲ အမြန် ထုတ်ချင်တယ်။ Service အများကြီးရဲ့ log တွေ ရောနေတယ်။ အမြန်ဆုံး နည်းက ဘာလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Error တွေမှာ အစောဆုံးက အမြစ်ဖြစ်ပြီး နောက်ကဟာတွေက ဆက်စပ်အကျိုးဆက်တွေ ဖြစ်တတ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ config မှားလို့ port မပွင့်၊ port မပွင့်လို့ connect မရ ဆိုတဲ့ အစဉ်က ရှင်းနေတယ်။",
+      "Port မပွင့်တာက config error ရဲ့ အကျိုးဆက်ဖြစ်ပြီး သူ့ချည်း ပြင်လို့ မရဘူး။ တခြား program က port ကိုင်ထားတဲ့ case မှာတော့ port က အမြစ် ဖြစ်နိုင်တယ်။",
+      "အမြစ်တစ်ခုတည်းကို ပြင်ရင် ကျန်တာ ပျောက်သွားမှာမို့ သုံးခုလုံး ပြင်စရာ မလိုဘူး။ သီးသန့် ပြဿနာ သုံးခု ဖြစ်တဲ့ case မှာတော့ တစ်ခုချင်း ပြင်ရတယ်။",
+      "User ထိခိုက်တာက လက္ခဏာဖြစ်ပြီး အမြစ်ကို မပြင်ရင် ဆက်ဖြစ်နေမယ်။ User impact ကို အရင် လျှော့ရတဲ့ case မှာတော့ ယာယီနည်းကို စဉ်းစားရတယ်။"
+     ],
+     "options": [
+      "09:00 config error — အစောဆုံး error က အမြစ်ဖြစ်ပြီး နောက်က နှစ်ခုက သူ့အကျိုးဆက်ပဲ",
+      "09:01 port ပြဿနာ — port ပွင့်ရင် ကျန်တာ အလိုလို ကောင်းသွားမယ်",
+      "သုံးခုလုံးကို တစ်ပြိုင်နက် ပြင်မှ အချိန် သက်သာမယ်",
+      "09:02 user connect မရ — user ထိခိုက်တာက အရေးအကြီးဆုံးမို့ အရင် ပြင်ရမယ်၊ ဒီအချက်ကိုလည်း ထည့်စဉ်းစားဖို့ လိုတယ်"
+     ],
+     "question": "Log မှာ error သုံးခု ဆက်တိုက် ပေါ်နေတယ် — 09:00 config error၊ 09:01 port မဖွင့်နိုင်၊ 09:02 user connect မရ။ ဘယ်ဟာကို အရင် ပြင်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — server နှေးနေပြီး ဘာကြောင့်လဲ မသိဘူး။ `journalctl -p err --since today` ရိုက်လိုက်တော့ disk I/O error ကြောင်းတွေ အများကြီး ပေါ်လာတယ် — disk ပျက်ခါနီး လက္ခဏာ။ Priority နဲ့ စစ်ထုတ်တာက မိနစ်ပိုင်းအတွင်း အဖြေပေးတယ်။ Log အကုန် ဖတ်နေရင် နာရီချီ ကြာမယ်။",
+   "theory": [
+    "Log ကြောင်း ထောင်ချီထဲက error ပဲ ထုတ်ဖို့ **priority** ကို သုံးတယ်။ Journal မှာ ကြောင်းတိုင်းမှာ အရေးကြီးမှု အဆင့် ပါတယ် — emerg, alert, crit, err, warning, notice, info, debug။ **`journalctl -p err`** ဆိုရင် error နဲ့ အဲဒီထက် ဆိုးတာတွေပဲ ပြတယ်။ `-p warning` ဆိုရင် warning နဲ့ အထက်။ ဒါက အမြန်ဆုံး စစ်ထုတ်နည်းပဲ။",
+    "grep နဲ့ ချိတ်တာလည်း အသုံးဝင်တယ် — `journalctl -u nginx --no-pager | grep -i error`။ `-i` က အကြီးအသေး မခွဲဘဲ ရှာတာ (Error, ERROR, error အကုန် မိတယ်)။ ရှာရမယ့် စာလုံးတွေ — error, failed, denied, refused, timeout, killed (OOM)။ Log file အတွက်လည်း အတူတူပဲ — `grep -i error /var/log/nginx/error.log | tail -20`။",
+    "**SSH login မှတ်တမ်း** — `journalctl -u ssh --no-pager | grep -i \"failed password\"` ဒါမှမဟုတ် `sudo grep \"Failed password\" /var/log/auth.log`။ မသိတဲ့ IP ကနေ login ကြိုးစားမှုတွေ အများကြီး တွေ့ရင် ဒါက brute-force ကြိုးစားမှု — internet ပေါ်က server တိုင်း ကြုံရတယ်။ Password login ပိတ်ပြီး key ပဲ သုံးတာ (Week 1) က ဒါကို ကာကွယ်တယ်။ Week 12 hardening မှာ အသေးစိတ် လာမယ်။",
+    "Error ကြောင်းတွေကို ဖတ်တဲ့အခါ **အစောဆုံး error ကို ရှာပါ** — နောက်က error တွေက အစောဆုံးရဲ့ ဆက်စပ်အကျိုးဆက်တွေ ဖြစ်တတ်တယ်။ ဥပမာ config မှားလို့ nginx fail ဖြစ် → port မဖွင့်နိုင် → user connect မရ ဆိုတဲ့ error သုံးခု ပေါ်ရင် အမြစ်က config အမှားပဲ။ အချိန်အစဉ်လိုက် ဖတ်ပြီး ပထမဆုံး မှားတဲ့နေရာကို ရှာတာ troubleshooting ရဲ့ အခြေခံပဲ။",
+    "Log ကို file ထဲ သိမ်းချင်ရင် redirection သုံးပါ (Week 3) — `journalctl -u nginx --since today --no-pager > /tmp/nginx-today.log`။ ပြဿနာ တစ်ခုကို နောက်မှ ပြန်ကြည့်ဖို့ ဒါမှမဟုတ် သူများကို ပြဖို့ အသုံးဝင်တယ်။ သတိ — log ထဲမှာ IP လိပ်စာတွေ၊ username တွေ ပါနိုင်တယ်၊ public နေရာမှာ မတင်ပါနဲ့။"
+   ],
+   "title": "Module 3 — Finding Errors in a Sea of Logs"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ls -lh /var/log/nginx/",
+     "explain": "nginx log file တွေနဲ့ rotation ဖြစ်ပြီးသား အဟောင်းတွေ ပြတယ်။ Expected output: access.log, error.log, access.log.1, *.gz file တွေ size နဲ့တကွ။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် + size",
+       "text": "ls -lh"
+      },
+      {
+       "label": "nginx log folder",
+       "text": "/var/log/nginx/"
+      }
+     ]
+    },
+    {
+     "cmd": "cat /etc/logrotate.d/nginx",
+     "explain": "nginx အတွက် logrotate setting ဖတ်တယ်။ Expected output: daily, rotate, compress စတဲ့ စာကြောင်းတွေ။ Common failure: file မရှိရင် nginx package က logrotate setting မတင်ထားတာ — /etc/logrotate.conf ကို ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "file အကြောင်းအရာ ပြပါ",
+       "text": "cat"
+      },
+      {
+       "label": "nginx rotation setting",
+       "text": "/etc/logrotate.d/nginx"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo du -sh /var/log/* | sort -h | tail",
+     "explain": "/var/log အောက်က folder/file တွေရဲ့ size ကို အကြီးဆုံး အပေါ်ဆုံးမှာ စီပြတယ်။ Expected output: size နဲ့ path ကြောင်းတွေ၊ အကြီးဆုံးက အောက်ဆုံးမှာ။ Common failure: permission error ကြောင်းတွေ ရောပါနိုင်တယ် — sudo နဲ့ ရိုက်ထားလို့ အဆင်ပြေတယ်။",
+     "parts": [
+      {
+       "label": "folder size စုစုပေါင်း",
+       "text": "du -sh"
+      },
+      {
+       "label": "log အောက်က အကုန်",
+       "text": "/var/log/*"
+      },
+      {
+       "label": "size အလိုက် စီပြီး အကြီးဆုံးတွေ ပြ",
+       "text": "| sort -h | tail"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo journalctl --vacuum-size=100M",
+     "explain": "Journal ကို 100MB အထိ လျှော့ချတယ် (အဟောင်းတွေ ဖျက်တယ်)။ Expected output: ဘယ်လောက် ရှင်းလိုက်လဲ ဆိုတဲ့ ကြောင်း။ **သတိ — ပြဿနာ စစ်နေတုန်းမှာ မလုပ်ပါနဲ့၊ သက်သေ ပျောက်သွားမယ်။** Common failure: မရှိဘူး — ဒါပေမယ့် အရေးပေါ် disk ပြည့်မှ သုံးပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ journal",
+       "text": "sudo journalctl"
+      },
+      {
+       "label": "100MB အထိ လျှော့ပါ",
+       "text": "--vacuum-size=100M"
+      }
+     ]
+    }
+   ],
+   "id": "m4-log-rotation",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Logrotate က log ကြီးလာရင် အဟောင်းကို လှည့်၊ ချုံ့၊ အရမ်းဟောင်းတာကို ဖျက်ပေးပြီး disk မပြည့်အောင် ထိန်းတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Rotation က backup မဟုတ်ဘူး၊ အရမ်းဟောင်းတာကို ဖျက်ပစ်တယ်။ Backup လိုတဲ့ case မှာတော့ သီးသန့် copy ကူးထားရတယ်။",
+      "ဒီပုံစံက ပုံမှန် rotation ဖြစ်ပြီး virus လက္ခဏာ မဟုတ်ဘူး။ မသိတဲ့ process က file ဆောက်နေတဲ့ case မှာတော့ စစ်ဆေးရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ .1, .2.gz ပုံစံက rotation ရဲ့ လက္ခဏာဖြစ်ပြီး default setting က အလုပ်လုပ်နေတယ်။",
+      "Nginx က access.log တစ်ခုတည်းကိုပဲ ရေးပြီး လှည့်တာက logrotate ရဲ့ အလုပ် ဖြစ်တယ်။ Request မှတ်တမ်း ကြည့်တဲ့ case မှာတော့ access.log ကို ဖတ်ရတယ်။"
+     ],
+     "options": [
+      "Backup system က log တွေကို အလိုအလျောက် ကူးထားတာ",
+      "Virus က log file တွေကို copy ကူးပြီး disk ပြည့်အောင် လုပ်နေတာ၊ ဒါက အခြေအနေပေါ် မူတည်ပြီး စဉ်းစားရမယ့် အချက်ပဲ",
+      "Log rotation ရဲ့ ရလဒ်ဖြစ်ပြီး logrotate က အဟောင်းကို နာမည်ပြောင်း၊ ချုံ့၊ အသစ်စပေးနေတာ",
+      "Nginx က request တိုင်းအတွက် file အသစ် ဆောက်နေတာ"
+     ],
+     "question": "Disk က 95% ပြည့်နေပြီး /var/log/nginx အောက်မှာ access.log, access.log.1, access.log.2.gz စသဖြင့် file တွေ ရှိနေတယ်။ ဒါတွေက ဘာလဲ၊ ဘာလုပ်ပေးနေတာလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": ".gz log ကို zcat/zgrep နဲ့ ဖတ်ရပြီး cat က ချုံ့ထားတဲ့ data ကိုပဲ ထုတ်ပြတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "cat က ချုံ့ထားတဲ့ binary data ကိုပဲ ပို့တာမို့ grep က စာသား မတွေ့နိုင်ဘူး။ စာသား log file case မှာတော့ cat | grep က အလုပ်လုပ်တယ်။",
+      "နာမည်ပြောင်းတာက အထဲက ချုံ့ထားတဲ့ data ကို မပြောင်းဘူး။ File နာမည် မှားနေတဲ့ case မှာတော့ mv က အသုံးဝင်တယ်။",
+      "less က အချို့ စနစ်မှာ ချုံ့ထားတာကို ပြနိုင်ပေမယ့် အာမခံချက် မရှိဘူး။ စာသား file ဖတ်တဲ့ case မှာတော့ less က အသုံးဝင်တယ်။",
+      "မှန်တယ်။ ဒီ case မှာ zgrep က ချုံ့ထားတဲ့ အခြေအနေမှာပဲ error ကြောင်းတွေကို ထုတ်ပေးတယ်။"
+     ],
+     "options": [
+      "cat access.log.2.gz | grep error — pipe က ချုံ့ထားတာကို အလိုလို ဖြုတ်ပေးမယ်၊ လက်တွေ့မှာ ဒီလိုလုပ်တာ အဖြစ်များတယ်",
+      "File နာမည်ကို access.log လို့ ပြောင်းရင် စာသား ပြန်ဖြစ်သွားမယ်",
+      "less access.log.2.gz က ချုံ့ထားတာကို အမြဲ အလိုအလျောက် ဖြုတ်ပြတယ်",
+      "zgrep error access.log.2.gz — ချုံ့ထားတဲ့ file ကို ဖြုတ်စရာမလိုဘဲ ရှာလို့ရတယ်"
+     ],
+     "question": "သုံးရက်အရင် ဖြစ်ခဲ့တဲ့ ပြဿနာရဲ့ error ကို access.log.2.gz ထဲမှာ ရှာချင်တယ်။ cat လုပ်တော့ စာတွေ ရှုပ်ပွနေတယ်။ ဘယ်လို ဖတ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ည ၂ နာရီ server ကျသွားတယ်၊ စစ်ကြည့်တော့ disk 100% ပြည့်နေတယ်။ တရားခံက xray error log — config မှားတစ်ခုကြောင့် စက္ကန့်တိုင်း error ကြောင်း ရေးနေပြီး ရက်အနည်းငယ်အတွင်း GB များစွာ ဖြစ်သွားတာ။ Logrotate က နေ့တိုင်း လှည့်ပေမယ့် error storm က rotation ထက် မြန်တယ်။ အဖြေက log ဖျက်ရုံတင် မဟုတ်ဘူး — error ဖြစ်စေတဲ့ config ကိုပါ ပြင်ရတယ်။",
+   "theory": [
+    "Log က အမြဲ တိုးနေတယ် — nginx access.log က request တိုင်း တစ်ကြောင်း တိုးတယ်။ မထိန်းရင် လအနည်းငယ်အတွင်း disk ပြည့်ပြီး service အကုန် ကျသွားမယ်။ ဒါကြောင့် **log rotation** ရှိတယ် — log file ကြီးလာရင် ဒါမှမဟုတ် အချိန်ပြည့်ရင် အဟောင်းကို နာမည်ပြောင်း၊ ချုံ့ (gzip)၊ အသစ်စ၊ အရမ်းဟောင်းတာကို ဖျက်။ ဒီအလုပ်ကို **logrotate** ဆိုတဲ့ tool က လုပ်ပေးတယ်။",
+    "Logrotate setting တွေ — အဓိက file က `/etc/logrotate.conf`၊ service အလိုက် setting က `/etc/logrotate.d/` အောက်မှာ (ဥပမာ `/etc/logrotate.d/nginx`)။ အထဲမှာ `daily` (နေ့တိုင်း လှည့်)၊ `rotate 14` (၁၄ ခု သိမ်း)၊ `compress` (gzip ချုံ့)၊ `missingok`၊ `notifempty` စတဲ့ စာကြောင်းတွေ ပါတယ်။ ဖတ်တတ်ရင် လုံလောက်တယ် — default setting က များသောအားဖြင့် အဆင်ပြေတယ်။",
+    "Rotation ပြီးသွားတဲ့ file တွေကို `/var/log/nginx/` မှာ မြင်ရမယ် — `access.log` (အခု)၊ `access.log.1` (မနေ့က)၊ `access.log.2.gz` (ချုံ့ထားတဲ့ အဟောင်း) စသဖြင့်။ .gz file ကို ဖတ်ချင်ရင် `zcat` ဒါမှမဟုတ် `zgrep` သုံးရတယ် — `zgrep error /var/log/nginx/error.log.2.gz`။",
+    "Journal အတွက်ကတော့ journald ကိုယ်တိုင် ထိန်းတယ် — အရွယ်အစား ကန့်သတ်ချက် ရှိပြီး ဟောင်းတာကို အလိုအလျောက် ဖျက်တယ်။ `journalctl --disk-usage` နဲ့ စစ်လို့ရတယ်၊ အရေးပေါ် ရှင်းချင်ရင် `sudo journalctl --vacuum-size=100M` က journal ကို 100MB အထိ လျှော့ပေးတယ်။ **သတိ — log ဖျက်တာက သက်သေ ဖျက်တာပဲ**၊ ပြဿနာ စစ်ဆေးနေတုန်းမှာ log မဖျက်ပါနဲ့။",
+    "Disk ပြည့်ပြဿနာရဲ့ အဖြစ်အများဆုံး အကြောင်းက log ပဲ — error တစ်ခု ထပ်ခါထပ်ခါ ဖြစ်ပြီး log ကြောင်း သန်းချီ ရေးနေတာ။ Week 11 မှာ disk ပြည့်တာကို အပြည့်အစုံ သင်မယ်။ ဒီအပတ်မှာ သိထားရမှာက — log ကြီးလာတာကို logrotate က ထိန်းတယ်၊ ဒါပေမယ့် error storm ဖြစ်ရင် rotation မတိုင်ခင် disk ပြည့်နိုင်တယ်။"
+   ],
+   "title": "Module 4 — Log Rotation: Stopping Logs from Eating the Disk"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak",
+     "explain": "nginx config ကို backup ကူးတယ်။ Expected output: တိတ်နေမယ် — `ls -l /etc/nginx/nginx.conf.bak` နဲ့ စစ်ပါ။ Common failure: file မရှိရင် nginx မတင်ထားသေးတာ — apt နဲ့ အရင်တင်ပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ ကူးပါ",
+       "text": "sudo cp"
+      },
+      {
+       "label": "မူရင်း config",
+       "text": "/etc/nginx/nginx.conf"
+      },
+      {
+       "label": "backup file",
+       "text": "/etc/nginx/nginx.conf.bak"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo nginx -t",
+     "explain": "nginx config မှန်လား စစ်တယ် (restart မလုပ်ဘဲ)။ Expected output: မှန်ရင် `syntax is ok` + `test is successful`၊ မှားရင် file နာမည်နဲ့ စာကြောင်းနံပါတ် ပါတဲ့ error ကြောင်း။ Common failure: ဒါကိုက lab ရဲ့ ရည်ရွယ်ချက်ပဲ — error ကြောင်းကို သေချာ ဖတ်ပါ။",
+     "parts": [
+      {
+       "label": "admin အခွင့်နဲ့ nginx",
+       "text": "sudo nginx"
+      },
+      {
+       "label": "config စစ်ပါ (test)",
+       "text": "-t"
+      }
+     ]
+    },
+    {
+     "cmd": "journalctl -u nginx -n 30 --no-pager",
+     "explain": "nginx journal log နောက်ဆုံး ၃၀ ကြောင်း ပြတယ် — restart fail ဖြစ်တဲ့ အကြောင်းရင်း ဒီမှာ ရှိမယ်။ Expected output: failed, emerg စတဲ့ စာလုံးပါတဲ့ ကြောင်းတွေ။ Common failure: permission ဆိုရင် sudo ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "nginx log ပဲ",
+       "text": "journalctl -u nginx"
+      },
+      {
+       "label": "နောက်ဆုံး ၃၀",
+       "text": "-n 30"
+      },
+      {
+       "label": "pager မပါ",
+       "text": "--no-pager"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo cp /etc/nginx/nginx.conf.bak /etc/nginx/nginx.conf && sudo nginx -t && sudo systemctl restart nginx",
+     "explain": "Backup ကနေ ပြန်ထား၊ config စစ်၊ restart လုပ်တယ်။ Expected output: `test is successful` ပြီးရင် တိတ်နေမယ် — `systemctl is-active nginx` က `active` ပြရမယ်။ Common failure: အစဉ် မှားရင် (စစ်မပြီး restart) service ဆက် ကျနေမယ် — အစဉ်လိုက် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "backup ပြန်ထား",
+       "text": "cp ...bak ...conf"
+      },
+      {
+       "label": "စစ်ပါ",
+       "text": "&& nginx -t"
+      },
+      {
+       "label": "restart လုပ်ပါ",
+       "text": "&& systemctl restart nginx"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo tail -f /var/log/nginx/access.log",
+     "explain": "Access log ကို live ကြည့်တယ်။ တခြား terminal မှာ `curl http://127.0.0.1/` ရိုက်ရင် log ကြောင်း ပေါ်လာမယ် — IP, အချိန်, တောင်းတဲ့ page, status code 200 ပါမယ်။ Ctrl+C နဲ့ ရပ်ပါ။ Common failure: ဘာမှ မပေါ်ရင် curl ကို တခြား terminal/session မှာ ရိုက်တာ သေချာအောင် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "live လိုက်ပြ",
+       "text": "sudo tail -f"
+      },
+      {
+       "label": "access log file",
+       "text": "/var/log/nginx/access.log"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "ပြင်မယ့် file တိုင်းကို အရင် backup ကူးတာက admin အလေ့အကျင့်ကောင်းပဲ။",
+     "id": "m5q1",
+     "optionExplains": [
+      "မှန်တယ်။ ဒီ case မှာ backup ရှိရင် ပျက်သွားလည်း စက္ကန့်ပိုင်းအတွင်း ပြန်ထားလို့ရတယ်။",
+      "Backup မရှိဘဲ တန်းပြင်ရင် မူရင်း ပျောက်သွားနိုင်တယ်။ ပြင်ဆင်ချက် သေးသေးလေး case မှာတောင် backup က အလေ့အကျင့် ဖြစ်သင့်တယ်။",
+      "Live log ကြည့်တာက အထောက်အကူ ဖြစ်ပေမယ့် ပြန်ထားဖို့ copy ကို မပေးဘူး။ Restart လုပ်ရင်း စောင့်ကြည့်တဲ့ case မှာတော့ journalctl -f က အသုံးဝင်တယ်။",
+      "Stop လုပ်ထားတာက ပြန်ထားဖို့ လမ်းမပေးဘဲ service ကိုပဲ ရပ်ထားတာ ဖြစ်တယ်။ Maintenance လုပ်တဲ့ case မှာတော့ stop က လိုနိုင်တယ်။"
+     ],
+     "options": [
+      "cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak နဲ့ backup အရင် ကူးထား",
+      "Config ကို nano နဲ့ ဖွင့်ပြီး ပြင်စရာကို အရင် ရိုက်ထည့်၊ အချိန်ကုန် သက်သာပြီး အဆင့်လည်း နည်းတယ်",
+      "journalctl -f ကို ဖွင့်ထားရင် ပျက်တာကို တန်းမြင်ရမယ်",
+      "systemctl stop nginx လုပ်ထားရင် ပြင်ရတာ လုံခြုံတယ်"
+     ],
+     "question": "Lab မှာ nginx config ကို စမ်းပြင်မယ်။ ပြင်ပြီးရင် ပျက်သွားနိုင်တာ သိတယ်။ ပထမဆုံး လုပ်ရမယ့်ဟာက ဘာလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Error ကြောင်းမှာ ဘာမှားလဲ၊ ဘယ် file လဲ၊ ဘယ်စာကြောင်းလဲ ဆိုတဲ့ အချက်သုံးခု ပါတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Permission ပြဿနာဆိုရင် permission denied လို့ ပြမှာဖြစ်ပြီး unknown directive မဟုတ်ဘူး။ ဖတ်ခွင့် စစ်တဲ့ case မှာတော့ ls -l ကို ကြည့်ရတယ်။",
+      "မှန်တယ်။ ဒီ case မှာ စာကြောင်း 5 က prot ကို port လို့ ပြင်ရမှာ ဖြစ်တယ်။",
+      ":5 က စာကြောင်းနံပါတ်ဖြစ်ပြီး port နံပါတ် မဟုတ်ဘူး။ Address already in use case မှာတော့ port ကိုင်ထားတာ ဖြစ်နိုင်တယ်။",
+      "File ကို တွေ့လို့ စာကြောင်း 5 အထိ ဖတ်ပြီးမှ error ပြတာ ဖြစ်တယ်။ File မရှိတဲ့ case မှာတော့ no such file လို့ ပြတယ်။"
+     ],
+     "options": [
+      "Permission မရှိလို့ config ကို ဖတ်မရတာ",
+      "Directive နာမည် မှားနေတယ် (prot)၊ file က /etc/nginx/nginx.conf၊ စာကြောင်း 5 မှာ ရှိတယ်",
+      "Port 5 ကို တခြား program က ကိုင်ထားလို့ nginx စမရတာ၊ ဒီနည်းက တခြားနေရာတွေမှာ အလုပ်ဖြစ်နေကျ ဖြစ်တယ်",
+      "Config file ကို ရှာမတွေ့လို့ nginx က error ပြတာ"
+     ],
+     "question": "nginx -t ရိုက်တော့ nginx: [emerg] unknown directive 'prot' in /etc/nginx/nginx.conf:5 လို့ ပေါ်လာတယ်။ ဒီကြောင်းက ဘာတွေ ပြောနေတာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production မှာ တကယ် ဖြစ်တတ်တဲ့ အဖြစ်အပျက်ရဲ့ အတုပဲ။ Config ပြင်ပြီး restart လုပ်တာ service ကျသွားတယ်။ Backup ရှိရင် စက္ကန့်ပိုင်းအတွင်း ပြန်ထားလို့ရတယ်၊ log ဖတ်တတ်ရင် ဘာမှားလဲ တန်းသိတယ်။ Backup မရှိ၊ log မဖတ်တတ်ရင် နာရီချီ ကြာပြီး user တွေ ထိခိုက်တယ်။",
+   "theory": [
+    "ဒီ lab က **lab server မှာပဲ** — nginx config ကို တမင် မှားအောင် လုပ်ပြီး log ထဲက error ကို ရှာထုတ်မယ်။ Production မှာ လုံးဝ မလုပ်ရ။ အရင် config ကို backup ကူးထားမယ် — ဒါက admin အလေ့အကျင့်ကောင်းပဲ၊ **ပြင်မယ့် file တိုင်းကို အရင် backup ကူး**။",
+    "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ် (lab ဟုတ်တာ အတည်ပြု)၊ nginx တင်ထားတာ သေချာအောင် လုပ်၊ ၂) config backup ကူး၊ ၃) config ထဲ မှားတဲ့ စာကြောင်း တစ်ကြောင်း ထည့်၊ ၄) `sudo nginx -t` နဲ့ စစ် — error ကြောင်း ပေါ်လာမယ်၊ file နာမည်နဲ့ စာကြောင်းနံပါတ် ပါမယ်၊ ၅) restart ကြိုးစားပြီး fail ဖြစ်တာ ကြည့်၊ `systemctl status nginx` နဲ့ `journalctl -u nginx` မှာ error ရှာ၊ ၆) backup ကနေ ပြန်ထား၊ `nginx -t` အောင်မြင်၊ restart လုပ်၊ active ပြန်ဖြစ်တာ စစ်။",
+    "Error ကြောင်းကို ဖတ်နည်း လေ့ကျင့်ပါ — nginx error က `nginx: [emerg] unknown directive \"...\" in /etc/nginx/nginx.conf:5` လို ပုံစံ ဖြစ်တတ်တယ်။ အချက်သုံးခု ပါတယ် — ဘာမှားလဲ (unknown directive)၊ ဘယ် file လဲ၊ ဘယ်စာကြောင်းလဲ (5)။ ဒီသုံးခု ဖတ်တတ်ရင် ပြင်ရမယ့်နေရာ တန်းသိတယ်။",
+    "ပြီးရင် live log လေ့ကျင့်ခန်း — terminal နှစ်ခု ဖွင့်ပါ (SSH session နှစ်ခု)။ တစ်ခုမှာ `journalctl -u nginx -f` ဒါမှမဟုတ် `sudo tail -f /var/log/nginx/access.log` နဲ့ စောင့်ကြည့်၊ နောက်တစ်ခုမှာ `curl http://127.0.0.1/` နဲ့ request ပို့ — access log ကြောင်း live ပေါ်လာတာ မြင်ရမယ်။ Ctrl+C နဲ့ ရပ်ပါ။",
+    "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — ထည့်ခဲ့တဲ့ အမှား၊ nginx -t error ကြောင်း အတိအကျ၊ journal မှာ တွေ့တဲ့ ကြောင်း၊ ပြန်ပြင်တဲ့ အဆင့်တွေ၊ ဒီအပတ် cheat-sheet။"
+   ],
+   "title": "Module 5 — Guided Lab: Break It, Find the Error, Fix It"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-07-study.pdf",
+   "title": "Week 7 Study PDF — Logs (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 7 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "journalctl -u nginx -n 50 --no-pager",
+   "hint": "-u + -n + --no-pager",
+   "id": "tp1",
+   "prompt": "nginx service log နောက်ဆုံး ၅၀ ကြောင်း pager မပါဘဲ ပြတဲ့ command"
+  },
+  {
+   "expected": "journalctl -u nginx -f",
+   "hint": "-f = follow",
+   "id": "tp2",
+   "prompt": "nginx log ကို live လိုက်ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "journalctl -p err",
+   "hint": "-p err",
+   "id": "tp3",
+   "prompt": "Error အဆင့်နဲ့ အထက် ကြောင်းတွေပဲ ပြတဲ့ command"
+  },
+  {
+   "expected": "journalctl --since \"1 hour ago\"",
+   "hint": "--since",
+   "id": "tp4",
+   "prompt": "ပြီးခဲ့တဲ့ ၁ နာရီ log ပဲ ပြတဲ့ command"
+  },
+  {
+   "expected": "sudo tail -20 /var/log/nginx/error.log",
+   "hint": "tail -20",
+   "id": "tp5",
+   "prompt": "nginx error log နောက်ဆုံး ၂၀ ကြောင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "journalctl --disk-usage",
+   "hint": "--disk-usage",
+   "id": "tp6",
+   "prompt": "Journal disk အရွယ်အစား စစ်တဲ့ command"
+  },
+  {
+   "expected": "sudo nginx -t",
+   "hint": "nginx -t",
+   "id": "tp7",
+   "prompt": "nginx config မှန်လား စစ်တဲ့ command"
+  }
+ ],
+ "title": "Logs — Listening to the Server",
+ "week": 7
 }

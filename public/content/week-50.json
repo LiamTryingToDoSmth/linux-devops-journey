@@ -1,586 +1,659 @@
 {
-  "week": 50,
-  "title": "Database Scaling in Depth",
-  "intro": "ဒီအပတ်မှာ database ကို scale လုပ်တာ သင်မယ် — data ကြီးလာပြီး user တိုးလာရင် DB က အရင်ဆုံး ပိတ်တဲ့နေရာ ဖြစ်တတ်တယ်။ အပတ်ကုန်ရင် index က ဘာကြောင့် မြန်စေလဲ ရှင်းပြတတ်၊ slow query ကို EXPLAIN ANALYZE နဲ့ ရှာတတ်၊ connection pooling နဲ့ read replica ရဲ့ အခန်းကဏ္ဍ သိ၊ sharding ကို နောက်ဆုံးမှ လုပ်ရတဲ့ အကြောင်း နားလည်ရမယ်။ Lab ကို $1/month lab VPS မှာပဲ လုပ်ပါ — production DB မှာ index စမ်းမဆောက်ရ၊ data အတုကို production ထဲ မထည့်ရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "index-explained",
+   "label": "Index / B-tree / seq scan ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "explain-used",
+   "label": "EXPLAIN ANALYZE ဖတ်တတ်၊ seq scan vs index scan ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "lab-done",
+   "label": "Lab မှာ slow query ကို index နဲ့ မြန်အောင် လုပ်ပြီး နံပါတ်တွေ တိုင်းထားပြီးပြီ"
+  },
+  {
+   "id": "composite-index",
+   "label": "Composite index က sort ကိုပါ ကူညီတာ မြင်ဖူးပြီ"
+  },
+  {
+   "id": "pooling-known",
+   "label": "Connection pooling နဲ့ pool size စည်းကမ်း သိပြီ"
+  },
+  {
+   "id": "replication-known",
+   "label": "Read replica, lag, eventual consistency ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "scaling-ladder",
+   "label": "Scaling ladder အစဉ်ကို သိပြီ (index → pooling → cache → replica → sharding)"
+  },
+  {
+   "id": "notes-committed",
+   "label": "တိုင်းထားတဲ့ နံပါတ်တွေကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: user တိုးလာပြီး DB CPU 100% ဖြစ်နေတယ်။ အစဉ်လိုက် ဘာတွေ လုပ်မလဲ။",
+   "guide": "Scaling ladder အတိုင်း စဉ်းစားပါ — အရင် တိုင်းပါ (pg_stat_statements နဲ့ ဘယ် query က ဝန် အများဆုံးလဲ), EXPLAIN ANALYZE နဲ့ plan ကြည့်, index ပြင်။ ပြီးရင် connection pooling, cache, server အကြီး, read replica အစဉ်လိုက်။ Sharding ကို ဘာကြောင့် နောက်ဆုံးထားရလဲ ရှင်းပြပါ။ တစ်ခုချင်းပြီးတိုင်း ပြန်တိုင်းဖို့ မမေ့ရ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: index ထည့်ပြီးပေမယ့် query က နှေးနေတုန်းပဲ။ ဘာဖြစ်နိုင်လဲ။",
+   "guide": "Planner က index သုံးရဲ့လား EXPLAIN နဲ့ စစ်ပါ — pattern က `%...%` လို index မသုံးနိုင်တာလား, row အများစု ပြန်ရလို့ seq scan က ပိုသက်သာနေတာလား, statistics ဟောင်းနေလို့ ANALYZE လိုတာလား စဉ်းစားပါ။ N+1 query ဖြစ်နေတာလား ဆိုတာကိုလည်း စစ်ပါ — index နဲ့ မဆိုင်တဲ့ ပြဿနာ ဖြစ်နိုင်တယ်။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: read replica ထည့်ပြီးမှ user တွေက \"profile ပြင်လိုက်တာ မပေါ်ဘူး\" လို့ ပြောတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ။",
+   "guide": "Replication lag နဲ့ eventual consistency ကို စဉ်းစားပါ။ ကိုယ်တိုင် ပြင်ထားတာကို ချက်ချင်း ဖတ်တဲ့နေရာမှာ primary က ဖတ်ဖို့၊ ကျန်တဲ့ read ကို replica က ဖတ်ဖို့ စဉ်းစားပါ။ Lag monitoring နဲ့ alert ထားဖို့လည်း ပါပါစေ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ database ကို scale လုပ်တာ သင်မယ် — data ကြီးလာပြီး user တိုးလာရင် DB က အရင်ဆုံး ပိတ်တဲ့နေရာ ဖြစ်တတ်တယ်။ အပတ်ကုန်ရင် index က ဘာကြောင့် မြန်စေလဲ ရှင်းပြတတ်၊ slow query ကို EXPLAIN ANALYZE နဲ့ ရှာတတ်၊ connection pooling နဲ့ read replica ရဲ့ အခန်းကဏ္ဍ သိ၊ sharding ကို နောက်ဆုံးမှ လုပ်ရတဲ့ အကြောင်း နားလည်ရမယ်။ Lab ကို $1/month lab VPS မှာပဲ လုပ်ပါ — production DB မှာ index စမ်းမဆောက်ရ၊ data အတုကို production ထဲ မထည့်ရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-indexes-under-the-hood",
-      "title": "Module 1 — Indexes Under the Hood: B-Tree and Sequential Scan",
-      "theory": [
-        "**Index ဆိုတာ စာအုပ်ရဲ့ မာတိကာ (index page) ပဲ။** စာအုပ်ထဲမှာ စကားလုံးတစ်ခု ရှာချင်ရင် စာမျက်နှာတိုင်းကို မဖတ်ဘဲ နောက်က index ကို ကြည့်ပြီး စာမျက်နှာ နံပါတ်ကို တန်းသွားတယ်။ Database index လည်း အတူတူပဲ — column တစ်ခုရဲ့ တန်ဖိုးတွေကို စီထားတဲ့ စာရင်းနဲ့ row နေရာကို ညွှန်းထားတယ်။ Index မရှိရင် DB က row တိုင်းကို တစ်ကြောင်းချင်း ဖတ်ရတယ် — ဒါကို **sequential scan (seq scan)** လို့ ခေါ်တယ်။ Row ၁၀၀ ပဲ ရှိရင် မြန်ပေမယ့် row သန်းချီ ရှိရင် စက္ကန့်ချီ ကြာသွားမယ်။",
-        "**B-tree — index ရဲ့ အတွင်းပိုင်း။** Index အများစုက B-tree ဆိုတဲ့ သစ်ပင်ပုံစံ structure သုံးတယ် — အမြစ်ကနေ အကိုင်းတွေ ခွဲပြီး တန်ဖိုးတွေကို စီထားတယ်။ ရှာတဲ့အခါ အဆင့်တိုင်းမှာ ရွေးချယ်စရာ တစ်ဝက် ကျသွားလို့ row သန်းချီရှိလည်း အဆင့် ၃–၄ ဆင့်နဲ့ တွေ့တယ် (logarithmic)။ ဥပမာ — ဖုန်းစာအုပ်မှာ နာမည်ရှာသလိုပဲ၊ အက္ခရာစဉ်အတိုင်း ခုန်သွားလို့ရတယ်။ ဒါကြောင့် index ရှိတဲ့ query က row တိုးလာလည်း သိပ်မနှေးဘူး။",
-        "**Index ရဲ့ တန်ဖိုး (cost) လည်း ရှိတယ်။** Index က disk နေရာ စားတယ်၊ ပြီးတော့ **write တိုင်းမှာ index ကိုပါ update လုပ်ရတယ်** — INSERT/UPDATE/DELETE တိုင်းမှာ index စာရင်းကိုလည်း ပြင်ရလို့ write နှေးသွားတယ်။ Index ၁၀ ခု ရှိတဲ့ table က write တိုင်းမှာ ၁၀ နေရာ ပြင်ရတယ်။ ဒါကြောင့် \"column တိုင်းမှာ index ထား\" ဆိုတာ မှားတယ် — **ရှာတဲ့ (WHERE/JOIN/ORDER BY မှာ သုံးတဲ့) column တွေမှာပဲ index ထားပါ**။ Primary key မှာ index က အလိုအလျောက် ရှိပြီးသား။",
-        "**Composite index — column အများကြီး ပေါင်းထားတဲ့ index။** `CREATE INDEX ON orders (user_id, created_at)` ဆိုရင် user တစ်ယောက်ရဲ့ order တွေကို အချိန်စဉ်အတိုင်း ရှာတာ မြန်တယ်။ အစဉ် အရေးကြီးတယ် — (user_id, created_at) index က user_id သက်သက် ရှာတာကိုလည်း ကူညီပေမယ့် created_at သက်သက် ရှာတာကိုတော့ မကူညီဘူး (ဖုန်းစာအုပ်မှာ နာမည်အရင် စီထားရင် ဖုန်းနံပါတ်နဲ့ ရှာလို့မရသလိုပဲ)။ **Selectivity** — တန်ဖိုး အမျိုးမျိုး များတဲ့ column (email, user_id) က index အတွက် ကောင်းတယ်၊ တန်ဖိုး နှစ်မျိုးပဲ ရှိတဲ့ column (true/false) က index ထားလည်း သိပ်မထူးဘူး။",
-        "**Index ထားတိုင်း DB က သုံးချင်မှ သုံးမယ်။** Table သေးရင် seq scan က ပိုမြန်လို့ DB ရဲ့ **query planner** က index ကို ကျော်သွားတတ်တယ် — ဒါက ပုံမှန်ပဲ၊ planner က ကုန်ကျစရိတ်ကို ခန့်မှန်းပြီး အသက်သာဆုံး လမ်းကို ရွေးတာ။ Row ရဲ့ တစ်ဝက်လောက် ပြန်ရမယ့် query (ဥပမာ `WHERE status='active'` က row ၈၀%) ဆိုရင်လည်း seq scan က ပိုသက်သာတယ်။ ဒါကြောင့် \"index ထားပြီးပြီ၊ ဘာကြောင့် မသုံးလဲ\" ဆိုရင် EXPLAIN နဲ့ planner ရဲ့ ဆုံးဖြတ်ချက်ကို ကြည့်ရတယ် (Module 2)။"
-      ],
-      "realLife": "User စာရင်း page က user ၁၀၀၀၀ ရောက်တော့ ၅ စက္ကန့် ကြာလာတယ်။ `WHERE email = '...'` နဲ့ ရှာတဲ့ query မှာ email column မှာ index မရှိလို့ row တိုင်း ဖတ်နေတာ။ Index တစ်ခု ထည့်လိုက်တော့ ၅ မီလီစက္ကန့် ဖြစ်သွားတယ်။ DB scale ပြဿနာ အများစုရဲ့ အဖြေက ဒီလို ရိုးရှင်းတယ် — server အကြီး ဝယ်စရာ မလိုဘူး။",
-      "commands": [
-        {
-          "cmd": "docker run -d --name lab-pg -e POSTGRES_PASSWORD=labpass123 -p 127.0.0.1:5432:5432 postgres:16-alpine",
-          "explain": "PostgreSQL container ကို lab server မှာ စတယ်။ Expected output: container ID။ `labpass123` က lab အတွက် အတု password ပဲ — တကယ့် password မသုံးရ။ Port ကို localhost မှာပဲ ချိတ်ထားတယ်။ Common failure: lab VPS RAM နည်းရင် တခြား container တွေ အရင် ရပ်ပါ။ စတက်ဖို့ စက္ကန့်အနည်းငယ် စောင့်ပါ။",
-          "parts": [
-            {
-              "text": "postgres:16-alpine",
-              "label": "PostgreSQL image"
-            },
-            {
-              "text": "-e POSTGRES_PASSWORD=labpass123",
-              "label": "lab အတု password"
-            },
-            {
-              "text": "-p 127.0.0.1:5432:5432",
-              "label": "localhost ပဲ ဖွင့်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT version();\"",
-          "explain": "PostgreSQL ထဲ ဝင်ပြီး version စစ်တယ်။ Expected output: `PostgreSQL 16.x ...` စာကြောင်း။ Common failure: `connection refused` ဆိုရင် container မတက်သေးဘူး — ခဏစောင့်ပြီး `docker logs lab-pg` ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "psql -U postgres",
-              "label": "PostgreSQL client, user postgres"
-            },
-            {
-              "text": "-c \"SELECT version();\"",
-              "label": "query တစ်ခု run ပြီး ထွက်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE TABLE users (id serial PRIMARY KEY, email text, name text);\"",
-          "explain": "users table ဆောက်တယ် — id က primary key (index အလိုအလျောက် ပါတယ်), email/name က index မရှိ။ Expected output: `CREATE TABLE`။ Common failure: table ရှိပြီးသားဆိုရင် error ပြမယ် — `DROP TABLE users;` နဲ့ ဖျက်ပြီး ပြန်ဆောက်ပါ (lab မှာပဲ!)။",
-          "parts": [
-            {
-              "text": "CREATE TABLE users",
-              "label": "table ဆောက်"
-            },
-            {
-              "text": "id serial PRIMARY KEY",
-              "label": "အလိုအလျောက် နံပါတ် + primary key"
-            },
-            {
-              "text": "email text, name text",
-              "label": "index မရှိတဲ့ column တွေ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"INSERT INTO users (email, name) SELECT 'user' || i || '@example.com', 'User ' || i FROM generate_series(1, 200000) AS i;\"",
-          "explain": "Data အတု row ၂၀၀၀၀၀ ထည့်တယ်။ Expected output: `INSERT 0 200000`။ ကြာချိန် စက္ကန့်အနည်းငယ်။ Common failure: lab VPS disk/RAM နည်းရင် ကြာနိုင်တယ် — 200000 ကို 50000 လျှော့ပြီး စမ်းပါ။ Production မှာ ဒါမျိုး လုံးဝ မလုပ်ရ။",
-          "parts": [
-            {
-              "text": "generate_series(1, 200000)",
-              "label": "နံပါတ် ၁ ကနေ ၂၀၀၀၀၀ ထိ ထုတ်"
-            },
-            {
-              "text": "INSERT INTO users ... SELECT",
-              "label": "data အတု အများကြီး ထည့်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Seq scan ဆိုတာ?",
-          "options": [
-            "Index နဲ့ ရှာတာ",
-            "Row တိုင်းကို တစ်ကြောင်းချင်း ဖတ်တာ — table ကြီးရင် နှေးတယ်",
-            "အမြန်ဆုံး နည်း",
-            "Error"
-          ],
-          "answer": 1,
-          "explain": "Index မရှိရင် DB က ဒီလိုပဲ ရှာရတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Index ရဲ့ အားနည်းချက်က?",
-          "options": [
-            "ရှာတာ နှေးတယ်",
-            "Write တိုင်းမှာ index ကိုပါ update လုပ်ရလို့ write နှေးတယ်၊ disk စားတယ်",
-            "Data ပျောက်တယ်",
-            "ဘာမှ မရှိ"
-          ],
-          "answer": 1,
-          "explain": "ဒါကြောင့် column တိုင်းမှာ index မထားရ။"
-        }
-      ]
+     "cmd": "docker run -d --name lab-pg -e POSTGRES_PASSWORD=labpass123 -p 127.0.0.1:5432:5432 postgres:16-alpine",
+     "explain": "PostgreSQL container ကို lab server မှာ စတယ်။ Expected output: container ID။ `labpass123` က lab အတွက် အတု password ပဲ — တကယ့် password မသုံးရ။ Port ကို localhost မှာပဲ ချိတ်ထားတယ်။ Common failure: lab VPS RAM နည်းရင် တခြား container တွေ အရင် ရပ်ပါ။ စတက်ဖို့ စက္ကန့်အနည်းငယ် စောင့်ပါ။",
+     "parts": [
+      {
+       "label": "PostgreSQL image",
+       "text": "postgres:16-alpine"
+      },
+      {
+       "label": "lab အတု password",
+       "text": "-e POSTGRES_PASSWORD=labpass123"
+      },
+      {
+       "label": "localhost ပဲ ဖွင့်",
+       "text": "-p 127.0.0.1:5432:5432"
+      }
+     ]
     },
     {
-      "id": "m2-finding-slow-queries",
-      "title": "Module 2 — Finding Slow Queries: EXPLAIN ANALYZE",
-      "theory": [
-        "**EXPLAIN — query ကို DB က ဘယ်လို run မလဲ ကြိုပြတာ။** `EXPLAIN SELECT ...` လို့ ရိုက်ရင် planner ရဲ့ အစီအစဉ် (plan) ကို ပြတယ် — seq scan လား index scan လား၊ row ဘယ်နှစ်ခု ခန့်မှန်းလဲ၊ ကုန်ကျစရိတ် (cost) ဘယ်လောက်လဲ။ Query ကို တကယ် မ run ဘူး။ **EXPLAIN ANALYZE** ကတော့ တကယ် run ပြီး တကယ့် ကြာချိန်နဲ့ row အရေအတွက်ပါ ပြတယ် — ဒါက အမှန်ဆုံး အဖြေ။ သတိ — ANALYZE ပါရင် query က တကယ် run သွားတယ်၊ DELETE/UPDATE နဲ့ production မှာ မစမ်းရ။",
-        "**Plan ဖတ်နည်း အခြေခံ** — `Seq Scan on users` မြင်ရင် row တိုင်း ဖတ်နေတာ၊ table ကြီးရင် ဒါက ပြဿနာ။ `Index Scan using ...` မြင်ရင် index သုံးနေတာ ကောင်းတယ်။ `actual time=0.05..12.3` က ကြာချိန် (မီလီစက္ကန့်)၊ `rows=1` က ပြန်ရတဲ့ row။ `Filter:` နဲ့ `Rows Removed by Filter` က ဖတ်ပြီး ပယ်လိုက်ရတဲ့ row အရေအတွက် — ဒါ များနေရင် index လိုနေတာ။ Plan ကို အောက်ကနေ အပေါ် ဖတ်ရတယ် (အတွင်းဆုံး အရင် run တယ်)။",
-        "**Slow query ရှာတဲ့ နည်းလမ်း** — ခန့်မှန်းမနေရ၊ တိုင်းပါ။ PostgreSQL မှာ `pg_stat_statements` extension က query တိုင်းရဲ့ စုစုပေါင်း ကြာချိန်နဲ့ အကြိမ်ရေကို မှတ်ထားတယ် — \"အကြိမ်ရေ × ကြာချိန်\" အများဆုံး query က အရင် ပြင်ရမယ့်ဟာ။ တစ်ခါတည်း ၁၀ စက္ကန့် ကြာတဲ့ query ထက် တစ်ခါကို ၁၀၀ မီလီစက္ကန့် ကြာပြီး တစ်နေ့ကို အကြိမ် သန်းချီ run တဲ့ query က DB ကို ပိုဝန်ပိစေတယ်။ Slow query log (`log_min_duration_statement`) နဲ့ ကြာတဲ့ query တွေကို log ထဲ ထုတ်ထားလို့လည်း ရတယ်။",
-        "**N+1 query ပြဿနာ** — app က list တစ်ခုကို query တစ်ခု ယူပြီး item တစ်ခုချင်းအတွက် နောက် query တစ်ခု ထပ်ထုတ်တာ။ ဥပမာ order ၁၀၀ ကို ယူပြီး order တစ်ခုချင်းရဲ့ user ကို သီးသန့် query ထုတ်ရင် query ၁၀၁ ခု ဖြစ်သွားတယ်။ DB က မြန်ပေမယ့် အသွားအပြန် ၁၀၁ ခါ ကြာတယ်။ ဖြေရှင်းနည်းက JOIN နဲ့ တစ်ခါတည်း ယူတာ ဒါမှမဟုတ် eager loading။ ဒါက DB ပြဿနာ မဟုတ်ဘဲ app ပြဿနာ — index ထည့်လို့ မရဘူး။",
-        "**Query ပြင်တဲ့ အစဉ်** — (၁) တိုင်းပါ (ဘယ် query က အနှေးဆုံးလဲ)။ (၂) EXPLAIN ANALYZE နဲ့ plan ကြည့်ပါ။ (၃) Index လိုရင် ထည့်ပါ၊ N+1 ဆိုရင် app ပြင်ပါ၊ မလိုတဲ့ column တွေ ယူနေရင် လျှော့ပါ (`SELECT *` အစား လိုတာပဲ)။ (၄) ပြန်တိုင်းပါ — မြန်သွားတာ အတည်ပြုပါ။ **မတိုင်းဘဲ မပြင်ရ** — ခန့်မှန်းပြီး index ထည့်တာက write ကို နှေးစေရုံပဲ ဖြစ်တတ်တယ်။"
-      ],
-      "realLife": "DB CPU 100% ဖြစ်နေလို့ server အကြီး ဝယ်ဖို့ စဉ်းစားနေတယ်။ pg_stat_statements ကြည့်လိုက်တော့ query တစ်ခုက စုစုပေါင်း အချိန်ရဲ့ ၈၀% စားနေပြီး အဲဒီ query မှာ index မရှိဘူး။ Index တစ်ခု ထည့်လိုက်တော့ CPU 20% ကျသွားတယ်။ တိုင်းတာက ပိုက်ဆံ သက်သာစေတယ်။",
-      "commands": [
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user150000@example.com';\"",
-          "explain": "Index မရှိဘဲ email နဲ့ ရှာတဲ့ query ရဲ့ plan ကြည့်တယ်။ Expected output: `Seq Scan on users` နဲ့ `Rows Removed by Filter: 199999`၊ ကြာချိန် ဆယ်ဂဏန်း မီလီစက္ကန့်။ Common failure: email ကို quote မပတ်ရင် error ပြမယ် — single quote သုံးပါ။",
-          "parts": [
-            {
-              "text": "EXPLAIN ANALYZE",
-              "label": "plan + တကယ့် ကြာချိန် ပြ"
-            },
-            {
-              "text": "WHERE email = '...'",
-              "label": "index မရှိတဲ့ column နဲ့ ရှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE INDEX idx_users_email ON users (email);\"",
-          "explain": "Email column မှာ index ဆောက်တယ်။ Expected output: `CREATE INDEX`။ Row ၂၀၀၀၀၀ အတွက် စက္ကန့်အနည်းငယ် ကြာမယ်။ Common failure: production table အကြီးမှာ ဒီလိုဆောက်ရင် write တွေ ပိတ်သွားနိုင်တယ် — production မှာတော့ `CREATE INDEX CONCURRENTLY` သုံးရတယ် (lock မချဘူး)။ Lab မှာတော့ ပုံမှန် ဆောက်လို့ ရတယ်။",
-          "parts": [
-            {
-              "text": "CREATE INDEX idx_users_email",
-              "label": "index နာမည် ပေး"
-            },
-            {
-              "text": "ON users (email)",
-              "label": "users table ရဲ့ email column"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user150000@example.com';\"",
-          "explain": "Index ဆောက်ပြီးနောက် အတူတူ query ကို ပြန်တိုင်းတယ်။ Expected output: `Index Scan using idx_users_email` နဲ့ ကြာချိန် ၁ မီလီစက္ကန့်အောက် — အဆ ၅၀ လောက် မြန်သွားတာ မြင်ရမယ်။ Common failure: planner က seq scan ပဲ သုံးနေသေးရင် `ANALYZE users;` run ပြီး statistics update လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "EXPLAIN ANALYZE",
-              "label": "ပြန်တိုင်း — Index Scan မြင်ရမယ်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"\\d users\"",
-          "explain": "Table structure ကြည့်တယ် — column တွေ၊ index တွေ စာရင်း။ Expected output: column ဇယားနဲ့ `Indexes:` အောက်မှာ primary key index နဲ့ idx_users_email။ Common failure: `\\d` က psql command ပဲ၊ SQL မဟုတ်ဘူး — semicolon မလိုဘူး။",
-          "parts": [
-            {
-              "text": "\\d users",
-              "label": "table အသေးစိတ် ပြ (psql command)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "EXPLAIN နဲ့ EXPLAIN ANALYZE ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "ANALYZE က query ကို တကယ် run ပြီး တကယ့် ကြာချိန် ပြတယ်",
-            "EXPLAIN က ပိုမြန်တယ်",
-            "ANALYZE က index ဆောက်တယ်"
-          ],
-          "answer": 1,
-          "explain": "ဒါကြောင့် write query နဲ့ production မှာ ANALYZE မစမ်းရ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "N+1 query ပြဿနာ ဆိုတာ?",
-          "options": [
-            "Index မရှိတာ",
-            "List ယူပြီး item တစ်ခုချင်းအတွက် query ထပ်ထုတ်တာ — JOIN/eager loading နဲ့ ပြင်ရတယ်",
-            "DB ကျတာ",
-            "Connection ကုန်တာ"
-          ],
-          "answer": 1,
-          "explain": "App ပြဿနာ — index ထည့်လို့ မရဘူး။"
-        },
-        {
-          "id": "m2q3",
-          "question": "အရင် ပြင်ရမယ့် query က?",
-          "options": [
-            "အရှည်ဆုံး query",
-            "အကြိမ်ရေ × ကြာချိန် အများဆုံး query (pg_stat_statements နဲ့ တိုင်း)",
-            "နောက်ဆုံး query",
-            "SELECT * ပါတဲ့ query"
-          ],
-          "answer": 1,
-          "explain": "စုစုပေါင်း ဝန် အများဆုံးကို အရင် ပြင်ပါ။"
-        }
-      ]
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT version();\"",
+     "explain": "PostgreSQL ထဲ ဝင်ပြီး version စစ်တယ်။ Expected output: `PostgreSQL 16.x ...` စာကြောင်း။ Common failure: `connection refused` ဆိုရင် container မတက်သေးဘူး — ခဏစောင့်ပြီး `docker logs lab-pg` ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "PostgreSQL client, user postgres",
+       "text": "psql -U postgres"
+      },
+      {
+       "label": "query တစ်ခု run ပြီး ထွက်",
+       "text": "-c \"SELECT version();\""
+      }
+     ]
     },
     {
-      "id": "m3-pooling-and-caching",
-      "title": "Module 3 — Connection Pooling and Caching Reads",
-      "theory": [
-        "**Connection က ဈေးကြီးတယ်။** Database connection တစ်ခုက memory စားတယ် (PostgreSQL မှာ connection တစ်ခုက process တစ်ခု)၊ ဖွင့်ရတာလည်း ကြာတယ်။ App server ၁၀ လုံးက တစ်ခုချင်း connection ၁၀၀ စီ ဖွင့်ထားရင် DB မှာ connection ၁၀၀၀ ဖြစ်သွားပြီး DB က connection ထိန်းရတာနဲ့တင် ဝန်ပိသွားတယ် — \"too many connections\" error က ဒီက လာတာ။ User တိုးလာရင် ဒီပြဿနာက query နှေးတာထက် အရင် ရောက်လာတတ်တယ်။",
-        "**Connection pooling — connection တွေကို မျှသုံးတာ။** Pooler (PgBouncer လို) က DB ရှေ့မှာ နေပြီး connection အနည်းငယ်ကိုပဲ DB နဲ့ ဖွင့်ထားတယ်၊ app တွေက pooler ကို ချိတ်ပြီး အလှည့်ကျ ငှားသုံးတယ်။ App ၁၀၀၀ က ချိတ်ထားပေမယ့် DB ဘက်မှာ connection ၅၀ ပဲ ရှိတယ်။ Query က မီလီစက္ကန့်ပိုင်းပဲ ကြာတာမို့ မျှသုံးလို့ ရတယ်။ **Pool size က ကြီးတိုင်း မကောင်းဘူး** — DB CPU core အရေအတွက်ရဲ့ အနည်းငယ် အဆလောက်ပဲ ထားရတယ် (core ၄ ခုဆိုရင် pool ၂၀–၅၀)။ Pool ကြီးလွန်းရင် DB က context switching နဲ့ နှေးသွားတယ်။",
-        "**Caching reads — ထပ်ခါထပ်ခါ ဖတ်တာကို သိမ်းထား။** တစ်ခါမှ မပြောင်းတဲ့ data (product list, config) ကို query တိုင်း DB ကို မမေးဘဲ Redis/memory ထဲ သိမ်းထားရင် DB ဝန် အများကြီး ကျသွားတယ် (Week 19 cache ကို မှတ်မိလား)။ ဒါပေမယ့် cache invalidation က ခက်တယ် — data ပြောင်းသွားရင် cache အဟောင်းက မှားနေမယ်။ TTL (သက်တမ်း) ထားပြီး အချိန်တန်ရင် အသစ်ယူတဲ့ နည်းက အရိုးရှင်းဆုံးပဲ။ **Cache က DB ပြဿနာကို ဖုံးထားတာလည်း ဖြစ်နိုင်တယ်** — slow query ကို cache နဲ့ ဖုံးမယ့်အစား index နဲ့ အရင် ပြင်ပါ။",
-        "**Read/write ခွဲခြားမှု စတင်ခြင်း** — App ရဲ့ query အများစုက read (SELECT) ပဲ၊ write က နည်းတယ်။ ဒီအချက်က နောက် module ရဲ့ read replica အတွက် အခြေခံပဲ။ ကိုယ့် app မှာ read:write အချိုးကို တိုင်းကြည့်ပါ — 95:5 လောက်ဆိုရင် read ကို ခွဲထုတ်တာက အကျိုးအများဆုံး ဖြစ်မယ်။ Write များတဲ့ app (logging, sensor data) ဆိုရင်တော့ နည်းလမ်း မတူဘူး။",
-        "**Scaling အဆင့်တွေ အစဉ်လိုက်** — (၁) Query/index ပြင် (အသက်သာဆုံး၊ အကျိုးအများဆုံး)။ (၂) Connection pooling။ (၃) Cache။ (၄) DB server ကြီးတာ (vertical scaling — RAM/CPU တိုး)။ (၅) Read replica (Module 4)။ (၆) Sharding (နောက်ဆုံး)။ **အဆင့်ကျော်ပြီး sharding ကို တန်းသွားတာ အမှားအများဆုံးပဲ** — အဆင့် ၁–၃ နဲ့ ပြဿနာ အများစု ပြီးသွားတယ်။"
-      ],
-      "realLife": "Sale day မှာ app server တွေ တိုးလိုက်တော့ DB က \"too many connections\" error ပေးပြီး site ကျသွားတယ်။ Query တွေ မြန်နေပေမယ့် connection ကုန်သွားတာ။ PgBouncer ထည့်ပြီး pool size ကို ၅၀ ထားလိုက်တော့ app server ဘယ်နှစ်လုံး တိုးတိုး DB connection က ၅၀ ပဲ ရှိတော့တယ်။",
-      "commands": [
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SHOW max_connections;\"",
-          "explain": "DB က လက်ခံနိုင်တဲ့ connection အများဆုံး ကြည့်တယ်။ Expected output: `100` (PostgreSQL default)။ App တွေက ဒီထက် ပိုချိတ်ဖို့ ကြိုးစားရင် error ရမယ်။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် max_connections ကို အရမ်းတိုးတာက အဖြေ မဟုတ်ဘူး (connection တိုင်းက memory စားတယ်), pooling က အဖြေပဲ။",
-          "parts": [
-            {
-              "text": "SHOW max_connections",
-              "label": "connection ကန့်သတ်ချက် ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT count(*) FROM pg_stat_activity;\"",
-          "explain": "အခု ဖွင့်ထားတဲ့ connection အရေအတွက် ကြည့်တယ်။ Expected output: ဂဏန်းအသေး (၅ လောက်)။ Production မှာ ဒီနံပါတ် max_connections နား ကပ်နေရင် pooling လိုနေပြီ။ Common failure: မရှိဘူး — ဒါက read-only စစ်ဆေးမှုပဲ။",
-          "parts": [
-            {
-              "text": "pg_stat_activity",
-              "label": "connection အခြေအနေ မှတ်တမ်း"
-            },
-            {
-              "text": "count(*)",
-              "label": "အရေအတွက် တွက်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT pg_size_pretty(pg_total_relation_size('users'));\"",
-          "explain": "users table ရဲ့ စုစုပေါင်း အရွယ်အစား (index ပါပြီး) ကြည့်တယ်။ Expected output: `25 MB` လိုမျိုး။ Index က နေရာ ဘယ်လောက် စားလဲ ခန့်မှန်းလို့ရတယ်။ Common failure: table နာမည် မှားရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "pg_total_relation_size",
-              "label": "table + index အရွယ်အစား"
-            },
-            {
-              "text": "pg_size_pretty",
-              "label": "MB ပုံစံနဲ့ ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) FROM pg_indexes WHERE tablename='users';\"",
-          "explain": "users table ရဲ့ index တစ်ခုချင်း အရွယ်အစား ကြည့်တယ်။ Expected output: primary key index နဲ့ idx_users_email ရဲ့ size တွေ။ Index က table size ရဲ့ သိသာတဲ့ အပိုင်း ဖြစ်နေတာ မြင်ရမယ် — ဒါက index ရဲ့ တန်ဖိုးပဲ။ Common failure: quote တွေ မှားရင် syntax error — တစ်ကြောင်းလုံး သေချာ ကူးပါ။",
-          "parts": [
-            {
-              "text": "pg_indexes",
-              "label": "index စာရင်း မှတ်တမ်း"
-            },
-            {
-              "text": "WHERE tablename='users'",
-              "label": "users table ရဲ့ index တွေပဲ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "\"Too many connections\" error ရဲ့ အဖြေက?",
-          "options": [
-            "max_connections အရမ်းတိုး",
-            "Connection pooling (PgBouncer) — DB connection အနည်းငယ်ကို မျှသုံး",
-            "Server restart",
-            "Index ထည့်"
-          ],
-          "answer": 1,
-          "explain": "Connection တိုင်းက memory စားတယ် — တိုးတာက ပြဿနာ ပိုကြီးစေတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Pool size ကြီးတိုင်း ကောင်းလား?",
-          "options": [
-            "ကောင်းတယ်",
-            "မကောင်းဘူး — CPU core ရဲ့ အနည်းငယ် အဆလောက်ပဲ၊ ကြီးလွန်းရင် context switching နဲ့ နှေးတယ်",
-            "အရေးမကြီးဘူး",
-            "၁၀၀၀၀ ထားသင့်တယ်"
-          ],
-          "answer": 1,
-          "explain": "Pool က DB ကို ကာကွယ်ဖို့ — ကြီးလွန်းရင် ကာကွယ်မှု ပျောက်သွားတယ်။"
-        }
-      ]
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE TABLE users (id serial PRIMARY KEY, email text, name text);\"",
+     "explain": "users table ဆောက်တယ် — id က primary key (index အလိုအလျောက် ပါတယ်), email/name က index မရှိ။ Expected output: `CREATE TABLE`။ Common failure: table ရှိပြီးသားဆိုရင် error ပြမယ် — `DROP TABLE users;` နဲ့ ဖျက်ပြီး ပြန်ဆောက်ပါ (lab မှာပဲ!)။",
+     "parts": [
+      {
+       "label": "table ဆောက်",
+       "text": "CREATE TABLE users"
+      },
+      {
+       "label": "အလိုအလျောက် နံပါတ် + primary key",
+       "text": "id serial PRIMARY KEY"
+      },
+      {
+       "label": "index မရှိတဲ့ column တွေ",
+       "text": "email text, name text"
+      }
+     ]
     },
     {
-      "id": "m4-replication-and-sharding",
-      "title": "Module 4 — Replication, Read Replicas and Sharding (Last Resort)",
-      "theory": [
-        "**Replication — data ကို server အများကြီးမှာ ကူးထားတာ။** **Primary** (leader) က write အကုန် လက်ခံတယ်၊ **replica** (follower) တွေက primary ရဲ့ ပြောင်းလဲမှုတွေကို လိုက်ကူးတယ်။ Week 20 မှာ အခြေခံ သင်ခဲ့ပြီးသား — ဒီ module မှာ နက်နက်နဲနဲ သွားမယ်။ Replica က read query တွေ ဖြေပေးနိုင်တယ် — ဒါကို **read replica** လို့ ခေါ်တယ်။ Read ကို replica တွေဆီ ခွဲပို့ရင် primary ရဲ့ ဝန် ကျသွားတယ်။",
-        "**Replication lag — replica က နောက်ကျနေတာ။** Primary မှာ write လုပ်ပြီး replica ကို ကူးဖို့ အချိန် အနည်းငယ် (မီလီစက္ကန့်ကနေ စက္ကန့်ချီ) ကြာတယ်။ User က profile ပြင်ပြီး ချက်ချင်း ပြန်ကြည့်ရင် replica က အဟောင်းကို ပြနိုင်တယ် — \"ပြင်လိုက်တာ မပေါ်ဘူး\" ဆိုတဲ့ ပြဿနာ။ ဒါကို **eventual consistency** လို့ ခေါ်တယ်။ ဖြေရှင်းနည်း — ကိုယ်တိုင် ပြင်ထားတာကို ချက်ချင်း ဖတ်ရမယ့် နေရာမှာ primary က ဖတ်ပါ၊ ကျန်တဲ့ read တွေကို replica က ဖတ်ပါ။ Lag ကို monitoring နဲ့ စောင့်ကြည့်ရတယ် — lag ကြီးလာရင် replica က မလိုက်နိုင်တော့ဘူး။",
-        "**Failover — primary ကျရင် replica က ဝင်ယူတာ။** Managed DB (AWS RDS Multi-AZ လို) က ဒါကို အလိုအလျောက် လုပ်ပေးတယ်။ ကိုယ်တိုင် ထိန်းရတဲ့ DB မှာ failover က ခက်ပြီး အမှားများတယ် (split-brain — primary နှစ်ခု ဖြစ်သွားတာ)။ ဒါကြောင့် production DB အတွက် managed service က တန်တယ် (Week 23 RDS ကို မှတ်မိလား)။ Replica က backup မဟုတ်ဘူး ဆိုတာလည်း မှတ်ထားပါ — primary မှာ data မှားဖျက်မိရင် replica မှာလည်း ဖျက်သွားတယ်။ Backup က သီးသန့် လိုတယ် (Week 13)။",
-        "**Sharding — data ကို ခွဲပြီး server အများကြီးမှာ သိမ်းတာ။** ဥပမာ user_id အလိုက် ခွဲတာ — user 1–1M က shard A, 1M–2M က shard B။ Write ဝန်ကို ခွဲလို့ရတယ်၊ data အရမ်းကြီးလာရင် ဒါက တစ်ခုတည်းသော နည်းလမ်း ဖြစ်လာတယ်။ ဒါပေမယ့် **complexity အရမ်းတက်တယ်** — shard တွေကို ဖြတ်ပြီး JOIN လုပ်လို့မရဘူး၊ shard တစ်ခုက ပြည့်သွားရင် ပြန်ခွဲရတာ (rebalancing) ခက်တယ်၊ transaction တွေ ပျက်တယ်။ **Sharding က နောက်ဆုံးနည်းလမ်းပဲ** — index, pooling, cache, replica, server အကြီးနဲ့ မရတော့မှ စဉ်းစားပါ။ Company အများစုက sharding မလိုဘဲ အများကြီး ကြီးလို့ရတယ်။",
-        "**Partitioning — sharding ရဲ့ ညီအစ်ကို အသေး။** Table တစ်ခုတည်းကို DB အတွင်းမှာပဲ အပိုင်းခွဲတာ (ဥပမာ လအလိုက် log table ခွဲတာ)။ Server တစ်ခုတည်းမှာပဲ ရှိသေးလို့ complexity နည်းတယ်၊ အဟောင်းပိုင်းကို ဖျက်ရတာ လွယ်တယ်။ Data ကြီးလာရင် sharding မတိုင်ခင် partitioning ကို အရင် စဉ်းစားပါ။"
-      ],
-      "realLife": "Social app တစ်ခုက user တိုးလာတော့ DB CPU 100% ဖြစ်တယ်။ အရင် index ပြင်တယ် (CPU 60% ကျ), pooling ထည့်တယ်, cache ထည့်တယ်, read replica ၂ ခု ထည့်တယ် — CPU 30% ဖြစ်သွားတယ်။ Sharding လုပ်စရာ မလိုလိုက်ဘူး။ အဆင့်လိုက် သွားတာက ပိုက်ဆံနဲ့ အချိန် သက်သာစေတယ်။",
-      "commands": [
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT pg_is_in_recovery();\"",
-          "explain": "ဒီ DB က primary လား replica လား စစ်တယ်။ Expected output: `f` (false) — primary ဖြစ်တယ်။ Replica မှာဆိုရင် `t` ပြမယ်။ Common failure: မရှိဘူး — read-only စစ်ဆေးမှုပဲ။ Production မှာ ဘယ် server က primary လဲ သိဖို့ အသုံးဝင်တယ်။",
-          "parts": [
-            {
-              "text": "pg_is_in_recovery()",
-              "label": "replica ဟုတ်/မဟုတ် စစ်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SHOW wal_level;\"",
-          "explain": "Replication အတွက် လိုတဲ့ WAL (write-ahead log) အဆင့် ကြည့်တယ်။ Expected output: `replica` — replication လုပ်လို့ရတဲ့ အဆင့်။ WAL ဆိုတာ ပြောင်းလဲမှုတိုင်းကို အရင် ရေးတဲ့ မှတ်တမ်း — replica က ဒီ WAL ကို လိုက်ဖတ်ပြီး ကူးတာ။ Common failure: မရှိဘူး။",
-          "parts": [
-            {
-              "text": "wal_level",
-              "label": "replication အတွက် log အဆင့်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT count(*) FROM users WHERE email LIKE 'user1%';\"",
-          "explain": "Pattern နဲ့ ရှာတဲ့ query — email index က ဒါကို ကူညီမလား စဉ်းစားကြည့်ပါ။ Expected output: ဂဏန်းတစ်ခု (11111 လောက်)။ `user1%` လို အစက တူတဲ့ pattern က index သုံးလို့ရပေမယ့် `%user%` လို အလယ်က ရှာတာက index မသုံးနိုင်ဘူး။ Common failure: `%` က wildcard — quote အတွင်းမှာ ထားပါ။",
-          "parts": [
-            {
-              "text": "LIKE 'user1%'",
-              "label": "အစက တူတဲ့ pattern ရှာ (index သုံးလို့ရ)"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT count(*) FROM users WHERE email LIKE '%50000%';\"",
-          "explain": "အလယ်က ရှာတဲ့ pattern ရဲ့ plan ကြည့်တယ်။ Expected output: `Seq Scan` ပြန်ဖြစ်သွားတာ မြင်ရမယ် — index ရှိပေမယ့် ဒီ pattern ကို မကူညီနိုင်ဘူး။ ဒါက index ရဲ့ ကန့်သတ်ချက်ပဲ (ဖုန်းစာအုပ်မှာ နာမည် အလယ်စာလုံးနဲ့ ရှာလို့မရသလိုပဲ)။ Common failure: မရှိဘူး — ဒါက သင်ယူဖို့ စမ်းသပ်ချက်ပဲ။",
-          "parts": [
-            {
-              "text": "LIKE '%50000%'",
-              "label": "အလယ်က ရှာ — index မကူညီနိုင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Replication lag က ဘာပြဿနာ ဖြစ်စေလဲ?",
-          "options": [
-            "DB ကျတယ်",
-            "User က ပြင်ပြီးသား data အဟောင်းကို replica က မြင်နိုင်တယ် (eventual consistency)",
-            "Write မရဘူး",
-            "Index ပျက်တယ်"
-          ],
-          "answer": 1,
-          "explain": "ချက်ချင်း ဖတ်ရမယ့်နေရာမှာ primary က ဖတ်ပါ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Sharding ကို ဘယ်အချိန် လုပ်သင့်လဲ?",
-          "options": [
-            "အစကတည်းက",
-            "Index/pooling/cache/replica/server အကြီးနဲ့ မရတော့မှ — နောက်ဆုံးနည်းလမ်း",
-            "User ၁၀၀၀ ရောက်ရင်",
-            "အမြဲ"
-          ],
-          "answer": 1,
-          "explain": "Complexity အရမ်းတက်တယ် — အဆင့်ကျော် မသွားရ။"
-        },
-        {
-          "id": "m4q3",
-          "question": "Replica က backup လား?",
-          "options": [
-            "ဟုတ်တယ်",
-            "မဟုတ်ဘူး — မှားဖျက်မိရင် replica မှာလည်း ဖျက်သွားတယ်၊ backup သီးသန့် လိုတယ်",
-            "တစ်ဝက် ဟုတ်တယ်",
-            "Managed ဆိုရင် ဟုတ်တယ်"
-          ],
-          "answer": 1,
-          "explain": "Replication က availability အတွက်၊ backup က data ကာကွယ်ဖို့။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Make a Slow Query Fast",
-      "theory": [
-        "ဒီ lab မှာ **slow query တစ်ခုကို index နဲ့ မြန်အောင် ကိုယ်တိုင် လုပ်မယ်** — တိုင်း၊ ပြင်၊ ပြန်တိုင်း ဆိုတဲ့ လုပ်ငန်းစဉ် အပြည့်အစုံ။ Lab server မှာပဲ လုပ်ပါ။ Module 1–2 မှာ table ဆောက်ပြီး index ထည့်ခဲ့ပြီးသား — ဒီ module မှာ composite index နဲ့ write cost ကို ထပ်စမ်းမယ်။",
-        "အဆင့်တွေ — (၁) orders table အတု ဆောက် (user_id, amount, created_at) row ၃၀၀၀၀၀ ထည့်။ (၂) `WHERE user_id = 42 ORDER BY created_at` query ကို EXPLAIN ANALYZE နဲ့ တိုင်း — seq scan + sort မြင်ရမယ်။ (၃) Composite index (user_id, created_at) ဆောက်။ (၄) ပြန်တိုင်း — index scan ဖြစ်ပြီး sort ပျောက်သွားတာ ကြည့်။ (၅) Index size နဲ့ write အချိန် တိုင်းပြီး cost ကို မှတ်။ (၆) သန့်ရှင်းရေး + notes commit။",
-        "**Composite index က sort ကိုပါ ကူညီတယ်** ဆိုတာ သတိထားကြည့်ပါ — index ထဲမှာ (user_id, created_at) အစဉ်နဲ့ စီထားပြီးသားမို့ DB က ထပ်စီစရာ မလိုဘူး။ Plan မှာ `Sort` အဆင့် ပျောက်သွားတာ မြင်ရမယ်။ ဒါက index design ရဲ့ အနုပညာပဲ — query ပုံစံနဲ့ ကိုက်အောင် index ဆောက်တာ။",
-        "**Write cost ကို တိုင်းပါ** — index ရှိတဲ့ table ထဲ row ၁၀၀၀၀ ထပ်ထည့်ပြီး ကြာချိန် မှတ်ပါ၊ index ဖျက်ပြီး ထပ်ထည့်ပြီး နှိုင်းပါ။ ကွာခြားချက် သေးပေမယ့် မြင်ရမယ်။ ဒါက \"index အများကြီး ထားရင် write နှေးတယ်\" ဆိုတာရဲ့ လက်တွေ့ သက်သေပဲ။",
-        "ပြီးရင် **linux-notes repo ထဲ commit** — တိုင်းထားတဲ့ နံပါတ်တွေ (index မတိုင်ခင်/ပြီးနောက် ကြာချိန်), plan ကွာခြားချက်, scaling ladder ကို ကိုယ့်စကားနဲ့။ ဒါက interview ဇာတ်လမ်း ဖြစ်လာမယ် — \"slow query ကို EXPLAIN ANALYZE နဲ့ ရှာပြီး composite index နဲ့ X ဆ မြန်အောင် လုပ်ဖူးတယ်\"။"
-      ],
-      "realLife": "Lab မှာ ကိုယ်တိုင် တိုင်းထားတဲ့ နံပါတ်တွေက interview မှာ အဖိုးတန်တယ် — \"index ထည့်ရင် မြန်တယ်\" ဆိုတဲ့ စာအုပ်စကားထက် \"200000 row မှာ seq scan 45ms ကနေ index scan 0.08ms ဖြစ်သွားတာ ကိုယ်တိုင် တိုင်းဖူးတယ်\" ဆိုတာက ပိုယုံကြည်ရတယ်။",
-      "commands": [
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE TABLE orders (id serial PRIMARY KEY, user_id int, amount int, created_at timestamptz); INSERT INTO orders (user_id, amount, created_at) SELECT (random()*1000)::int, (random()*10000)::int, now() - (random()*interval '365 days') FROM generate_series(1, 300000);\"",
-          "explain": "orders table ဆောက်ပြီး data အတု row ၃၀၀၀၀၀ ထည့်တယ်။ Expected output: `CREATE TABLE` နဲ့ `INSERT 0 300000`။ ကြာချိန် စက္ကန့်အနည်းငယ်။ Common failure: lab VPS နှေးရင် row ကို 100000 လျှော့ပါ။ Production မှာ လုံးဝ မလုပ်ရ။",
-          "parts": [
-            {
-              "text": "CREATE TABLE orders",
-              "label": "orders table ဆောက်"
-            },
-            {
-              "text": "generate_series(1, 300000)",
-              "label": "data အတု ၃၀၀၀၀၀ row"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at;\"",
-          "explain": "Slow query ကို တိုင်းတယ်။ Expected output: `Seq Scan` + `Sort` အဆင့်တွေ၊ ကြာချိန် ဆယ်ဂဏန်း မီလီစက္ကန့်။ နံပါတ်ကို မှတ်ထားပါ — နှိုင်းဖို့ လိုတယ်။ Common failure: user_id 42 က row မရှိရင် (random မို့) တခြား နံပါတ် စမ်းပါ — row အနည်းငယ် ရှိရမယ်။",
-          "parts": [
-            {
-              "text": "WHERE user_id = 42 ORDER BY created_at",
-              "label": "ရှာ + စီ — index မရှိသေး"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE INDEX idx_orders_user_time ON orders (user_id, created_at);\"",
-          "explain": "Composite index ဆောက်တယ်။ Expected output: `CREATE INDEX`။ ပြီးရင် အပေါ်က EXPLAIN ANALYZE ကို ပြန်ရိုက်ပါ — `Index Scan using idx_orders_user_time` ဖြစ်ပြီး Sort အဆင့် ပျောက်သွားရမယ်၊ ကြာချိန် ၁ မီလီစက္ကန့်အောက် ကျသွားရမယ်။ Common failure: plan မပြောင်းရင် `ANALYZE orders;` run ပါ။",
-          "parts": [
-            {
-              "text": "CREATE INDEX ... (user_id, created_at)",
-              "label": "composite index — query ပုံစံနဲ့ ကိုက်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stop lab-pg && docker rm lab-pg",
-          "explain": "Lab ပြီးရင် PostgreSQL container ရပ်/ဖျက်တယ်။ Expected output: `lab-pg` နှစ်ခါ။ ပြီးရင် တိုင်းထားတဲ့ နံပါတ်တွေကို linux-notes repo ထဲ commit + push လုပ်ပါ။ Common failure: container နာမည် မှားရင် `docker ps -a` စစ်ပါ။",
-          "parts": [
-            {
-              "text": "docker stop / rm",
-              "label": "lab သန့်ရှင်းရေး"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Composite index (user_id, created_at) က ဘာကို ကူညီလဲ?",
-          "options": [
-            "ရှာတာပဲ",
-            "ရှာတာရော စီတာရော — index ထဲမှာ စီထားပြီးသားမို့ Sort အဆင့် ပျောက်တယ်",
-            "Write မြန်တယ်",
-            "ဘာမှ မကူညီ"
-          ],
-          "answer": 1,
-          "explain": "Query ပုံစံနဲ့ ကိုက်အောင် index ဆောက်တာက အနုပညာပဲ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Slow query ပြင်တဲ့ မှန်တဲ့ အစဉ်က?",
-          "options": [
-            "Index အရင် ထည့်",
-            "တိုင်း → EXPLAIN ANALYZE → ပြင် → ပြန်တိုင်း",
-            "Server အကြီး ဝယ်",
-            "Sharding လုပ်"
-          ],
-          "answer": 1,
-          "explain": "မတိုင်းဘဲ မပြင်ရ။"
-        }
-      ]
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"INSERT INTO users (email, name) SELECT 'user' || i || '@example.com', 'User ' || i FROM generate_series(1, 200000) AS i;\"",
+     "explain": "Data အတု row ၂၀၀၀၀၀ ထည့်တယ်။ Expected output: `INSERT 0 200000`။ ကြာချိန် စက္ကန့်အနည်းငယ်။ Common failure: lab VPS disk/RAM နည်းရင် ကြာနိုင်တယ် — 200000 ကို 50000 လျှော့ပြီး စမ်းပါ။ Production မှာ ဒါမျိုး လုံးဝ မလုပ်ရ။",
+     "parts": [
+      {
+       "label": "နံပါတ် ၁ ကနေ ၂၀၀၀၀၀ ထိ ထုတ်",
+       "text": "generate_series(1, 200000)"
+      },
+      {
+       "label": "data အတု အများကြီး ထည့်",
+       "text": "INSERT INTO users ... SELECT"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-indexes-under-the-hood",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Query plan + တကယ့် ကြာချိန် ပြတဲ့ command အစ",
-      "expected": "EXPLAIN ANALYZE",
-      "hint": "ANALYZE ပါရင် တကယ် run တယ်"
+     "answer": 2,
+     "explain": "Email က selectivity မြင့်ပြီး login တိုင်း ရှာတဲ့ column မို့ index က seq scan ကို ဖယ်ပေးမယ်။ ဆောက်ပြီးရင် plan နဲ့ အချိန်ကို ပြန်တိုင်းရမယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Partition က လအလိုက် log ဖျက်ရလွယ်တဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ email ရှာတာကို တိုက်ရိုက် မကူညီဘူး။",
+      "Cache က မပြောင်းတဲ့ read များတဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ login credential ကို cache ဖြေတာက လုံခြုံရေးနဲ့ freshness ပြဿနာ ရှိတယ်။",
+      "ဒီ case မှာ B-tree က email တန်ဖိုးကို တိုက်ရိုက် ခုန်ရှာနိုင်လို့ row သန်းချီရှိလည်း မြန်မယ်။",
+      "Status က တန်ဖိုး နည်းပြီး active row များတဲ့ case မှာ selectivity နိမ့်လို့ ဒီ case ရဲ့ email lookup ကို မရှင်းဘူး။"
+     ],
+     "options": [
+      "created_at အလိုက် table ကို လစဉ် partition ခွဲပြီး login query ကို partition တိုင်းမှာ ရှာစေမယ်",
+      "Product list လို မပြောင်းတဲ့ data ကို cache လုပ်ပြီး login query ကိုပါ cache ထဲက ဖြေစေမယ်",
+      "Email column မှာ index ဆောက်ပြီး EXPLAIN ANALYZE နဲ့ index scan ဖြစ်မဖြစ် ပြန်တိုင်းမယ်",
+      "Status column မှာ index ဆောက်ပြီး active user တွေကို အရင် စစ်ထုတ်ပြီးမှ email ရှာစေမယ်"
+     ],
+     "question": "Users table မှာ row ၂ သန်းရှိပြီး login တိုင်း `WHERE email = ?` နဲ့ တစ်ယောက်ပဲ ရှာတယ်။ Query က ၄ စက္ကန့်ကြာပြီး email မှာ index မရှိဘူး၊ write က ပုံမှန်ပဲ။ ပထမဆုံး ဘာလုပ်သင့်လဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Row တိုင်း ဖတ်တဲ့ scan ကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "seq scan",
-      "hint": "sequential scan အတို"
-    },
-    {
-      "id": "tp3",
-      "prompt": "Email column မှာ index ဆောက်တဲ့ SQL",
-      "expected": "CREATE INDEX idx_users_email ON users (email);",
-      "hint": "CREATE INDEX နာမည် ON table (column)"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Connection မျှသုံးတဲ့ စနစ်ကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "connection pooling",
-      "hint": "PgBouncer က ဥပမာ"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Read query တွေ ဖြေပေးတဲ့ replica ကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "read replica",
-      "hint": "primary က write ပဲ"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Data ကို server အများကြီး ခွဲသိမ်းတာကို ခေါ်တဲ့ စကားလုံး",
-      "expected": "sharding",
-      "hint": "နောက်ဆုံးနည်းလမ်း"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Production table အကြီးမှာ lock မချဘဲ index ဆောက်တဲ့ နည်း",
-      "expected": "CREATE INDEX CONCURRENTLY",
-      "hint": "CONCURRENTLY ထည့်ပါ"
+     "answer": 0,
+     "explain": "Index တိုင်းက write တိုင်းမှာ update လုပ်ရလို့ insert-heavy table မှာ မလိုတဲ့ index က ဝန်ပဲ။ တကယ်ရှာတဲ့ column ကိုပဲ ရွေးရမယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "ဒီ case မှာ query pattern သိပြီးသားမို့ လိုတဲ့ index ပဲ ထားတာက read/write နှစ်ဖက်လုံး မျှတယ်။",
+      "Read-heavy ပြီး query ပုံစံ မျိုးစုံရှိတဲ့ case မှာတောင် index များရင် write နှေးတယ်။ ဒီ case က insert-heavy မို့ ပိုဆိုးမယ်။",
+      "Index လုံးဝ မလိုတဲ့ archive table case မှာ ဖျက်တာ မှန်နိုင်ပေမယ့် ဒီ case မှာ created_at/device_id query တွေ နှေးသွားမယ်။",
+      "Data/write က server တစ်ခုတည်း မခံနိုင်တော့တဲ့ case မှာ sharding စဉ်းစားရပေမယ့် ဒီ case မှာ အဲဒီ အဆင့် မရောက်သေးဘူး။"
+     ],
+     "options": [
+      "WHERE/JOIN/ORDER BY မှာ တကယ်သုံးတဲ့ column တွေမှာပဲ index ထားပြီး write cost ကို တိုင်းမယ်",
+      "Column တိုင်းမှာ index ထားမယ်၊ နောက်ပိုင်း ဘယ် query လာလာ မြန်အောင် ကြိုပြင်ထားမယ်",
+      "Index အားလုံး ဖျက်မယ်၊ primary key index ကိုပါ ဖျက်ပြီး insert ကို အမြန်ဆုံး လုပ်မယ်",
+      "Table ကို အရင် shard ခွဲမယ်၊ index ကိစ္စကို shard တစ်ခုချင်းမှာ နောက်မှ ပြန်စဉ်းစားမယ်"
+     ],
+     "question": "Logs table က တစ်စက္ကန့် insert ၅,၀၀၀ ဝင်ပြီး query က created_at နဲ့ device_id ကိုပဲ အဓိက သုံးတယ်။ Column တိုင်းမှာ index ထားဖို့ အကြံရလာတယ်။ ဘယ်လို ဆုံးဖြတ်သင့်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "User စာရင်း page က user ၁၀၀၀၀ ရောက်တော့ ၅ စက္ကန့် ကြာလာတယ်။ `WHERE email = '...'` နဲ့ ရှာတဲ့ query မှာ email column မှာ index မရှိလို့ row တိုင်း ဖတ်နေတာ။ Index တစ်ခု ထည့်လိုက်တော့ ၅ မီလီစက္ကန့် ဖြစ်သွားတယ်။ DB scale ပြဿနာ အများစုရဲ့ အဖြေက ဒီလို ရိုးရှင်းတယ် — server အကြီး ဝယ်စရာ မလိုဘူး။",
+   "theory": [
+    "**Index ဆိုတာ စာအုပ်ရဲ့ မာတိကာ (index page) ပဲ။** စာအုပ်ထဲမှာ စကားလုံးတစ်ခု ရှာချင်ရင် စာမျက်နှာတိုင်းကို မဖတ်ဘဲ နောက်က index ကို ကြည့်ပြီး စာမျက်နှာ နံပါတ်ကို တန်းသွားတယ်။ Database index လည်း အတူတူပဲ — column တစ်ခုရဲ့ တန်ဖိုးတွေကို စီထားတဲ့ စာရင်းနဲ့ row နေရာကို ညွှန်းထားတယ်။ Index မရှိရင် DB က row တိုင်းကို တစ်ကြောင်းချင်း ဖတ်ရတယ် — ဒါကို **sequential scan (seq scan)** လို့ ခေါ်တယ်။ Row ၁၀၀ ပဲ ရှိရင် မြန်ပေမယ့် row သန်းချီ ရှိရင် စက္ကန့်ချီ ကြာသွားမယ်။",
+    "**B-tree — index ရဲ့ အတွင်းပိုင်း။** Index အများစုက B-tree ဆိုတဲ့ သစ်ပင်ပုံစံ structure သုံးတယ် — အမြစ်ကနေ အကိုင်းတွေ ခွဲပြီး တန်ဖိုးတွေကို စီထားတယ်။ ရှာတဲ့အခါ အဆင့်တိုင်းမှာ ရွေးချယ်စရာ တစ်ဝက် ကျသွားလို့ row သန်းချီရှိလည်း အဆင့် ၃–၄ ဆင့်နဲ့ တွေ့တယ် (logarithmic)။ ဥပမာ — ဖုန်းစာအုပ်မှာ နာမည်ရှာသလိုပဲ၊ အက္ခရာစဉ်အတိုင်း ခုန်သွားလို့ရတယ်။ ဒါကြောင့် index ရှိတဲ့ query က row တိုးလာလည်း သိပ်မနှေးဘူး။",
+    "**Index ရဲ့ တန်ဖိုး (cost) လည်း ရှိတယ်။** Index က disk နေရာ စားတယ်၊ ပြီးတော့ **write တိုင်းမှာ index ကိုပါ update လုပ်ရတယ်** — INSERT/UPDATE/DELETE တိုင်းမှာ index စာရင်းကိုလည်း ပြင်ရလို့ write နှေးသွားတယ်။ Index ၁၀ ခု ရှိတဲ့ table က write တိုင်းမှာ ၁၀ နေရာ ပြင်ရတယ်။ ဒါကြောင့် \"column တိုင်းမှာ index ထား\" ဆိုတာ မှားတယ် — **ရှာတဲ့ (WHERE/JOIN/ORDER BY မှာ သုံးတဲ့) column တွေမှာပဲ index ထားပါ**။ Primary key မှာ index က အလိုအလျောက် ရှိပြီးသား။",
+    "**Composite index — column အများကြီး ပေါင်းထားတဲ့ index။** `CREATE INDEX ON orders (user_id, created_at)` ဆိုရင် user တစ်ယောက်ရဲ့ order တွေကို အချိန်စဉ်အတိုင်း ရှာတာ မြန်တယ်။ အစဉ် အရေးကြီးတယ် — (user_id, created_at) index က user_id သက်သက် ရှာတာကိုလည်း ကူညီပေမယ့် created_at သက်သက် ရှာတာကိုတော့ မကူညီဘူး (ဖုန်းစာအုပ်မှာ နာမည်အရင် စီထားရင် ဖုန်းနံပါတ်နဲ့ ရှာလို့မရသလိုပဲ)။ **Selectivity** — တန်ဖိုး အမျိုးမျိုး များတဲ့ column (email, user_id) က index အတွက် ကောင်းတယ်၊ တန်ဖိုး နှစ်မျိုးပဲ ရှိတဲ့ column (true/false) က index ထားလည်း သိပ်မထူးဘူး။",
+    "**Index ထားတိုင်း DB က သုံးချင်မှ သုံးမယ်။** Table သေးရင် seq scan က ပိုမြန်လို့ DB ရဲ့ **query planner** က index ကို ကျော်သွားတတ်တယ် — ဒါက ပုံမှန်ပဲ၊ planner က ကုန်ကျစရိတ်ကို ခန့်မှန်းပြီး အသက်သာဆုံး လမ်းကို ရွေးတာ။ Row ရဲ့ တစ်ဝက်လောက် ပြန်ရမယ့် query (ဥပမာ `WHERE status='active'` က row ၈၀%) ဆိုရင်လည်း seq scan က ပိုသက်သာတယ်။ ဒါကြောင့် \"index ထားပြီးပြီ၊ ဘာကြောင့် မသုံးလဲ\" ဆိုရင် EXPLAIN နဲ့ planner ရဲ့ ဆုံးဖြတ်ချက်ကို ကြည့်ရတယ် (Module 2)။"
+   ],
+   "title": "Module 1 — Indexes Under the Hood: B-Tree and Sequential Scan"
+  },
+  {
+   "commands": [
     {
-      "id": "index-explained",
-      "label": "Index / B-tree / seq scan ရှင်းပြတတ်ပြီ"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user150000@example.com';\"",
+     "explain": "Index မရှိဘဲ email နဲ့ ရှာတဲ့ query ရဲ့ plan ကြည့်တယ်။ Expected output: `Seq Scan on users` နဲ့ `Rows Removed by Filter: 199999`၊ ကြာချိန် ဆယ်ဂဏန်း မီလီစက္ကန့်။ Common failure: email ကို quote မပတ်ရင် error ပြမယ် — single quote သုံးပါ။",
+     "parts": [
+      {
+       "label": "plan + တကယ့် ကြာချိန် ပြ",
+       "text": "EXPLAIN ANALYZE"
+      },
+      {
+       "label": "index မရှိတဲ့ column နဲ့ ရှာ",
+       "text": "WHERE email = '...'"
+      }
+     ]
     },
     {
-      "id": "explain-used",
-      "label": "EXPLAIN ANALYZE ဖတ်တတ်၊ seq scan vs index scan ခွဲတတ်ပြီ"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE INDEX idx_users_email ON users (email);\"",
+     "explain": "Email column မှာ index ဆောက်တယ်။ Expected output: `CREATE INDEX`။ Row ၂၀၀၀၀၀ အတွက် စက္ကန့်အနည်းငယ် ကြာမယ်။ Common failure: production table အကြီးမှာ ဒီလိုဆောက်ရင် write တွေ ပိတ်သွားနိုင်တယ် — production မှာတော့ `CREATE INDEX CONCURRENTLY` သုံးရတယ် (lock မချဘူး)။ Lab မှာတော့ ပုံမှန် ဆောက်လို့ ရတယ်။",
+     "parts": [
+      {
+       "label": "index နာမည် ပေး",
+       "text": "CREATE INDEX idx_users_email"
+      },
+      {
+       "label": "users table ရဲ့ email column",
+       "text": "ON users (email)"
+      }
+     ]
     },
     {
-      "id": "lab-done",
-      "label": "Lab မှာ slow query ကို index နဲ့ မြန်အောင် လုပ်ပြီး နံပါတ်တွေ တိုင်းထားပြီးပြီ"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM users WHERE email = 'user150000@example.com';\"",
+     "explain": "Index ဆောက်ပြီးနောက် အတူတူ query ကို ပြန်တိုင်းတယ်။ Expected output: `Index Scan using idx_users_email` နဲ့ ကြာချိန် ၁ မီလီစက္ကန့်အောက် — အဆ ၅၀ လောက် မြန်သွားတာ မြင်ရမယ်။ Common failure: planner က seq scan ပဲ သုံးနေသေးရင် `ANALYZE users;` run ပြီး statistics update လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "ပြန်တိုင်း — Index Scan မြင်ရမယ်",
+       "text": "EXPLAIN ANALYZE"
+      }
+     ]
     },
     {
-      "id": "composite-index",
-      "label": "Composite index က sort ကိုပါ ကူညီတာ မြင်ဖူးပြီ"
-    },
-    {
-      "id": "pooling-known",
-      "label": "Connection pooling နဲ့ pool size စည်းကမ်း သိပြီ"
-    },
-    {
-      "id": "replication-known",
-      "label": "Read replica, lag, eventual consistency ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "scaling-ladder",
-      "label": "Scaling ladder အစဉ်ကို သိပြီ (index → pooling → cache → replica → sharding)"
-    },
-    {
-      "id": "notes-committed",
-      "label": "တိုင်းထားတဲ့ နံပါတ်တွေကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"\\d users\"",
+     "explain": "Table structure ကြည့်တယ် — column တွေ၊ index တွေ စာရင်း။ Expected output: column ဇယားနဲ့ `Indexes:` အောက်မှာ primary key index နဲ့ idx_users_email။ Common failure: `\\d` က psql command ပဲ၊ SQL မဟုတ်ဘူး — semicolon မလိုဘူး။",
+     "parts": [
+      {
+       "label": "table အသေးစိတ် ပြ (psql command)",
+       "text": "\\d users"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-finding-slow-queries",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: user တိုးလာပြီး DB CPU 100% ဖြစ်နေတယ်။ အစဉ်လိုက် ဘာတွေ လုပ်မလဲ။",
-      "guide": "Scaling ladder အတိုင်း စဉ်းစားပါ — အရင် တိုင်းပါ (pg_stat_statements နဲ့ ဘယ် query က ဝန် အများဆုံးလဲ), EXPLAIN ANALYZE နဲ့ plan ကြည့်, index ပြင်။ ပြီးရင် connection pooling, cache, server အကြီး, read replica အစဉ်လိုက်။ Sharding ကို ဘာကြောင့် နောက်ဆုံးထားရလဲ ရှင်းပြပါ။ တစ်ခုချင်းပြီးတိုင်း ပြန်တိုင်းဖို့ မမေ့ရ။"
+     "answer": 3,
+     "explain": "EXPLAIN ANALYZE က query ကို တကယ် run လို့ production DELETE မှာ အန္တရာယ်ရှိတယ်။ Plan အရင်ကြည့်ပြီး စမ်းသပ်မှုကို staging မှာ လုပ်ရမယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "SELECT query ကို တိုင်းတဲ့ case မှာ EXPLAIN ANALYZE က အကောင်းဆုံးဖြစ်ပေမယ့် ဒီ case က production DELETE မို့ data တကယ် ပျက်သွားမယ်။",
+      "Lab table မှာ timing စမ်းတဲ့ case မှာ run ကြည့်လို့ရပေမယ့် ဒီ case မှာ rollback မတိုင်ခင် lock နဲ့ side effect ဖြစ်နိုင်တယ်။",
+      "တိုင်းပြီးသား slow SELECT case မှာ index ထည့်တာ မှန်နိုင်ပေမယ့် ဒီ case မှာ မတိုင်းဘဲ ခန့်မှန်းတာက write cost ပဲ တိုးစေနိုင်တယ်။",
+      "ဒီ case မှာ plan ကို ဘေးကင်းစွာ မြင်ရပြီး တကယ့် timing ကိုလည်း staging မှာ ရနိုင်တယ်။"
+     ],
+     "options": [
+      "Production မှာ EXPLAIN ANALYZE နဲ့ run မယ်၊ တကယ့် အချိန်ရမှ plan ကို ယုံကြည်နိုင်မယ်",
+      "DELETE ကို တကယ် run ပြီး ကြာချိန်တိုင်းမယ်၊ နှေးရင် transaction ကို ပြန် rollback လုပ်မယ်",
+      "Index တစ်ခု ခန့်မှန်းထည့်ပြီး DELETE ကို run ကြည့်မယ်၊ မြန်သွားရင် အဲဒီ index ကို ထားမယ်",
+      "EXPLAIN (ANALYZE မပါ) နဲ့ plan အရင်ကြည့်ပြီး လိုရင် staging copy မှာ ANALYZE စမ်းမယ်"
+     ],
+     "question": "Production မှာ `DELETE FROM orders WHERE status='old'` က နှေးမယ်လို့ သံသယရှိပြီး plan ကို ကြည့်ချင်တယ်။ Data မပျက်စေဘဲ အရင် ဘယ်လို စစ်သင့်လဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: index ထည့်ပြီးပေမယ့် query က နှေးနေတုန်းပဲ။ ဘာဖြစ်နိုင်လဲ။",
-      "guide": "Planner က index သုံးရဲ့လား EXPLAIN နဲ့ စစ်ပါ — pattern က `%...%` လို index မသုံးနိုင်တာလား, row အများစု ပြန်ရလို့ seq scan က ပိုသက်သာနေတာလား, statistics ဟောင်းနေလို့ ANALYZE လိုတာလား စဉ်းစားပါ။ N+1 query ဖြစ်နေတာလား ဆိုတာကိုလည်း စစ်ပါ — index နဲ့ မဆိုင်တဲ့ ပြဿနာ ဖြစ်နိုင်တယ်။"
+     "answer": 1,
+     "explain": "ဒါက N+1 ပြဿနာဖြစ်ပြီး query တစ်ခုချင်း မြန်နေတာက အဓိက မဟုတ်ဘူး။ အသွားအပြန် အကြိမ်ရေကို လျှော့ရမယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Index မရှိလို့ lookup နှေးတဲ့ case မှာ index က အဖြေဖြစ်ပေမယ့် ဒီ case မှာ index scan ဖြစ်ပြီးသားမို့ အကြိမ်ရေက ပြဿနာ ဖြစ်နေတယ်။",
+      "ဒီ case မှာ JOIN/eager loading က ၁၀၁ ကြိမ်ကို တစ်ကြိမ်နီးပါး လျှော့ပေးလို့ page မြန်သွားမယ်။",
+      "Connection စောင့်ရတဲ့ case မှာ pool တိုးတာ ကူညီနိုင်ပေမယ့် ဒီ case မှာ မလိုတဲ့ query အရေအတွက်ကိုပဲ ပိုမြန်မြန် ထုတ်နေမှာ ဖြစ်တယ်။",
+      "မပြောင်းတဲ့ page ကို cache လုပ်တဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ order အသစ် ချက်ချင်းမြင်ရဖို့ လိုတယ်။"
+     ],
+     "options": [
+      "Users table မှာ နာမည် index ထပ်ထည့်မယ်၊ user lookup တစ်ခုချင်းကို ပိုမြန်အောင် လုပ်မယ်",
+      "JOIN ဒါမှမဟုတ် eager loading နဲ့ user တွေကို query အနည်းငယ်နဲ့ တစ်ခါတည်း ယူမယ်",
+      "Connection pool ကို ၅ ဆ တိုးမယ်၊ query ၁၀၁ ခုကို parallel ပိုလုပ်နိုင်အောင် ထားမယ်",
+      "Orders page ကို ၁ နာရီ cache လုပ်မယ်၊ order အသစ်တွေ နောက်ကျမှ ပေါ်တာကို လက်ခံမယ်"
+     ],
+     "question": "Orders page က order ၁၀၀ ယူပြီး order တစ်ခုချင်းရဲ့ user နာမည်ကို query သီးသန့် ထပ်ထုတ်တယ်။ Query တစ်ခုချင်းက index scan နဲ့ 1ms ပဲ ကြာပေမယ့် page က ၃၀၀ms ကြာနေတယ်။ အဓိက ပြင်ရမှာက?"
     },
     {
-      "id": "exam3",
-      "case": "Case: read replica ထည့်ပြီးမှ user တွေက \"profile ပြင်လိုက်တာ မပေါ်ဘူး\" လို့ ပြောတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ။",
-      "guide": "Replication lag နဲ့ eventual consistency ကို စဉ်းစားပါ။ ကိုယ်တိုင် ပြင်ထားတာကို ချက်ချင်း ဖတ်တဲ့နေရာမှာ primary က ဖတ်ဖို့၊ ကျန်တဲ့ read ကို replica က ဖတ်ဖို့ စဉ်းစားပါ။ Lag monitoring နဲ့ alert ထားဖို့လည်း ပါပါစေ။"
+     "answer": 2,
+     "explain": "စုစုပေါင်း DB အချိန်က အကြိမ်ရေ × ကြာချိန်ဖြစ်လို့ B က A ထက် အများကြီး ပိုစားနေတယ်။ အဲဒါကို အရင် ပြင်ရမယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "User တစ်ယောက် စောင့်ရတဲ့ report case မှာ A က ဦးစားပေး ဖြစ်နိုင်ပေမယ့် ဒီ case ရဲ့ ရည်ရွယ်ချက်က DB CPU စုစုပေါင်း လျှော့ဖို့ ဖြစ်တယ်။",
+      "C က ပြင်လွယ်တဲ့ quick win case မှာ ရွေးနိုင်ပေမယ့် ဒီ case မှာ စုစုပေါင်း အချိန်က B ထက် အများကြီး နည်းနေတယ်။",
+      "ဒီ case မှာ B ရဲ့ စုစုပေါင်းက နာရီပေါင်းများစွာ ဖြစ်ပြီး A/C ထက် အများကြီး ကြီးတယ်။",
+      "အရေးပေါ် incident case မှာ တစ်ပြိုင်တည်း ပြင်ရနိုင်ပေမယ့် ဒီ case မှာ ဘယ်ပြောင်းလဲမှုက အကျိုးရှိလဲ မသိတော့ဘူး။"
+     ],
+     "options": [
+      "A ကို အရင် ပြင်မယ်၊ တစ်ကြိမ်တည်း အကြာဆုံး query က အမြဲ အရေးအကြီးဆုံး ဖြစ်တယ်",
+      "C ကို အရင် ပြင်မယ်၊ ကြာချိန်နဲ့ အကြိမ်ရေ အလယ်အလတ်မို့ ပြင်ရ အလွယ်ဆုံး ဖြစ်တယ်",
+      "B ကို အရင် ပြင်မယ်၊ အကြိမ်ရေ × ကြာချိန် စုစုပေါင်းက DB အချိန် အများဆုံး စားနေတယ်",
+      "သုံးခုလုံးကို တစ်ပြိုင်တည်း ပြင်မယ်၊ ဘယ်ဟာ အကျိုးရှိလဲ နောက်မှ တိုင်းပြီး ခွဲခြားမယ်"
+     ],
+     "question": "pg_stat_statements မှာ A က ၁၀ စက္ကန့် တစ်နေ့ ၁ ကြိမ်၊ B က 80ms တစ်နေ့ ၂ သန်းကြိမ်၊ C က 500ms တစ်နေ့ ၁၀၀ ကြိမ် run တယ်။ DB CPU ကို အရင် လျှော့ချင်ရင် ဘယ် query ကို အရင် ပြင်သင့်လဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "DB CPU 100% ဖြစ်နေလို့ server အကြီး ဝယ်ဖို့ စဉ်းစားနေတယ်။ pg_stat_statements ကြည့်လိုက်တော့ query တစ်ခုက စုစုပေါင်း အချိန်ရဲ့ ၈၀% စားနေပြီး အဲဒီ query မှာ index မရှိဘူး။ Index တစ်ခု ထည့်လိုက်တော့ CPU 20% ကျသွားတယ်။ တိုင်းတာက ပိုက်ဆံ သက်သာစေတယ်။",
+   "theory": [
+    "**EXPLAIN — query ကို DB က ဘယ်လို run မလဲ ကြိုပြတာ။** `EXPLAIN SELECT ...` လို့ ရိုက်ရင် planner ရဲ့ အစီအစဉ် (plan) ကို ပြတယ် — seq scan လား index scan လား၊ row ဘယ်နှစ်ခု ခန့်မှန်းလဲ၊ ကုန်ကျစရိတ် (cost) ဘယ်လောက်လဲ။ Query ကို တကယ် မ run ဘူး။ **EXPLAIN ANALYZE** ကတော့ တကယ် run ပြီး တကယ့် ကြာချိန်နဲ့ row အရေအတွက်ပါ ပြတယ် — ဒါက အမှန်ဆုံး အဖြေ။ သတိ — ANALYZE ပါရင် query က တကယ် run သွားတယ်၊ DELETE/UPDATE နဲ့ production မှာ မစမ်းရ။",
+    "**Plan ဖတ်နည်း အခြေခံ** — `Seq Scan on users` မြင်ရင် row တိုင်း ဖတ်နေတာ၊ table ကြီးရင် ဒါက ပြဿနာ။ `Index Scan using ...` မြင်ရင် index သုံးနေတာ ကောင်းတယ်။ `actual time=0.05..12.3` က ကြာချိန် (မီလီစက္ကန့်)၊ `rows=1` က ပြန်ရတဲ့ row။ `Filter:` နဲ့ `Rows Removed by Filter` က ဖတ်ပြီး ပယ်လိုက်ရတဲ့ row အရေအတွက် — ဒါ များနေရင် index လိုနေတာ။ Plan ကို အောက်ကနေ အပေါ် ဖတ်ရတယ် (အတွင်းဆုံး အရင် run တယ်)။",
+    "**Slow query ရှာတဲ့ နည်းလမ်း** — ခန့်မှန်းမနေရ၊ တိုင်းပါ။ PostgreSQL မှာ `pg_stat_statements` extension က query တိုင်းရဲ့ စုစုပေါင်း ကြာချိန်နဲ့ အကြိမ်ရေကို မှတ်ထားတယ် — \"အကြိမ်ရေ × ကြာချိန်\" အများဆုံး query က အရင် ပြင်ရမယ့်ဟာ။ တစ်ခါတည်း ၁၀ စက္ကန့် ကြာတဲ့ query ထက် တစ်ခါကို ၁၀၀ မီလီစက္ကန့် ကြာပြီး တစ်နေ့ကို အကြိမ် သန်းချီ run တဲ့ query က DB ကို ပိုဝန်ပိစေတယ်။ Slow query log (`log_min_duration_statement`) နဲ့ ကြာတဲ့ query တွေကို log ထဲ ထုတ်ထားလို့လည်း ရတယ်။",
+    "**N+1 query ပြဿနာ** — app က list တစ်ခုကို query တစ်ခု ယူပြီး item တစ်ခုချင်းအတွက် နောက် query တစ်ခု ထပ်ထုတ်တာ။ ဥပမာ order ၁၀၀ ကို ယူပြီး order တစ်ခုချင်းရဲ့ user ကို သီးသန့် query ထုတ်ရင် query ၁၀၁ ခု ဖြစ်သွားတယ်။ DB က မြန်ပေမယ့် အသွားအပြန် ၁၀၁ ခါ ကြာတယ်။ ဖြေရှင်းနည်းက JOIN နဲ့ တစ်ခါတည်း ယူတာ ဒါမှမဟုတ် eager loading။ ဒါက DB ပြဿနာ မဟုတ်ဘဲ app ပြဿနာ — index ထည့်လို့ မရဘူး။",
+    "**Query ပြင်တဲ့ အစဉ်** — (၁) တိုင်းပါ (ဘယ် query က အနှေးဆုံးလဲ)။ (၂) EXPLAIN ANALYZE နဲ့ plan ကြည့်ပါ။ (၃) Index လိုရင် ထည့်ပါ၊ N+1 ဆိုရင် app ပြင်ပါ၊ မလိုတဲ့ column တွေ ယူနေရင် လျှော့ပါ (`SELECT *` အစား လိုတာပဲ)။ (၄) ပြန်တိုင်းပါ — မြန်သွားတာ အတည်ပြုပါ။ **မတိုင်းဘဲ မပြင်ရ** — ခန့်မှန်းပြီး index ထည့်တာက write ကို နှေးစေရုံပဲ ဖြစ်တတ်တယ်။"
+   ],
+   "title": "Module 2 — Finding Slow Queries: EXPLAIN ANALYZE"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-50-study.pdf",
-      "title": "Week 50 Study PDF — Database Scaling in Depth (complete theory)"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SHOW max_connections;\"",
+     "explain": "DB က လက်ခံနိုင်တဲ့ connection အများဆုံး ကြည့်တယ်။ Expected output: `100` (PostgreSQL default)။ App တွေက ဒီထက် ပိုချိတ်ဖို့ ကြိုးစားရင် error ရမယ်။ Common failure: မရှိသလောက်ပဲ — ဒါပေမယ့် max_connections ကို အရမ်းတိုးတာက အဖြေ မဟုတ်ဘူး (connection တိုင်းက memory စားတယ်), pooling က အဖြေပဲ။",
+     "parts": [
+      {
+       "label": "connection ကန့်သတ်ချက် ပြ",
+       "text": "SHOW max_connections"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 50 Notes (also readable in the Notes tab)"
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT count(*) FROM pg_stat_activity;\"",
+     "explain": "အခု ဖွင့်ထားတဲ့ connection အရေအတွက် ကြည့်တယ်။ Expected output: ဂဏန်းအသေး (၅ လောက်)။ Production မှာ ဒီနံပါတ် max_connections နား ကပ်နေရင် pooling လိုနေပြီ။ Common failure: မရှိဘူး — ဒါက read-only စစ်ဆေးမှုပဲ။",
+     "parts": [
+      {
+       "label": "connection အခြေအနေ မှတ်တမ်း",
+       "text": "pg_stat_activity"
+      },
+      {
+       "label": "အရေအတွက် တွက်",
+       "text": "count(*)"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT pg_size_pretty(pg_total_relation_size('users'));\"",
+     "explain": "users table ရဲ့ စုစုပေါင်း အရွယ်အစား (index ပါပြီး) ကြည့်တယ်။ Expected output: `25 MB` လိုမျိုး။ Index က နေရာ ဘယ်လောက် စားလဲ ခန့်မှန်းလို့ရတယ်။ Common failure: table နာမည် မှားရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "table + index အရွယ်အစား",
+       "text": "pg_total_relation_size"
+      },
+      {
+       "label": "MB ပုံစံနဲ့ ပြ",
+       "text": "pg_size_pretty"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) FROM pg_indexes WHERE tablename='users';\"",
+     "explain": "users table ရဲ့ index တစ်ခုချင်း အရွယ်အစား ကြည့်တယ်။ Expected output: primary key index နဲ့ idx_users_email ရဲ့ size တွေ။ Index က table size ရဲ့ သိသာတဲ့ အပိုင်း ဖြစ်နေတာ မြင်ရမယ် — ဒါက index ရဲ့ တန်ဖိုးပဲ။ Common failure: quote တွေ မှားရင် syntax error — တစ်ကြောင်းလုံး သေချာ ကူးပါ။",
+     "parts": [
+      {
+       "label": "index စာရင်း မှတ်တမ်း",
+       "text": "pg_indexes"
+      },
+      {
+       "label": "users table ရဲ့ index တွေပဲ",
+       "text": "WHERE tablename='users'"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-pooling-and-caching",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "ပြဿနာက query နှေးတာ မဟုတ်ဘဲ connection အရေအတွက် များတာဖြစ်တယ်။ Pooler က DB ဘက် connection ကို ကန့်သတ်ပြီး မျှသုံးပေးတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Connection အနည်းငယ် လိုတဲ့ case မှာ limit တင်တာ ရနိုင်ပေမယ့် ဒီ case မှာ connection ထောင်ချီက DB memory နဲ့ context switching ကို ဝန်ပိစေမယ်။",
+      "ဒီ case မှာ query က မီလီစက္ကန့်ပိုင်းပဲ ကြာလို့ connection အနည်းငယ်ကို အလှည့်ကျ မျှသုံးလို့ ရတယ်။",
+      "Read ဝန်များတဲ့ case မှာ replica က ကူညီပေမယ့် ဒီ case မှာ write/read connection စုစုပေါင်း ပြဿနာကို တိုက်ရိုက် မရှင်းဘူး။",
+      "မပြောင်းတဲ့ data ကို cache လုပ်တဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ user data ကို cache လုပ်တာ freshness နဲ့ privacy ပြဿနာ ရှိတယ်။"
+     ],
+     "options": [
+      "DB ရဲ့ max_connections ကို ၅,၀၀၀ တင်မယ်၊ app server တိုင်း ကိုယ့် connection ကိုယ် ထိန်းထားစေမယ်",
+      "PgBouncer လို pooler ထည့်ပြီး DB ဘက် connection ကို ၅၀ ဝန်းကျင်မှာ မျှသုံးစေမယ်",
+      "Read replica ထပ်ထည့်ပြီး app connection အားလုံးကို replica တွေဆီ ခွဲပို့ပေးမယ်",
+      "Query အားလုံးကို cache လုပ်မယ်၊ user တစ်ယောက်ချင်းရဲ့ data ကိုပါ cache ထဲ သိမ်းထားမယ်"
+     ],
+     "question": "Sale day မှာ app server ၂၀ လုံးက တစ်ခုချင်း connection ၁၀၀ စီ ဖွင့်ထားပြီး DB က 'too many connections' ပေးတယ်။ Query တွေက မြန်ပြီး DB CPU က နိမ့်နေတယ်။ အရင် ဘာလုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Pool ကြီးလွန်းရင် DB က context switching နဲ့ နှေးသွားတယ်။ Core အရေအတွက်နဲ့ ကိုက်တဲ့ pool က ပိုမြန်တတ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "I/O စောင့်ရတဲ့ query များတဲ့ case မှာ pool ကြီးတာ ကူညီနိုင်ပေမယ့် ဒီ case မှာ core ၄ ခုက တစ်ပြိုင်တည်း run နိုင်တာ ကန့်သတ်ထားတယ်။",
+      "Seq scan တွေ့တဲ့ case မှာ index က အဖြေဖြစ်ပေမယ့် ဒီ case မှာ plan က index scan ဖြစ်ပြီးသားမို့ pool အရွယ်က ပြဿနာ ဖြစ်နေတယ်။",
+      "မပြောင်းတဲ့ read များတဲ့ case မှာ cache က အသုံးဝင်ပေမယ့် ဒီ case မှာ data freshness လိုပြီး pool ပြဿနာကို ဖုံးထားရုံပဲ ဖြစ်မယ်။",
+      "ဒီ case မှာ pool လျှော့တာက တစ်ပြိုင်တည်း ယှဉ်လုပ်ရတာကို လျှော့ပြီး စုစုပေါင်း မြန်စေနိုင်တယ်။"
+     ],
+     "options": [
+      "Pool ကို ၁,၀၀၀ တိုးမယ်၊ စောင့်ရတဲ့ query မရှိအောင် connection ပိုပေးထားမယ်",
+      "Index တွေ ထပ်ထည့်မယ်၊ query တစ်ခုချင်းကို လက်ရှိထက် ပိုမြန်အောင် လုပ်မယ်",
+      "Read အားလုံးကို cache လုပ်မယ်၊ DB ကို လုံးဝ မမေးတော့ဘဲ cache ကပဲ ဖြေစေမယ်",
+      "Pool ကို ၂၀–၅၀ ဝန်းကျင် လျှော့ပြီး latency နဲ့ throughput ကို ပြန်တိုင်းမယ်"
+     ],
+     "question": "DB က CPU core ၄ ခုပဲ ရှိပြီး pool size ကို ၅၀၀ ထားလိုက်တော့ latency တက်လာတယ်။ Plan တွေက index scan ဖြစ်ပြီး query တစ်ခုချင်း မြန်နေတယ်။ ဘာကို အရင် စမ်းသင့်လဲ?"
+    }
+   ],
+   "realLife": "Sale day မှာ app server တွေ တိုးလိုက်တော့ DB က \"too many connections\" error ပေးပြီး site ကျသွားတယ်။ Query တွေ မြန်နေပေမယ့် connection ကုန်သွားတာ။ PgBouncer ထည့်ပြီး pool size ကို ၅၀ ထားလိုက်တော့ app server ဘယ်နှစ်လုံး တိုးတိုး DB connection က ၅၀ ပဲ ရှိတော့တယ်။",
+   "theory": [
+    "**Connection က ဈေးကြီးတယ်။** Database connection တစ်ခုက memory စားတယ် (PostgreSQL မှာ connection တစ်ခုက process တစ်ခု)၊ ဖွင့်ရတာလည်း ကြာတယ်။ App server ၁၀ လုံးက တစ်ခုချင်း connection ၁၀၀ စီ ဖွင့်ထားရင် DB မှာ connection ၁၀၀၀ ဖြစ်သွားပြီး DB က connection ထိန်းရတာနဲ့တင် ဝန်ပိသွားတယ် — \"too many connections\" error က ဒီက လာတာ။ User တိုးလာရင် ဒီပြဿနာက query နှေးတာထက် အရင် ရောက်လာတတ်တယ်။",
+    "**Connection pooling — connection တွေကို မျှသုံးတာ။** Pooler (PgBouncer လို) က DB ရှေ့မှာ နေပြီး connection အနည်းငယ်ကိုပဲ DB နဲ့ ဖွင့်ထားတယ်၊ app တွေက pooler ကို ချိတ်ပြီး အလှည့်ကျ ငှားသုံးတယ်။ App ၁၀၀၀ က ချိတ်ထားပေမယ့် DB ဘက်မှာ connection ၅၀ ပဲ ရှိတယ်။ Query က မီလီစက္ကန့်ပိုင်းပဲ ကြာတာမို့ မျှသုံးလို့ ရတယ်။ **Pool size က ကြီးတိုင်း မကောင်းဘူး** — DB CPU core အရေအတွက်ရဲ့ အနည်းငယ် အဆလောက်ပဲ ထားရတယ် (core ၄ ခုဆိုရင် pool ၂၀–၅၀)။ Pool ကြီးလွန်းရင် DB က context switching နဲ့ နှေးသွားတယ်။",
+    "**Caching reads — ထပ်ခါထပ်ခါ ဖတ်တာကို သိမ်းထား။** တစ်ခါမှ မပြောင်းတဲ့ data (product list, config) ကို query တိုင်း DB ကို မမေးဘဲ Redis/memory ထဲ သိမ်းထားရင် DB ဝန် အများကြီး ကျသွားတယ် (Week 19 cache ကို မှတ်မိလား)။ ဒါပေမယ့် cache invalidation က ခက်တယ် — data ပြောင်းသွားရင် cache အဟောင်းက မှားနေမယ်။ TTL (သက်တမ်း) ထားပြီး အချိန်တန်ရင် အသစ်ယူတဲ့ နည်းက အရိုးရှင်းဆုံးပဲ။ **Cache က DB ပြဿနာကို ဖုံးထားတာလည်း ဖြစ်နိုင်တယ်** — slow query ကို cache နဲ့ ဖုံးမယ့်အစား index နဲ့ အရင် ပြင်ပါ။",
+    "**Read/write ခွဲခြားမှု စတင်ခြင်း** — App ရဲ့ query အများစုက read (SELECT) ပဲ၊ write က နည်းတယ်။ ဒီအချက်က နောက် module ရဲ့ read replica အတွက် အခြေခံပဲ။ ကိုယ့် app မှာ read:write အချိုးကို တိုင်းကြည့်ပါ — 95:5 လောက်ဆိုရင် read ကို ခွဲထုတ်တာက အကျိုးအများဆုံး ဖြစ်မယ်။ Write များတဲ့ app (logging, sensor data) ဆိုရင်တော့ နည်းလမ်း မတူဘူး။",
+    "**Scaling အဆင့်တွေ အစဉ်လိုက်** — (၁) Query/index ပြင် (အသက်သာဆုံး၊ အကျိုးအများဆုံး)။ (၂) Connection pooling။ (၃) Cache။ (၄) DB server ကြီးတာ (vertical scaling — RAM/CPU တိုး)။ (၅) Read replica (Module 4)။ (၆) Sharding (နောက်ဆုံး)။ **အဆင့်ကျော်ပြီး sharding ကို တန်းသွားတာ အမှားအများဆုံးပဲ** — အဆင့် ၁–၃ နဲ့ ပြဿနာ အများစု ပြီးသွားတယ်။"
+   ],
+   "title": "Module 3 — Connection Pooling and Caching Reads"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT pg_is_in_recovery();\"",
+     "explain": "ဒီ DB က primary လား replica လား စစ်တယ်။ Expected output: `f` (false) — primary ဖြစ်တယ်။ Replica မှာဆိုရင် `t` ပြမယ်။ Common failure: မရှိဘူး — read-only စစ်ဆေးမှုပဲ။ Production မှာ ဘယ် server က primary လဲ သိဖို့ အသုံးဝင်တယ်။",
+     "parts": [
+      {
+       "label": "replica ဟုတ်/မဟုတ် စစ်",
+       "text": "pg_is_in_recovery()"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SHOW wal_level;\"",
+     "explain": "Replication အတွက် လိုတဲ့ WAL (write-ahead log) အဆင့် ကြည့်တယ်။ Expected output: `replica` — replication လုပ်လို့ရတဲ့ အဆင့်။ WAL ဆိုတာ ပြောင်းလဲမှုတိုင်းကို အရင် ရေးတဲ့ မှတ်တမ်း — replica က ဒီ WAL ကို လိုက်ဖတ်ပြီး ကူးတာ။ Common failure: မရှိဘူး။",
+     "parts": [
+      {
+       "label": "replication အတွက် log အဆင့်",
+       "text": "wal_level"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"SELECT count(*) FROM users WHERE email LIKE 'user1%';\"",
+     "explain": "Pattern နဲ့ ရှာတဲ့ query — email index က ဒါကို ကူညီမလား စဉ်းစားကြည့်ပါ။ Expected output: ဂဏန်းတစ်ခု (11111 လောက်)။ `user1%` လို အစက တူတဲ့ pattern က index သုံးလို့ရပေမယ့် `%user%` လို အလယ်က ရှာတာက index မသုံးနိုင်ဘူး။ Common failure: `%` က wildcard — quote အတွင်းမှာ ထားပါ။",
+     "parts": [
+      {
+       "label": "အစက တူတဲ့ pattern ရှာ (index သုံးလို့ရ)",
+       "text": "LIKE 'user1%'"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT count(*) FROM users WHERE email LIKE '%50000%';\"",
+     "explain": "အလယ်က ရှာတဲ့ pattern ရဲ့ plan ကြည့်တယ်။ Expected output: `Seq Scan` ပြန်ဖြစ်သွားတာ မြင်ရမယ် — index ရှိပေမယ့် ဒီ pattern ကို မကူညီနိုင်ဘူး။ ဒါက index ရဲ့ ကန့်သတ်ချက်ပဲ (ဖုန်းစာအုပ်မှာ နာမည် အလယ်စာလုံးနဲ့ ရှာလို့မရသလိုပဲ)။ Common failure: မရှိဘူး — ဒါက သင်ယူဖို့ စမ်းသပ်ချက်ပဲ။",
+     "parts": [
+      {
+       "label": "အလယ်က ရှာ — index မကူညီနိုင်",
+       "text": "LIKE '%50000%'"
+      }
+     ]
+    }
+   ],
+   "id": "m4-replication-and-sharding",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Replication lag ကြောင့် ပြင်ပြီးစ data က replica မှာ မရောက်သေးနိုင်ဘူး။ Read-your-own-write လိုတဲ့နေရာမှာ primary က ဖတ်ရမယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ဒီ case မှာ ချက်ချင်းမြင်ရဖို့ လိုတဲ့ read ကိုပဲ primary ပို့ပြီး replica ရဲ့ ဝန်ခွဲအကျိုးကို ဆက်ယူနိုင်တယ်။",
+      "Replica lag က ထိန်းမရတဲ့ case မှာ ပိတ်တာ စဉ်းစားနိုင်ပေမယ့် ဒီ case မှာ read ဝန်အားလုံး primary ပြန်ကျပြီး scale ပြဿနာ ပြန်လာမယ်။",
+      "မပြောင်းတဲ့ content ကို cache လုပ်တဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ ပြင်ပြီးစ နာမည်ကို ပိုကြာကြာ အဟောင်း ပြနေမှာ ဖြစ်တယ်။",
+      "Multi-primary design case မှာ write ခွဲလို့ရပေမယ့် ဒီ case ရဲ့ primary/replica ပုံစံမှာ replica က write လက်ခံတဲ့နေရာ မဟုတ်ဘူး။"
+     ],
+     "options": [
+      "ကိုယ်တိုင် ပြင်ထားတဲ့ profile ကို primary က ဖတ်ပြီး ကျန် read တွေကို replica က ဆက်ဖတ်မယ်",
+      "Replica အားလုံးကို ပိတ်ပြီး read/write အားလုံးကို primary တစ်ခုတည်းဆီ ပြန်ပို့မယ်",
+      "Profile page ကို ၅ မိနစ် cache လုပ်မယ်၊ နာမည်အဟောင်း ပေါ်တာကို ပုံမှန်အဖြစ် လက်ခံမယ်",
+      "User ရဲ့ write ကို replica မှာ အရင် လုပ်ပြီး primary ကို နောက်မှ sync လုပ်စေမယ်"
+     ],
+     "question": "User က profile နာမည် ပြင်ပြီး ချက်ချင်း ပြန်ကြည့်တော့ နာမည်အဟောင်း ပေါ်နေတယ်။ Read တွေက replica ကလာပြီး lag က ၂ စက္ကန့်ရှိတယ်။ ဒီနေရာအတွက် အကောင်းဆုံး ပြင်ဆင်မှုက?"
+    },
+    {
+     "answer": 2,
+     "explain": "Read များပြီး အခြေခံအဆင့်တွေ လုပ်ပြီးသားမို့ read replica က နောက်အဆင့် ဖြစ်တယ်။ Sharding က ဒီအခြေအနေမှာ မလိုသေးဘူး။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Write/data က server တစ်ခုတည်း မခံနိုင်တော့တဲ့ case မှာ sharding လိုပေမယ့် ဒီ case မှာ write နည်းပြီး data ဆံ့နေသေးလို့ complexity ပဲ တိုးမယ်။",
+      "Connection စောင့်ရတဲ့ case မှာ pool တိုးတာ ကူညီနိုင်ပေမယ့် ဒီ case မှာ primary CPU က ပြည့်နေလို့ query ပိုပို့တာက ပိုဆိုးစေမယ်။",
+      "ဒီ case မှာ replica က read ဝန်ကို ခွဲယူပြီး primary ကို write အတွက် ချန်ထားနိုင်တယ်။",
+      "အဟောင်း data ဖျက်ရလွယ်ဖို့ partition ခွဲတဲ့ case မှာ အသုံးဝင်ပေမယ့် ဒီ case မှာ server တစ်ခုတည်းရဲ့ CPU ကိုပဲ သုံးနေရဦးမယ်။"
+     ],
+     "options": [
+      "User_id အလိုက် shard ခွဲမယ်၊ read/write အားလုံးကို shard တွေမှာ ဖြန့်ထားမယ်",
+      "Pool size ကို ထပ်တိုးမယ်၊ primary ဆီ query ပိုများများ တစ်ပြိုင်တည်း ပို့နိုင်အောင် လုပ်မယ်",
+      "Read replica ထည့်ပြီး read query တွေကို replica ဆီ ခွဲပို့ကာ lag ကို စောင့်ကြည့်မယ်",
+      "Table ကို လအလိုက် partition ခွဲမယ်၊ primary CPU ဝန်ကို partition တွေမှာ ဖြန့်ထားမယ်"
+     ],
+     "question": "App က read 95% / write 5% ဖြစ်ပြီး index၊ pooling၊ cache လုပ်ပြီးပြီ။ Primary က အကြီးဆုံး instance ဖြစ်နေပြီး CPU 90% က read query တွေကြောင့် ဖြစ်တယ်၊ data က server တစ်ခုမှာ ဆံ့နေသေးတယ်။ နောက်အဆင့်က?"
+    },
+    {
+     "answer": 1,
+     "explain": "Replica က backup မဟုတ်ဘဲ မှားဖျက်တာကိုပါ ကူးသွားတယ်။ အချိန်တစ်ခုကို ပြန်သွားဖို့ backup/PITR လိုတယ်။",
+     "id": "m4q3",
+     "optionExplains": [
+      "Primary server ကျတဲ့ case မှာ failover က အဖြေဖြစ်ပေမယ့် ဒီ case မှာ replica မှာလည်း ဖျက်ပြီးသား data ပဲ ရှိတယ်။",
+      "ဒီ case မှာ backup ကပဲ မဖျက်ခင် အခြေအနေကို ပြန်ပေးနိုင်တယ်။",
+      "Cache က မကြာခင် ဖတ်ထားတဲ့ data ရှိတဲ့ case မှာ အထောက်အကူ ဖြစ်နိုင်ပေမယ့် ဒီ case မှာ order အားလုံး ပြည့်စုံဖို့ အာမ မခံဘူး။",
+      "Replica ပျက်တဲ့ case မှာ အသစ်ဆောက်တာ မှန်ပေမယ့် ဒီ case မှာ ပျက်ပြီးသား primary ကိုပဲ ကူးနေမှာ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Replica ကို failover လုပ်မယ်၊ replica ထဲက data ကို primary အသစ်အဖြစ် သုံးမယ်",
+      "Backup / point-in-time restore ကနေ မဖျက်ခင် အချိန်ကို ပြန်ယူပြီး စစ်ဆေးမယ်",
+      "Cache ထဲက order data ကို ပြန်စုမယ်၊ cache မှာ ရှိသမျှကို DB ထဲ ပြန်ထည့်မယ်",
+      "Read replica အသစ် ထပ်ဆောက်မယ်၊ primary က data ကို အသစ် ကူးယူစေမယ်"
+     ],
+     "question": "Admin က orders table က row တွေ မှားဖျက်မိပြီး replica မှာလည်း ပျက်သွားပြီ။ မဖျက်ခင် အခြေအနေကို ပြန်လိုချင်တယ်။ ဘာကို သုံးရမလဲ?"
+    }
+   ],
+   "realLife": "Social app တစ်ခုက user တိုးလာတော့ DB CPU 100% ဖြစ်တယ်။ အရင် index ပြင်တယ် (CPU 60% ကျ), pooling ထည့်တယ်, cache ထည့်တယ်, read replica ၂ ခု ထည့်တယ် — CPU 30% ဖြစ်သွားတယ်။ Sharding လုပ်စရာ မလိုလိုက်ဘူး။ အဆင့်လိုက် သွားတာက ပိုက်ဆံနဲ့ အချိန် သက်သာစေတယ်။",
+   "theory": [
+    "**Replication — data ကို server အများကြီးမှာ ကူးထားတာ။** **Primary** (leader) က write အကုန် လက်ခံတယ်၊ **replica** (follower) တွေက primary ရဲ့ ပြောင်းလဲမှုတွေကို လိုက်ကူးတယ်။ Week 20 မှာ အခြေခံ သင်ခဲ့ပြီးသား — ဒီ module မှာ နက်နက်နဲနဲ သွားမယ်။ Replica က read query တွေ ဖြေပေးနိုင်တယ် — ဒါကို **read replica** လို့ ခေါ်တယ်။ Read ကို replica တွေဆီ ခွဲပို့ရင် primary ရဲ့ ဝန် ကျသွားတယ်။",
+    "**Replication lag — replica က နောက်ကျနေတာ။** Primary မှာ write လုပ်ပြီး replica ကို ကူးဖို့ အချိန် အနည်းငယ် (မီလီစက္ကန့်ကနေ စက္ကန့်ချီ) ကြာတယ်။ User က profile ပြင်ပြီး ချက်ချင်း ပြန်ကြည့်ရင် replica က အဟောင်းကို ပြနိုင်တယ် — \"ပြင်လိုက်တာ မပေါ်ဘူး\" ဆိုတဲ့ ပြဿနာ။ ဒါကို **eventual consistency** လို့ ခေါ်တယ်။ ဖြေရှင်းနည်း — ကိုယ်တိုင် ပြင်ထားတာကို ချက်ချင်း ဖတ်ရမယ့် နေရာမှာ primary က ဖတ်ပါ၊ ကျန်တဲ့ read တွေကို replica က ဖတ်ပါ။ Lag ကို monitoring နဲ့ စောင့်ကြည့်ရတယ် — lag ကြီးလာရင် replica က မလိုက်နိုင်တော့ဘူး။",
+    "**Failover — primary ကျရင် replica က ဝင်ယူတာ။** Managed DB (AWS RDS Multi-AZ လို) က ဒါကို အလိုအလျောက် လုပ်ပေးတယ်။ ကိုယ်တိုင် ထိန်းရတဲ့ DB မှာ failover က ခက်ပြီး အမှားများတယ် (split-brain — primary နှစ်ခု ဖြစ်သွားတာ)။ ဒါကြောင့် production DB အတွက် managed service က တန်တယ် (Week 23 RDS ကို မှတ်မိလား)။ Replica က backup မဟုတ်ဘူး ဆိုတာလည်း မှတ်ထားပါ — primary မှာ data မှားဖျက်မိရင် replica မှာလည်း ဖျက်သွားတယ်။ Backup က သီးသန့် လိုတယ် (Week 13)။",
+    "**Sharding — data ကို ခွဲပြီး server အများကြီးမှာ သိမ်းတာ။** ဥပမာ user_id အလိုက် ခွဲတာ — user 1–1M က shard A, 1M–2M က shard B။ Write ဝန်ကို ခွဲလို့ရတယ်၊ data အရမ်းကြီးလာရင် ဒါက တစ်ခုတည်းသော နည်းလမ်း ဖြစ်လာတယ်။ ဒါပေမယ့် **complexity အရမ်းတက်တယ်** — shard တွေကို ဖြတ်ပြီး JOIN လုပ်လို့မရဘူး၊ shard တစ်ခုက ပြည့်သွားရင် ပြန်ခွဲရတာ (rebalancing) ခက်တယ်၊ transaction တွေ ပျက်တယ်။ **Sharding က နောက်ဆုံးနည်းလမ်းပဲ** — index, pooling, cache, replica, server အကြီးနဲ့ မရတော့မှ စဉ်းစားပါ။ Company အများစုက sharding မလိုဘဲ အများကြီး ကြီးလို့ရတယ်။",
+    "**Partitioning — sharding ရဲ့ ညီအစ်ကို အသေး။** Table တစ်ခုတည်းကို DB အတွင်းမှာပဲ အပိုင်းခွဲတာ (ဥပမာ လအလိုက် log table ခွဲတာ)။ Server တစ်ခုတည်းမှာပဲ ရှိသေးလို့ complexity နည်းတယ်၊ အဟောင်းပိုင်းကို ဖျက်ရတာ လွယ်တယ်။ Data ကြီးလာရင် sharding မတိုင်ခင် partitioning ကို အရင် စဉ်းစားပါ။"
+   ],
+   "title": "Module 4 — Replication, Read Replicas and Sharding (Last Resort)"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE TABLE orders (id serial PRIMARY KEY, user_id int, amount int, created_at timestamptz); INSERT INTO orders (user_id, amount, created_at) SELECT (random()*1000)::int, (random()*10000)::int, now() - (random()*interval '365 days') FROM generate_series(1, 300000);\"",
+     "explain": "orders table ဆောက်ပြီး data အတု row ၃၀၀၀၀၀ ထည့်တယ်။ Expected output: `CREATE TABLE` နဲ့ `INSERT 0 300000`။ ကြာချိန် စက္ကန့်အနည်းငယ်။ Common failure: lab VPS နှေးရင် row ကို 100000 လျှော့ပါ။ Production မှာ လုံးဝ မလုပ်ရ။",
+     "parts": [
+      {
+       "label": "orders table ဆောက်",
+       "text": "CREATE TABLE orders"
+      },
+      {
+       "label": "data အတု ၃၀၀၀၀၀ row",
+       "text": "generate_series(1, 300000)"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"EXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at;\"",
+     "explain": "Slow query ကို တိုင်းတယ်။ Expected output: `Seq Scan` + `Sort` အဆင့်တွေ၊ ကြာချိန် ဆယ်ဂဏန်း မီလီစက္ကန့်။ နံပါတ်ကို မှတ်ထားပါ — နှိုင်းဖို့ လိုတယ်။ Common failure: user_id 42 က row မရှိရင် (random မို့) တခြား နံပါတ် စမ်းပါ — row အနည်းငယ် ရှိရမယ်။",
+     "parts": [
+      {
+       "label": "ရှာ + စီ — index မရှိသေး",
+       "text": "WHERE user_id = 42 ORDER BY created_at"
+      }
+     ]
+    },
+    {
+     "cmd": "docker exec -it lab-pg psql -U postgres -c \"CREATE INDEX idx_orders_user_time ON orders (user_id, created_at);\"",
+     "explain": "Composite index ဆောက်တယ်။ Expected output: `CREATE INDEX`။ ပြီးရင် အပေါ်က EXPLAIN ANALYZE ကို ပြန်ရိုက်ပါ — `Index Scan using idx_orders_user_time` ဖြစ်ပြီး Sort အဆင့် ပျောက်သွားရမယ်၊ ကြာချိန် ၁ မီလီစက္ကန့်အောက် ကျသွားရမယ်။ Common failure: plan မပြောင်းရင် `ANALYZE orders;` run ပါ။",
+     "parts": [
+      {
+       "label": "composite index — query ပုံစံနဲ့ ကိုက်",
+       "text": "CREATE INDEX ... (user_id, created_at)"
+      }
+     ]
+    },
+    {
+     "cmd": "docker stop lab-pg && docker rm lab-pg",
+     "explain": "Lab ပြီးရင် PostgreSQL container ရပ်/ဖျက်တယ်။ Expected output: `lab-pg` နှစ်ခါ။ ပြီးရင် တိုင်းထားတဲ့ နံပါတ်တွေကို linux-notes repo ထဲ commit + push လုပ်ပါ။ Common failure: container နာမည် မှားရင် `docker ps -a` စစ်ပါ။",
+     "parts": [
+      {
+       "label": "lab သန့်ရှင်းရေး",
+       "text": "docker stop / rm"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Composite index ရဲ့ အစဉ်က query နဲ့ ကိုက်ရင် ရှာတာရော စီတာရော ကူညီတယ်။ (user_id, created_at) က ဒီ query အတွက် ကိုက်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "အချိန်အပိုင်းနဲ့ အရင် စစ်တဲ့ case မှာ (created_at, user_id) က အသုံးဝင်ပေမယ့် ဒီ case မှာ user_id ကို အရင် ကန့်သတ်တာ ဖြစ်တယ်။",
+      "Query နှစ်မျိုးကို သီးခြား ဖြေရတဲ့ case မှာ index နှစ်ခု အသုံးဝင်ပေမယ့် ဒီ case မှာ sort ကို ဖယ်ဖို့ အစဉ်လိုက် composite က ပိုကိုက်တယ်။",
+      "Amount နဲ့ ရှာတဲ့ report case မှာ amount index က အသုံးဝင်ပေမယ့် ဒီ case ရဲ့ WHERE/ORDER BY မှာ amount မပါဘူး။",
+      "ဒီ case မှာ index ထဲမှာ user အလိုက် အချိန်စဉ် စီထားပြီးသားမို့ ထပ်စီစရာ မလိုတော့ဘူး။"
+     ],
+     "options": [
+      "(created_at, user_id) composite index ဆောက်မယ်၊ အချိန်စဉ်ကို အရင် စီထားပေးမယ်",
+      "user_id နဲ့ created_at ကို index သီးခြား နှစ်ခု ဆောက်မယ်၊ DB က နှစ်ခုလုံး ပေါင်းသုံးစေမယ်",
+      "amount column မှာ index ဆောက်မယ်၊ order တန်ဖိုးအလိုက် ရှာတာ မြန်အောင် လုပ်မယ်",
+      "(user_id, created_at) composite index ဆောက်ပြီး Sort အဆင့် ပျောက်မပျောက် ပြန်တိုင်းမယ်"
+     ],
+     "question": "Lab မှာ `WHERE user_id = 42 ORDER BY created_at` က seq scan + sort ဖြစ်နေတယ်။ Row ၃ သိန်းရှိပြီး query က user တစ်ယောက်ရဲ့ order ကိုပဲ လိုတယ်။ ဘယ် index က အကိုက်ဆုံးလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Index ဆုံးဖြတ်ချက်က အကျိုးနဲ့ cost ကို နှိုင်းရတာ ဖြစ်တယ်။ User-facing read အကျိုးကြီးပြီး batch write cost နည်းရင် ထားသင့်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ဒီ case မှာ တိုင်းထားတဲ့ နံပါတ်တွေက index ထားဖို့ ထောက်ခံနေပြီး ဆက်စောင့်ကြည့်ဖို့ လိုတယ်။",
+      "Write-heavy ပြီး read ရှားတဲ့ case မှာ index ဖျက်တာ မှန်နိုင်ပေမယ့် ဒီ case မှာ user query အကျိုးက အများကြီး ကြီးနေတယ်။",
+      "တခြား query pattern တွေ ရှိတဲ့ case မှာ index ထပ်လိုနိုင်ပေမယ့် ဒီ case မှာ မတိုင်းဘဲ ထည့်တာက write ကို ပိုနှေးစေမယ်။",
+      "Scale အရမ်းကြီးတဲ့ case မှာ sharding စဉ်းစားရပေမယ့် ဒီ case က lab အရွယ်ဖြစ်ပြီး index နဲ့ ရှင်းပြီးသား ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Index ကို ထားပြီး read/write ကို ဆက်တိုင်းမယ်၊ အကျိုးက cost ထက် ကြီးနေလို့ ဖြစ်တယ်",
+      "Index ကို ချက်ချင်း ဖျက်မယ်၊ write နှေးသွားတာ နည်းနည်းရှိရင် index က မတန်တော့ဘူး",
+      "Index တွေ ထပ်ထည့်မယ်၊ read ကို ဒီထက် မြန်အောင် လုပ်ပြီး write cost ကို မေ့ထားမယ်",
+      "Lab table ကို shard ခွဲမယ်၊ insert နှေးတာကို shard တွေမှာ ဖြန့်ပြီး ရှင်းပစ်မယ်"
+     ],
+     "question": "Lab တိုင်းတာချက်မှာ index ထည့်ပြီးနောက် user order query က 45ms ကနေ 0.08ms ဖြစ်သွားပြီး batch insert က ၁၀% နှေးသွားတယ်။ Query က user-facing ဖြစ်ပြီး insert က ညဘက် batch ပဲ။ ဆုံးဖြတ်ချက်က?"
+    }
+   ],
+   "realLife": "Lab မှာ ကိုယ်တိုင် တိုင်းထားတဲ့ နံပါတ်တွေက interview မှာ အဖိုးတန်တယ် — \"index ထည့်ရင် မြန်တယ်\" ဆိုတဲ့ စာအုပ်စကားထက် \"200000 row မှာ seq scan 45ms ကနေ index scan 0.08ms ဖြစ်သွားတာ ကိုယ်တိုင် တိုင်းဖူးတယ်\" ဆိုတာက ပိုယုံကြည်ရတယ်။",
+   "theory": [
+    "ဒီ lab မှာ **slow query တစ်ခုကို index နဲ့ မြန်အောင် ကိုယ်တိုင် လုပ်မယ်** — တိုင်း၊ ပြင်၊ ပြန်တိုင်း ဆိုတဲ့ လုပ်ငန်းစဉ် အပြည့်အစုံ။ Lab server မှာပဲ လုပ်ပါ။ Module 1–2 မှာ table ဆောက်ပြီး index ထည့်ခဲ့ပြီးသား — ဒီ module မှာ composite index နဲ့ write cost ကို ထပ်စမ်းမယ်။",
+    "အဆင့်တွေ — (၁) orders table အတု ဆောက် (user_id, amount, created_at) row ၃၀၀၀၀၀ ထည့်။ (၂) `WHERE user_id = 42 ORDER BY created_at` query ကို EXPLAIN ANALYZE နဲ့ တိုင်း — seq scan + sort မြင်ရမယ်။ (၃) Composite index (user_id, created_at) ဆောက်။ (၄) ပြန်တိုင်း — index scan ဖြစ်ပြီး sort ပျောက်သွားတာ ကြည့်။ (၅) Index size နဲ့ write အချိန် တိုင်းပြီး cost ကို မှတ်။ (၆) သန့်ရှင်းရေး + notes commit။",
+    "**Composite index က sort ကိုပါ ကူညီတယ်** ဆိုတာ သတိထားကြည့်ပါ — index ထဲမှာ (user_id, created_at) အစဉ်နဲ့ စီထားပြီးသားမို့ DB က ထပ်စီစရာ မလိုဘူး။ Plan မှာ `Sort` အဆင့် ပျောက်သွားတာ မြင်ရမယ်။ ဒါက index design ရဲ့ အနုပညာပဲ — query ပုံစံနဲ့ ကိုက်အောင် index ဆောက်တာ။",
+    "**Write cost ကို တိုင်းပါ** — index ရှိတဲ့ table ထဲ row ၁၀၀၀၀ ထပ်ထည့်ပြီး ကြာချိန် မှတ်ပါ၊ index ဖျက်ပြီး ထပ်ထည့်ပြီး နှိုင်းပါ။ ကွာခြားချက် သေးပေမယ့် မြင်ရမယ်။ ဒါက \"index အများကြီး ထားရင် write နှေးတယ်\" ဆိုတာရဲ့ လက်တွေ့ သက်သေပဲ။",
+    "ပြီးရင် **linux-notes repo ထဲ commit** — တိုင်းထားတဲ့ နံပါတ်တွေ (index မတိုင်ခင်/ပြီးနောက် ကြာချိန်), plan ကွာခြားချက်, scaling ladder ကို ကိုယ့်စကားနဲ့။ ဒါက interview ဇာတ်လမ်း ဖြစ်လာမယ် — \"slow query ကို EXPLAIN ANALYZE နဲ့ ရှာပြီး composite index နဲ့ X ဆ မြန်အောင် လုပ်ဖူးတယ်\"။"
+   ],
+   "title": "Module 5 — Guided Lab: Make a Slow Query Fast"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-50-study.pdf",
+   "title": "Week 50 Study PDF — Database Scaling in Depth (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 50 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "EXPLAIN ANALYZE",
+   "hint": "ANALYZE ပါရင် တကယ် run တယ်",
+   "id": "tp1",
+   "prompt": "Query plan + တကယ့် ကြာချိန် ပြတဲ့ command အစ"
+  },
+  {
+   "expected": "seq scan",
+   "hint": "sequential scan အတို",
+   "id": "tp2",
+   "prompt": "Row တိုင်း ဖတ်တဲ့ scan ကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "CREATE INDEX idx_users_email ON users (email);",
+   "hint": "CREATE INDEX နာမည် ON table (column)",
+   "id": "tp3",
+   "prompt": "Email column မှာ index ဆောက်တဲ့ SQL"
+  },
+  {
+   "expected": "connection pooling",
+   "hint": "PgBouncer က ဥပမာ",
+   "id": "tp4",
+   "prompt": "Connection မျှသုံးတဲ့ စနစ်ကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "read replica",
+   "hint": "primary က write ပဲ",
+   "id": "tp5",
+   "prompt": "Read query တွေ ဖြေပေးတဲ့ replica ကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "sharding",
+   "hint": "နောက်ဆုံးနည်းလမ်း",
+   "id": "tp6",
+   "prompt": "Data ကို server အများကြီး ခွဲသိမ်းတာကို ခေါ်တဲ့ စကားလုံး"
+  },
+  {
+   "expected": "CREATE INDEX CONCURRENTLY",
+   "hint": "CONCURRENTLY ထည့်ပါ",
+   "id": "tp7",
+   "prompt": "Production table အကြီးမှာ lock မချဘဲ index ဆောက်တဲ့ နည်း"
+  }
+ ],
+ "title": "Database Scaling in Depth",
+ "week": 50
 }

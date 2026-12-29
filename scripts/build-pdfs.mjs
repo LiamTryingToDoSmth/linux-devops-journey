@@ -67,6 +67,7 @@ function esc(s) {
     .replace(/\\/g, "\\\\")
     .replace(/([#$@<>\[\]*_`~])/g, "\\$1")
     .replace(/--/g, "-\\-")
+    .replace(/\/\//g, "/\\/")
     .replace(/(^|\s)\/(?=\s|$)/g, "$1\\/")
     .replace(/\.\.\./g, ".\\.\\.");
 }
@@ -217,6 +218,9 @@ function weekTypst(week, content, notesMd) {
         L.push(q.options.map((o, oi) =>
           `${oi === q.answer ? "- #strong[✓ " + inline(o) + "]" : "- " + inline(o)}`).join("\n"));
         L.push(inline(q.explain));
+        (q.optionExplains || []).forEach((oe, oi) => {
+          L.push(`- ${"ABCD"[oi] || oi + 1}: ${inline(oe)}`);
+        });
       });
     }
   }

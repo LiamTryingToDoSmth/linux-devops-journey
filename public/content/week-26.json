@@ -1,579 +1,652 @@
 {
-  "week": 26,
-  "title": "Terraform in Depth",
-  "intro": "ဒီအပတ်မှာ Terraform ကို အဖွဲ့နဲ့ အလုပ်လုပ်လို့ရတဲ့ အဆင့်ထိ စနစ်ချမယ် — variable နဲ့ environment ခွဲတာ၊ module နဲ့ ပုံစံ ပြန်သုံးတာ၊ state ကို S3 မှာ သိမ်းပြီး lock ချတာ၊ drift ကို ရှာပြီး ပြင်တာ။ အပတ်ကုန်ရင် module တစ်ခုနဲ့ dev/prod နှစ်ခု ဆောက်တတ်၊ remote state setup လုပ်တတ်၊ drift ရှင်းပြပြီး ဖြေရှင်းတတ်ရမယ်။ ⚠️ Cost warning: dev+prod EC2 နှစ်လုံး ကုန်ကျမယ် — အသေးဆုံး size သုံး၊ lab ပြီးတာနဲ့ နှစ်ခုလုံး destroy လုပ်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "variables-used",
+   "label": "Variable/tfvars နဲ့ environment အလိုက် တန်ဖိုးခွဲတတ်ပြီ"
+  },
+  {
+   "id": "module-built",
+   "label": "ကိုယ်ပိုင် module ဆောက်ပြီး ခေါ်သုံးတတ်ပြီ"
+  },
+  {
+   "id": "remote-state",
+   "label": "S3 remote state + versioning + lock setup လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "env-separated",
+   "label": "Dev/prod ကို folder/state/tfvars ခွဲထားပြီးပြီ"
+  },
+  {
+   "id": "drift-tested",
+   "label": "Drift ကို တမင်လုပ်ပြီး plan -refresh-only နဲ့ ရှာပြီးပြီ"
+  },
+  {
+   "id": "import-known",
+   "label": "Import နဲ့ ရှိပြီးသား resource ကို IaC ထဲ ထည့်ပုံ သိပြီ"
+  },
+  {
+   "id": "lab-done",
+   "label": "Lab: module တစ်ခုနဲ့ dev/prod ဆောက်, နှစ်ခုလုံး destroy လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "committed",
+   "label": "Code commit + push ပြီးပြီ (secret/state မပါ)"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: အဖွဲ့သား နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်မိတယ်။ ဘာဖြစ်ပြီး ဘယ်လို ကာကွယ်မလဲ?",
+   "guide": "Lock မရှိရင် state ပျက်နိုင်တယ်, resource ထပ်ဆောက်နိုင်တယ် ဆိုတာ ရှင်းပြပါ။ Remote state (S3) + locking က ဒုတိယလူကို စောင့်ခိုင်းတာ, force-unlock ကို သတိထားသုံးရတာ ထည့်ပြောပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: console မှာ လက်နဲ့ ပြင်ထားတာတွေ များလာပြီး code နဲ့ မကိုက်တော့ဘူး။ ဘယ်လို ပြန်ညှိမလဲ?",
+   "guide": "Plan/-refresh-only နဲ့ drift စာရင်းထုတ်ပါ။ တစ်ခုချင်း ဘယ်ဟာ မှန်လဲ ဆုံးဖြတ်ပြီး code ပြင် ဒါမှမဟုတ် apply နဲ့ ပြန်ပြင်ပါ။ နောက်မဖြစ်အောင် console write permission ကန့်သတ်, CI မှာ drift check schedule ထားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: dev နဲ့ prod ကို code တစ်ခုတည်းနဲ့ ဆောက်ချင်တယ် ဒါပေမယ့် prod ကို dev က မထိစေချင်ဘူး။ Design ဆွဲပြပါ။",
+   "guide": "Module တစ်ခုကို မျှသုံး, environment folder ခွဲ, tfvars နဲ့ တန်ဖိုးခွဲ, state key ခွဲ, plan မှာ env tag စစ်တဲ့ အလေ့အကျင့် — ဒီအချက်တွေ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ Terraform ကို အဖွဲ့နဲ့ အလုပ်လုပ်လို့ရတဲ့ အဆင့်ထိ စနစ်ချမယ် — variable နဲ့ environment ခွဲတာ၊ module နဲ့ ပုံစံ ပြန်သုံးတာ၊ state ကို S3 မှာ သိမ်းပြီး lock ချတာ၊ drift ကို ရှာပြီး ပြင်တာ။ အပတ်ကုန်ရင် module တစ်ခုနဲ့ dev/prod နှစ်ခု ဆောက်တတ်၊ remote state setup လုပ်တတ်၊ drift ရှင်းပြပြီး ဖြေရှင်းတတ်ရမယ်။ ⚠️ Cost warning: dev+prod EC2 နှစ်လုံး ကုန်ကျမယ် — အသေးဆုံး size သုံး၊ lab ပြီးတာနဲ့ နှစ်ခုလုံး destroy လုပ်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-variables-and-outputs",
-      "title": "Module 1 — Variables: Stop Hardcoding Values",
-      "theory": [
-        "Week 25 code မှာ region, instance_type, CIDR တွေကို တိုက်ရိုက် ရေးထားတယ် — ဒါကို **hardcoding** လို့ခေါ်တယ်။ ပြဿနာက dev မှာ t3.micro, prod မှာ t3.small လိုချင်ရင် code ကို ကူးပြီး ပြင်ရတယ်, ကူးထားတဲ့ code နှစ်ခု ကြာရင် ကွဲသွားတယ်။ **Variable** က တန်ဖိုးကို အပြင်ကနေ ပေးလို့ရအောင် လုပ်ပေးတယ် — code တစ်ခု, တန်ဖိုး မတူတာနဲ့ environment နှစ်ခု။",
-        "**Variable ကြေညာပုံ** — `variable \"instance_type\" { type = string; default = \"t3.micro\" }`။ သုံးတဲ့အခါ `instance_type = var.instance_type` လို့ ညွှန်းတယ်။ Default ရှိရင် မပေးလည်း ရတယ်, default မရှိရင် Terraform က apply အချိန်မှာ မေးတယ် ဒါမှမဟုတ် `-var` နဲ့ ပေးရတယ်။ Type သတ်မှတ်ထားရင် မှားတဲ့ တန်ဖိုး (ဥပမာ နံပါတ်နေရာမှာ စာသား) ပေးမိရင် စောစော error ပြတယ်။ `description` ထည့်ရေးတာ အလေ့အကျင့်ကောင်း — နောက်လူ (ဒါမှမဟုတ် နောက်လက ကိုယ်) ဖတ်ရလွယ်တယ်။",
-        "**`.tfvars` file** — environment အလိုက် တန်ဖိုးတွေကို `dev.tfvars`, `prod.tfvars` file တွေမှာ ခွဲထားပြီး `terraform plan -var-file=prod.tfvars` လို့ ရွေးသုံးတယ်။ သတိ: tfvars ထဲမှာ secret ပါရင် Git ထဲ မထည့်ရ (Week 25 .gitignore)။ Secret မဟုတ်တဲ့ တန်ဖိုး (instance size, CIDR) ဆိုရင် Git ထဲ ထည့်လို့ရတယ် — environment ကွာခြားချက်ကို မြင်ရတာ ကောင်းတယ်။ ဘယ်ဟာ secret လဲ သေချာခွဲပါ။",
-        "**Variable validation** — `validation` block နဲ့ တန်ဖိုး စည်းကမ်း သတ်မှတ်လို့ရတယ်, ဥပမာ environment က \"dev\" ဒါမှမဟုတ် \"prod\" ပဲ ဖြစ်ရမယ်။ မှားပေးမိရင် plan အချိန်မှာတင် error ပြတယ်, cloud မှာ မှားဆောက်ပြီးမှ မသိရဘူး။ ဒါက \"fail fast\" အတွေးအခေါ် — အမှားကို စောစောတွေ့လေ ပြင်ရသက်သာလေ။",
-        "**Local values (`locals`)** — code ထဲမှာ ထပ်ခါသုံးတဲ့ တွက်ချက်တန်ဖိုး (ဥပမာ နာမည်ပုံစံ `\"${var.env}-app\"`, tag အစုံ) ကို `locals { common_tags = { Env = var.env, Project = \"lab\" } }` လို့ တစ်နေရာတည်း သတ်မှတ်ပြီး `local.common_tags` လို့ သုံးတယ်။ Variable က အပြင်က ပေးတာ, local က အထဲမှာ တွက်တာ — ဒီကွာခြားချက်ကို မှတ်ထားပါ။ Tag တွေကို resource တိုင်းမှာ ကူးရေးမယ့်အစား local တစ်ခုကနေ သုံးရင် ပြင်စရာရှိရင် တစ်နေရာတည်း ပြင်ရတယ်။"
-      ],
-      "realLife": "Real life case — team တစ်ခုက prod code ကို ကူးပြီး dev ဆောက်တယ်, နောက်တော့ prod မှာ security group ပြင်ပေမယ့် dev မှာ ပြင်ဖို့ မေ့သွားလို့ dev နဲ့ prod ကွဲသွားပြီး \"dev မှာ အလုပ်လုပ်တယ်, prod မှာ မလုပ်ဘူး\" ပြဿနာ ဖြစ်လာတယ်။ Variable + module နဲ့ code တစ်ခုတည်းဆိုရင် ဒီလို ကွဲတာ မဖြစ်ဘူး။",
-      "commands": [
-        {
-          "cmd": "terraform plan -var=\"instance_type=t3.small\"",
-          "explain": "Variable တန်ဖိုးကို command line ကနေ ပေးပြီး plan ကြည့်တယ်။ Expected output: instance_type ပြောင်းမယ့် `~` diff ဒါမှမဟုတ် အသစ်ဆိုရင် t3.small နဲ့ ဆောက်မယ့် plan။ Common failure: variable နာမည် စာလုံးပေါင်း မှားရင် \"undeclared variable\" သတိပေးချက် ပြမယ်။",
-          "parts": [
-            {
-              "text": "terraform plan",
-              "label": "ကြိုကြည့်ပါ"
-            },
-            {
-              "text": "-var=\"instance_type=t3.small\"",
-              "label": "Variable တန်ဖိုး ပေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform plan -var-file=prod.tfvars",
-          "explain": "Prod တန်ဖိုးတွေ ပါတဲ့ file နဲ့ plan ကြည့်တယ်။ Expected output: prod size/CIDR တွေနဲ့ plan။ Common failure: file မရှိရင် error ပြမယ် — file နာမည်နဲ့ folder စစ်ပါ။ Apply မလုပ်ခင် plan မှာ env tag က prod ဖြစ်နေလား အမြဲ စစ်ပါ — dev ထင်ပြီး prod ကို apply လုပ်မိတာ အန္တရာယ်အကြီးဆုံးပဲ။",
-          "parts": [
-            {
-              "text": "-var-file=prod.tfvars",
-              "label": "Prod တန်ဖိုး file သုံးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform console",
-          "explain": "Terraform expression တွေကို စမ်းတွက်ကြည့်တဲ့ interactive shell ဖွင့်တယ်။ Expected output: `>` prompt, `var.instance_type` လို့ ရိုက်ရင် တန်ဖိုး ပြတယ်, Ctrl+C/Ctrl+D နဲ့ ထွက်တယ်။ Common failure: ဒါက စမ်းကြည့်ဖို့ပဲ, ဘာမှ မဆောက်ဘူး — စိတ်ချလက်ချ စမ်းလို့ရတယ်။",
-          "parts": [
-            {
-              "text": "terraform console",
-              "label": "Expression စမ်းတဲ့ shell ဖွင့်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Variable သုံးရတဲ့ အကြောင်းရင်းက?",
-          "options": [
-            "Code တိုအောင်",
-            "Code တစ်ခုတည်းနဲ့ environment အလိုက် တန်ဖိုးခွဲပြီး ဆောက်လို့ရအောင်",
-            "Secret သိမ်းဖို့",
-            "State အစားထိုးဖို့"
-          ],
-          "answer": 1,
-          "explain": "Hardcoding က code ကူးရစေပြီး environment တွေ ကွဲသွားစေတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Variable နဲ့ local ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Variable က အပြင်က ပေးတာ, local က code အထဲမှာ တွက်တာ",
-            "Local က secret",
-            "Variable က tag အတွက်ပဲ"
-          ],
-          "answer": 1,
-          "explain": "var.x = အပြင်တန်ဖိုး, local.x = အထဲတွက်ချက်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "prod.tfvars ထဲမှာ DB password ပါတယ်။ Git ထဲ ထည့်လို့ရလား?",
-          "options": [
-            "ရတယ်",
-            "မရဘူး — secret ပါတဲ့ tfvars ကို Git ထဲ မထည့်ရ",
-            "Private repo ဆိုရင် ရတယ်",
-            "Encrypt မလုပ်ဘဲ ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Secret ပါရင် .gitignore ထဲ ထားပြီး secret store ကနေ ပေးရတယ် (Week 28)။"
-        }
-      ]
+     "cmd": "terraform plan -var=\"instance_type=t3.small\"",
+     "explain": "Variable တန်ဖိုးကို command line ကနေ ပေးပြီး plan ကြည့်တယ်။ Expected output: instance_type ပြောင်းမယ့် `~` diff ဒါမှမဟုတ် အသစ်ဆိုရင် t3.small နဲ့ ဆောက်မယ့် plan။ Common failure: variable နာမည် စာလုံးပေါင်း မှားရင် \"undeclared variable\" သတိပေးချက် ပြမယ်။",
+     "parts": [
+      {
+       "label": "ကြိုကြည့်ပါ",
+       "text": "terraform plan"
+      },
+      {
+       "label": "Variable တန်ဖိုး ပေးပါ",
+       "text": "-var=\"instance_type=t3.small\""
+      }
+     ]
     },
     {
-      "id": "m2-modules",
-      "title": "Module 2 — Modules: Reuse the Pattern",
-      "theory": [
-        "**Module** ဆိုတာ Terraform code အစုအဝေးတစ်ခုကို ပြန်သုံးလို့ရတဲ့ အထုပ်အဖြစ် ထုပ်ထားတာပဲ — function တစ်ခုလိုပဲ: input (variable) ပေး, အထဲမှာ resource တွေ ဆောက်, output ပြန်ပေး။ ဥပမာ \"VPC + subnet + SG\" ပုံစံကို module လုပ်ထားရင် dev အတွက် တစ်ခါ, prod အတွက် တစ်ခါ ခေါ်သုံးရုံပဲ, CIDR နဲ့ နာမည်ပဲ ပြောင်းပေး။ Week 24 3-tier ကို environment နှစ်ခုမှာ ဆောက်ရင် module မရှိရင် code ကို နှစ်ဆ ကူးရမယ်။",
-        "**Module ဖွဲ့စည်းပုံ** — folder တစ်ခုထဲမှာ `main.tf` (resource တွေ), `variables.tf` (input တွေ), `outputs.tf` (output တွေ)။ ခေါ်သုံးတဲ့ဘက်မှာ: `module \"vpc\" { source = \"./modules/vpc\"; cidr = \"10.0.0.0/16\"; env = \"dev\" }`။ Module ရဲ့ output ကို `module.vpc.vpc_id` လို့ သုံးတယ်။ Module အထဲက resource တွေကို အပြင်က တိုက်ရိုက် မထိရဘူး — variable/output ဆိုတဲ့ တံခါးကနေပဲ ဆက်သွယ်ရတယ်, ဒါက module ကို သန့်ရှင်းစေတယ်။",
-        "**Registry module တွေ** — ကိုယ်တိုင် မရေးဘဲ Terraform Registry (registry.terraform.io) က အသင့်သုံး module တွေ ယူသုံးလို့ရတယ်, ဥပမာ `terraform-aws-modules/vpc/aws` က လူသုံးများတဲ့ VPC module။ အားသာချက်: စမ်းပြီးသား, feature စုံတယ်။ အားနည်းချက်: အထဲမှာ ဘာတွေပါလဲ မသိရင် အံ့အားသင့်စရာတွေ ဖြစ်နိုင်တယ်, version ကို pin လုပ်ထားရမယ် (`version = \"5.x\"` လိုမျိုး) — မလုပ်ရင် update မှာ code ပျက်သွားနိုင်တယ်။ Beginner အနေနဲ့ ကိုယ်ပိုင် module အသေးကနေ စတာ ပိုသင်ယူရတယ်။",
-        "**Module ဒီဇိုင်း စည်းကမ်းတွေ** — (၁) တစ်ခုတည်းသော အလုပ်ကို ကောင်းကောင်းလုပ် (VPC module က VPC ပဲ, DB ပါ မဆောက်နဲ့), (၂) variable တိုင်းမှာ description နဲ့ sensible default ထား, (၃) output ကို လိုတာပဲ ထုတ်ပေး, (၄) နာမည်ပေးပုံ တသမတ်တည်း ထား။ Module က ကြီးလွန်းရင် ပြန်သုံးရခက်တယ်, သေးလွန်းရင် အထုပ်ထုပ်ရတာ အလုပ်ရှုပ်တယ် — \"environment တစ်ခုလုံး\" လောက် အရွယ်က စမ်းကြည့်ဖို့ ကောင်းတယ်။",
-        "**`terraform init` ကို module ထည့်တိုင်း ပြန်ရိုက်ရတယ်** — module အသစ် ထည့်ရင် ဒါမှမဟုတ် source ပြောင်းရင် init က module ကို download/ချိတ်ပေးတယ်။ `terraform get` ကလည်း module တွေ ယူပေးတယ်။ Init မရိုက်ဘဲ plan ရိုက်ရင် \"module not installed\" error ပြမယ် — ဒါက အဖြစ်အများဆုံး module အမှားပဲ, အဖြေက init ပဲ။"
-      ],
-      "realLife": "Real life case — company တစ်ခုက client တိုင်းအတွက် ပုံစံတူ infrastructure ဆောက်ရတယ်။ Module လုပ်ထားတော့ client အသစ်ဆိုရင် variable ပြောင်းပြီး apply လုပ်ရုံပဲ, နာရီပိုင်းအတွင်း ပြီးတယ်။ Module မရှိခင်က ရက်နဲ့ချီ ကြာပြီး client တိုင်း နည်းနည်း ကွဲသွားတယ်။",
-      "commands": [
-        {
-          "cmd": "mkdir -p modules/vpc",
-          "explain": "Module folder ဆောက်တယ် (project root ကနေ)။ Expected output: ဘာမှ မပြဘူး။ ဒီ folder ထဲမှာ main.tf, variables.tf, outputs.tf ရေးမယ်။ Common failure: `-p` မပါရင် parent folder မရှိတဲ့အခါ error ပြမယ်။",
-          "parts": [
-            {
-              "text": "mkdir -p",
-              "label": "Folder အဆင့်ဆင့် ဆောက်ပါ"
-            },
-            {
-              "text": "modules/vpc",
-              "label": "Module လမ်းကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform init",
-          "explain": "Module အသစ် ထည့်ပြီးနောက် init ပြန်ရိုက်တယ် — module ကို ချိတ်ပေးဖို့။ Expected output: module download/ချိတ်ပြီးကြောင်းနဲ့ init success။ Common failure: init မရိုက်ဘဲ plan ရိုက်ရင် \"module not installed\" — init က အဖြေ။",
-          "parts": [
-            {
-              "text": "terraform init",
-              "label": "Module/provider ပြင်ဆင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform plan -var-file=dev.tfvars",
-          "explain": "Dev တန်ဖိုးတွေနဲ့ plan ကြည့်တယ် — module က dev CIDR/tag တွေနဲ့ ဆောက်မယ့် ပုံစံ မြင်ရမယ်။ Expected output: module.vpc.aws_vpc.this လိုမျိုး module အမည်ပါတဲ့ resource လိပ်စာတွေ။ Common failure: module output နာမည် မှားညွှန်းရင် validate/plan error ပြမယ်။",
-          "parts": [
-            {
-              "text": "terraform plan",
-              "label": "ကြိုကြည့်ပါ"
-            },
-            {
-              "text": "-var-file=dev.tfvars",
-              "label": "Dev တန်ဖိုးတွေ သုံးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform state list",
-          "explain": "State ထဲက resource လိပ်စာတွေ ကြည့်တယ် — module ထဲကဟာတွေက `module.vpc.` နဲ့ စတယ်။ Expected output: `module.vpc.aws_vpc.this` လိုမျိုး စာရင်း။ ဒီလိပ်စာပုံစံကို နားလည်ရင် error message တွေ ဖတ်ရလွယ်တယ်။ Common failure: apply မလုပ်ရသေးရင် စာရင်း အလွတ်ဖြစ်မယ်။",
-          "parts": [
-            {
-              "text": "terraform state list",
-              "label": "Resource လိပ်စာတွေ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Module ဆိုတာ ဘာနဲ့ တူလဲ?",
-          "options": [
-            "Variable",
-            "Function — input ပေး, resource ဆောက်, output ပြန်ပေး",
-            "State file",
-            "Provider"
-          ],
-          "answer": 1,
-          "explain": "ပြန်သုံးလို့ရတဲ့ code အထုပ်ပဲ — dev/prod နှစ်ခုလုံး ခေါ်သုံးလို့ရတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Module အသစ် ထည့်ပြီး plan ရိုက်တာ error ပြတယ်။ အဖြစ်အများဆုံး အကြောင်းက?",
-          "options": [
-            "AWS down",
-            "terraform init ပြန်မရိုက်ရသေးတာ",
-            "CIDR မှား",
-            "Tag မပါ"
-          ],
-          "answer": 1,
-          "explain": "Module ထည့်တိုင်း init ပြန်ရိုက်ရတယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Registry module သုံးရင် သတိထားရမှာက?",
-          "options": [
-            "အခမဲ့ မဟုတ်တာ",
-            "Version pin လုပ်ထားရမယ်, မဟုတ်ရင် update မှာ ပျက်နိုင်တယ်",
-            "AWS မှာ မရတာ",
-            "Git လိုတာ"
-          ],
-          "answer": 1,
-          "explain": "Version မချိတ်ထားရင် သူများ update က ကိုယ့် code ကို ပျက်စေနိုင်တယ်။"
-        }
-      ]
+     "cmd": "terraform plan -var-file=prod.tfvars",
+     "explain": "Prod တန်ဖိုးတွေ ပါတဲ့ file နဲ့ plan ကြည့်တယ်။ Expected output: prod size/CIDR တွေနဲ့ plan။ Common failure: file မရှိရင် error ပြမယ် — file နာမည်နဲ့ folder စစ်ပါ။ Apply မလုပ်ခင် plan မှာ env tag က prod ဖြစ်နေလား အမြဲ စစ်ပါ — dev ထင်ပြီး prod ကို apply လုပ်မိတာ အန္တရာယ်အကြီးဆုံးပဲ။",
+     "parts": [
+      {
+       "label": "Prod တန်ဖိုး file သုံးပါ",
+       "text": "-var-file=prod.tfvars"
+      }
+     ]
     },
     {
-      "id": "m3-remote-state",
-      "title": "Module 3 — Remote State in S3 with Locking",
-      "theory": [
-        "Week 25 မှာ state က local file ဖြစ်ခဲ့တယ် — ကိုယ့်စက်မှာပဲ ရှိတယ်။ ပြဿနာတွေ: (၁) စက်ပျက်ရင် state ပျောက်တယ်, (၂) အဖွဲ့သားက သူ့စက်ကနေ apply လုပ်ရင် state နှစ်ခု ကွဲသွားတယ်, (၃) နှစ်ယောက် တစ်ပြိုင်နက် apply လုပ်ရင် state ပျက်နိုင်တယ်။ **Remote state** က state ကို မျှဝေတဲ့နေရာ (AWS S3) မှာ သိမ်းပြီး ဒီပြဿနာတွေ ဖြေရှင်းတယ်။",
-        "**S3 backend setup** — အရင် S3 bucket တစ်ခု ဆောက်ရတယ် (versioning ဖွင့်, encryption ဖွင့်, public access ပိတ်)။ ပြီးရင် code မှာ `terraform { backend \"s3\" { bucket = \"my-tf-state-example\"; key = \"lab/terraform.tfstate\"; region = \"ap-southeast-1\" } }` လို့ ရေးပြီး `terraform init` ပြန်ရိုက်ရင် state ကို S3 ကို ရွှေ့မလား မေးမယ်။ Bucket နာမည်က ကမ္ဘာတစ်ဝှမ်း unique ဖြစ်ရတယ် — ဥပမာနာမည်ကို အတိအကျ မသုံးပါနဲ့။ **Chicken-and-egg ပြဿနာ**: bucket ကိုယ်တိုင်ကို Terraform နဲ့ ဆောက်ရင် သူ့ state က ဘယ်မှာလဲ — ဒါကြောင့် bucket ကို လက်နဲ့/console ကနေ သီးခြား အရင်ဆောက်တာ ပုံမှန်ပဲ။",
-        "**State locking** — နှစ်ယောက် တစ်ပြိုင်နက် apply လုပ်ရင် state ကို နှစ်ယောက်လုံး ပြင်ဖို့ ကြိုးစားပြီး ပျက်နိုင်တယ်။ Lock က \"တစ်ယောက် apply လုပ်နေတုန်း နောက်တစ်ယောက် စောင့်ပါ\" လို့ ကာကွယ်ပေးတယ်။ အရင်က DynamoDB table နဲ့ lock လုပ်တယ်, အခုခေတ် Terraform က S3 ကိုယ်တိုင်မှာ lock လုပ်လို့ရတဲ့ `use_lockfile = true` option ရှိတယ်။ ဘယ်နည်းသုံးသုံး **lock မပါဘဲ အဖွဲ့နဲ့ အလုပ်မလုပ်ရ** — exam case ရဲ့ အဖြေက ဒါပဲ။",
-        "**State ကို လက်နဲ့ ပြင်ချင်ရင်** — `terraform state mv`, `terraform state rm` လို command တွေ ရှိတယ် (resource နာမည်ပြောင်းရင် state ထဲမှာလည်း ရွှေ့ပေးဖို့)။ ဒါတွေက အန္တရာယ်ရှိတယ် — မလုပ်ခင် state backup ယူပါ (S3 versioning က ဒါကို ကူညီတယ်, အဟောင်း version ကို ပြန်ယူလို့ရတယ်)။ State file ကို text editor နဲ့ တိုက်ရိုက် ပြင်တာက လုံးဝ မလုပ်ရ။",
-        "**Environment အလိုက် state ခွဲခြင်း** — dev နဲ့ prod က state file **သီးခြား** ဖြစ်ရမယ် (key မတူတာ: `dev/terraform.tfstate`, `prod/terraform.tfstate`)။ တစ်ခုတည်း မျှသုံးရင် dev apply က prod resource တွေ ဖျက်ပစ်နိုင်တယ်။ Folder ခွဲတာ (environments/dev, environments/prod) က ရှင်းလင်းတဲ့ ပုံစံပဲ — module ကို မျှသုံးပြီး state နဲ့ tfvars ကို ခွဲထားတာ။"
-      ],
-      "realLife": "Real life case — engineer နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်မိတယ်, lock မရှိလို့ state ပျက်သွားပြီး Terraform က resource တွေ မမှတ်မိတော့ဘဲ ထပ်ဆောက်ဖို့ ကြိုးစားတယ်။ ပြန်ပြင်ဖို့ နာရီနဲ့ချီ ကြာတယ်။ Lock ရှိရင် ဒုတိယလူက \"state locked, စောင့်ပါ\" ဆိုတဲ့ message ပဲ မြင်ရမှာ။",
-      "commands": [
-        {
-          "cmd": "aws s3api create-bucket --bucket my-tf-state-example --region ap-southeast-1 --create-bucket-configuration LocationConstraint=ap-southeast-1",
-          "explain": "State သိမ်းဖို့ S3 bucket ဆောက်တယ် (နာမည်က ဥပမာ — unique နာမည် ကိုယ်တိုင် ရွေးပါ)။ Expected output: bucket location JSON။ Common failure: နာမည်ထပ်နေရင် `BucketAlreadyExists` — နာမည်ပြောင်းပါ။ ဆောက်ပြီးရင် versioning + encryption + public access block ကို console/CLI နဲ့ ဖွင့်ပါ။",
-          "parts": [
-            {
-              "text": "aws s3api create-bucket",
-              "label": "S3 bucket ဆောက်ပါ"
-            },
-            {
-              "text": "--bucket my-tf-state-example",
-              "label": "Bucket နာမည် (ဥပမာ, unique ဖြစ်ရမယ်)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws s3api put-bucket-versioning --bucket my-tf-state-example --versioning-configuration Status=Enabled",
-          "explain": "Bucket versioning ဖွင့်တယ် — state အဟောင်း version တွေ သိမ်းထားပြီး ပျက်ရင် ပြန်ယူလို့ရအောင်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်)။ Common failure: bucket နာမည် မှားရင် NoSuchBucket error။",
-          "parts": [
-            {
-              "text": "put-bucket-versioning",
-              "label": "Versioning setting ပြောင်းပါ"
-            },
-            {
-              "text": "Status=Enabled",
-              "label": "ဖွင့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform init -migrate-state",
-          "explain": "Backend ပြောင်းပြီးနောက် state ကို S3 ကို ရွှေ့တယ်။ Expected output: state ရွှေ့မလား မေးပြီး yes ဆိုရင် `Successfully configured the backend \"s3\"`။ Common failure: backend block မှာ bucket/key မှားရင် init fail မယ် — code ကို စစ်ပါ။ ရွှေ့ပြီးရင် local tfstate ကို backup အဖြစ် ခဏသိမ်းထားပြီး Git ထဲ မထည့်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "terraform init",
-              "label": "Backend ပြင်ဆင်ပါ"
-            },
-            {
-              "text": "-migrate-state",
-              "label": "State ကို backend အသစ်ဆီ ရွှေ့ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform force-unlock LOCK_ID",
-          "explain": "Lock ပိတ်နေပြီး ဘယ်သူမှ apply မလုပ်နေဘူးဆိုရင် lock ကို အတင်းဖွင့်တယ် (LOCK_ID က error message ထဲက ID)။ Expected output: lock ဖွင့်ပြီးကြောင်း။ **သတိ**: တကယ် apply လုပ်နေဆဲဆိုရင် ဒါကို လုပ်ရင် state ပျက်နိုင်တယ် — အဖွဲ့ကို အရင်မေးပါ။ Common failure: ID မှားရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "terraform force-unlock",
-              "label": "Lock အတင်းဖွင့်ပါ (သတိထား)"
-            },
-            {
-              "text": "LOCK_ID",
-              "label": "Error ထဲက lock ID"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Remote state ဘာကြောင့် လိုလဲ?",
-          "options": [
-            "ပိုမြန်လို့",
-            "State ကို မျှဝေ, စက်ပျက်လည်း မပျောက်, lock နဲ့ တစ်ပြိုင်နက် ပြင်တာ ကာကွယ်ဖို့",
-            "အခမဲ့ မို့",
-            "Code တိုအောင်"
-          ],
-          "answer": 1,
-          "explain": "အဖွဲ့နဲ့ အလုပ်လုပ်ရင် local state က ပြဿနာအရင်းပဲ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Dev နဲ့ prod state ကို ဘယ်လို ထားရမလဲ?",
-          "options": [
-            "တစ်ခုတည်း မျှသုံး",
-            "သီးခြား key/folder ခွဲထား",
-            "Prod က dev ကို သုံး",
-            "State မလို"
-          ],
-          "answer": 1,
-          "explain": "မျှသုံးရင် dev apply က prod ကို ဖျက်ပစ်နိုင်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-drift",
-      "title": "Module 4 — Drift: When Reality and Code Disagree",
-      "theory": [
-        "**Drift** ဆိုတာ code မှာ ရေးထားတာနဲ့ တကယ့် cloud မှာ ရှိတာ ကွဲသွားတာပဲ။ အဖြစ်အများဆုံး အကြောင်း: တစ်ယောက်ယောက်က console မှာ လက်နဲ့ ပြင်လိုက်တာ (\"အရေးပေါ်မို့ SG ကို ခဏဖွင့်လိုက်တယ်\"), ဒါမှမဟုတ် cloud ဘက်က အလိုအလျောက် ပြောင်းသွားတာ။ Drift က အန္တရာယ်ရှိတယ် — code ကို ဖတ်ပြီး စနစ်က ဒီလိုရှိတယ်လို့ ထင်ပေမယ့် တကယ်က မဟုတ်တော့ဘူး, နောက် apply မှာ မမျှော်လင့်တဲ့ အပြောင်းအလဲတွေ ဖြစ်လာနိုင်တယ်။",
-        "**Drift ရှာပုံ** — `terraform plan` ကိုယ်တိုင်က drift detector ပဲ။ Code မပြင်ထားဘဲ plan ရိုက်လို့ အပြောင်းအလဲ ပြနေရင် အဲဒါ drift ပဲ (ဒါမှမဟုတ် state ဟောင်းနေတာ)။ `terraform plan -refresh-only` က state ကို တကယ့် အခြေအနေနဲ့ တိုက်စစ်ပြီး ကွာခြားချက်ပဲ ပြတယ်, ဘာမှ မပြင်ဘူး။ ပုံမှန် plan က apply မလုပ်ခင် refresh လုပ်ပြီးသား ဖြစ်တယ်။",
-        "**Drift တွေ့ရင် ဘာလုပ်မလဲ** — ရွေးချယ်မှု နှစ်ခု: (၁) **Code ကို ပြင်** — လက်နဲ့ပြင်ထားတာက မှန်တယ်ဆိုရင် code မှာ အဲဒီအတိုင်း ရေးပြီး state နဲ့ ကိုက်အောင်လုပ် (import လုပ်ရတာလည်း ရှိတယ်)။ (၂) **Apply နဲ့ ပြန်ပြင်** — လက်နဲ့ပြင်ထားတာက မှားတယ်/ယာယီပဲဆိုရင် apply လုပ်ပြီး code အတိုင်း ပြန်ဖြစ်အောင်လုပ်။ ဘယ်ဟာရွေးမလဲ ဆိုတာ \"ဘယ်ဟာက မှန်တဲ့ အခြေအနေလဲ\" ဆိုတဲ့ မေးခွန်းပဲ — အဖွဲ့နဲ့ ဆွေးနွေးပြီး ဆုံးဖြတ်ပါ, တစ်ယောက်တည်း မဆုံးဖြတ်ပါနဲ့ (အရေးပေါ် ပြင်ထားတာက အကြောင်းရှိလို့ ဖြစ်နိုင်တယ်)။",
-        "**Drift ကာကွယ်ပုံ** — (၁) စည်းကမ်း: console မှာ လက်နဲ့ မပြင်ရ, code ကနေပဲ ပြင်ရမယ် (အရေးပေါ်ဆိုရင် ပြင်ပြီးတာနဲ့ code မှာ ပြန်ရေးပါ), (၂) IAM permission ကို ကန့်သတ် — လူတိုင်းကို console write access မပေးနဲ့, (၃) ပုံမှန် plan ကို CI မှာ schedule နဲ့ run ပြီး drift ရှိရင် alert ပို့ (Week 30 CI/CD နဲ့ ချိတ်မယ်)။ ဒါက Week 28 policy သင်ခန်းစာနဲ့ ဆက်စပ်တယ်။",
-        "**Import** — လက်နဲ့ဆောက်ထားတဲ့ resource ကို Terraform အောက်ထဲ ထည့်ချင်ရင် `terraform import` နဲ့ state ထဲ ထည့်ပြီး code မှာ အဲဒီ resource ကို ရေးပေးရတယ်။ အခုခေတ် Terraform မှာ `import` block နဲ့ code ထဲမှာတင် ကြေညာလို့ရတယ်။ ဒါက ရှိပြီးသား စနစ်ကို IaC ပြောင်းတဲ့ နည်းလမ်းပဲ — အကုန်ဖျက်ပြီး ပြန်ဆောက်စရာမလိုဘူး။"
-      ],
-      "realLife": "Real life case — ညအရေးပေါ်မှာ engineer က console မှာ SG ကို 0.0.0.0/0 ဖွင့်ပြီး ပြင်တယ်, ပြဿနာပြေတော့ ပြန်ပိတ်ဖို့ မေ့သွားတယ်။ နောက်အပတ် plan run တဲ့အခါ drift အဖြစ် ပေါ်လာမှ တွေ့တယ်။ Drift check ပုံမှန် run ထားရင် ဒီလို လုံခြုံရေး အပေါက်ကို စောစော တွေ့တယ်။",
-      "commands": [
-        {
-          "cmd": "terraform plan -refresh-only",
-          "explain": "State ကို တကယ့် cloud အခြေအနေနဲ့ တိုက်စစ်ပြီး drift ပဲ ပြတယ် — ဘာမှ မပြင်ဘူး။ Expected output: ကွာခြားချက် ရှိရင် ဘာပြောင်းသွားလဲ ပြတယ်, မရှိရင် `No changes.`။ Common failure: ဒါက စစ်ရုံပဲ, ပြင်ချင်ရင် code ပြင် ဒါမှမဟုတ် apply လုပ်ရတယ်။",
-          "parts": [
-            {
-              "text": "terraform plan",
-              "label": "ကြိုကြည့်ပါ"
-            },
-            {
-              "text": "-refresh-only",
-              "label": "တိုက်စစ်ရုံပဲ, မပြင်ပါနဲ့"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform import aws_instance.lab i-0abc123",
-          "explain": "လက်နဲ့ဆောက်ထားတဲ့ EC2 ကို state ထဲ ထည့်တယ် (ID က ဥပမာ)။ Expected output: `Import successful!`။ ဒါပေမယ့် code မှာ aws_instance.lab block ကို အရင် ရေးထားရမယ်, ပြီးရင် plan နဲ့ code နဲ့ တကယ့် setting ကိုက်လား စစ်ရတယ်။ Common failure: code မရေးဘဲ import လုပ်ရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "terraform import",
-              "label": "ရှိပြီးသား resource ကို state ထဲ ထည့်ပါ"
-            },
-            {
-              "text": "aws_instance.lab",
-              "label": "Code ထဲက လိပ်စာ"
-            },
-            {
-              "text": "i-0abc123",
-              "label": "တကယ့် ID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform show",
-          "explain": "State ထဲက resource တွေရဲ့ အသေးစိတ် setting ပြတယ်။ Expected output: resource တိုင်းရဲ့ attribute တွေ။ Drift စစ်တဲ့အခါ \"state က ဘာထင်နေလဲ\" ကြည့်ဖို့ သုံးတယ်။ Common failure: output ရှည်တယ် — `terraform show | grep -A5 aws_instance` လိုမျိုး စစ်ထုတ်ကြည့်ပါ။ Secret ပါနိုင်လို့ output ကို မမျှပါနဲ့။",
-          "parts": [
-            {
-              "text": "terraform show",
-              "label": "State အသေးစိတ် ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Drift ဆိုတာ ဘာလဲ?",
-          "options": [
-            "Code မှားတာ",
-            "Code မှာ ရေးထားတာနဲ့ တကယ့် cloud အခြေအနေ ကွဲသွားတာ",
-            "State ပျောက်တာ",
-            "Provider update"
-          ],
-          "answer": 1,
-          "explain": "အဖြစ်အများဆုံးက console မှာ လက်နဲ့ ပြင်လိုက်တာ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Drift တွေ့ရင် ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "ချက်ချင်း apply",
-            "ဘယ်ဟာက မှန်တဲ့ အခြေအနေလဲ အဖွဲ့နဲ့ ဆုံးဖြတ် — code ပြင်မလား, apply နဲ့ ပြန်ပြင်မလား",
-            "State ဖျက်",
-            "Console မှာ ထပ်ပြင်"
-          ],
-          "answer": 1,
-          "explain": "အရေးပေါ် ပြင်ထားတာက အကြောင်းရှိလို့ ဖြစ်နိုင်တယ် — တစ်ယောက်တည်း မဆုံးဖြတ်နဲ့။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: One Module, Two Environments",
-      "theory": [
-        "ဒီ lab မှာ Week 25 code ကို module ပြောင်းပြီး dev/prod နှစ်ခု ဆောက်မယ်, state ကို S3 မှာ သိမ်းမယ်, drift ကို တမင်ဖြစ်အောင်လုပ်ပြီး ရှာပြမယ်။ Cost warning: EC2 နှစ်လုံး (dev+prod) ကုန်ကျမယ် — အသေးဆုံး size, lab ပြီးတာနဲ့ နှစ်ခုလုံး destroy လုပ်ပါ။ S3 bucket က state သိမ်းရုံမို့ ကုန်ကျစရိတ် အလွန်နည်းတယ် ဒါပေမယ့် မလိုတော့ရင် ဖျက်ပါ။",
-        "**Step 1: Module ထုတ်ပါ။** `modules/app/` folder ဆောက်ပြီး VPC/subnet/SG/EC2 resource တွေကို အဲဒီထဲ ရွှေ့ပါ။ Variable တွေ: env, cidr, instance_type။ Output: instance_id, public_ip။ Root code မှာ module ကို ခေါ်သုံးတဲ့ ပုံစံ ပြောင်းပါ။ `terraform init` ပြန်ရိုက်, `terraform validate` စစ်။",
-        "**Step 2: Environment နှစ်ခု။** `environments/dev/` နဲ့ `environments/prod/` folder ခွဲပါ။ တစ်ခုချင်းမှာ module ခေါ်တဲ့ main.tf (source = \"../../modules/app\"), tfvars (dev: t3.micro, 10.0.0.0/16; prod: t3.small, 10.1.0.0/16), backend block (S3 key မတူ: dev/terraform.tfstate, prod/terraform.tfstate) ထားပါ။ S3 bucket ကို အရင် ဆောက်ပြီး versioning ဖွင့်ပါ။",
-        "**Step 3: ဆောက်ပြီး စစ်ပါ။** Dev folder မှာ init → plan (env tag dev ဖြစ်လား စစ်) → apply။ Prod folder မှာ အတူတူ လုပ်ပါ (plan မှာ prod tag/size စစ် — ဒီစစ်ဆေးချက်က အရေးကြီးဆုံး)။ `terraform state list` နဲ့ module လိပ်စာတွေ ကြည့်ပါ။",
-        "**Step 4: Drift စမ်းပါ။** Console မှာ dev EC2 ရဲ့ tag တစ်ခုကို လက်နဲ့ ပြောင်းကြည့်ပါ။ `terraform plan -refresh-only` ရိုက်ပြီး drift ပေါ်လာတာ ကြည့်ပါ။ ပြီးရင် apply လုပ်ပြီး code အတိုင်း ပြန်ဖြစ်သွားတာ မြင်ပါ။ ဒါက drift သင်ခန်းစာရဲ့ လက်တွေ့ပဲ။",
-        "**Step 5: Cleanup and commit။** Dev နဲ့ prod နှစ်ခုလုံး destroy လုပ်ပါ (folder တစ်ခုချင်း)။ S3 bucket ထဲက state file တွေ ကျန်နေမယ် — bucket ကို ဖျက်ချင်ရင် အထဲက object/version အကုန် အရင်ဖျက်ရတယ်, ဒါမှမဟုတ် နောက်အပတ်တွေ ဆက်သုံးဖို့ ထားလို့ရတယ် (ကုန်ကျစရိတ် နည်းတယ်)။ Code ကို commit + push လုပ်ပါ။"
-      ],
-      "realLife": "Real life case — ဒီ lab ပြီးရင် မင်းမှာ အဖွဲ့နဲ့ အလုပ်လုပ်လို့ရတဲ့ IaC ပုံစံ ရှိသွားပြီ: module တစ်ခု, environment နှစ်ခု, remote state + lock, drift သိမြင်မှု။ ဒါက junior DevOps interview မှာ ပြောပြလို့ရတဲ့ project ပုံစံပဲ။",
-      "commands": [
-        {
-          "cmd": "terraform -chdir=environments/dev plan",
-          "explain": "Dev folder ထဲ မဝင်ဘဲ dev plan ကြည့်တယ်။ Expected output: dev tag/size တွေနဲ့ plan။ Common failure: chdir လမ်းကြောင်း မှားရင် error — folder ရှိလား စစ်ပါ။ Apply မလုပ်ခင် env ကို အမြဲ အတည်ပြုပါ။",
-          "parts": [
-            {
-              "text": "terraform -chdir=environments/dev",
-              "label": "Dev folder ကနေ run ပါ"
-            },
-            {
-              "text": "plan",
-              "label": "ကြိုကြည့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform -chdir=environments/prod apply",
-          "explain": "Prod ကို apply လုပ်တယ် — plan ကို သေချာဖတ်ပြီး yes ရိုက်ပါ။ Expected output: prod resource တွေ ဆောက်ပြီး output တွေ။ Common failure: dev ထင်ပြီး prod apply လုပ်မိတာ — prompt မှာ folder နာမည်နဲ့ plan ထဲက tag ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "-chdir=environments/prod",
-              "label": "Prod folder"
-            },
-            {
-              "text": "apply",
-              "label": "တကယ် ဆောက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "terraform -chdir=environments/dev destroy",
-          "explain": "Dev environment အကုန် ဖျက်တယ်။ Expected output: Destroy complete။ Prod ကို မထိဘူး — state ခွဲထားလို့။ ဒါက state ခွဲခြင်းရဲ့ တန်ဖိုးကို လက်တွေ့ မြင်ရတာ။ Common failure: folder မှားရင် မှားတဲ့ env ဖျက်မိမယ် — destroy plan ကို ဖတ်ပါ။",
-          "parts": [
-            {
-              "text": "-chdir=environments/dev",
-              "label": "Dev folder"
-            },
-            {
-              "text": "destroy",
-              "label": "Dev အကုန် ဖျက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 26 terraform modules\" && git push",
-          "explain": "Module + environment code ကို commit လုပ်တယ်။ Expected output: push success။ tfvars ထဲ secret မပါတာ, tfstate မပါတာ `git status` နဲ့ အရင်စစ်ပါ။ Common failure: .terraform folder ပါသွားရင် .gitignore ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "Stage လုပ်ပါ"
-            },
-            {
-              "text": "git commit -m ...",
-              "label": "Commit"
-            },
-            {
-              "text": "git push",
-              "label": "Push"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Dev destroy လုပ်ရင် prod ကို ထိလား?",
-          "options": [
-            "ထိတယ်",
-            "မထိဘူး — state နဲ့ folder ခွဲထားလို့",
-            "Tag တူရင် ထိတယ်",
-            "Module တူရင် ထိတယ်"
-          ],
-          "answer": 1,
-          "explain": "State ခွဲခြင်းက environment တွေကို သီးခြား ကာကွယ်ပေးတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Prod apply မလုပ်ခင် အရေးကြီးဆုံး စစ်ဆေးချက်က?",
-          "options": [
-            "Code အရှည်",
-            "Plan ထဲက env tag/size က prod မှန်လား, destroy/replace ပါလား",
-            "Git branch",
-            "Terminal အရောင်"
-          ],
-          "answer": 1,
-          "explain": "Dev ထင်ပြီး prod ထိမိတာက အန္တရာယ်အကြီးဆုံး အမှား။"
-        }
-      ]
+     "cmd": "terraform console",
+     "explain": "Terraform expression တွေကို စမ်းတွက်ကြည့်တဲ့ interactive shell ဖွင့်တယ်။ Expected output: `>` prompt, `var.instance_type` လို့ ရိုက်ရင် တန်ဖိုး ပြတယ်, Ctrl+C/Ctrl+D နဲ့ ထွက်တယ်။ Common failure: ဒါက စမ်းကြည့်ဖို့ပဲ, ဘာမှ မဆောက်ဘူး — စိတ်ချလက်ချ စမ်းလို့ရတယ်။",
+     "parts": [
+      {
+       "label": "Expression စမ်းတဲ့ shell ဖွင့်ပါ",
+       "text": "terraform console"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-variables-and-outputs",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Variable တန်ဖိုး command line က ပေးပြီး plan ကြည့်တဲ့ ပုံစံ (instance_type=t3.small)",
-      "expected": "terraform plan -var=\"instance_type=t3.small\"",
-      "hint": "-var=\"name=value\""
+     "answer": 0,
+     "explain": "Variable သုံးတာက code တစ်ခုတည်းနဲ့ environment အလိုက် တန်ဖိုးခွဲဖို့ ဖြစ်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "မှန်တယ် — variable က အပြင်က တန်ဖိုးပေးလို့ code မခွဲဘဲ env ခွဲနိုင်တယ်။ ဒီ case ရဲ့ dev/prod size မတူတဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "Variable က တန်ဖိုးပေးရုံပဲ၊ auto-scaling က သီးခြား service ပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Load အလိုက် server တိုးတဲ့ case မှာ Auto Scaling က အသုံးဝင်တယ်။",
+      "Code ကို Git ထဲထားရတုန်းပဲ၊ တန်ဖိုးပဲ အပြင်က ပေးတာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Secret တန်ဖိုးကို Git ပြင်ပမှာ ထားတဲ့ case မှာ variable က အသုံးဝင်တယ်။",
+      "Copy နှစ်ခုက နောင်ပြင်ရင် နှစ်နေရာလုံး ပြင်ရပြီး ကွဲသွားနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ လုံးဝကွဲပြားတဲ့ project နှစ်ခုရှိတဲ့ case မှာ folder ခွဲတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Code တစ်ခုတည်းနဲ့ environment အလိုက် တန်ဖိုးခွဲပြီး ဆောက်လို့ရအောင် လုပ်ပေးတယ်",
+      "Variable က server ကို အလိုလို scale လုပ်ပေးပြီး load အလိုက် size ပြောင်းတယ်",
+      "Variable သုံးရင် code ကို Git ထဲ တင်စရာမလိုတော့ဘူး — တန်ဖိုးက အပြင်မှာပဲ ရှိတယ်",
+      "Dev/prod အတွက် code folder နှစ်ခု copy ကူးပြီး size ကိုပဲ ပြောင်းထားမယ်"
+     ],
+     "question": "Dev မှာ t3.micro, prod မှာ t3.small သုံးချင်တယ်၊ code က တစ်ခုတည်းပဲ ထားချင်တယ်။ Variable က ဘာလုပ်ပေးလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Prod tfvars file နဲ့ plan ကြည့်တဲ့ command",
-      "expected": "terraform plan -var-file=prod.tfvars",
-      "hint": "-var-file="
+     "answer": 2,
+     "explain": "Variable က အပြင်က ပေးပြီး local က code အထဲမှာ တွက်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "အပြန်အလှန် မှားနေတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Env အလိုက် size ပေးတဲ့ case မှာ variable က အသုံးဝင်တယ်။",
+      "Local က code အထဲမှာပဲ သတ်မှတ်ပြီး အပြင်က ပေးလို့မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Tfvars နဲ့ တန်ဖိုးပေးတဲ့ case မှာ variable က အသုံးဝင်တယ်။",
+      "မှန်တယ် — instance_type က input၊ common_tags က အတွင်းတွက်ချက်မှုပဲ။ ဒီ case ရဲ့ တန်ဖိုးနှစ်မျိုးနဲ့ ကိုက်တယ်။",
+      "Variable က အပြင်က ပေးဖို့ ဒီဇိုင်းလုပ်ထားတာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Tag ပေါင်းတွက်တဲ့ case မှာ local က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Local က အပြင်က ပေးတာ၊ variable က code အထဲမှာ တွက်တာပဲ ဖြစ်တယ်",
+      "နှစ်ခုလုံးက အပြင်က ပေးရတာပဲ — local ကိုလည်း tfvars မှာ ရေးရတယ်",
+      "Variable က အပြင်က ပေးတာ၊ local က code အထဲမှာ တွက်ပြီး သုံးတာပဲ ဖြစ်တယ်",
+      "နှစ်ခုလုံးက code အထဲမှာ တွက်တာပဲ — variable ကိုလည်း အပြင်က ပေးလို့မရဘူး"
+     ],
+     "question": "Code ထဲမှာ common_tags ကို env နာမည်နဲ့ ပေါင်းပြီး တွက်ထားတယ်၊ instance_type က အပြင်က ပေးတယ်။ Variable နဲ့ local က ဘယ်လိုကွာလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Module ထည့်ပြီးနောက် ပြန်ရိုက်ရတဲ့ command",
-      "expected": "terraform init",
-      "hint": "init"
-    },
-    {
-      "id": "tp4",
-      "prompt": "State ကို S3 backend ကို ရွှေ့တဲ့ command",
-      "expected": "terraform init -migrate-state",
-      "hint": "-migrate-state"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Drift ပဲ စစ်တဲ့ command (မပြင်)",
-      "expected": "terraform plan -refresh-only",
-      "hint": "-refresh-only"
-    },
-    {
-      "id": "tp6",
-      "prompt": "ရှိပြီးသား EC2 ကို state ထဲ ထည့်တဲ့ command (i-0abc123)",
-      "expected": "terraform import aws_instance.lab i-0abc123",
-      "hint": "import + လိပ်စာ + ID"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Dev folder ကနေ plan ကြည့်တဲ့ command",
-      "expected": "terraform -chdir=environments/dev plan",
-      "hint": "-chdir= + plan"
+     "answer": 1,
+     "explain": "Secret ပါတဲ့ tfvars ကို Git ထဲ မထည့်ရဘူး။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Repo ပေါက်တာ ဒါမှမဟုတ် အဖွဲ့ဝင်ထွက်သွားရင် password က ပါသွားမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Secret မပါတဲ့ dev.tfvars တင်တဲ့ case မှာ Git ထဲထားတာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — repo ပေါက်ရင် password က ပေါက်ပြီးသား ဖြစ်မယ်။ ဒီ case ရဲ့ secret ပါတဲ့ tfvars နဲ့ ကိုက်တယ်။",
+      "Comment ထဲက password ကိုလည်း ဖတ်လို့ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Code ရှင်းပြတဲ့ comment ရေးတဲ့ case မှာ comment က အသုံးဝင်တယ်။",
+      "နာမည်ပြောင်းရုံနဲ့ content က ပေါက်နေသေးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ File စီစဉ်တဲ့ organization case မှာ နာမည်ပေးတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Private repo မို့ တင်လိုက်မယ် — အဖွဲ့ဝင်တွေပဲ မြင်ရလို့ လုံခြုံတယ်",
+      "မတင်ရဘူး — secret ပါတဲ့ tfvars ကို Git ပြင်ပမှာ ထားမယ်",
+      "Password ကို comment အဖြစ် ပြောင်းပြီး တင်မယ် — comment က run မဖြစ်ဘူး",
+      "File နာမည်ကို ပြောင်းပြီး တင်မယ် — ရှာရခက်ရင် လုံခြုံသွားမယ်"
+     ],
+     "question": "prod.tfvars ထဲမှာ DB password ပါတယ်။ အဖွဲ့က private repo မို့ Git ထဲ တင်လိုက်မယ်လို့ ပြောတယ်။ ဘာလုပ်မလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — team တစ်ခုက prod code ကို ကူးပြီး dev ဆောက်တယ်, နောက်တော့ prod မှာ security group ပြင်ပေမယ့် dev မှာ ပြင်ဖို့ မေ့သွားလို့ dev နဲ့ prod ကွဲသွားပြီး \"dev မှာ အလုပ်လုပ်တယ်, prod မှာ မလုပ်ဘူး\" ပြဿနာ ဖြစ်လာတယ်။ Variable + module နဲ့ code တစ်ခုတည်းဆိုရင် ဒီလို ကွဲတာ မဖြစ်ဘူး။",
+   "theory": [
+    "Week 25 code မှာ region, instance_type, CIDR တွေကို တိုက်ရိုက် ရေးထားတယ် — ဒါကို **hardcoding** လို့ခေါ်တယ်။ ပြဿနာက dev မှာ t3.micro, prod မှာ t3.small လိုချင်ရင် code ကို ကူးပြီး ပြင်ရတယ်, ကူးထားတဲ့ code နှစ်ခု ကြာရင် ကွဲသွားတယ်။ **Variable** က တန်ဖိုးကို အပြင်ကနေ ပေးလို့ရအောင် လုပ်ပေးတယ် — code တစ်ခု, တန်ဖိုး မတူတာနဲ့ environment နှစ်ခု။",
+    "**Variable ကြေညာပုံ** — `variable \"instance_type\" { type = string; default = \"t3.micro\" }`။ သုံးတဲ့အခါ `instance_type = var.instance_type` လို့ ညွှန်းတယ်။ Default ရှိရင် မပေးလည်း ရတယ်, default မရှိရင် Terraform က apply အချိန်မှာ မေးတယ် ဒါမှမဟုတ် `-var` နဲ့ ပေးရတယ်။ Type သတ်မှတ်ထားရင် မှားတဲ့ တန်ဖိုး (ဥပမာ နံပါတ်နေရာမှာ စာသား) ပေးမိရင် စောစော error ပြတယ်။ `description` ထည့်ရေးတာ အလေ့အကျင့်ကောင်း — နောက်လူ (ဒါမှမဟုတ် နောက်လက ကိုယ်) ဖတ်ရလွယ်တယ်။",
+    "**`.tfvars` file** — environment အလိုက် တန်ဖိုးတွေကို `dev.tfvars`, `prod.tfvars` file တွေမှာ ခွဲထားပြီး `terraform plan -var-file=prod.tfvars` လို့ ရွေးသုံးတယ်။ သတိ: tfvars ထဲမှာ secret ပါရင် Git ထဲ မထည့်ရ (Week 25 .gitignore)။ Secret မဟုတ်တဲ့ တန်ဖိုး (instance size, CIDR) ဆိုရင် Git ထဲ ထည့်လို့ရတယ် — environment ကွာခြားချက်ကို မြင်ရတာ ကောင်းတယ်။ ဘယ်ဟာ secret လဲ သေချာခွဲပါ။",
+    "**Variable validation** — `validation` block နဲ့ တန်ဖိုး စည်းကမ်း သတ်မှတ်လို့ရတယ်, ဥပမာ environment က \"dev\" ဒါမှမဟုတ် \"prod\" ပဲ ဖြစ်ရမယ်။ မှားပေးမိရင် plan အချိန်မှာတင် error ပြတယ်, cloud မှာ မှားဆောက်ပြီးမှ မသိရဘူး။ ဒါက \"fail fast\" အတွေးအခေါ် — အမှားကို စောစောတွေ့လေ ပြင်ရသက်သာလေ။",
+    "**Local values (`locals`)** — code ထဲမှာ ထပ်ခါသုံးတဲ့ တွက်ချက်တန်ဖိုး (ဥပမာ နာမည်ပုံစံ `\"${var.env}-app\"`, tag အစုံ) ကို `locals { common_tags = { Env = var.env, Project = \"lab\" } }` လို့ တစ်နေရာတည်း သတ်မှတ်ပြီး `local.common_tags` လို့ သုံးတယ်။ Variable က အပြင်က ပေးတာ, local က အထဲမှာ တွက်တာ — ဒီကွာခြားချက်ကို မှတ်ထားပါ။ Tag တွေကို resource တိုင်းမှာ ကူးရေးမယ့်အစား local တစ်ခုကနေ သုံးရင် ပြင်စရာရှိရင် တစ်နေရာတည်း ပြင်ရတယ်။"
+   ],
+   "title": "Module 1 — Variables: Stop Hardcoding Values"
+  },
+  {
+   "commands": [
     {
-      "id": "variables-used",
-      "label": "Variable/tfvars နဲ့ environment အလိုက် တန်ဖိုးခွဲတတ်ပြီ"
+     "cmd": "mkdir -p modules/vpc",
+     "explain": "Module folder ဆောက်တယ် (project root ကနေ)။ Expected output: ဘာမှ မပြဘူး။ ဒီ folder ထဲမှာ main.tf, variables.tf, outputs.tf ရေးမယ်။ Common failure: `-p` မပါရင် parent folder မရှိတဲ့အခါ error ပြမယ်။",
+     "parts": [
+      {
+       "label": "Folder အဆင့်ဆင့် ဆောက်ပါ",
+       "text": "mkdir -p"
+      },
+      {
+       "label": "Module လမ်းကြောင်း",
+       "text": "modules/vpc"
+      }
+     ]
     },
     {
-      "id": "module-built",
-      "label": "ကိုယ်ပိုင် module ဆောက်ပြီး ခေါ်သုံးတတ်ပြီ"
+     "cmd": "terraform init",
+     "explain": "Module အသစ် ထည့်ပြီးနောက် init ပြန်ရိုက်တယ် — module ကို ချိတ်ပေးဖို့။ Expected output: module download/ချိတ်ပြီးကြောင်းနဲ့ init success။ Common failure: init မရိုက်ဘဲ plan ရိုက်ရင် \"module not installed\" — init က အဖြေ။",
+     "parts": [
+      {
+       "label": "Module/provider ပြင်ဆင်ပါ",
+       "text": "terraform init"
+      }
+     ]
     },
     {
-      "id": "remote-state",
-      "label": "S3 remote state + versioning + lock setup လုပ်ပြီးပြီ"
+     "cmd": "terraform plan -var-file=dev.tfvars",
+     "explain": "Dev တန်ဖိုးတွေနဲ့ plan ကြည့်တယ် — module က dev CIDR/tag တွေနဲ့ ဆောက်မယ့် ပုံစံ မြင်ရမယ်။ Expected output: module.vpc.aws_vpc.this လိုမျိုး module အမည်ပါတဲ့ resource လိပ်စာတွေ။ Common failure: module output နာမည် မှားညွှန်းရင် validate/plan error ပြမယ်။",
+     "parts": [
+      {
+       "label": "ကြိုကြည့်ပါ",
+       "text": "terraform plan"
+      },
+      {
+       "label": "Dev တန်ဖိုးတွေ သုံးပါ",
+       "text": "-var-file=dev.tfvars"
+      }
+     ]
     },
     {
-      "id": "env-separated",
-      "label": "Dev/prod ကို folder/state/tfvars ခွဲထားပြီးပြီ"
-    },
-    {
-      "id": "drift-tested",
-      "label": "Drift ကို တမင်လုပ်ပြီး plan -refresh-only နဲ့ ရှာပြီးပြီ"
-    },
-    {
-      "id": "import-known",
-      "label": "Import နဲ့ ရှိပြီးသား resource ကို IaC ထဲ ထည့်ပုံ သိပြီ"
-    },
-    {
-      "id": "lab-done",
-      "label": "Lab: module တစ်ခုနဲ့ dev/prod ဆောက်, နှစ်ခုလုံး destroy လုပ်ပြီးပြီ"
-    },
-    {
-      "id": "committed",
-      "label": "Code commit + push ပြီးပြီ (secret/state မပါ)"
+     "cmd": "terraform state list",
+     "explain": "State ထဲက resource လိပ်စာတွေ ကြည့်တယ် — module ထဲကဟာတွေက `module.vpc.` နဲ့ စတယ်။ Expected output: `module.vpc.aws_vpc.this` လိုမျိုး စာရင်း။ ဒီလိပ်စာပုံစံကို နားလည်ရင် error message တွေ ဖတ်ရလွယ်တယ်။ Common failure: apply မလုပ်ရသေးရင် စာရင်း အလွတ်ဖြစ်မယ်။",
+     "parts": [
+      {
+       "label": "Resource လိပ်စာတွေ ပြပါ",
+       "text": "terraform state list"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-modules",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: အဖွဲ့သား နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်မိတယ်။ ဘာဖြစ်ပြီး ဘယ်လို ကာကွယ်မလဲ?",
-      "guide": "Lock မရှိရင် state ပျက်နိုင်တယ်, resource ထပ်ဆောက်နိုင်တယ် ဆိုတာ ရှင်းပြပါ။ Remote state (S3) + locking က ဒုတိယလူကို စောင့်ခိုင်းတာ, force-unlock ကို သတိထားသုံးရတာ ထည့်ပြောပါ။"
+     "answer": 3,
+     "explain": "Module ဆိုတာ input/output ရှိတဲ့ ပြန်သုံးနိုင်တဲ့ pattern ဖြစ်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Module က code အစုပဲ၊ server မဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ EC2 ဆောက်တဲ့ resource case မှာ server အဖြစ် စဉ်းစားတာက အသုံးဝင်တယ်။",
+      "Module က repo အတွင်းမှာလည်း ထားလို့ရတယ်၊ repo အသစ် မလိုဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ အဖွဲ့များများ မျှသုံးတဲ့ module case မှာ သီးခြား repo က အသုံးဝင်နိုင်တယ်။",
+      "Copy များလေ ပြင်ရင် နေရာတိုင်း ပြင်ရလေ ဖြစ်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ တစ်ခါပဲ သုံးတဲ့ lab pattern case မှာ copy က အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — module က pattern ကို တစ်နေရာမှာ ထိန်းပြီး နေရာတိုင်း ပြန်သုံးနိုင်တယ်။ ဒီ case ရဲ့ pattern ထပ်သုံးချင်တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Module က server တစ်လုံးနဲ့ တူတယ် — ဆောက်ပြီးရင် SSH ဝင်လို့ရတယ်",
+      "Module က Git repo တစ်ခုနဲ့ တူတယ် — pattern တိုင်းအတွက် repo အသစ် ဆောက်ရမယ်",
+      "Pattern ကို သုံးနေရာ copy ကူးထားမယ် — module ထက် ပိုရှင်းပြီး ပြင်ရလွယ်တယ်",
+      "Function လိုပဲ — input ပေး၊ resource ဆောက်၊ output ပြန်ပေးပြီး pattern ကို ပြန်သုံးနိုင်တယ်"
+     ],
+     "question": "VPC+subnet+SG pattern ကို dev, prod, staging သုံးနေရာလုံး သုံးချင်တယ်။ Module က ဘာနဲ့ တူပြီး ဘာလုပ်ပေးလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: console မှာ လက်နဲ့ ပြင်ထားတာတွေ များလာပြီး code နဲ့ မကိုက်တော့ဘူး။ ဘယ်လို ပြန်ညှိမလဲ?",
-      "guide": "Plan/-refresh-only နဲ့ drift စာရင်းထုတ်ပါ။ တစ်ခုချင်း ဘယ်ဟာ မှန်လဲ ဆုံးဖြတ်ပြီး code ပြင် ဒါမှမဟုတ် apply နဲ့ ပြန်ပြင်ပါ။ နောက်မဖြစ်အောင် console write permission ကန့်သတ်, CI မှာ drift check schedule ထားပါ။"
+     "answer": 2,
+     "explain": "Module အသစ်ထည့်ပြီးရင် terraform init ပြန်ရိုက်ရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Credential ပြဿနာက AWS API error ပြမှာဖြစ်ပြီး module error မဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Access denied error ရတဲ့ case မှာ credential စစ်တာက အသုံးဝင်တယ်။",
+      "State က module installation နဲ့ မဆိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Resource mapping ပျောက်တဲ့ case မှာ state စစ်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — module အသစ်ထည့်တိုင်း init ပြန်ရိုက်ရတယ်။ ဒီ case ရဲ့ module not installed error နဲ့ ကိုက်တယ်။",
+      "Module ကို အကြိမ်များများ ပြန်သုံးလို့ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Pattern ထပ်သုံးတဲ့ dev/prod case မှာ module က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "AWS credential က သက်တမ်းကုန်သွားလို့ module ကို ဖတ်လို့မရတာ ဖြစ်တယ်",
+      "State file က ပျက်သွားလို့ module ကို မမှတ်မိတော့တာ ဖြစ်တယ်",
+      "terraform init ပြန်မရိုက်ရသေးလို့ module မတင်ရသေးတာ ဖြစ်တယ်",
+      "Module ကို သုံးခါထက် ပိုသုံးလို့မရလို့ error ပြတာ ဖြစ်တယ်"
+     ],
+     "question": "Module အသစ် ထည့်ပြီး plan ရိုက်တာ 'module not installed' error ပြတယ်။ Code က မှန်တယ်လို့ ထင်ရတယ်။ အဖြစ်အများဆုံး အကြောင်းက ဘာလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: dev နဲ့ prod ကို code တစ်ခုတည်းနဲ့ ဆောက်ချင်တယ် ဒါပေမယ့် prod ကို dev က မထိစေချင်ဘူး။ Design ဆွဲပြပါ။",
-      "guide": "Module တစ်ခုကို မျှသုံး, environment folder ခွဲ, tfvars နဲ့ တန်ဖိုးခွဲ, state key ခွဲ, plan မှာ env tag စစ်တဲ့ အလေ့အကျင့် — ဒီအချက်တွေ စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "Registry module သုံးရင် version pin လုပ်ထားရတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "မှန်တယ် — pin မလုပ်ရင် update က မမျှော်လင့်ဘဲ ပြောင်းလဲမှု ယူလာနိုင်တယ်။ ဒီ case ရဲ့ ရုတ်တရက် ပြောင်းလဲမှုနဲ့ ကိုက်တယ်။",
+      "Pin လုပ်ရင် module ကို လုံလုံခြုံခြုံ ဆက်သုံးနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Module က လိုအပ်ချက်နဲ့ လုံးဝမကိုက်တဲ့ case မှာ ကိုယ်တိုင်ရေးတာက အသုံးဝင်တယ်။",
+      "Plan မကြည့်ဘဲ apply က အန္တရာယ်ကြီးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Plan ကို သေချာဖတ်ပြီးမှ apply ရိုက်တဲ့ case မှာ အစဉ်ခွဲတာက အသုံးဝင်တယ်။",
+      "State ဖျက်ရင် resource နဲ့ အဆက်ပြတ်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Lab ကို လုံးဝအသစ်စတဲ့ case မှာ state ရှင်းတာက သတိထားပြီး အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "Version pin မလုပ်လို့ update ဝင်လာတာ — version ကို pin လုပ်မယ်",
+      "Module ကို လုံးဝမသုံးဘဲ ကိုယ်တိုင် အစကနေ ရေးရမယ် — ဒါမှ လုံခြုံမယ်",
+      "Plan ကို မရိုက်ဘဲ apply တန်းရိုက်ရမယ် — ပြောင်းလဲမှုက အလိုလို ပြီးသွားမယ်",
+      "State ကို ဖျက်ပြီး ပြန်စရမယ် — module update က state ကို ပျက်စေတယ်"
+     ],
+     "question": "Registry က VPC module ကို version မသတ်မှတ်ဘဲ သုံးထားတယ်။ တစ်နေ့ plan ရိုက်တော့ မထင်မှတ်တဲ့ ပြောင်းလဲမှုတွေ ပေါ်လာတယ်။ ဘာကြောင့်လဲ၊ ဘာပြင်မလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — company တစ်ခုက client တိုင်းအတွက် ပုံစံတူ infrastructure ဆောက်ရတယ်။ Module လုပ်ထားတော့ client အသစ်ဆိုရင် variable ပြောင်းပြီး apply လုပ်ရုံပဲ, နာရီပိုင်းအတွင်း ပြီးတယ်။ Module မရှိခင်က ရက်နဲ့ချီ ကြာပြီး client တိုင်း နည်းနည်း ကွဲသွားတယ်။",
+   "theory": [
+    "**Module** ဆိုတာ Terraform code အစုအဝေးတစ်ခုကို ပြန်သုံးလို့ရတဲ့ အထုပ်အဖြစ် ထုပ်ထားတာပဲ — function တစ်ခုလိုပဲ: input (variable) ပေး, အထဲမှာ resource တွေ ဆောက်, output ပြန်ပေး။ ဥပမာ \"VPC + subnet + SG\" ပုံစံကို module လုပ်ထားရင် dev အတွက် တစ်ခါ, prod အတွက် တစ်ခါ ခေါ်သုံးရုံပဲ, CIDR နဲ့ နာမည်ပဲ ပြောင်းပေး။ Week 24 3-tier ကို environment နှစ်ခုမှာ ဆောက်ရင် module မရှိရင် code ကို နှစ်ဆ ကူးရမယ်။",
+    "**Module ဖွဲ့စည်းပုံ** — folder တစ်ခုထဲမှာ `main.tf` (resource တွေ), `variables.tf` (input တွေ), `outputs.tf` (output တွေ)။ ခေါ်သုံးတဲ့ဘက်မှာ: `module \"vpc\" { source = \"./modules/vpc\"; cidr = \"10.0.0.0/16\"; env = \"dev\" }`။ Module ရဲ့ output ကို `module.vpc.vpc_id` လို့ သုံးတယ်။ Module အထဲက resource တွေကို အပြင်က တိုက်ရိုက် မထိရဘူး — variable/output ဆိုတဲ့ တံခါးကနေပဲ ဆက်သွယ်ရတယ်, ဒါက module ကို သန့်ရှင်းစေတယ်။",
+    "**Registry module တွေ** — ကိုယ်တိုင် မရေးဘဲ Terraform Registry (registry.terraform.io) က အသင့်သုံး module တွေ ယူသုံးလို့ရတယ်, ဥပမာ `terraform-aws-modules/vpc/aws` က လူသုံးများတဲ့ VPC module။ အားသာချက်: စမ်းပြီးသား, feature စုံတယ်။ အားနည်းချက်: အထဲမှာ ဘာတွေပါလဲ မသိရင် အံ့အားသင့်စရာတွေ ဖြစ်နိုင်တယ်, version ကို pin လုပ်ထားရမယ် (`version = \"5.x\"` လိုမျိုး) — မလုပ်ရင် update မှာ code ပျက်သွားနိုင်တယ်။ Beginner အနေနဲ့ ကိုယ်ပိုင် module အသေးကနေ စတာ ပိုသင်ယူရတယ်။",
+    "**Module ဒီဇိုင်း စည်းကမ်းတွေ** — (၁) တစ်ခုတည်းသော အလုပ်ကို ကောင်းကောင်းလုပ် (VPC module က VPC ပဲ, DB ပါ မဆောက်နဲ့), (၂) variable တိုင်းမှာ description နဲ့ sensible default ထား, (၃) output ကို လိုတာပဲ ထုတ်ပေး, (၄) နာမည်ပေးပုံ တသမတ်တည်း ထား။ Module က ကြီးလွန်းရင် ပြန်သုံးရခက်တယ်, သေးလွန်းရင် အထုပ်ထုပ်ရတာ အလုပ်ရှုပ်တယ် — \"environment တစ်ခုလုံး\" လောက် အရွယ်က စမ်းကြည့်ဖို့ ကောင်းတယ်။",
+    "**`terraform init` ကို module ထည့်တိုင်း ပြန်ရိုက်ရတယ်** — module အသစ် ထည့်ရင် ဒါမှမဟုတ် source ပြောင်းရင် init က module ကို download/ချိတ်ပေးတယ်။ `terraform get` ကလည်း module တွေ ယူပေးတယ်။ Init မရိုက်ဘဲ plan ရိုက်ရင် \"module not installed\" error ပြမယ် — ဒါက အဖြစ်အများဆုံး module အမှားပဲ, အဖြေက init ပဲ။"
+   ],
+   "title": "Module 2 — Modules: Reuse the Pattern"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-26-study.pdf",
-      "title": "Week 26 Study PDF — Terraform in Depth (complete theory)"
+     "cmd": "aws s3api create-bucket --bucket my-tf-state-example --region ap-southeast-1 --create-bucket-configuration LocationConstraint=ap-southeast-1",
+     "explain": "State သိမ်းဖို့ S3 bucket ဆောက်တယ် (နာမည်က ဥပမာ — unique နာမည် ကိုယ်တိုင် ရွေးပါ)။ Expected output: bucket location JSON။ Common failure: နာမည်ထပ်နေရင် `BucketAlreadyExists` — နာမည်ပြောင်းပါ။ ဆောက်ပြီးရင် versioning + encryption + public access block ကို console/CLI နဲ့ ဖွင့်ပါ။",
+     "parts": [
+      {
+       "label": "S3 bucket ဆောက်ပါ",
+       "text": "aws s3api create-bucket"
+      },
+      {
+       "label": "Bucket နာမည် (ဥပမာ, unique ဖြစ်ရမယ်)",
+       "text": "--bucket my-tf-state-example"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 26 Notes (also readable in the Notes tab)"
+     "cmd": "aws s3api put-bucket-versioning --bucket my-tf-state-example --versioning-configuration Status=Enabled",
+     "explain": "Bucket versioning ဖွင့်တယ် — state အဟောင်း version တွေ သိမ်းထားပြီး ပျက်ရင် ပြန်ယူလို့ရအောင်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်ရင် တိတ်)။ Common failure: bucket နာမည် မှားရင် NoSuchBucket error။",
+     "parts": [
+      {
+       "label": "Versioning setting ပြောင်းပါ",
+       "text": "put-bucket-versioning"
+      },
+      {
+       "label": "ဖွင့်ပါ",
+       "text": "Status=Enabled"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform init -migrate-state",
+     "explain": "Backend ပြောင်းပြီးနောက် state ကို S3 ကို ရွှေ့တယ်။ Expected output: state ရွှေ့မလား မေးပြီး yes ဆိုရင် `Successfully configured the backend \"s3\"`။ Common failure: backend block မှာ bucket/key မှားရင် init fail မယ် — code ကို စစ်ပါ။ ရွှေ့ပြီးရင် local tfstate ကို backup အဖြစ် ခဏသိမ်းထားပြီး Git ထဲ မထည့်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "Backend ပြင်ဆင်ပါ",
+       "text": "terraform init"
+      },
+      {
+       "label": "State ကို backend အသစ်ဆီ ရွှေ့ပါ",
+       "text": "-migrate-state"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform force-unlock LOCK_ID",
+     "explain": "Lock ပိတ်နေပြီး ဘယ်သူမှ apply မလုပ်နေဘူးဆိုရင် lock ကို အတင်းဖွင့်တယ် (LOCK_ID က error message ထဲက ID)။ Expected output: lock ဖွင့်ပြီးကြောင်း။ **သတိ**: တကယ် apply လုပ်နေဆဲဆိုရင် ဒါကို လုပ်ရင် state ပျက်နိုင်တယ် — အဖွဲ့ကို အရင်မေးပါ။ Common failure: ID မှားရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "Lock အတင်းဖွင့်ပါ (သတိထား)",
+       "text": "terraform force-unlock"
+      },
+      {
+       "label": "Error ထဲက lock ID",
+       "text": "LOCK_ID"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-remote-state",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Remote state က state ကို မျှဝေ၊ ထိန်းသိမ်း၊ lock လုပ်ပေးတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Remote state က သိမ်းတဲ့နေရာပဲ ပြောင်းတာဖြစ်ပြီး speed/scale နဲ့ မဆိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Load အလိုက် scale လုပ်တဲ့ case မှာ Auto Scaling က အသုံးဝင်တယ်။",
+      "Git ထဲက state က lock မရှိဘဲ conflict ဖြစ်နိုင်ပြီး secret လည်း ပါနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Code/README တင်တဲ့ case မှာ Git က အသုံးဝင်တယ်။",
+      "တစ်ယောက်တည်းဆိုရင် laptop ပျက်ရင် state ပျောက်တဲ့ ပြဿနာ ကျန်သေးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ တစ်ယောက်တည်း လုပ်တဲ့ lab case မှာ local state က လုံလောက်နိုင်တယ်။",
+      "မှန်တယ် — remote state က မျှဝေမှု၊ မပျောက်မှု၊ locking သုံးခုလုံး ပေးတယ်။ ဒီ case ရဲ့ ပြဿနာနှစ်ခုနဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Remote state က apply ကို မြန်စေပြီး server ကို အလိုလို scale လုပ်ပေးတယ်",
+      "State ကို Git ထဲ တင်ထားရင် မျှဝေလို့ရပြီး lock လည်း အလိုလို ရမယ်",
+      "အဖွဲ့ဝင်တစ်ယောက်တည်းကိုပဲ apply ရိုက်ခွင့်ပေးရင် remote state မလိုဘူး",
+      "State ကို S3 မှာ မျှဝေပြီး lock နဲ့ တစ်ပြိုင်နက် ပြင်တာ ကာကွယ်တယ်"
+     ],
+     "question": "အဖွဲ့ဝင် နှစ်ယောက်က တစ်ပြိုင်နက် apply ရိုက်မိပြီး state က ရှုပ်သွားတယ်၊ တစ်ယောက်ရဲ့ laptop ပျက်ရင် state လည်း ပျောက်မယ်။ Remote state က ဘာဖြေရှင်းပေးလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Dev နဲ့ prod state ကို သီးခြား key/folder ခွဲထားရတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "State တစ်ခုတည်းဆိုရင် dev apply က prod resource ကို ထိနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Environment တစ်ခုတည်းရှိတဲ့ lab case မှာ key တစ်ခုက လုံလောက်တယ်။",
+      "မှန်တယ် — state ခွဲထားမှ dev apply က prod ကို မထိဘူး။ ဒီ case ရဲ့ environment နှစ်ခု ခွဲချင်တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "Dev state ပျောက်ရင် dev resource နဲ့ အဆက်ပြတ်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Throwaway lab case မှာ local state က အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "State မရှိရင် duplicate resource တွေ ဖြစ်ကုန်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Destroy ပြီးမှ ပြန်ဆောက်တဲ့ lab case မှာ အသစ်ဆောက်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Key တစ်ခုတည်းကို နှစ်ခုလုံး သုံးမယ် — စီမံရလွယ်ပြီး တစ်နေရာတည်း ကြည့်ရတယ်",
+      "Dev/prod အတွက် သီးခြား key/folder ခွဲထားမယ်",
+      "Prod state ကိုပဲ remote ထားပြီး dev ကို local ထားမယ် — dev က အရေးမကြီးဘူး",
+      "State ကို မထားဘဲ apply တိုင်း အသစ်ဆောက်မယ် — key ပြဿနာ မရှိတော့ဘူး"
+     ],
+     "question": "Dev နဲ့ prod ကို S3 remote state မှာ ထားမယ်။ State key ကို ဘယ်လိုထားမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — engineer နှစ်ယောက် တစ်ချိန်တည်း apply လုပ်မိတယ်, lock မရှိလို့ state ပျက်သွားပြီး Terraform က resource တွေ မမှတ်မိတော့ဘဲ ထပ်ဆောက်ဖို့ ကြိုးစားတယ်။ ပြန်ပြင်ဖို့ နာရီနဲ့ချီ ကြာတယ်။ Lock ရှိရင် ဒုတိယလူက \"state locked, စောင့်ပါ\" ဆိုတဲ့ message ပဲ မြင်ရမှာ။",
+   "theory": [
+    "Week 25 မှာ state က local file ဖြစ်ခဲ့တယ် — ကိုယ့်စက်မှာပဲ ရှိတယ်။ ပြဿနာတွေ: (၁) စက်ပျက်ရင် state ပျောက်တယ်, (၂) အဖွဲ့သားက သူ့စက်ကနေ apply လုပ်ရင် state နှစ်ခု ကွဲသွားတယ်, (၃) နှစ်ယောက် တစ်ပြိုင်နက် apply လုပ်ရင် state ပျက်နိုင်တယ်။ **Remote state** က state ကို မျှဝေတဲ့နေရာ (AWS S3) မှာ သိမ်းပြီး ဒီပြဿနာတွေ ဖြေရှင်းတယ်။",
+    "**S3 backend setup** — အရင် S3 bucket တစ်ခု ဆောက်ရတယ် (versioning ဖွင့်, encryption ဖွင့်, public access ပိတ်)။ ပြီးရင် code မှာ `terraform { backend \"s3\" { bucket = \"my-tf-state-example\"; key = \"lab/terraform.tfstate\"; region = \"ap-southeast-1\" } }` လို့ ရေးပြီး `terraform init` ပြန်ရိုက်ရင် state ကို S3 ကို ရွှေ့မလား မေးမယ်။ Bucket နာမည်က ကမ္ဘာတစ်ဝှမ်း unique ဖြစ်ရတယ် — ဥပမာနာမည်ကို အတိအကျ မသုံးပါနဲ့။ **Chicken-and-egg ပြဿနာ**: bucket ကိုယ်တိုင်ကို Terraform နဲ့ ဆောက်ရင် သူ့ state က ဘယ်မှာလဲ — ဒါကြောင့် bucket ကို လက်နဲ့/console ကနေ သီးခြား အရင်ဆောက်တာ ပုံမှန်ပဲ။",
+    "**State locking** — နှစ်ယောက် တစ်ပြိုင်နက် apply လုပ်ရင် state ကို နှစ်ယောက်လုံး ပြင်ဖို့ ကြိုးစားပြီး ပျက်နိုင်တယ်။ Lock က \"တစ်ယောက် apply လုပ်နေတုန်း နောက်တစ်ယောက် စောင့်ပါ\" လို့ ကာကွယ်ပေးတယ်။ အရင်က DynamoDB table နဲ့ lock လုပ်တယ်, အခုခေတ် Terraform က S3 ကိုယ်တိုင်မှာ lock လုပ်လို့ရတဲ့ `use_lockfile = true` option ရှိတယ်။ ဘယ်နည်းသုံးသုံး **lock မပါဘဲ အဖွဲ့နဲ့ အလုပ်မလုပ်ရ** — exam case ရဲ့ အဖြေက ဒါပဲ။",
+    "**State ကို လက်နဲ့ ပြင်ချင်ရင်** — `terraform state mv`, `terraform state rm` လို command တွေ ရှိတယ် (resource နာမည်ပြောင်းရင် state ထဲမှာလည်း ရွှေ့ပေးဖို့)။ ဒါတွေက အန္တရာယ်ရှိတယ် — မလုပ်ခင် state backup ယူပါ (S3 versioning က ဒါကို ကူညီတယ်, အဟောင်း version ကို ပြန်ယူလို့ရတယ်)။ State file ကို text editor နဲ့ တိုက်ရိုက် ပြင်တာက လုံးဝ မလုပ်ရ။",
+    "**Environment အလိုက် state ခွဲခြင်း** — dev နဲ့ prod က state file **သီးခြား** ဖြစ်ရမယ် (key မတူတာ: `dev/terraform.tfstate`, `prod/terraform.tfstate`)။ တစ်ခုတည်း မျှသုံးရင် dev apply က prod resource တွေ ဖျက်ပစ်နိုင်တယ်။ Folder ခွဲတာ (environments/dev, environments/prod) က ရှင်းလင်းတဲ့ ပုံစံပဲ — module ကို မျှသုံးပြီး state နဲ့ tfvars ကို ခွဲထားတာ။"
+   ],
+   "title": "Module 3 — Remote State in S3 with Locking"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "terraform plan -refresh-only",
+     "explain": "State ကို တကယ့် cloud အခြေအနေနဲ့ တိုက်စစ်ပြီး drift ပဲ ပြတယ် — ဘာမှ မပြင်ဘူး။ Expected output: ကွာခြားချက် ရှိရင် ဘာပြောင်းသွားလဲ ပြတယ်, မရှိရင် `No changes.`။ Common failure: ဒါက စစ်ရုံပဲ, ပြင်ချင်ရင် code ပြင် ဒါမှမဟုတ် apply လုပ်ရတယ်။",
+     "parts": [
+      {
+       "label": "ကြိုကြည့်ပါ",
+       "text": "terraform plan"
+      },
+      {
+       "label": "တိုက်စစ်ရုံပဲ, မပြင်ပါနဲ့",
+       "text": "-refresh-only"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform import aws_instance.lab i-0abc123",
+     "explain": "လက်နဲ့ဆောက်ထားတဲ့ EC2 ကို state ထဲ ထည့်တယ် (ID က ဥပမာ)။ Expected output: `Import successful!`။ ဒါပေမယ့် code မှာ aws_instance.lab block ကို အရင် ရေးထားရမယ်, ပြီးရင် plan နဲ့ code နဲ့ တကယ့် setting ကိုက်လား စစ်ရတယ်။ Common failure: code မရေးဘဲ import လုပ်ရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "ရှိပြီးသား resource ကို state ထဲ ထည့်ပါ",
+       "text": "terraform import"
+      },
+      {
+       "label": "Code ထဲက လိပ်စာ",
+       "text": "aws_instance.lab"
+      },
+      {
+       "label": "တကယ့် ID (ဥပမာ)",
+       "text": "i-0abc123"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform show",
+     "explain": "State ထဲက resource တွေရဲ့ အသေးစိတ် setting ပြတယ်။ Expected output: resource တိုင်းရဲ့ attribute တွေ။ Drift စစ်တဲ့အခါ \"state က ဘာထင်နေလဲ\" ကြည့်ဖို့ သုံးတယ်။ Common failure: output ရှည်တယ် — `terraform show | grep -A5 aws_instance` လိုမျိုး စစ်ထုတ်ကြည့်ပါ။ Secret ပါနိုင်လို့ output ကို မမျှပါနဲ့။",
+     "parts": [
+      {
+       "label": "State အသေးစိတ် ပြပါ",
+       "text": "terraform show"
+      }
+     ]
+    }
+   ],
+   "id": "m4-drift",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Drift ဆိုတာ code နဲ့ တကယ့်အခြေအနေ ကွဲသွားတာပဲ ဖြစ်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "State က ကွာခြားမှုကို မှန်မှန်ပြနေတာဖြစ်ပြီး ပျက်တာ မဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Mapping လုံးဝပျောက်တဲ့ case မှာ state စစ်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — လက်နဲ့ပြင်ထားတာက code နဲ့ ကွဲသွားလို့ plan က ပြန်ညှိချင်တယ်။ ဒီ case ရဲ့ console မှာ ထပ်ဖွင့်ထားတဲ့ rule နဲ့ ကိုက်တယ်။",
+      "အကြောင်းက လက်နဲ့ပြင်ထားတာဖြစ်ပြီး module နဲ့ မဆိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ မထင်မှတ်တဲ့ ပြောင်းလဲမှု ပေါ်လာတဲ့ registry module case မှာ pin လုပ်တာက အသုံးဝင်တယ်။",
+      "Plan က အခြေအနေကို ပြရုံပဲ၊ ဘာမှ မပြောင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Apply ပြီးမှ အခြေအနေ ပြောင်းတဲ့ case မှာ plan/apply ခွဲတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "State ပျက်သွားတာပဲ — state ကို ဖျက်ပြီး ပြန်စရမယ်",
+      "Drift ဖြစ်တယ် — code နဲ့ တကယ့် cloud အခြေအနေ ကွဲသွားတာပဲ",
+      "Module version ပြဿနာပဲ — version pin လုပ်လိုက်ရင် ပျောက်သွားမယ်",
+      "Plan error ပဲ — plan ကို ထပ်ရိုက်ရင် rule က အလိုလို ပျောက်သွားမယ်"
+     ],
+     "question": "Console မှာ SG rule တစ်ခုကို လက်နဲ့ ထပ်ဖွင့်ထားတာ တွေ့တယ်၊ code ထဲမှာ အဲဒီ rule မရှိဘူး။ Plan ရိုက်တော့ အဲဒီ rule ကို ဖျက်မယ်လို့ ပြတယ်။ ဒါက ဘာလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Drift တွေ့ရင် အရင်ဆုံး ဘယ်အခြေအနေက မှန်လဲ ဆုံးဖြတ်ရတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "အရေးပေါ်ဖွင့်ထားတာကို ပိတ်ရင် ပြဿနာ ပြန်ဖြစ်နိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ မသိဘဲ ဖွင့်ထားတဲ့ အန္တရာယ်ရှိတဲ့ port case မှာ apply နဲ့ ပိတ်တာက အသုံးဝင်တယ်။",
+      "Code နဲ့ ကွဲနေရင် နောက် apply မှာ မထင်မှတ်ဘဲ ပိတ်သွားမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီ incident ပြင်ဆင်တဲ့ case မှာ လက်နဲ့ဖွင့်တာက အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "State လက်နဲ့ပြင်တာက အမှန်ကို ဖုံးထားတာပဲ ဖြစ်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ State mapping မှားနေတာ သေချာတဲ့ အထူး case မှာ သတိထားပြီး ပြင်တာက အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — အရေးပေါ်ဖွင့်ထားတာကို မသိဘဲ ပိတ်ရင် incident ပြန်ဖြစ်နိုင်တယ်။ ဒီ case ရဲ့ အရေးပေါ် context နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Apply တန်းရိုက်ပြီး port ကို ပိတ်လိုက်မယ် — code က အမြဲ မှန်တယ်",
+      "Console မှာ ဆက်ထားပြီး code ကို လျစ်လျူရှုမယ် — အလုပ်လုပ်နေရင် ပြီးတာပဲ",
+      "State ကို လက်နဲ့ ပြင်ပြီး drift ကို ဖျောက်လိုက်မယ် — plan က သန့်သွားမယ်",
+      "ဘယ်ဟာက မှန်တဲ့ အခြေအနေလဲ အဖွဲ့နဲ့ ဆုံးဖြတ်မယ် — code ပြင်မလား၊ apply နဲ့ ပြန်ပိတ်မလား ရွေးမယ်"
+     ],
+     "question": "Drift တွေ့ပြီ — console မှာ လက်နဲ့ဖွင့်ထားတဲ့ port က အရေးပေါ် incident အတွက် ဖွင့်ထားတာလို့ အဖွဲ့က ပြောတယ်။ ပထမဆုံး ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ညအရေးပေါ်မှာ engineer က console မှာ SG ကို 0.0.0.0/0 ဖွင့်ပြီး ပြင်တယ်, ပြဿနာပြေတော့ ပြန်ပိတ်ဖို့ မေ့သွားတယ်။ နောက်အပတ် plan run တဲ့အခါ drift အဖြစ် ပေါ်လာမှ တွေ့တယ်။ Drift check ပုံမှန် run ထားရင် ဒီလို လုံခြုံရေး အပေါက်ကို စောစော တွေ့တယ်။",
+   "theory": [
+    "**Drift** ဆိုတာ code မှာ ရေးထားတာနဲ့ တကယ့် cloud မှာ ရှိတာ ကွဲသွားတာပဲ။ အဖြစ်အများဆုံး အကြောင်း: တစ်ယောက်ယောက်က console မှာ လက်နဲ့ ပြင်လိုက်တာ (\"အရေးပေါ်မို့ SG ကို ခဏဖွင့်လိုက်တယ်\"), ဒါမှမဟုတ် cloud ဘက်က အလိုအလျောက် ပြောင်းသွားတာ။ Drift က အန္တရာယ်ရှိတယ် — code ကို ဖတ်ပြီး စနစ်က ဒီလိုရှိတယ်လို့ ထင်ပေမယ့် တကယ်က မဟုတ်တော့ဘူး, နောက် apply မှာ မမျှော်လင့်တဲ့ အပြောင်းအလဲတွေ ဖြစ်လာနိုင်တယ်။",
+    "**Drift ရှာပုံ** — `terraform plan` ကိုယ်တိုင်က drift detector ပဲ။ Code မပြင်ထားဘဲ plan ရိုက်လို့ အပြောင်းအလဲ ပြနေရင် အဲဒါ drift ပဲ (ဒါမှမဟုတ် state ဟောင်းနေတာ)။ `terraform plan -refresh-only` က state ကို တကယ့် အခြေအနေနဲ့ တိုက်စစ်ပြီး ကွာခြားချက်ပဲ ပြတယ်, ဘာမှ မပြင်ဘူး။ ပုံမှန် plan က apply မလုပ်ခင် refresh လုပ်ပြီးသား ဖြစ်တယ်။",
+    "**Drift တွေ့ရင် ဘာလုပ်မလဲ** — ရွေးချယ်မှု နှစ်ခု: (၁) **Code ကို ပြင်** — လက်နဲ့ပြင်ထားတာက မှန်တယ်ဆိုရင် code မှာ အဲဒီအတိုင်း ရေးပြီး state နဲ့ ကိုက်အောင်လုပ် (import လုပ်ရတာလည်း ရှိတယ်)။ (၂) **Apply နဲ့ ပြန်ပြင်** — လက်နဲ့ပြင်ထားတာက မှားတယ်/ယာယီပဲဆိုရင် apply လုပ်ပြီး code အတိုင်း ပြန်ဖြစ်အောင်လုပ်။ ဘယ်ဟာရွေးမလဲ ဆိုတာ \"ဘယ်ဟာက မှန်တဲ့ အခြေအနေလဲ\" ဆိုတဲ့ မေးခွန်းပဲ — အဖွဲ့နဲ့ ဆွေးနွေးပြီး ဆုံးဖြတ်ပါ, တစ်ယောက်တည်း မဆုံးဖြတ်ပါနဲ့ (အရေးပေါ် ပြင်ထားတာက အကြောင်းရှိလို့ ဖြစ်နိုင်တယ်)။",
+    "**Drift ကာကွယ်ပုံ** — (၁) စည်းကမ်း: console မှာ လက်နဲ့ မပြင်ရ, code ကနေပဲ ပြင်ရမယ် (အရေးပေါ်ဆိုရင် ပြင်ပြီးတာနဲ့ code မှာ ပြန်ရေးပါ), (၂) IAM permission ကို ကန့်သတ် — လူတိုင်းကို console write access မပေးနဲ့, (၃) ပုံမှန် plan ကို CI မှာ schedule နဲ့ run ပြီး drift ရှိရင် alert ပို့ (Week 30 CI/CD နဲ့ ချိတ်မယ်)။ ဒါက Week 28 policy သင်ခန်းစာနဲ့ ဆက်စပ်တယ်။",
+    "**Import** — လက်နဲ့ဆောက်ထားတဲ့ resource ကို Terraform အောက်ထဲ ထည့်ချင်ရင် `terraform import` နဲ့ state ထဲ ထည့်ပြီး code မှာ အဲဒီ resource ကို ရေးပေးရတယ်။ အခုခေတ် Terraform မှာ `import` block နဲ့ code ထဲမှာတင် ကြေညာလို့ရတယ်။ ဒါက ရှိပြီးသား စနစ်ကို IaC ပြောင်းတဲ့ နည်းလမ်းပဲ — အကုန်ဖျက်ပြီး ပြန်ဆောက်စရာမလိုဘူး။"
+   ],
+   "title": "Module 4 — Drift: When Reality and Code Disagree"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "terraform -chdir=environments/dev plan",
+     "explain": "Dev folder ထဲ မဝင်ဘဲ dev plan ကြည့်တယ်။ Expected output: dev tag/size တွေနဲ့ plan။ Common failure: chdir လမ်းကြောင်း မှားရင် error — folder ရှိလား စစ်ပါ။ Apply မလုပ်ခင် env ကို အမြဲ အတည်ပြုပါ။",
+     "parts": [
+      {
+       "label": "Dev folder ကနေ run ပါ",
+       "text": "terraform -chdir=environments/dev"
+      },
+      {
+       "label": "ကြိုကြည့်ပါ",
+       "text": "plan"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform -chdir=environments/prod apply",
+     "explain": "Prod ကို apply လုပ်တယ် — plan ကို သေချာဖတ်ပြီး yes ရိုက်ပါ။ Expected output: prod resource တွေ ဆောက်ပြီး output တွေ။ Common failure: dev ထင်ပြီး prod apply လုပ်မိတာ — prompt မှာ folder နာမည်နဲ့ plan ထဲက tag ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Prod folder",
+       "text": "-chdir=environments/prod"
+      },
+      {
+       "label": "တကယ် ဆောက်ပါ",
+       "text": "apply"
+      }
+     ]
+    },
+    {
+     "cmd": "terraform -chdir=environments/dev destroy",
+     "explain": "Dev environment အကုန် ဖျက်တယ်။ Expected output: Destroy complete။ Prod ကို မထိဘူး — state ခွဲထားလို့။ ဒါက state ခွဲခြင်းရဲ့ တန်ဖိုးကို လက်တွေ့ မြင်ရတာ။ Common failure: folder မှားရင် မှားတဲ့ env ဖျက်မိမယ် — destroy plan ကို ဖတ်ပါ။",
+     "parts": [
+      {
+       "label": "Dev folder",
+       "text": "-chdir=environments/dev"
+      },
+      {
+       "label": "Dev အကုန် ဖျက်ပါ",
+       "text": "destroy"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 26 terraform modules\" && git push",
+     "explain": "Module + environment code ကို commit လုပ်တယ်။ Expected output: push success။ tfvars ထဲ secret မပါတာ, tfstate မပါတာ `git status` နဲ့ အရင်စစ်ပါ။ Common failure: .terraform folder ပါသွားရင် .gitignore ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "Stage လုပ်ပါ",
+       "text": "git add ."
+      },
+      {
+       "label": "Commit",
+       "text": "git commit -m ..."
+      },
+      {
+       "label": "Push",
+       "text": "git push"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "State/folder ခွဲထားရင် dev destroy က prod ကို မထိဘူး။",
+     "id": "m5q1",
+     "optionExplains": [
+      "မှန်တယ် — state ခွဲထားတာက environment တွေကို သီးခြားထိန်းပေးတယ်။ ဒီ case ရဲ့ ခွဲထားတဲ့ setup နဲ့ ကိုက်တယ်။",
+      "Module က pattern ပဲ၊ state က သီးခြားမို့ မထိဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Module code ပြင်ရင် နှစ်ခုလုံး သက်ရောက်တဲ့ case မှာ pattern မျှသုံးတာကို သတိထားရတာ အသုံးဝင်တယ်။",
+      "နာမည်တူရုံနဲ့ resource က မတူဘူး၊ state က ID ကို မှတ်ထားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Console မှာ ရှာရခက်တဲ့ naming case မှာ နာမည်ခွဲတာက အသုံးဝင်တယ်။",
+      "Destroy က dev resource ကို တကယ်ဖျက်တယ်၊ prod ကိုပဲ မထိတာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Plan ကြည့်ရုံပဲ လုပ်တဲ့ case မှာ ဘာမှ မဖျက်တာက မှန်တယ်။"
+     ],
+     "options": [
+      "မထိဘူး — state နဲ့ folder ခွဲထားလို့ dev destroy က dev resource ပဲ ဖျက်မယ်",
+      "ထိမယ် — module တစ်ခုတည်းသုံးထားလို့ နှစ်ခုလုံး တစ်ပြိုင်နက် ပျက်မယ်",
+      "ထိမယ် — VPC နာမည်တူနေလို့ AWS က နှစ်ခုလုံး ဖျက်ပစ်မယ်",
+      "မထိဘူး — destroy က ဘယ် environment ကိုမှ တကယ် မဖျက်ဘူး"
+     ],
+     "question": "Module တစ်ခုတည်းနဲ့ dev/prod ဆောက်ထားတယ်၊ state နဲ့ folder ခွဲထားတယ်။ Dev ကို destroy လုပ်ရင် prod ထိမလား?"
+    },
+    {
+     "answer": 2,
+     "explain": "Prod apply မလုပ်ခင် plan ထဲက env တန်ဖိုးနဲ့ destroy/replace ကို စစ်ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "အရှည်က အန္တရာယ်ကို မပြဘူး၊ အကြောင်းအရာက ပြတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ပြောင်းလဲမှု အရေအတွက် များတဲ့ case မှာ plan ကို သေချာဖတ်တာက အသုံးဝင်တယ်။",
+      "Prod တန်ဖိုး/size က မတူလို့ သီးခြားစစ်ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Dev မှာ စမ်းပြီးသား pattern ကို ယုံကြည်တဲ့ case မှာ စမ်းသပ်မှုက အသုံးဝင်တယ်။",
+      "မှန်တယ် — မှားတဲ့ env တန်ဖိုး ဒါမှမဟုတ် မထင်မှတ်တဲ့ destroy က prod ကို ထိခိုက်စေတယ်။ ဒီ case ရဲ့ prod apply အခြေအနေနဲ့ ကိုက်တယ်။",
+      "Prod မှာ plan မကြည့်တာက အန္တရာယ်ကြီးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ CI pipeline မှာ review ပြီးသား change ကို auto apply လုပ်တဲ့ case မှာ auto-approve က အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "Plan output ရဲ့ စာလုံးအရေအတွက်ကို စစ်မယ် — ရှည်ရင် အန္တရာယ်ရှိတယ်",
+      "Dev မှာ အလုပ်လုပ်ခဲ့ရင် prod မှာလည်း ရမယ်လို့ ယူဆပြီး တန်းရိုက်မယ်",
+      "Env tag/size က prod မှန်လား နဲ့ destroy/replace ပါလား စစ်မယ်",
+      "Apply ကို auto-approve နဲ့ ရိုက်မယ် — plan ကြည့်ရင် အချိန်ကုန်တယ်"
+     ],
+     "question": "Prod folder မှာ apply ရိုက်တော့မယ်။ Plan output က ရှည်တယ်။ အရေးကြီးဆုံး စစ်ရမှာက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab ပြီးရင် မင်းမှာ အဖွဲ့နဲ့ အလုပ်လုပ်လို့ရတဲ့ IaC ပုံစံ ရှိသွားပြီ: module တစ်ခု, environment နှစ်ခု, remote state + lock, drift သိမြင်မှု။ ဒါက junior DevOps interview မှာ ပြောပြလို့ရတဲ့ project ပုံစံပဲ။",
+   "theory": [
+    "ဒီ lab မှာ Week 25 code ကို module ပြောင်းပြီး dev/prod နှစ်ခု ဆောက်မယ်, state ကို S3 မှာ သိမ်းမယ်, drift ကို တမင်ဖြစ်အောင်လုပ်ပြီး ရှာပြမယ်။ Cost warning: EC2 နှစ်လုံး (dev+prod) ကုန်ကျမယ် — အသေးဆုံး size, lab ပြီးတာနဲ့ နှစ်ခုလုံး destroy လုပ်ပါ။ S3 bucket က state သိမ်းရုံမို့ ကုန်ကျစရိတ် အလွန်နည်းတယ် ဒါပေမယ့် မလိုတော့ရင် ဖျက်ပါ။",
+    "**Step 1: Module ထုတ်ပါ။** `modules/app/` folder ဆောက်ပြီး VPC/subnet/SG/EC2 resource တွေကို အဲဒီထဲ ရွှေ့ပါ။ Variable တွေ: env, cidr, instance_type။ Output: instance_id, public_ip။ Root code မှာ module ကို ခေါ်သုံးတဲ့ ပုံစံ ပြောင်းပါ။ `terraform init` ပြန်ရိုက်, `terraform validate` စစ်။",
+    "**Step 2: Environment နှစ်ခု။** `environments/dev/` နဲ့ `environments/prod/` folder ခွဲပါ။ တစ်ခုချင်းမှာ module ခေါ်တဲ့ main.tf (source = \"../../modules/app\"), tfvars (dev: t3.micro, 10.0.0.0/16; prod: t3.small, 10.1.0.0/16), backend block (S3 key မတူ: dev/terraform.tfstate, prod/terraform.tfstate) ထားပါ။ S3 bucket ကို အရင် ဆောက်ပြီး versioning ဖွင့်ပါ။",
+    "**Step 3: ဆောက်ပြီး စစ်ပါ။** Dev folder မှာ init → plan (env tag dev ဖြစ်လား စစ်) → apply။ Prod folder မှာ အတူတူ လုပ်ပါ (plan မှာ prod tag/size စစ် — ဒီစစ်ဆေးချက်က အရေးကြီးဆုံး)။ `terraform state list` နဲ့ module လိပ်စာတွေ ကြည့်ပါ။",
+    "**Step 4: Drift စမ်းပါ။** Console မှာ dev EC2 ရဲ့ tag တစ်ခုကို လက်နဲ့ ပြောင်းကြည့်ပါ။ `terraform plan -refresh-only` ရိုက်ပြီး drift ပေါ်လာတာ ကြည့်ပါ။ ပြီးရင် apply လုပ်ပြီး code အတိုင်း ပြန်ဖြစ်သွားတာ မြင်ပါ။ ဒါက drift သင်ခန်းစာရဲ့ လက်တွေ့ပဲ။",
+    "**Step 5: Cleanup and commit။** Dev နဲ့ prod နှစ်ခုလုံး destroy လုပ်ပါ (folder တစ်ခုချင်း)။ S3 bucket ထဲက state file တွေ ကျန်နေမယ် — bucket ကို ဖျက်ချင်ရင် အထဲက object/version အကုန် အရင်ဖျက်ရတယ်, ဒါမှမဟုတ် နောက်အပတ်တွေ ဆက်သုံးဖို့ ထားလို့ရတယ် (ကုန်ကျစရိတ် နည်းတယ်)။ Code ကို commit + push လုပ်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: One Module, Two Environments"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-26-study.pdf",
+   "title": "Week 26 Study PDF — Terraform in Depth (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 26 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "terraform plan -var=\"instance_type=t3.small\"",
+   "hint": "-var=\"name=value\"",
+   "id": "tp1",
+   "prompt": "Variable တန်ဖိုး command line က ပေးပြီး plan ကြည့်တဲ့ ပုံစံ (instance_type=t3.small)"
+  },
+  {
+   "expected": "terraform plan -var-file=prod.tfvars",
+   "hint": "-var-file=",
+   "id": "tp2",
+   "prompt": "Prod tfvars file နဲ့ plan ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "terraform init",
+   "hint": "init",
+   "id": "tp3",
+   "prompt": "Module ထည့်ပြီးနောက် ပြန်ရိုက်ရတဲ့ command"
+  },
+  {
+   "expected": "terraform init -migrate-state",
+   "hint": "-migrate-state",
+   "id": "tp4",
+   "prompt": "State ကို S3 backend ကို ရွှေ့တဲ့ command"
+  },
+  {
+   "expected": "terraform plan -refresh-only",
+   "hint": "-refresh-only",
+   "id": "tp5",
+   "prompt": "Drift ပဲ စစ်တဲ့ command (မပြင်)"
+  },
+  {
+   "expected": "terraform import aws_instance.lab i-0abc123",
+   "hint": "import + လိပ်စာ + ID",
+   "id": "tp6",
+   "prompt": "ရှိပြီးသား EC2 ကို state ထဲ ထည့်တဲ့ command (i-0abc123)"
+  },
+  {
+   "expected": "terraform -chdir=environments/dev plan",
+   "hint": "-chdir= + plan",
+   "id": "tp7",
+   "prompt": "Dev folder ကနေ plan ကြည့်တဲ့ command"
+  }
+ ],
+ "title": "Terraform in Depth",
+ "week": 26
 }

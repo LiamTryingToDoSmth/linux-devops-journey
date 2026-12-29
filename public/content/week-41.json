@@ -1,637 +1,4 @@
 {
- "week": 41,
- "title": "Choose a Certification + Find Gaps",
- "intro": "ဒီအပတ်မှာ LFCS လား AWS လား CKA လား — certificate တစ်ခုကို ရွေးပြီး စီစဉ်မယ်။ စာမေးပွဲ အမျိုးအစားတွေ နှိုင်းယှဉ်တာ၊ အလုပ်ဈေးကွက် data နဲ့ ရွေးတာ၊ blueprint ဖတ်ပြီး domain အလိုက် ကိုယ့် အားနည်းချက် မှတ်တာ၊ mock test ဖြေပြီး gap စာရင်း ထုတ်တာ၊ study plan ဆောက်တာ။ အပတ်ကုန်ရင် ✅ cert ရွေးပြီး၊ ✅ gap သိပြီး၊ ✅ study plan ရှိ ရမယ်။ ဒီအပတ်က command အပတ် မဟုတ်ဘူး — ဆုံးဖြတ်ချက်နဲ့ အစီအစဉ် အပတ်ပဲ။",
- "modules": [
-  {
-   "id": "m1-cert-landscape",
-   "title": "Module 1 — The Certification Landscape: LFCS, CKA, AWS, and Friends",
-   "theory": [
-    "**အရင် မြေပုံကို ကြည့်မယ်။** ဒီသင်ရိုးက Linux → Cloud → DevOps → Kubernetes အထိ သွားခဲ့ပြီ။ Certificate ရွေးချယ်စရာတွေက ဒီလမ်းကြောင်းအတိုင်းပဲ ရှိတယ် — **LFCS** (Linux Foundation Certified System Administrator) က Linux လက်တွေ့၊ **CKA** (Certified Kubernetes Administrator) က Kubernetes လက်တွေ့၊ **AWS Certified Solutions Architect – Associate (SAA)** က AWS cloud ဒီဇိုင်း၊ **AWS Certified Cloud Practitioner** က cloud အခြေခံ၊ **Terraform Associate** က Infrastructure as Code။ တစ်ခုချင်းစီက မတူတဲ့ အရည်အချင်းကို သက်သေပြတယ် — \"အကောင်းဆုံး certificate\" ဆိုတာ မရှိဘူး၊ \"ကိုယ့်ရည်မှန်းချက်နဲ့ ကိုက်တဲ့ certificate\" ပဲ ရှိတယ်။",
-    "**LFCS — Linux လက်တွေ့ စာမေးပွဲ။** Multiple choice မဟုတ်ဘူး — တကယ့် Linux machine ပေါ်မှာ အချိန် ၂ နာရီအတွင်း လက်တွေ့ အလုပ် ၁၇-၂၀ ခုလောက် လုပ်ပြရတယ် (user ဆောက်၊ permission ပြင်၊ service စီမံ၊ network config၊ storage စသဖြင့်)။ ဒီသင်ရိုးရဲ့ Week 1-20 လောက်က LFCS အတွက် တိုက်ရိုက် အခြေခံပဲ။ ဈေးနှုန်း တစ်ခု $445 ဝန်းကျင် (2026 အကုန် ဈေး — ဝယ်ခါနီး official site မှာ ပြန်စစ်ပါ)၊ **retake တစ်ကြိမ် ပါပြီးသား**၊ killer.sh simulator လေ့ကျင့်ခန်း ၂ ကြိမ် ပါတယ်၊ ဝယ်ပြီး ၁၂ လအတွင်း ဖြေလို့ရတယ်၊ certificate က ၂ နှစ် သက်တမ်းရှိတယ်။",
-    "**CKA — Kubernetes လက်တွေ့ စာမေးပွဲ။** LFCS လိုပဲ performance-based — တကယ့် cluster တွေပေါ်မှာ အချိန် ၂ နာရီ၊ အလုပ် ၁၅-၂၀ ခုလောက် (deployment ဆောက်၊ service ချိတ်၊ pod debug၊ network policy၊ upgrade စသဖြင့်)။ Week 33-40 က CKA အတွက် အခြေခံပဲ။ ဈေးနှုန်း $445 ဝန်းကျင်၊ retake တစ်ကြိမ်နဲ့ simulator ၂ ကြိမ် ပါတယ်၊ ၂ နှစ် သက်တမ်း။ CKA က Kubernetes အလုပ်တွေမှာ အသိအမှတ်ပြုမှု မြင့်တယ်၊ ဒါပေမယ့် Linux အခြေခံ အားနည်းရင် CKA က ခက်မယ် — cluster ပြဿနာ တော်တော်များများက Linux ပြဿနာပဲ။",
-    "**AWS certificate တွေ — multiple choice စာမေးပွဲ။** **Cloud Practitioner** ($100 ဝန်းကျင်၊ ၆၅ မေးခွန်း၊ ၉၀ မိနစ်) က cloud သဘောတရားနဲ့ AWS service အမည်တွေ သိလား စစ်တာ — beginner အတွက် ဝင်ပေါက်။ **Solutions Architect – Associate** ($150 ဝန်းကျင်၊ ၆၅ မေးခွန်း၊ ၁၃၀ မိနစ်) က AWS ပေါ်မှာ system ဒီဇိုင်း ဆွဲတတ်လား စစ်တာ — အလုပ်ဈေးကွက်မှာ တောင်းဆိုမှု အများဆုံး cloud certificate တွေထဲက တစ်ခု။ နှစ်ခုလုံး ၃ နှစ် သက်တမ်း၊ **retake မပါဘူး** (ကျရင် ထပ်ဝယ်ရတယ်)။ လက်တွေ့ မဟုတ်လို့ စာဖတ်ပြီး အလွတ်ကျက်ရုံနဲ့ အောင်နိုင်ပေမယ့် အလုပ်ရှင်တွေက ဒါကို သိတယ် — လက်တွေ့ project နဲ့ တွဲပြမှ တန်ဖိုး ရှိတယ်။",
-    "**ဈေးနှုန်းနဲ့ စည်းကမ်းတွေ ပြောင်းတတ်တယ် — official site က အမှန်ပဲ။** အပေါ်က ဈေးတွေက 2026 အကုန်ပိုင်း ဈေးနှုန်းတွေ။ ဝယ်ခါနီး Linux Foundation / AWS official page မှာ လက်ရှိ ဈေး၊ retake စည်းကမ်း၊ သက်တမ်း ကို ပြန်စစ်ပါ။ Linux Foundation က တစ်နှစ်မှာ အကြိမ်များများ sale လုပ်တတ်တယ် (Cyber Week လိုမျိုး 40-65% လျှော့တာ ရှိတတ်တယ်) — အလျင်မလိုရင် sale စောင့်တာ ပိုက်ဆံ အများကြီး သက်သာတယ်။ **ဒီအပတ်မှာ ဘာမှ မဝယ်ပါနဲ့** — ရွေးချယ်ပြီး plan ချတဲ့ အပတ်ပဲ၊ ဝယ်တာက mock test အောင်မှ။"
-   ],
-   "realLife": "Real life case — လူငယ်တစ်ယောက်က certificate သုံးခု တစ်ပြိုင်တည်း လိုက်လုပ်တယ် — LFCS တစ်ဝက်၊ AWS တစ်ဝက်၊ CKA တစ်ဝက်။ တစ်နှစ်ကြာတော့ တစ်ခုမှ မပြီးဘူး၊ ပိုက်ဆံလည်း ကုန်သွားတယ်။ နောက်တစ်ယောက်က တစ်ခုတည်း ရွေးပြီး ၃ လ အာရုံစိုက် လုပ်လိုက်တာ အောင်သွားပြီး အလုပ်လျှောက်တဲ့အခါ ပြစရာ တစ်ခုခု ရှိသွားတယ်။ **Certificate က တစ်ခုပြီးမှ နောက်တစ်ခု** — ဒီအပတ်ရဲ့ အဓိက ဆုံးဖြတ်ချက်က \"ဘယ်ဟာကို အရင်လဲ\" ဆိုတာပဲ။",
-   "commands": [
-    {
-     "cmd": "Task: Open the official LFCS page and note the price, retake rule, and validity",
-     "explain": "Linux Foundation ရဲ့ LFCS official page ကို ဖွင့်ပြီး ဈေးနှုန်း၊ retake ပါမပါ၊ သက်တမ်း၊ စာမေးပွဲ အချိန်ကို မှတ်စုထဲ ရေးပါ။ Expected result: ကိုယ့်မှတ်စုမှာ ဂဏန်း အတိအကျ ရှိရမယ် (ခန့်မှန်းချက် မဟုတ်ဘူး)။ Common failure: blog တွေက ဈေးအဟောင်းကို ယုံမိတာ — official page ကပဲ ယူပါ။ Sale ရှိလားလည်း ကြည့်ပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "official LFCS page",
-       "label": "Linux Foundation တရားဝင် စာမျက်နှာ"
-      },
-      {
-       "text": "price / retake / validity",
-       "label": "မှတ်ရမယ့် အချက် သုံးခု"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Open the official CKA page and note the price, retake rule, and validity",
-     "explain": "CKA official page ကို ဖွင့်ပြီး LFCS နဲ့ အတူတူ အချက်တွေ မှတ်ပါ။ Expected result: နှစ်ခု နှိုင်းယှဉ်လို့ရတဲ့ မှတ်စု။ Common failure: CKA နဲ့ CKAD (developer အတွက်) ရောမိတာ — admin အလုပ်အတွက်က CKA ပဲ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "official CKA page",
-       "label": "Linux Foundation တရားဝင် စာမျက်နှာ"
-      },
-      {
-       "text": "price / retake / validity",
-       "label": "မှတ်ရမယ့် အချက် သုံးခု"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Open the AWS certification page and note Cloud Practitioner and SAA fees",
-     "explain": "AWS certification official page မှာ Cloud Practitioner နဲ့ Solutions Architect – Associate ရဲ့ ဈေး၊ မေးခွန်း အရေအတွက်၊ သက်တမ်းကို မှတ်ပါ။ Expected result: LF/CKA နဲ့ နှိုင်းယှဉ်လို့ရတဲ့ မှတ်စု — AWS က ဈေးသက်သာပေမယ့် retake မပါတာ သတိထားပါ။ Common failure: training course ဈေးနဲ့ exam ဈေး ရောမိတာ — exam only ဈေးကို ယူပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "AWS certification page",
-       "label": "AWS တရားဝင် စာမျက်နှာ"
-      },
-      {
-       "text": "CP and SAA fees",
-       "label": "နှစ်ခု ဈေးနှုန်း"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Make a comparison table in your notes (exam, format, price, retake, validity)",
-     "explain": "စုဆောင်းထားတဲ့ အချက်တွေကို ဇယားတစ်ခု လုပ်ပါ — စာမေးပွဲ၊ ပုံစံ (လက်တွေ့/multiple choice)၊ ဈေး၊ retake၊ သက်တမ်း။ Expected result: linux-notes repo ထဲမှာ ဇယား ရှိရမယ်။ Common failure: ဇယားမလုပ်ဘဲ ခေါင်းထဲမှာပဲ နှိုင်းတာ — ရေးချမှ ဆုံးဖြတ်ချက် ရှင်းတယ်။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "comparison table",
-       "label": "နှိုင်းယှဉ် ဇယား"
-      },
-      {
-       "text": "format / price / retake / validity",
-       "label": "ကော်လံတွေ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m1q1",
-     "question": "LFCS နဲ့ CKA ရဲ့ စာမေးပွဲ ပုံစံက ဘာလဲ?",
-     "options": [
-      "Multiple choice",
-      "Performance-based — တကယ့် machine/cluster ပေါ်မှာ လက်တွေ့ လုပ်ပြရတယ်",
-      "Essay ရေးရတယ်",
-      "Interview ပဲ"
-     ],
-     "answer": 1,
-     "explain": "နှစ်ခုလုံး လက်တွေ့ စာမေးပွဲ — ၂ နာရီအတွင်း တကယ့် အလုပ်တွေ လုပ်ပြရတယ်။"
-    },
-    {
-     "id": "m1q2",
-     "question": "AWS certificate တွေနဲ့ Linux Foundation certificate တွေ ကွာတဲ့ အချက်တစ်ခုက?",
-     "options": [
-      "AWS က လက်တွေ့၊ LF က multiple choice",
-      "LF က retake တစ်ကြိမ် ပါပြီး AWS က မပါဘူး",
-      "AWS က သက်တမ်း မရှိဘူး",
-      "LF က အခမဲ့"
-     ],
-     "answer": 1,
-     "explain": "LFCS/CKA က retake + simulator ပါတယ်။ AWS က တစ်ကြိမ်စာပဲ၊ ကျရင် ထပ်ဝယ်ရတယ်။"
-    },
-    {
-     "id": "m1q3",
-     "question": "Certificate ဝယ်ခါနီး အရင် လုပ်သင့်တာက ဘာလဲ?",
-     "options": [
-      "တန်းဝယ်ပြီး deadline ဖန်တီးပါ",
-      "Official site မှာ လက်ရှိ ဈေး/စည်းကမ်း စစ်၊ sale ရှိလား ကြည့်၊ mock test အောင်မှ ဝယ်ပါ",
-      "အပေါင်းအသင်း ဝယ်တာကို စောင့်ပါ",
-      "Course အရင် ဝယ်ပါ"
-     ],
-     "answer": 1,
-     "explain": "ဈေးနဲ့ စည်းကမ်း ပြောင်းတတ်တယ်။ Mock အောင်မှ ဝယ်တာ ပိုက်ဆံ မဆုံးရှုံးဘူး။"
-    }
-   ]
-  },
-  {
-   "id": "m2-choosing-by-goal",
-   "title": "Module 2 — Choosing by Goal and Job Market",
-   "theory": [
-    "**ရွေးချယ်မှု စံနှုန်း သုံးခု** — (၁) **ကိုယ့် ရည်မှန်းချက်**: ဘယ်လို အလုပ် လိုချင်တာလဲ (Linux sysadmin? DevOps/SRE? Cloud engineer?)၊ (၂) **အလုပ်ဈေးကွက်**: ကိုယ် လျှောက်မယ့် အလုပ်တွေက ဘာတောင်းနေလဲ၊ (၃) **ကိုယ့် လက်ရှိ အခြေခံ**: ဘယ်အပိုင်းက အခိုင်ဆုံးလဲ၊ ဘယ်ဟာက အမြန်ဆုံး ပြီးနိုင်လဲ။ ဒီသုံးခု ကိုက်တဲ့ certificate က အမှန်ပဲ။ သူများ လုပ်နေလို့ လိုက်လုပ်တာ၊ ဈေးအသက်သာဆုံးမို့ ရွေးတာ — ဒါတွေက အကြောင်းပြချက် မကောင်းဘူး။",
-    "**အလုပ်ဈေးကွက်ကို ကိုယ်တိုင် စစ်ပုံ** — job site တွေမှာ (LinkedIn, remote job board တွေ) ကိုယ် လိုချင်တဲ့ ရာထူးနာမည်နဲ့ ရှာပြီး job post ၂၀ လောက် ဖတ်ပါ။ Certificate နာမည်တွေ ဘယ်နှစ်ခါ ပါလာလဲ မှတ်ပါ — LFCS လား၊ CKA လား၊ AWS SAA လား။ **Data က ခန့်မှန်းချက်ထက် ကောင်းတယ်။** Myanmar အတွင်း အလုပ်နဲ့ remote အလုပ် ဈေးကွက် မတူနိုင်ဘူး — ကိုယ် တကယ် လျှောက်မယ့် ဈေးကွက်ကိုပဲ စစ်ပါ။ Job post တွေမှာ certificate ထက် **လက်တွေ့ အတွေ့အကြုံ** ကို ပိုတောင်းတာ တွေ့ရမယ် — certificate က တံခါးဖွင့်ပေးတာ၊ project က အထဲဝင်စေတာ။",
-    "**ကိုယ့် အခြေခံနဲ့ ချိတ်ကြည့်ပါ။** ဒီသင်ရိုး ပြီးတဲ့အချိန်မှာ William ရဲ့ အခြေအနေက — Linux အခြေခံ အပြည့်အစုံ (Week 1-20)၊ production VPN server run နေတဲ့ လက်တွေ့ အတွေ့အကြုံ၊ Docker/CI/CD/Kubernetes အခြေခံ (Week 29-40)။ LFCS က ဒီအခြေခံနဲ့ အနီးဆုံးပဲ — Linux က နေ့တိုင်း သုံးနေတာမို့ ပြင်ဆင်ချိန် တိုမယ်။ CKA က Kubernetes အတွေ့အကြုံ ထပ်လိုမယ် (lab အတွေ့အကြုံပဲ ရှိသေးတယ်)။ AWS SAA က AWS service အမည်တွေ အလွတ်ကျက်ရတာ များပြီး လက်တွေ့ AWS အတွေ့အကြုံ နည်းရင် စာမေးပွဲအောင်ပေမယ့် အင်တာဗျူးမှာ အားနည်းမယ်။ **အမြန်ဆုံး အောင်နိုင်တဲ့ တစ်ခုက ပထမဆုံး certificate အတွက် ကောင်းတယ်** — အောင်မြင်မှု တစ်ခုက နောက်တစ်ခုအတွက် ယုံကြည်မှု ပေးတယ်။",
-    "**ကုန်ကျစရိတ် တစ်ခုလုံးကို တွက်ပါ။** Exam ဈေးတင် မဟုတ်ဘူး — ပြင်ဆင် course/practice test ဈေး၊ retake ဖြစ်နိုင်ခြေ၊ သက်တမ်း ကုန်ရင် ပြန်ဖြေရမယ့် ဈေး။ LFCS/CKA က $445 မှာ retake ပါလို့ တကယ် ကုန်ကျစရိတ်က ခန့်မှန်းရလွယ်တယ်။ AWS SAA က $150 ပဲ ဆိုပေမယ့် ကျရင် နောက် $150 ထပ်ကုန်မယ်။ Sale စောင့်ရင် LF က 40%+ သက်သာနိုင်တယ်။ **Budget က ကန့်သတ်ချက် ဖြစ်နေရင်** — အရင် အခမဲ့/သက်သာတဲ့ practice နဲ့ ပြင်ဆင်ပြီး mock အောင်မှ exam ဝယ်ပါ၊ ဒါဆို ပိုက်ဆံ ဆုံးရှုံးမှု အနည်းဆုံးပဲ။",
-    "**ဆုံးဖြတ်ချက်ကို ရေးချပါ။** \"ငါက ___ certificate ကို အရင် လုပ်မယ်၊ အကြောင်းက ___၊ target date က ___\" လို့ မှတ်စုထဲ ရေးပြီး commit လုပ်ပါ။ ရေးချထားတဲ့ ဆုံးဖြတ်ချက်က စိတ်ကူးထဲက ဆုံးဖြတ်ချက်ထက် လိုက်နာရ လွယ်တယ်။ နောက်မှ စိတ်ပြောင်းရင်လည်း အကြောင်းပြချက်နဲ့ ပြင်ရေးပါ — ဒါက အားနည်းတာ မဟုတ်ဘူး၊ data အသစ်နဲ့ ပြန်ဆုံးဖြတ်တာပဲ။ ဒါပေမယ့် **အပတ်တိုင်း စိတ်ပြောင်းနေရင်တော့ တစ်ခုမှ မပြီးဘူး** — ဆုံးဖြတ်ပြီးရင် အနည်းဆုံး mock test တစ်ခု ဖြေပြီးမှ ပြန်စဉ်းစားပါ။"
-   ],
-   "realLife": "Real life case — DevOps အလုပ်လျှောက်သူ နှစ်ယောက်။ ပထမတစ်ယောက်မှာ certificate သုံးခု ရှိတယ် ဒါပေမယ့် လက်တွေ့ project ပြစရာ မရှိဘူး၊ အင်တာဗျူးမှာ \"server ကျရင် ဘာလုပ်မလဲ\" ဆိုတဲ့ မေးခွန်းကို စာအုပ်ထဲက အတိုင်းပဲ ဖြေနိုင်တယ်။ ဒုတိယတစ်ယောက်မှာ LFCS တစ်ခုပဲ ရှိတယ် ဒါပေမယ့် production VPN service ကို ကိုယ်တိုင် run နေတဲ့ အတွေ့အကြုံနဲ့ GitHub project တွေ ပြနိုင်တယ်။ အလုပ်ရတာက ဒုတိယတစ်ယောက်။ **Certificate + လက်တွေ့ project + ရှင်းပြနိုင်တဲ့ အတွေ့အကြုံ** — ဒီသုံးခု ပေါင်းမှ အားကောင်းတာ။ William မှာ project နဲ့ အတွေ့အကြုံ ရှိပြီးသား၊ certificate က အဲဒါကို တရားဝင် အသိအမှတ်ပြုပေးမယ့် အပိုင်းပဲ။",
-   "commands": [
-    {
-     "cmd": "Task: Read 20 job posts for your target role and count which certificates they mention",
-     "explain": "ကိုယ် လိုချင်တဲ့ ရာထူး (ဥပမာ DevOps Engineer, Linux System Administrator) နဲ့ job site မှာ ရှာပြီး post ၂၀ ဖတ်ပါ။ Certificate နာမည်တွေ ဘယ်နှစ်ခါ ပါလဲ ရေတွက်ပြီး မှတ်စုထဲ ရေးပါ။ Expected result: \"LFCS x3, CKA x5, AWS SAA x8\" လို data။ Common failure: post ၂-၃ ခုပဲ ဖတ်ပြီး ဆုံးဖြတ်တာ — နမူနာ နည်းရင် data က လွဲတယ်။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "20 job posts",
-       "label": "နမူနာ အရေအတွက်"
-      },
-      {
-       "text": "count certificates mentioned",
-       "label": "certificate ပါဝင်မှု ရေတွက်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Write your decision — certificate, reason, target date — and commit it",
-     "explain": "ဆုံးဖြတ်ချက်ကို မှတ်စုထဲ ရေးပြီး linux-notes repo မှာ commit လုပ်ပါ။ Expected result: \"I will do LFCS first because..., target date...\" လို ရှင်းတဲ့ စာကြောင်း။ Common failure: \"နှစ်ခုလုံး လုပ်မယ်\" လို့ ရေးတာ — တစ်ခုပဲ ရွေးပါ၊ နောက်တစ်ခုက ပြီးမှ စဉ်းစားပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "certificate + reason + target date",
-       "label": "ရေးရမယ့် အချက် သုံးခု"
-      },
-      {
-       "text": "commit it",
-       "label": "Git ထဲ သိမ်းပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Calculate the total cost (exam + practice material + possible retake)",
-     "explain": "ရွေးထားတဲ့ certificate ရဲ့ ကုန်ကျစရိတ် အကုန်လုံး တွက်ပါ — exam ဈေး၊ practice test/course ဈေး၊ retake ဖြစ်ရင် ထပ်ကုန်မယ့်ဈေး၊ sale စောင့်ရင် သက်သာမယ့်ပမာဏ။ Expected result: ဂဏန်း အတိအကျနဲ့ budget plan။ Common failure: exam ဈေးပဲ တွက်ပြီး practice material မေ့တာ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "total cost",
-       "label": "ကုန်ကျစရိတ် အကုန်လုံး"
-      },
-      {
-       "text": "exam + practice + retake",
-       "label": "ပါဝင်ရမယ့် အပိုင်းတွေ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Check when the next sale usually happens and decide buy-now or wait",
-     "explain": "Linux Foundation sale အချိန်တွေ (Cyber Week စသဖြင့်) ရှာကြည့်ပြီး အခု ဝယ်မလား၊ sale စောင့်မလား ဆုံးဖြတ်ပါ။ Expected result: ဆုံးဖြတ်ချက်နဲ့ အကြောင်းပြချက် မှတ်စုထဲမှာ။ Common failure: sale စောင့်ရင်း ပြင်ဆင်မှုပါ ရပ်သွားတာ — ဝယ်တာကို စောင့်လို့ရတယ်၊ ပြင်ဆင်တာကို မစောင့်ပါနဲ့။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "next sale",
-       "label": "နောက် sale အချိန်"
-      },
-      {
-       "text": "buy now or wait",
-       "label": "ဆုံးဖြတ်ချက်"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m2q1",
-     "question": "Certificate ရွေးတဲ့အခါ အကောင်းဆုံး စံနှုန်းက ဘာလဲ?",
-     "options": [
-      "ဈေးအသက်သာဆုံး",
-      "သူငယ်ချင်းတွေ လုပ်နေတာ",
-      "ကိုယ့်ရည်မှန်းချက် + အလုပ်ဈေးကွက် data + ကိုယ့်အခြေခံ သုံးခု ကိုက်တာ",
-      "နာမည်အကြီးဆုံး"
-     ],
-     "answer": 2,
-     "explain": "သုံးခု ကိုက်တဲ့ certificate က အမှန်ပဲ။ Job post တွေ ဖတ်ပြီး data ယူပါ။"
-    },
-    {
-     "id": "m2q2",
-     "question": "Certificate တစ်ခုတည်းနဲ့ အလုပ်ရဖို့ လုံလောက်လား?",
-     "options": [
-      "လုံလောက်တယ်",
-      "မလုံလောက်ဘူး — လက်တွေ့ project နဲ့ အတွေ့အကြုံ တွဲပြမှ အားကောင်းတယ်",
-      "Certificate မလိုဘူး",
-      "နှစ်ခု ရှိမှ ရတယ်"
-     ],
-     "answer": 1,
-     "explain": "Certificate က တံခါးဖွင့်ပေးတာ၊ project/အတွေ့အကြုံက အထဲဝင်စေတာ။"
-    }
-   ]
-  },
-  {
-   "id": "m3-reading-blueprint",
-   "title": "Module 3 — Reading the Blueprint: Domains and Weights",
-   "theory": [
-    "**Blueprint (exam objectives) က စာမေးပွဲရဲ့ မြေပုံပဲ။** စာမေးပွဲ တိုင်းမှာ official objectives စာရင်း ရှိတယ် — ဘယ် domain (အပိုင်း) က ဘယ်လောက် ရာခိုင်နှုန်း ပါမလဲ ဆိုတာ ရေးထားတယ်။ ဥပမာ LFCS မှာ Essential Commands, Operation of Running Systems, User and Group Management, Networking, Service Configuration, Storage Management လို domain တွေ ရှိပြီး တစ်ခုချင်းစီမှာ weight ပါတယ်။ **Blueprint မဖတ်ဘဲ ပြင်ဆင်တာက မြေပုံမပါဘဲ ခရီးသွားတာပဲ** — မမေးမယ့် အပိုင်းကို အချိန်ကုန်ခံ လေ့လာမိနိုင်တယ်၊ မေးမယ့် အပိုင်းကို ကျော်သွားနိုင်တယ်။",
-    "**Blueprint ကို ဒီသင်ရိုးနဲ့ ချိတ်ကြည့်ပါ။** Domain တစ်ခုချင်းစီကို ဖတ်ပြီး \"ဒါကို ဘယ် week မှာ သင်ခဲ့လဲ\" လို့ မှတ်ပါ။ ဥပမာ LFCS ရဲ့ User and Group Management က Week 4 (permissions/users)၊ Networking က Week 6-8 လောက်၊ Service Configuration က systemd အပတ်တွေ။ **ချိတ်လို့မရတဲ့ domain ရှိရင် အဲဒါက gap ပဲ** — သင်ရိုးမှာ မပါခဲ့တဲ့ ဒါမှမဟုတ် မေ့သွားတဲ့ အပိုင်း။ ဒီ mapping ကို ဇယားတစ်ခု လုပ်ထားရင် ပြင်ဆင်မှု plan က အလိုအလျောက် ပေါ်လာတယ်။",
-    "**ကိုယ့်ကိုယ်ကို အမှတ်ပေးပါ — ရိုးရိုးသားသား။** Domain တစ်ခုချင်းစီကို 1-5 အဆင့် သတ်မှတ်ပါ — 1 = လုံးဝ မသိဘူး၊ 3 = အခြေခံ သိတယ် ဒါပေမယ့် လက်တွေ့ နှေးတယ်၊ 5 = မျက်စိမှိတ်ပြီး လုပ်နိုင်တယ်။ **အရေးကြီးတာ ရိုးသားမှုပဲ** — ကိုယ့်ကိုယ်ကို အမှတ်ပိုပေးရင် plan က မှားသွားပြီး စာမေးပွဲမှာ ကျမယ်။ စစ်ဆေးနည်း — domain ထဲက အလုပ် တစ်ခုကို ရွေးပြီး မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပါ၊ လုပ်နိုင်မှ အမှတ် ပေးပါ။ \"ဖတ်ဖူးတယ်\" နဲ့ \"လုပ်နိုင်တယ်\" က မတူဘူး — performance-based စာမေးပွဲမှာ လုပ်နိုင်မှ အမှတ်ရတယ်။",
-    "**Weight ကို အချိန်ခွဲဝေမှုမှာ သုံးပါ။** Weight 25% ရှိတဲ့ domain က weight 10% domain ထက် အချိန် ပိုပေးသင့်တယ် — ဒါပေမယ့် ကိုယ့် အားနည်းချက်နဲ့ ပေါင်းစဉ်းစားရတယ်။ အမှတ်အများဆုံး ရနိုင်တဲ့ နေရာက **weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain** ပဲ — အဲဒီမှာ အချိန်ထည့်ရင် အမှတ် အတက်ဆုံး။ Weight နိမ့်ပြီး ကိုယ် ကျွမ်းပြီးသား domain ကို ထပ်လေ့လာတာက အချိန် ဖြုန်းတာ။ ဒါကို **အမှတ်ထိရောက်မှု (score efficiency)** လို့ ခေါ်တယ် — အချိန် ကန့်သတ်ချက် ရှိတဲ့အခါ ဒီလိုပဲ စဉ်းစားရတယ်။",
-    "**Blueprint က ပြောင်းတတ်တယ်။** စာမေးပွဲ version အသစ် ထွက်ရင် domain နဲ့ weight တွေ ပြောင်းနိုင်တယ်။ ပြင်ဆင်မှု စတဲ့အခါ official page က လက်ရှိ blueprint ကို download လုပ်ပြီး ရက်စွဲ မှတ်ထားပါ။ Blog/course အဟောင်းတွေက blueprint အဟောင်းကို အခြေခံထားနိုင်တယ် — official က အမှန်ပဲ။"
-   ],
-   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က LFCS အတွက် သုံးလ ပြင်ဆင်တယ်၊ ကိုယ် စိတ်ဝင်စားတဲ့ networking အပိုင်းကိုပဲ အဓိက လေ့လာတယ်။ စာမေးပွဲမှာ storage management (LVM, partition) အပိုင်းက အမှတ် အများကြီး ပါလာပြီး သူက အဲဒါကို ကျော်ထားခဲ့လို့ ကျသွားတယ်။ Blueprint ကို အရင် ဖတ်ခဲ့ရင် storage က weight မြင့်တာ မြင်ပြီး အချိန် ခွဲပေးခဲ့မှာ။ **စိတ်ဝင်စားမှုနဲ့ မဟုတ်ဘဲ blueprint weight နဲ့ အချိန် ခွဲပါ** — စာမေးပွဲက ကိုယ် စိတ်ဝင်စားတာကို မေးတာ မဟုတ်ဘူး၊ blueprint ထဲကဟာကို မေးတာ။",
-   "commands": [
-    {
-     "cmd": "Task: Download the official exam objectives (blueprint) for your chosen exam",
-     "explain": "ရွေးထားတဲ့ စာမေးပွဲရဲ့ official objectives ကို download လုပ်ပြီး domain နဲ့ weight တွေ မှတ်စုထဲ ကူးရေးပါ။ Expected result: domain စာရင်းနဲ့ weight % ဇယား။ Common failure: course/blog က အကျဉ်းချုပ်ကို သုံးမိတာ — official ကို သုံးပါ၊ ရက်စွဲပါ မှတ်ထားပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "official exam objectives",
-       "label": "တရားဝင် blueprint"
-      },
-      {
-       "text": "domains and weights",
-       "label": "အပိုင်းနဲ့ ရာခိုင်နှုန်း"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Map each domain to the week(s) where you learned it",
-     "explain": "Domain တစ်ခုချင်းစီကို ဒီသင်ရိုးရဲ့ week နံပါတ်နဲ့ ချိတ်ပါ။ ချိတ်လို့မရတဲ့ domain ကို gap အဖြစ် မှတ်ပါ။ Expected result: domain → week mapping ဇယား၊ gap တွေ အမှတ်အသားနဲ့။ Common failure: အကုန်လုံး သိတယ်လို့ ထင်ပြီး gap မမှတ်တာ — ရိုးရိုးသားသား မှတ်ပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "map domain to week",
-       "label": "domain ကို week နဲ့ ချိတ်ပါ"
-      },
-      {
-       "text": "mark gaps",
-       "label": "ကွက်လပ်တွေ မှတ်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Rate yourself 1-5 on each domain by actually doing one task without notes",
-     "explain": "Domain တစ်ခုချင်းစီက အလုပ် တစ်ခုကို မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပြီး 1-5 အမှတ်ပေးပါ။ Expected result: domain တိုင်းမှာ အမှတ်နဲ့ အကြောင်းပြချက်။ Common failure: \"ဖတ်ဖူးတယ်\" ဆိုပြီး အမှတ်မြင့် ပေးမိတာ — လုပ်နိုင်မှ အမှတ်ပေးပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "rate 1-5",
-       "label": "အမှတ် ပေးပါ"
-      },
-      {
-       "text": "without notes",
-       "label": "မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Rank domains by weight × weakness to find where study time pays off most",
-     "explain": "Weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain ကို အပေါ်ဆုံးမှာ ထားပြီး အစဉ်စီပါ။ Expected result: ဦးစားပေး အစဉ်စာရင်း — ဒါက Module 5 study plan ရဲ့ အခြေခံပဲ။ Common failure: ကိုယ် ကျွမ်းပြီးသား အပိုင်းကို အရင် လေ့လာချင်တာ — အမှတ်မတက်ဘူး။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "weight × weakness",
-       "label": "ဦးစားပေး တွက်ပုံ"
-      },
-      {
-       "text": "rank domains",
-       "label": "အစဉ်စီပါ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m3q1",
-     "question": "Blueprint (exam objectives) က ဘာလို့ အရေးကြီးတာလဲ?",
-     "options": [
-      "ဈေးနှုန်း သိဖို့",
-      "ဘယ် domain က ဘယ်လောက် % ပါမလဲ သိပြီး အချိန်ကို မှန်မှန် ခွဲဝေနိုင်ဖို့",
-      "စာမေးပွဲ မေးခွန်း အတိအကျ ပါလို့",
-      "မအရေးကြီးဘူး"
-     ],
-     "answer": 1,
-     "explain": "Blueprint က မြေပုံပဲ — weight ကြည့်ပြီး အချိန် ခွဲပါ။"
-    },
-    {
-     "id": "m3q2",
-     "question": "အချိန်ကန့်သတ်ချက် ရှိတဲ့အခါ အရင် လေ့လာသင့်တဲ့ domain က ဘာလဲ?",
-     "options": [
-      "ကိုယ် စိတ်ဝင်စားဆုံး domain",
-      "Weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain",
-      "ကိုယ် ကျွမ်းပြီးသား domain",
-      "Weight အနိမ့်ဆုံး domain"
-     ],
-     "answer": 1,
-     "explain": "အမှတ် အတက်ဆုံးနေရာက weight မြင့် + အားနည်းတဲ့ domain ပဲ။"
-    }
-   ]
-  },
-  {
-   "id": "m4-finding-gaps-mock",
-   "title": "Module 4 — Finding Gaps with a Mock Test",
-   "theory": [
-    "**Mock test က အမှန်တရားကို ပြောပြတယ်။** ကိုယ့်ကိုယ်ကို အမှတ်ပေးတာက ခန့်မှန်းချက်ပဲ — mock test (စာမေးပွဲ အတုအယောင်) ဖြေကြည့်မှ တကယ့် အခြေအနေ သိရတယ်။ အထူးသဖြင့် performance-based စာမေးပွဲ (LFCS/CKA) မှာ — သိတာနဲ့ အချိန်အတွင်း လုပ်နိုင်တာက မတူဘူး။ Command တွေ သိပေမယ့် ရိုက်တာ နှေးရင်၊ typo များရင်၊ documentation ရှာတာ မကျွမ်းရင် အချိန်ကုန်ပြီး ကျမယ်။ **Mock test က အသိပညာတင် မဟုတ်ဘူး၊ အမြန်နှုန်းနဲ့ စိတ်ဖိစီးမှုအောက်က စွမ်းဆောင်ရည်ကိုပါ တိုင်းတယ်။**",
-    "**Mock test ရွေးပုံ** — LFCS/CKA ဆိုရင် exam ဝယ်ရင် ပါလာတဲ့ **killer.sh simulator** က အကောင်းဆုံးပဲ (တကယ့် စာမေးပွဲထက် ခက်အောင် လုပ်ထားတတ်တယ်)။ မဝယ်ရသေးရင် KodeKloud, killer.sh သီးသန့် ဝယ်တာ, ဒါမှမဟုတ် အခမဲ့ practice lab တွေ ရှိတယ်။ AWS ဆိုရင် Tutorials Dojo လို practice exam တွေက နာမည်ကြီးတယ်။ **သတိ** — မေးခွန်း အတိအကျ ခိုးထားတဲ့ \"exam dump\" တွေကို မသုံးပါနဲ့ — စည်းကမ်း ချိုးဖောက်တာ ဖြစ်ပြီး certificate ပယ်ဖျက်ခံရနိုင်တယ်၊ ပြီးတော့ အလွတ်ကျက်ထားတဲ့ အဖြေက အင်တာဗျူးမှာ အသုံးမဝင်ဘူး။ တရားဝင် practice material ပဲ သုံးပါ။",
-    "**Mock ဖြေပုံ စည်းကမ်း** — (၁) **အချိန် အတိအကျ** ထားပါ (LFCS/CKA ဆိုရင် ၂ နာရီ timer)၊ (၂) မှတ်စု/Google မကြည့်ပါနဲ့ (စာမေးပွဲမှာ documentation တချို့ ခွင့်ပြုထားရင် အဲဒါပဲ သုံးပါ — LFCS/CKA မှာ official docs ကြည့်ခွင့် ရှိတယ်၊ ဒါကို လေ့ကျင့်ထားပါ)၊ (၃) တစ်ထိုင်တည်း ဖြေပါ၊ အနှောင့်အယှက် မရှိအောင် လုပ်ပါ၊ (၄) မသိတဲ့ မေးခွန်းမှာ အချိန် အကြာကြီး မကုန်ပါနဲ့ — ကျော်ပြီး နောက်မှ ပြန်လာပါ (စာမေးပွဲ နည်းဗျူဟာ)။ ပထမဆုံး mock က အမှတ် နည်းတာ ပုံမှန်ပဲ — ရည်ရွယ်ချက်က အမှတ်ကောင်းဖို့ မဟုတ်ဘူး၊ **gap ရှာဖို့** ပဲ။",
-    "**ရလဒ်ကို domain အလိုက် ခွဲခြမ်းပါ။** စုစုပေါင်း အမှတ်ပဲ မကြည့်ပါနဲ့ — ဘယ် domain မှာ အမှတ် ဆုံးရှုံးခဲ့လဲ၊ အကြောင်းက ဘာလဲ (မသိတာ? နှေးတာ? typo? မေးခွန်း နားမလည်တာ?) ဆိုတာ မှတ်ပါ။ **Error log** တစ်ခု ဆောက်ပါ — မှားတဲ့ အလုပ်၊ မှန်တဲ့ နည်းလမ်း၊ ဘာလို့ မှားလဲ။ ဒီ log က နောက် လေ့လာမှုရဲ့ လမ်းညွှန်ပဲ။ အမှား အမျိုးအစား ခွဲတတ်ရင် ပြင်ပုံက ရှင်းတယ် — မသိတာဆိုရင် သင်ယူရမယ်၊ နှေးတာဆိုရင် လေ့ကျင့်ရမယ်၊ typo ဆိုရင် tab completion နဲ့ စစ်ဆေးတဲ့ အလေ့အကျင့် လိုတယ်။",
-    "**Mock အမှတ်ကို ဘယ်လို အဓိပ္ပာယ် ဖော်မလဲ။** Passing score က စာမေးပွဲအလိုက် ကွဲတယ် (LFCS က 67% ဝန်းကျင်၊ CKA က 66% ဝန်းကျင် — official မှာ စစ်ပါ)။ Mock မှာ passing ထက် **10% လောက် ပိုရမှ** တကယ့် စာမေးပွဲ ဖြေဖို့ အဆင်သင့် ဖြစ်တယ်လို့ ယူဆပါ — တကယ့် စာမေးပွဲမှာ စိတ်ဖိစီးမှု ပိုများပြီး ပတ်ဝန်းကျင် အသစ် ဖြစ်နေမယ်။ Killer.sh simulator က တကယ့် စာမေးပွဲထက် ခက်တယ်လို့ နာမည်ကြီးတယ် — အဲဒီမှာ 60% ရရင် တကယ့်မှာ အောင်နိုင်ခြေ ရှိတယ်လို့ ပြောကြတယ်။ **Mock တစ်ခု အမှတ်ကောင်းရုံနဲ့ မလုံလောက်ဘူး** — နှစ်ခု သုံးခု ဆက်တိုက် ကောင်းမှ တည်ငြိမ်တာ။"
-   ],
-   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က \"ငါ အကုန် သိတယ်\" လို့ ထင်ပြီး mock မဖြေဘဲ တကယ့် စာမေးပွဲ ဖြေလိုက်တယ်။ အလုပ်တွေက သိတဲ့ အလုပ်တွေပဲ ဖြစ်ပေမယ့် အချိန် စီမံမှု မှားပြီး နောက်ဆုံး အလုပ် သုံးခုကို မထိလိုက်ရဘူး၊ ကျသွားတယ်။ နောက်တစ်ခါ mock သုံးခု ဖြေပြီး အချိန်စီမံမှု လေ့ကျင့်ပြီးမှ ဖြေတော့ အောင်သွားတယ်။ **အသိပညာက လိုအပ်ချက် တစ်ဝက်ပဲ၊ အချိန်အတွင်း လုပ်နိုင်မှုက နောက်တစ်ဝက်။** Mock test က နှစ်ခုလုံးကို တိုင်းပေးတယ်။",
-   "commands": [
-    {
-     "cmd": "Task: Choose a mock test source (killer.sh / KodeKloud / Tutorials Dojo / free labs)",
-     "explain": "ကိုယ့် စာမေးပွဲအတွက် mock test source တစ်ခု ရွေးပါ — တရားဝင် practice material ပဲ သုံးပါ၊ exam dump လုံးဝ မသုံးပါနဲ့။ Expected result: ရွေးထားတဲ့ source နဲ့ ဈေး (အခမဲ့လား/ပိုက်ဆံကုန်လား) မှတ်စုထဲမှာ။ Common failure: mock ကို ရွေးရင်း အချိန်ကုန်နေတာ — တစ်ခုရွေးပြီး စဖြေပါ၊ ပြီးပြည့်စုံတဲ့ mock ဆိုတာ မရှိဘူး။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "mock test source",
-       "label": "လေ့ကျင့်ခန်း အရင်းအမြစ်"
-      },
-      {
-       "text": "no exam dumps",
-       "label": "မေးခွန်းခိုး မသုံးရ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Take the mock under real exam conditions (timer, no notes, one sitting)",
-     "explain": "Timer ၂ နာရီ (ဒါမှမဟုတ် စာမေးပွဲ အချိန်အတိုင်း) ထားပြီး မှတ်စုမကြည့်ဘဲ တစ်ထိုင်တည်း ဖြေပါ။ Official docs ကြည့်ခွင့် ရှိရင် အဲဒါပဲ သုံးပါ။ Expected result: အမှတ်နဲ့ domain အလိုက် ရလဒ်။ Common failure: အချိန်ကျော်ပြီး ဆက်ဖြေတာ — timer ကုန်ရင် ရပ်ပါ၊ အဲဒါက တကယ့် အခြေအနေပဲ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "real exam conditions",
-       "label": "တကယ့် စာမေးပွဲ အခြေအနေ"
-      },
-      {
-       "text": "timer, no notes",
-       "label": "အချိန်ထား၊ မှတ်စုမကြည့်ရ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Build an error log — each mistake, correct method, and why it happened",
-     "explain": "မှားတဲ့ အလုပ်တိုင်းကို error log ထဲ ရေးပါ — ဘာမှားလဲ၊ မှန်တဲ့ နည်းလမ်း၊ အကြောင်းရင်း (မသိ/နှေး/typo/နားမလည်)။ Expected result: linux-notes ထဲမှာ error log file။ Common failure: အမှတ်ပဲ မှတ်ပြီး အမှားတွေ မခွဲခြမ်းတာ — log က နောက် လေ့လာမှုရဲ့ လမ်းညွှန်ပဲ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "error log",
-       "label": "အမှား မှတ်တမ်း"
-      },
-      {
-       "text": "mistake + correct method + why",
-       "label": "ရေးရမယ့် အချက် သုံးခု"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Update your domain ratings (1-5) using mock results, not feelings",
-     "explain": "Mock ရလဒ်အပေါ် အခြေခံပြီး Module 3 က domain အမှတ်တွေကို ပြင်ပါ။ Expected result: အချက်အလက်အပေါ် အခြေခံတဲ့ အမှတ်အသစ်တွေ။ Common failure: mock အမှတ် နည်းလို့ စိတ်ဓာတ်ကျတာ — ပထမ mock က gap ရှာဖို့ပဲ၊ အမှတ်ကောင်းဖို့ မဟုတ်ဘူး။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "update domain ratings",
-       "label": "အမှတ် ပြင်ပါ"
-      },
-      {
-       "text": "mock results",
-       "label": "အချက်အလက် အခြေခံ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m4q1",
-     "question": "Mock test ရဲ့ အဓိက ရည်ရွယ်ချက်က ဘာလဲ?",
-     "options": [
-      "အမှတ်ကောင်းဖို့",
-      "Gap ရှာဖို့ — ဘယ် domain အားနည်းလဲ၊ အချိန်စီမံမှု ဘယ်လိုလဲ သိဖို့",
-      "Certificate ရဖို့",
-      "သူငယ်ချင်းတွေကို ကြွားဖို့"
-     ],
-     "answer": 1,
-     "explain": "Mock က ရောဂါရှာဖွေတဲ့ ကိရိယာပဲ — gap သိမှ ပြင်လို့ရတယ်။"
-    },
-    {
-     "id": "m4q2",
-     "question": "Exam dump (မေးခွန်း အတိအကျ ခိုးထားတာ) သုံးတာ ဘာလို့ မလုပ်သင့်လဲ?",
-     "options": [
-      "ဈေးကြီးလို့",
-      "စည်းကမ်း ချိုးဖောက်တာ ဖြစ်ပြီး certificate ပယ်ဖျက်ခံရနိုင်လို့၊ အင်တာဗျူးမှာလည်း အသုံးမဝင်လို့",
-      "ရှာရခက်လို့",
-      "အချိန်ကုန်လို့"
-     ],
-     "answer": 1,
-     "explain": "တရားဝင် practice material ပဲ သုံးပါ။ Dump က အန္တရာယ်ရှိပြီး အရည်အချင်း မဖြစ်ဘူး။"
-    },
-    {
-     "id": "m4q3",
-     "question": "Mock ဖြေတဲ့အခါ မသိတဲ့ အလုပ်တစ်ခုမှာ အချိန် အကြာကြီး ကုန်နေရင် ဘာလုပ်သင့်လဲ?",
-     "options": [
-      "အဲဒီတစ်ခုတည်းကိုပဲ ဆက်ကြိုးစားပါ",
-      "ကျော်ပြီး တခြား အလုပ်တွေ အရင် လုပ်ပါ၊ အချိန်ကျန်မှ ပြန်လာပါ",
-      "စာမေးပွဲ ရပ်ပစ်ပါ",
-      "Timer ကို ပိတ်ပစ်ပါ"
-     ],
-     "answer": 1,
-     "explain": "အချိန်စီမံမှု နည်းဗျူဟာ — ရနိုင်တဲ့ အမှတ်တွေ အရင် ယူပါ၊ ခက်တာကို နောက်မှ ပြန်လာပါ။"
-    }
-   ]
-  },
-  {
-   "id": "m5-lab-study-plan",
-   "title": "Module 5 — Guided Lab: Build Your Study Plan",
-   "theory": [
-    "**Lab ရည်မှန်းချက်** — ဒီအပတ်မှာ စုဆောင်းခဲ့တဲ့ အချက်တွေ (ရွေးထားတဲ့ certificate၊ blueprint mapping၊ domain အမှတ်၊ mock ရလဒ်) ကို သုံးပြီး **လက်တွေ့ကျတဲ့ study plan** တစ်ခု ဆောက်မယ်။ Plan က စာရွက်ပေါ်မှာ လှဖို့ မဟုတ်ဘူး — အပတ်တိုင်း ဘာလုပ်ရမလဲ ရှင်းရှင်း ပြောနိုင်ဖို့ပဲ။ William ရဲ့ အချိန်က တစ်ပတ် ၇ နာရီ ဝန်းကျင် — ဒီ ကန့်သတ်ချက်အတွင်းမှာ အမှတ် အတက်ဆုံး ဖြစ်အောင် စီစဉ်ရမယ်။",
-    "**Plan ဆောက်ပုံ အဆင့်ဆင့်** — (၁) **Target date သတ်မှတ်ပါ** — mock အမှတ်အပေါ် မူတည်ပြီး ၆-၁၀ ပတ် ဝန်းကျင် ထားပါ (အရမ်းနီးရင် ဖိစီးမှု များမယ်၊ အရမ်းဝေးရင် အာရုံပျံ့မယ်)။ (၂) **Domain တွေကို ဦးစားပေး အစဉ်အတိုင်း** အပတ်တွေထဲ ထည့်ပါ — weight မြင့် + အားနည်းတာ အရင်။ (၃) **အပတ်တိုင်းမှာ timed practice ထည့်ပါ** — အသိပညာ လေ့လာတာချည်း မဟုတ်ဘူး၊ အချိန်ထားပြီး လက်တွေ့ လုပ်တာ ပါရမယ်။ (၄) **Mock test ရက်တွေ သတ်မှတ်ပါ** — အနည်းဆုံး သုံးကြိမ် (အစ၊ အလယ်၊ စာမေးပွဲ မတိုင်ခင် တစ်ပတ်)။ (၅) **Buffer အပတ် ထားပါ** — အလုပ်ရှုပ်တဲ့ အပတ်၊ နေမကောင်းတဲ့ ရက် ရှိလာမှာပဲ၊ plan က အဲဒါကို ခံနိုင်ရမယ်။",
-    "**တစ်ပတ် ၇ နာရီကို ဘယ်လို ခွဲမလဲ။** ဥပမာ ပုံစံ — အားနည်းတဲ့ domain လေ့လာတာ ၃ နာရီ (ဖတ် + lab လက်တွေ့)၊ timed practice အလုပ် ၂ နာရီ (အချိန်ထားပြီး အလုပ်တွေ လုပ်တာ)၊ error log ပြန်ကြည့်ပြီး မှားခဲ့တာတွေ ပြန်လုပ်တာ ၁ နာရီ၊ အရင် domain တွေ ပြန်နွှေးတာ ၁ နာရီ (မေ့သွားတာ ကာကွယ်ဖို့ — spaced repetition)။ **နေ့တိုင်း နည်းနည်း လုပ်တာက ပိတ်ရက်မှာ အများကြီး လုပ်တာထက် ကောင်းတယ်** — တစ်ရက် ၁ နာရီ ပုံမှန် လုပ်တာက မှတ်ဉာဏ်အတွက် ပိုကောင်းတယ်။ ကိုယ့် အလုပ်အချိန်နဲ့ ကိုက်အောင် ပြင်ပါ၊ ဒါပေမယ့် ပုံမှန်ဖြစ်မှုကို မဖျက်ပါနဲ့။",
-    "**Exam booking စည်းကမ်း** — mock မှာ passing ထက် 10% ပိုရမှ exam ဝယ်/book လုပ်ပါ။ LFCS/CKA ဆိုရင် ဝယ်ပြီး ၁၂ လ အတွင်း ဖြေလို့ရလို့ sale အချိန်မှာ ဝယ်ထားပြီး ပြင်ဆင်ပြီးမှ book လုပ်တာလည်း ရတယ် — ဒါပေမယ့် mock မဖြေရသေးဘဲ ဝယ်တာက ပိုက်ဆံ အန္တရာယ် ရှိတယ်။ **ID လိုအပ်ချက်** — online proctored စာမေးပွဲမှာ government ID (passport/မှတ်ပုံတင်) ပြရတယ်၊ နာမည်က account နာမည်နဲ့ ကိုက်ရမယ်၊ တိတ်ဆိတ်တဲ့ အခန်း၊ တည်ငြိမ်တဲ့ internet လိုတယ်။ ဒါတွေကို စာမေးပွဲနေ့မှ မစစ်ပါနဲ့ — plan ထဲမှာ ကြိုစစ်ဖို့ ထည့်ထားပါ။ Internet မတည်ငြိမ်ရင် စာမေးပွဲနေ့ ရွေးတဲ့အခါ သတိထားပါ။",
-    "**Plan ကို အသက်ရှင်အောင် ထားပါ။** အပတ်တိုင်း အဆုံးမှာ ၁၀ မိနစ် ပြန်ကြည့်ပါ — plan အတိုင်း လုပ်ဖြစ်လား၊ ဘယ် domain က ထင်တာထက် ခက်နေလဲ၊ နောက်အပတ် ဘာပြင်မလဲ။ Plan ကနေ လွဲသွားရင် ကိုယ့်ကိုယ်ကို အပြစ်မတင်ပါနဲ့ — plan ကို ပြင်ပါ။ **ရည်မှန်းချက်က plan ကို အတိအကျ လိုက်နာဖို့ မဟုတ်ဘူး၊ စာမေးပွဲနေ့မှာ အဆင်သင့် ဖြစ်ဖို့ပဲ။** ဒီ plan ကို linux-notes မှာ commit လုပ်ထားရင် တိုးတက်မှုကို မြင်ရပြီး စိတ်ဓာတ် တက်တယ်။ Week 42 ကနေ timed lab practice တွေ စမယ် — ဒီ plan က အဲဒီအပတ်တွေရဲ့ လမ်းညွှန်ပဲ။"
-   ],
-   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က \"နေ့တိုင်း ၅ နာရီ လေ့လာမယ်\" ဆိုပြီး plan ချတယ်၊ အလုပ်က တစ်ပတ် ၇ နာရီပဲ ရတဲ့သူ။ ပထမအပတ်မှာတင် plan ပျက်ပြီး စိတ်ဓာတ်ကျပြီး လုံးဝ ရပ်သွားတယ်။ နောက်တစ်ယောက်က တစ်ပတ် ၇ နာရီ အတိအကျ plan ချပြီး buffer ပါ ထည့်ထားတယ် — နှေးပေမယ့် ပုံမှန် တိုးတက်ပြီး ၈ ပတ်အကြာမှာ mock အောင်သွားတယ်။ **လက်တွေ့ကျတဲ့ plan က စိတ်ကူးယဉ် plan ထက် အမြဲ နိုင်တယ်။** ကိုယ့် တကယ့် အချိန်ကို အခြေခံပါ။",
-   "commands": [
-    {
-     "cmd": "Task: Write your week-by-week study plan (domains in priority order, mock dates, buffer week)",
-     "explain": "အပတ်အလိုက် plan ရေးပါ — domain တွေ ဦးစားပေး အစဉ်အတိုင်း၊ mock test ရက်တွေ၊ buffer အပတ် ပါရမယ်။ Expected result: linux-notes ထဲမှာ plan file၊ အပတ်တိုင်း ဘာလုပ်ရမလဲ ရှင်းတယ်။ Common failure: buffer မထည့်တာ — အလုပ်ရှုပ်တဲ့ အပတ် ရောက်လာရင် plan တစ်ခုလုံး ပျက်သွားမယ်။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "week-by-week plan",
-       "label": "အပတ်အလိုက် အစီအစဉ်"
-      },
-      {
-       "text": "mock dates + buffer",
-       "label": "mock ရက်နဲ့ အရန်အပတ်"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Schedule your weekly 7 hours into specific days and times",
-     "explain": "တစ်ပတ် ၇ နာရီကို ဘယ်ရက် ဘယ်အချိန် လုပ်မလဲ အတိအကျ သတ်မှတ်ပြီး calendar မှာ ထည့်ပါ။ Expected result: calendar မှာ study block တွေ ရှိရမယ်။ Common failure: \"အားတဲ့အခါ လုပ်မယ်\" ဆိုတာ — အားတဲ့အခါ ဆိုတာ ဘယ်တော့မှ မရောက်ဘူး၊ အချိန် သတ်မှတ်ထားမှ ဖြစ်တယ်။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "7 hours per week",
-       "label": "တစ်ပတ် အချိန်"
-      },
-      {
-       "text": "specific days and times",
-       "label": "ရက်နဲ့ အချိန် အတိအကျ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Check exam-day requirements (ID, quiet room, stable internet) and note them",
-     "explain": "စာမေးပွဲနေ့ လိုအပ်ချက်တွေ စစ်ပါ — government ID နာမည် ကိုက်လား၊ တိတ်ဆိတ်တဲ့ အခန်း ရှိလား၊ internet တည်ငြိမ်လား၊ webcam/microphone အလုပ်လုပ်လား။ Expected result: စစ်ဆေးပြီး မှတ်စုထဲမှာ ရှိရမယ်။ Common failure: စာမေးပွဲနေ့မှ ID ပြဿနာ တွေ့တာ — ကြိုစစ်ပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "ID / quiet room / internet",
-       "label": "လိုအပ်ချက် သုံးခု"
-      },
-      {
-       "text": "note them",
-       "label": "မှတ်ထားပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "Task: Commit the full plan (decision, blueprint map, mock results, schedule) to linux-notes",
-     "explain": "ဒီအပတ် အလုပ်အကုန်လုံး — ဆုံးဖြတ်ချက်၊ blueprint mapping၊ mock ရလဒ်၊ error log၊ study plan — ကို linux-notes repo မှာ commit + push လုပ်ပါ။ Expected result: repo ထဲမှာ cert-plan folder/file ရှိရမယ်။ Common failure: မှတ်စုတွေ နေရာအနှံ့ ပြန့်ကျဲနေတာ — တစ်နေရာတည်း စုထားပါ။",
-     "parts": [
-      {
-       "text": "Task",
-       "label": "လုပ်ရမယ့် အလုပ်"
-      },
-      {
-       "text": "full plan",
-       "label": "အစီအစဉ် အပြည့်အစုံ"
-      },
-      {
-       "text": "commit to linux-notes",
-       "label": "Git ထဲ သိမ်းပါ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m5q1",
-     "question": "Exam ကို ဘယ်အချိန်မှာ book လုပ်သင့်လဲ?",
-     "options": [
-      "Plan ချပြီးတာနဲ့ တန်းလုပ်",
-      "Mock မှာ passing ထက် 10% လောက် ပိုရမှ",
-      "Sale ရှိတိုင်း",
-      "သူငယ်ချင်း book လုပ်မှ"
-     ],
-     "answer": 1,
-     "explain": "Mock အောင်မှ book လုပ်တာ ပိုက်ဆံ မဆုံးရှုံးဘူး။ LF ဆိုရင် ဝယ်ပြီး ၁၂ လ အချိန်ရတယ်။"
-    },
-    {
-     "id": "m5q2",
-     "question": "Study plan မှာ buffer အပတ် ဘာလို့ ထည့်ရတာလဲ?",
-     "options": [
-      "အချိန်ဖြုန်းဖို့",
-      "အလုပ်ရှုပ်/နေမကောင်းတဲ့ အပတ် ရောက်လာရင် plan မပျက်အောင်",
-      "Exam က ရွှေ့လို့ရလို့",
-      "မလိုဘူး"
-     ],
-     "answer": 1,
-     "explain": "လက်တွေ့ဘဝက plan ကို နှောင့်ယှက်မှာပဲ — buffer က အဲဒါကို ခံပေးတယ်။"
-    }
-   ]
-  }
- ],
- "terminalPractice": [
-  {
-   "id": "tp1",
-   "prompt": "LFCS စာမေးပွဲ ပုံစံက ဘာလဲ (လက်တွေ့/multiple choice)?",
-   "expected": "Performance-based (လက်တွေ့)",
-   "hint": "Machine ပေါ်မှာ လုပ်ပြရတယ်"
-  },
-  {
-   "id": "tp2",
-   "prompt": "LFCS/CKA မှာ ပါတဲ့ အခမဲ့ အခွင့်အရေး နှစ်ခုက ဘာလဲ?",
-   "expected": "Retake တစ်ကြိမ် + killer.sh simulator ၂ ကြိမ်",
-   "hint": "Retake + simulator"
-  },
-  {
-   "id": "tp3",
-   "prompt": "AWS SAA က retake ပါလား?",
-   "expected": "မပါဘူး — ကျရင် ထပ်ဝယ်ရတယ်",
-   "hint": "AWS က တစ်ကြိမ်စာပဲ"
-  },
-  {
-   "id": "tp4",
-   "prompt": "Blueprint weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain ကို ဘာလို့ အရင် လေ့လာရတာလဲ?",
-   "expected": "အမှတ် အတက်ဆုံး နေရာမို့",
-   "hint": "Score efficiency"
-  },
-  {
-   "id": "tp5",
-   "prompt": "Mock test ရဲ့ အဓိက ရည်ရွယ်ချက်က ဘာလဲ?",
-   "expected": "Gap ရှာဖို့",
-   "hint": "အမှတ်ကောင်းဖို့ မဟုတ်ဘူး"
-  },
-  {
-   "id": "tp6",
-   "prompt": "Exam book လုပ်ဖို့ mock အမှတ် ဘယ်လောက် ရသင့်လဲ?",
-   "expected": "Passing ထက် 10% လောက် ပို",
-   "hint": "Passing + 10%"
-  },
-  {
-   "id": "tp7",
-   "prompt": "Error log မှာ ရေးရမယ့် အချက် သုံးခုက ဘာလဲ?",
-   "expected": "မှားတာ + မှန်တဲ့ နည်းလမ်း + ဘာလို့ မှားလဲ",
-   "hint": "Mistake / correct / why"
-  }
- ],
  "checklist": [
   {
    "id": "cert-landscape",
@@ -668,31 +35,737 @@
  ],
  "exam": [
   {
-   "id": "exam1",
    "case": "Case: exam က နောက် ၄ ပတ်မှာ၊ အချိန် တစ်ပတ် ၇ နာရီပဲ ရတယ်။ ဘယ်လို စီစဉ်မလဲ။",
-   "guide": "စုစုပေါင်း ၂၈ နာရီပဲ ရှိတယ် — အကုန် လေ့လာလို့ မရဘူး၊ ဦးစားပေး ရွေးရမယ်။ Blueprint weight × အားနည်းချက် အစဉ်အတိုင်း domain တွေ စီပါ။ အပတ် ၁-၂: weight အမြင့်ဆုံး အားနည်းတဲ့ domain နှစ်ခု (လေ့လာ + timed practice)။ အပတ် ၃: mock test ဖြေ၊ error log ကြည့်ပြီး အမှား အများဆုံး အပိုင်း ပြင်။ အပတ် ၄: mock တစ်ခု ထပ်ဖြေ၊ error log ပြန်လုပ်၊ အသစ် မသင်တော့ဘူး။ နေ့တိုင်း ၁ နာရီ ပုံမှန်၊ buffer တစ်ရက် ထားပါ။ Mock က passing အောက် ဖြစ်နေရင် exam ရက်ကို ရွှေ့ဖို့ စဉ်းစားပါ — ကျပြီး retake သုံးတာထက် ရွှေ့တာ ကောင်းတယ်။"
+   "guide": "စုစုပေါင်း ၂၈ နာရီပဲ ရှိတယ် — အကုန် လေ့လာလို့ မရဘူး၊ ဦးစားပေး ရွေးရမယ်။ Blueprint weight × အားနည်းချက် အစဉ်အတိုင်း domain တွေ စီပါ။ အပတ် ၁-၂: weight အမြင့်ဆုံး အားနည်းတဲ့ domain နှစ်ခု (လေ့လာ + timed practice)။ အပတ် ၃: mock test ဖြေ၊ error log ကြည့်ပြီး အမှား အများဆုံး အပိုင်း ပြင်။ အပတ် ၄: mock တစ်ခု ထပ်ဖြေ၊ error log ပြန်လုပ်၊ အသစ် မသင်တော့ဘူး။ နေ့တိုင်း ၁ နာရီ ပုံမှန်၊ buffer တစ်ရက် ထားပါ။ Mock က passing အောက် ဖြစ်နေရင် exam ရက်ကို ရွှေ့ဖို့ စဉ်းစားပါ — ကျပြီး retake သုံးတာထက် ရွှေ့တာ ကောင်းတယ်။",
+   "id": "exam1"
   },
   {
-   "id": "exam2",
    "case": "Case: ပိုက်ဆံ ကန့်သတ်ချက် ရှိတယ် — LFCS ($445) လား AWS SAA ($150) လား ရွေးရခက်နေတယ်။ ဘယ်လို ဆုံးဖြတ်မလဲ။",
-   "guide": "ဈေးတစ်ခုတည်းနဲ့ မဆုံးဖြတ်ပါနဲ့။ Job post data ကြည့်ပါ — ကိုယ် လျှောက်မယ့် အလုပ်တွေက ဘာတောင်းနေလဲ။ ကိုယ့် အခြေခံ ကြည့်ပါ — Linux လက်တွေ့ အားကောင်းရင် LFCS က အောင်နိုင်ခြေ မြင့်ပြီး retake ပါလို့ အန္တရာယ် နည်းတယ်။ AWS SAA က ဈေးသက်သာပေမယ့် retake မပါဘူး၊ AWS လက်တွေ့ မရှိရင် အောင်ပေမယ့် အင်တာဗျူး အားနည်းမယ်။ Sale စောင့်ရင် LF က 40%+ သက်သာနိုင်တာလည်း ထည့်တွက်ပါ။ ဆုံးဖြတ်ချက်ကို အကြောင်းပြချက်နဲ့ ရေးချပါ။"
+   "guide": "ဈေးတစ်ခုတည်းနဲ့ မဆုံးဖြတ်ပါနဲ့။ Job post data ကြည့်ပါ — ကိုယ် လျှောက်မယ့် အလုပ်တွေက ဘာတောင်းနေလဲ။ ကိုယ့် အခြေခံ ကြည့်ပါ — Linux လက်တွေ့ အားကောင်းရင် LFCS က အောင်နိုင်ခြေ မြင့်ပြီး retake ပါလို့ အန္တရာယ် နည်းတယ်။ AWS SAA က ဈေးသက်သာပေမယ့် retake မပါဘူး၊ AWS လက်တွေ့ မရှိရင် အောင်ပေမယ့် အင်တာဗျူး အားနည်းမယ်။ Sale စောင့်ရင် LF က 40%+ သက်သာနိုင်တာလည်း ထည့်တွက်ပါ။ ဆုံးဖြတ်ချက်ကို အကြောင်းပြချက်နဲ့ ရေးချပါ။",
+   "id": "exam2"
   },
   {
-   "id": "exam3",
    "case": "Case: exam က နောက် ၂ ပတ်မှာ၊ mock မှာ domain တစ်ခုက အမှတ် အရမ်း နည်းနေတယ်။ ဘာလုပ်မလဲ — ရွှေ့မလား၊ အဲဒီ domain ကို အပြင်း လေ့လာမလား။",
-   "guide": "Domain ရဲ့ weight ကို ကြည့်ပါ — weight နိမ့်ရင် (10% အောက်) ကျန်တဲ့ domain တွေမှာ အမှတ် သေချာအောင် လုပ်ပြီး အဲဒါကို အခြေခံလောက်ပဲ ပြင်ပါ။ Weight မြင့်ရင် (20%+) အဲဒီ domain ကို အချိန် အများဆုံး ပေးပြီး timed practice လုပ်ပါ၊ error log က အမှား အမျိုးအစား ကြည့်ပါ (မသိတာလား နှေးတာလား)။ Mock စုစုပေါင်းက passing အောက် အများကြီး နည်းနေရင် exam ရွှေ့တာက ရှက်စရာ မဟုတ်ဘူး — retake ကို အလကား မဖြုန်းပါနဲ့။"
+   "guide": "Domain ရဲ့ weight ကို ကြည့်ပါ — weight နိမ့်ရင် (10% အောက်) ကျန်တဲ့ domain တွေမှာ အမှတ် သေချာအောင် လုပ်ပြီး အဲဒါကို အခြေခံလောက်ပဲ ပြင်ပါ။ Weight မြင့်ရင် (20%+) အဲဒီ domain ကို အချိန် အများဆုံး ပေးပြီး timed practice လုပ်ပါ၊ error log က အမှား အမျိုးအစား ကြည့်ပါ (မသိတာလား နှေးတာလား)။ Mock စုစုပေါင်းက passing အောက် အများကြီး နည်းနေရင် exam ရွှေ့တာက ရှက်စရာ မဟုတ်ဘူး — retake ကို အလကား မဖြုန်းပါနဲ့။",
+   "id": "exam3"
   }
  ],
- "resources": [
+ "intro": "ဒီအပတ်မှာ LFCS လား AWS လား CKA လား — certificate တစ်ခုကို ရွေးပြီး စီစဉ်မယ်။ စာမေးပွဲ အမျိုးအစားတွေ နှိုင်းယှဉ်တာ၊ အလုပ်ဈေးကွက် data နဲ့ ရွေးတာ၊ blueprint ဖတ်ပြီး domain အလိုက် ကိုယ့် အားနည်းချက် မှတ်တာ၊ mock test ဖြေပြီး gap စာရင်း ထုတ်တာ၊ study plan ဆောက်တာ။ အပတ်ကုန်ရင် ✅ cert ရွေးပြီး၊ ✅ gap သိပြီး၊ ✅ study plan ရှိ ရမယ်။ ဒီအပတ်က command အပတ် မဟုတ်ဘူး — ဆုံးဖြတ်ချက်နဲ့ အစီအစဉ် အပတ်ပဲ။",
+ "modules": [
   {
-   "type": "pdf",
-   "file": "week-41-study.pdf",
-   "title": "Week 41 Study PDF — Choose a Certification + Find Gaps (complete theory)"
+   "commands": [
+    {
+     "cmd": "Task: Open the official LFCS page and note the price, retake rule, and validity",
+     "explain": "Linux Foundation ရဲ့ LFCS official page ကို ဖွင့်ပြီး ဈေးနှုန်း၊ retake ပါမပါ၊ သက်တမ်း၊ စာမေးပွဲ အချိန်ကို မှတ်စုထဲ ရေးပါ။ Expected result: ကိုယ့်မှတ်စုမှာ ဂဏန်း အတိအကျ ရှိရမယ် (ခန့်မှန်းချက် မဟုတ်ဘူး)။ Common failure: blog တွေက ဈေးအဟောင်းကို ယုံမိတာ — official page ကပဲ ယူပါ။ Sale ရှိလားလည်း ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "Linux Foundation တရားဝင် စာမျက်နှာ",
+       "text": "official LFCS page"
+      },
+      {
+       "label": "မှတ်ရမယ့် အချက် သုံးခု",
+       "text": "price / retake / validity"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Open the official CKA page and note the price, retake rule, and validity",
+     "explain": "CKA official page ကို ဖွင့်ပြီး LFCS နဲ့ အတူတူ အချက်တွေ မှတ်ပါ။ Expected result: နှစ်ခု နှိုင်းယှဉ်လို့ရတဲ့ မှတ်စု။ Common failure: CKA နဲ့ CKAD (developer အတွက်) ရောမိတာ — admin အလုပ်အတွက်က CKA ပဲ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "Linux Foundation တရားဝင် စာမျက်နှာ",
+       "text": "official CKA page"
+      },
+      {
+       "label": "မှတ်ရမယ့် အချက် သုံးခု",
+       "text": "price / retake / validity"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Open the AWS certification page and note Cloud Practitioner and SAA fees",
+     "explain": "AWS certification official page မှာ Cloud Practitioner နဲ့ Solutions Architect – Associate ရဲ့ ဈေး၊ မေးခွန်း အရေအတွက်၊ သက်တမ်းကို မှတ်ပါ။ Expected result: LF/CKA နဲ့ နှိုင်းယှဉ်လို့ရတဲ့ မှတ်စု — AWS က ဈေးသက်သာပေမယ့် retake မပါတာ သတိထားပါ။ Common failure: training course ဈေးနဲ့ exam ဈေး ရောမိတာ — exam only ဈေးကို ယူပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "AWS တရားဝင် စာမျက်နှာ",
+       "text": "AWS certification page"
+      },
+      {
+       "label": "နှစ်ခု ဈေးနှုန်း",
+       "text": "CP and SAA fees"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Make a comparison table in your notes (exam, format, price, retake, validity)",
+     "explain": "စုဆောင်းထားတဲ့ အချက်တွေကို ဇယားတစ်ခု လုပ်ပါ — စာမေးပွဲ၊ ပုံစံ (လက်တွေ့/multiple choice)၊ ဈေး၊ retake၊ သက်တမ်း။ Expected result: linux-notes repo ထဲမှာ ဇယား ရှိရမယ်။ Common failure: ဇယားမလုပ်ဘဲ ခေါင်းထဲမှာပဲ နှိုင်းတာ — ရေးချမှ ဆုံးဖြတ်ချက် ရှင်းတယ်။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "နှိုင်းယှဉ် ဇယား",
+       "text": "comparison table"
+      },
+      {
+       "label": "ကော်လံတွေ",
+       "text": "format / price / retake / validity"
+      }
+     ]
+    }
+   ],
+   "id": "m1-cert-landscape",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "LFCS/CKA က performance-based ဖြစ်ပြီး တကယ့် machine/cluster ပေါ်မှာ လုပ်ပြရတယ်။ သိတာနဲ့ အချိန်အတွင်း လုပ်နိုင်တာက မတူဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "လက်တွေ့ အမြန်နှုန်းကို မတိုးစေဘူး။ Definition ကျက်တာက multiple-choice exam case မှာ အသုံးဝင်တယ်။",
+      "LFCS/CKA ရဲ့ လက်တွေ့ ပုံစံနဲ့ မတူဘူး။ AWS practice က AWS exam case မှာ အသုံးဝင်တယ်။",
+      "မှန်တယ် — timed lab က အသိ၊ အမြန်နှုန်း၊ typo ထိန်းချုပ်မှုကို တစ်ပြိုင်နက် လေ့ကျင့်ပေးတယ်။",
+      "Certificate ပယ်ဖျက်ခံရနိုင်တယ်။ Dump သုံးတာက ဘယ် case မှာမှ အသုံးမဝင်ဘူး။"
+     ],
+     "options": [
+      "Definition တွေ ပိုကျက်ပြီး စာမေးပွဲ အကြောင်းအရာကို အလွတ်ရအောင် လုပ်မယ်",
+      "AWS practice exam တွေ ဖြေပြီး multiple-choice အမြန်နှုန်းကို တိုးမယ်",
+      "အချိန်ထားပြီး တကယ့် machine/cluster ပေါ်မှာ လက်တွေ့ အလုပ်တွေ ထပ်ခါထပ်ခါ လုပ်မယ်",
+      "Exam dump ရှာပြီး မေးခွန်းအတိအကျကို ကြိုကျက်ထားမယ်"
+     ],
+     "question": "LFCS/CKA ဖြေမယ့်သူက multiple-choice မေးခွန်းတွေမှာ အမှတ်ကောင်းပေမယ့် terminal မှာ command ရိုက်တာ နှေးပြီး typo များတယ်။ ဘာလေ့ကျင့်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "စုစုပေါင်း ကုန်ကျစရိတ်မှာ retake ဖြစ်နိုင်ခြေပါ ပါတယ်။ Sticker price တစ်ခုတည်းက တကယ့် အန္တရာယ်ကို မပြဘူး။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Retake မပါရင် ကျတဲ့အခါ နှစ်ဆ ကုန်မယ်။ အသက်သာဆုံးက budget အရမ်းတင်းကျပ်ပြီး အခြား အချက်တူတဲ့ case မှာ စဉ်းစားနိုင်တယ်။",
+      "ဒီမှာ တစ်ကြိမ်စာပဲ ရှိတယ်။ နှစ်ခုဝယ်တာက budget ကျယ်တဲ့ case မှာ ဖြစ်နိုင်တယ်။",
+      "အလုပ်က မတောင်းရင် သက်တမ်းရှည်လည်း အသုံးမဝင်ဘူး။ သက်တမ်းက စဉ်းစားစရာ တစ်ခုဖြစ်တဲ့ case မှာ ပါတယ်။",
+      "မှန်တယ် — sale စောင့်တာကလည်း စုစုပေါင်းကို အများကြီး လျှော့ပေးနိုင်တယ်။"
+     ],
+     "options": [
+      "Sticker price အသက်သာဆုံးကိုပဲ ရွေးပြီး retake အကြောင်းကို နောက်မှ စဉ်းစားမယ်",
+      "Certificate နှစ်ခုလုံး ဝယ်ပြီး တစ်ခုကျရင် နောက်တစ်ခုနဲ့ အစားထိုးမယ်",
+      "သက်တမ်း အရှည်ဆုံးကိုပဲ ရွေးပြီး အလုပ်ဈေးကွက် တောင်းဆိုမှုကို မကြည့်ဘဲ ထားမယ်",
+      "ဈေး၊ retake၊ sale၊ ပြင်ဆင်စရိတ်၊ သက်တမ်းအထိ စုစုပေါင်း တွက်မယ်"
+     ],
+     "question": "Budget က တစ်ကြိမ်စာပဲ ရှိပြီး ကျရင် ထပ်ပေးဖို့ ခက်တယ်။ LF certificate က retake ပါပြီး AWS က မပါဘူး။ ဆုံးဖြတ်ချက်မှာ ဘာထည့်တွက်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Sale က အရေးကြီးပေမယ့် အဆင်သင့် မဖြစ်ဘဲ ဝယ်တာက ပိုက်ဆံ အန္တရာယ် ရှိတယ်။ ဝယ်ပြီး ဖြေနိုင်တဲ့ သက်တမ်း ရှည်ရင် sale မှာ ဝယ်ပြီး ပြင်ဆင်ပြီးမှ book လုပ်နိုင်တယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "45% က passing နဲ့ အများကြီး ကွာနေတယ်။ တန်းဝယ်ပြီး book လုပ်တာက mock အောင်ပြီးသား case မှာ အဆင်ပြေတယ်။",
+      "မှန်တယ် — official စည်းကမ်းက အမှန်တရား ဖြစ်ပြီး blog ဈေးတွေကို မယုံရဘူး။",
+      "Mock အမှတ် အတုက တကယ့် အဆင်သင့်မှုကို မပြဘူး။ Dump က စည်းကမ်း ချိုးဖောက်တဲ့ case ဖြစ်တယ်။",
+      "စည်းကမ်း စစ်ပြီးမှ ဆုံးဖြတ်သင့်တယ်။ Sale လုံးဝ လွှတ်တာက သက်တမ်း တိုပြီး အဆင်သင့် မဖြစ်တဲ့ case မှာ မှန်နိုင်တယ်။"
+     ],
+     "options": [
+      "Sale မကုန်ခင် တန်းဝယ်ပြီး မနက်ဖြန် exam book လုပ်ကာ ဖိအားနဲ့ ပြင်ဆင်မယ်",
+      "Official စည်းကမ်း စစ်ပြီး mock အဆင်သင့်မှုနဲ့ ချိန်ဆ ဆုံးဖြတ်မယ်",
+      "Dump ဝယ်ပြီး mock အမှတ်ကို အမြန် တိုးကာ sale အတွင်း exam ဝယ်မယ်",
+      "Sale ကို လုံးဝ မကြည့်ဘဲ နောက်နှစ်မှ ဈေးအပြည့်နဲ့ ဝယ်မယ်"
+     ],
+     "question": "Sale က မနက်ဖြန် ကုန်မယ်။ Mock အမှတ်က 45% ပဲ ရှိပြီး passing က 67% ဝန်းကျင် ဖြစ်တယ်။ ဝယ်သင့်လား?"
+    }
+   ],
+   "realLife": "Real life case — လူငယ်တစ်ယောက်က certificate သုံးခု တစ်ပြိုင်တည်း လိုက်လုပ်တယ် — LFCS တစ်ဝက်၊ AWS တစ်ဝက်၊ CKA တစ်ဝက်။ တစ်နှစ်ကြာတော့ တစ်ခုမှ မပြီးဘူး၊ ပိုက်ဆံလည်း ကုန်သွားတယ်။ နောက်တစ်ယောက်က တစ်ခုတည်း ရွေးပြီး ၃ လ အာရုံစိုက် လုပ်လိုက်တာ အောင်သွားပြီး အလုပ်လျှောက်တဲ့အခါ ပြစရာ တစ်ခုခု ရှိသွားတယ်။ **Certificate က တစ်ခုပြီးမှ နောက်တစ်ခု** — ဒီအပတ်ရဲ့ အဓိက ဆုံးဖြတ်ချက်က \"ဘယ်ဟာကို အရင်လဲ\" ဆိုတာပဲ။",
+   "theory": [
+    "**အရင် မြေပုံကို ကြည့်မယ်။** ဒီသင်ရိုးက Linux → Cloud → DevOps → Kubernetes အထိ သွားခဲ့ပြီ။ Certificate ရွေးချယ်စရာတွေက ဒီလမ်းကြောင်းအတိုင်းပဲ ရှိတယ် — **LFCS** (Linux Foundation Certified System Administrator) က Linux လက်တွေ့၊ **CKA** (Certified Kubernetes Administrator) က Kubernetes လက်တွေ့၊ **AWS Certified Solutions Architect – Associate (SAA)** က AWS cloud ဒီဇိုင်း၊ **AWS Certified Cloud Practitioner** က cloud အခြေခံ၊ **Terraform Associate** က Infrastructure as Code။ တစ်ခုချင်းစီက မတူတဲ့ အရည်အချင်းကို သက်သေပြတယ် — \"အကောင်းဆုံး certificate\" ဆိုတာ မရှိဘူး၊ \"ကိုယ့်ရည်မှန်းချက်နဲ့ ကိုက်တဲ့ certificate\" ပဲ ရှိတယ်။",
+    "**LFCS — Linux လက်တွေ့ စာမေးပွဲ။** Multiple choice မဟုတ်ဘူး — တကယ့် Linux machine ပေါ်မှာ အချိန် ၂ နာရီအတွင်း လက်တွေ့ အလုပ် ၁၇-၂၀ ခုလောက် လုပ်ပြရတယ် (user ဆောက်၊ permission ပြင်၊ service စီမံ၊ network config၊ storage စသဖြင့်)။ ဒီသင်ရိုးရဲ့ Week 1-20 လောက်က LFCS အတွက် တိုက်ရိုက် အခြေခံပဲ။ ဈေးနှုန်း တစ်ခု $445 ဝန်းကျင် (2026 အကုန် ဈေး — ဝယ်ခါနီး official site မှာ ပြန်စစ်ပါ)၊ **retake တစ်ကြိမ် ပါပြီးသား**၊ killer.sh simulator လေ့ကျင့်ခန်း ၂ ကြိမ် ပါတယ်၊ ဝယ်ပြီး ၁၂ လအတွင်း ဖြေလို့ရတယ်၊ certificate က ၂ နှစ် သက်တမ်းရှိတယ်။",
+    "**CKA — Kubernetes လက်တွေ့ စာမေးပွဲ။** LFCS လိုပဲ performance-based — တကယ့် cluster တွေပေါ်မှာ အချိန် ၂ နာရီ၊ အလုပ် ၁၅-၂၀ ခုလောက် (deployment ဆောက်၊ service ချိတ်၊ pod debug၊ network policy၊ upgrade စသဖြင့်)။ Week 33-40 က CKA အတွက် အခြေခံပဲ။ ဈေးနှုန်း $445 ဝန်းကျင်၊ retake တစ်ကြိမ်နဲ့ simulator ၂ ကြိမ် ပါတယ်၊ ၂ နှစ် သက်တမ်း။ CKA က Kubernetes အလုပ်တွေမှာ အသိအမှတ်ပြုမှု မြင့်တယ်၊ ဒါပေမယ့် Linux အခြေခံ အားနည်းရင် CKA က ခက်မယ် — cluster ပြဿနာ တော်တော်များများက Linux ပြဿနာပဲ။",
+    "**AWS certificate တွေ — multiple choice စာမေးပွဲ။** **Cloud Practitioner** ($100 ဝန်းကျင်၊ ၆၅ မေးခွန်း၊ ၉၀ မိနစ်) က cloud သဘောတရားနဲ့ AWS service အမည်တွေ သိလား စစ်တာ — beginner အတွက် ဝင်ပေါက်။ **Solutions Architect – Associate** ($150 ဝန်းကျင်၊ ၆၅ မေးခွန်း၊ ၁၃၀ မိနစ်) က AWS ပေါ်မှာ system ဒီဇိုင်း ဆွဲတတ်လား စစ်တာ — အလုပ်ဈေးကွက်မှာ တောင်းဆိုမှု အများဆုံး cloud certificate တွေထဲက တစ်ခု။ နှစ်ခုလုံး ၃ နှစ် သက်တမ်း၊ **retake မပါဘူး** (ကျရင် ထပ်ဝယ်ရတယ်)။ လက်တွေ့ မဟုတ်လို့ စာဖတ်ပြီး အလွတ်ကျက်ရုံနဲ့ အောင်နိုင်ပေမယ့် အလုပ်ရှင်တွေက ဒါကို သိတယ် — လက်တွေ့ project နဲ့ တွဲပြမှ တန်ဖိုး ရှိတယ်။",
+    "**ဈေးနှုန်းနဲ့ စည်းကမ်းတွေ ပြောင်းတတ်တယ် — official site က အမှန်ပဲ။** အပေါ်က ဈေးတွေက 2026 အကုန်ပိုင်း ဈေးနှုန်းတွေ။ ဝယ်ခါနီး Linux Foundation / AWS official page မှာ လက်ရှိ ဈေး၊ retake စည်းကမ်း၊ သက်တမ်း ကို ပြန်စစ်ပါ။ Linux Foundation က တစ်နှစ်မှာ အကြိမ်များများ sale လုပ်တတ်တယ် (Cyber Week လိုမျိုး 40-65% လျှော့တာ ရှိတတ်တယ်) — အလျင်မလိုရင် sale စောင့်တာ ပိုက်ဆံ အများကြီး သက်သာတယ်။ **ဒီအပတ်မှာ ဘာမှ မဝယ်ပါနဲ့** — ရွေးချယ်ပြီး plan ချတဲ့ အပတ်ပဲ၊ ဝယ်တာက mock test အောင်မှ။"
+   ],
+   "title": "Module 1 — The Certification Landscape: LFCS, CKA, AWS, and Friends"
   },
   {
-   "type": "notes",
-   "tab": "notes",
-   "title": "Week 41 Notes (also readable in the Notes tab)"
+   "commands": [
+    {
+     "cmd": "Task: Read 20 job posts for your target role and count which certificates they mention",
+     "explain": "ကိုယ် လိုချင်တဲ့ ရာထူး (ဥပမာ DevOps Engineer, Linux System Administrator) နဲ့ job site မှာ ရှာပြီး post ၂၀ ဖတ်ပါ။ Certificate နာမည်တွေ ဘယ်နှစ်ခါ ပါလဲ ရေတွက်ပြီး မှတ်စုထဲ ရေးပါ။ Expected result: \"LFCS x3, CKA x5, AWS SAA x8\" လို data။ Common failure: post ၂-၃ ခုပဲ ဖတ်ပြီး ဆုံးဖြတ်တာ — နမူနာ နည်းရင် data က လွဲတယ်။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "နမူနာ အရေအတွက်",
+       "text": "20 job posts"
+      },
+      {
+       "label": "certificate ပါဝင်မှု ရေတွက်ပါ",
+       "text": "count certificates mentioned"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Write your decision — certificate, reason, target date — and commit it",
+     "explain": "ဆုံးဖြတ်ချက်ကို မှတ်စုထဲ ရေးပြီး linux-notes repo မှာ commit လုပ်ပါ။ Expected result: \"I will do LFCS first because..., target date...\" လို ရှင်းတဲ့ စာကြောင်း။ Common failure: \"နှစ်ခုလုံး လုပ်မယ်\" လို့ ရေးတာ — တစ်ခုပဲ ရွေးပါ၊ နောက်တစ်ခုက ပြီးမှ စဉ်းစားပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "ရေးရမယ့် အချက် သုံးခု",
+       "text": "certificate + reason + target date"
+      },
+      {
+       "label": "Git ထဲ သိမ်းပါ",
+       "text": "commit it"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Calculate the total cost (exam + practice material + possible retake)",
+     "explain": "ရွေးထားတဲ့ certificate ရဲ့ ကုန်ကျစရိတ် အကုန်လုံး တွက်ပါ — exam ဈေး၊ practice test/course ဈေး၊ retake ဖြစ်ရင် ထပ်ကုန်မယ့်ဈေး၊ sale စောင့်ရင် သက်သာမယ့်ပမာဏ။ Expected result: ဂဏန်း အတိအကျနဲ့ budget plan။ Common failure: exam ဈေးပဲ တွက်ပြီး practice material မေ့တာ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "ကုန်ကျစရိတ် အကုန်လုံး",
+       "text": "total cost"
+      },
+      {
+       "label": "ပါဝင်ရမယ့် အပိုင်းတွေ",
+       "text": "exam + practice + retake"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Check when the next sale usually happens and decide buy-now or wait",
+     "explain": "Linux Foundation sale အချိန်တွေ (Cyber Week စသဖြင့်) ရှာကြည့်ပြီး အခု ဝယ်မလား၊ sale စောင့်မလား ဆုံးဖြတ်ပါ။ Expected result: ဆုံးဖြတ်ချက်နဲ့ အကြောင်းပြချက် မှတ်စုထဲမှာ။ Common failure: sale စောင့်ရင်း ပြင်ဆင်မှုပါ ရပ်သွားတာ — ဝယ်တာကို စောင့်လို့ရတယ်၊ ပြင်ဆင်တာကို မစောင့်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "နောက် sale အချိန်",
+       "text": "next sale"
+      },
+      {
+       "label": "ဆုံးဖြတ်ချက်",
+       "text": "buy now or wait"
+      }
+     ]
+    }
+   ],
+   "id": "m2-choosing-by-goal",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "ရွေးချယ်မှုက ရည်မှန်းချက်၊ အလုပ်ဈေးကွက် data၊ ကိုယ့်အခြေခံ သုံးခု ကိုက်ရမယ်။ Linux ခိုင်နေတာမို့ LFCS က အမြန်ဆုံး ပြီးနိုင်တဲ့ လမ်းပဲ။",
+     "id": "m2q1",
+     "optionExplains": [
+      "မှန်တယ် — အစဉ်လိုက် တည်ဆောက်တာက တစ်ခုမှ မပြီးတာထက် ကောင်းတယ်။",
+      "Lab အဆင့်ပဲ ရှိရင် ပြင်ဆင်ချိန် ကြာပြီး ကျဖို့ များတယ်။ CKA တန်းလုပ်တာက Kubernetes အတွေ့အကြုံ ရှိပြီးသား case မှာ မှန်နိုင်တယ်။",
+      "ဒီ job post တွေက Linux/Kubernetes ကို တောင်းနေတယ်။ Cloud Practitioner က cloud အခြေခံ စတဲ့ case မှာ အသုံးဝင်တယ်။",
+      "ဒီမှာ post ၂၀ ခု ဖတ်ပြီးသား ဖြစ်တယ်။ ဈေးကွက် ဆက်စောင့်တာက data မရှိသေးတဲ့ case မှာ လုပ်ရတယ်။"
+     ],
+     "options": [
+      "LFCS အရင် လုပ်ပြီး ပြီးမှ CKA အတွက် lab အတွေ့အကြုံ တိုးမယ်",
+      "CKA ကို တန်းလုပ်မယ် — job post မှာ Kubernetes ပါတာနဲ့ အဆင်သင့် ဖြစ်မဖြစ်ကို မကြည့်ဘူး",
+      "AWS Cloud Practitioner ကို လုပ်မယ် — အသက်သာဆုံးဖြစ်လို့ အလုပ်ရဖို့ အမြန်ဆုံး ဖြစ်မယ်",
+      "Certificate မလုပ်ဘဲ job post တွေကို ဆက်ဖတ်ပြီး ဈေးကွက် ပြောင်းမလား စောင့်မယ်"
+     ],
+     "question": "Remote DevOps အလုပ် လိုချင်တယ်။ Job post ၂၀ ခုမှာ Linux နဲ့ Kubernetes များများ ပါတယ်။ ကိုယ့်အခြေခံက Linux ခိုင်ပြီး Kubernetes က lab အဆင့်ပဲ ရှိတယ်။ Budget တစ်ခုစာပဲ ရှိရင် ဘာအရင် လုပ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Certificate တစ်ခုတည်းနဲ့ အလုပ်ရဖို့ မလုံလောက်ဘူး။ လက်တွေ့ project နဲ့ အတွေ့အကြုံ တွဲပြမှ အားကောင်းတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "လက်တွေ့ သက်သေ မရှိတဲ့ ပြဿနာကို မဖြေရှင်းဘူး။ နောက်တစ်ခု ထပ်လုပ်တာက ဈေးကွက်က တောင်းတဲ့ case မှာ စဉ်းစားနိုင်တယ်။",
+      "Interview က လက်တွေ့ စဉ်းစားပုံကို မေးတယ်။ ပြန်ကျက်တာက exam ပြန်ဖြေရမယ့် case မှာ အသုံးဝင်တယ်။",
+      "အလုပ်ရှင်က လုပ်နိုင်စွမ်းကို ကြည့်တယ်။ ဈေးပြတာက ဘယ် case မှာမှ အသုံးမဝင်ဘူး။",
+      "မှန်တယ် — project က certificate ရဲ့ အသိကို တကယ် သုံးနိုင်ကြောင်း ပြတယ်။"
+     ],
+     "options": [
+      "Certificate နောက်တစ်ခု ချက်ချင်း ထပ်လုပ်ပြီး စာရွက်အရေအတွက် တိုးမယ်",
+      "Exam မေးခွန်းတွေကို ပြန်ကျက်ပြီး interview မှာ အလွတ် ပြန်ပြောနိုင်အောင် လုပ်မယ်",
+      "Certificate ဈေးကို CV မှာ ထည့်ပြီး ကုန်ကျစရိတ် ကြီးကြောင်း ပြမယ်",
+      "Project ဆောက်ပြီး ဆုံးဖြတ်ချက်၊ ပြဿနာ၊ ရလဒ်ကို portfolio မှာ တင်မယ်"
+     ],
+     "question": "Certificate ရပြီးပေမယ့် project မှတ်တမ်း မရှိဘဲ interview မှာ လက်တွေ့ မေးခွန်းတွေ မဖြေနိုင်ဘူး။ နောက် ဘာတည်ဆောက်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — DevOps အလုပ်လျှောက်သူ နှစ်ယောက်။ ပထမတစ်ယောက်မှာ certificate သုံးခု ရှိတယ် ဒါပေမယ့် လက်တွေ့ project ပြစရာ မရှိဘူး၊ အင်တာဗျူးမှာ \"server ကျရင် ဘာလုပ်မလဲ\" ဆိုတဲ့ မေးခွန်းကို စာအုပ်ထဲက အတိုင်းပဲ ဖြေနိုင်တယ်။ ဒုတိယတစ်ယောက်မှာ LFCS တစ်ခုပဲ ရှိတယ် ဒါပေမယ့် production VPN service ကို ကိုယ်တိုင် run နေတဲ့ အတွေ့အကြုံနဲ့ GitHub project တွေ ပြနိုင်တယ်။ အလုပ်ရတာက ဒုတိယတစ်ယောက်။ **Certificate + လက်တွေ့ project + ရှင်းပြနိုင်တဲ့ အတွေ့အကြုံ** — ဒီသုံးခု ပေါင်းမှ အားကောင်းတာ။ William မှာ project နဲ့ အတွေ့အကြုံ ရှိပြီးသား၊ certificate က အဲဒါကို တရားဝင် အသိအမှတ်ပြုပေးမယ့် အပိုင်းပဲ။",
+   "theory": [
+    "**ရွေးချယ်မှု စံနှုန်း သုံးခု** — (၁) **ကိုယ့် ရည်မှန်းချက်**: ဘယ်လို အလုပ် လိုချင်တာလဲ (Linux sysadmin? DevOps/SRE? Cloud engineer?)၊ (၂) **အလုပ်ဈေးကွက်**: ကိုယ် လျှောက်မယ့် အလုပ်တွေက ဘာတောင်းနေလဲ၊ (၃) **ကိုယ့် လက်ရှိ အခြေခံ**: ဘယ်အပိုင်းက အခိုင်ဆုံးလဲ၊ ဘယ်ဟာက အမြန်ဆုံး ပြီးနိုင်လဲ။ ဒီသုံးခု ကိုက်တဲ့ certificate က အမှန်ပဲ။ သူများ လုပ်နေလို့ လိုက်လုပ်တာ၊ ဈေးအသက်သာဆုံးမို့ ရွေးတာ — ဒါတွေက အကြောင်းပြချက် မကောင်းဘူး။",
+    "**အလုပ်ဈေးကွက်ကို ကိုယ်တိုင် စစ်ပုံ** — job site တွေမှာ (LinkedIn, remote job board တွေ) ကိုယ် လိုချင်တဲ့ ရာထူးနာမည်နဲ့ ရှာပြီး job post ၂၀ လောက် ဖတ်ပါ။ Certificate နာမည်တွေ ဘယ်နှစ်ခါ ပါလာလဲ မှတ်ပါ — LFCS လား၊ CKA လား၊ AWS SAA လား။ **Data က ခန့်မှန်းချက်ထက် ကောင်းတယ်။** Myanmar အတွင်း အလုပ်နဲ့ remote အလုပ် ဈေးကွက် မတူနိုင်ဘူး — ကိုယ် တကယ် လျှောက်မယ့် ဈေးကွက်ကိုပဲ စစ်ပါ။ Job post တွေမှာ certificate ထက် **လက်တွေ့ အတွေ့အကြုံ** ကို ပိုတောင်းတာ တွေ့ရမယ် — certificate က တံခါးဖွင့်ပေးတာ၊ project က အထဲဝင်စေတာ။",
+    "**ကိုယ့် အခြေခံနဲ့ ချိတ်ကြည့်ပါ။** ဒီသင်ရိုး ပြီးတဲ့အချိန်မှာ William ရဲ့ အခြေအနေက — Linux အခြေခံ အပြည့်အစုံ (Week 1-20)၊ production VPN server run နေတဲ့ လက်တွေ့ အတွေ့အကြုံ၊ Docker/CI/CD/Kubernetes အခြေခံ (Week 29-40)။ LFCS က ဒီအခြေခံနဲ့ အနီးဆုံးပဲ — Linux က နေ့တိုင်း သုံးနေတာမို့ ပြင်ဆင်ချိန် တိုမယ်။ CKA က Kubernetes အတွေ့အကြုံ ထပ်လိုမယ် (lab အတွေ့အကြုံပဲ ရှိသေးတယ်)။ AWS SAA က AWS service အမည်တွေ အလွတ်ကျက်ရတာ များပြီး လက်တွေ့ AWS အတွေ့အကြုံ နည်းရင် စာမေးပွဲအောင်ပေမယ့် အင်တာဗျူးမှာ အားနည်းမယ်။ **အမြန်ဆုံး အောင်နိုင်တဲ့ တစ်ခုက ပထမဆုံး certificate အတွက် ကောင်းတယ်** — အောင်မြင်မှု တစ်ခုက နောက်တစ်ခုအတွက် ယုံကြည်မှု ပေးတယ်။",
+    "**ကုန်ကျစရိတ် တစ်ခုလုံးကို တွက်ပါ။** Exam ဈေးတင် မဟုတ်ဘူး — ပြင်ဆင် course/practice test ဈေး၊ retake ဖြစ်နိုင်ခြေ၊ သက်တမ်း ကုန်ရင် ပြန်ဖြေရမယ့် ဈေး။ LFCS/CKA က $445 မှာ retake ပါလို့ တကယ် ကုန်ကျစရိတ်က ခန့်မှန်းရလွယ်တယ်။ AWS SAA က $150 ပဲ ဆိုပေမယ့် ကျရင် နောက် $150 ထပ်ကုန်မယ်။ Sale စောင့်ရင် LF က 40%+ သက်သာနိုင်တယ်။ **Budget က ကန့်သတ်ချက် ဖြစ်နေရင်** — အရင် အခမဲ့/သက်သာတဲ့ practice နဲ့ ပြင်ဆင်ပြီး mock အောင်မှ exam ဝယ်ပါ၊ ဒါဆို ပိုက်ဆံ ဆုံးရှုံးမှု အနည်းဆုံးပဲ။",
+    "**ဆုံးဖြတ်ချက်ကို ရေးချပါ။** \"ငါက ___ certificate ကို အရင် လုပ်မယ်၊ အကြောင်းက ___၊ target date က ___\" လို့ မှတ်စုထဲ ရေးပြီး commit လုပ်ပါ။ ရေးချထားတဲ့ ဆုံးဖြတ်ချက်က စိတ်ကူးထဲက ဆုံးဖြတ်ချက်ထက် လိုက်နာရ လွယ်တယ်။ နောက်မှ စိတ်ပြောင်းရင်လည်း အကြောင်းပြချက်နဲ့ ပြင်ရေးပါ — ဒါက အားနည်းတာ မဟုတ်ဘူး၊ data အသစ်နဲ့ ပြန်ဆုံးဖြတ်တာပဲ။ ဒါပေမယ့် **အပတ်တိုင်း စိတ်ပြောင်းနေရင်တော့ တစ်ခုမှ မပြီးဘူး** — ဆုံးဖြတ်ပြီးရင် အနည်းဆုံး mock test တစ်ခု ဖြေပြီးမှ ပြန်စဉ်းစားပါ။"
+   ],
+   "title": "Module 2 — Choosing by Goal and Job Market"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: Download the official exam objectives (blueprint) for your chosen exam",
+     "explain": "ရွေးထားတဲ့ စာမေးပွဲရဲ့ official objectives ကို download လုပ်ပြီး domain နဲ့ weight တွေ မှတ်စုထဲ ကူးရေးပါ။ Expected result: domain စာရင်းနဲ့ weight % ဇယား။ Common failure: course/blog က အကျဉ်းချုပ်ကို သုံးမိတာ — official ကို သုံးပါ၊ ရက်စွဲပါ မှတ်ထားပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "တရားဝင် blueprint",
+       "text": "official exam objectives"
+      },
+      {
+       "label": "အပိုင်းနဲ့ ရာခိုင်နှုန်း",
+       "text": "domains and weights"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Map each domain to the week(s) where you learned it",
+     "explain": "Domain တစ်ခုချင်းစီကို ဒီသင်ရိုးရဲ့ week နံပါတ်နဲ့ ချိတ်ပါ။ ချိတ်လို့မရတဲ့ domain ကို gap အဖြစ် မှတ်ပါ။ Expected result: domain → week mapping ဇယား၊ gap တွေ အမှတ်အသားနဲ့။ Common failure: အကုန်လုံး သိတယ်လို့ ထင်ပြီး gap မမှတ်တာ — ရိုးရိုးသားသား မှတ်ပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "domain ကို week နဲ့ ချိတ်ပါ",
+       "text": "map domain to week"
+      },
+      {
+       "label": "ကွက်လပ်တွေ မှတ်ပါ",
+       "text": "mark gaps"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Rate yourself 1-5 on each domain by actually doing one task without notes",
+     "explain": "Domain တစ်ခုချင်းစီက အလုပ် တစ်ခုကို မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပြီး 1-5 အမှတ်ပေးပါ။ Expected result: domain တိုင်းမှာ အမှတ်နဲ့ အကြောင်းပြချက်။ Common failure: \"ဖတ်ဖူးတယ်\" ဆိုပြီး အမှတ်မြင့် ပေးမိတာ — လုပ်နိုင်မှ အမှတ်ပေးပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "အမှတ် ပေးပါ",
+       "text": "rate 1-5"
+      },
+      {
+       "label": "မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပါ",
+       "text": "without notes"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Rank domains by weight × weakness to find where study time pays off most",
+     "explain": "Weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain ကို အပေါ်ဆုံးမှာ ထားပြီး အစဉ်စီပါ။ Expected result: ဦးစားပေး အစဉ်စာရင်း — ဒါက Module 5 study plan ရဲ့ အခြေခံပဲ။ Common failure: ကိုယ် ကျွမ်းပြီးသား အပိုင်းကို အရင် လေ့လာချင်တာ — အမှတ်မတက်ဘူး။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "ဦးစားပေး တွက်ပုံ",
+       "text": "weight × weakness"
+      },
+      {
+       "label": "အစဉ်စီပါ",
+       "text": "rank domains"
+      }
+     ]
+    }
+   ],
+   "id": "m3-reading-blueprint",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Blueprint က စာမေးပွဲရဲ့ မြေပုံ ဖြစ်ပြီး weight က အချိန်ခွဲဝေမှုကို ညွှန်းတယ်။ Mapping လုပ်ရင် gap တွေ ရှင်းရှင်း ပေါ်လာတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "အချိန် ကန့်သတ်ချက် ရှိရင် weight ကို လျစ်လျူရှုလို့ မရဘူး။ Course အစဉ်က အခြေခံ တည်ဆောက်တဲ့ case မှာ အသုံးဝင်တယ်။",
+      "အရင် လုပ်တာက အမှတ် အတက် နည်းတယ်။ ကျွမ်းပြီးသား domain က ပြန်နွှေးတဲ့ case မှာ အချိန် နည်းနည်း ပေးသင့်တယ်။",
+      "မှန်တယ် — ရိုးရိုးသားသား အမှတ်ပေးပြီး မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်မှ အဆင့် အမှန် ရတယ်။",
+      "Official blueprint က အမှန်တရား ဖြစ်တယ်။ Blog အစဉ်က အကြံဉာဏ် ရတဲ့ case မှာ ကြည့်နိုင်တယ်။"
+     ],
+     "options": [
+      "Course အစဉ်အတိုင်း အစကနေ အဆုံး လိုက်ပြီး weight ကို မကြည့်ဘဲ အချိန် ညီညီ ပေးမယ်",
+      "ကိုယ် ကျွမ်းပြီးသား domain ကို အရင် ပြီးအောင် လုပ်ပြီး ယုံကြည်မှု တည်ဆောက်မယ်",
+      "Domain တိုင်းကို weight၊ အဆင့်၊ သင်ခဲ့တဲ့ week နဲ့ ချိတ်ပြီး gap ဇယား ဆောက်မယ်",
+      "Blog တစ်ခုက ပေးတဲ့ အစဉ်ကို လိုက်ပြီး official blueprint ကို နောက်မှ ကြည့်မယ်"
+     ],
+     "question": "Blueprint ကို ပထမဆုံး ဖတ်ပြီး domain တွေ များနေလို့ ဘယ်က စရမှန်း မသိဘူး။ တစ်ပတ် ၇ နာရီပဲ ရှိတယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "အမှတ်ထိရောက်မှုက weight မြင့်ပြီး အားနည်းတဲ့ domain မှာ အများဆုံး ဖြစ်တယ်။ ကျွမ်းပြီးသားနေရာကို ထပ်လုပ်တာက အချိန် ဖြုန်းတာ ဖြစ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "မှန်တယ် — ဒါက score efficiency ရဲ့ အနှစ်သာရပဲ။",
+      "ဒီမှာ weight နိမ့်ပြီး ကျွမ်းပြီးသား ဖြစ်တယ်။ B ပြီးပြည့်စုံအောင် လုပ်တာက B က weight မြင့်တဲ့ case မှာ မှန်နိုင်တယ်။",
+      "ဒီမှာ weight နဲ့ အားနည်းချက် နှစ်ခုလုံး ကွာနေတယ်။ ညီညီ ခွဲတာက အဆင့် တူညီတဲ့ case မှာ မျှတတယ်။",
+      "Exam က blueprint အတိုင်း မေးတယ်။ အသစ်စတာက blueprint အပြင်က အကြောင်းအရာ case မှာ အချိန် ဖြုန်းတာ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Domain A ကို ဦးစားပေးမယ် — weight မြင့်ပြီး အားနည်းလို့ အမှတ် အတက်ဆုံး",
+      "Domain B ကို ပြီးပြည့်စုံအောင် လုပ်မယ် — ကျွမ်းပြီးသားမို့ အမှတ် သေချာ ရမယ်",
+      "Domain နှစ်ခုကို အချိန် ညီညီ ခွဲပြီး မျှတအောင် လုပ်မယ်",
+      "Domain အသစ် တစ်ခုကို စပြီး အကြောင်းအရာ ပိုများများ သိအောင် လုပ်မယ်"
+     ],
+     "question": "အချိန် နည်းနေတယ်။ Domain A က weight 25% ဖြစ်ပြီး ကိုယ် အားနည်းတယ်။ Domain B က weight 10% ဖြစ်ပြီး ကိုယ် ကျွမ်းပြီးသား ဖြစ်တယ်။ ဘယ်မှာ အချိန် ပိုပေးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က LFCS အတွက် သုံးလ ပြင်ဆင်တယ်၊ ကိုယ် စိတ်ဝင်စားတဲ့ networking အပိုင်းကိုပဲ အဓိက လေ့လာတယ်။ စာမေးပွဲမှာ storage management (LVM, partition) အပိုင်းက အမှတ် အများကြီး ပါလာပြီး သူက အဲဒါကို ကျော်ထားခဲ့လို့ ကျသွားတယ်။ Blueprint ကို အရင် ဖတ်ခဲ့ရင် storage က weight မြင့်တာ မြင်ပြီး အချိန် ခွဲပေးခဲ့မှာ။ **စိတ်ဝင်စားမှုနဲ့ မဟုတ်ဘဲ blueprint weight နဲ့ အချိန် ခွဲပါ** — စာမေးပွဲက ကိုယ် စိတ်ဝင်စားတာကို မေးတာ မဟုတ်ဘူး၊ blueprint ထဲကဟာကို မေးတာ။",
+   "theory": [
+    "**Blueprint (exam objectives) က စာမေးပွဲရဲ့ မြေပုံပဲ။** စာမေးပွဲ တိုင်းမှာ official objectives စာရင်း ရှိတယ် — ဘယ် domain (အပိုင်း) က ဘယ်လောက် ရာခိုင်နှုန်း ပါမလဲ ဆိုတာ ရေးထားတယ်။ ဥပမာ LFCS မှာ Essential Commands, Operation of Running Systems, User and Group Management, Networking, Service Configuration, Storage Management လို domain တွေ ရှိပြီး တစ်ခုချင်းစီမှာ weight ပါတယ်။ **Blueprint မဖတ်ဘဲ ပြင်ဆင်တာက မြေပုံမပါဘဲ ခရီးသွားတာပဲ** — မမေးမယ့် အပိုင်းကို အချိန်ကုန်ခံ လေ့လာမိနိုင်တယ်၊ မေးမယ့် အပိုင်းကို ကျော်သွားနိုင်တယ်။",
+    "**Blueprint ကို ဒီသင်ရိုးနဲ့ ချိတ်ကြည့်ပါ။** Domain တစ်ခုချင်းစီကို ဖတ်ပြီး \"ဒါကို ဘယ် week မှာ သင်ခဲ့လဲ\" လို့ မှတ်ပါ။ ဥပမာ LFCS ရဲ့ User and Group Management က Week 4 (permissions/users)၊ Networking က Week 6-8 လောက်၊ Service Configuration က systemd အပတ်တွေ။ **ချိတ်လို့မရတဲ့ domain ရှိရင် အဲဒါက gap ပဲ** — သင်ရိုးမှာ မပါခဲ့တဲ့ ဒါမှမဟုတ် မေ့သွားတဲ့ အပိုင်း။ ဒီ mapping ကို ဇယားတစ်ခု လုပ်ထားရင် ပြင်ဆင်မှု plan က အလိုအလျောက် ပေါ်လာတယ်။",
+    "**ကိုယ့်ကိုယ်ကို အမှတ်ပေးပါ — ရိုးရိုးသားသား။** Domain တစ်ခုချင်းစီကို 1-5 အဆင့် သတ်မှတ်ပါ — 1 = လုံးဝ မသိဘူး၊ 3 = အခြေခံ သိတယ် ဒါပေမယ့် လက်တွေ့ နှေးတယ်၊ 5 = မျက်စိမှိတ်ပြီး လုပ်နိုင်တယ်။ **အရေးကြီးတာ ရိုးသားမှုပဲ** — ကိုယ့်ကိုယ်ကို အမှတ်ပိုပေးရင် plan က မှားသွားပြီး စာမေးပွဲမှာ ကျမယ်။ စစ်ဆေးနည်း — domain ထဲက အလုပ် တစ်ခုကို ရွေးပြီး မှတ်စုမကြည့်ဘဲ လုပ်ကြည့်ပါ၊ လုပ်နိုင်မှ အမှတ် ပေးပါ။ \"ဖတ်ဖူးတယ်\" နဲ့ \"လုပ်နိုင်တယ်\" က မတူဘူး — performance-based စာမေးပွဲမှာ လုပ်နိုင်မှ အမှတ်ရတယ်။",
+    "**Weight ကို အချိန်ခွဲဝေမှုမှာ သုံးပါ။** Weight 25% ရှိတဲ့ domain က weight 10% domain ထက် အချိန် ပိုပေးသင့်တယ် — ဒါပေမယ့် ကိုယ့် အားနည်းချက်နဲ့ ပေါင်းစဉ်းစားရတယ်။ အမှတ်အများဆုံး ရနိုင်တဲ့ နေရာက **weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain** ပဲ — အဲဒီမှာ အချိန်ထည့်ရင် အမှတ် အတက်ဆုံး။ Weight နိမ့်ပြီး ကိုယ် ကျွမ်းပြီးသား domain ကို ထပ်လေ့လာတာက အချိန် ဖြုန်းတာ။ ဒါကို **အမှတ်ထိရောက်မှု (score efficiency)** လို့ ခေါ်တယ် — အချိန် ကန့်သတ်ချက် ရှိတဲ့အခါ ဒီလိုပဲ စဉ်းစားရတယ်။",
+    "**Blueprint က ပြောင်းတတ်တယ်။** စာမေးပွဲ version အသစ် ထွက်ရင် domain နဲ့ weight တွေ ပြောင်းနိုင်တယ်။ ပြင်ဆင်မှု စတဲ့အခါ official page က လက်ရှိ blueprint ကို download လုပ်ပြီး ရက်စွဲ မှတ်ထားပါ။ Blog/course အဟောင်းတွေက blueprint အဟောင်းကို အခြေခံထားနိုင်တယ် — official က အမှန်ပဲ။"
+   ],
+   "title": "Module 3 — Reading the Blueprint: Domains and Weights"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: Choose a mock test source (killer.sh / KodeKloud / Tutorials Dojo / free labs)",
+     "explain": "ကိုယ့် စာမေးပွဲအတွက် mock test source တစ်ခု ရွေးပါ — တရားဝင် practice material ပဲ သုံးပါ၊ exam dump လုံးဝ မသုံးပါနဲ့။ Expected result: ရွေးထားတဲ့ source နဲ့ ဈေး (အခမဲ့လား/ပိုက်ဆံကုန်လား) မှတ်စုထဲမှာ။ Common failure: mock ကို ရွေးရင်း အချိန်ကုန်နေတာ — တစ်ခုရွေးပြီး စဖြေပါ၊ ပြီးပြည့်စုံတဲ့ mock ဆိုတာ မရှိဘူး။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "လေ့ကျင့်ခန်း အရင်းအမြစ်",
+       "text": "mock test source"
+      },
+      {
+       "label": "မေးခွန်းခိုး မသုံးရ",
+       "text": "no exam dumps"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Take the mock under real exam conditions (timer, no notes, one sitting)",
+     "explain": "Timer ၂ နာရီ (ဒါမှမဟုတ် စာမေးပွဲ အချိန်အတိုင်း) ထားပြီး မှတ်စုမကြည့်ဘဲ တစ်ထိုင်တည်း ဖြေပါ။ Official docs ကြည့်ခွင့် ရှိရင် အဲဒါပဲ သုံးပါ။ Expected result: အမှတ်နဲ့ domain အလိုက် ရလဒ်။ Common failure: အချိန်ကျော်ပြီး ဆက်ဖြေတာ — timer ကုန်ရင် ရပ်ပါ၊ အဲဒါက တကယ့် အခြေအနေပဲ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "တကယ့် စာမေးပွဲ အခြေအနေ",
+       "text": "real exam conditions"
+      },
+      {
+       "label": "အချိန်ထား၊ မှတ်စုမကြည့်ရ",
+       "text": "timer, no notes"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Build an error log — each mistake, correct method, and why it happened",
+     "explain": "မှားတဲ့ အလုပ်တိုင်းကို error log ထဲ ရေးပါ — ဘာမှားလဲ၊ မှန်တဲ့ နည်းလမ်း၊ အကြောင်းရင်း (မသိ/နှေး/typo/နားမလည်)။ Expected result: linux-notes ထဲမှာ error log file။ Common failure: အမှတ်ပဲ မှတ်ပြီး အမှားတွေ မခွဲခြမ်းတာ — log က နောက် လေ့လာမှုရဲ့ လမ်းညွှန်ပဲ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "အမှား မှတ်တမ်း",
+       "text": "error log"
+      },
+      {
+       "label": "ရေးရမယ့် အချက် သုံးခု",
+       "text": "mistake + correct method + why"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Update your domain ratings (1-5) using mock results, not feelings",
+     "explain": "Mock ရလဒ်အပေါ် အခြေခံပြီး Module 3 က domain အမှတ်တွေကို ပြင်ပါ။ Expected result: အချက်အလက်အပေါ် အခြေခံတဲ့ အမှတ်အသစ်တွေ။ Common failure: mock အမှတ် နည်းလို့ စိတ်ဓာတ်ကျတာ — ပထမ mock က gap ရှာဖို့ပဲ၊ အမှတ်ကောင်းဖို့ မဟုတ်ဘူး။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "အမှတ် ပြင်ပါ",
+       "text": "update domain ratings"
+      },
+      {
+       "label": "အချက်အလက် အခြေခံ",
+       "text": "mock results"
+      }
+     ]
+    }
+   ],
+   "id": "m4-finding-gaps-mock",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Mock ရဲ့ ရည်ရွယ်ချက်က gap ရှာဖို့ ဖြစ်တယ်။ စုစုပေါင်း အမှတ်ပဲ ကြည့်ရင် ဘယ်နေရာ ပြင်ရမလဲ မသိရဘူး။",
+     "id": "m4q1",
+     "optionExplains": [
+      "58% က passing အောက် ရှိနေသေးတယ်။ Book လုပ်တာက passing ထက် 10% ပိုရနေတဲ့ case မှာ မှန်တယ်။",
+      "မှန်တယ် — အမှား အမျိုးအစား ခွဲတတ်မှ ကုသနည်း မှန်တယ်။",
+      "Gap အသစ်ကို မပြဘူး။ Mock အတူတူ ထပ်ဖြေတာက အဖြေ မှတ်မိသွားတဲ့ case မှာ အမှတ် အတု တက်လာမယ်။",
+      "အချိန် နည်းရင် အားနည်းချက်ကို တိုက်ရိုက် ပြင်တာ ပိုထိရောက်တယ်။ အကုန် ပြန်ဖတ်တာက အခြေခံ လုံးဝ မရှိတဲ့ case မှာ လိုနိုင်တယ်။"
+     ],
+     "options": [
+      "58% က passing နဲ့ နီးလို့ exam ကို book လုပ်ပြီး ကျန်တာကို စာမေးပွဲမှာ ကြိုးစားမယ်",
+      "Domain အလိုက် ဆုံးရှုံးမှုနဲ့ အမှား အမျိုးအစားကို ခွဲပြီး error log ဆောက်မယ်",
+      "Mock အတူတူကို ထပ်ဖြေပြီး အမှတ် တက်လာမလား ကြည့်ကာ မှတ်မိသွားအောင် လုပ်မယ်",
+      "အကြောင်းအရာ အားလုံးကို အစကနေ ပြန်ဖတ်ပြီး အားနည်းချက် သီးသန့် မရှာဘဲ ထားမယ်"
+     ],
+     "question": "Mock test မှာ စုစုပေါင်း 58% ရတယ်။ နောက် လေ့လာမှုကို ဘယ်လို ဆုံးဖြတ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Exam dump က စည်းကမ်း ချိုးဖောက်မှု ဖြစ်ပြီး certificate ပယ်ဖျက်ခံရနိုင်တယ်။ Interview မှာလည်း အသုံးမဝင်ဘူး။",
+     "id": "m4q2",
+     "optionExplains": [
+      "မှန်တယ် — killer.sh simulator လို တရားဝင် practice က တကယ့် အဆင်သင့်မှုကို ပြတယ်။",
+      "ပုံစံ ပြောင်းရုံနဲ့ စည်းကမ်း မလွတ်ဘူး။ အဖြေပဲ ကြည့်တာလည်း dump သုံးတဲ့ case ပဲ ဖြစ်တယ်။",
+      "Dump အတွက်တော့ အပြစ်ကို ပိုပျံ့စေတယ်။ မျှဝေဝယ်တာက ကုန်ကျစရိတ် လျှော့တဲ့ case မှာ ပုံမှန် ဖြစ်နိုင်တယ်။",
+      "မထိတာ အကောင်းဆုံးပဲ။ Exam ပြီးမှ ကြည့်တာလည်း မေးခွန်း ခိုးထားတဲ့ ပစ္စည်းကို ကိုင်ထားတဲ့ case ဖြစ်တယ်။"
+     ],
+     "options": [
+      "မသုံးဘူး — cert ပယ်ဖျက်ခံရနိုင်လို့ practice lab နဲ့ ပြင်ဆင်မယ်",
+      "အဖြေတွေပဲ ကြည့်ပြီး မေးခွန်းတွေကို မဖတ်ဘဲ သုံးမယ်",
+      "သူငယ်ချင်းတွေနဲ့ မျှဝေဝယ်ပြီး ကုန်ကျစရိတ် လျှော့မယ်",
+      "Exam ပြီးမှ ကြည့်မယ် — အဲဒါဆို စည်းကမ်း မချိုးဖောက်တော့ဘူး"
+     ],
+     "question": "လူတစ်ယောက်က exam မေးခွန်း အတိအကျ ပါတယ်ဆိုတဲ့ dump ကို ဈေးပေါပေါနဲ့ ရောင်းနေတယ်။ Mock အမှတ်က နည်းနေလို့ စိတ်ဝင်စားမိတယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "ခက်တဲ့ တစ်ပုဒ်မှာ အချိန်ကုန်ပြီး လွယ်တဲ့ ပုဒ်တွေ မဖြေလိုက်ရတာက အမှတ် အများဆုံး ဆုံးရှုံးတဲ့ နည်းပဲ။ Skip and flag က ဒါကို ကာကွယ်တယ်။",
+     "id": "m4q3",
+     "optionExplains": [
+      "၁၂ မိနစ်မှာ လမ်းမပေါ်သေးရင် ကျော်သင့်တယ်။ ဆက်လုပ်တာက အဖြေ နီးနေကြောင်း သေချာတဲ့ case မှာ မှန်နိုင်တယ်။",
+      "မှန်တယ် — ပထမ round မှာ ရတာအကုန် ဖြေပြီး ဒုတိယ round မှာ ပြန်လာရမယ်။",
+      "Mock မှာ ကြည့်ရင် တကယ့် အခြေအနေကို မတိုင်းနိုင်ဘူး။ Notes ကြည့်တာက လေ့လာတဲ့ case မှာ လုပ်ရတယ်။",
+      "Exam မှာ အချိန် ထပ်မရဘူး။ Timer ပြန်စတာက practice ကို လိမ်တဲ့ case ဖြစ်တယ်။"
+     ],
+     "options": [
+      "ပြီးတဲ့အထိ ဆက်လုပ်မယ် — တစ်ပုဒ် ပြီးသွားရင် ယုံကြည်မှု တက်လာမယ်",
+      "Flag လုပ်ပြီး ကျော်ကာ ရတာတွေ လုပ်ပြီး အချိန်ကျန်မှ ပြန်လာမယ်",
+      "Mock ကို ရပ်ပြီး notes ဖွင့်ကြည့်ကာ အဖြေကို လေ့လာပြီးမှ ဆက်ဖြေမယ်",
+      "Timer ကို ပြန်စပြီး အစကနေ ပြန်ဖြေကာ အချိန် ပိုယူမယ်"
+     ],
+     "question": "Mock မှာ အလုပ်တစ်ခုမှာ ၁၂ မိနစ် ကုန်နေပြီး ဘယ်ကစရမှန်း မသိသေးဘူး။ ကျန် အလုပ်တွေ မထိရသေးဘူး။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က \"ငါ အကုန် သိတယ်\" လို့ ထင်ပြီး mock မဖြေဘဲ တကယ့် စာမေးပွဲ ဖြေလိုက်တယ်။ အလုပ်တွေက သိတဲ့ အလုပ်တွေပဲ ဖြစ်ပေမယ့် အချိန် စီမံမှု မှားပြီး နောက်ဆုံး အလုပ် သုံးခုကို မထိလိုက်ရဘူး၊ ကျသွားတယ်။ နောက်တစ်ခါ mock သုံးခု ဖြေပြီး အချိန်စီမံမှု လေ့ကျင့်ပြီးမှ ဖြေတော့ အောင်သွားတယ်။ **အသိပညာက လိုအပ်ချက် တစ်ဝက်ပဲ၊ အချိန်အတွင်း လုပ်နိုင်မှုက နောက်တစ်ဝက်။** Mock test က နှစ်ခုလုံးကို တိုင်းပေးတယ်။",
+   "theory": [
+    "**Mock test က အမှန်တရားကို ပြောပြတယ်။** ကိုယ့်ကိုယ်ကို အမှတ်ပေးတာက ခန့်မှန်းချက်ပဲ — mock test (စာမေးပွဲ အတုအယောင်) ဖြေကြည့်မှ တကယ့် အခြေအနေ သိရတယ်။ အထူးသဖြင့် performance-based စာမေးပွဲ (LFCS/CKA) မှာ — သိတာနဲ့ အချိန်အတွင်း လုပ်နိုင်တာက မတူဘူး။ Command တွေ သိပေမယ့် ရိုက်တာ နှေးရင်၊ typo များရင်၊ documentation ရှာတာ မကျွမ်းရင် အချိန်ကုန်ပြီး ကျမယ်။ **Mock test က အသိပညာတင် မဟုတ်ဘူး၊ အမြန်နှုန်းနဲ့ စိတ်ဖိစီးမှုအောက်က စွမ်းဆောင်ရည်ကိုပါ တိုင်းတယ်။**",
+    "**Mock test ရွေးပုံ** — LFCS/CKA ဆိုရင် exam ဝယ်ရင် ပါလာတဲ့ **killer.sh simulator** က အကောင်းဆုံးပဲ (တကယ့် စာမေးပွဲထက် ခက်အောင် လုပ်ထားတတ်တယ်)။ မဝယ်ရသေးရင် KodeKloud, killer.sh သီးသန့် ဝယ်တာ, ဒါမှမဟုတ် အခမဲ့ practice lab တွေ ရှိတယ်။ AWS ဆိုရင် Tutorials Dojo လို practice exam တွေက နာမည်ကြီးတယ်။ **သတိ** — မေးခွန်း အတိအကျ ခိုးထားတဲ့ \"exam dump\" တွေကို မသုံးပါနဲ့ — စည်းကမ်း ချိုးဖောက်တာ ဖြစ်ပြီး certificate ပယ်ဖျက်ခံရနိုင်တယ်၊ ပြီးတော့ အလွတ်ကျက်ထားတဲ့ အဖြေက အင်တာဗျူးမှာ အသုံးမဝင်ဘူး။ တရားဝင် practice material ပဲ သုံးပါ။",
+    "**Mock ဖြေပုံ စည်းကမ်း** — (၁) **အချိန် အတိအကျ** ထားပါ (LFCS/CKA ဆိုရင် ၂ နာရီ timer)၊ (၂) မှတ်စု/Google မကြည့်ပါနဲ့ (စာမေးပွဲမှာ documentation တချို့ ခွင့်ပြုထားရင် အဲဒါပဲ သုံးပါ — LFCS/CKA မှာ official docs ကြည့်ခွင့် ရှိတယ်၊ ဒါကို လေ့ကျင့်ထားပါ)၊ (၃) တစ်ထိုင်တည်း ဖြေပါ၊ အနှောင့်အယှက် မရှိအောင် လုပ်ပါ၊ (၄) မသိတဲ့ မေးခွန်းမှာ အချိန် အကြာကြီး မကုန်ပါနဲ့ — ကျော်ပြီး နောက်မှ ပြန်လာပါ (စာမေးပွဲ နည်းဗျူဟာ)။ ပထမဆုံး mock က အမှတ် နည်းတာ ပုံမှန်ပဲ — ရည်ရွယ်ချက်က အမှတ်ကောင်းဖို့ မဟုတ်ဘူး၊ **gap ရှာဖို့** ပဲ။",
+    "**ရလဒ်ကို domain အလိုက် ခွဲခြမ်းပါ။** စုစုပေါင်း အမှတ်ပဲ မကြည့်ပါနဲ့ — ဘယ် domain မှာ အမှတ် ဆုံးရှုံးခဲ့လဲ၊ အကြောင်းက ဘာလဲ (မသိတာ? နှေးတာ? typo? မေးခွန်း နားမလည်တာ?) ဆိုတာ မှတ်ပါ။ **Error log** တစ်ခု ဆောက်ပါ — မှားတဲ့ အလုပ်၊ မှန်တဲ့ နည်းလမ်း၊ ဘာလို့ မှားလဲ။ ဒီ log က နောက် လေ့လာမှုရဲ့ လမ်းညွှန်ပဲ။ အမှား အမျိုးအစား ခွဲတတ်ရင် ပြင်ပုံက ရှင်းတယ် — မသိတာဆိုရင် သင်ယူရမယ်၊ နှေးတာဆိုရင် လေ့ကျင့်ရမယ်၊ typo ဆိုရင် tab completion နဲ့ စစ်ဆေးတဲ့ အလေ့အကျင့် လိုတယ်။",
+    "**Mock အမှတ်ကို ဘယ်လို အဓိပ္ပာယ် ဖော်မလဲ။** Passing score က စာမေးပွဲအလိုက် ကွဲတယ် (LFCS က 67% ဝန်းကျင်၊ CKA က 66% ဝန်းကျင် — official မှာ စစ်ပါ)။ Mock မှာ passing ထက် **10% လောက် ပိုရမှ** တကယ့် စာမေးပွဲ ဖြေဖို့ အဆင်သင့် ဖြစ်တယ်လို့ ယူဆပါ — တကယ့် စာမေးပွဲမှာ စိတ်ဖိစီးမှု ပိုများပြီး ပတ်ဝန်းကျင် အသစ် ဖြစ်နေမယ်။ Killer.sh simulator က တကယ့် စာမေးပွဲထက် ခက်တယ်လို့ နာမည်ကြီးတယ် — အဲဒီမှာ 60% ရရင် တကယ့်မှာ အောင်နိုင်ခြေ ရှိတယ်လို့ ပြောကြတယ်။ **Mock တစ်ခု အမှတ်ကောင်းရုံနဲ့ မလုံလောက်ဘူး** — နှစ်ခု သုံးခု ဆက်တိုက် ကောင်းမှ တည်ငြိမ်တာ။"
+   ],
+   "title": "Module 4 — Finding Gaps with a Mock Test"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: Write your week-by-week study plan (domains in priority order, mock dates, buffer week)",
+     "explain": "အပတ်အလိုက် plan ရေးပါ — domain တွေ ဦးစားပေး အစဉ်အတိုင်း၊ mock test ရက်တွေ၊ buffer အပတ် ပါရမယ်။ Expected result: linux-notes ထဲမှာ plan file၊ အပတ်တိုင်း ဘာလုပ်ရမလဲ ရှင်းတယ်။ Common failure: buffer မထည့်တာ — အလုပ်ရှုပ်တဲ့ အပတ် ရောက်လာရင် plan တစ်ခုလုံး ပျက်သွားမယ်။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "အပတ်အလိုက် အစီအစဉ်",
+       "text": "week-by-week plan"
+      },
+      {
+       "label": "mock ရက်နဲ့ အရန်အပတ်",
+       "text": "mock dates + buffer"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Schedule your weekly 7 hours into specific days and times",
+     "explain": "တစ်ပတ် ၇ နာရီကို ဘယ်ရက် ဘယ်အချိန် လုပ်မလဲ အတိအကျ သတ်မှတ်ပြီး calendar မှာ ထည့်ပါ။ Expected result: calendar မှာ study block တွေ ရှိရမယ်။ Common failure: \"အားတဲ့အခါ လုပ်မယ်\" ဆိုတာ — အားတဲ့အခါ ဆိုတာ ဘယ်တော့မှ မရောက်ဘူး၊ အချိန် သတ်မှတ်ထားမှ ဖြစ်တယ်။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "တစ်ပတ် အချိန်",
+       "text": "7 hours per week"
+      },
+      {
+       "label": "ရက်နဲ့ အချိန် အတိအကျ",
+       "text": "specific days and times"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Check exam-day requirements (ID, quiet room, stable internet) and note them",
+     "explain": "စာမေးပွဲနေ့ လိုအပ်ချက်တွေ စစ်ပါ — government ID နာမည် ကိုက်လား၊ တိတ်ဆိတ်တဲ့ အခန်း ရှိလား၊ internet တည်ငြိမ်လား၊ webcam/microphone အလုပ်လုပ်လား။ Expected result: စစ်ဆေးပြီး မှတ်စုထဲမှာ ရှိရမယ်။ Common failure: စာမေးပွဲနေ့မှ ID ပြဿနာ တွေ့တာ — ကြိုစစ်ပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "လိုအပ်ချက် သုံးခု",
+       "text": "ID / quiet room / internet"
+      },
+      {
+       "label": "မှတ်ထားပါ",
+       "text": "note them"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: Commit the full plan (decision, blueprint map, mock results, schedule) to linux-notes",
+     "explain": "ဒီအပတ် အလုပ်အကုန်လုံး — ဆုံးဖြတ်ချက်၊ blueprint mapping၊ mock ရလဒ်၊ error log၊ study plan — ကို linux-notes repo မှာ commit + push လုပ်ပါ။ Expected result: repo ထဲမှာ cert-plan folder/file ရှိရမယ်။ Common failure: မှတ်စုတွေ နေရာအနှံ့ ပြန့်ကျဲနေတာ — တစ်နေရာတည်း စုထားပါ။",
+     "parts": [
+      {
+       "label": "လုပ်ရမယ့် အလုပ်",
+       "text": "Task"
+      },
+      {
+       "label": "အစီအစဉ် အပြည့်အစုံ",
+       "text": "full plan"
+      },
+      {
+       "label": "Git ထဲ သိမ်းပါ",
+       "text": "commit to linux-notes"
+      }
+     ]
+    }
+   ],
+   "id": "m5-lab-study-plan",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "တကယ့် စာမေးပွဲမှာ စိတ်ဖိစီးမှု ပိုများပြီး ပတ်ဝန်းကျင် အသစ် ဖြစ်တယ်။ Passing ထက် 10% ပိုရမှ အဆင်သင့် ဖြစ်တယ်လို့ ယူဆသင့်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "အမှတ် အတက်အကျ ကြီးနေတာက မတည်ငြိမ်သေးကြောင်း ပြတယ်။ တစ်ကြိမ် ကျော်တာက ကံကောင်းတဲ့ case ဖြစ်နိုင်တယ်။",
+      "Book လုပ်ချိန်ကတော့ အဆင်သင့်မှုပေါ် မူတည်တယ်။ Sale က ဝယ်ချိန် ဆုံးဖြတ်တဲ့ case မှာ အရေးပါတယ်။",
+      "ဒီမှာ gap တွေ ကျန်နေသေးတယ်။ Mock ရပ်တာက အဆင်သင့် ဖြစ်ပြီးသား case မှာ လုပ်နိုင်တယ်။",
+      "မှန်တယ် — တည်ငြိမ်တဲ့ အမှတ်က တစ်ကြိမ်တည်း အမှတ်ထက် ယုံကြည်ရတယ်။"
+     ],
+     "options": [
+      "လုပ်သင့်ပြီ — တစ်ကြိမ် 70% ရတာက passing ကျော်ကြောင်း သက်သေပဲ",
+      "Sale ရှိရင် book လုပ်မယ် — အမှတ်က ဒုတိယ အရေးကြီးတယ်",
+      "Mock ကို ရပ်ပြီး exam မှာပဲ တကယ့် အမှတ်ကို တိုင်းမယ်",
+      "မလုပ်သေးဘူး — passing ထက် 10% ပိုရမှ book လုပ်မယ်"
+     ],
+     "question": "Passing က 67% ဝန်းကျင် ဖြစ်တယ်။ Mock တစ်ကြိမ်မှာ 70% ရပြီး နောက်တစ်ကြိမ်မှာ 62% ရတယ်။ Exam book လုပ်သင့်ပြီလား?"
+    },
+    {
+     "answer": 2,
+     "explain": "Buffer က plan ကို တကယ့် ဘဝနဲ့ ကိုက်အောင် လုပ်ပေးတယ်။ ရည်မှန်းချက်က plan ကို အတိအကျ လိုက်နာဖို့ မဟုတ်ဘဲ စာမေးပွဲနေ့မှာ အဆင်သင့် ဖြစ်ဖို့ ဖြစ်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ပုံမှန် ဖြစ်လာရင် ပင်ပန်းပြီး လက်လျှော့သွားမယ်။ ၁၄ နာရီ ပြန်ဖြည့်တာက တစ်ပတ်တည်း လွဲတဲ့ case မှာ ဖြစ်နိုင်တယ်။",
+      "Performance exam အတွက် အချိန်လေ့ကျင့်မှု မဖြစ်မနေ လိုတယ်။ Timed practice ဖယ်တာက အသိပညာ တည်ဆောက်တဲ့ အစောပိုင်း case မှာ ဖြစ်နိုင်တယ်။",
+      "မှန်တယ် — plan ကို ပြင်တာက အားနည်းတာ မဟုတ်ဘဲ data အသစ်နဲ့ ပြန်ဆုံးဖြတ်တာ ဖြစ်တယ်။",
+      "မဟုတ်ရင် စိတ်ဖိစီးမှုပဲ တိုးမယ်။ Target နီးတာက mock အောင်ပြီးသား case မှာ ဖိအား ကောင်းနိုင်တယ်။"
+     ],
+     "options": [
+      "အပတ်တိုင်းကို အပြည့် ဖြည့်ပြီး လွဲသွားရင် နောက်အပတ်မှာ ၁၄ နာရီ လုပ်ပြီး ပြန်ဖြည့်မယ်",
+      "Timed practice ကို ဖယ်ပြီး စာဖတ်တာပဲ လုပ်ကာ အချိန် သက်သာအောင် လုပ်မယ်",
+      "Buffer ထည့်ပြီး အပတ်တိုင်း ပြန်ကြည့်ကာ plan ကို အခြေအနေအတိုင်း ပြင်မယ်",
+      "Target date ကို အရမ်းနီးအောင် ထားပြီး ဖိအားနဲ့ အမြန် ပြီးအောင် လုပ်မယ်"
+     ],
+     "question": "Study plan က ၈ ပတ် ဖြစ်ပြီး တစ်ပတ် ၇ နာရီ လုပ်မယ်။ အလုပ်ရှုပ်တဲ့ အပတ်နဲ့ နေမကောင်းတဲ့ အပတ် ရောက်လာနိုင်တယ်။ Plan မှာ ဘာထည့်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က \"နေ့တိုင်း ၅ နာရီ လေ့လာမယ်\" ဆိုပြီး plan ချတယ်၊ အလုပ်က တစ်ပတ် ၇ နာရီပဲ ရတဲ့သူ။ ပထမအပတ်မှာတင် plan ပျက်ပြီး စိတ်ဓာတ်ကျပြီး လုံးဝ ရပ်သွားတယ်။ နောက်တစ်ယောက်က တစ်ပတ် ၇ နာရီ အတိအကျ plan ချပြီး buffer ပါ ထည့်ထားတယ် — နှေးပေမယ့် ပုံမှန် တိုးတက်ပြီး ၈ ပတ်အကြာမှာ mock အောင်သွားတယ်။ **လက်တွေ့ကျတဲ့ plan က စိတ်ကူးယဉ် plan ထက် အမြဲ နိုင်တယ်။** ကိုယ့် တကယ့် အချိန်ကို အခြေခံပါ။",
+   "theory": [
+    "**Lab ရည်မှန်းချက်** — ဒီအပတ်မှာ စုဆောင်းခဲ့တဲ့ အချက်တွေ (ရွေးထားတဲ့ certificate၊ blueprint mapping၊ domain အမှတ်၊ mock ရလဒ်) ကို သုံးပြီး **လက်တွေ့ကျတဲ့ study plan** တစ်ခု ဆောက်မယ်။ Plan က စာရွက်ပေါ်မှာ လှဖို့ မဟုတ်ဘူး — အပတ်တိုင်း ဘာလုပ်ရမလဲ ရှင်းရှင်း ပြောနိုင်ဖို့ပဲ။ William ရဲ့ အချိန်က တစ်ပတ် ၇ နာရီ ဝန်းကျင် — ဒီ ကန့်သတ်ချက်အတွင်းမှာ အမှတ် အတက်ဆုံး ဖြစ်အောင် စီစဉ်ရမယ်။",
+    "**Plan ဆောက်ပုံ အဆင့်ဆင့်** — (၁) **Target date သတ်မှတ်ပါ** — mock အမှတ်အပေါ် မူတည်ပြီး ၆-၁၀ ပတ် ဝန်းကျင် ထားပါ (အရမ်းနီးရင် ဖိစီးမှု များမယ်၊ အရမ်းဝေးရင် အာရုံပျံ့မယ်)။ (၂) **Domain တွေကို ဦးစားပေး အစဉ်အတိုင်း** အပတ်တွေထဲ ထည့်ပါ — weight မြင့် + အားနည်းတာ အရင်။ (၃) **အပတ်တိုင်းမှာ timed practice ထည့်ပါ** — အသိပညာ လေ့လာတာချည်း မဟုတ်ဘူး၊ အချိန်ထားပြီး လက်တွေ့ လုပ်တာ ပါရမယ်။ (၄) **Mock test ရက်တွေ သတ်မှတ်ပါ** — အနည်းဆုံး သုံးကြိမ် (အစ၊ အလယ်၊ စာမေးပွဲ မတိုင်ခင် တစ်ပတ်)။ (၅) **Buffer အပတ် ထားပါ** — အလုပ်ရှုပ်တဲ့ အပတ်၊ နေမကောင်းတဲ့ ရက် ရှိလာမှာပဲ၊ plan က အဲဒါကို ခံနိုင်ရမယ်။",
+    "**တစ်ပတ် ၇ နာရီကို ဘယ်လို ခွဲမလဲ။** ဥပမာ ပုံစံ — အားနည်းတဲ့ domain လေ့လာတာ ၃ နာရီ (ဖတ် + lab လက်တွေ့)၊ timed practice အလုပ် ၂ နာရီ (အချိန်ထားပြီး အလုပ်တွေ လုပ်တာ)၊ error log ပြန်ကြည့်ပြီး မှားခဲ့တာတွေ ပြန်လုပ်တာ ၁ နာရီ၊ အရင် domain တွေ ပြန်နွှေးတာ ၁ နာရီ (မေ့သွားတာ ကာကွယ်ဖို့ — spaced repetition)။ **နေ့တိုင်း နည်းနည်း လုပ်တာက ပိတ်ရက်မှာ အများကြီး လုပ်တာထက် ကောင်းတယ်** — တစ်ရက် ၁ နာရီ ပုံမှန် လုပ်တာက မှတ်ဉာဏ်အတွက် ပိုကောင်းတယ်။ ကိုယ့် အလုပ်အချိန်နဲ့ ကိုက်အောင် ပြင်ပါ၊ ဒါပေမယ့် ပုံမှန်ဖြစ်မှုကို မဖျက်ပါနဲ့။",
+    "**Exam booking စည်းကမ်း** — mock မှာ passing ထက် 10% ပိုရမှ exam ဝယ်/book လုပ်ပါ။ LFCS/CKA ဆိုရင် ဝယ်ပြီး ၁၂ လ အတွင်း ဖြေလို့ရလို့ sale အချိန်မှာ ဝယ်ထားပြီး ပြင်ဆင်ပြီးမှ book လုပ်တာလည်း ရတယ် — ဒါပေမယ့် mock မဖြေရသေးဘဲ ဝယ်တာက ပိုက်ဆံ အန္တရာယ် ရှိတယ်။ **ID လိုအပ်ချက်** — online proctored စာမေးပွဲမှာ government ID (passport/မှတ်ပုံတင်) ပြရတယ်၊ နာမည်က account နာမည်နဲ့ ကိုက်ရမယ်၊ တိတ်ဆိတ်တဲ့ အခန်း၊ တည်ငြိမ်တဲ့ internet လိုတယ်။ ဒါတွေကို စာမေးပွဲနေ့မှ မစစ်ပါနဲ့ — plan ထဲမှာ ကြိုစစ်ဖို့ ထည့်ထားပါ။ Internet မတည်ငြိမ်ရင် စာမေးပွဲနေ့ ရွေးတဲ့အခါ သတိထားပါ။",
+    "**Plan ကို အသက်ရှင်အောင် ထားပါ။** အပတ်တိုင်း အဆုံးမှာ ၁၀ မိနစ် ပြန်ကြည့်ပါ — plan အတိုင်း လုပ်ဖြစ်လား၊ ဘယ် domain က ထင်တာထက် ခက်နေလဲ၊ နောက်အပတ် ဘာပြင်မလဲ။ Plan ကနေ လွဲသွားရင် ကိုယ့်ကိုယ်ကို အပြစ်မတင်ပါနဲ့ — plan ကို ပြင်ပါ။ **ရည်မှန်းချက်က plan ကို အတိအကျ လိုက်နာဖို့ မဟုတ်ဘူး၊ စာမေးပွဲနေ့မှာ အဆင်သင့် ဖြစ်ဖို့ပဲ။** ဒီ plan ကို linux-notes မှာ commit လုပ်ထားရင် တိုးတက်မှုကို မြင်ရပြီး စိတ်ဓာတ် တက်တယ်။ Week 42 ကနေ timed lab practice တွေ စမယ် — ဒီ plan က အဲဒီအပတ်တွေရဲ့ လမ်းညွှန်ပဲ။"
+   ],
+   "title": "Module 5 — Guided Lab: Build Your Study Plan"
   }
- ]
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-41-study.pdf",
+   "title": "Week 41 Study PDF — Choose a Certification + Find Gaps (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 41 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "Performance-based (လက်တွေ့)",
+   "hint": "Machine ပေါ်မှာ လုပ်ပြရတယ်",
+   "id": "tp1",
+   "prompt": "LFCS စာမေးပွဲ ပုံစံက ဘာလဲ (လက်တွေ့/multiple choice)?"
+  },
+  {
+   "expected": "Retake တစ်ကြိမ် + killer.sh simulator ၂ ကြိမ်",
+   "hint": "Retake + simulator",
+   "id": "tp2",
+   "prompt": "LFCS/CKA မှာ ပါတဲ့ အခမဲ့ အခွင့်အရေး နှစ်ခုက ဘာလဲ?"
+  },
+  {
+   "expected": "မပါဘူး — ကျရင် ထပ်ဝယ်ရတယ်",
+   "hint": "AWS က တစ်ကြိမ်စာပဲ",
+   "id": "tp3",
+   "prompt": "AWS SAA က retake ပါလား?"
+  },
+  {
+   "expected": "အမှတ် အတက်ဆုံး နေရာမို့",
+   "hint": "Score efficiency",
+   "id": "tp4",
+   "prompt": "Blueprint weight မြင့်ပြီး ကိုယ် အားနည်းတဲ့ domain ကို ဘာလို့ အရင် လေ့လာရတာလဲ?"
+  },
+  {
+   "expected": "Gap ရှာဖို့",
+   "hint": "အမှတ်ကောင်းဖို့ မဟုတ်ဘူး",
+   "id": "tp5",
+   "prompt": "Mock test ရဲ့ အဓိက ရည်ရွယ်ချက်က ဘာလဲ?"
+  },
+  {
+   "expected": "Passing ထက် 10% လောက် ပို",
+   "hint": "Passing + 10%",
+   "id": "tp6",
+   "prompt": "Exam book လုပ်ဖို့ mock အမှတ် ဘယ်လောက် ရသင့်လဲ?"
+  },
+  {
+   "expected": "မှားတာ + မှန်တဲ့ နည်းလမ်း + ဘာလို့ မှားလဲ",
+   "hint": "Mistake / correct / why",
+   "id": "tp7",
+   "prompt": "Error log မှာ ရေးရမယ့် အချက် သုံးခုက ဘာလဲ?"
+  }
+ ],
+ "title": "Choose a Certification + Find Gaps",
+ "week": 41
 }

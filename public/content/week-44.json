@@ -1,596 +1,669 @@
 {
-  "week": 44,
-  "title": "Exam Week",
-  "intro": "ဒီအပတ်က **လက်မှတ်ယူတဲ့ အပတ်** ပဲ။ အသစ်သင်တာ မရှိဘူး — final mock တစ်ခု ဖြေမယ်၊ exam day အတွက် ပြင်ဆင်မယ်၊ exam ဖြေမယ်၊ ရလဒ်အပေါ် မူတည်ပြီး နောက်အဆင့် စီစဉ်မယ်။ အရေးကြီးဆုံး သတိပေးချက် — exam fee က ပိုက်ဆံကုန်တယ်။ ဖြေဖို့ register မလုပ်ခင် exam ရဲ့ တရားဝင် စာမျက်နှာမှာ စျေးနှုန်း၊ သက်တမ်း၊ retake policy (မအောင်ရင် ပြန်ဖြေလို့ရလား၊ အခမဲ့လား) ကို သေချာဖတ်ပါ။ ဒီ notes ထဲက အချက်အလက်တွေက ယေဘုယျပဲ — တရားဝင် စည်းကမ်းက exam provider ရဲ့ စာမျက်နှာကပဲ အမှန်ဖြစ်တယ်။ အိပ်ရေးဝအောင် အိပ်ပါ၊ စိတ်အေးအေးထားပါ — ဒီအပတ်ရဲ့ အလုပ်က အဲဒါပဲ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "final-mock",
+   "label": "Final mock တစ်ခု exam စည်းကမ်းအတိုင်း ဖြေပြီးပြီ"
+  },
+  {
+   "id": "mock-reviewed",
+   "label": "Mock review လုပ်ပြီး အားနည်းတဲ့ topic ပြန်လေ့ကျင့်ပြီးပြီ"
+  },
+  {
+   "id": "official-rules",
+   "label": "Provider ရဲ့ တရားဝင် စည်းကမ်း/fee/retake policy ဖတ်ပြီးပြီ"
+  },
+  {
+   "id": "system-check",
+   "label": "System check ကို တစ်ရက်ကြိုပြီး လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "timezone-checked",
+   "label": "Exam အချိန်ကို timezone နဲ့ တိုက်စစ်ပြီးပြီ"
+  },
+  {
+   "id": "exam-sat",
+   "label": "Exam ဖြေပြီးပြီ (ဒါမှမဟုတ် ရက်အတိအကျ သတ်မှတ်ပြီးပြီ)"
+  },
+  {
+   "id": "result-recorded",
+   "label": "ရလဒ်နဲ့ နောက်အဆင့် (certificate/retake plan) မှတ်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Exam week မှတ်တမ်းကို commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: exam မအောင်ခဲ့ဘူး။ အလုပ်ရှာတာ ရပ်ရမလား၊ ဘယ်လို ဆက်လုပ်မလဲ။",
+   "guide": "အရင် ခံစားချက်ကို လက်ခံပြီး data ကို ကြည့်ပုံ စဉ်းစားပါ — score report topic အလိုက်၊ retake policy၊ အားနည်းတဲ့ topic ပြန်လေ့ကျင့်ပြီး ရက်သတ်မှတ်ပုံ။ Certificate မရှိသေးလည်း portfolio/résumé ဆက်လုပ်ပြီး အလုပ်ရှာပုံ၊ skill က ကိုယ့်ဆီမှာ ရှိနေတာ စဉ်းစားပါ။ ရပ်မနေဖို့ plan ချပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: exam ရှေ့ညမှာ စိတ်အရမ်းလှုပ်ရှားပြီး အိပ်မပျော်ဘူး၊ အသစ်တွေ လိုက်သင်ချင်နေတယ်။ ဘာလုပ်သင့်လဲ?",
+   "guide": "နောက်ဆုံးရက်မှာ အသစ်သင်ရင် ဘာဖြစ်တတ်လဲ စဉ်းစားပါ။ ပေါ့ပေါ့ပါးပါး review၊ logistics စစ်၊ စောစောအိပ်ပုံ စဉ်းစားပါ။ Nervous ဖြစ်တာ ပုံမှန်ဖြစ်ကြောင်း၊ strategy ကို သတိရပုံ ပြောပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: mock အမှတ်က pass mark ထက် အများကြီး နိမ့်နေတယ်၊ exam က နောက်တစ်ပတ်။ ရွှေ့သင့်လား၊ ဖြေသင့်လား?",
+   "guide": "Provider ရဲ့ ရွှေ့တာ/fee စည်းကမ်းကို စစ်ပုံ စဉ်းစားပါ။ Data နဲ့ ဆုံးဖြတ်ပုံ၊ ရွှေ့ရင် ဘာလုပ်မလဲ (အားနည်းတဲ့ topic plan)၊ မရွှေ့ရင် strategy နဲ့ partial credit ယူပုံ စဉ်းစားပါ။ ခံစားချက်သက်သက်နဲ့ မဆုံးဖြတ်ဖို့ မှတ်ပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်က **လက်မှတ်ယူတဲ့ အပတ်** ပဲ။ အသစ်သင်တာ မရှိဘူး — final mock တစ်ခု ဖြေမယ်၊ exam day အတွက် ပြင်ဆင်မယ်၊ exam ဖြေမယ်၊ ရလဒ်အပေါ် မူတည်ပြီး နောက်အဆင့် စီစဉ်မယ်။ အရေးကြီးဆုံး သတိပေးချက် — exam fee က ပိုက်ဆံကုန်တယ်။ ဖြေဖို့ register မလုပ်ခင် exam ရဲ့ တရားဝင် စာမျက်နှာမှာ စျေးနှုန်း၊ သက်တမ်း၊ retake policy (မအောင်ရင် ပြန်ဖြေလို့ရလား၊ အခမဲ့လား) ကို သေချာဖတ်ပါ။ ဒီ notes ထဲက အချက်အလက်တွေက ယေဘုယျပဲ — တရားဝင် စည်းကမ်းက exam provider ရဲ့ စာမျက်နှာကပဲ အမှန်ဖြစ်တယ်။ အိပ်ရေးဝအောင် အိပ်ပါ၊ စိတ်အေးအေးထားပါ — ဒီအပတ်ရဲ့ အလုပ်က အဲဒါပဲ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-final-mock",
-      "title": "Module 1 — Final Mock: One Last Full Rehearsal",
-      "theory": [
-        "**Final mock ရဲ့ ရည်ရွယ်ချက်**က အသစ်သင်ဖို့ မဟုတ်ဘူး — exam အခြေအနေအတိုင်း တစ်ခါ အပြည့်ဖြေပြီး 'ငါ အသင့်ဖြစ်ပြီ' ဆိုတဲ့ ယုံကြည်မှု ရဖို့ပဲ။ Week 42 က timed practice နဲ့ တူပေမယ့် ဒီတစ်ခါက နောက်ဆုံး rehearsal — exam အချိန်၊ exam စည်းကမ်း၊ exam ပတ်ဝန်းကျင်အတိုင်း အတိအကျ လုပ်ပါ။ Mock ပြီးရင် အသစ် topic တွေ လိုက်မသင်ပါနဲ့ — အဲဒါက စိတ်ရှုပ်စေတယ်။",
-        "**Mock ကို exam နေ့နဲ့ ဘယ်လောက် ခြားလုပ်မလဲ** — Exam မတိုင်ခင် ၂ ရက်၊ ၃ ရက်လောက် အလိုမှာ လုပ်ပါ။ Exam ရှေ့ရက်မှာ အပြည့် mock ဖြေရင် ပင်ပန်းပြီး exam နေ့မှာ အားကုန်နေမယ်။ Mock ပြီးရင် review လုပ်ပြီး အားနည်းတဲ့ topic အနည်းငယ်ကိုပဲ ပြန်ကြည့်ပါ။ Exam ရှေ့ရက်က ပေါ့ပေါ့ပါးပါး review နဲ့ စောစောအိပ်ဖို့ပဲ။",
-        "**Mock ရလဒ်ကို ဘယ်လို ဖတ်မလဲ** — အမှတ်က pass mark ထက် မြင့်နေရင် အသင့်ဖြစ်ပြီ။ Pass mark နားမှာ ကပ်နေရင် error log ကို ကြည့်ပြီး အမှားအများဆုံး topic ကို တစ်ရက်လောက် ပြန်လေ့ကျင့်ပါ။ အမှတ်အများကြီး နိမ့်နေရင် ခက်တဲ့ ဆုံးဖြတ်ချက် ရှိတယ် — exam ကို ရွှေ့လို့ရလား provider စည်းကမ်းမှာ စစ်ပါ။ ရွှေ့တာက ကျတာထက် ပိုကောင်းတတ်တယ် (fee ဆုံးရှုံးမှု နည်းတယ်)။ ဒါပေမယ့် 'အသင့်မဖြစ်သေးဘူး' ဆိုတဲ့ ခံစားချက်က လူတိုင်းမှာ ရှိတယ် — data (mock အမှတ်) ကို ကြည့်ပြီး ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဟုတ်ဘူး။",
-        "**Mock အတွင်း strategy ကို အပြည့်သုံးပါ** — Skip and flag၊ time budget၊ verify step၊ partial credit — Week 42 က သင်ထားတာအကုန် သုံးပါ။ Mock က strategy ကို အလိုအလျောက် ဖြစ်သွားအောင် လေ့ကျင့်တဲ့ နောက်ဆုံးအခွင့်အရေးပဲ။ Mock မှာ strategy မသုံးဘဲ exam မှာ သုံးဖို့ စဉ်းစားရင် exam မှာ မေ့သွားမယ်။",
-        "**Mock ပြီးရင် လုပ်ရမယ့်စာရင်း** — (၁) အမှတ်နဲ့ အချိန် မှတ်၊ (၂) မှားတာတွေကို error log ထဲ ထည့်၊ (၃) အမှားအများဆုံး topic ၁ ခု၊ ၂ ခုကို ပြန်လေ့ကျင့်၊ (၄) exam day checklist (Module 2) ကို ပြင်ဆင်၊ (၅) စောစောအိပ်။ ဒါပဲ။ အသစ်တွေ ထပ်မသင်ပါနဲ့။"
-      ],
-      "realLife": "Real life case — အားကစားသမားတွေက ပွဲမတိုင်ခင် ရက်မှာ အပြည့်အဝ လေ့ကျင့်ခန်း မလုပ်ဘူး — ပေါ့ပေါ့ပါးပါးပဲ လုပ်ပြီး အားမွေးတယ်။ Exam လည်း အတူတူပဲ။ နောက်ဆုံးရက်မှာ အသစ်တွေ အတင်းသင်ရင် သိထားတာပါ ရောသွားပြီး စိတ်ဖိစီးမှု တက်တယ်။ Final mock ကို စောစောဖြေ၊ ပြီးရင် အားမွေးပါ။",
-      "commands": [
-        {
-          "cmd": "Task: run the final mock under exam rules",
-          "explain": "Task card — ကိုယ့် computer မှာ timer ကို exam အချိန်အတိုင်း သတ်မှတ်၊ notes/chat ပိတ်၊ lab server မှာ mock task တွေ ဖြေပါ။ Skip and flag strategy သုံးပါ။ Expected result: အချိန်အတွင်း ပြီးတယ်၊ flag လုပ်ထားတာတွေ ပြန်ဖြေဖြစ်တယ်။ Common failure: mock ကို 'လေ့ကျင့်ခန်း' လို့ သဘောထားပြီး စည်းကမ်း လျှော့တာ — exam အတိုင်း တင်းကျပ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: run the final mock",
-              "label": "final mock ဖြေပါ"
-            },
-            {
-              "text": "under exam rules",
-              "label": "exam စည်းကမ်းအတိုင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "date",
-          "explain": "Mock စတဲ့အချိန်နဲ့ ပြီးတဲ့အချိန် မှတ်တယ်။ Expected output: လက်ရှိအချိန်။ Mock အချိန်ကို မှတ်ထားမှ exam မှာ အချိန်စီမံပုံ ညှိလို့ရမယ်။ Common failure: အချိန်မမှတ်ဘဲ 'မြန်သလိုပဲ' လို့ ခံစားချက်နဲ့ ဆုံးဖြတ်တာ။",
-          "parts": [
-            {
-              "text": "date",
-              "label": "လက်ရှိအချိန် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -c \"\" error-log.md",
-          "explain": "Error log မှာ စာကြောင်း ဘယ်နှစ်ကြောင်း ရှိလဲ ရေတယ် (ကိုယ့် computer၊ repo ထဲမှာ)။ Expected output: နံပါတ်တစ်ခု။ Mock အမှားတွေ ထပ်ထည့်ပြီးရင် အမှားအများဆုံး topic ကို ရှာပါ။ Common failure: file path မှားတာ — repo folder ထဲမှာ ရှိမရှိ `pwd` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "grep -c \"\"",
-              "label": "စာကြောင်းအရေအတွက် ရေပါ"
-            },
-            {
-              "text": "error-log.md",
-              "label": "error log file"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Final mock ကို ဘယ်အချိန် ဖြေသင့်လဲ?",
-          "options": [
-            "Exam ရှေ့ည",
-            "Exam မတိုင်ခင် ၂-၃ ရက်အလို",
-            "Exam ပြီးမှ",
-            "တစ်လ အလို"
-          ],
-          "answer": 1,
-          "explain": "ရှေ့ညမှာ အပြည့်ဖြေရင် ပင်ပန်းပြီး exam နေ့ အားကုန်မယ်။ စောစောဖြေပြီး အားမွေးပါ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Mock အမှတ်က pass mark နားကပ်နေတယ်။ ဘာလုပ်မလဲ?",
-          "options": [
-            "အသစ် topic အကုန် လိုက်သင်",
-            "Error log က အမှားအများဆုံး topic ကို ပြန်လေ့ကျင့်",
-            "Exam ကို ဖျက်လိုက်",
-            "ဘာမှ မလုပ်ဘဲ အိပ်"
-          ],
-          "answer": 1,
-          "explain": "အမှားအများဆုံး topic ကို ပြင်တာက အမှတ်အမြန်ဆုံး တက်စေတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Mock ပြီးရင် အသစ် topic သင်သင့်လား?",
-          "options": [
-            "သင့်တယ်၊ အချိန်ရှိသမျှ သင်",
-            "မသင့်ဘူး — review နဲ့ အားမွေးတာပဲ လုပ်ပါ",
-            "သင့်တယ်၊ ခက်တာတွေ သင်",
-            "စာအုပ်အသစ် ဝယ်ဖတ်"
-          ],
-          "answer": 1,
-          "explain": "နောက်ဆုံးရက်တွေမှာ အသစ်သင်ရင် သိထားတာပါ ရောသွားတတ်တယ်။"
-        }
-      ]
+     "cmd": "Task: run the final mock under exam rules",
+     "explain": "Task card — ကိုယ့် computer မှာ timer ကို exam အချိန်အတိုင်း သတ်မှတ်၊ notes/chat ပိတ်၊ lab server မှာ mock task တွေ ဖြေပါ။ Skip and flag strategy သုံးပါ။ Expected result: အချိန်အတွင်း ပြီးတယ်၊ flag လုပ်ထားတာတွေ ပြန်ဖြေဖြစ်တယ်။ Common failure: mock ကို 'လေ့ကျင့်ခန်း' လို့ သဘောထားပြီး စည်းကမ်း လျှော့တာ — exam အတိုင်း တင်းကျပ်ပါ။",
+     "parts": [
+      {
+       "label": "final mock ဖြေပါ",
+       "text": "Task: run the final mock"
+      },
+      {
+       "label": "exam စည်းကမ်းအတိုင်း",
+       "text": "under exam rules"
+      }
+     ]
     },
     {
-      "id": "m2-exam-day-prep",
-      "title": "Module 2 — Exam Day Preparation: Logistics and Rules",
-      "theory": [
-        "**Exam day logistics ကို ကြိုစစ်ပါ** — Exam အမျိုးအစားပေါ် မူတည်ပြီး online proctored (အိမ်ကနေ camera နဲ့ စောင့်ကြည့်ဖြေတာ) ဒါမှမဟုတ် test center မှာ ဖြေတာ ဖြစ်နိုင်တယ်။ ဘယ်လိုပဲဖြစ်ဖြစ် provider ရဲ့ တရားဝင် ညွှန်ကြားချက်ကို အစအဆုံး ဖတ်ပါ — လိုအပ်တဲ့ ID၊ computer စစ်ဆေးချက် (system check)၊ internet အမြန်နှုန်း၊ အခန်းစည်းကမ်း၊ ဘယ်အချိန် check-in လုပ်ရမလဲ။ ဒီ notes က ယေဘုယျ လမ်းညွှန်ပဲ — **provider ရဲ့ စာမျက်နှာကပဲ အမှန်**။",
-        "**System check ကို ကြိုလုပ်ပါ** — Online exam ဆိုရင် provider က system check tool ပေးတတ်တယ် (camera၊ microphone၊ internet၊ browser စစ်တာ)။ Exam နေ့မှ စစ်ပြီး မရရင် exam ပျက်သွားနိုင်တယ်၊ fee လည်း ဆုံးနိုင်တယ်။ အနည်းဆုံး တစ်ရက်ကြိုပြီး စစ်ပါ။ VPN ကို ပိတ်ထားရမလား၊ တခြား program တွေ ပိတ်ရမလား စည်းကမ်းမှာ ဖတ်ပါ — proctoring software က တခြား app တွေကို ပိတ်ခိုင်းတတ်တယ်။",
-        "**ကုန်ကျစရိတ်ကို ရှင်းအောင်သိပါ** — Exam fee၊ retake fee (မအောင်ရင် ပြန်ဖြေရင် ထပ်ပေးရလား၊ အခမဲ့ retake ပါလား)၊ voucher သက်တမ်း (ဝယ်ထားရင် ဘယ်တော့ ကုန်မလဲ)၊ ရွှေ့တာ/ဖျက်တာ စည်းကမ်း။ ဒါတွေကို register မလုပ်ခင် ဖတ်ပါ။ ပိုက်ဆံပေးပြီးမှ စည်းကမ်းသိရင် နောက်ကျပြီ။ မသေချာရင် provider ရဲ့ support ကို မေးပါ — ခန့်မှန်းပြီး မပေးပါနဲ့။",
-        "**Exam ရှေ့ရက် ပြင်ဆင်မှု** — ID ကို အသင့်ထား၊ exam အချိန်ကို timezone နဲ့အတူ သေချာမှတ် (Myanmar time နဲ့ provider time ကွာတတ်တယ်!)၊ internet ကောင်းတဲ့နေရာ ရွေး၊ အိမ်သားတွေကို အဲဒီအချိန် အနှောင့်အယှက် မပေးဖို့ ပြောထား၊ ရေဘူး၊ လိုအပ်တာ အသင့်ထား (စည်းကမ်းအရ ခွင့်ပြုတာပဲ)။ ပေါ့ပေါ့ပါးပါး review လုပ်ပြီး စောစောအိပ်ပါ။ ကော်ဖီ/အချိုရည် အများကြီး မသောက်ပါနဲ့ — exam အတွင်း အိမ်သာသွားချင်ရင် အချိန်ကုန်တယ်။",
-        "**စိတ်ပိုင်းဆိုင်ရာ ပြင်ဆင်မှု** — Nervous ဖြစ်တာ ပုံမှန်ပဲ၊ လူတိုင်းဖြစ်တယ်။ မှတ်ထားပါ — exam က ကိုယ့်တန်ဖိုးကို တိုင်းတာ မဟုတ်ဘူး၊ တစ်ရက်ရဲ့ စွမ်းဆောင်ရည်ကိုပဲ တိုင်းတာ။ မအောင်ရင်လည်း ပြန်ဖြေလို့ရတယ် (Module 4)။ ဒီအမြင်ရှိရင် panic လျော့ပြီး ပိုကောင်းကောင်း ဖြေနိုင်တယ်။ Week 42 strategy ကို ပြန်သတိရပါ — skip and flag၊ time budget၊ verify။"
-      ],
-      "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က exam အချိန်ကို timezone မှားမှတ်မိလို့ တစ်နာရီ နောက်ကျပြီး exam လွတ်သွားတယ်၊ fee လည်း ဆုံးတယ်။ နောက်တစ်ယောက်က system check မလုပ်ထားလို့ camera မရဘဲ exam စမရဘူး။ နှစ်ခုလုံးက knowledge ပြဿနာ မဟုတ်ဘူး — logistics ပြဿနာပဲ။ ကြိုစစ်ရင် နှစ်ခုလုံး ရှောင်လို့ရတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: read the official exam instructions",
-          "explain": "Task card — ကိုယ့် computer browser မှာ exam provider ရဲ့ တရားဝင် စာမျက်နှာကို ဖွင့်ပြီး စည်းကမ်း၊ ID လိုအပ်ချက်၊ system check၊ retake policy၊ fee ကို အစအဆုံး ဖတ်ပါ။ အရေးကြီးတာတွေကို notes ထဲ မှတ်ပါ။ Expected result: exam နေ့ ဘာလိုလဲ စာရင်း ရတယ်။ Common failure: သူများပြောတာကို ယုံပြီး တရားဝင် စာမျက်နှာ မဖတ်တာ — စည်းကမ်းက ပြောင်းတတ်တယ်။",
-          "parts": [
-            {
-              "text": "Task: read the official instructions",
-              "label": "တရားဝင် ညွှန်ကြားချက် ဖတ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: run the system check one day early",
-          "explain": "Task card — Provider ရဲ့ system check tool ကို exam မတိုင်ခင် အနည်းဆုံး တစ်ရက်အလိုမှာ run ပါ။ Camera၊ microphone၊ internet စစ်ပါ။ Expected result: အကုန် pass ဖြစ်တယ်။ Common failure: exam နေ့မှ စစ်တာ — မရရင် ပြင်ချိန် မရှိတော့ဘူး။",
-          "parts": [
-            {
-              "text": "Task: run the system check",
-              "label": "system စစ်ဆေးချက် run ပါ"
-            },
-            {
-              "text": "one day early",
-              "label": "တစ်ရက်ကြိုပြီး"
-            }
-          ]
-        },
-        {
-          "cmd": "date -u",
-          "explain": "UTC အချိန် စစ်တယ် — exam အချိန်ကို timezone နဲ့ တိုက်စစ်ဖို့။ Expected output: UTC အချိန်။ Provider က ပေးတဲ့အချိန်က ဘယ် timezone လဲ သေချာစစ်ပြီး Myanmar time နဲ့ ပြောင်းမှတ်ပါ။ Common failure: timezone မှားမှတ်ပြီး နောက်ကျတာ။",
-          "parts": [
-            {
-              "text": "date -u",
-              "label": "UTC အချိန် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: prepare ID and a quiet room",
-          "explain": "Task card — ID ကို အသင့်ထား၊ exam ဖြေမယ့်အခန်းကို ရှင်းထား (proctored exam က စားပွဲပေါ်မှာ ပစ္စည်းတွေ မရှိရဘူးလို့ စည်းကမ်းရှိတတ်တယ်)၊ အိမ်သားတွေကို အသိပေးပါ။ Expected result: exam နေ့ အဆင်သင့်။ Common failure: စည်းကမ်းမဖတ်ဘဲ စားပွဲပေါ် notes ထားမိတာ — proctor က exam ရပ်ပစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "Task: prepare ID",
-              "label": "ID အသင့်ထားပါ"
-            },
-            {
-              "text": "and a quiet room",
-              "label": "တိတ်ဆိတ်တဲ့အခန်း ပြင်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Exam စည်းကမ်းအမှန်ကို ဘယ်မှာ ကြည့်ရမလဲ?",
-          "options": [
-            "သူငယ်ချင်းပြောတာ",
-            "Provider ရဲ့ တရားဝင် စာမျက်နှာ",
-            "ဒီ notes",
-            "Social media"
-          ],
-          "answer": 1,
-          "explain": "စည်းကမ်းက ပြောင်းတတ်တယ်။ တရားဝင် စာမျက်နှာကပဲ အမှန်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "System check ကို ဘယ်အချိန် လုပ်ရမလဲ?",
-          "options": [
-            "Exam စခါနီး",
-            "အနည်းဆုံး တစ်ရက်ကြိုပြီး",
-            "Exam ပြီးမှ",
-            "မလုပ်လည်း ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Exam နေ့မှ မရရင် ပြင်ချိန်မရှိဘဲ fee ဆုံးနိုင်တယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Exam အချိန်မှတ်တဲ့အခါ အရေးကြီးဆုံး စစ်ရမှာက?",
-          "options": [
-            "နေ့ရက်",
-            "Timezone — provider time နဲ့ Myanmar time ကွာတတ်တယ်",
-            "အခန်းအပူချိန်",
-            "Keyboard အမျိုးအစား"
-          ],
-          "answer": 1,
-          "explain": "Timezone မှားရင် exam လွတ်သွားနိုင်တယ်။ UTC နဲ့ တိုက်စစ်ပါ။"
-        }
-      ]
+     "cmd": "date",
+     "explain": "Mock စတဲ့အချိန်နဲ့ ပြီးတဲ့အချိန် မှတ်တယ်။ Expected output: လက်ရှိအချိန်။ Mock အချိန်ကို မှတ်ထားမှ exam မှာ အချိန်စီမံပုံ ညှိလို့ရမယ်။ Common failure: အချိန်မမှတ်ဘဲ 'မြန်သလိုပဲ' လို့ ခံစားချက်နဲ့ ဆုံးဖြတ်တာ။",
+     "parts": [
+      {
+       "label": "လက်ရှိအချိန် ပြပါ",
+       "text": "date"
+      }
+     ]
     },
     {
-      "id": "m3-sit-the-exam",
-      "title": "Module 3 — Sit the Exam: Strategy Under Pressure",
-      "theory": [
-        "**Exam စစချင်း** — ပထမ မိနစ်အနည်းငယ်မှာ အသက်ပြင်းပြင်း ရှူပါ၊ မေးခွန်းအရေအတွက်နဲ့ အချိန်ကို ကြည့်ပြီး time budget တွက်ပါ။ ဥပမာ ၂၀ ပုဒ် ၁၂၀ မိနစ် ဆိုရင် တစ်ပုဒ် ၆ မိနစ်၊ အများဆုံး ၁၂ မိနစ်။ ဒီနံပါတ်ကို စိတ်ထဲ မှတ်ထားပါ။ ပထမမေးခွန်းက ခက်နေရင် အဲဒါက ပုံမှန်ပဲ — flag လုပ်ပြီး ကျော်ပါ၊ နောက်ပုဒ်တွေက လွယ်နိုင်တယ်။",
-        "**သေချာတာ အရင်ဖြေ၊ ခက်တာ နောက်ထား** — Week 42 strategy အတိုင်းပဲ။ ပထမ round မှာ ရတာအကုန် ဖြေပါ။ ဒုတိယ round မှာ flag လုပ်ထားတာတွေ ပြန်လာပါ။ အချိန် ကျန်သေးရင် တတိယ round မှာ အဖြေတွေ ပြန်စစ်ပါ — အထူးသဖြင့် file path၊ user နာမည်၊ permission နံပါတ်တွေ။ ဒီအစဉ်က အမှတ်အများဆုံး ရစေတဲ့နည်းပဲ။",
-        "**အချိန်ကို စီမံပါ** — နာရီကို ပုံမှန် ကြည့်ပါ ဒါပေမယ့် အမြဲမကြည့်ပါနဲ့ (စိတ်ဖိစီးမှု တက်တယ်)။ မေးခွန်း ၅ ပုဒ်ပြီးတိုင်း တစ်ခါ ကြည့်ပါ။ အချိန်ထက် နောက်ကျနေရင် skip ကို ပိုမြန်မြန် လုပ်ပါ။ အချိန်စောနေရင် verify ကို ပိုဂရုစိုက်ပါ။ နောက်ဆုံး ၁၀ မိနစ်မှာ အသစ်မေးခွန်း မစပါနဲ့ — ဖြေထားတာတွေ ပြန်စစ်ဖို့ သုံးပါ။",
-        "**မသိတဲ့မေးခွန်း တွေ့ရင်** — Panic မဖြစ်ပါနဲ့။ အဆင့်ဆင့် — မေးခွန်းကို ဖြည်းဖြည်း ပြန်ဖတ်၊ ဘယ် topic လဲ စဉ်းစား၊ နီးစပ်တဲ့ command ကို စဉ်းစား၊ man page/--help သုံးခွင့်ရှိရင် သုံး၊ ၂ မိနစ်အတွင်း လမ်းမပေါ်ရင် flag လုပ်ပြီး ကျော်။ Partial credit အတွက် သိသလောက် လုပ်ထားပါ။ ဗလာမထားခဲ့ပါနဲ့။",
-        "**Exam ပြီးခါနီး** — အဖြေအားလုံး ဖြည့်ထားလား စစ်ပါ။ Flag လုပ်ထားတာတွေ ကျန်သေးလား ကြည့်ပါ။ Submit မလုပ်ခင် တစ်ခါ ပြန်စစ်ပါ။ Submit ပြီးရင် ရလဒ်ကို စောင့်ပါ — တချို့ exam က ချက်ချင်း သိရတယ်၊ တချို့က ရက်အနည်းငယ် ကြာတယ်။ ရလဒ် ဘာပဲဖြစ်ဖြစ် Module 4 ကို ဖတ်ပါ။"
-      ],
-      "realLife": "Real life case — Exam ဖြေသူနှစ်ယောက် knowledge အတူတူ။ ပထမလူက ခက်တဲ့ပုဒ်မှာ ပိတ်နေပြီး အချိန်ကုန်သွားတယ်။ ဒုတိယလူက skip and flag သုံးပြီး လွယ်တာအကုန် ဖြေတယ်၊ ပြီးမှ ခက်တာကို ပြန်လာတယ်။ ဒုတိယလူ အောင်တယ်၊ ပထမလူ ကျတယ်။ Exam က knowledge တင်မကဘူး၊ strategy ကိုပါ စစ်တာ။",
-      "commands": [
-        {
-          "cmd": "Task: calculate the time budget first",
-          "explain": "Task card — Exam စစချင်း မေးခွန်းအရေအတွက်နဲ့ အချိန်ကို ကြည့်ပြီး တစ်ပုဒ်ပျမ်းမျှနဲ့ အများဆုံးအချိန်ကို တွက်ပါ။ Expected result: 'တစ်ပုဒ် ၆ မိနစ်၊ အများဆုံး ၁၂ မိနစ်' လို နံပါတ် ရတယ်။ Common failure: budget မတွက်ဘဲ စဖြေတာ — အချိန်ကုန်မှ သိရတယ်။",
-          "parts": [
-            {
-              "text": "Task: calculate the time budget",
-              "label": "အချိန် budget တွက်ပါ"
-            },
-            {
-              "text": "first",
-              "label": "အရင်ဆုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: flag hard questions, answer easy ones first",
-          "explain": "Task card — ပထမ round မှာ ရတာအကုန် ဖြေပါ၊ ခက်တာကို flag လုပ်ပြီး ကျော်ပါ။ Expected result: ပထမ round ပြီးရင် အများစု ဖြေပြီးသား ဖြစ်တယ်။ Common failure: ခက်တဲ့တစ်ပုဒ်မှာ အချိန်အကုန်ကုန်တာ။",
-          "parts": [
-            {
-              "text": "Task: flag hard questions",
-              "label": "ခက်တာကို မှတ်ထားပါ"
-            },
-            {
-              "text": "answer easy ones first",
-              "label": "လွယ်တာ အရင်ဖြေပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: verify before submitting",
-          "explain": "Task card — Submit မလုပ်ခင် အဖြေအားလုံး ဖြည့်ထားလား၊ flag ကျန်သေးလား စစ်ပါ။ Performance task တွေမှာ verify command (`id`၊ `ls -l`၊ `systemctl status`) နဲ့ စစ်ပါ။ Expected result: ဗလာမရှိ၊ အဖြေတွေ စစ်ပြီးသား။ Common failure: နောက်ဆုံး မိနစ်မှာ အသစ်မေးခွန်း စပြီး ဖြေထားတာတွေ မစစ်လိုက်ရတာ။",
-          "parts": [
-            {
-              "text": "Task: verify",
-              "label": "စစ်ဆေးပါ"
-            },
-            {
-              "text": "before submitting",
-              "label": "submit မလုပ်ခင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Exam စစချင်း ပထမဆုံး လုပ်သင့်တာက?",
-          "options": [
-            "ပထမမေးခွန်းကို တန်းဖြေ",
-            "မေးခွန်းအရေအတွက်နဲ့ အချိန်ကြည့်ပြီး time budget တွက်",
-            "Submit လုပ်",
-            "အိပ်လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Budget သိမှ skip ဆုံးဖြတ်ချက် မှန်မယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "နောက်ဆုံး ၁၀ မိနစ်မှာ ဘာလုပ်သင့်လဲ?",
-          "options": [
-            "အသစ်မေးခွန်း အခက်ဆုံး စဖြေ",
-            "ဖြေထားတာတွေ ပြန်စစ်၊ ဗလာရှိမရှိ ကြည့်",
-            "Terminal ပိတ်",
-            "အဖြေတွေ အကုန်ဖျက်"
-          ],
-          "answer": 1,
-          "explain": "နောက်ဆုံးအချိန်က verify အတွက်ပဲ။ အသစ်စရင် မပြီးဘဲ အချိန်ကုန်မယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-after-the-result",
-      "title": "Module 4 — After the Result: Pass or Fail, Next Steps",
-      "theory": [
-        "**အောင်ရင်** — ဂုဏ်ယူပါ၊ ဒါက လပေါင်းများစွာ ကြိုးစားမှုရဲ့ ရလဒ်ပဲ။ လုပ်ရမှာတွေ — (၁) certificate ကို download လုပ်ပြီး သိမ်းထား (PDF ကို backup ထားပါ)၊ (၂) certificate ID/verification link ကို မှတ်ထား၊ (၃) Week 45 portfolio နဲ့ Week 46 résumé မှာ ထည့်ဖို့ ပြင်ထား၊ (၄) သက်တမ်းကုန်မယ့်ရက်ကို မှတ်ပြီး calendar မှာ reminder ထည့်ထား (cert အများစုက ၂-၃ နှစ် သက်တမ်းရှိတယ်၊ provider အလိုက် ကွာတယ်)။ ပြီးရင် အနားယူပါ — နောက်အပတ်မှာ portfolio စမယ်။",
-        "**မအောင်ရင်** — အရင် ခံစားချက်ကို လက်ခံပါ၊ စိတ်ပျက်တာ ပုံမှန်ပဲ။ ဒါပေမယ့် မှတ်ထားပါ — **exam ကျတာက အလုပ်ရှာတာ ရပ်ရမယ့် အကြောင်းရင်း မဟုတ်ဘူး**။ Skill က ကိုယ့်ဆီမှာ ရှိနေတုန်းပဲ၊ certificate က သက်သေတစ်ခုပဲ။ လုပ်ရမှာတွေ — (၁) score report ကို ကြည့်ပါ (topic အလိုက် အမှတ်ပေးတတ်တယ် — ဘယ် topic အားနည်းလဲ သိရမယ်)၊ (၂) retake policy စစ်ပါ (အခမဲ့ retake ပါလား၊ ဘယ်တော့ ပြန်ဖြေလို့ရလဲ)၊ (၃) အားနည်းတဲ့ topic ကို ၂-၃ ပတ် ပြန်လေ့ကျင့်ပြီး ပြန်ဖြေဖို့ ရက်သတ်မှတ်ပါ။",
-        "**Gap analysis** — Score report နဲ့ error log ကို တိုက်ကြည့်ပါ။ ဘယ် topic မှာ အမှတ်နည်းလဲ၊ အဲဒီ topic ကို lab နဲ့ ပြန်လေ့ကျင့်ပါ။ အကုန်လုံးကို ပြန်သင်စရာ မလိုဘူး — အားနည်းတဲ့နေရာကိုပဲ ပြင်ရမယ်။ ဒုတိယအကြိမ် ဖြေတဲ့လူတွေက exam ပုံစံကို သိပြီးသားမို့ ပိုအောင်တတ်တယ်။ ပထမအကြိမ်က အတွေ့အကြုံ ရတာကိုယ်တိုင်က တန်ဖိုးရှိတယ်။",
-        "**အလုပ်ရှာတာကို ဆက်လုပ်ပါ** — Certificate ရှိရှိ မရှိရှိ portfolio (Week 45) နဲ့ résumé (Week 46) က ဆက်လုပ်ရမယ်။ အလုပ်ရှင်တွေက certificate တင်မကဘူး၊ တကယ်လုပ်နိုင်တာကို ကြည့်တယ် — VPN project၊ GitHub notes၊ runbook တွေက သက်သေပဲ။ Exam မအောင်သေးရင်လည်း 'certification အတွက် ပြင်ဆင်နေပါတယ်' လို့ ပြောလို့ရတယ်။ ရပ်မနေပါနဲ့။",
-        "**ဘာပဲဖြစ်ဖြစ် မှတ်တမ်းထားပါ** — Exam ရလဒ်၊ score report၊ သင်ခန်းစာတွေကို notes ထဲ ရေးပြီး commit လုပ်ပါ။ အောင်ရင် portfolio အတွက်၊ မအောင်ရင် retake plan အတွက်။ ဒီခရီးက Week 1 ကနေ ဒီအထိ လာခဲ့တာ — ရလဒ်တစ်ခုက ခရီးတစ်ခုလုံးကို မသတ်မှတ်ဘူး။"
-      ],
-      "realLife": "Real life case — Engineer တစ်ယောက်က ပထမအကြိမ် exam ကျတယ်။ Score report ကြည့်တော့ networking topic မှာ အမှတ်အနည်းဆုံး ဖြစ်နေတယ်။ ၃ ပတ် networking lab တွေ ပြန်လုပ်ပြီး ဒုတိယအကြိမ် ဖြေတော့ အောင်တယ်။ နောက်ပိုင်း အလုပ်ရတော့ interview မှာ 'ကျဖူးပြီး ပြန်ကြိုးစားခဲ့တာ' ကို ပြောပြတာ အလုပ်ရှင်က သဘောကျတယ် — ဇွဲရှိတာကို ပြတာပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: save the certificate and its expiry date",
-          "explain": "Task card — အောင်ရင် certificate PDF ကို download လုပ်ပြီး backup နေရာနှစ်ခုမှာ သိမ်းပါ။ Certificate ID နဲ့ သက်တမ်းကုန်ရက်ကို notes ထဲ မှတ်ပါ။ Expected result: certificate လုံခြုံစွာ သိမ်းပြီးသား။ Common failure: email ထဲမှာပဲ ထားပြီး ပျောက်သွားတာ — download လုပ်ပြီး သိမ်းပါ။",
-          "parts": [
-            {
-              "text": "Task: save the certificate",
-              "label": "certificate သိမ်းပါ"
-            },
-            {
-              "text": "and its expiry date",
-              "label": "သက်တမ်းကုန်ရက်ပါ မှတ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: read the score report by topic",
-          "explain": "Task card — မအောင်ရင် score report ကို topic အလိုက် ကြည့်ပါ။ အမှတ်အနည်းဆုံး topic ကို မှတ်ပါ။ Expected result: အားနည်းတဲ့ topic စာရင်း ရတယ်။ Common failure: စုစုပေါင်းအမှတ်ကိုပဲ ကြည့်ပြီး topic အလိုက် မကြည့်တာ — ပြင်ရမယ့်နေရာ မသိဘူး။",
-          "parts": [
-            {
-              "text": "Task: read the score report",
-              "label": "score report ဖတ်ပါ"
-            },
-            {
-              "text": "by topic",
-              "label": "topic အလိုက်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: check the retake policy and set a date",
-          "explain": "Task card — Provider ရဲ့ retake policy စစ်ပါ (အခမဲ့လား၊ ဘယ်တော့ ပြန်ဖြေရမလဲ၊ fee ဘယ်လောက်လဲ)။ ပြန်ဖြေမယ့်ရက်ကို သတ်မှတ်ပြီး calendar မှာ ထည့်ပါ။ Expected result: retake plan ရတယ်။ Common failure: ရက်မသတ်မှတ်ဘဲ 'နောက်မှ' ဆိုပြီး မေ့သွားတာ။",
-          "parts": [
-            {
-              "text": "Task: check the retake policy",
-              "label": "retake စည်းကမ်း စစ်ပါ"
-            },
-            {
-              "text": "and set a date",
-              "label": "ရက်သတ်မှတ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 44 exam result and lessons\"",
-          "explain": "Exam ရလဒ်နဲ့ သင်ခန်းစာတွေကို commit လုပ်တယ် (ကိုယ့် computer၊ repo ထဲမှာ)။ Expected output: commit အကျဉ်းချုပ်။ Common failure: ရလဒ်ကို မမှတ်ဘဲ မေ့သွားတာ — မှတ်တမ်းက နောက်အဆင့်အတွက် အသုံးဝင်တယ်။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "အပြောင်းအလဲ အကုန် stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "message နဲ့ commit လုပ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Exam မအောင်ရင် ပထမဆုံး လုပ်သင့်တာက?",
-          "options": [
-            "အလုပ်ရှာတာ ရပ်လိုက်",
-            "Score report ကို topic အလိုက် ကြည့်ပြီး အားနည်းတဲ့နေရာ ရှာ",
-            "Linux သင်တာ ရပ်လိုက်",
-            "Certificate ကို မေ့လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Gap analysis က ပြင်ရမယ့်နေရာကို ပြတယ်။ အကုန်ပြန်သင်စရာ မလိုဘူး။"
-        },
-        {
-          "id": "m4q2",
-          "question": "အောင်ရင် မဖြစ်မနေ လုပ်ရမှာက?",
-          "options": [
-            "ဘာမှ မလုပ်ရ",
-            "Certificate ကို download လုပ်ပြီး backup သိမ်း၊ သက်တမ်းကုန်ရက် မှတ်",
-            "Exam ထပ်ဖြေ",
-            "Notes တွေ ဖျက်လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Certificate က သက်သေပဲ — ပျောက်သွားရင် ပြန်ရဖို့ ခက်နိုင်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Exam Week Checklist Run-Through",
-      "theory": [
-        "ဒီ module က exam week ရဲ့ **checklist run-through** ပဲ — roadmap lab အတိုင်း 'exam ဖြေ' ဆိုတာကို အဆင့်ဆင့် လုပ်ရမယ့် စာရင်းအဖြစ် ချထားတယ်။ Exam က ဒီအပတ်ထဲမှာ ဖြေရမှာ ဖြစ်နိုင်သလို ရက်ရွှေ့ထားတာလည်း ဖြစ်နိုင်တယ် — ဘယ်လိုပဲဖြစ်ဖြစ် ဒီ checklist ကို တစ်ခါ အပြည့် လိုက်လုပ်ပါ။",
-        "**အဆင့် ၁ — Final mock** (Module 1) ကို exam မတိုင်ခင် ၂-၃ ရက်အလိုမှာ ဖြေပါ။ အမှတ်၊ အချိန်၊ error log မှတ်ပါ။ **အဆင့် ၂ — Logistics** (Module 2) — တရားဝင် ညွှန်ကြားချက် ဖတ်၊ system check လုပ်၊ ID ပြင်၊ timezone တိုက်စစ်။ **အဆင့် ၃ — Exam day** (Module 3) — strategy သုံးပြီး ဖြေပါ။ **အဆင့် ၄ — After** (Module 4) — ရလဒ်အလိုက် certificate သိမ်း ဒါမှမဟုတ် retake plan လုပ်။",
-        "**Prerequisite တွေ** — ကိုယ့် computer (exam ဖြေမယ့် machine)၊ တည်ငြိမ်တဲ့ internet၊ ID၊ lab server (mock အတွက်)၊ linux-notes repo။ Exam fee ပေးပြီးသားလား၊ voucher သက်တမ်း ကျန်သေးလား စစ်ပါ။ မပေးရသေးရင် fee နဲ့ retake policy ကို အရင် ဖတ်ပြီးမှ ပေးပါ — ပိုက်ဆံကိစ္စမှာ အလောတကြီး မလုပ်ပါနဲ့။",
-        "**Exam ရက်ကို မရွှေ့နိုင်ရင်** — Mock အမှတ် နိမ့်နေပေမယ့် ရွှေ့လို့မရရင် စိတ်မပျက်ပါနဲ့။ Strategy ကို အပြည့်သုံးပါ၊ partial credit ကို ယူပါ၊ လွယ်တာအကုန် ဖြေပါ။ အတွေ့အကြုံကိုယ်တိုင်က တန်ဖိုးရှိတယ်။ ရွှေ့လို့ရပြီး mock အမှတ် အများကြီး နိမ့်နေရင်တော့ provider စည်းကမ်းအတိုင်း ရွှေ့တာကို စဉ်းစားပါ — data နဲ့ ဆုံးဖြတ်ပါ။",
-        "**အပတ်ကုန် မှတ်တမ်း** — ဘာပဲဖြစ်ဖြစ် exam week မှတ်တမ်းကို notes ထဲ ရေးပြီး commit လုပ်ပါ။ နောက်အပတ် Week 45 မှာ portfolio စမယ် — certificate ရှိရှိ မရှိရှိ ဆက်သွားမယ်။"
-      ],
-      "realLife": "Real life case — Exam week ကို checklist နဲ့ လုပ်တဲ့လူက exam နေ့မှာ အေးအေးဆေးဆေး ဖြေနိုင်တယ်။ Checklist မရှိတဲ့လူက exam နေ့မနက်မှာ ID ရှာ၊ system check လုပ်၊ timezone မှားနဲ့ panic ဖြစ်တယ်။ ပြင်ဆင်မှုက exam အမှတ်ရဲ့ တစ်စိတ်တစ်ပိုင်းပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: complete the final mock and review",
-          "explain": "Task card — Final mock ဖြေပြီး review လုပ်ပါ၊ error log update လုပ်ပါ။ Expected result: mock အမှတ်နဲ့ အားနည်းတဲ့ topic သိရတယ်။ Common failure: mock ဖြေပြီး review မလုပ်တာ။",
-          "parts": [
-            {
-              "text": "Task: complete the final mock",
-              "label": "final mock ပြီးအောင် ဖြေပါ"
-            },
-            {
-              "text": "and review",
-              "label": "review လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: finish logistics one day before",
-          "explain": "Task card — System check၊ ID၊ timezone၊ အခန်းပြင်ဆင်မှုကို exam မတိုင်ခင် တစ်ရက်အလိုမှာ အပြီးလုပ်ပါ။ Expected result: exam နေ့ အဆင်သင့်။ Common failure: exam နေ့မှ လုပ်တာ။",
-          "parts": [
-            {
-              "text": "Task: finish logistics",
-              "label": "logistics အပြီးလုပ်ပါ"
-            },
-            {
-              "text": "one day before",
-              "label": "တစ်ရက်ကြိုပြီး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: sit the exam with the strategy",
-          "explain": "Task card — Time budget တွက်၊ skip and flag သုံး၊ verify လုပ်ပြီး exam ဖြေပါ။ Expected result: အချိန်အတွင်း အကုန်ဖြေပြီးသား။ Common failure: ခက်တဲ့ပုဒ်မှာ ပိတ်နေတာ။",
-          "parts": [
-            {
-              "text": "Task: sit the exam",
-              "label": "exam ဖြေပါ"
-            },
-            {
-              "text": "with the strategy",
-              "label": "strategy သုံးပြီး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: record the result and next step",
-          "explain": "Task card — ရလဒ်ကို notes ထဲ ရေးပါ။ အောင်ရင် certificate သိမ်း၊ မအောင်ရင် retake plan လုပ်ပါ။ Expected result: နောက်အဆင့် ရှင်းတယ်။ Common failure: ရလဒ်ကို မမှတ်ဘဲ မေ့သွားတာ။",
-          "parts": [
-            {
-              "text": "Task: record the result",
-              "label": "ရလဒ် မှတ်ပါ"
-            },
-            {
-              "text": "and next step",
-              "label": "နောက်အဆင့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 44 exam week done\" && git push",
-          "explain": "Exam week မှတ်တမ်းကို commit + push လုပ်တယ်။ Expected output: push အောင်မြင်တဲ့ စာကြောင်းတွေ။ Common failure: push မလုပ်ဘဲ local မှာပဲ ထားတာ — computer ပျက်ရင် မှတ်တမ်း ပျောက်မယ်။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "commit လုပ်"
-            },
-            {
-              "text": "git push",
-              "label": "GitHub ကို တင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Exam week checklist ရဲ့ အစဉ်က?",
-          "options": [
-            "Exam ဖြေ၊ ပြီးမှ mock",
-            "Final mock → logistics → exam → ရလဒ်အလိုက် နောက်အဆင့်",
-            "အိပ်၊ စား၊ exam",
-            "အသစ်သင်၊ exam၊ မေ့လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Mock စောစော၊ logistics ကြိုပြင်၊ exam မှာ strategy သုံး၊ ပြီးရင် မှတ်တမ်းထား။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Mock အမှတ် နိမ့်နေပြီး exam ရွှေ့လို့ရတယ်။ ဘာစဉ်းစားရမလဲ?",
-          "options": [
-            "ခံစားချက်နဲ့ ဆုံးဖြတ်",
-            "Data (mock အမှတ်) နဲ့ provider စည်းကမ်းကို ကြည့်ပြီး ဆုံးဖြတ်",
-            "ချက်ချင်း ဖျက်လိုက်",
-            "Fee ထပ်ပေး"
-          ],
-          "answer": 1,
-          "explain": "ရွှေ့တာက ကျတာထက် fee ဆုံးရှုံးမှု နည်းတတ်တယ်။ ဒါပေမယ့် data နဲ့ ဆုံးဖြတ်ပါ။"
-        }
-      ]
+     "cmd": "grep -c \"\" error-log.md",
+     "explain": "Error log မှာ စာကြောင်း ဘယ်နှစ်ကြောင်း ရှိလဲ ရေတယ် (ကိုယ့် computer၊ repo ထဲမှာ)။ Expected output: နံပါတ်တစ်ခု။ Mock အမှားတွေ ထပ်ထည့်ပြီးရင် အမှားအများဆုံး topic ကို ရှာပါ။ Common failure: file path မှားတာ — repo folder ထဲမှာ ရှိမရှိ `pwd` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "စာကြောင်းအရေအတွက် ရေပါ",
+       "text": "grep -c \"\""
+      },
+      {
+       "label": "error log file",
+       "text": "error-log.md"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-final-mock",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "UTC အချိန် စစ်တဲ့ command",
-      "expected": "date -u",
-      "hint": "date + UTC"
+     "answer": 1,
+     "explain": "Mock က အားနည်းချက် ရှာပြီး ပြင်ဖို့ အချိန် လိုတယ် — ကပ်လွန်းရင် ပြင်ချိန် မရှိဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Exam မနက်မှာ mock ဖြေရင် ပင်ပန်းပြီး ပြင်ချိန်လည်း မရှိဘူး။ Exam အဝေးကြီး လိုသေးတဲ့ case မှာ မနက်ခင်း mock ရတယ်။",
+      "၂-၃ ရက် ခြားတာက ပြင်ဆင်ချိန်နဲ့ ပင်ပန်းမှု နှစ်ခုလုံး မျှတတယ်။",
+      "Exam ပြီးမှ တိုင်းတာ အသုံးမဝင်တော့ဘူး။ နောက် exam အတွက် ပြင်တဲ့ case မှာ ပြီးမှ mock အသုံးဝင်တယ်။",
+      "ဆက်တိုက် ဖြေရင် ပင်ပန်းမှုကြောင့် အမှတ် ကျပြီး လွဲမှားမယ်။ Stamina လေ့ကျင့်တဲ့ case မှာ ဆက်တိုက် ဖြေတာ ရည်ရွယ်ချက် ရှိတယ်။"
+     ],
+     "options": [
+      "Exam မနက်ခင်း မဖြေခင် နာရီပိုင်းအလိုမှာ နောက်ဆုံး mock ဖြေမယ်၊ ပြီးရင် ရလဒ်ကို မှတ်တမ်းတင်ထားမယ်",
+      "Exam မတိုင်ခင် ၂-၃ ရက်အလိုမှာ ဖြေပြီး အားနည်းချက် ပြင်ဖို့ အချိန်ချန်မယ်",
+      "Exam ပြီးမှ mock ဖြေပြီး ကိုယ့်အဆင့်ကို နောက်မှ တိုင်းမယ်",
+      "ဒီနေ့ပဲ mock ၃ ခု ဆက်တိုက် ဖြေပြီး အမှတ် ပျမ်းမျှ ယူမယ်"
+     ],
+     "question": "Exam က နောက် ၅ ရက်အကြာမှာ ရှိတယ်။ Final mock ကို ဘယ်အချိန် ဖြေတာ အကောင်းဆုံးလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Error log စာကြောင်းအရေအတွက် ရေတဲ့ command",
-      "expected": "grep -c \"\" error-log.md",
-      "hint": "grep -c + file"
+     "answer": 3,
+     "explain": "Pass mark နားကပ်နေရင် မှားတဲ့နေရာတွေ ပြင်တာက အမှတ် အတက်ဆုံး လမ်းပဲ။",
+     "id": "m1q2",
+     "optionExplains": [
+      "အနားယူတာက လိုပေမယ့် အမှတ် နားကပ်နေရင် ပြင်ဆင်မှု လိုသေးတယ်။ အမှတ် အများကြီး ကျော်တဲ့ case မှာ အနားယူတာ သင့်တယ်။",
+      "Topic အသစ်က အချိန်စားပြီး မှတ်မိဖို့ မသေချာဘူး။ အချိန် ရက်သတ္တပတ်များစွာ ရှိတဲ့ case မှာ topic အသစ် သင်နိုင်တယ်။",
+      "Mock ထပ်ဖြေရုံနဲ့ အားနည်းချက် မပြင်ရသေးဘူး။ Strategy စမ်းတဲ့ case မှာ mock ထပ်ဖြေတာ အသုံးဝင်တယ်။",
+      "အားနည်းချက် တိုက်ရိုက် ပြင်တာက အချိန်တိုအတွင်း အကျိုးအရှိဆုံးပဲ။"
+     ],
+     "options": [
+      "Pass mark ကျော်ပြီမို့ စာမလုပ်တော့ဘဲ အနားယူပြီး စောင့်နေမယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်မယ်",
+      "Topic အသစ်တွေကို အစအဆုံး စသင်ပြီး အသိပညာ တိုးအောင် လုပ်မယ်",
+      "Mock ကို ထပ်ထပ်ဖြေပြီး အမှတ် တက်လာတဲ့အထိ ဆက်ဖြေနေမယ်",
+      "Mock မှာ မှားတဲ့ topic တွေကို ဦးစားပေးပြီး အဲဒါတွေပဲ ပြန်လေ့ကျင့်မယ်"
+     ],
+     "question": "Final mock အမှတ်က pass mark ထက် အနည်းငယ်ပဲ မြင့်နေတယ်။ Exam က ၃ ရက်အကြာမှာ။ ဘာလုပ်မလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command",
-      "expected": "git add .",
-      "hint": "git add + dot"
-    },
-    {
-      "id": "tp4",
-      "prompt": "GitHub ကို push လုပ်တဲ့ command",
-      "expected": "git push",
-      "hint": "git push"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Lab server ထဲ SSH ဝင်တဲ့ command (IP: 203.0.113.10 ဥပမာ)",
-      "expected": "ssh root@203.0.113.10",
-      "hint": "ssh user@IP"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Server နာမည် စစ်တဲ့ command",
-      "expected": "hostname",
-      "hint": "hostname"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Process အကုန် ပြတဲ့ command",
-      "expected": "ps aux",
-      "hint": "ps + a u x"
+     "answer": 0,
+     "explain": "Mock ပြီးရင် topic အသစ် အကြီးစား မသင်ဘဲ syllabus အတွင်း အားနည်းချက်ပဲ ပြင်ရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Syllabus စစ်ပြီး အခြေခံလောက် ကြည့်တာက အချိန် မဖြုန်းဘူး။",
+      "တစ်နေကုန် သုံးရင် တခြား အားနည်းချက်တွေ ကျန်မယ်။ အဲဒီ topic က အမှတ်များတဲ့ အဓိကအပိုင်း ဖြစ်တဲ့ case မှာ အသေးစိတ် လေ့လာရတယ်။",
+      "Syllabus ထဲ ပါရင် လျစ်လျူရှုရင် အမှတ် ဆုံးရှုံးမယ်။ Syllabus ပြင်ပ topic case မှာ လျစ်လျူရှုတာ မှန်တယ်။",
+      "Command တစ်ခုမသိရုံနဲ့ exam ရွှေ့တာ လွန်တယ်။ Mock အမှတ် အများကြီး နိမ့်တဲ့ case မှာ ရွှေ့ဖို့ စဉ်းစားရတယ်။"
+     ],
+     "options": [
+      "Syllabus မှာ ပါမပါ စစ်ပြီး ပါရင် အခြေခံလောက်ပဲ ကြည့်ကာ အားနည်းချက် ဦးစားပေးမယ်",
+      "အဲဒီ topic ကို တစ်နေကုန် အသေးစိတ် လေ့လာပြီး ကျန်တာ ရပ်ထားမယ်",
+      "မသိတာကို လုံးဝ လျစ်လျူရှုပြီး သိပြီးသားတွေပဲ ပြန်ဖတ်မယ်",
+      "Exam ကို ရွှေ့ဖို့ ချက်ချင်း ဆုံးဖြတ်ပြီး ပြင်ဆင်မှု အသစ် စမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်မယ်"
+     ],
+     "question": "Mock ပြီးတော့ မသိတဲ့ command တစ်ခု တွေ့တယ်၊ အဲဒီ topic က exam syllabus မှာ ပါမပါ မသေချာဘူး။ ဘာလုပ်မလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — အားကစားသမားတွေက ပွဲမတိုင်ခင် ရက်မှာ အပြည့်အဝ လေ့ကျင့်ခန်း မလုပ်ဘူး — ပေါ့ပေါ့ပါးပါးပဲ လုပ်ပြီး အားမွေးတယ်။ Exam လည်း အတူတူပဲ။ နောက်ဆုံးရက်မှာ အသစ်တွေ အတင်းသင်ရင် သိထားတာပါ ရောသွားပြီး စိတ်ဖိစီးမှု တက်တယ်။ Final mock ကို စောစောဖြေ၊ ပြီးရင် အားမွေးပါ။",
+   "theory": [
+    "**Final mock ရဲ့ ရည်ရွယ်ချက်**က အသစ်သင်ဖို့ မဟုတ်ဘူး — exam အခြေအနေအတိုင်း တစ်ခါ အပြည့်ဖြေပြီး 'ငါ အသင့်ဖြစ်ပြီ' ဆိုတဲ့ ယုံကြည်မှု ရဖို့ပဲ။ Week 42 က timed practice နဲ့ တူပေမယ့် ဒီတစ်ခါက နောက်ဆုံး rehearsal — exam အချိန်၊ exam စည်းကမ်း၊ exam ပတ်ဝန်းကျင်အတိုင်း အတိအကျ လုပ်ပါ။ Mock ပြီးရင် အသစ် topic တွေ လိုက်မသင်ပါနဲ့ — အဲဒါက စိတ်ရှုပ်စေတယ်။",
+    "**Mock ကို exam နေ့နဲ့ ဘယ်လောက် ခြားလုပ်မလဲ** — Exam မတိုင်ခင် ၂ ရက်၊ ၃ ရက်လောက် အလိုမှာ လုပ်ပါ။ Exam ရှေ့ရက်မှာ အပြည့် mock ဖြေရင် ပင်ပန်းပြီး exam နေ့မှာ အားကုန်နေမယ်။ Mock ပြီးရင် review လုပ်ပြီး အားနည်းတဲ့ topic အနည်းငယ်ကိုပဲ ပြန်ကြည့်ပါ။ Exam ရှေ့ရက်က ပေါ့ပေါ့ပါးပါး review နဲ့ စောစောအိပ်ဖို့ပဲ။",
+    "**Mock ရလဒ်ကို ဘယ်လို ဖတ်မလဲ** — အမှတ်က pass mark ထက် မြင့်နေရင် အသင့်ဖြစ်ပြီ။ Pass mark နားမှာ ကပ်နေရင် error log ကို ကြည့်ပြီး အမှားအများဆုံး topic ကို တစ်ရက်လောက် ပြန်လေ့ကျင့်ပါ။ အမှတ်အများကြီး နိမ့်နေရင် ခက်တဲ့ ဆုံးဖြတ်ချက် ရှိတယ် — exam ကို ရွှေ့လို့ရလား provider စည်းကမ်းမှာ စစ်ပါ။ ရွှေ့တာက ကျတာထက် ပိုကောင်းတတ်တယ် (fee ဆုံးရှုံးမှု နည်းတယ်)။ ဒါပေမယ့် 'အသင့်မဖြစ်သေးဘူး' ဆိုတဲ့ ခံစားချက်က လူတိုင်းမှာ ရှိတယ် — data (mock အမှတ်) ကို ကြည့်ပြီး ဆုံးဖြတ်ပါ၊ ခံစားချက်နဲ့ မဟုတ်ဘူး။",
+    "**Mock အတွင်း strategy ကို အပြည့်သုံးပါ** — Skip and flag၊ time budget၊ verify step၊ partial credit — Week 42 က သင်ထားတာအကုန် သုံးပါ။ Mock က strategy ကို အလိုအလျောက် ဖြစ်သွားအောင် လေ့ကျင့်တဲ့ နောက်ဆုံးအခွင့်အရေးပဲ။ Mock မှာ strategy မသုံးဘဲ exam မှာ သုံးဖို့ စဉ်းစားရင် exam မှာ မေ့သွားမယ်။",
+    "**Mock ပြီးရင် လုပ်ရမယ့်စာရင်း** — (၁) အမှတ်နဲ့ အချိန် မှတ်၊ (၂) မှားတာတွေကို error log ထဲ ထည့်၊ (၃) အမှားအများဆုံး topic ၁ ခု၊ ၂ ခုကို ပြန်လေ့ကျင့်၊ (၄) exam day checklist (Module 2) ကို ပြင်ဆင်၊ (၅) စောစောအိပ်။ ဒါပဲ။ အသစ်တွေ ထပ်မသင်ပါနဲ့။"
+   ],
+   "title": "Module 1 — Final Mock: One Last Full Rehearsal"
+  },
+  {
+   "commands": [
     {
-      "id": "final-mock",
-      "label": "Final mock တစ်ခု exam စည်းကမ်းအတိုင်း ဖြေပြီးပြီ"
+     "cmd": "Task: read the official exam instructions",
+     "explain": "Task card — ကိုယ့် computer browser မှာ exam provider ရဲ့ တရားဝင် စာမျက်နှာကို ဖွင့်ပြီး စည်းကမ်း၊ ID လိုအပ်ချက်၊ system check၊ retake policy၊ fee ကို အစအဆုံး ဖတ်ပါ။ အရေးကြီးတာတွေကို notes ထဲ မှတ်ပါ။ Expected result: exam နေ့ ဘာလိုလဲ စာရင်း ရတယ်။ Common failure: သူများပြောတာကို ယုံပြီး တရားဝင် စာမျက်နှာ မဖတ်တာ — စည်းကမ်းက ပြောင်းတတ်တယ်။",
+     "parts": [
+      {
+       "label": "တရားဝင် ညွှန်ကြားချက် ဖတ်ပါ",
+       "text": "Task: read the official instructions"
+      }
+     ]
     },
     {
-      "id": "mock-reviewed",
-      "label": "Mock review လုပ်ပြီး အားနည်းတဲ့ topic ပြန်လေ့ကျင့်ပြီးပြီ"
+     "cmd": "Task: run the system check one day early",
+     "explain": "Task card — Provider ရဲ့ system check tool ကို exam မတိုင်ခင် အနည်းဆုံး တစ်ရက်အလိုမှာ run ပါ။ Camera၊ microphone၊ internet စစ်ပါ။ Expected result: အကုန် pass ဖြစ်တယ်။ Common failure: exam နေ့မှ စစ်တာ — မရရင် ပြင်ချိန် မရှိတော့ဘူး။",
+     "parts": [
+      {
+       "label": "system စစ်ဆေးချက် run ပါ",
+       "text": "Task: run the system check"
+      },
+      {
+       "label": "တစ်ရက်ကြိုပြီး",
+       "text": "one day early"
+      }
+     ]
     },
     {
-      "id": "official-rules",
-      "label": "Provider ရဲ့ တရားဝင် စည်းကမ်း/fee/retake policy ဖတ်ပြီးပြီ"
+     "cmd": "date -u",
+     "explain": "UTC အချိန် စစ်တယ် — exam အချိန်ကို timezone နဲ့ တိုက်စစ်ဖို့။ Expected output: UTC အချိန်။ Provider က ပေးတဲ့အချိန်က ဘယ် timezone လဲ သေချာစစ်ပြီး Myanmar time နဲ့ ပြောင်းမှတ်ပါ။ Common failure: timezone မှားမှတ်ပြီး နောက်ကျတာ။",
+     "parts": [
+      {
+       "label": "UTC အချိန် ပြပါ",
+       "text": "date -u"
+      }
+     ]
     },
     {
-      "id": "system-check",
-      "label": "System check ကို တစ်ရက်ကြိုပြီး လုပ်ပြီးပြီ"
-    },
-    {
-      "id": "timezone-checked",
-      "label": "Exam အချိန်ကို timezone နဲ့ တိုက်စစ်ပြီးပြီ"
-    },
-    {
-      "id": "exam-sat",
-      "label": "Exam ဖြေပြီးပြီ (ဒါမှမဟုတ် ရက်အတိအကျ သတ်မှတ်ပြီးပြီ)"
-    },
-    {
-      "id": "result-recorded",
-      "label": "ရလဒ်နဲ့ နောက်အဆင့် (certificate/retake plan) မှတ်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Exam week မှတ်တမ်းကို commit + push ပြီးပြီ"
+     "cmd": "Task: prepare ID and a quiet room",
+     "explain": "Task card — ID ကို အသင့်ထား၊ exam ဖြေမယ့်အခန်းကို ရှင်းထား (proctored exam က စားပွဲပေါ်မှာ ပစ္စည်းတွေ မရှိရဘူးလို့ စည်းကမ်းရှိတတ်တယ်)၊ အိမ်သားတွေကို အသိပေးပါ။ Expected result: exam နေ့ အဆင်သင့်။ Common failure: စည်းကမ်းမဖတ်ဘဲ စားပွဲပေါ် notes ထားမိတာ — proctor က exam ရပ်ပစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "ID အသင့်ထားပါ",
+       "text": "Task: prepare ID"
+      },
+      {
+       "label": "တိတ်ဆိတ်တဲ့အခန်း ပြင်ပါ",
+       "text": "and a quiet room"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-exam-day-prep",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: exam မအောင်ခဲ့ဘူး။ အလုပ်ရှာတာ ရပ်ရမလား၊ ဘယ်လို ဆက်လုပ်မလဲ။",
-      "guide": "အရင် ခံစားချက်ကို လက်ခံပြီး data ကို ကြည့်ပုံ စဉ်းစားပါ — score report topic အလိုက်၊ retake policy၊ အားနည်းတဲ့ topic ပြန်လေ့ကျင့်ပြီး ရက်သတ်မှတ်ပုံ။ Certificate မရှိသေးလည်း portfolio/résumé ဆက်လုပ်ပြီး အလုပ်ရှာပုံ၊ skill က ကိုယ့်ဆီမှာ ရှိနေတာ စဉ်းစားပါ။ ရပ်မနေဖို့ plan ချပါ။"
+     "answer": 2,
+     "explain": "Exam စည်းကမ်းအမှန်က provider ရဲ့ စာမျက်နှာပဲ — blog က ခေတ်နောက်ကျနိုင်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Blog အသေးစိတ်ကျပေမယ့် ဟောင်းနေနိုင်တယ်။ Provider စာမျက်နှာ မရှင်းတဲ့ case မှာ blog က အတွေ့အကြုံ အနေနဲ့ အသုံးဝင်တယ်။",
+      "အဆင်ပြေတာ ရွေးရင် စည်းကမ်း ချိုးမိနိုင်တယ်။ ရွေးချယ်ခွင့် ပေးထားတဲ့ case မှာ အဆင်ပြေတာ ရွေးနိုင်တယ်။",
+      "တရားဝင် အရင်းအမြစ်က စည်းကမ်း ပြောင်းရင်လည်း အရင် သိရတယ်။",
+      "သူငယ်ချင်း အတွေ့အကြုံက သူ့အချိန်က စည်းကမ်းပဲ ဖြစ်နိုင်တယ်။ Provider စာမျက်နှာ မရတဲ့ case မှာ အတွေ့အကြုံ မေးတာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Blog က ပိုအသေးစိတ်ကျလို့ blog အတိုင်း လိုက်လုပ်မယ်",
+      "နှစ်ခုထဲက ကိုယ်နဲ့ အဆင်ပြေတာကို ရွေးပြီး လိုက်လုပ်မယ်",
+      "Provider ရဲ့ တရားဝင် စာမျက်နှာကို ယုံပြီး အဲဒီအတိုင်း ပြင်ဆင်မယ်",
+      "သူငယ်ချင်း ပြောတာကို စောင့်ပြီး သူပြောတဲ့အတိုင်း လုပ်မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားမယ်"
+     ],
+     "question": "Exam စည်းကမ်းအကြောင်း blog တစ်ခုနဲ့ provider website က မတူတာ တွေ့တယ်။ ဘယ်ဟာ ယုံမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: exam ရှေ့ညမှာ စိတ်အရမ်းလှုပ်ရှားပြီး အိပ်မပျော်ဘူး၊ အသစ်တွေ လိုက်သင်ချင်နေတယ်။ ဘာလုပ်သင့်လဲ?",
-      "guide": "နောက်ဆုံးရက်မှာ အသစ်သင်ရင် ဘာဖြစ်တတ်လဲ စဉ်းစားပါ။ ပေါ့ပေါ့ပါးပါး review၊ logistics စစ်၊ စောစောအိပ်ပုံ စဉ်းစားပါ။ Nervous ဖြစ်တာ ပုံမှန်ဖြစ်ကြောင်း၊ strategy ကို သတိရပုံ ပြောပါ။"
+     "answer": 2,
+     "explain": "System check ကို ကြိုလုပ်မှ ပြဿနာ တွေ့ရင် ပြင်ချိန် ရှိတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "၅ မိနစ်အလိုမှာ ပြဿနာ တွေ့ရင် ပြင်ချိန် မရှိဘူး။ Check ကို ကြိုလုပ်ပြီးသား case မှာ စခါနီး ထပ်စစ်တာ ကောင်းတယ်။",
+      "Check မလုပ်ရင် camera မရတာလို ပြဿနာနဲ့ exam ပျက်နိုင်တယ်။ Test centre မှာ ဖြေတဲ့ case မှာ ကိုယ့် system check မလိုဘူး။",
+      "တစ်ရက်ကြို စစ်တာက ပြင်ဖို့ အချိန် လုံလောက်တယ်။",
+      "ပြီးမှ စစ်တာ ဒီ exam အတွက် အသုံးမဝင်ဘူး။ နောက် exam ပြင်ဆင်တဲ့ case မှာ ပြီးမှ စစ်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Exam စခါနီး ၅ မိနစ်အလိုမှာ system check လုပ်ပြီး စမယ်",
+      "System check မလိုဘူးထင်ပြီး exam အချိန်မှ တန်းဝင်မယ်",
+      "ဒီနေ့ပဲ system check လုပ်ပြီး camera/mic/internet ပြဿနာ ရှိရင် ကြိုပြင်မယ်",
+      "Exam ပြီးမှ system check လုပ်ပြီး နောက်တစ်ခါအတွက် မှတ်ထားမယ်၊ ပြီးရင် ရလဒ်ကို မှတ်တမ်းတင်ထားမယ်"
+     ],
+     "question": "Online proctored exam က မနက်ဖြန် မနက် ၉ နာရီမှာ ရှိတယ်။ System check ကို ဘယ်အချိန် လုပ်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: mock အမှတ်က pass mark ထက် အများကြီး နိမ့်နေတယ်၊ exam က နောက်တစ်ပတ်။ ရွှေ့သင့်လား၊ ဖြေသင့်လား?",
-      "guide": "Provider ရဲ့ ရွှေ့တာ/fee စည်းကမ်းကို စစ်ပုံ စဉ်းစားပါ။ Data နဲ့ ဆုံးဖြတ်ပုံ၊ ရွှေ့ရင် ဘာလုပ်မလဲ (အားနည်းတဲ့ topic plan)၊ မရွှေ့ရင် strategy နဲ့ partial credit ယူပုံ စဉ်းစားပါ။ ခံစားချက်သက်သက်နဲ့ မဆုံးဖြတ်ဖို့ မှတ်ပါ။"
+     "answer": 0,
+     "explain": "Exam အချိန်မှာ timezone ပြောင်းတာ အရေးအကြီးဆုံး စစ်ရမယ့်အချက်ပဲ။",
+     "id": "m2q3",
+     "optionExplains": [
+      "09:00 UTC = 15:30 Yangon ဖြစ်လို့ ပြောင်းတွက်တာက မှန်တယ်။",
+      "09:00 က UTC ဖြစ်လို့ Yangon ၉ နာရီ မဟုတ်ဘူး။ Email မှာ local time ရေးထားတဲ့ case မှာ ၉ နာရီ အတိုင်း မှန်တယ်။",
+      "Email စောင့်နေရင် exam စချိန် လွတ်နိုင်တယ်။ Reminder email ကို အားကိုးရတဲ့ case မှာ အချိန်ကို ကိုယ်တိုင် မှတ်ထားရတယ်။",
+      "ည ၉ နာရီက တွက်ချက်မှု မရှိတဲ့ ခန့်မှန်းချက်ပဲ။ 21:00 UTC လို့ ရေးထားတဲ့ case မှာ ညအချိန် ဖြစ်နိုင်တယ်။"
+     ],
+     "options": [
+      "UTC ကို Yangon အချိန် 15:30 ပြောင်းပြီး အဲဒီအချိန်မတိုင်ခင် အဆင်သင့် ဖြစ်နေမယ်",
+      "မနက် ၉ နာရီ Yangon အချိန်အတိုင်း ပြင်ဆင်ပြီး စောင့်နေမယ်",
+      "အချိန်ဇုန် မစဉ်းစားဘဲ email ရောက်တဲ့အချိန်မှ ဝင်ဖို့ စောင့်မယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်မယ်",
+      "ည ၉ နာရီလို့ ယူဆပြီး ညနေမှ ပြင်ဆင်မှု စမယ်"
+     ],
+     "question": "Exam booking email မှာ '09:00 UTC' လို့ ရေးထားတယ်။ ကိုယ်က Yangon (UTC+6:30) မှာ နေတယ်။ ဘယ်အချိန် ပြင်ဆင်ထားရမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — ကျောင်းသားတစ်ယောက်က exam အချိန်ကို timezone မှားမှတ်မိလို့ တစ်နာရီ နောက်ကျပြီး exam လွတ်သွားတယ်၊ fee လည်း ဆုံးတယ်။ နောက်တစ်ယောက်က system check မလုပ်ထားလို့ camera မရဘဲ exam စမရဘူး။ နှစ်ခုလုံးက knowledge ပြဿနာ မဟုတ်ဘူး — logistics ပြဿနာပဲ။ ကြိုစစ်ရင် နှစ်ခုလုံး ရှောင်လို့ရတယ်။",
+   "theory": [
+    "**Exam day logistics ကို ကြိုစစ်ပါ** — Exam အမျိုးအစားပေါ် မူတည်ပြီး online proctored (အိမ်ကနေ camera နဲ့ စောင့်ကြည့်ဖြေတာ) ဒါမှမဟုတ် test center မှာ ဖြေတာ ဖြစ်နိုင်တယ်။ ဘယ်လိုပဲဖြစ်ဖြစ် provider ရဲ့ တရားဝင် ညွှန်ကြားချက်ကို အစအဆုံး ဖတ်ပါ — လိုအပ်တဲ့ ID၊ computer စစ်ဆေးချက် (system check)၊ internet အမြန်နှုန်း၊ အခန်းစည်းကမ်း၊ ဘယ်အချိန် check-in လုပ်ရမလဲ။ ဒီ notes က ယေဘုယျ လမ်းညွှန်ပဲ — **provider ရဲ့ စာမျက်နှာကပဲ အမှန်**။",
+    "**System check ကို ကြိုလုပ်ပါ** — Online exam ဆိုရင် provider က system check tool ပေးတတ်တယ် (camera၊ microphone၊ internet၊ browser စစ်တာ)။ Exam နေ့မှ စစ်ပြီး မရရင် exam ပျက်သွားနိုင်တယ်၊ fee လည်း ဆုံးနိုင်တယ်။ အနည်းဆုံး တစ်ရက်ကြိုပြီး စစ်ပါ။ VPN ကို ပိတ်ထားရမလား၊ တခြား program တွေ ပိတ်ရမလား စည်းကမ်းမှာ ဖတ်ပါ — proctoring software က တခြား app တွေကို ပိတ်ခိုင်းတတ်တယ်။",
+    "**ကုန်ကျစရိတ်ကို ရှင်းအောင်သိပါ** — Exam fee၊ retake fee (မအောင်ရင် ပြန်ဖြေရင် ထပ်ပေးရလား၊ အခမဲ့ retake ပါလား)၊ voucher သက်တမ်း (ဝယ်ထားရင် ဘယ်တော့ ကုန်မလဲ)၊ ရွှေ့တာ/ဖျက်တာ စည်းကမ်း။ ဒါတွေကို register မလုပ်ခင် ဖတ်ပါ။ ပိုက်ဆံပေးပြီးမှ စည်းကမ်းသိရင် နောက်ကျပြီ။ မသေချာရင် provider ရဲ့ support ကို မေးပါ — ခန့်မှန်းပြီး မပေးပါနဲ့။",
+    "**Exam ရှေ့ရက် ပြင်ဆင်မှု** — ID ကို အသင့်ထား၊ exam အချိန်ကို timezone နဲ့အတူ သေချာမှတ် (Myanmar time နဲ့ provider time ကွာတတ်တယ်!)၊ internet ကောင်းတဲ့နေရာ ရွေး၊ အိမ်သားတွေကို အဲဒီအချိန် အနှောင့်အယှက် မပေးဖို့ ပြောထား၊ ရေဘူး၊ လိုအပ်တာ အသင့်ထား (စည်းကမ်းအရ ခွင့်ပြုတာပဲ)။ ပေါ့ပေါ့ပါးပါး review လုပ်ပြီး စောစောအိပ်ပါ။ ကော်ဖီ/အချိုရည် အများကြီး မသောက်ပါနဲ့ — exam အတွင်း အိမ်သာသွားချင်ရင် အချိန်ကုန်တယ်။",
+    "**စိတ်ပိုင်းဆိုင်ရာ ပြင်ဆင်မှု** — Nervous ဖြစ်တာ ပုံမှန်ပဲ၊ လူတိုင်းဖြစ်တယ်။ မှတ်ထားပါ — exam က ကိုယ့်တန်ဖိုးကို တိုင်းတာ မဟုတ်ဘူး၊ တစ်ရက်ရဲ့ စွမ်းဆောင်ရည်ကိုပဲ တိုင်းတာ။ မအောင်ရင်လည်း ပြန်ဖြေလို့ရတယ် (Module 4)။ ဒီအမြင်ရှိရင် panic လျော့ပြီး ပိုကောင်းကောင်း ဖြေနိုင်တယ်။ Week 42 strategy ကို ပြန်သတိရပါ — skip and flag၊ time budget၊ verify။"
+   ],
+   "title": "Module 2 — Exam Day Preparation: Logistics and Rules"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-44-study.pdf",
-      "title": "Week 44 Study PDF — Exam Week (complete theory)"
+     "cmd": "Task: calculate the time budget first",
+     "explain": "Task card — Exam စစချင်း မေးခွန်းအရေအတွက်နဲ့ အချိန်ကို ကြည့်ပြီး တစ်ပုဒ်ပျမ်းမျှနဲ့ အများဆုံးအချိန်ကို တွက်ပါ။ Expected result: 'တစ်ပုဒ် ၆ မိနစ်၊ အများဆုံး ၁၂ မိနစ်' လို နံပါတ် ရတယ်။ Common failure: budget မတွက်ဘဲ စဖြေတာ — အချိန်ကုန်မှ သိရတယ်။",
+     "parts": [
+      {
+       "label": "အချိန် budget တွက်ပါ",
+       "text": "Task: calculate the time budget"
+      },
+      {
+       "label": "အရင်ဆုံး",
+       "text": "first"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 44 Notes (also readable in the Notes tab)"
+     "cmd": "Task: flag hard questions, answer easy ones first",
+     "explain": "Task card — ပထမ round မှာ ရတာအကုန် ဖြေပါ၊ ခက်တာကို flag လုပ်ပြီး ကျော်ပါ။ Expected result: ပထမ round ပြီးရင် အများစု ဖြေပြီးသား ဖြစ်တယ်။ Common failure: ခက်တဲ့တစ်ပုဒ်မှာ အချိန်အကုန်ကုန်တာ။",
+     "parts": [
+      {
+       "label": "ခက်တာကို မှတ်ထားပါ",
+       "text": "Task: flag hard questions"
+      },
+      {
+       "label": "လွယ်တာ အရင်ဖြေပါ",
+       "text": "answer easy ones first"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: verify before submitting",
+     "explain": "Task card — Submit မလုပ်ခင် အဖြေအားလုံး ဖြည့်ထားလား၊ flag ကျန်သေးလား စစ်ပါ။ Performance task တွေမှာ verify command (`id`၊ `ls -l`၊ `systemctl status`) နဲ့ စစ်ပါ။ Expected result: ဗလာမရှိ၊ အဖြေတွေ စစ်ပြီးသား။ Common failure: နောက်ဆုံး မိနစ်မှာ အသစ်မေးခွန်း စပြီး ဖြေထားတာတွေ မစစ်လိုက်ရတာ။",
+     "parts": [
+      {
+       "label": "စစ်ဆေးပါ",
+       "text": "Task: verify"
+      },
+      {
+       "label": "submit မလုပ်ခင်",
+       "text": "before submitting"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-sit-the-exam",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "သေချာတာ အရင်ဖြေ၊ ခက်တာ flag လုပ်ပြီး နောက်ထား — ဒါက အမှတ် အများဆုံး strategy ပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "ပထမမေးခွန်းမှာ အချိန်ကုန်ရင် လွယ်တဲ့ အမှတ်တွေ လွတ်မယ်။ မေးခွန်း အစဉ်လိုက် ဖြေရတဲ့ case မှာ ကျော်လို့ မရဘူး။",
+      "ခက်တာအရင် ဖြေရင် အချိန်ကုန်ပြီး လွယ်တာ မဖြေရဘူး။ အချိန် အများကြီး ပိုတဲ့ case မှာ ခက်တာ အရင် ရတယ်။",
+      "Flag မလုပ်ရင် ပြန်လာဖို့ မေ့နိုင်တယ်။ အချိန် လုံးဝမကျန်တဲ့ case မှာ ခန့်မှန်းဖြေတာ သင့်တယ်။",
+      "Flag လုပ်ထားရင် အချိန်ကျန်ရင် ပြန်လာဖြေနိုင်တယ်။"
+     ],
+     "options": [
+      "ပထမမေးခွန်းကို ရအောင် ဖြေပြီးမှ နောက်မေးခွန်းတွေ ဆက်မယ်",
+      "ခက်တဲ့ မေးခွန်းတွေ အကုန် အရင် ဖြေပြီး လွယ်တာ နောက်မှ ထားမယ်",
+      "အဖြေကို ခန့်မှန်းပြီး flag မလုပ်ဘဲ ဆက်သွားမယ်",
+      "Flag လုပ်ပြီး ကျော်သွားကာ သေချာတဲ့ မေးခွန်းတွေ အရင် ဖြေမယ်"
+     ],
+     "question": "Exam စစချင်း ပထမမေးခွန်းက အရမ်းခက်ပြီး အချိန်စားမယ့်ပုံ ပေါ်တယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "အဖြေလွတ် ထားရင် အမှတ် သေချာပေါက် ဆုံးရှုံးတယ် — ခန့်မှန်းဖြေတာက အခွင့်အရေး ရှိတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "အလွတ်ထားရင် အဲဒီအမှတ် သေချာ ဆုံးရှုံးတယ်။ မှားဖြေရင် အမှတ်နှုတ်တဲ့ case မှာ အလွတ်ထားတာ သင့်တယ်။",
+      "အလွတ်ကို အရင် ဖြည့်တာက အမှတ် ဆုံးရှုံးမှု အနည်းဆုံးပဲ။",
+      "အားလုံး ပြန်စစ်ဖို့ ၁၀ မိနစ် မလုံလောက်ဘူး။ အချိန် အများကြီး ကျန်တဲ့ case မှာ ပြန်စစ်တာ ကောင်းတယ်။",
+      "စောထွက်ရင် flag မေးခွန်းတွေ ပြင်ခွင့် ဆုံးရှုံးတယ်။ အားလုံး သေချာပြီးသား case မှာ စော submit ရတယ်။"
+     ],
+     "options": [
+      "Flag မေးခွန်းတွေကို အသေးစိတ် ပြန်စဉ်းစားပြီး အဖြေလွတ်ကို ထားခဲ့မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားမယ်",
+      "အဖြေမရှိသေးတာကို အရင် တစ်ခုခု ဖြေပြီး flag တွေကို အချိန်ရသလောက် ပြန်ကြည့်မယ်",
+      "ဖြေပြီးသား မေးခွန်းအားလုံးကို အစက ပြန်စစ်ပြီး အချိန်ကုန်ခံမယ်",
+      "စောစော submit လုပ်ပြီး exam ကို အချိန်မကုန်ခင် ထွက်မယ်"
+     ],
+     "question": "Exam နောက်ဆုံး ၁၀ မိနစ် ကျန်တယ်။ Flag လုပ်ထားတဲ့ မေးခွန်း ၃ ခု ရှိပြီး အဖြေမပေးရသေးတဲ့ မေးခွန်း ၁ ခု ရှိတယ်။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Exam ဖြေသူနှစ်ယောက် knowledge အတူတူ။ ပထမလူက ခက်တဲ့ပုဒ်မှာ ပိတ်နေပြီး အချိန်ကုန်သွားတယ်။ ဒုတိယလူက skip and flag သုံးပြီး လွယ်တာအကုန် ဖြေတယ်၊ ပြီးမှ ခက်တာကို ပြန်လာတယ်။ ဒုတိယလူ အောင်တယ်၊ ပထမလူ ကျတယ်။ Exam က knowledge တင်မကဘူး၊ strategy ကိုပါ စစ်တာ။",
+   "theory": [
+    "**Exam စစချင်း** — ပထမ မိနစ်အနည်းငယ်မှာ အသက်ပြင်းပြင်း ရှူပါ၊ မေးခွန်းအရေအတွက်နဲ့ အချိန်ကို ကြည့်ပြီး time budget တွက်ပါ။ ဥပမာ ၂၀ ပုဒ် ၁၂၀ မိနစ် ဆိုရင် တစ်ပုဒ် ၆ မိနစ်၊ အများဆုံး ၁၂ မိနစ်။ ဒီနံပါတ်ကို စိတ်ထဲ မှတ်ထားပါ။ ပထမမေးခွန်းက ခက်နေရင် အဲဒါက ပုံမှန်ပဲ — flag လုပ်ပြီး ကျော်ပါ၊ နောက်ပုဒ်တွေက လွယ်နိုင်တယ်။",
+    "**သေချာတာ အရင်ဖြေ၊ ခက်တာ နောက်ထား** — Week 42 strategy အတိုင်းပဲ။ ပထမ round မှာ ရတာအကုန် ဖြေပါ။ ဒုတိယ round မှာ flag လုပ်ထားတာတွေ ပြန်လာပါ။ အချိန် ကျန်သေးရင် တတိယ round မှာ အဖြေတွေ ပြန်စစ်ပါ — အထူးသဖြင့် file path၊ user နာမည်၊ permission နံပါတ်တွေ။ ဒီအစဉ်က အမှတ်အများဆုံး ရစေတဲ့နည်းပဲ။",
+    "**အချိန်ကို စီမံပါ** — နာရီကို ပုံမှန် ကြည့်ပါ ဒါပေမယ့် အမြဲမကြည့်ပါနဲ့ (စိတ်ဖိစီးမှု တက်တယ်)။ မေးခွန်း ၅ ပုဒ်ပြီးတိုင်း တစ်ခါ ကြည့်ပါ။ အချိန်ထက် နောက်ကျနေရင် skip ကို ပိုမြန်မြန် လုပ်ပါ။ အချိန်စောနေရင် verify ကို ပိုဂရုစိုက်ပါ။ နောက်ဆုံး ၁၀ မိနစ်မှာ အသစ်မေးခွန်း မစပါနဲ့ — ဖြေထားတာတွေ ပြန်စစ်ဖို့ သုံးပါ။",
+    "**မသိတဲ့မေးခွန်း တွေ့ရင်** — Panic မဖြစ်ပါနဲ့။ အဆင့်ဆင့် — မေးခွန်းကို ဖြည်းဖြည်း ပြန်ဖတ်၊ ဘယ် topic လဲ စဉ်းစား၊ နီးစပ်တဲ့ command ကို စဉ်းစား၊ man page/--help သုံးခွင့်ရှိရင် သုံး၊ ၂ မိနစ်အတွင်း လမ်းမပေါ်ရင် flag လုပ်ပြီး ကျော်။ Partial credit အတွက် သိသလောက် လုပ်ထားပါ။ ဗလာမထားခဲ့ပါနဲ့။",
+    "**Exam ပြီးခါနီး** — အဖြေအားလုံး ဖြည့်ထားလား စစ်ပါ။ Flag လုပ်ထားတာတွေ ကျန်သေးလား ကြည့်ပါ။ Submit မလုပ်ခင် တစ်ခါ ပြန်စစ်ပါ။ Submit ပြီးရင် ရလဒ်ကို စောင့်ပါ — တချို့ exam က ချက်ချင်း သိရတယ်၊ တချို့က ရက်အနည်းငယ် ကြာတယ်။ ရလဒ် ဘာပဲဖြစ်ဖြစ် Module 4 ကို ဖတ်ပါ။"
+   ],
+   "title": "Module 3 — Sit the Exam: Strategy Under Pressure"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: save the certificate and its expiry date",
+     "explain": "Task card — အောင်ရင် certificate PDF ကို download လုပ်ပြီး backup နေရာနှစ်ခုမှာ သိမ်းပါ။ Certificate ID နဲ့ သက်တမ်းကုန်ရက်ကို notes ထဲ မှတ်ပါ။ Expected result: certificate လုံခြုံစွာ သိမ်းပြီးသား။ Common failure: email ထဲမှာပဲ ထားပြီး ပျောက်သွားတာ — download လုပ်ပြီး သိမ်းပါ။",
+     "parts": [
+      {
+       "label": "certificate သိမ်းပါ",
+       "text": "Task: save the certificate"
+      },
+      {
+       "label": "သက်တမ်းကုန်ရက်ပါ မှတ်ပါ",
+       "text": "and its expiry date"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: read the score report by topic",
+     "explain": "Task card — မအောင်ရင် score report ကို topic အလိုက် ကြည့်ပါ။ အမှတ်အနည်းဆုံး topic ကို မှတ်ပါ။ Expected result: အားနည်းတဲ့ topic စာရင်း ရတယ်။ Common failure: စုစုပေါင်းအမှတ်ကိုပဲ ကြည့်ပြီး topic အလိုက် မကြည့်တာ — ပြင်ရမယ့်နေရာ မသိဘူး။",
+     "parts": [
+      {
+       "label": "score report ဖတ်ပါ",
+       "text": "Task: read the score report"
+      },
+      {
+       "label": "topic အလိုက်",
+       "text": "by topic"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: check the retake policy and set a date",
+     "explain": "Task card — Provider ရဲ့ retake policy စစ်ပါ (အခမဲ့လား၊ ဘယ်တော့ ပြန်ဖြေရမလဲ၊ fee ဘယ်လောက်လဲ)။ ပြန်ဖြေမယ့်ရက်ကို သတ်မှတ်ပြီး calendar မှာ ထည့်ပါ။ Expected result: retake plan ရတယ်။ Common failure: ရက်မသတ်မှတ်ဘဲ 'နောက်မှ' ဆိုပြီး မေ့သွားတာ။",
+     "parts": [
+      {
+       "label": "retake စည်းကမ်း စစ်ပါ",
+       "text": "Task: check the retake policy"
+      },
+      {
+       "label": "ရက်သတ်မှတ်ပါ",
+       "text": "and set a date"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 44 exam result and lessons\"",
+     "explain": "Exam ရလဒ်နဲ့ သင်ခန်းစာတွေကို commit လုပ်တယ် (ကိုယ့် computer၊ repo ထဲမှာ)။ Expected output: commit အကျဉ်းချုပ်။ Common failure: ရလဒ်ကို မမှတ်ဘဲ မေ့သွားတာ — မှတ်တမ်းက နောက်အဆင့်အတွက် အသုံးဝင်တယ်။",
+     "parts": [
+      {
+       "label": "အပြောင်းအလဲ အကုန် stage လုပ်",
+       "text": "git add ."
+      },
+      {
+       "label": "message နဲ့ commit လုပ်",
+       "text": "git commit -m \"...\""
+      }
+     ]
+    }
+   ],
+   "id": "m4-after-the-result",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "မအောင်ရင် gap analysis အရင် — ဘယ်အပိုင်း အားနည်းလဲ သိမှ ပြင်နိုင်တယ်။ အလုပ်ရှာတာ မရပ်ရဘူး။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Score report က ပြင်ရမယ့်နေရာ အတိအကျ ပြတယ်။",
+      "Exam ကျတာက အလုပ်ရှာတာ ရပ်ရမယ့် အကြောင်း မဟုတ်ဘူး။ Certificate မရှိရင် လျှောက်မရတဲ့ case မှာ ဦးစားပေး ပြောင်းရတယ်။",
+      "မပြင်ဘဲ ပြန်ဖြေရင် ထပ်ကျနိုင်ပြီး ပိုက်ဆံ ကုန်မယ်။ အမှတ် အနည်းငယ်ပဲ လိုတဲ့ case မှာ မြန်မြန် ပြန်ဖြေတာ ရတယ်။",
+      "လျစ်လျူရှုရင် အားနည်းချက် ကျန်နေမယ်။ Result မှားနေတာ သေချာတဲ့ case မှာ appeal လုပ်ရတယ်။"
+     ],
+     "options": [
+      "Score report ကြည့်ပြီး အားနည်းတဲ့ အပိုင်းတွေ မှတ်ကာ gap analysis လုပ်မယ်",
+      "အလုပ်ရှာတာ ရပ်ပြီး exam အောင်မှ ပြန်စမယ်လို့ ဆုံးဖြတ်မယ်",
+      "ချက်ချင်း နောက် exam booking လုပ်ပြီး မပြင်ဆင်ဘဲ ပြန်ဖြေမယ်",
+      "Result ကို လျစ်လျူရှုပြီး ဘာမှ မပြောင်းဘဲ ဆက်သွားမယ်"
+     ],
+     "question": "Exam မအောင်ဘူးလို့ result ရောက်လာတယ်။ အလုပ်ရှာတာကိုလည်း စထားပြီ။ ပထမဆုံး ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "အောင်ရင် certificate ကို သိမ်းပြီး profile တွေမှာ ထည့်မှ အလုပ်ရှာရာမှာ အကျိုးရှိတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Email ထဲ ထားရင် ပျောက်နိုင်/ရှာရခက်နိုင်တယ်။ Provider portal မှာ အမြဲရတဲ့ case မှာ email ထဲ ထားတာ ရတယ်။",
+      "လေ့လာတာ ရပ်ရင် skill က ဟောင်းသွားမယ်။ အနားယူဖို့ လိုတဲ့ case မှာ ခဏ ရပ်တာ ကောင်းတယ်။",
+      "သိမ်းပြီး မျှဝေတာက အောင်မြင်မှုကို အခွင့်အရေးအဖြစ် ပြောင်းတယ်။",
+      "Certificate နံပါတ် အပြည့်တင်ရင် အတုလုပ်ခံရနိုင်တယ်။ Verification link မျှဝေတဲ့ case မှာ link တင်တာ လုံခြုံတယ်။"
+     ],
+     "options": [
+      "Certificate ကို email ထဲမှာပဲ ထားပြီး လိုမှ ရှာမယ်",
+      "အောင်ပြီမို့ လေ့လာတာ ရပ်ပြီး အလုပ်ရတဲ့အထိ စောင့်နေမယ်",
+      "Certificate ကို သိမ်းပြီး CV/LinkedIn/GitHub မှာ ထည့်ကာ အလုပ်လျှောက်ရာမှာ သုံးမယ်",
+      "Certificate နံပါတ်ကို public post မှာ အပြည့်အစုံ တင်ပြီး ကြွားမယ်"
+     ],
+     "question": "Exam အောင်သွားပြီ။ Certificate PDF ကို email နဲ့ ရတယ်။ မဖြစ်မနေ လုပ်ရမှာက ဘာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Engineer တစ်ယောက်က ပထမအကြိမ် exam ကျတယ်။ Score report ကြည့်တော့ networking topic မှာ အမှတ်အနည်းဆုံး ဖြစ်နေတယ်။ ၃ ပတ် networking lab တွေ ပြန်လုပ်ပြီး ဒုတိယအကြိမ် ဖြေတော့ အောင်တယ်။ နောက်ပိုင်း အလုပ်ရတော့ interview မှာ 'ကျဖူးပြီး ပြန်ကြိုးစားခဲ့တာ' ကို ပြောပြတာ အလုပ်ရှင်က သဘောကျတယ် — ဇွဲရှိတာကို ပြတာပဲ။",
+   "theory": [
+    "**အောင်ရင်** — ဂုဏ်ယူပါ၊ ဒါက လပေါင်းများစွာ ကြိုးစားမှုရဲ့ ရလဒ်ပဲ။ လုပ်ရမှာတွေ — (၁) certificate ကို download လုပ်ပြီး သိမ်းထား (PDF ကို backup ထားပါ)၊ (၂) certificate ID/verification link ကို မှတ်ထား၊ (၃) Week 45 portfolio နဲ့ Week 46 résumé မှာ ထည့်ဖို့ ပြင်ထား၊ (၄) သက်တမ်းကုန်မယ့်ရက်ကို မှတ်ပြီး calendar မှာ reminder ထည့်ထား (cert အများစုက ၂-၃ နှစ် သက်တမ်းရှိတယ်၊ provider အလိုက် ကွာတယ်)။ ပြီးရင် အနားယူပါ — နောက်အပတ်မှာ portfolio စမယ်။",
+    "**မအောင်ရင်** — အရင် ခံစားချက်ကို လက်ခံပါ၊ စိတ်ပျက်တာ ပုံမှန်ပဲ။ ဒါပေမယ့် မှတ်ထားပါ — **exam ကျတာက အလုပ်ရှာတာ ရပ်ရမယ့် အကြောင်းရင်း မဟုတ်ဘူး**။ Skill က ကိုယ့်ဆီမှာ ရှိနေတုန်းပဲ၊ certificate က သက်သေတစ်ခုပဲ။ လုပ်ရမှာတွေ — (၁) score report ကို ကြည့်ပါ (topic အလိုက် အမှတ်ပေးတတ်တယ် — ဘယ် topic အားနည်းလဲ သိရမယ်)၊ (၂) retake policy စစ်ပါ (အခမဲ့ retake ပါလား၊ ဘယ်တော့ ပြန်ဖြေလို့ရလဲ)၊ (၃) အားနည်းတဲ့ topic ကို ၂-၃ ပတ် ပြန်လေ့ကျင့်ပြီး ပြန်ဖြေဖို့ ရက်သတ်မှတ်ပါ။",
+    "**Gap analysis** — Score report နဲ့ error log ကို တိုက်ကြည့်ပါ။ ဘယ် topic မှာ အမှတ်နည်းလဲ၊ အဲဒီ topic ကို lab နဲ့ ပြန်လေ့ကျင့်ပါ။ အကုန်လုံးကို ပြန်သင်စရာ မလိုဘူး — အားနည်းတဲ့နေရာကိုပဲ ပြင်ရမယ်။ ဒုတိယအကြိမ် ဖြေတဲ့လူတွေက exam ပုံစံကို သိပြီးသားမို့ ပိုအောင်တတ်တယ်။ ပထမအကြိမ်က အတွေ့အကြုံ ရတာကိုယ်တိုင်က တန်ဖိုးရှိတယ်။",
+    "**အလုပ်ရှာတာကို ဆက်လုပ်ပါ** — Certificate ရှိရှိ မရှိရှိ portfolio (Week 45) နဲ့ résumé (Week 46) က ဆက်လုပ်ရမယ်။ အလုပ်ရှင်တွေက certificate တင်မကဘူး၊ တကယ်လုပ်နိုင်တာကို ကြည့်တယ် — VPN project၊ GitHub notes၊ runbook တွေက သက်သေပဲ။ Exam မအောင်သေးရင်လည်း 'certification အတွက် ပြင်ဆင်နေပါတယ်' လို့ ပြောလို့ရတယ်။ ရပ်မနေပါနဲ့။",
+    "**ဘာပဲဖြစ်ဖြစ် မှတ်တမ်းထားပါ** — Exam ရလဒ်၊ score report၊ သင်ခန်းစာတွေကို notes ထဲ ရေးပြီး commit လုပ်ပါ။ အောင်ရင် portfolio အတွက်၊ မအောင်ရင် retake plan အတွက်။ ဒီခရီးက Week 1 ကနေ ဒီအထိ လာခဲ့တာ — ရလဒ်တစ်ခုက ခရီးတစ်ခုလုံးကို မသတ်မှတ်ဘူး။"
+   ],
+   "title": "Module 4 — After the Result: Pass or Fail, Next Steps"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: complete the final mock and review",
+     "explain": "Task card — Final mock ဖြေပြီး review လုပ်ပါ၊ error log update လုပ်ပါ။ Expected result: mock အမှတ်နဲ့ အားနည်းတဲ့ topic သိရတယ်။ Common failure: mock ဖြေပြီး review မလုပ်တာ။",
+     "parts": [
+      {
+       "label": "final mock ပြီးအောင် ဖြေပါ",
+       "text": "Task: complete the final mock"
+      },
+      {
+       "label": "review လုပ်ပါ",
+       "text": "and review"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: finish logistics one day before",
+     "explain": "Task card — System check၊ ID၊ timezone၊ အခန်းပြင်ဆင်မှုကို exam မတိုင်ခင် တစ်ရက်အလိုမှာ အပြီးလုပ်ပါ။ Expected result: exam နေ့ အဆင်သင့်။ Common failure: exam နေ့မှ လုပ်တာ။",
+     "parts": [
+      {
+       "label": "logistics အပြီးလုပ်ပါ",
+       "text": "Task: finish logistics"
+      },
+      {
+       "label": "တစ်ရက်ကြိုပြီး",
+       "text": "one day before"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: sit the exam with the strategy",
+     "explain": "Task card — Time budget တွက်၊ skip and flag သုံး၊ verify လုပ်ပြီး exam ဖြေပါ။ Expected result: အချိန်အတွင်း အကုန်ဖြေပြီးသား။ Common failure: ခက်တဲ့ပုဒ်မှာ ပိတ်နေတာ။",
+     "parts": [
+      {
+       "label": "exam ဖြေပါ",
+       "text": "Task: sit the exam"
+      },
+      {
+       "label": "strategy သုံးပြီး",
+       "text": "with the strategy"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: record the result and next step",
+     "explain": "Task card — ရလဒ်ကို notes ထဲ ရေးပါ။ အောင်ရင် certificate သိမ်း၊ မအောင်ရင် retake plan လုပ်ပါ။ Expected result: နောက်အဆင့် ရှင်းတယ်။ Common failure: ရလဒ်ကို မမှတ်ဘဲ မေ့သွားတာ။",
+     "parts": [
+      {
+       "label": "ရလဒ် မှတ်ပါ",
+       "text": "Task: record the result"
+      },
+      {
+       "label": "နောက်အဆင့်ပါ",
+       "text": "and next step"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 44 exam week done\" && git push",
+     "explain": "Exam week မှတ်တမ်းကို commit + push လုပ်တယ်။ Expected output: push အောင်မြင်တဲ့ စာကြောင်းတွေ။ Common failure: push မလုပ်ဘဲ local မှာပဲ ထားတာ — computer ပျက်ရင် မှတ်တမ်း ပျောက်မယ်။",
+     "parts": [
+      {
+       "label": "stage လုပ်",
+       "text": "git add ."
+      },
+      {
+       "label": "commit လုပ်",
+       "text": "git commit -m \"...\""
+      },
+      {
+       "label": "GitHub ကို တင်",
+       "text": "git push"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Checklist အစဉ်က အချိန်အစဉ်အတိုင်း — mock အရင်၊ ပြီးမှ logistics၊ exam day၊ နောက်ဆုံး after plan ပဲ။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Exam day ပြင်ဆင်မှုက mock ရလဒ်ပေါ် မူတည်နိုင်တယ်။ Mock ပြီးပြီးသား case မှာ exam day က စလို့ရတယ်။",
+      "အချိန်အစဉ်အတိုင်း လုပ်မှ ဘာမှ မလွတ်ဘူး။",
+      "Result အစီအစဉ်က exam ပြီးမှ လိုတာမို့ အရင် လုပ်စရာ မလိုဘူး။ Result သိပြီးသား case မှာ အဲဒါက စရတယ်။",
+      "Mock ကို နောက်ဆုံးထားရင် အားနည်းချက် ပြင်ချိန် မရှိဘူး။ Mock မလိုတော့တဲ့ case မှာ logistics က စရတယ်။"
+     ],
+     "options": [
+      "Exam day ပြင်ဆင် → final mock → result အစီအစဉ် → logistics စစ်",
+      "Final mock → logistics စစ် → exam day ပြင်ဆင် → result နောက် အစီအစဉ်",
+      "Result အစီအစဉ် → logistics → mock → exam day ပြင်ဆင်",
+      "Logistics စစ် → result အစီအစဉ် → exam day → mock"
+     ],
+     "question": "Exam week checklist ကို run-through လုပ်မယ်။ အစဉ် ဘယ်လို ထားမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "ရွှေ့နိုင်ရင် ကုန်ကျစရိတ်နဲ့ ပြင်ဆင်ချိန် လိုအပ်ချက်ကို နှိုင်းပြီး ဆုံးဖြတ်ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ကံကို အားကိုးရင် ကျပြီး ပြန်ဖြေခ ပိုကုန်နိုင်တယ်။ ရွှေ့ခ အရမ်းများတဲ့ case မှာ မရွှေ့တာ သင့်တယ်။",
+      "တစ်နှစ် ရွှေ့တာ လွန်ပြီး သင်ထားတာ မေ့သွားမယ်။ အခြေခံ လုံးဝ မရှိတဲ့ case မှာ ကြာကြာ ရွှေ့တာ ရတယ်။",
+      "လက်လျှော့ရင် ရင်းနှီးထားတာ အလကား ဖြစ်မယ်။ လမ်းကြောင်း ပြောင်းဖို့ ဆုံးဖြတ်ပြီးသား case မှာ ရပ်တာ ရတယ်။",
+      "ကုန်ကျစရိတ် နှိုင်းယှဉ်တာက စိတ်ခံစားချက်အစား အချက်အလက်နဲ့ ဆုံးဖြတ်စေတယ်။"
+     ],
+     "options": [
+      "ဘာပဲဖြစ်ဖြစ် မရွှေ့ဘဲ သတ်မှတ်ရက်မှာ ဖြေပြီး ကံကို အားကိုးမယ်",
+      "Mock နိမ့်တာနဲ့ ချက်ချင်း တစ်နှစ် ရွှေ့ပြီး အစက ပြန်သင်မယ်",
+      "Exam ကို လုံးဝ မဖြေတော့ဘဲ လက်လျှော့လိုက်မယ်",
+      "ရွှေ့ခနဲ့ ကျရင် ပြန်ဖြေခတို့ နှိုင်းပြီး အားနည်းချက် ပြင်ဖို့ လိုချိန် ခန့်မှန်းကာ ဆုံးဖြတ်မယ်"
+     ],
+     "question": "Mock အမှတ် pass mark အောက် အများကြီး နိမ့်နေတယ်။ Exam ကို ရက်ရွှေ့လို့ရပြီး ရွှေ့ခ အနည်းငယ် ပေးရမယ်။ ဘာစဉ်းစားမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Exam week ကို checklist နဲ့ လုပ်တဲ့လူက exam နေ့မှာ အေးအေးဆေးဆေး ဖြေနိုင်တယ်။ Checklist မရှိတဲ့လူက exam နေ့မနက်မှာ ID ရှာ၊ system check လုပ်၊ timezone မှားနဲ့ panic ဖြစ်တယ်။ ပြင်ဆင်မှုက exam အမှတ်ရဲ့ တစ်စိတ်တစ်ပိုင်းပဲ။",
+   "theory": [
+    "ဒီ module က exam week ရဲ့ **checklist run-through** ပဲ — roadmap lab အတိုင်း 'exam ဖြေ' ဆိုတာကို အဆင့်ဆင့် လုပ်ရမယ့် စာရင်းအဖြစ် ချထားတယ်။ Exam က ဒီအပတ်ထဲမှာ ဖြေရမှာ ဖြစ်နိုင်သလို ရက်ရွှေ့ထားတာလည်း ဖြစ်နိုင်တယ် — ဘယ်လိုပဲဖြစ်ဖြစ် ဒီ checklist ကို တစ်ခါ အပြည့် လိုက်လုပ်ပါ။",
+    "**အဆင့် ၁ — Final mock** (Module 1) ကို exam မတိုင်ခင် ၂-၃ ရက်အလိုမှာ ဖြေပါ။ အမှတ်၊ အချိန်၊ error log မှတ်ပါ။ **အဆင့် ၂ — Logistics** (Module 2) — တရားဝင် ညွှန်ကြားချက် ဖတ်၊ system check လုပ်၊ ID ပြင်၊ timezone တိုက်စစ်။ **အဆင့် ၃ — Exam day** (Module 3) — strategy သုံးပြီး ဖြေပါ။ **အဆင့် ၄ — After** (Module 4) — ရလဒ်အလိုက် certificate သိမ်း ဒါမှမဟုတ် retake plan လုပ်။",
+    "**Prerequisite တွေ** — ကိုယ့် computer (exam ဖြေမယ့် machine)၊ တည်ငြိမ်တဲ့ internet၊ ID၊ lab server (mock အတွက်)၊ linux-notes repo။ Exam fee ပေးပြီးသားလား၊ voucher သက်တမ်း ကျန်သေးလား စစ်ပါ။ မပေးရသေးရင် fee နဲ့ retake policy ကို အရင် ဖတ်ပြီးမှ ပေးပါ — ပိုက်ဆံကိစ္စမှာ အလောတကြီး မလုပ်ပါနဲ့။",
+    "**Exam ရက်ကို မရွှေ့နိုင်ရင်** — Mock အမှတ် နိမ့်နေပေမယ့် ရွှေ့လို့မရရင် စိတ်မပျက်ပါနဲ့။ Strategy ကို အပြည့်သုံးပါ၊ partial credit ကို ယူပါ၊ လွယ်တာအကုန် ဖြေပါ။ အတွေ့အကြုံကိုယ်တိုင်က တန်ဖိုးရှိတယ်။ ရွှေ့လို့ရပြီး mock အမှတ် အများကြီး နိမ့်နေရင်တော့ provider စည်းကမ်းအတိုင်း ရွှေ့တာကို စဉ်းစားပါ — data နဲ့ ဆုံးဖြတ်ပါ။",
+    "**အပတ်ကုန် မှတ်တမ်း** — ဘာပဲဖြစ်ဖြစ် exam week မှတ်တမ်းကို notes ထဲ ရေးပြီး commit လုပ်ပါ။ နောက်အပတ် Week 45 မှာ portfolio စမယ် — certificate ရှိရှိ မရှိရှိ ဆက်သွားမယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: Exam Week Checklist Run-Through"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-44-study.pdf",
+   "title": "Week 44 Study PDF — Exam Week (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 44 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "date -u",
+   "hint": "date + UTC",
+   "id": "tp1",
+   "prompt": "UTC အချိန် စစ်တဲ့ command"
+  },
+  {
+   "expected": "grep -c \"\" error-log.md",
+   "hint": "grep -c + file",
+   "id": "tp2",
+   "prompt": "Error log စာကြောင်းအရေအတွက် ရေတဲ့ command"
+  },
+  {
+   "expected": "git add .",
+   "hint": "git add + dot",
+   "id": "tp3",
+   "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command"
+  },
+  {
+   "expected": "git push",
+   "hint": "git push",
+   "id": "tp4",
+   "prompt": "GitHub ကို push လုပ်တဲ့ command"
+  },
+  {
+   "expected": "ssh root@203.0.113.10",
+   "hint": "ssh user@IP",
+   "id": "tp5",
+   "prompt": "Lab server ထဲ SSH ဝင်တဲ့ command (IP: 203.0.113.10 ဥပမာ)"
+  },
+  {
+   "expected": "hostname",
+   "hint": "hostname",
+   "id": "tp6",
+   "prompt": "Server နာမည် စစ်တဲ့ command"
+  },
+  {
+   "expected": "ps aux",
+   "hint": "ps + a u x",
+   "id": "tp7",
+   "prompt": "Process အကုန် ပြတဲ့ command"
+  }
+ ],
+ "title": "Exam Week",
+ "week": 44
 }

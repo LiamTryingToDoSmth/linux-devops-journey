@@ -1,606 +1,679 @@
 {
-  "week": 32,
-  "title": "Observability — Prometheus, Grafana, Logs",
-  "intro": "ဒီအပတ်မှာ စနစ်ထဲမှာ ဘာဖြစ်နေလဲ မြင်ရအောင် လုပ်မယ် — Prometheus က metrics စုတယ်၊ Grafana က dashboard ပြတယ်၊ alert က အရေးကြီးတာပဲ အသိပေးတယ်၊ log ကို တစ်နေရာမှာ ရှာတတ်လာမယ်။ Lab က $1 lab VPS ပေါ်မှာ stack တင်မယ် — RAM သတိထားပြီး lab ပြီးရင် ရပ်ထားပါ၊ password မပြောင်းဘဲ internet ပေါ် မဖွင့်ထားရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "metrics-known",
+   "label": "Metrics/logs/traces ကွာခြားချက် နဲ့ Prometheus pull model ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "promql-basic",
+   "label": "PromQL အခြေခံ (up, rate, label ရွေးတာ) သုံးတတ်ပြီ"
+  },
+  {
+   "id": "dashboard-built",
+   "label": "Grafana dashboard ဆောက်တတ်၊ မေးခွန်းကို ဖြေတဲ့ panel ရွေးတတ်ပြီ"
+  },
+  {
+   "id": "alert-rule",
+   "label": "Alert rule ရေးတတ်၊ symptom ပေါ် alert ပေးတာ နားလည်ပြီ"
+  },
+  {
+   "id": "sli-slo",
+   "label": "SLI/SLO/error budget ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "logs-central",
+   "label": "Centralised log (Loki) concept နဲ့ LogQL အခြေခံ သိပြီ"
+  },
+  {
+   "id": "lab-stack",
+   "label": "Lab မှာ Prometheus+Grafana stack တင်ပြီး CPU dummy graph မြင်ဖူးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Dashboard JSON နဲ့ lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: site နှေးနေတယ်လို့ user ပြောတယ်၊ server တွေက ပုံမှန်ပြနေတယ်။ ဘာတွေ ကြည့်မလဲ။",
+   "guide": "Server metric ပုံမှန်ဆိုရင် ပြဿနာက တခြားနေရာမှာ ဖြစ်နိုင်တယ် — network/DNS၊ database၊ တခြား region က user တွေ၊ response time ကို user ဘက်က တိုင်းထားတာ ရှိလား စဉ်းစားပါ။ အချိန်ပုံစံ (ဘယ်အချိန်တွေ နှေးလဲ) နဲ့ error rate ကို ကြည့်ပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: alert တွေ တစ်နေ့ကို ၅၀ ကြိမ် မြည်နေပြီး အဖွဲ့က လျစ်လျူရှုထားတယ်။ ဘာပြင်ရမလဲ?",
+   "guide": "Alert fatigue အကြောင်း စဉ်းစားပါ။ Cause alert တွေကို symptom alert ပြောင်းတာ၊ for duration ထည့်တာ၊ လူ လုပ်စရာ မရှိတဲ့ alert တွေ ဖျက်တာ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: disk ပြည့်ပြီး server ပျက်သွားတယ်၊ ဘာမှ ကြိုမသိလိုက်ဘူး။ ဘယ် metric/alert က ကာကွယ်ပေးခဲ့မလဲ?",
+   "guide": "Disk လွတ် % metric နဲ့ threshold alert စဉ်းစားပါ။ Log retention မရှိတာ၊ dashboard မှာ disk panel မရှိတာ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ စနစ်ထဲမှာ ဘာဖြစ်နေလဲ မြင်ရအောင် လုပ်မယ် — Prometheus က metrics စုတယ်၊ Grafana က dashboard ပြတယ်၊ alert က အရေးကြီးတာပဲ အသိပေးတယ်၊ log ကို တစ်နေရာမှာ ရှာတတ်လာမယ်။ Lab က $1 lab VPS ပေါ်မှာ stack တင်မယ် — RAM သတိထားပြီး lab ပြီးရင် ရပ်ထားပါ၊ password မပြောင်းဘဲ internet ပေါ် မဖွင့်ထားရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-metrics-prometheus",
-      "title": "Module 1 — Metrics: Prometheus Basics",
-      "theory": [
-        "**Observability ဆိုတာ** စနစ်ထဲမှာ ဘာဖြစ်နေလဲ အပြင်ကနေ ကြည့်ပြီး နားလည်နိုင်တာပဲ။ တိုင်သုံးတိုင် ရှိတယ် — **metrics** (နံပါတ်တွေ: CPU%, request အရေအတွက်)၊ **logs** (ဖြစ်ရပ် မှတ်တမ်း စာကြောင်းတွေ)၊ **traces** (request တစ်ခု ဖြတ်သွားတဲ့ လမ်းကြောင်း)။ ဒီအပတ်မှာ metrics နဲ့ logs ကို အဓိက သင်မယ်။ Week 5 မှာ `top` နဲ့ အခုလက်ရှိ ကြည့်ခဲ့တယ် — observability က အဲဒါကို **အချိန်နဲ့အမျှ မှတ်ထားပြီး** ပြန်ကြည့်လို့ရအောင် လုပ်တာပဲ။ \"မနေ့ညက ဘာဖြစ်ခဲ့လဲ\" ဆိုတဲ့ မေးခွန်းကို ဖြေလို့ရလာတယ်။",
-        "**Prometheus** က metrics စုတဲ့ tool ပဲ။ အလုပ်လုပ်ပုံက **pull model** — Prometheus က သတ်မှတ်ထားတဲ့ target တွေဆီကို ၁၅ စက္ကန့်တစ်ခါ သွားပြီး \"နင် နံပါတ်တွေ ပေး\" လို့ တောင်းတယ် (scrape လုပ်တယ်)။ Target တွေက `/metrics` endpoint မှာ စာသား ပုံစံနဲ့ နံပါတ်တွေ ပြန်ပေးတယ်။ Server ရဲ့ CPU/RAM/disk ကို ကြည့်ဖို့ **node_exporter** ဆိုတဲ့ program အသေးလေးကို server ပေါ် တင်ထားရတယ် — သူက OS နံပါတ်တွေကို /metrics အဖြစ် ထုတ်ပေးတယ်။",
-        "**Metric အမျိုးအစား အခြေခံ** — **Counter** က တက်ပဲ တက်တယ်၊ ဘယ်တော့မှ မကျဘူး (ဥပမာ request စုစုပေါင်း အရေအတွက်)။ **Gauge** က တက်လိုက် ကျလိုက် ဖြစ်တယ် (ဥပမာ လက်ရှိ RAM သုံးစွဲမှု၊ temperature)။ Counter ကို တိုက်ရိုက် ကြည့်တာ အဓိပ္ပာယ် မရှိဘူး — **rate** (တစ်စက္ကန့်ကို ဘယ်လောက် တက်လဲ) ကို တွက်ကြည့်ရတယ်။ ဒါက PromQL query မှာ `rate()` သုံးရတဲ့ အကြောင်းပဲ။",
-        "**Label တွေ** — metric တစ်ခုမှာ label တွေ တွဲထားလို့ရတယ်၊ ဥပမာ `http_requests_total{method=\"GET\",status=\"200\"}`။ Label နဲ့ ခွဲပြီး ကြည့်လို့ရတယ် (status 500 တွေပဲ ရေတွက်)။ ဒါပေမယ့် သတိ — label တန်ဖိုး အများကြီး ဖြစ်နိုင်တာမျိုး (user ID၊ email) ကို label အဖြစ် မသုံးရ၊ **cardinality** ပေါက်ကွဲပြီး Prometheus က RAM ကုန်သွားမယ်။ Label က အမျိုးအစား နည်းနည်းပဲ ရှိရမယ် (method၊ status၊ server နာမည် လိုမျိုး)။",
-        "**ကုန်ကျစရိတ်နဲ့ နေရာ သတိ** — Prometheus + Grafana က RAM စားတယ်။ $1 lab VPS (512MB–1GB) မှာ နှစ်ခုလုံး တင်ရင် နှေးနိုင်တယ် ဒါမှမဟုတ် OOM ဖြစ်နိုင်တယ်။ Lab အတွက် retention (data သိမ်းတဲ့ ကာလ) ကို တိုတို ထားပါ (၇ ရက်)၊ scrape interval ကို 30s ထားပါ။ Production မှာဆိုရင် monitoring ကို သီးခြား server မှာ ထားတာ ပုံမှန်ပဲ — production server ပျက်ရင် monitoring ကပါ ပျက်သွားရင် ဘာမှ မမြင်ရတော့ဘူး။"
-      ],
-      "realLife": "Real life case — user တွေက ည ၈ နာရီတိုင်း လိုင်းကျတယ်လို့ ပြောတယ်။ `top` နဲ့ ကြည့်တဲ့ အချိန်မှာ ပုံမှန်ပဲ ဖြစ်နေတယ်။ Prometheus graph ကို ပြန်ကြည့်မှ ည ၈ နာရီတိုင်း CPU က 100% တက်ပြီး ၁၀ မိနစ် ကြာတာ တွေ့တယ် — cron job တစ်ခုက အဲဒီအချိန်မှာ run နေတာ။ **Metrics မှတ်တမ်း မရှိရင် ဒီလို ပုံစံ (pattern) ကို ဘယ်တော့မှ မတွေ့ဘူး။**",
-      "commands": [
-        {
-          "cmd": "curl -s http://localhost:9100/metrics | head -20",
-          "explain": "node_exporter ရဲ့ metrics ကို ကြည့်တယ် (port 9100 က သူ့ default)။ Expected: `# HELP` / `# TYPE` မှတ်ချက်တွေနဲ့ နံပါတ် ကြောင်းတွေ အများကြီး။ Common failure: connection refused ဆိုရင် node_exporter မတင်ရသေးတာ ဒါမှမဟုတ် မ run တာ — Module 5 lab မှာ တင်မယ်။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": ":9100/metrics",
-              "label": "node_exporter endpoint"
-            },
-            {
-              "text": "| head -20",
-              "label": "အပေါ် ၂၀ ကြောင်းပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:9090/-/healthy",
-          "explain": "Prometheus ကိုယ်တိုင် အသက်ရှင်လား စစ်တယ် (port 9090)။ Expected: `Prometheus Server is Healthy.` Common failure: အဖြေ မလာရင် Prometheus container မ run တာ — `docker ps` နဲ့ `docker logs` စစ်ပါ။",
-          "parts": [
-            {
-              "text": ":9090",
-              "label": "Prometheus port"
-            },
-            {
-              "text": "/-/healthy",
-              "label": "health endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "up",
-          "explain": "PromQL query — target တွေ scrape အောင်လား ပြတယ် (1 = အောင်၊ 0 = fail)။ ဒါက terminal command မဟုတ်ဘူး၊ Prometheus web UI (http://203.0.113.10:9090 — ဥပမာ IP) ရဲ့ Graph tab မှာ ရိုက်ရတာ။ Expected: target တစ်ခုချင်းအတွက် 1။ Common failure: 0 ဖြစ်နေရင် target ကို ရောက်မရောက် စစ်ပါ (firewall/port)။",
-          "parts": [
-            {
-              "text": "up",
-              "label": "target အသက်ရှင်လား (1/0)"
-            }
-          ]
-        },
-        {
-          "cmd": "rate(node_cpu_seconds_total{mode=\"idle\"}[5m])",
-          "explain": "CPU idle rate ကို PromQL နဲ့ တွက်တယ် — counter ကို rate ပြောင်းတာ။ Expected: 0 နဲ့ 1 ကြား နံပါတ်တွေ (1 နီးရင် CPU အားနေတယ်)။ Common failure: data မရှိရင် scrape မအောင်သေးတာ — `up` query နဲ့ အရင် စစ်ပြီး မိနစ်အနည်းငယ် စောင့်ပါ။",
-          "parts": [
-            {
-              "text": "rate(...[5m])",
-              "label": "၅ မိနစ်အတွင်း တက်နှုန်း"
-            },
-            {
-              "text": "mode=\"idle\"",
-              "label": "idle CPU ပဲ ရွေး (label)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Prometheus က metrics ကို ဘယ်လို စုလဲ?",
-          "options": [
-            "Target တွေက ပို့ပေးတာ (push)",
-            "Prometheus က target တွေဆီ သွားတောင်းတာ (scrape/pull)",
-            "Log file ဖတ်တာ",
-            "Email ကနေ"
-          ],
-          "answer": 1,
-          "explain": "Pull model — ၁၅ စက္ကန့်တစ်ခါ /metrics ကို သွားတောင်းတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Counter metric ကို ဘယ်လို ကြည့်ရမလဲ?",
-          "options": [
-            "တိုက်ရိုက် တန်ဖိုး",
-            "rate() နဲ့ တက်နှုန်းကို တွက်ကြည့်",
-            "ပျမ်းမျှ ယူ",
-            "အကြီးဆုံး ယူ"
-          ],
-          "answer": 1,
-          "explain": "Counter က တက်ပဲ တက်တယ် — အဓိပ္ပာယ်ရှိတာ တက်နှုန်းပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "User ID ကို metric label အဖြစ် သုံးသင့်လား?",
-          "options": [
-            "သုံးသင့်တယ်",
-            "မသုံးသင့် — cardinality ပေါက်ကွဲပြီး RAM ကုန်မယ်",
-            "User နည်းရင် ရတယ်",
-            "အမြဲ သုံးရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Label က အမျိုးအစား နည်းနည်းပဲ ရှိရမယ်။"
-        }
-      ]
+     "cmd": "curl -s http://localhost:9100/metrics | head -20",
+     "explain": "node_exporter ရဲ့ metrics ကို ကြည့်တယ် (port 9100 က သူ့ default)။ Expected: `# HELP` / `# TYPE` မှတ်ချက်တွေနဲ့ နံပါတ် ကြောင်းတွေ အများကြီး။ Common failure: connection refused ဆိုရင် node_exporter မတင်ရသေးတာ ဒါမှမဟုတ် မ run တာ — Module 5 lab မှာ တင်မယ်။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s"
+      },
+      {
+       "label": "node_exporter endpoint",
+       "text": ":9100/metrics"
+      },
+      {
+       "label": "အပေါ် ၂၀ ကြောင်းပဲ",
+       "text": "| head -20"
+      }
+     ]
     },
     {
-      "id": "m2-grafana-dashboards",
-      "title": "Module 2 — Grafana Dashboards That Answer Questions",
-      "theory": [
-        "**Grafana** က metrics ကို graph/dashboard အဖြစ် ပြတဲ့ tool ပဲ။ Prometheus က data သိမ်းတယ်၊ Grafana က ပြတယ် — နှစ်ခု တွဲသုံးတာ ပုံမှန် ပုံစံပဲ။ Grafana မှာ **data source** အဖြစ် Prometheus ကို ချိတ်ပြီး panel တွေ ဆောက်တယ်။ Panel တစ်ခုက PromQL query တစ်ခုရဲ့ graph ပဲ။ Prerequisite — lab server မှာ Docker ရှိရမယ်၊ browser ကနေ Grafana UI (port 3000) ဖွင့်လို့ရရမယ်။ **သတိ — Grafana ကို internet ပေါ် password မပြောင်းဘဲ မဖွင့်ထားရ**၊ default admin/admin ကို ပထမဆုံး ဝင်တာနဲ့ ချက်ချင်း ပြောင်းပါ။",
-        "**Dashboard ကောင်းဆိုတာ မေးခွန်းကို ဖြေတယ်။** Panel အများကြီး ထည့်တာက ကောင်းတာ မဟုတ်ဘူး။ Server dashboard အတွက် အခြေခံ panel လေးခု — CPU%၊ RAM%၊ disk%၊ network traffic။ ဒါတွေက \"server ကောင်းလား\" ဆိုတဲ့ မေးခွန်းကို တစ်ချက်တည်း ဖြေတယ်။ App dashboard ဆိုရင် request rate၊ error rate၊ response time (RED method — Rate, Errors, Duration)။ **မေးခွန်းကနေ စပါ၊ graph ကနေ မစပါနဲ့။**",
-        "**USE method** — resource တိုင်းအတွက် Utilization (ဘယ်လောက် သုံးနေလဲ)၊ Saturation (တန်းစီ စောင့်နေရတာ ရှိလား — load average လိုမျိုး)၊ Errors။ CPU 90% သုံးနေတာ (utilization မြင့်) နဲ့ load average က core ထက် များနေတာ (saturation) က မတူဘူး — နှစ်ခုလုံး ကြည့်ရတယ်။ Week 5 က load average သင်ခန်းစာက ဒီနေရာမှာ ပြန်အသုံးဝင်တယ်။",
-        "**အချိန်အပိုင်းအခြား (time range) ရွေးတာ** — Grafana ရဲ့ အားသာချက်က အချိန်ကို နောက်ပြန်ရွှေ့ပြီး ကြည့်လို့ရတာပဲ။ \"မနေ့ည ၈ နာရီမှာ ဘာဖြစ်ခဲ့လဲ\" ဆိုရင် time range ကို အဲဒီအချိန်ကို ရွှေ့ပြီး panel အကုန်လုံးက အဲဒီအချိန်ကို ပြတယ်။ Incident ဖြစ်ရင် ပထမဆုံး လုပ်ရမှာက dashboard ကို incident အချိန်ကို ရွှေ့ပြီး ဘယ် graph က ထူးဆန်းနေလဲ ရှာတာပဲ။",
-        "**Dashboard ကို code အဖြစ် သိမ်းပါ** — Grafana dashboard ကို JSON အဖြစ် export လုပ်ပြီး git repo ထဲ သိမ်းလို့ရတယ်။ Server ပျက်ပြီး Grafana ပြန်တင်ရရင် dashboard တွေ ပြန်ရတယ်။ လက်နဲ့ click ပြီး ဆောက်ထားတာတွေက ပျောက်သွားတတ်တယ် — **အရေးကြီးတဲ့ dashboard ကို export လုပ်ပြီး commit လုပ်ထားပါ။** သူများဆောက်ထားတဲ့ dashboard တွေ (ဥပမာ Node Exporter Full) ကို import လုပ်လို့လည်း ရတယ် — အစကနေ ဆောက်စရာ မလိုဘူး။"
-      ],
-      "realLife": "Real life case — incident ဖြစ်တိုင်း အဖွဲ့က dashboard မှာ panel ၅၀ ကြည့်ပြီး ရှုပ်နေတယ်။ နောက်ပိုင်းမှာ \"server ကောင်းလား\" dashboard ကို panel ၄ ခုတည်းနဲ့ ပြန်ဆောက်လိုက်တယ် — CPU၊ RAM၊ disk၊ error rate။ Incident မှာ ပထမဆုံး ဒီ dashboard ကို ကြည့်တယ်၊ တစ်ခုခု နီမှ အသေးစိတ် dashboard ကို သွားတယ်။ **နည်းနည်းနဲ့ ရှင်းရှင်းက များများနဲ့ ရှုပ်ရှုပ်ထက် ကောင်းတယ်။**",
-      "commands": [
-        {
-          "cmd": "docker run -d --name grafana -p 3000:3000 grafana/grafana",
-          "explain": "Grafana ကို lab server ပေါ်မှာ စတယ်။ Expected: container တက်လာပြီး browser မှာ http://203.0.113.10:3000 (ဥပမာ IP — ကိုယ့် lab IP သုံးပါ) ဖွင့်ရင် login page ပေါ်တယ်။ Common failure: RAM မလောက်ရင် container က restart ဖြစ်နေမယ် — `docker logs grafana` စစ်ပါ။ ပထမဆုံး ဝင်ရင် admin password ကို ချက်ချင်း ပြောင်းပါ။",
-          "parts": [
-            {
-              "text": "docker run -d --name grafana",
-              "label": "Grafana container စ"
-            },
-            {
-              "text": "-p 3000:3000",
-              "label": "port 3000 ကနေ ဝင်"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:3000/api/health",
-          "explain": "Grafana အသက်ရှင်လား စစ်တယ်။ Expected: JSON ထဲမှာ `\"database\": \"ok\"` ပါတယ်။ Common failure: အဖြေ မလာရင် container မတက်သေးတာ — စက္ကန့် ၃၀ လောက် စောင့်ပြီး `docker logs grafana` ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": ":3000/api/health",
-              "label": "Grafana health endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
-          "explain": "CPU သုံးစွဲမှု % ကို တွက်တဲ့ PromQL — Grafana panel မှာ ဒီ query ကို ထည့်တယ်။ အဓိပ္ပာယ်က 100% ထဲက idle % ကို နှုတ်တာ။ Expected: 0–100 ကြား နံပါတ်။ Common failure: node_exporter မရှိရင် data မပေါ်ဘူး — Module 5 မှာ အရင် တင်ပါ။",
-          "parts": [
-            {
-              "text": "avg(rate(...idle...))",
-              "label": "idle ပျမ်းမျှ"
-            },
-            {
-              "text": "100 - (... * 100)",
-              "label": "သုံးနေတဲ့ %"
-            }
-          ]
-        },
-        {
-          "cmd": "node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"} * 100",
-          "explain": "Disk လွတ်နေတဲ့ % ကို တွက်တဲ့ PromQL။ Expected: လွတ်နေတဲ့ ရာခိုင်နှုန်း — 20% အောက် ရောက်ရင် သတိထားရမယ်။ Common failure: mountpoint နာမည် မတူရင် data မပေါ်ဘူး — `df -h` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "avail / size * 100",
-              "label": "လွတ်နေတဲ့ %"
-            },
-            {
-              "text": "mountpoint=\"/\"",
-              "label": "root disk ပဲ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Prometheus နဲ့ Grafana ဘယ်လို ခွဲအလုပ်လုပ်လဲ?",
-          "options": [
-            "နှစ်ခုလုံး data သိမ်းတယ်",
-            "Prometheus က data စုပြီး သိမ်းတယ်၊ Grafana က graph ပြတယ်",
-            "Grafana က data စုတယ်",
-            "အတူတူပဲ"
-          ],
-          "answer": 1,
-          "explain": "Data source အဖြစ် ချိတ်ပြီး panel တွေမှာ query ပြတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Dashboard ကောင်းရဲ့ လက္ခဏာက?",
-          "options": [
-            "Panel အများကြီး ပါတယ်",
-            "မေးခွန်းတစ်ခုကို တစ်ချက်တည်း ဖြေနိုင်တယ်",
-            "အရောင် လှတယ်",
-            "Graph အကြီးကြီး"
-          ],
-          "answer": 1,
-          "explain": "မေးခွန်းကနေ စပါ — နည်းနည်းနဲ့ ရှင်းရှင်းက ကောင်းတယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Grafana default password ကို ဘာလုပ်ရမလဲ?",
-          "options": [
-            "ဒီအတိုင်း ထား",
-            "ပထမဆုံး ဝင်တာနဲ့ ချက်ချင်း ပြောင်း",
-            "README ထဲ ရေး",
-            "User တွေကို ပြော"
-          ],
-          "answer": 1,
-          "explain": "admin/admin က လူတိုင်းသိတယ် — internet ပေါ် ဖွင့်ထားရင် ချက်ချင်း ဝင်လာမယ်။"
-        }
-      ]
+     "cmd": "curl -s http://localhost:9090/-/healthy",
+     "explain": "Prometheus ကိုယ်တိုင် အသက်ရှင်လား စစ်တယ် (port 9090)။ Expected: `Prometheus Server is Healthy.` Common failure: အဖြေ မလာရင် Prometheus container မ run တာ — `docker ps` နဲ့ `docker logs` စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Prometheus port",
+       "text": ":9090"
+      },
+      {
+       "label": "health endpoint",
+       "text": "/-/healthy"
+      }
+     ]
     },
     {
-      "id": "m3-alerting-slo",
-      "title": "Module 3 — Alerting, SLI and SLO",
-      "theory": [
-        "**Alert ဆိုတာ** metric က သတ်မှတ်ထားတဲ့ အခြေအနေ ရောက်ရင် လူကို အသိပေးတာပဲ။ Prometheus မှာ **alert rule** ရေးပြီး **Alertmanager** က notification ပို့တယ် (email၊ Telegram စသဖြင့်)။ ဒါပေမယ့် alert အများကြီး ထားတာက ကောင်းတာ မဟုတ်ဘူး — **alert fatigue** ဖြစ်တယ်၊ ခဏခဏ မြည်နေရင် လူက လျစ်လျူရှုလာပြီး တကယ့် အရေးကြီးတာကိုပါ လွတ်သွားတယ်။ စည်းကမ်း — **လူက ချက်ချင်း လုပ်စရာ ရှိမှသာ alert ပေး။**",
-        "**Cause ပေါ် alert မပေးဘဲ symptom ပေါ် ပေးပါ။** CPU 90% ဆိုတာ cause ဖြစ်နိုင်ပေမယ့် user က အဆင်ပြေနေရင် ချက်ချင်း လုပ်စရာ မရှိဘူး။ Error rate တက်နေတာ၊ site က အဖြေ မပြန်တာ — ဒါတွေက symptom၊ user ထိခိုက်နေတာ သေချာတယ်။ CPU alert ကို dashboard မှာ ကြည့်ဖို့ ထားပြီး၊ page (ချက်ချင်း အသိပေးတာ) ကိုတော့ user ထိခိုက်တဲ့ symptom အတွက်ပဲ ထားပါ။",
-        "**SLI / SLO ဆိုတာ** — SLI (Service Level Indicator) က တိုင်းတာတဲ့ နံပါတ် (ဥပမာ request အောင်မြင်နှုန်း %)။ SLO (Service Level Objective) က သတ်မှတ်ထားတဲ့ ပစ်မှတ် (ဥပမာ တစ်လအတွင်း 99.9% အောင်ရမယ်)။ 99.9% ဆိုတာ တစ်လမှာ ၄၃ မိနစ်လောက် ပျက်ခွင့် ရှိတယ် ဆိုတဲ့ အဓိပ္ပာယ်ပဲ — **error budget** လို့ ခေါ်တယ်။ Budget ကျန်သေးရင် feature အသစ် တင်လို့ရတယ်၊ budget ကုန်သွားရင် တည်ငြိမ်မှုကို အရင် ပြင်ရတယ်။ 100% ပစ်မှတ်က လက်တွေ့ မကျဘူး — ကုန်ကျစရိတ် အရမ်းများတယ်။",
-        "**Alert rule ရေးနည်း အခြေခံ** — expression (PromQL)၊ `for` (ဘယ်လောက်ကြာ ဆက်ဖြစ်နေမှ alert ပေးမလဲ)၊ severity label၊ annotation (လူဖတ်ဖို့ ရှင်းပြချက်)။ `for: 5m` ထားတာက ခဏတာ တက်သွားတဲ့ spike ကြောင့် alert မမြည်အောင် ကာကွယ်တယ်။ Annotation မှာ \"ဘာဖြစ်နေလဲ၊ ဘာလုပ်ရမလဲ\" ကို ရေးထားပါ — ညသန်းခေါင် alert ရတဲ့သူက စဉ်းစားစရာ မလိုဘဲ လုပ်လို့ရအောင်။",
-        "**Alert ကို စမ်းပါ** — alert rule ရေးပြီးရင် တမင် အခြေအနေ ဖန်တီးပြီး notification တကယ် ရောက်လား စမ်းပါ (ဥပမာ lab မှာ disk ပြည့်အောင် လုပ်တာ မဟုတ်ဘဲ threshold ကို ခဏ လျှော့ပြီး စမ်းတာ)။ မစမ်းထားတဲ့ alert က တကယ် လိုတဲ့အချိန်မှာ အလုပ်မလုပ်တာ ဖြစ်တတ်တယ်။ Notification channel (Telegram bot စသဖြင့်) ဆောက်ရင် token ကို secret အဖြစ် ထားပါ — file ထဲ မရေးရ (Week 30 သင်ခန်းစာ)။"
-      ],
-      "realLife": "Real life case — အဖွဲ့တစ်ခုမှာ alert ၂၀၀ ရှိပြီး တစ်နေ့ကို ၅၀ ကြိမ်လောက် မြည်နေတယ်။ လူတွေက အကုန် လျစ်လျူရှုထားတယ်။ တကယ့် outage ဖြစ်တဲ့အခါ alert က မြည်ပေမယ့် ဘယ်သူမှ မကြည့်ဘူး — user တွေက အရင် ပြောမှ သိတယ်။ နောက်ပိုင်းမှာ alert ကို user ထိခိုက်တဲ့ symptom ၅ ခုတည်းကို လျှော့လိုက်မှ alert မြည်ရင် လူတွေ တကယ် ကြည့်လာတယ်။ **Alert နည်းနည်းနဲ့ အဓိပ္ပာယ်ရှိရှိက အများကြီးထက် ကောင်းတယ်။**",
-      "commands": [
-        {
-          "cmd": "- alert: HighErrorRate\n  expr: rate(http_requests_total{status=~\"5..\"}[5m]) > 0.05\n  for: 5m",
-          "explain": "Alert rule ဥပမာ — 5xx error rate က ၅ မိနစ် ဆက်တိုက် မြင့်နေရင် alert ပေးတယ်။ ဒါက Prometheus rule file (YAML) ထဲ ရေးရတာ။ Common failure: indentation မှားရင် Prometheus က rule ကို မဖတ်ဘူး — log မှာ error ပြတယ်။",
-          "parts": [
-            {
-              "text": "alert: HighErrorRate",
-              "label": "alert နာမည်"
-            },
-            {
-              "text": "expr:",
-              "label": "PromQL အခြေအနေ"
-            },
-            {
-              "text": "for: 5m",
-              "label": "၅ မိနစ် ဆက်ဖြစ်မှ မြည်"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:9090/api/v1/alerts | head -c 500",
-          "explain": "လက်ရှိ alert အခြေအနေကို Prometheus API ကနေ ကြည့်တယ်။ Expected: JSON ထဲမှာ alert စာရင်း (မရှိရင် အလွတ်)။ Common failure: rule file ကို Prometheus config မှာ မညွှန်းထားရင် alert တွေ ဘယ်တော့မှ မပေါ်ဘူး — `rule_files:` ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "/api/v1/alerts",
-              "label": "alert API"
-            },
-            {
-              "text": "head -c 500",
-              "label": "အစ ၅၀၀ လုံးပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:9093/-/healthy",
-          "explain": "Alertmanager အသက်ရှင်လား စစ်တယ် (port 9093)။ Expected: `OK`။ Common failure: Alertmanager မတင်ရသေးရင် alert က Prometheus ထဲမှာပဲ ပေါ်ပြီး notification မရောက်ဘူး — lab မှာ အရင် Prometheus UI မှာ alert ပေါ်တာကို အတည်ပြုပါ၊ notification က နောက်မှ ချိတ်လို့ရတယ်။",
-          "parts": [
-            {
-              "text": ":9093",
-              "label": "Alertmanager port"
-            },
-            {
-              "text": "/-/healthy",
-              "label": "health endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
-          "explain": "Error rate % ကို တွက်တဲ့ PromQL — SLI အဖြစ် သုံးလို့ရတယ်။ Expected: error ရာခိုင်နှုန်း။ Common failure: http_requests_total metric မရှိရင် (app က မထုတ်ရင်) data မပေါ်ဘူး — အဲဒါဆိုရင် nginx exporter ဒါမှမဟုတ် blackbox exporter (site အသက်ရှင်လား အပြင်က စစ်တာ) သုံးပါ။",
-          "parts": [
-            {
-              "text": "5.. error rate / စုစုပေါင်း rate",
-              "label": "error အချိုး"
-            },
-            {
-              "text": "* 100",
-              "label": "ရာခိုင်နှုန်း ပြောင်း"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Alert ကို ဘာပေါ် အခြေခံပြီး ပေးသင့်လဲ?",
-          "options": [
-            "CPU % (cause)",
-            "User ထိခိုက်တဲ့ symptom (error rate၊ site မတက်တာ)",
-            "Disk အရွယ်အစား",
-            "အကုန်လုံး"
-          ],
-          "answer": 1,
-          "explain": "Symptom alert က လူ ချက်ချင်း လုပ်စရာ ရှိတာ သေချာတယ်။ Cause က dashboard မှာ ကြည့်ဖို့။"
-        },
-        {
-          "id": "m3q2",
-          "question": "SLO 99.9% ဆိုတာ ဘာအဓိပ္ပာယ်လဲ?",
-          "options": [
-            "ဘယ်တော့မှ မပျက်ရ",
-            "တစ်လမှာ ၄၃ မိနစ်လောက် ပျက်ခွင့် ရှိတယ် (error budget)",
-            "CPU 99.9% သုံးရမယ်",
-            "User 99.9% ကျေနပ်ရမယ်"
-          ],
-          "answer": 1,
-          "explain": "100% က လက်တွေ့ မကျဘူး။ Error budget က ဆုံးဖြတ်ချက်ကို လမ်းညွှန်တယ်။"
-        }
-      ]
+     "cmd": "up",
+     "explain": "PromQL query — target တွေ scrape အောင်လား ပြတယ် (1 = အောင်၊ 0 = fail)။ ဒါက terminal command မဟုတ်ဘူး၊ Prometheus web UI (http://203.0.113.10:9090 — ဥပမာ IP) ရဲ့ Graph tab မှာ ရိုက်ရတာ။ Expected: target တစ်ခုချင်းအတွက် 1။ Common failure: 0 ဖြစ်နေရင် target ကို ရောက်မရောက် စစ်ပါ (firewall/port)။",
+     "parts": [
+      {
+       "label": "target အသက်ရှင်လား (1/0)",
+       "text": "up"
+      }
+     ]
     },
     {
-      "id": "m4-centralised-logs",
-      "title": "Module 4 — Centralised Logs: Loki and ELK Concepts",
-      "theory": [
-        "**Log ပြဿနာ** — server တစ်လုံးတည်းဆိုရင် `journalctl` နဲ့ log file တွေ ကြည့်လို့ရတယ် (အရင်အပတ်တွေ)။ ဒါပေမယ့် server ၁၀ လုံး ဖြစ်လာရင် တစ်ခုချင်း SSH ဝင်ပြီး ရှာရတာ မဖြစ်နိုင်တော့ဘူး။ Server ပျက်သွားရင် သူ့ log တွေပါ ပျောက်သွားတယ် — အကြောင်းရင်း ရှာစရာ မရှိတော့ဘူး။ **Centralised logging** ဆိုတာ server အကုန်လုံးရဲ့ log ကို တစ်နေရာတည်းမှာ စုပြီး ရှာလို့ရအောင် လုပ်တာပဲ။",
-        "**Loki** က Grafana အဖွဲ့က ထုတ်တဲ့ log စနစ်ပဲ — Prometheus နဲ့ တွဲသုံးဖို့ ဒီဇိုင်းလုပ်ထားတယ်။ အထူးခြားဆုံးက log စာသားအပြည့်ကို index မလုပ်ဘဲ **label တွေကိုပဲ index လုပ်တယ်** (server နာမည်၊ app နာမည် လိုမျိုး) — ဒါကြောင့် ပေါ့ပြီး စျေးသက်သာတယ်၊ lab VPS မှာတောင် run လို့ရတယ်။ Log ပို့ဖို့ **Promtail** (ဒါမှမဟုတ် Grafana Alloy) ဆိုတဲ့ agent အသေးလေးကို server တိုင်းမှာ တင်ထားရတယ်။ Grafana ထဲမှာပဲ metric graph နဲ့ log ကို တစ်နေရာတည်း ကြည့်လို့ရတယ် — error rate တက်တဲ့ အချိန်ကို click လုပ်ပြီး အဲဒီအချိန်က log တွေကို တန်းကြည့်လို့ရတယ်။",
-        "**ELK stack** (Elasticsearch + Logstash + Kibana) က နောက်တစ်မျိုး — log စာသားအပြည့်ကို index လုပ်လို့ ရှာရတာ အားကောင်းတယ်၊ ဒါပေမယ့် RAM/disk အများကြီး စားတယ်။ Lab VPS အသေးမှာ ELK တင်ရင် RAM ကုန်သွားမယ် — **lab အတွက် Loki က သင့်တော်တယ်**၊ ELK က concept အနေနဲ့ သိထားရင် လုံလောက်တယ်။ ရွေးချယ်မှုက scale နဲ့ ကုန်ကျစရိတ်ပေါ် မူတည်တယ် — log နည်းရင် Loki၊ log အများကြီးနဲ့ ရှာဖွေမှု အားကောင်းဖို့ လိုရင် ELK။",
-        "**Structured logging** — log ကို လူဖတ်ဖို့ စာကြောင်းအနေနဲ့ မဟုတ်ဘဲ JSON ပုံစံနဲ့ ထုတ်တာပဲ၊ ဥပမာ `{\"level\":\"error\",\"msg\":\"db timeout\",\"user_id\":123}`။ ဒါဆိုရင် level=error တွေပဲ စစ်ထုတ်တာ၊ user တစ်ယောက်ရဲ့ log တွေ ရှာတာ လွယ်တယ်။ Log level တွေ — DEBUG (အသေးစိတ်)၊ INFO (ပုံမှန်)၊ WARN (သတိထား)၊ ERROR (ပျက်)။ Production မှာ DEBUG ကို အမြဲ မဖွင့်ထားရ — log များပြီး disk ပြည့်တယ်၊ performance ကျတယ်။",
-        "**Log ထဲ secret မထည့်ရ** — password၊ token၊ user ရဲ့ ကိုယ်ရေးအချက်အလက်တွေကို log ထဲ ရေးမိရင် log ကို မြင်တဲ့သူ အကုန် မြင်သွားတယ်။ Centralised log ဆိုရင် ပိုတောင် အန္တရာယ်ရှိတယ် — တစ်နေရာတည်းမှာ အကုန် စုနေလို့။ Log retention (ဘယ်လောက်ကြာ သိမ်းမလဲ) ကိုလည်း သတ်မှတ်ထားပါ — မသတ်မှတ်ရင် disk ပြည့်ပြီး server ပျက်တယ်။ Lab မှာ ၇ ရက် လုံလောက်တယ်။"
-      ],
-      "realLife": "Real life case — server ၅ လုံးမှာ app run နေပြီး error က တစ်လုံးတည်းမှာ ဖြစ်နေတယ်။ Centralised log မရှိတုန်းက အဖွဲ့က server တစ်ခုချင်း SSH ဝင်ပြီး ရှာရတာ ၁ နာရီ ကြာတယ်။ Loki တင်ပြီးနောက်မှာ Grafana မှာ `{app=\"myapp\"} |= \"error\"` လို့ ရှာလိုက်ရုံနဲ့ ဘယ် server မှာ ဘာဖြစ်နေလဲ စက္ကန့်ပိုင်းအတွင်း တွေ့တယ်။ **Log ကို တစ်နေရာမှာ ရှာလို့ရတာက incident အချိန်ကို အများကြီး လျှော့ပေးတယ်။**",
-      "commands": [
-        {
-          "cmd": "journalctl -u nginx --since \"1 hour ago\" --no-pager | tail -20",
-          "explain": "ဒီ server တစ်ခုတည်းရဲ့ nginx log ကို ပြီးခဲ့တဲ့ ၁ နာရီ ကြည့်တယ် — centralised မရှိခင် နည်းလမ်း။ Expected: log ကြောင်းတွေ။ Common failure: unit နာမည် မှားရင် ဘာမှ မထွက်ဘူး — `systemctl list-units` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "journalctl -u nginx",
-              "label": "nginx service log"
-            },
-            {
-              "text": "--since \"1 hour ago\"",
-              "label": "အချိန် ကန့်သတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "{app=\"myapp\"} |= \"error\"",
-          "explain": "Loki query (LogQL) — myapp ရဲ့ log ထဲက error ပါတဲ့ ကြောင်းတွေ ရှာတယ်။ Grafana Explore tab မှာ Loki data source ရွေးပြီး ရိုက်ရတာ။ Expected: error log ကြောင်းတွေ အချိန်နဲ့တကွ။ Common failure: label နာမည် (app) က Promtail config နဲ့ မကိုက်ရင် ဘာမှ မထွက်ဘူး — label စာရင်းကို Grafana မှာ အရင် ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "{app=\"myapp\"}",
-              "label": "label နဲ့ ရွေး"
-            },
-            {
-              "text": "|= \"error\"",
-              "label": "error စာသား ပါတာ ရှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:3100/ready",
-          "explain": "Loki အသက်ရှင်လား စစ်တယ် (port 3100)။ Expected: `ready`။ Common failure: အဖြေ မလာရင် Loki container မ run တာ — `docker logs loki` စစ်ပါ။",
-          "parts": [
-            {
-              "text": ":3100/ready",
-              "label": "Loki ready endpoint"
-            }
-          ]
-        },
-        {
-          "cmd": "du -sh /var/log/* | sort -h | tail -5",
-          "explain": "Log folder တွေ ဘယ်လောက် ကြီးနေလဲ ကြည့်တယ် — disk ပြည့်တဲ့ အကြောင်း ရှာတာ။ Expected: အကြီးဆုံး log တွေ အောက်ဆုံးမှာ။ Common failure: permission error ထွက်ရင် `sudo` ထည့်ပါ။ Log ကြီးနေရင် retention/logrotate ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "du -sh",
-              "label": "folder အရွယ်အစား"
-            },
-            {
-              "text": "sort -h | tail -5",
-              "label": "အကြီးဆုံး ၅ ခု"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Centralised logging က ဘာပြဿနာ ဖြေရှင်းလဲ?",
-          "options": [
-            "CPU နှေးတာ",
-            "Server အများကြီးရဲ့ log ကို တစ်နေရာမှာ ရှာလို့ရပြီး server ပျက်ရင်လည်း log မပျောက်တာ",
-            "RAM နည်းတာ",
-            "Password မေ့တာ"
-          ],
-          "answer": 1,
-          "explain": "တစ်ခုချင်း SSH ဝင်ရှာစရာ မလိုတော့ဘူး၊ incident အချိန် လျော့တယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Lab VPS အသေးမှာ ELK ထက် Loki က ဘာကြောင့် သင့်တော်လဲ?",
-          "options": [
-            "ELK က ပိတ်ထားလို့",
-            "Loki က label ပဲ index လုပ်လို့ ပေါ့တယ်၊ ELK က RAM/disk အများကြီး စားတယ်",
-            "Loki က ပိုလှတယ်",
-            "ELK က Linux မှာ မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Scale နဲ့ ကုန်ကျစရိတ်ပေါ် မူတည်ပြီး ရွေးရတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Prometheus and Grafana Stack",
-      "theory": [
-        "ဒီ lab မှာ **Prometheus + node_exporter + Grafana** ကို $1 lab VPS ပေါ်မှာ Docker Compose နဲ့ တင်ပြီး dashboard တစ်ခုနဲ့ alert တစ်ခု ဆောက်မယ်။ လိုအပ်တာ — lab server မှာ Docker + Compose (အရင်အပတ်တွေ)၊ browser ကနေ lab server port 3000/9090 ဖွင့်လို့ရတာ။ **RAM သတိ** — lab VPS က 512MB ပဲ ရှိရင် သုံးခုလုံး တစ်ပြိုင်တည်း run ရင် နှေးနိုင်တယ်။ Retention ကို ၇ ရက်၊ scrape interval 30s ထားပါ။ မရရင် Grafana ကို ကိုယ့်ကွန်ပျူတာမှာ run ပြီး Prometheus ကိုပဲ lab မှာ ထားတဲ့ နည်းလည်း ရတယ်။ **Grafana/Prometheus ကို internet ပေါ် password မပြောင်းဘဲ၊ firewall မကန့်သတ်ဘဲ မဖွင့်ထားရ** — lab ပြီးရင် stack ကို ရပ်ထားပါ။",
-        "**Step 1 — Compose file ရေး။** Service သုံးခု — prometheus (port 9090)၊ node-exporter (port 9100)၊ grafana (port 3000)။ Prometheus config file (`prometheus.yml`) မှာ scrape target အဖြစ် node-exporter:9100 ကို ညွှန်းပါ (container နာမည်နဲ့ ချိတ်တာ — Compose network ထဲမှာ နာမည်နဲ့ ရှာလို့ရတယ်)။ Data ကို volume ထဲ သိမ်းပါ — container restart လုပ်ရင် graph မပျောက်အောင်။",
-        "**Step 2 — Stack ကို စ ပြီး စစ်။** `docker compose up -d` လုပ်ပြီး Prometheus UI မှာ Status → Targets ကြည့်ပါ — node-exporter က UP (အစိမ်း) ဖြစ်ရမယ်။ DOWN ဖြစ်နေရင် config ထဲက target နာမည်/port မှားနေတာ — `docker logs` ကြည့်ပါ။ Grafana မှာ ပထမဆုံး ဝင်ပြီး admin password ပြောင်းပါ၊ data source အဖြစ် Prometheus (http://prometheus:9090) ချိတ်ပါ။",
-        "**Step 3 — Dashboard ဆောက်။** Panel လေးခု ဆောက်ပါ — CPU% (Module 2 query)၊ RAM%၊ disk လွတ် %၊ network traffic။ ဒါမှမဟုတ် Node Exporter Full dashboard ကို import လုပ်ပြီး panel တွေ ဘယ်လို ဆောက်ထားလဲ လေ့လာပါ။ ပြီးရင် lab server မှာ `yes > /dev/null &` နဲ့ CPU dummy စပြီး (Week 5 lab — **lab မှာပဲ**) dashboard မှာ CPU graph တက်လာတာ ကြည့်ပါ၊ ပြီးရင် dummy ကို kill လုပ်ပါ။ Graph က တကယ့် အဖြစ်အပျက်ကို ပြတာ ကိုယ်တိုင် မြင်ရမယ်။",
-        "**Step 4 — Alert တစ်ခု ဆောက်ပြီး စမ်း။** Disk လွတ် % က 20% အောက် ရောက်ရင် alert ပေးတဲ့ rule ရေးပါ။ စမ်းဖို့ threshold ကို ခဏ မြှင့်ပြီး (ဥပမာ 99% အောက်) alert က Prometheus UI မှာ firing ဖြစ်လာတာ ကြည့်ပါ၊ ပြီးရင် threshold ကို ပြန်ချပါ။ Dashboard ကို JSON export လုပ်ပြီး linux-notes repo ထဲ commit လုပ်ပါ — password/token တွေ မပါတာ သေချာစစ်ပါ။ Lab ပြီးရင် `docker compose down` နဲ့ stack ကို ရပ်ထားပါ (RAM ပြန်လွတ်အောင်)။"
-      ],
-      "realLife": "Real life case — ဒီ stack က ကိုယ့် VPN server အတွက် တကယ် သုံးလို့ရတယ် — CPU/RAM/disk graph နဲ့ disk ပြည့်ခါနီး alert က server ပျက်ခင် ကြိုသိစေတယ်။ ဒါပေမယ့် production server ပေါ်မှာပဲ monitoring တင်ရင် server ပျက်တဲ့အခါ monitoring ကပါ ပျက်တယ် — အကောင်းဆုံးက သီးခြား နေရာမှာ ထားတာ။ အရင် lab မှာ ကျွမ်းအောင် လေ့ကျင့်ပါ။",
-      "commands": [
-        {
-          "cmd": "docker compose up -d",
-          "explain": "Prometheus + node-exporter + Grafana stack ကို lab server မှာ စတယ် (compose file ရှိတဲ့ folder ထဲမှာ run ရမယ်)။ Expected: container သုံးခု တက်လာတယ်။ Common failure: port သုံးနေပြီးသားဆိုရင် error ပြတယ် — `docker ps` နဲ့ စစ်ပြီး port ပြောင်းပါ။ RAM မလောက်ရင် container restart ဖြစ်နေမယ်။",
-          "parts": [
-            {
-              "text": "docker compose up",
-              "label": "stack စ"
-            },
-            {
-              "text": "-d",
-              "label": "background မှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose ps",
-          "explain": "Stack ရဲ့ container တွေ အခြေအနေ ကြည့်တယ်။ Expected: သုံးခုလုံး Up ဖြစ်နေတယ်။ Common failure: တစ်ခုက Restarting ဖြစ်နေရင် `docker compose logs <service>` နဲ့ အကြောင်း ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose ps",
-              "label": "stack အခြေအနေ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://localhost:9090/api/v1/targets | grep -o '\"health\":\"[^\"]*\"'",
-          "explain": "Prometheus target တွေ UP လား စစ်တယ်။ Expected: `\"health\":\"up\"`။ Common failure: down ဖြစ်နေရင် prometheus.yml ထဲက target နာမည်/port စစ်ပါ — container နာမည်က compose service နာမည်နဲ့ တူရမယ်။",
-          "parts": [
-            {
-              "text": "/api/v1/targets",
-              "label": "target စာရင်း API"
-            },
-            {
-              "text": "grep -o health",
-              "label": "health တန်ဖိုးပဲ ထုတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose down",
-          "explain": "Lab ပြီးရင် stack ကို ရပ်တယ် — RAM ပြန်လွတ်ပြီး port တွေ ပိတ်သွားတယ်။ Expected: container တွေ ရပ်ပြီး ဖျက်သွားတယ်၊ volume ထဲက data က ကျန်တယ်။ Common failure: data ပါ ဖျက်ချင်ရင် `down -v` — ဒါပေမယ့် graph history အကုန် ပျောက်မယ် ဆိုတာ သိထားပါ။",
-          "parts": [
-            {
-              "text": "docker compose down",
-              "label": "stack ရပ် + container ဖျက်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Prometheus target က DOWN ဖြစ်နေရင် ပထမဆုံး ဘာစစ်မလဲ?",
-          "options": [
-            "Grafana password",
-            "prometheus.yml ထဲက target နာမည်/port မှန်လား၊ container run နေလား",
-            "Disk အရွယ်အစား",
-            "Browser"
-          ],
-          "answer": 1,
-          "explain": "Config ထဲက target က တကယ့် service နာမည်/port နဲ့ ကိုက်ရမယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Lab ပြီးရင် stack ကို ဘာလုပ်သင့်လဲ?",
-          "options": [
-            "ဒီအတိုင်း ဖွင့်ထား",
-            "docker compose down နဲ့ ရပ်ထား — RAM လွတ်ပြီး internet ပေါ် ဖွင့်ထားတဲ့ အန္တရာယ် မရှိတော့ဘူး",
-            "Password ကို မျှဝေ",
-            "Data ဖျက်"
-          ],
-          "answer": 1,
-          "explain": "မသုံးရင် ရပ်ထားတာ လုံခြုံပြီး RAM လည်း သက်သာတယ်။"
-        }
-      ]
+     "cmd": "rate(node_cpu_seconds_total{mode=\"idle\"}[5m])",
+     "explain": "CPU idle rate ကို PromQL နဲ့ တွက်တယ် — counter ကို rate ပြောင်းတာ။ Expected: 0 နဲ့ 1 ကြား နံပါတ်တွေ (1 နီးရင် CPU အားနေတယ်)။ Common failure: data မရှိရင် scrape မအောင်သေးတာ — `up` query နဲ့ အရင် စစ်ပြီး မိနစ်အနည်းငယ် စောင့်ပါ။",
+     "parts": [
+      {
+       "label": "၅ မိနစ်အတွင်း တက်နှုန်း",
+       "text": "rate(...[5m])"
+      },
+      {
+       "label": "idle CPU ပဲ ရွေး (label)",
+       "text": "mode=\"idle\""
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-metrics-prometheus",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "node_exporter metrics ကို ကြည့်တဲ့ command (အပေါ် ၂၀ ကြောင်း)",
-      "expected": "curl -s http://localhost:9100/metrics | head -20",
-      "hint": "port 9100"
+     "answer": 1,
+     "explain": "Prometheus က target တွေဆီက metric ကို pull လုပ်ပြီး အချိန်နဲ့အမျှ သိမ်းတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "log က ဖြစ်ရပ်ကို ပြပေမယ့် CPU% လို နံပါတ်ကို အချိန်နဲ့အမျှ တိုင်းဖို့ မသင့်တော်ဘူး။ error အကြောင်းရင်း ရှာတဲ့နေရာမှာတော့ log က အသုံးဝင်တယ်။ ဒီ case မှာ ပျက်ပြီးသား အချိန်ကို ပြန်ကြည့်ဖို့ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — pull model နဲ့ နံပါတ်တွေကို အချိန်နဲ့အမျှ သိမ်းထားလို့ ပျက်တဲ့အချိန်ကို ပြန်ကြည့်နိုင်တယ်။ ဒီ case မှာ ပျက်ပြီးသား အချိန်ကို ပြန်ကြည့်ဖို့ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "အခုအခြေအနေကို မြင်ရပေမယ့် မနေ့ညက ဘာဖြစ်ခဲ့လဲဆိုတာ ပြန်မသိနိုင်ဘူး။ လက်ရှိ process ကို စစ်တဲ့နေရာမှာတော့ `top` က အသုံးဝင်တယ်။ ဒီ case မှာတော့ ပျက်ပြီးသား အချိန်ကို ပြန်ကြည့်ဖို့ လိုနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "Grafana က ပြသတဲ့ tool ဖြစ်ပြီး metric သိမ်းတဲ့ အလုပ်က Prometheus ရဲ့ အလုပ်ဖြစ်တယ်။ dashboard ဆောက်တဲ့နေရာမှာတော့ Grafana က အသုံးဝင်တယ်။ ဒီ case မှာ ပျက်ပြီးသား အချိန်ကို ပြန်ကြည့်ဖို့ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Server တိုင်းက log file ကို Prometheus ဆီ ပို့ပြီး metric အဖြစ် သိမ်းခိုင်းမယ်",
+      "Node တိုင်းမှာ node_exporter တင်ပြီး Prometheus က scrape လုပ်မယ်",
+      "ပြဿနာဖြစ်မှ SSH ဝင်ပြီး `top` နဲ့ လက်ရှိ အခြေအနေကို ကြည့်မယ်",
+      "Grafana က server တိုင်းကို တိုက်ရိုက် scrape လုပ်ပြီး data ကို သိမ်းထားစေမယ်"
+     ],
+     "question": "Server ၅ လုံးရဲ့ CPU၊ RAM နဲ့ disk ကို အချိန်နဲ့အမျှ မှတ်ထားချင်တယ်။ Server တစ်လုံးက ညတိုင်း ခဏ ပျက်တတ်ပြီး အဲဒီအချိန်မှာ ဘာဖြစ်ခဲ့လဲ ပြန်ကြည့်ချင်တယ်။ Prometheus ကို ဘယ်လို စီစဉ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Prometheus အသက်ရှင်လား စစ်တဲ့ command",
-      "expected": "curl -s http://localhost:9090/-/healthy",
-      "hint": "port 9090"
+     "answer": 3,
+     "explain": "Counter ကို တိုက်ရိုက် မကြည့်ဘဲ rate ကို တွက်ကြည့်ရတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "စုစုပေါင်း အရေအတွက်က လက်ရှိ အရှိန်ကို မပြလို့ error တက်လာတာကို နှေးနှေးပဲ မြင်ရမယ်။ စုစုပေါင်း အသုံးပြုမှု မှတ်တဲ့နေရာမှာတော့ counter တန်ဖိုးက အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က စုစုပေါင်း မဟုတ်ဘဲ လက်ရှိ အရှိန်ကို သိချင်တာ ဖြစ်နေတယ်။",
+      "counter က ပုံမှန်အားဖြင့် မကျဘဲ restart ဖြစ်မှ reset ဖြစ်တတ်လို့ အဓိပ္ပာယ် ကောက်တာ မှားမယ်။ RAM သုံးစွဲမှုလို တက်လိုက်ကျလိုက် တန်ဖိုးမှာတော့ gauge က အသုံးဝင်တယ်။ ဒီ case မှာတော့ စုစုပေါင်း မဟုတ်ဘဲ လက်ရှိ အရှိန်ကို သိချင်တာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "ပျမ်းမျှက ကြာရှည်အခြေအနေကို ပြပေမယ့် အခု ၅ မိနစ်အတွင်း spike ကို ဖုံးကွယ်သွားမယ်။ လစဉ် အသုံးပြုမှု အကျဉ်းချုပ်မှာတော့ ပျမ်းမျှက အသုံးဝင်တယ်။ ဒီ case မှာ စုစုပေါင်း မဟုတ်ဘဲ လက်ရှိ အရှိန်ကို သိချင်တာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — counter ရဲ့ တက်နှုန်းကမှ လက်ရှိ traffic နဲ့ error အရှိန်ကို ပြတယ်။ ဒီ case ရဲ့ constraint က စုစုပေါင်း မဟုတ်ဘဲ လက်ရှိ အရှိန်ကို သိချင်တာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Counter တန်ဖိုး 1,000,000 ကိုပဲ graph မှာ ပြပြီး အမြဲ တက်နေတာ ကြည့်မယ်",
+      "Counter ကို gauge လို သဘောထားပြီး ကျသွားတဲ့နေရာကို error လို့ မှတ်မယ်",
+      "Request စုစုပေါင်းကို server စတင်ချိန်နဲ့ စားပြီး ပျမ်းမျှနှုန်းကိုပဲ ပြမယ်",
+      "`rate(http_requests_total[5m])` လို တစ်စက္ကန့်နှုန်းကို status အလိုက် ခွဲပြမယ်"
+     ],
+     "question": "`http_requests_total` counter က 1,000,000 ဖြစ်နေတယ်။ အခု request ဘယ်လောက် မြန်မြန် ဝင်နေလဲ၊ error ဘယ်လောက် တက်နေလဲ သိချင်တယ်။ Graph မှာ ဘာပြရမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Grafana အသက်ရှင်လား စစ်တဲ့ command",
-      "expected": "curl -s http://localhost:3000/api/health",
-      "hint": "port 3000"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Loki အသက်ရှင်လား စစ်တဲ့ command",
-      "expected": "curl -s http://localhost:3100/ready",
-      "hint": "port 3100"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Stack ကို စတဲ့ command",
-      "expected": "docker compose up -d",
-      "hint": "compose up -d"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Stack ကို ရပ်တဲ့ command",
-      "expected": "docker compose down",
-      "hint": "lab ပြီးရင် ရပ်"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Target တွေ UP လား စစ်တဲ့ PromQL query",
-      "expected": "up",
-      "hint": "တစ်လုံးတည်း"
+     "answer": 2,
+     "explain": "Label က အမျိုးအစား နည်းနည်းပဲ ရှိရမယ်၊ user ID လို တန်ဖိုးမျိုး မသုံးရဘူး။",
+     "id": "m1q3",
+     "optionExplains": [
+      "အတိအကျ ခွဲထားပေမယ့် series အရေအတွက်က အရမ်းများလာလို့ query နဲ့ memory နှစ်ခုလုံး နှေးသွားမယ်။ method နဲ့ status လို အမျိုးအစား နည်းတဲ့ label မှာတော့ ခွဲခြားတာက အသုံးဝင်တယ်။ ဒီ case မှာတော့ user သိန်းချီရှိပြီး RAM က နည်းနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "Prometheus က series index ကို memory မှာ ကိုင်ထားရလို့ RAM ထိခိုက်မှုက တကယ် ရှိတယ်။ retention တိုတိုထားတဲ့နေရာမှာတော့ disk သုံးစွဲမှုကို လျှော့တာ အသုံးဝင်တယ်။ ဒီ case မှာ user သိန်းချီရှိပြီး RAM က နည်းနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — label တန်ဖိုး အမျိုးအစား များလေ series များလေဖြစ်ပြီး သိမ်းရတဲ့ data က အဆမတန် ကြီးလာတယ်။ ဒီ case မှာတော့ user သိန်းချီရှိပြီး RAM က နည်းနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "နာမည်ထဲ ထည့်လည်း metric အမျိုးအစား အများကြီး ဖြစ်လာတာမို့ ပြဿနာက ပုံစံပြောင်းရုံပဲ ဖြစ်တယ်။ app အလိုက် metric နာမည် ခွဲတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က user သိန်းချီရှိပြီး RAM က နည်းနေတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Query က ပိုမြန်လာမယ်၊ user အလိုက် အတိအကျ ခွဲထားလို့ ဖြစ်တယ်",
+      "Label က disk မှာပဲ သိမ်းတာမို့ RAM ကို မထိခိုက်ဘဲ ဆက်သုံးလို့ရမယ်",
+      "Cardinality ပေါက်ကွဲပြီး series အများကြီးကြောင့် Prometheus RAM ကုန်သွားနိုင်တယ်",
+      "User ID ကို label အစား metric နာမည်ထဲမှာ ထည့်ရင် series ပြဿနာ ပျောက်သွားမယ်"
+     ],
+     "question": "Developer က `http_requests_total{user_id=\"12345\"}` လို user တိုင်းအတွက် label ခွဲချင်တယ်။ User က သိန်းချီ ရှိပြီး Prometheus က RAM နည်းတဲ့ lab server မှာ run နေတယ်။ ဘာဖြစ်နိုင်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — user တွေက ည ၈ နာရီတိုင်း လိုင်းကျတယ်လို့ ပြောတယ်။ `top` နဲ့ ကြည့်တဲ့ အချိန်မှာ ပုံမှန်ပဲ ဖြစ်နေတယ်။ Prometheus graph ကို ပြန်ကြည့်မှ ည ၈ နာရီတိုင်း CPU က 100% တက်ပြီး ၁၀ မိနစ် ကြာတာ တွေ့တယ် — cron job တစ်ခုက အဲဒီအချိန်မှာ run နေတာ။ **Metrics မှတ်တမ်း မရှိရင် ဒီလို ပုံစံ (pattern) ကို ဘယ်တော့မှ မတွေ့ဘူး။**",
+   "theory": [
+    "**Observability ဆိုတာ** စနစ်ထဲမှာ ဘာဖြစ်နေလဲ အပြင်ကနေ ကြည့်ပြီး နားလည်နိုင်တာပဲ။ တိုင်သုံးတိုင် ရှိတယ် — **metrics** (နံပါတ်တွေ: CPU%, request အရေအတွက်)၊ **logs** (ဖြစ်ရပ် မှတ်တမ်း စာကြောင်းတွေ)၊ **traces** (request တစ်ခု ဖြတ်သွားတဲ့ လမ်းကြောင်း)။ ဒီအပတ်မှာ metrics နဲ့ logs ကို အဓိက သင်မယ်။ Week 5 မှာ `top` နဲ့ အခုလက်ရှိ ကြည့်ခဲ့တယ် — observability က အဲဒါကို **အချိန်နဲ့အမျှ မှတ်ထားပြီး** ပြန်ကြည့်လို့ရအောင် လုပ်တာပဲ။ \"မနေ့ညက ဘာဖြစ်ခဲ့လဲ\" ဆိုတဲ့ မေးခွန်းကို ဖြေလို့ရလာတယ်။",
+    "**Prometheus** က metrics စုတဲ့ tool ပဲ။ အလုပ်လုပ်ပုံက **pull model** — Prometheus က သတ်မှတ်ထားတဲ့ target တွေဆီကို ၁၅ စက္ကန့်တစ်ခါ သွားပြီး \"နင် နံပါတ်တွေ ပေး\" လို့ တောင်းတယ် (scrape လုပ်တယ်)။ Target တွေက `/metrics` endpoint မှာ စာသား ပုံစံနဲ့ နံပါတ်တွေ ပြန်ပေးတယ်။ Server ရဲ့ CPU/RAM/disk ကို ကြည့်ဖို့ **node_exporter** ဆိုတဲ့ program အသေးလေးကို server ပေါ် တင်ထားရတယ် — သူက OS နံပါတ်တွေကို /metrics အဖြစ် ထုတ်ပေးတယ်။",
+    "**Metric အမျိုးအစား အခြေခံ** — **Counter** က တက်ပဲ တက်တယ်၊ ဘယ်တော့မှ မကျဘူး (ဥပမာ request စုစုပေါင်း အရေအတွက်)။ **Gauge** က တက်လိုက် ကျလိုက် ဖြစ်တယ် (ဥပမာ လက်ရှိ RAM သုံးစွဲမှု၊ temperature)။ Counter ကို တိုက်ရိုက် ကြည့်တာ အဓိပ္ပာယ် မရှိဘူး — **rate** (တစ်စက္ကန့်ကို ဘယ်လောက် တက်လဲ) ကို တွက်ကြည့်ရတယ်။ ဒါက PromQL query မှာ `rate()` သုံးရတဲ့ အကြောင်းပဲ။",
+    "**Label တွေ** — metric တစ်ခုမှာ label တွေ တွဲထားလို့ရတယ်၊ ဥပမာ `http_requests_total{method=\"GET\",status=\"200\"}`။ Label နဲ့ ခွဲပြီး ကြည့်လို့ရတယ် (status 500 တွေပဲ ရေတွက်)။ ဒါပေမယ့် သတိ — label တန်ဖိုး အများကြီး ဖြစ်နိုင်တာမျိုး (user ID၊ email) ကို label အဖြစ် မသုံးရ၊ **cardinality** ပေါက်ကွဲပြီး Prometheus က RAM ကုန်သွားမယ်။ Label က အမျိုးအစား နည်းနည်းပဲ ရှိရမယ် (method၊ status၊ server နာမည် လိုမျိုး)။",
+    "**ကုန်ကျစရိတ်နဲ့ နေရာ သတိ** — Prometheus + Grafana က RAM စားတယ်။ $1 lab VPS (512MB–1GB) မှာ နှစ်ခုလုံး တင်ရင် နှေးနိုင်တယ် ဒါမှမဟုတ် OOM ဖြစ်နိုင်တယ်။ Lab အတွက် retention (data သိမ်းတဲ့ ကာလ) ကို တိုတို ထားပါ (၇ ရက်)၊ scrape interval ကို 30s ထားပါ။ Production မှာဆိုရင် monitoring ကို သီးခြား server မှာ ထားတာ ပုံမှန်ပဲ — production server ပျက်ရင် monitoring ကပါ ပျက်သွားရင် ဘာမှ မမြင်ရတော့ဘူး။"
+   ],
+   "title": "Module 1 — Metrics: Prometheus Basics"
+  },
+  {
+   "commands": [
     {
-      "id": "metrics-known",
-      "label": "Metrics/logs/traces ကွာခြားချက် နဲ့ Prometheus pull model ရှင်းပြတတ်ပြီ"
+     "cmd": "docker run -d --name grafana -p 3000:3000 grafana/grafana",
+     "explain": "Grafana ကို lab server ပေါ်မှာ စတယ်။ Expected: container တက်လာပြီး browser မှာ http://203.0.113.10:3000 (ဥပမာ IP — ကိုယ့် lab IP သုံးပါ) ဖွင့်ရင် login page ပေါ်တယ်။ Common failure: RAM မလောက်ရင် container က restart ဖြစ်နေမယ် — `docker logs grafana` စစ်ပါ။ ပထမဆုံး ဝင်ရင် admin password ကို ချက်ချင်း ပြောင်းပါ။",
+     "parts": [
+      {
+       "label": "Grafana container စ",
+       "text": "docker run -d --name grafana"
+      },
+      {
+       "label": "port 3000 ကနေ ဝင်",
+       "text": "-p 3000:3000"
+      }
+     ]
     },
     {
-      "id": "promql-basic",
-      "label": "PromQL အခြေခံ (up, rate, label ရွေးတာ) သုံးတတ်ပြီ"
+     "cmd": "curl -s http://localhost:3000/api/health",
+     "explain": "Grafana အသက်ရှင်လား စစ်တယ်။ Expected: JSON ထဲမှာ `\"database\": \"ok\"` ပါတယ်။ Common failure: အဖြေ မလာရင် container မတက်သေးတာ — စက္ကန့် ၃၀ လောက် စောင့်ပြီး `docker logs grafana` ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "Grafana health endpoint",
+       "text": ":3000/api/health"
+      }
+     ]
     },
     {
-      "id": "dashboard-built",
-      "label": "Grafana dashboard ဆောက်တတ်၊ မေးခွန်းကို ဖြေတဲ့ panel ရွေးတတ်ပြီ"
+     "cmd": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+     "explain": "CPU သုံးစွဲမှု % ကို တွက်တဲ့ PromQL — Grafana panel မှာ ဒီ query ကို ထည့်တယ်။ အဓိပ္ပာယ်က 100% ထဲက idle % ကို နှုတ်တာ။ Expected: 0–100 ကြား နံပါတ်။ Common failure: node_exporter မရှိရင် data မပေါ်ဘူး — Module 5 မှာ အရင် တင်ပါ။",
+     "parts": [
+      {
+       "label": "idle ပျမ်းမျှ",
+       "text": "avg(rate(...idle...))"
+      },
+      {
+       "label": "သုံးနေတဲ့ %",
+       "text": "100 - (... * 100)"
+      }
+     ]
     },
     {
-      "id": "alert-rule",
-      "label": "Alert rule ရေးတတ်၊ symptom ပေါ် alert ပေးတာ နားလည်ပြီ"
-    },
-    {
-      "id": "sli-slo",
-      "label": "SLI/SLO/error budget ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "logs-central",
-      "label": "Centralised log (Loki) concept နဲ့ LogQL အခြေခံ သိပြီ"
-    },
-    {
-      "id": "lab-stack",
-      "label": "Lab မှာ Prometheus+Grafana stack တင်ပြီး CPU dummy graph မြင်ဖူးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Dashboard JSON နဲ့ lab ရလဒ်ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"} * 100",
+     "explain": "Disk လွတ်နေတဲ့ % ကို တွက်တဲ့ PromQL။ Expected: လွတ်နေတဲ့ ရာခိုင်နှုန်း — 20% အောက် ရောက်ရင် သတိထားရမယ်။ Common failure: mountpoint နာမည် မတူရင် data မပေါ်ဘူး — `df -h` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "လွတ်နေတဲ့ %",
+       "text": "avail / size * 100"
+      },
+      {
+       "label": "root disk ပဲ",
+       "text": "mountpoint=\"/\""
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-grafana-dashboards",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: site နှေးနေတယ်လို့ user ပြောတယ်၊ server တွေက ပုံမှန်ပြနေတယ်။ ဘာတွေ ကြည့်မလဲ။",
-      "guide": "Server metric ပုံမှန်ဆိုရင် ပြဿနာက တခြားနေရာမှာ ဖြစ်နိုင်တယ် — network/DNS၊ database၊ တခြား region က user တွေ၊ response time ကို user ဘက်က တိုင်းထားတာ ရှိလား စဉ်းစားပါ။ အချိန်ပုံစံ (ဘယ်အချိန်တွေ နှေးလဲ) နဲ့ error rate ကို ကြည့်ပါ။"
+     "answer": 0,
+     "explain": "Prometheus က data သိမ်းပြီး Grafana က dashboard အဖြစ် ပြတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "မှန်တယ် — Prometheus က သိမ်းပြီး Grafana က ပြတဲ့ ခွဲခြားမှုကြောင့် time range ကို ရွှေ့ပြီး ပြန်ကြည့်နိုင်တယ်။ ဒီ case မှာ graph ကို အချိန်ရွှေ့ပြီး ပြန်ကြည့်ဖို့ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "Grafana ရဲ့ အလုပ်က ပြသတာဖြစ်ပြီး scrape နဲ့ storage က Prometheus ရဲ့ အလုပ်ဖြစ်တယ်။ dashboard နဲ့ alert ပြတဲ့နေရာမှာတော့ Grafana က အသုံးဝင်တယ်။ ဒီ case မှာ graph ကို အချိန်ရွှေ့ပြီး ပြန်ကြည့်ဖို့ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "အဲဒီအချိန်က ပုံကို မြင်ရပေမယ့် time range ပြောင်းပြီး ကိုယ်တိုင် စုံစမ်းလို့ မရဘူး။ incident မှတ်တမ်းမှာ ပုံထည့်တဲ့နေရာမှာတော့ screenshot က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က graph ကို အချိန်ရွှေ့ပြီး ပြန်ကြည့်ဖို့ လိုနေတာ ဖြစ်နေတယ်။",
+      "ခဏတာ စစ်ဆေးလို့ရပေမယ့် live dashboard နဲ့ alert အတွက် မသင့်တော်ဘူး။ အစီရင်ခံစာ အတွက် data ထုတ်တဲ့နေရာမှာတော့ CSV က အသုံးဝင်တယ်။ ဒီ case မှာတော့ graph ကို အချိန်ရွှေ့ပြီး ပြန်ကြည့်ဖို့ လိုနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Grafana မှာ Prometheus ကို data source ချိတ်ပြီး PromQL သုံးမယ်",
+      "Grafana က server တွေဆီက metric ကို တိုက်ရိုက် scrape လုပ်ပြီး သိမ်းထားစေမယ်",
+      "Prometheus UI က graph ကိုပဲ screenshot ရိုက်ပြီး အဖွဲ့ကို ပို့ပေးမယ်",
+      "Metric တွေကို CSV ထုတ်ပြီး spreadsheet မှာ graph ဆွဲကြည့်မယ်"
+     ],
+     "question": "Prometheus က data စုထားပြီးပြီ။ အဖွဲ့က graph တွေကို browser မှာ ကြည့်ချင်ပြီး incident အချိန်ကို ပြန်ရွှေ့ကြည့်ချင်တယ်။ Grafana ကို ဘယ်လို ချိတ်မလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: alert တွေ တစ်နေ့ကို ၅၀ ကြိမ် မြည်နေပြီး အဖွဲ့က လျစ်လျူရှုထားတယ်။ ဘာပြင်ရမလဲ?",
-      "guide": "Alert fatigue အကြောင်း စဉ်းစားပါ။ Cause alert တွေကို symptom alert ပြောင်းတာ၊ for duration ထည့်တာ၊ လူ လုပ်စရာ မရှိတဲ့ alert တွေ ဖျက်တာ စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "Dashboard ကောင်းက မေးခွန်းကနေ စပြီး panel အနည်းငယ်နဲ့ ဖြေတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "မှန်တယ် — ပထမမေးခွန်းကို တစ်ချက်တည်း ဖြေနိုင်ပြီး တစ်ခုခု နီမှ အသေးစိတ်ကို သွားကြည့်နိုင်တယ်။ ဒီ case မှာ incident မှာ ပထမမေးခွန်းကို မြန်မြန် ဖြေဖို့ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "data ပိုစုံလာပေမယ့် incident အချိန်မှာ ဘယ်ဟာ အရေးကြီးလဲ ရှာရခက်သွားမယ်။ အသေးစိတ် စုံစမ်းတဲ့ dashboard မှာတော့ panel များတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က incident မှာ ပထမမေးခွန်းကို မြန်မြန် ဖြေဖို့ လိုနေတာ ဖြစ်နေတယ်။",
+      "မြင်ရတာ ရှင်းလာနိုင်ပေမယ့် မေးခွန်းကို မဖြေတဲ့ panel တွေက ဆက်ရှုပ်နေဦးမယ်။ အခြေအနေကို အရောင်နဲ့ ခွဲပြတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ incident မှာ ပထမမေးခွန်းကို မြန်မြန် ဖြေဖို့ လိုနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "alert က အသိပေးပေမယ့် အခြေအနေ တစ်ခုလုံးကို နှိုင်းကြည့်ဖို့ graph က လိုသေးတယ်။ ချက်ချင်း လုပ်စရာ ရှိတာကို အသိပေးတဲ့နေရာမှာတော့ alert က အသုံးဝင်တယ်။ ဒီ case မှာ incident မှာ ပထမမေးခွန်းကို မြန်မြန် ဖြေဖို့ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "အဓိက panel အနည်းငယ်နဲ့ စပြီး အသေးစိတ်ကို dashboard ခွဲမယ်",
+      "Panel တွေကို ပိုထည့်ပြီး metric အားလုံးကို တစ်နေရာတည်းမှာ မြင်ရအောင် လုပ်မယ်",
+      "Graph အရောင်တွေကို ပိုတောက်ပအောင် လုပ်ပြီး panel ၅၀ ကိုပဲ ဆက်ထားမယ်",
+      "Dashboard ကို ဖျက်ပြီး alert message တွေကိုပဲ ကြည့်ပြီး ဆုံးဖြတ်မယ်"
+     ],
+     "question": "Incident ဖြစ်တိုင်း အဖွဲ့က panel ၅၀ ပါတဲ့ dashboard ကို ကြည့်ပြီး ရှုပ်နေတယ်။ ပထမဆုံး မေးခွန်းက 'server ကောင်းလား၊ user ထိခိုက်နေလား' ဆိုတာပဲ ဖြစ်တယ်။ Dashboard ကို ဘယ်လို ပြန်ဆောက်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: disk ပြည့်ပြီး server ပျက်သွားတယ်၊ ဘာမှ ကြိုမသိလိုက်ဘူး။ ဘယ် metric/alert က ကာကွယ်ပေးခဲ့မလဲ?",
-      "guide": "Disk လွတ် % metric နဲ့ threshold alert စဉ်းစားပါ။ Log retention မရှိတာ၊ dashboard မှာ disk panel မရှိတာ စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Default password နဲ့ internet ပေါ် မဖွင့်ထားရဘူး။",
+     "id": "m2q3",
+     "optionExplains": [
+      "ကြည့်ရုံပဲလို့ ထင်ရပေမယ့် admin ဝင်ခွင့်ရရင် setting တွေကို ပြောင်းလို့ရသွားမယ်။ public status page မှာတော့ read-only ခွဲထားတာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က Grafana က internet ကနေ ဝင်လို့ရပြီး password က default ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "port ပြောင်းတာက scan လုပ်သူကို ခဏ နှေးစေပေမယ့် default password ပြဿနာက ဆက်ရှိနေမယ်။ port တိုက်နေတဲ့နေရာမှာတော့ port ပြောင်းတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ Grafana က internet ကနေ ဝင်လို့ရပြီး password က default ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "မှန်တယ် — default password က လူတိုင်း သိထားတာမို့ ပြောင်းတာနဲ့ ဝင်ခွင့်ကန့်သတ်တာက နှစ်ထပ် ကာကွယ်မှု ပေးတယ်။ ဒီ case ရဲ့ constraint က Grafana က internet ကနေ ဝင်လို့ရပြီး password က default ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "အန္တရာယ် ပျောက်သွားပေမယ့် dashboard ကို လိုတဲ့အချိန်မှာ မရတော့ဘူး။ lab ပြီးသွားတဲ့နေရာမှာတော့ stack ကို ရပ်ထားတာ အသုံးဝင်တယ်။ ဒီ case မှာ Grafana က internet ကနေ ဝင်လို့ရပြီး password က default ဖြစ်နေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "Dashboard ကို လူတိုင်း ကြည့်လို့ရအောင် ထားပြီး password ကို နောက်မှ ပြောင်းမယ်",
+      "Port ကို 3000 ကနေ 3001 ကို ပြောင်းပြီး ရှာရခက်အောင် လုပ်မယ်",
+      "Admin password ပြောင်းပြီး firewall/VPN နဲ့ ဝင်ခွင့် ကန့်သတ်မယ်",
+      "Grafana ကို ရပ်ထားပြီး လိုမှ ပြန်စမယ်"
+     ],
+     "question": "Grafana ကို lab server port 3000 မှာ တင်ထားပြီး internet ကနေ ဝင်လို့ရနေတယ်။ Admin password က default `admin` ပဲ ဖြစ်နေသေးတယ်။ ပထမဆုံး ဘာလုပ်ရမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — incident ဖြစ်တိုင်း အဖွဲ့က dashboard မှာ panel ၅၀ ကြည့်ပြီး ရှုပ်နေတယ်။ နောက်ပိုင်းမှာ \"server ကောင်းလား\" dashboard ကို panel ၄ ခုတည်းနဲ့ ပြန်ဆောက်လိုက်တယ် — CPU၊ RAM၊ disk၊ error rate။ Incident မှာ ပထမဆုံး ဒီ dashboard ကို ကြည့်တယ်၊ တစ်ခုခု နီမှ အသေးစိတ် dashboard ကို သွားတယ်။ **နည်းနည်းနဲ့ ရှင်းရှင်းက များများနဲ့ ရှုပ်ရှုပ်ထက် ကောင်းတယ်။**",
+   "theory": [
+    "**Grafana** က metrics ကို graph/dashboard အဖြစ် ပြတဲ့ tool ပဲ။ Prometheus က data သိမ်းတယ်၊ Grafana က ပြတယ် — နှစ်ခု တွဲသုံးတာ ပုံမှန် ပုံစံပဲ။ Grafana မှာ **data source** အဖြစ် Prometheus ကို ချိတ်ပြီး panel တွေ ဆောက်တယ်။ Panel တစ်ခုက PromQL query တစ်ခုရဲ့ graph ပဲ။ Prerequisite — lab server မှာ Docker ရှိရမယ်၊ browser ကနေ Grafana UI (port 3000) ဖွင့်လို့ရရမယ်။ **သတိ — Grafana ကို internet ပေါ် password မပြောင်းဘဲ မဖွင့်ထားရ**၊ default admin/admin ကို ပထမဆုံး ဝင်တာနဲ့ ချက်ချင်း ပြောင်းပါ။",
+    "**Dashboard ကောင်းဆိုတာ မေးခွန်းကို ဖြေတယ်။** Panel အများကြီး ထည့်တာက ကောင်းတာ မဟုတ်ဘူး။ Server dashboard အတွက် အခြေခံ panel လေးခု — CPU%၊ RAM%၊ disk%၊ network traffic။ ဒါတွေက \"server ကောင်းလား\" ဆိုတဲ့ မေးခွန်းကို တစ်ချက်တည်း ဖြေတယ်။ App dashboard ဆိုရင် request rate၊ error rate၊ response time (RED method — Rate, Errors, Duration)။ **မေးခွန်းကနေ စပါ၊ graph ကနေ မစပါနဲ့။**",
+    "**USE method** — resource တိုင်းအတွက် Utilization (ဘယ်လောက် သုံးနေလဲ)၊ Saturation (တန်းစီ စောင့်နေရတာ ရှိလား — load average လိုမျိုး)၊ Errors။ CPU 90% သုံးနေတာ (utilization မြင့်) နဲ့ load average က core ထက် များနေတာ (saturation) က မတူဘူး — နှစ်ခုလုံး ကြည့်ရတယ်။ Week 5 က load average သင်ခန်းစာက ဒီနေရာမှာ ပြန်အသုံးဝင်တယ်။",
+    "**အချိန်အပိုင်းအခြား (time range) ရွေးတာ** — Grafana ရဲ့ အားသာချက်က အချိန်ကို နောက်ပြန်ရွှေ့ပြီး ကြည့်လို့ရတာပဲ။ \"မနေ့ည ၈ နာရီမှာ ဘာဖြစ်ခဲ့လဲ\" ဆိုရင် time range ကို အဲဒီအချိန်ကို ရွှေ့ပြီး panel အကုန်လုံးက အဲဒီအချိန်ကို ပြတယ်။ Incident ဖြစ်ရင် ပထမဆုံး လုပ်ရမှာက dashboard ကို incident အချိန်ကို ရွှေ့ပြီး ဘယ် graph က ထူးဆန်းနေလဲ ရှာတာပဲ။",
+    "**Dashboard ကို code အဖြစ် သိမ်းပါ** — Grafana dashboard ကို JSON အဖြစ် export လုပ်ပြီး git repo ထဲ သိမ်းလို့ရတယ်။ Server ပျက်ပြီး Grafana ပြန်တင်ရရင် dashboard တွေ ပြန်ရတယ်။ လက်နဲ့ click ပြီး ဆောက်ထားတာတွေက ပျောက်သွားတတ်တယ် — **အရေးကြီးတဲ့ dashboard ကို export လုပ်ပြီး commit လုပ်ထားပါ။** သူများဆောက်ထားတဲ့ dashboard တွေ (ဥပမာ Node Exporter Full) ကို import လုပ်လို့လည်း ရတယ် — အစကနေ ဆောက်စရာ မလိုဘူး။"
+   ],
+   "title": "Module 2 — Grafana Dashboards That Answer Questions"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-32-study.pdf",
-      "title": "Week 32 Study PDF — Observability — Prometheus, Grafana, Logs (complete theory)"
+     "cmd": "- alert: HighErrorRate\n  expr: rate(http_requests_total{status=~\"5..\"}[5m]) > 0.05\n  for: 5m",
+     "explain": "Alert rule ဥပမာ — 5xx error rate က ၅ မိနစ် ဆက်တိုက် မြင့်နေရင် alert ပေးတယ်။ ဒါက Prometheus rule file (YAML) ထဲ ရေးရတာ။ Common failure: indentation မှားရင် Prometheus က rule ကို မဖတ်ဘူး — log မှာ error ပြတယ်။",
+     "parts": [
+      {
+       "label": "alert နာမည်",
+       "text": "alert: HighErrorRate"
+      },
+      {
+       "label": "PromQL အခြေအနေ",
+       "text": "expr:"
+      },
+      {
+       "label": "၅ မိနစ် ဆက်ဖြစ်မှ မြည်",
+       "text": "for: 5m"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 32 Notes (also readable in the Notes tab)"
+     "cmd": "curl -s http://localhost:9090/api/v1/alerts | head -c 500",
+     "explain": "လက်ရှိ alert အခြေအနေကို Prometheus API ကနေ ကြည့်တယ်။ Expected: JSON ထဲမှာ alert စာရင်း (မရှိရင် အလွတ်)။ Common failure: rule file ကို Prometheus config မှာ မညွှန်းထားရင် alert တွေ ဘယ်တော့မှ မပေါ်ဘူး — `rule_files:` ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "alert API",
+       "text": "/api/v1/alerts"
+      },
+      {
+       "label": "အစ ၅၀၀ လုံးပဲ",
+       "text": "head -c 500"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://localhost:9093/-/healthy",
+     "explain": "Alertmanager အသက်ရှင်လား စစ်တယ် (port 9093)။ Expected: `OK`။ Common failure: Alertmanager မတင်ရသေးရင် alert က Prometheus ထဲမှာပဲ ပေါ်ပြီး notification မရောက်ဘူး — lab မှာ အရင် Prometheus UI မှာ alert ပေါ်တာကို အတည်ပြုပါ၊ notification က နောက်မှ ချိတ်လို့ရတယ်။",
+     "parts": [
+      {
+       "label": "Alertmanager port",
+       "text": ":9093"
+      },
+      {
+       "label": "health endpoint",
+       "text": "/-/healthy"
+      }
+     ]
+    },
+    {
+     "cmd": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100",
+     "explain": "Error rate % ကို တွက်တဲ့ PromQL — SLI အဖြစ် သုံးလို့ရတယ်။ Expected: error ရာခိုင်နှုန်း။ Common failure: http_requests_total metric မရှိရင် (app က မထုတ်ရင်) data မပေါ်ဘူး — အဲဒါဆိုရင် nginx exporter ဒါမှမဟုတ် blackbox exporter (site အသက်ရှင်လား အပြင်က စစ်တာ) သုံးပါ။",
+     "parts": [
+      {
+       "label": "error အချိုး",
+       "text": "5.. error rate / စုစုပေါင်း rate"
+      },
+      {
+       "label": "ရာခိုင်နှုန်း ပြောင်း",
+       "text": "* 100"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-alerting-slo",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Alert က cause ပေါ်မှာ မဟုတ်ဘဲ user ထိခိုက်တဲ့ symptom ပေါ်မှာ ပေးရတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "page နည်းသွားပေမယ့် user မထိခိုက်တဲ့ cause ပေါ်မှာ ဆက် page ပို့နေဦးမယ်။ capacity စီစဉ်တဲ့နေရာမှာတော့ CPU threshold က အသုံးဝင်တယ်။ ဒီ case မှာတော့ CPU မြင့်ပေမယ့် user မထိခိုက်ဘဲ alert ကို လျစ်လျူရှုလာကြတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "alert fatigue ပျောက်သွားပေမယ့် တကယ့် outage ကို ဘယ်သူမှ အချိန်မီ မသိတော့ဘူး။ အရေးမကြီးတဲ့ စစ်ဆေးမှုမှာတော့ manual ကြည့်တာ အသုံးဝင်တယ်။ ဒီ case မှာ CPU မြင့်ပေမယ့် user မထိခိုက်ဘဲ alert ကို လျစ်လျူရှုလာကြတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "ပိုမြည်လာလေ လျစ်လျူရှုလေ ဖြစ်ပြီး တကယ့် အရေးကြီးတာကို လွတ်သွားနိုင်တယ်။ လုံခြုံရေး ဖြစ်ရပ်လို ချက်ချင်း လုပ်ရတဲ့နေရာမှာတော့ ပြင်းတဲ့ alert က အသုံးဝင်တယ်။ ဒီ case မှာ CPU မြင့်ပေမယ့် user မထိခိုက်ဘဲ alert ကို လျစ်လျူရှုလာကြတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — လူက ချက်ချင်း လုပ်စရာ ရှိတဲ့ အချိန်မှာပဲ page ရလို့ alert ကို ယုံကြည်မှု ပြန်ရလာမယ်။ ဒီ case မှာတော့ CPU မြင့်ပေမယ့် user မထိခိုက်ဘဲ alert ကို လျစ်လျူရှုလာကြတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "CPU threshold ကို 95% မြှင့်ပြီး page အကြိမ်ရေ လျှော့ချမယ်",
+      "Alert အားလုံးကို ပိတ်ပြီး dashboard ကို လူက ပုံမှန် ဝင်ကြည့်စေမယ်",
+      "CPU alert ကို ပိုများများ ပို့ပြီး လူတွေ သတိထားမိအောင် လုပ်မယ်",
+      "Page ကို symptom ပေါ် ထားပြီး CPU ကို dashboard မှာ ကြည့်မယ်"
+     ],
+     "question": "CPU က 92% ဖြစ်နေပေမယ့် user တွေက ပုံမှန် သုံးနေရပြီး error rate က မတက်ဘူး။ အဖွဲ့က CPU 80% ကျော်တိုင်း ညသန်းခေါင် page ပို့တဲ့ alert ထားထားလို့ လူတွေ လျစ်လျူရှုလာကြတယ်။ Alert ကို ဘယ်လို ပြင်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "SLO က error budget ကို သတ်မှတ်ပြီး feature နဲ့ တည်ငြိမ်မှုကို ချိန်ဆစေတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "သတိထားတာက ကောင်းပေမယ့် SLO က ခွင့်ပြုထားတဲ့ budget ကို အသုံးမချတော့ဘဲ အလုပ်နှေးသွားမယ်။ လုံခြုံရေး အရေးပေါ် အခြေအနေမှာတော့ feature ရပ်တာ အသုံးဝင်တယ်။ ဒီ case မှာ budget အများစု ကုန်ထားပြီး feature ကြီး တင်ဖို့ ရှိနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — ကျန်တဲ့ budget က နည်းနေလို့ နောက် incident တစ်ခုက SLO ကို ကျော်သွားစေနိုင်တယ်။ ဒီ case မှာ budget အများစု ကုန်ထားပြီး feature ကြီး တင်ဖို့ ရှိနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "ရာခိုင်နှုန်းအရ နည်းသလို ရှိပေမယ့် budget ရဲ့ အများစုက ကုန်ထားပြီးသား ဖြစ်နေတယ်။ budget အများကြီး ကျန်တဲ့နေရာမှာတော့ ပုံမှန် တင်တာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က budget အများစု ကုန်ထားပြီး feature ကြီး တင်ဖို့ ရှိနေတာ ဖြစ်နေတယ်။",
+      "budget တိုးလာပေမယ့် user ကို ကတိပေးထားတဲ့ အရည်အသွေးကို လျှော့ချလိုက်တာ ဖြစ်သွားမယ်။ SLO က လက်တွေ့မကျတာ သက်သေပြနိုင်တဲ့နေရာမှာတော့ ပြန်ညှိတာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ budget အများစု ကုန်ထားပြီး feature ကြီး တင်ဖို့ ရှိနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "99.9% ဆိုတာ downtime လုံးဝ မဖြစ်ရဘူးလို့ သဘောထားပြီး feature အားလုံး ရပ်မယ်",
+      "Budget နည်းနေလို့ feature ကြီးကို သတိထားပြီး တည်ငြိမ်မှုကို ဦးစားပေးမယ်",
+      "Downtime ၃၀ မိနစ်က တစ်လလုံးနဲ့ ယှဉ်ရင် နည်းလို့ feature ကို ပုံမှန် တင်မယ်",
+      "SLO ကို 99% လျှော့ချပြီး budget ကို ပိုများများ ရအောင် လုပ်မယ်"
+     ],
+     "question": "Service ရဲ့ SLO က တစ်လ 99.9% အောင်မြင်နှုန်း ဖြစ်တယ်။ ဒီလမှာ downtime က ၃၀ မိနစ် ဖြစ်ထားပြီး feature အသစ် ကြီးကြီး တင်ဖို့ စီစဉ်ထားတယ်။ Error budget အရ ဘယ်လို ဆုံးဖြတ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — အဖွဲ့တစ်ခုမှာ alert ၂၀၀ ရှိပြီး တစ်နေ့ကို ၅၀ ကြိမ်လောက် မြည်နေတယ်။ လူတွေက အကုန် လျစ်လျူရှုထားတယ်။ တကယ့် outage ဖြစ်တဲ့အခါ alert က မြည်ပေမယ့် ဘယ်သူမှ မကြည့်ဘူး — user တွေက အရင် ပြောမှ သိတယ်။ နောက်ပိုင်းမှာ alert ကို user ထိခိုက်တဲ့ symptom ၅ ခုတည်းကို လျှော့လိုက်မှ alert မြည်ရင် လူတွေ တကယ် ကြည့်လာတယ်။ **Alert နည်းနည်းနဲ့ အဓိပ္ပာယ်ရှိရှိက အများကြီးထက် ကောင်းတယ်။**",
+   "theory": [
+    "**Alert ဆိုတာ** metric က သတ်မှတ်ထားတဲ့ အခြေအနေ ရောက်ရင် လူကို အသိပေးတာပဲ။ Prometheus မှာ **alert rule** ရေးပြီး **Alertmanager** က notification ပို့တယ် (email၊ Telegram စသဖြင့်)။ ဒါပေမယ့် alert အများကြီး ထားတာက ကောင်းတာ မဟုတ်ဘူး — **alert fatigue** ဖြစ်တယ်၊ ခဏခဏ မြည်နေရင် လူက လျစ်လျူရှုလာပြီး တကယ့် အရေးကြီးတာကိုပါ လွတ်သွားတယ်။ စည်းကမ်း — **လူက ချက်ချင်း လုပ်စရာ ရှိမှသာ alert ပေး။**",
+    "**Cause ပေါ် alert မပေးဘဲ symptom ပေါ် ပေးပါ။** CPU 90% ဆိုတာ cause ဖြစ်နိုင်ပေမယ့် user က အဆင်ပြေနေရင် ချက်ချင်း လုပ်စရာ မရှိဘူး။ Error rate တက်နေတာ၊ site က အဖြေ မပြန်တာ — ဒါတွေက symptom၊ user ထိခိုက်နေတာ သေချာတယ်။ CPU alert ကို dashboard မှာ ကြည့်ဖို့ ထားပြီး၊ page (ချက်ချင်း အသိပေးတာ) ကိုတော့ user ထိခိုက်တဲ့ symptom အတွက်ပဲ ထားပါ။",
+    "**SLI / SLO ဆိုတာ** — SLI (Service Level Indicator) က တိုင်းတာတဲ့ နံပါတ် (ဥပမာ request အောင်မြင်နှုန်း %)။ SLO (Service Level Objective) က သတ်မှတ်ထားတဲ့ ပစ်မှတ် (ဥပမာ တစ်လအတွင်း 99.9% အောင်ရမယ်)။ 99.9% ဆိုတာ တစ်လမှာ ၄၃ မိနစ်လောက် ပျက်ခွင့် ရှိတယ် ဆိုတဲ့ အဓိပ္ပာယ်ပဲ — **error budget** လို့ ခေါ်တယ်။ Budget ကျန်သေးရင် feature အသစ် တင်လို့ရတယ်၊ budget ကုန်သွားရင် တည်ငြိမ်မှုကို အရင် ပြင်ရတယ်။ 100% ပစ်မှတ်က လက်တွေ့ မကျဘူး — ကုန်ကျစရိတ် အရမ်းများတယ်။",
+    "**Alert rule ရေးနည်း အခြေခံ** — expression (PromQL)၊ `for` (ဘယ်လောက်ကြာ ဆက်ဖြစ်နေမှ alert ပေးမလဲ)၊ severity label၊ annotation (လူဖတ်ဖို့ ရှင်းပြချက်)။ `for: 5m` ထားတာက ခဏတာ တက်သွားတဲ့ spike ကြောင့် alert မမြည်အောင် ကာကွယ်တယ်။ Annotation မှာ \"ဘာဖြစ်နေလဲ၊ ဘာလုပ်ရမလဲ\" ကို ရေးထားပါ — ညသန်းခေါင် alert ရတဲ့သူက စဉ်းစားစရာ မလိုဘဲ လုပ်လို့ရအောင်။",
+    "**Alert ကို စမ်းပါ** — alert rule ရေးပြီးရင် တမင် အခြေအနေ ဖန်တီးပြီး notification တကယ် ရောက်လား စမ်းပါ (ဥပမာ lab မှာ disk ပြည့်အောင် လုပ်တာ မဟုတ်ဘဲ threshold ကို ခဏ လျှော့ပြီး စမ်းတာ)။ မစမ်းထားတဲ့ alert က တကယ် လိုတဲ့အချိန်မှာ အလုပ်မလုပ်တာ ဖြစ်တတ်တယ်။ Notification channel (Telegram bot စသဖြင့်) ဆောက်ရင် token ကို secret အဖြစ် ထားပါ — file ထဲ မရေးရ (Week 30 သင်ခန်းစာ)။"
+   ],
+   "title": "Module 3 — Alerting, SLI and SLO"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "journalctl -u nginx --since \"1 hour ago\" --no-pager | tail -20",
+     "explain": "ဒီ server တစ်ခုတည်းရဲ့ nginx log ကို ပြီးခဲ့တဲ့ ၁ နာရီ ကြည့်တယ် — centralised မရှိခင် နည်းလမ်း။ Expected: log ကြောင်းတွေ။ Common failure: unit နာမည် မှားရင် ဘာမှ မထွက်ဘူး — `systemctl list-units` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "nginx service log",
+       "text": "journalctl -u nginx"
+      },
+      {
+       "label": "အချိန် ကန့်သတ်",
+       "text": "--since \"1 hour ago\""
+      }
+     ]
+    },
+    {
+     "cmd": "{app=\"myapp\"} |= \"error\"",
+     "explain": "Loki query (LogQL) — myapp ရဲ့ log ထဲက error ပါတဲ့ ကြောင်းတွေ ရှာတယ်။ Grafana Explore tab မှာ Loki data source ရွေးပြီး ရိုက်ရတာ။ Expected: error log ကြောင်းတွေ အချိန်နဲ့တကွ။ Common failure: label နာမည် (app) က Promtail config နဲ့ မကိုက်ရင် ဘာမှ မထွက်ဘူး — label စာရင်းကို Grafana မှာ အရင် ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "label နဲ့ ရွေး",
+       "text": "{app=\"myapp\"}"
+      },
+      {
+       "label": "error စာသား ပါတာ ရှာ",
+       "text": "|= \"error\""
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://localhost:3100/ready",
+     "explain": "Loki အသက်ရှင်လား စစ်တယ် (port 3100)။ Expected: `ready`။ Common failure: အဖြေ မလာရင် Loki container မ run တာ — `docker logs loki` စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Loki ready endpoint",
+       "text": ":3100/ready"
+      }
+     ]
+    },
+    {
+     "cmd": "du -sh /var/log/* | sort -h | tail -5",
+     "explain": "Log folder တွေ ဘယ်လောက် ကြီးနေလဲ ကြည့်တယ် — disk ပြည့်တဲ့ အကြောင်း ရှာတာ။ Expected: အကြီးဆုံး log တွေ အောက်ဆုံးမှာ။ Common failure: permission error ထွက်ရင် `sudo` ထည့်ပါ။ Log ကြီးနေရင် retention/logrotate ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "folder အရွယ်အစား",
+       "text": "du -sh"
+      },
+      {
+       "label": "အကြီးဆုံး ၅ ခု",
+       "text": "sort -h | tail -5"
+      }
+     ]
+    }
+   ],
+   "id": "m4-centralised-logs",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Centralised logging က server အများကြီးရဲ့ log ကို တစ်နေရာမှာ ရှာလို့ရစေတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "log ကြာကြာ ကျန်ပေမယ့် server ၁၀ လုံးကို တစ်ခုချင်း ဝင်ရှာရတဲ့ ပြဿနာက ဆက်ရှိနေမယ်။ server တစ်လုံးတည်း ရှိတဲ့နေရာမှာတော့ local log က အသုံးဝင်တယ်။ ဒီ case မှာ server ၁၀ လုံးမှာ error တစ်ခုကို ရှာနေရတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — ဘယ် server မှာ error ဖြစ်လဲ စက္ကန့်ပိုင်းအတွင်း ရှာနိုင်ပြီး server ပျက်လည်း log က ကျန်နေတယ်။ ဒီ case မှာ server ၁၀ လုံးမှာ error တစ်ခုကို ရှာနေရတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်သွားရင် မြန်ပေမယ့် ဘယ် server လဲ မသိတဲ့ အခြေအနေမှာ အချိန်ကုန်ပြီး လွတ်သွားနိုင်တယ်။ server သေချာသိတဲ့နေရာမှာတော့ `journalctl` က အသုံးဝင်တယ်။ ဒီ case မှာတော့ server ၁၀ လုံးမှာ error တစ်ခုကို ရှာနေရတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "metric က ဘယ်အချိန် ပျက်လဲ ပြပေမယ့် ဘာကြောင့် ပျက်လဲဆိုတဲ့ စာသားအသေးစိတ်ကို မပြနိုင်ဘူး။ အခြေအနေ အကျဉ်းချုပ် ကြည့်တဲ့နေရာမှာတော့ dashboard က အသုံးဝင်တယ်။ ဒီ case မှာ server ၁၀ လုံးမှာ error တစ်ခုကို ရှာနေရတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Server တိုင်းမှာ log rotation ကို ပိုကြာကြာ ထားပြီး disk ပေါ်မှာ သိမ်းထားမယ်",
+      "Log တွေကို centralised စနစ်ဆီ ပို့ပြီး server နဲ့ app label နဲ့ တစ်နေရာတည်းမှာ ရှာမယ်",
+      "Error ဖြစ်တဲ့ server ကို ခန့်မှန်းပြီး အဲဒီတစ်ခုတည်းမှာပဲ `journalctl` ကြည့်မယ်",
+      "Metric dashboard မှာ panel ပိုထည့်ပြီး log မကြည့်ဘဲ အကြောင်းရင်း ခန့်မှန်းမယ်"
+     ],
+     "question": "Server ၁၀ လုံးမှာ app run နေပြီး error က တစ်လုံးတည်းမှာ ဖြစ်နေတယ်။ အဖွဲ့က SSH တစ်ခုချင်း ဝင်ပြီး log ရှာနေရတာ ၁ နာရီ ကြာသွားတယ်။ Server ပျက်ရင် log ပါ ပျောက်သွားတယ်။ ဘာတင်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Resource နည်းတဲ့နေရာမှာ Loki က ELK ထက် သင့်တော်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "ရှာဖွေမှု အားကောင်းပေမယ့် RAM နဲ့ disk အများကြီး စားလို့ lab VPS က OOM ဖြစ်နိုင်တယ်။ log အများကြီးနဲ့ resource လုံလောက်တဲ့နေရာမှာတော့ ELK က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က RAM 512MB ပဲ ရှိပြီး log ပမာဏ နည်းနေတာ ဖြစ်နေတယ်။",
+      "query လုပ်လို့ရပေမယ့် log ပမာဏ ကြီးလာရင် database က နှေးလာပြီး စီမံရတာ ခက်မယ်။ အစီရင်ခံစာ အတွက် structured data မှာတော့ SQL က အသုံးဝင်တယ်။ ဒီ case မှာတော့ RAM 512MB ပဲ ရှိပြီး log ပမာဏ နည်းနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "ခဏတာ စစ်လို့ရပေမယ့် live incident မှာ အချိန်ကုန်ပြီး server ပျက်ရင် log ပျောက်သွားမယ်။ တစ်ခါသုံး စစ်ဆေးမှုမှာတော့ grep က အသုံးဝင်တယ်။ ဒီ case မှာ RAM 512MB ပဲ ရှိပြီး log ပမာဏ နည်းနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — RAM နည်းတဲ့ lab မှာ run လို့ရပြီး Grafana ထဲမှာ metric နဲ့ log ကို တွဲကြည့်နိုင်တယ်။ ဒီ case ရဲ့ constraint က RAM 512MB ပဲ ရှိပြီး log ပမာဏ နည်းနေတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "ELK ကို တင်ပြီး full-text index နဲ့ log အားလုံးကို အားကောင်းကောင်း ရှာမယ်",
+      "Log အားလုံးကို database table ထဲ ထည့်ပြီး SQL နဲ့ ရှာမယ်",
+      "Log ကို file အဖြစ် download လုပ်ပြီး ကိုယ့်စက်မှာ grep နဲ့ ရှာမယ်",
+      "Label ကိုပဲ index လုပ်တဲ့ Loki ကို ရွေးပြီး retention ကို တိုတိုထားမယ်"
+     ],
+     "question": "Lab VPS က RAM 512MB ပဲ ရှိတယ်။ Log ရှာဖွေမှု လိုပေမယ့် log ပမာဏက နည်းပြီး Grafana ကိုလည်း သုံးနေပြီ။ Loki နဲ့ ELK ထဲက ဘယ်ဟာ ရွေးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — server ၅ လုံးမှာ app run နေပြီး error က တစ်လုံးတည်းမှာ ဖြစ်နေတယ်။ Centralised log မရှိတုန်းက အဖွဲ့က server တစ်ခုချင်း SSH ဝင်ပြီး ရှာရတာ ၁ နာရီ ကြာတယ်။ Loki တင်ပြီးနောက်မှာ Grafana မှာ `{app=\"myapp\"} |= \"error\"` လို့ ရှာလိုက်ရုံနဲ့ ဘယ် server မှာ ဘာဖြစ်နေလဲ စက္ကန့်ပိုင်းအတွင်း တွေ့တယ်။ **Log ကို တစ်နေရာမှာ ရှာလို့ရတာက incident အချိန်ကို အများကြီး လျှော့ပေးတယ်။**",
+   "theory": [
+    "**Log ပြဿနာ** — server တစ်လုံးတည်းဆိုရင် `journalctl` နဲ့ log file တွေ ကြည့်လို့ရတယ် (အရင်အပတ်တွေ)။ ဒါပေမယ့် server ၁၀ လုံး ဖြစ်လာရင် တစ်ခုချင်း SSH ဝင်ပြီး ရှာရတာ မဖြစ်နိုင်တော့ဘူး။ Server ပျက်သွားရင် သူ့ log တွေပါ ပျောက်သွားတယ် — အကြောင်းရင်း ရှာစရာ မရှိတော့ဘူး။ **Centralised logging** ဆိုတာ server အကုန်လုံးရဲ့ log ကို တစ်နေရာတည်းမှာ စုပြီး ရှာလို့ရအောင် လုပ်တာပဲ။",
+    "**Loki** က Grafana အဖွဲ့က ထုတ်တဲ့ log စနစ်ပဲ — Prometheus နဲ့ တွဲသုံးဖို့ ဒီဇိုင်းလုပ်ထားတယ်။ အထူးခြားဆုံးက log စာသားအပြည့်ကို index မလုပ်ဘဲ **label တွေကိုပဲ index လုပ်တယ်** (server နာမည်၊ app နာမည် လိုမျိုး) — ဒါကြောင့် ပေါ့ပြီး စျေးသက်သာတယ်၊ lab VPS မှာတောင် run လို့ရတယ်။ Log ပို့ဖို့ **Promtail** (ဒါမှမဟုတ် Grafana Alloy) ဆိုတဲ့ agent အသေးလေးကို server တိုင်းမှာ တင်ထားရတယ်။ Grafana ထဲမှာပဲ metric graph နဲ့ log ကို တစ်နေရာတည်း ကြည့်လို့ရတယ် — error rate တက်တဲ့ အချိန်ကို click လုပ်ပြီး အဲဒီအချိန်က log တွေကို တန်းကြည့်လို့ရတယ်။",
+    "**ELK stack** (Elasticsearch + Logstash + Kibana) က နောက်တစ်မျိုး — log စာသားအပြည့်ကို index လုပ်လို့ ရှာရတာ အားကောင်းတယ်၊ ဒါပေမယ့် RAM/disk အများကြီး စားတယ်။ Lab VPS အသေးမှာ ELK တင်ရင် RAM ကုန်သွားမယ် — **lab အတွက် Loki က သင့်တော်တယ်**၊ ELK က concept အနေနဲ့ သိထားရင် လုံလောက်တယ်။ ရွေးချယ်မှုက scale နဲ့ ကုန်ကျစရိတ်ပေါ် မူတည်တယ် — log နည်းရင် Loki၊ log အများကြီးနဲ့ ရှာဖွေမှု အားကောင်းဖို့ လိုရင် ELK။",
+    "**Structured logging** — log ကို လူဖတ်ဖို့ စာကြောင်းအနေနဲ့ မဟုတ်ဘဲ JSON ပုံစံနဲ့ ထုတ်တာပဲ၊ ဥပမာ `{\"level\":\"error\",\"msg\":\"db timeout\",\"user_id\":123}`။ ဒါဆိုရင် level=error တွေပဲ စစ်ထုတ်တာ၊ user တစ်ယောက်ရဲ့ log တွေ ရှာတာ လွယ်တယ်။ Log level တွေ — DEBUG (အသေးစိတ်)၊ INFO (ပုံမှန်)၊ WARN (သတိထား)၊ ERROR (ပျက်)။ Production မှာ DEBUG ကို အမြဲ မဖွင့်ထားရ — log များပြီး disk ပြည့်တယ်၊ performance ကျတယ်။",
+    "**Log ထဲ secret မထည့်ရ** — password၊ token၊ user ရဲ့ ကိုယ်ရေးအချက်အလက်တွေကို log ထဲ ရေးမိရင် log ကို မြင်တဲ့သူ အကုန် မြင်သွားတယ်။ Centralised log ဆိုရင် ပိုတောင် အန္တရာယ်ရှိတယ် — တစ်နေရာတည်းမှာ အကုန် စုနေလို့။ Log retention (ဘယ်လောက်ကြာ သိမ်းမလဲ) ကိုလည်း သတ်မှတ်ထားပါ — မသတ်မှတ်ရင် disk ပြည့်ပြီး server ပျက်တယ်။ Lab မှာ ၇ ရက် လုံလောက်တယ်။"
+   ],
+   "title": "Module 4 — Centralised Logs: Loki and ELK Concepts"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker compose up -d",
+     "explain": "Prometheus + node-exporter + Grafana stack ကို lab server မှာ စတယ် (compose file ရှိတဲ့ folder ထဲမှာ run ရမယ်)။ Expected: container သုံးခု တက်လာတယ်။ Common failure: port သုံးနေပြီးသားဆိုရင် error ပြတယ် — `docker ps` နဲ့ စစ်ပြီး port ပြောင်းပါ။ RAM မလောက်ရင် container restart ဖြစ်နေမယ်။",
+     "parts": [
+      {
+       "label": "stack စ",
+       "text": "docker compose up"
+      },
+      {
+       "label": "background မှာ",
+       "text": "-d"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose ps",
+     "explain": "Stack ရဲ့ container တွေ အခြေအနေ ကြည့်တယ်။ Expected: သုံးခုလုံး Up ဖြစ်နေတယ်။ Common failure: တစ်ခုက Restarting ဖြစ်နေရင် `docker compose logs <service>` နဲ့ အကြောင်း ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "stack အခြေအနေ",
+       "text": "docker compose ps"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://localhost:9090/api/v1/targets | grep -o '\"health\":\"[^\"]*\"'",
+     "explain": "Prometheus target တွေ UP လား စစ်တယ်။ Expected: `\"health\":\"up\"`။ Common failure: down ဖြစ်နေရင် prometheus.yml ထဲက target နာမည်/port စစ်ပါ — container နာမည်က compose service နာမည်နဲ့ တူရမယ်။",
+     "parts": [
+      {
+       "label": "target စာရင်း API",
+       "text": "/api/v1/targets"
+      },
+      {
+       "label": "health တန်ဖိုးပဲ ထုတ်",
+       "text": "grep -o health"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose down",
+     "explain": "Lab ပြီးရင် stack ကို ရပ်တယ် — RAM ပြန်လွတ်ပြီး port တွေ ပိတ်သွားတယ်။ Expected: container တွေ ရပ်ပြီး ဖျက်သွားတယ်၊ volume ထဲက data က ကျန်တယ်။ Common failure: data ပါ ဖျက်ချင်ရင် `down -v` — ဒါပေမယ့် graph history အကုန် ပျောက်မယ် ဆိုတာ သိထားပါ။",
+     "parts": [
+      {
+       "label": "stack ရပ် + container ဖျက်",
+       "text": "docker compose down"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Target DOWN ဆိုရင် config လိပ်စာ၊ port နဲ့ log ကို အရင် စစ်ရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "panel ပြင်တာက data မဝင်တဲ့ ပြဿနာကို မဖြေရှင်းလို့ graph က ဆက်အလွတ် ဖြစ်နေမယ်။ query မှားနေတဲ့နေရာမှာတော့ panel ပြင်တာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ target က localhost ကို ညွှန်းနေပြီး service က သီးခြား container ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "data ကြာကြာ ကျန်ပေမယ့် scrape ကိုယ်တိုင် fail ဖြစ်နေတာကို မပြင်နိုင်ဘူး။ သမိုင်း ကြာကြာ ကြည့်ချင်တဲ့နေရာမှာတော့ retention တိုးတာ အသုံးဝင်တယ်။ ဒီ case မှာ target က localhost ကို ညွှန်းနေပြီး service က သီးခြား container ဖြစ်နေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — Compose network ထဲမှာ service နာမည်နဲ့ ရှာရတာဖြစ်ပြီး localhost က Prometheus container ကိုယ်တိုင်ကို ညွှန်းနေတယ်။ ဒီ case မှာတော့ target က localhost ကို ညွှန်းနေပြီး service က သီးခြား container ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "restart က ခဏတာ ပြဿနာကို ရှင်းနိုင်ပေမယ့် လိပ်စာမှားနေတာက ဆက်ရှိနေမယ်။ config ပြောင်းပြီးသား ဖြစ်တဲ့နေရာမှာတော့ restart က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က target က localhost ကို ညွှန်းနေပြီး service က သီးခြား container ဖြစ်နေတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Grafana dashboard panel ကို ပြန်ဆောက်ပြီး graph ကို ပြန်ပေါ်လာစေမယ်",
+      "Retention ကို တိုးပြီး အဟောင်း data ကို ပိုကြာကြာ သိမ်းထားမယ်",
+      "Target ကို `node-exporter:9100` ပြောင်းပြီး log/network စစ်မယ်",
+      "Prometheus ကို restart လုပ်ပြီး target က သူ့အလိုလို UP ဖြစ်လာမလား စောင့်မယ်"
+     ],
+     "question": "Prometheus UI မှာ node-exporter target က DOWN ဖြစ်နေတယ်။ Compose မှာ service နာမည်က `node-exporter` ဖြစ်ပြီး port က 9100 ဖြစ်တယ်။ Config ထဲမှာ target ကို `localhost:9100` လို့ ရေးထားတယ်။ ပထမဆုံး ဘာစစ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Lab ပြီးရင် dashboard ကို သိမ်းပြီး stack ကို ရပ်ထားရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "မှန်တယ် — dashboard ကို နောက်မှ ပြန်သုံးလို့ရပြီး RAM လွတ်သွားသလို internet ဝင်ခွင့်လည်း ပိတ်သွားတယ်။ ဒီ case မှာ lab ပြီးပေမယ့် stack က RAM စားပြီး internet ပေါ် ဖွင့်ထားတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "အဆင်သင့် ဖြစ်ပေမယ့် RAM ကုန်နေပြီး password နဲ့ port အန္တရာယ်က ဆက်ရှိနေမယ်။ ပုံမှန် monitoring လိုတဲ့ production မှာတော့ ဆက် run ထားတာ အသုံးဝင်တယ်။ ဒီ case မှာ lab ပြီးပေမယ့် stack က RAM စားပြီး internet ပေါ် ဖွင့်ထားတာ က အဆုံးအဖြတ်ပဲ။",
+      "နေရာ လွတ်သွားပေမယ့် ဆောက်ထားတဲ့ dashboard က ပျောက်သွားပြီး ပြန်ဆောက်ရမယ်။ data မလိုတော့တာ သေချာတဲ့နေရာမှာတော့ volume ဖျက်တာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က lab ပြီးပေမယ့် stack က RAM စားပြီး internet ပေါ် ဖွင့်ထားတာ ဖြစ်နေတယ်။",
+      "password ကောင်းလာပေမယ့် မလိုတဲ့ service က RAM စားနေပြီး တိုက်ခိုက်ခံရနိုင်တဲ့ မျက်နှာပြင် ကျန်နေမယ်။ အဝေးက ကြည့်ဖို့ လိုတဲ့နေရာမှာတော့ firewall နဲ့ တွဲပြီး ဖွင့်တာ အသုံးဝင်တယ်။ ဒီ case မှာတော့ lab ပြီးပေမယ့် stack က RAM စားပြီး internet ပေါ် ဖွင့်ထားတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Dashboard export/commit လုပ်ပြီး stack ကို ရပ်ထားမယ်",
+      "Stack ကို ဆက် run ထားပြီး နောက် lab အတွက် အဆင်သင့် ထားမယ်",
+      "Volume တွေကို ဖျက်ပြီး dashboard အပါအဝင် data အားလုံး ရှင်းပစ်မယ်",
+      "Grafana password ကို ပြောင်းပြီး stack ကို internet ပေါ်မှာ ဆက်ဖွင့်ထားမယ်"
+     ],
+     "question": "Lab ပြီးသွားပြီ။ Prometheus၊ Grafana၊ node-exporter stack က RAM နည်းတဲ့ lab VPS ပေါ်မှာ ဆက် run နေပြီး Grafana port က internet ကနေ ဝင်လို့ရနေတယ်။ ဘာလုပ်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ stack က ကိုယ့် VPN server အတွက် တကယ် သုံးလို့ရတယ် — CPU/RAM/disk graph နဲ့ disk ပြည့်ခါနီး alert က server ပျက်ခင် ကြိုသိစေတယ်။ ဒါပေမယ့် production server ပေါ်မှာပဲ monitoring တင်ရင် server ပျက်တဲ့အခါ monitoring ကပါ ပျက်တယ် — အကောင်းဆုံးက သီးခြား နေရာမှာ ထားတာ။ အရင် lab မှာ ကျွမ်းအောင် လေ့ကျင့်ပါ။",
+   "theory": [
+    "ဒီ lab မှာ **Prometheus + node_exporter + Grafana** ကို $1 lab VPS ပေါ်မှာ Docker Compose နဲ့ တင်ပြီး dashboard တစ်ခုနဲ့ alert တစ်ခု ဆောက်မယ်။ လိုအပ်တာ — lab server မှာ Docker + Compose (အရင်အပတ်တွေ)၊ browser ကနေ lab server port 3000/9090 ဖွင့်လို့ရတာ။ **RAM သတိ** — lab VPS က 512MB ပဲ ရှိရင် သုံးခုလုံး တစ်ပြိုင်တည်း run ရင် နှေးနိုင်တယ်။ Retention ကို ၇ ရက်၊ scrape interval 30s ထားပါ။ မရရင် Grafana ကို ကိုယ့်ကွန်ပျူတာမှာ run ပြီး Prometheus ကိုပဲ lab မှာ ထားတဲ့ နည်းလည်း ရတယ်။ **Grafana/Prometheus ကို internet ပေါ် password မပြောင်းဘဲ၊ firewall မကန့်သတ်ဘဲ မဖွင့်ထားရ** — lab ပြီးရင် stack ကို ရပ်ထားပါ။",
+    "**Step 1 — Compose file ရေး။** Service သုံးခု — prometheus (port 9090)၊ node-exporter (port 9100)၊ grafana (port 3000)။ Prometheus config file (`prometheus.yml`) မှာ scrape target အဖြစ် node-exporter:9100 ကို ညွှန်းပါ (container နာမည်နဲ့ ချိတ်တာ — Compose network ထဲမှာ နာမည်နဲ့ ရှာလို့ရတယ်)။ Data ကို volume ထဲ သိမ်းပါ — container restart လုပ်ရင် graph မပျောက်အောင်။",
+    "**Step 2 — Stack ကို စ ပြီး စစ်။** `docker compose up -d` လုပ်ပြီး Prometheus UI မှာ Status → Targets ကြည့်ပါ — node-exporter က UP (အစိမ်း) ဖြစ်ရမယ်။ DOWN ဖြစ်နေရင် config ထဲက target နာမည်/port မှားနေတာ — `docker logs` ကြည့်ပါ။ Grafana မှာ ပထမဆုံး ဝင်ပြီး admin password ပြောင်းပါ၊ data source အဖြစ် Prometheus (http://prometheus:9090) ချိတ်ပါ။",
+    "**Step 3 — Dashboard ဆောက်။** Panel လေးခု ဆောက်ပါ — CPU% (Module 2 query)၊ RAM%၊ disk လွတ် %၊ network traffic။ ဒါမှမဟုတ် Node Exporter Full dashboard ကို import လုပ်ပြီး panel တွေ ဘယ်လို ဆောက်ထားလဲ လေ့လာပါ။ ပြီးရင် lab server မှာ `yes > /dev/null &` နဲ့ CPU dummy စပြီး (Week 5 lab — **lab မှာပဲ**) dashboard မှာ CPU graph တက်လာတာ ကြည့်ပါ၊ ပြီးရင် dummy ကို kill လုပ်ပါ။ Graph က တကယ့် အဖြစ်အပျက်ကို ပြတာ ကိုယ်တိုင် မြင်ရမယ်။",
+    "**Step 4 — Alert တစ်ခု ဆောက်ပြီး စမ်း။** Disk လွတ် % က 20% အောက် ရောက်ရင် alert ပေးတဲ့ rule ရေးပါ။ စမ်းဖို့ threshold ကို ခဏ မြှင့်ပြီး (ဥပမာ 99% အောက်) alert က Prometheus UI မှာ firing ဖြစ်လာတာ ကြည့်ပါ၊ ပြီးရင် threshold ကို ပြန်ချပါ။ Dashboard ကို JSON export လုပ်ပြီး linux-notes repo ထဲ commit လုပ်ပါ — password/token တွေ မပါတာ သေချာစစ်ပါ။ Lab ပြီးရင် `docker compose down` နဲ့ stack ကို ရပ်ထားပါ (RAM ပြန်လွတ်အောင်)။"
+   ],
+   "title": "Module 5 — Guided Lab: Prometheus and Grafana Stack"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-32-study.pdf",
+   "title": "Week 32 Study PDF — Observability — Prometheus, Grafana, Logs (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 32 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "curl -s http://localhost:9100/metrics | head -20",
+   "hint": "port 9100",
+   "id": "tp1",
+   "prompt": "node_exporter metrics ကို ကြည့်တဲ့ command (အပေါ် ၂၀ ကြောင်း)"
+  },
+  {
+   "expected": "curl -s http://localhost:9090/-/healthy",
+   "hint": "port 9090",
+   "id": "tp2",
+   "prompt": "Prometheus အသက်ရှင်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "curl -s http://localhost:3000/api/health",
+   "hint": "port 3000",
+   "id": "tp3",
+   "prompt": "Grafana အသက်ရှင်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "curl -s http://localhost:3100/ready",
+   "hint": "port 3100",
+   "id": "tp4",
+   "prompt": "Loki အသက်ရှင်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "docker compose up -d",
+   "hint": "compose up -d",
+   "id": "tp5",
+   "prompt": "Stack ကို စတဲ့ command"
+  },
+  {
+   "expected": "docker compose down",
+   "hint": "lab ပြီးရင် ရပ်",
+   "id": "tp6",
+   "prompt": "Stack ကို ရပ်တဲ့ command"
+  },
+  {
+   "expected": "up",
+   "hint": "တစ်လုံးတည်း",
+   "id": "tp7",
+   "prompt": "Target တွေ UP လား စစ်တဲ့ PromQL query"
+  }
+ ],
+ "title": "Observability — Prometheus, Grafana, Logs",
+ "week": 32
 }

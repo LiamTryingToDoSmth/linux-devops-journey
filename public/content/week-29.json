@@ -1,591 +1,664 @@
 {
-  "week": 29,
-  "title": "Docker in Depth — Good Dockerfiles",
-  "intro": "ဒီအပတ်မှာ ကိုယ်ပိုင် Docker image ကို သေးသေး၊ လုံခြုံ၊ မြန်မြန် build ဖြစ်အောင် ဆောက်တတ်အောင် သင်မယ် — Dockerfile layer/cache, multi-stage build, registry/tagging, vulnerability scanning။ Week 15 အခြေခံအပေါ်မှာ တည်ဆောက်တာဖြစ်ပြီး နောက်အပတ် CI/CD pipeline ရဲ့ အခြေခံပဲ။ အပတ်ကုန်ရင် Dockerfile ကောင်းကောင်း ရေးတတ်၊ multi-stage သုံးတတ်၊ registry သုံးတတ်၊ image scan လုပ်တတ်ရမယ်။ Secret ကို image ထဲ bake မလုပ်ရ — runtime မှာ ပေးရတယ်။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "layers-understood",
+   "label": "Layer နဲ့ cache အစဉ် ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "dockerignore",
+   "label": ".dockerignore ဆောက်ပြီး secret မပါအောင် လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "multi-stage",
+   "label": "Multi-stage Dockerfile ရေးတတ်ပြီ"
+  },
+  {
+   "id": "non-root",
+   "label": "Non-root USER နဲ့ run တတ်ပြီ, id နဲ့ စစ်ပြီးပြီ"
+  },
+  {
+   "id": "tagging",
+   "label": "Version tag ပေးတတ်, latest မသုံးရတာ သိပြီ"
+  },
+  {
+   "id": "scanned",
+   "label": "Trivy/Scout scan လုပ်ပြီး finding ဖတ်တတ်ပြီ"
+  },
+  {
+   "id": "lab-done",
+   "label": "Lab: naive vs final size နှိုင်းပြပြီး မှတ်စု ရေးပြီးပြီ"
+  },
+  {
+   "id": "committed",
+   "label": "Dockerfile + မှတ်စု commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: Docker image က 2GB ဖြစ်နေပြီး deploy နှေးတယ်။ ဘယ်လို လျှော့မလဲ?",
+   "guide": "docker history နဲ့ အကြီးဆုံး layer ရှာပါ။ Multi-stage, သေးတဲ့ base image (alpine/distroless), .dockerignore, မလိုတဲ့ package ဖယ်, cache အစဉ် ပြင် — အဆင့်တွေ စဉ်းစားပါ။ Size သေးရင် deploy/pull/rollback မြန်တာ ထည့်ပြောပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: image ထဲမှာ .env secret ပါသွားတာ တွေ့တယ်, registry ကို push လည်း လုပ်ပြီးပြီ။ ဘာလုပ်မလဲ?",
+   "guide": "Secret ကို rotate လုပ်ပါ (ပေါက်ပြီးသားလို့ သဘောထား), image ကို registry က ဖျက်, .dockerignore ပြင်, ပြန် build + scan, နောက် secret ကို runtime မှာ ပေးတဲ့ ပုံစံ ပြောင်းပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: code စာကြောင်းတစ်ကြောင်း ပြင်တိုင်း build က ၅ မိနစ် ကြာတယ်။ ဘာကြောင့်လဲ, ဘယ်လို ပြင်မလဲ?",
+   "guide": "Layer cache အစဉ် စဉ်းစားပါ — dependency file အရင် copy + install, code နောက်မှ copy ဆိုရင် code ပြင်တိုင်း dependency ပြန်မတင်ရဘူး။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ ကိုယ်ပိုင် Docker image ကို သေးသေး၊ လုံခြုံ၊ မြန်မြန် build ဖြစ်အောင် ဆောက်တတ်အောင် သင်မယ် — Dockerfile layer/cache, multi-stage build, registry/tagging, vulnerability scanning။ Week 15 အခြေခံအပေါ်မှာ တည်ဆောက်တာဖြစ်ပြီး နောက်အပတ် CI/CD pipeline ရဲ့ အခြေခံပဲ။ အပတ်ကုန်ရင် Dockerfile ကောင်းကောင်း ရေးတတ်၊ multi-stage သုံးတတ်၊ registry သုံးတတ်၊ image scan လုပ်တတ်ရမယ်။ Secret ကို image ထဲ bake မလုပ်ရ — runtime မှာ ပေးရတယ်။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-dockerfile-and-layers",
-      "title": "Module 1 — Dockerfile and Layers",
-      "theory": [
-        "Week 15 မှာ Docker အခြေခံ သင်ခဲ့တယ် — image vs container, port, volume, compose။ ဒီအပတ်မှာ **ကိုယ်ပိုင် image ကို ကောင်းကောင်း ဆောက်**တတ်အောင် လုပ်မယ်: သေးသေး, လုံခြုံ, မြန်မြန် build ဖြစ်တဲ့ Dockerfile ရေးနည်း။ ဒါက CI/CD phase ရဲ့ အစပဲ — နောက်အပတ် pipeline မှာ ဒီ image ကို အလိုအလျောက် build/deploy လုပ်မယ်။",
-        "**Dockerfile** က image ဆောက်တဲ့ ညွှန်ကြားချက် file ပဲ။ အဓိက instruction တွေ: `FROM` (အခြေခံ image), `WORKDIR` (အလုပ်လုပ်မယ့် folder), `COPY` (file ကူးထည့်), `RUN` (build အချိန်မှာ command run, ဥပမာ package တင်), `CMD` (container စတဲ့အခါ run မယ့် command), `EXPOSE` (port ကြေညာ), `USER` (ဘယ် user အဖြစ် run မလဲ), `ENV` (environment variable)။ Dockerfile က code ပဲ — Git ထဲ ထားပြီး review လုပ်လို့ရတယ်, image ကို ဘယ်အချိန်မဆို ပြန်ဆောက်လို့ရတယ်။",
-        "**Layer ဆိုတာ ဘာလဲ** — Dockerfile instruction တစ်ခုချင်းက **layer** တစ်ခု ဖြစ်တယ်, layer တွေကို အပေါ်မှာ ထပ်တင်ထားတဲ့ ပုံစံနဲ့ image ဖြစ်လာတယ်။ အရေးကြီးတဲ့ အချက်: layer တစ်ခုပြောင်းရင် သူ့နောက်က layer အကုန် ပြန်� build လုပ်ရတယ် ဒါပေမယ့် သူ့အရင်က layer တွေက **cache** ကနေ ပြန်သုံးတယ်။ ဒါကြောင့် Dockerfile အစဉ်က build မြန်ခြင်းကို ဆုံးဖြတ်တယ် — ခဏခဏ မပြောင်းတာ (package install) ကို အရင်ထား, ခဏခဏ ပြောင်းတာ (ကိုယ့် code) ကို နောက်မှ ထား။",
-        "**Cache အသုံးချပုံ လက်တွေ့** — Node app ဥပမာ: အရင် `COPY package.json package-lock.json ./` လုပ်ပြီး `RUN npm ci` (dependency တင်), ပြီးမှ `COPY . .` (code အကုန် ကူး)။ Code ပဲ ပြင်ရင် package.json မပြောင်းလို့ npm ci layer က cache ကနေ ရပြီး build က စက္ကန့်ပိုင်းပဲ ကြာတယ်။ အစဉ်ပြောင်းပြန် (code အရင်ကူး) ဆိုရင် code ပြင်တိုင်း dependency အကုန် ပြန်တင်ရပြီး build က မိနစ်နဲ့ချီ ကြာတယ်။ ဒါက Dockerfile ရေးတဲ့အခါ အရေးကြီးဆုံး အလေ့အကျင့်ပဲ။",
-        "**`.dockerignore`** — `COPY . .` လုပ်ရင် folder ထဲက အကုန် image ထဲ ပါသွားတယ်: `.git`, `node_modules`, test file, **secret ပါတဲ့ .env file** အထိ။ `.dockerignore` file မှာ မထည့်ချင်တာတွေ ရေးထားရတယ် (.gitignore လိုပဲ)။ Secret က image ထဲ ပါသွားရင် image ရတဲ့သူ အကုန် secret ကို ထုတ်ကြည့်လို့ရတယ် — Week 28 သင်ခန်းစာ အတူတူပဲ, secret ကို image ထဲ bake မလုပ်ရ, runtime မှာ env/secret store ကနေ ပေးရတယ်။"
-      ],
-      "realLife": "Real life case — developer တစ်ယောက်ရဲ့ Dockerfile က code ကို အရင်ကူးပြီး dependency နောက်မှ တင်လို့ code စာကြောင်းတစ်ကြောင်း ပြင်တိုင်း build က ၅ မိနစ် ကြာတယ်။ အစဉ်ပြောင်းလိုက်တော့ build က ၁၀ စက္ကန့် ဖြစ်သွားတယ်။ နောက်တစ်ယောက်က .env file ကို image ထဲ ပါသွားလို့ DB password ပေါက်သွားတယ် — .dockerignore တစ်ကြောင်းက ကာကွယ်နိုင်ခဲ့မှာ။",
-      "commands": [
-        {
-          "cmd": "docker build -t lab-app:1.0 .",
-          "explain": "Dockerfile ကနေ image ဆောက်တယ် (project folder ထဲမှာ; lab server ဒါမှမဟုတ် ကိုယ့် computer မှာ Docker တင်ထားရမယ် — Week 15)။ Expected output: layer တစ်ခုချင်း build လုပ်ပြီး နောက်ဆုံးမှာ `Successfully tagged lab-app:1.0` ဒါမှမဟုတ် image ID။ Common failure: Dockerfile မရှိရင် error — folder မှန်လား စစ်ပါ။ Build context ကြီးရင် .dockerignore စစ်ပါ။",
-          "parts": [
-            {
-              "text": "docker build",
-              "label": "Image ဆောက်ပါ"
-            },
-            {
-              "text": "-t lab-app:1.0",
-              "label": "နာမည်နဲ့ tag ပေး"
-            },
-            {
-              "text": ".",
-              "label": "လက်ရှိ folder က context"
-            }
-          ]
-        },
-        {
-          "cmd": "docker images",
-          "explain": "စက်ထဲက image စာရင်းနဲ့ size ပြတယ်။ Expected output: REPOSITORY, TAG, IMAGE ID, SIZE column တွေ။ Size ကို သတိထားကြည့်ပါ — ဒီအပတ် lab မှာ size လျှော့တာ နှိုင်းပြရမယ်။ Common failure: image မရှိရင် စာရင်း အလွတ်ဖြစ်မယ် — build အရင်လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "docker images",
-              "label": "Image စာရင်း + size ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker history lab-app:1.0",
-          "explain": "Image ရဲ့ layer တစ်ခုချင်း size နဲ့ ဘယ် instruction က ဖြစ်လာလဲ ပြတယ်။ Expected output: layer စာရင်း, size အကြီးဆုံး layer က ဘယ်ဟာလဲ မြင်ရတယ်။ Size လျှော့ချင်ရင် အကြီးဆုံး layer ကနေ စစဉ်းစားပါ။ Common failure: image နာမည် မှားရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "docker history",
-              "label": "Layer စာရင်း ပြပါ"
-            },
-            {
-              "text": "lab-app:1.0",
-              "label": "Image နာမည်:tag"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run --rm -p 8080:8080 lab-app:1.0",
-          "explain": "Container run ပြီး port 8080 ကို အပြင်ထုတ်တယ်။ Expected output: app log တွေ, terminal က ပိတ်နေမယ် (Ctrl+C နဲ့ ရပ်), browser/curl နဲ့ localhost:8080 စမ်းလို့ရတယ်။ `--rm` က ရပ်ရင် container အလိုအလျောက် ဖျက်ပေးတယ်။ Common failure: port သုံးနေပြီးသားဆိုရင် error — တခြား port ပြောင်းသုံး (ဥပမာ 8081:8080)။",
-          "parts": [
-            {
-              "text": "docker run --rm",
-              "label": "Run ပြီး ရပ်ရင် ဖျက်ပါ"
-            },
-            {
-              "text": "-p 8080:8080",
-              "label": "Host port:container port"
-            },
-            {
-              "text": "lab-app:1.0",
-              "label": "Image နာမည်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Dockerfile မှာ package install ကို code copy ထက် အရင်ထားရတဲ့ အကြောင်းက?",
-          "options": [
-            "အစဉ်လှအောင်",
-            "Layer cache — code ပဲ ပြင်ရင် dependency layer က cache ကနေ ရပြီး build မြန်တယ်",
-            "Size သေးအောင်",
-            "Security အတွက်"
-          ],
-          "answer": 1,
-          "explain": "မပြောင်းတာ အရင်, ခဏခဏ ပြောင်းတာ နောက် — cache စည်းကမ်း။"
-        },
-        {
-          "id": "m1q2",
-          "question": ".dockerignore ဘာကြောင့် လိုလဲ?",
-          "options": [
-            "Build မြန်အောင် ပဲ",
-            ".git, node_modules, secret ပါတဲ့ .env တွေ image ထဲ မပါအောင်",
-            "Git အတွက်",
-            "Tag အတွက်"
-          ],
-          "answer": 1,
-          "explain": "Secret က image ထဲ ပါသွားရင် image ရတဲ့သူ အကုန် မြင်ရတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "RUN နဲ့ CMD ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "RUN က build အချိန်မှာ, CMD က container စတဲ့အချိန်မှာ run တာ",
-            "CMD က build အချိန်",
-            "RUN က runtime"
-          ],
-          "answer": 1,
-          "explain": "Build time vs run time ခွဲခြားတာ Dockerfile အခြေခံ။"
-        }
-      ]
+     "cmd": "docker build -t lab-app:1.0 .",
+     "explain": "Dockerfile ကနေ image ဆောက်တယ် (project folder ထဲမှာ; lab server ဒါမှမဟုတ် ကိုယ့် computer မှာ Docker တင်ထားရမယ် — Week 15)။ Expected output: layer တစ်ခုချင်း build လုပ်ပြီး နောက်ဆုံးမှာ `Successfully tagged lab-app:1.0` ဒါမှမဟုတ် image ID။ Common failure: Dockerfile မရှိရင် error — folder မှန်လား စစ်ပါ။ Build context ကြီးရင် .dockerignore စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Image ဆောက်ပါ",
+       "text": "docker build"
+      },
+      {
+       "label": "နာမည်နဲ့ tag ပေး",
+       "text": "-t lab-app:1.0"
+      },
+      {
+       "label": "လက်ရှိ folder က context",
+       "text": "."
+      }
+     ]
     },
     {
-      "id": "m2-multi-stage-builds",
-      "title": "Module 2 — Multi-Stage Builds: Small and Safe Images",
-      "theory": [
-        "**ပြဿနာ** — app ကို build လုပ်ဖို့ compiler, build tool, dependency အကုန် လိုတယ် ဒါပေမယ့် run ဖို့အတွက်တော့ build ပြီးသား ရလဒ် (binary/jar/static file) နဲ့ runtime ပဲ လိုတယ်။ တစ်ခုတည်း image မှာ အကုန်ထည့်ရင် image က ကြီးတယ် (GB နဲ့ချီ), deploy နှေးတယ်, attack surface ကြီးတယ် (compiler တွေ ပါတာက attacker အတွက် tool ပိုရတယ်)။ Exam case ရဲ့ 2GB image ပြဿနာက ဒါပဲ။",
-        "**Multi-stage build** — Dockerfile ထဲမှာ `FROM` ကို နှစ်ခါ သုံးတယ်။ ပထမ stage (builder) မှာ build tool အစုံနဲ့ app ကို build လုပ်တယ်။ ဒုတိယ stage မှာ သေးတဲ့ runtime image ကနေ စပြီး builder stage က ရလဒ်ကိုပဲ `COPY --from=builder` နဲ့ ကူးယူတယ်။ နောက်ဆုံး image ထဲမှာ build tool တွေ မပါတော့ဘူး — သေးပြီး လုံခြုံတယ်။ ဥပမာ Go app: builder က golang image (ကြီး), final က alpine/distroless (သေး), ရလဒ် binary တစ်ခုတည်းပဲ ကူးတယ်။",
-        "**Base image ရွေးချယ်မှု** — `ubuntu`/`debian` က ကြီးပေမယ့် tool စုံတယ်, `alpine` က သေးတယ် (5MB လောက်) ဒါပေမယ့် တချို့ library နဲ့ မကိုက်တာ ရှိတတ်တယ်, `distroless` က app runtime ပဲ ပါပြီး shell တောင် မပါဘူး (အလုံခြုံဆုံး ဒါပေမယ့် debug လုပ်ရခက်), `scratch` က အလွတ်ကနေ စတာ (static binary အတွက်)။ စည်းကမ်း: **လိုသလောက် အသေးဆုံး** ရွေးပါ ဒါပေမယ့် debug လုပ်ရခက်တာနဲ့ ချိန်ဆပါ။ Version ကို pin လုပ်ပါ (`node:20-alpine` လိုမျိုး, `node:latest` မသုံးရ — latest က ပြောင်းသွားရင် build ပျက်နိုင်တယ်)။",
-        "**Non-root user** — container က default အနေနဲ့ root အဖြစ် run တယ်။ App မှာ အပေါက်ရှိပြီး attacker က container ထဲ ဝင်လာရင် root ဖြစ်နေတာ အန္တရာယ်ကြီးတယ်။ Dockerfile မှာ `USER appuser` (ဒါမှမဟုတ် base image မှာ ပါပြီးသား user, ဥပမာ node image မှာ `node` user) ထည့်ပြီး non-root အဖြစ် run ပါ။ File permission ကို အဲဒီ user ဖတ်လို့ရအောင် စီစဉ်ရတယ် — ဒါက အဖြစ်အများဆုံး ပြဿနာ, COPY မှာ `--chown` သုံးလို့ရတယ်။",
-        "**Size လျှော့နည်း အနှစ်ချုပ်** — (၁) multi-stage, (၂) သေးတဲ့ base image, (၃) `.dockerignore`, (၄) layer ထဲမှာ cache file မကျန်အောင် (apt install ပြီးရင် apt list ဖျက်, တစ်� layer တည်းမှာ လုပ်), (၅) မလိုတဲ့ file မကူး။ Size သေးရင် deploy မြန်, pull မြန်, storage သက်သာ, attack surface သေး — အကျိုးအကုန် ရတယ်။"
-      ],
-      "realLife": "Real life case — image က 2GB ဖြစ်နေလို့ deploy တိုင်း pull လုပ်ရတာ မိနစ်များစွာ ကြာတယ်, rollback လည်း နှေးတယ်။ Multi-stage + alpine ပြောင်းလိုက်တော့ 80MB ဖြစ်သွားပြီး deploy က စက္ကန့်ပိုင်း ဖြစ်သွားတယ်။ Exam case ရဲ့ အဖြေက ဒီအဆင့်တွေပဲ။",
-      "commands": [
-        {
-          "cmd": "docker build -t lab-app:2.0 .",
-          "explain": "Multi-stage Dockerfile ကနေ image ဆောက်တယ်။ Expected output: stage နှစ်ခု build လုပ်ပြီး final image tag ရတယ်။ `docker images` နဲ့ 1.0 နဲ့ 2.0 size နှိုင်းကြည့်ပါ — 2.0 က အများကြီး သေးရမယ်။ Common failure: COPY --from နာမည် မှားရင် error — stage နာမည် (`AS builder`) စစ်ပါ။",
-          "parts": [
-            {
-              "text": "docker build -t lab-app:2.0 .",
-              "label": "Multi-stage image ဆောက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run --rm lab-app:2.0 id",
-          "explain": "Container ထဲမှာ ဘယ် user အဖြစ် run နေလဲ စစ်တယ်။ Expected output: `uid=1000(appuser)` လိုမျိုး non-root user။ `uid=0(root)` ပြရင် USER instruction မပါသေးတာ — Dockerfile မှာ ထည့်ပါ။ Common failure: distroless image မှာ id command မပါဘူး — အဲဒါက ပုံမှန်ပဲ, shell မပါတာကိုက လုံခြုံရေး။",
-          "parts": [
-            {
-              "text": "docker run --rm",
-              "label": "Container run ပါ"
-            },
-            {
-              "text": "id",
-              "label": "User စစ်တဲ့ command"
-            }
-          ]
-        },
-        {
-          "cmd": "docker image inspect lab-app:2.0 --format '{{.Size}}'",
-          "explain": "Image size ကို byte နဲ့ ပြတယ် — lab မှာ size နှိုင်းပြဖို့ မှတ်ထားပါ။ Expected output: နံပါတ်တစ်ခု။ MB ပြောင်းချင်ရင် 1,000,000 နဲ့ စားပါ။ Common failure: format စာသား မှားရင် error — ကိုးကားချက် အတိအကျ ကူးပါ။",
-          "parts": [
-            {
-              "text": "docker image inspect",
-              "label": "Image အသေးစိတ် စစ်ပါ"
-            },
-            {
-              "text": "--format '{{.Size}}'",
-              "label": "Size ပဲ ထုတ်ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Multi-stage build က ဘာကြောင့် image သေးစေလဲ?",
-          "options": [
-            "Compress လုပ်လို့",
-            "Build tool တွေက builder stage မှာပဲ ကျန်ခဲ့ပြီး final image မှာ ရလဒ်ပဲ ပါလို့",
-            "Layer နည်းလို့",
-            "Tag တိုလို့"
-          ],
-          "answer": 1,
-          "explain": "Build ဖို့ လိုတာနဲ့ run ဖို့ လိုတာ ခွဲလိုက်တာ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Container ကို non-root user နဲ့ run ရတဲ့ အကြောင်းက?",
-          "options": [
-            "မြန်လို့",
-            "App အပေါက်ကနေ ဝင်လာရင် root မဟုတ်လို့ ထိခိုက်မှု ကန့်သတ်ထားနိုင်လို့",
-            "Size သေးလို့",
-            "Port အတွက်"
-          ],
-          "answer": 1,
-          "explain": "Least-privilege အတွေးအခေါ် container မှာလည်း အတူတူပဲ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Base image မှာ latest tag မသုံးသင့်တဲ့ အကြောင်းက?",
-          "options": [
-            "နှေးလို့",
-            "Latest က ပြောင်းသွားရင် build အဟောင်းနဲ့ မတူတော့ဘဲ ပျက်နိုင်လို့ — version pin လုပ်ရတယ်",
-            "Size ကြီးလို့",
-            "Security scan fail လို့"
-          ],
-          "answer": 1,
-          "explain": "Reproducible build အတွက် version ကို ချိတ်ထားရတယ်။"
-        }
-      ]
+     "cmd": "docker images",
+     "explain": "စက်ထဲက image စာရင်းနဲ့ size ပြတယ်။ Expected output: REPOSITORY, TAG, IMAGE ID, SIZE column တွေ။ Size ကို သတိထားကြည့်ပါ — ဒီအပတ် lab မှာ size လျှော့တာ နှိုင်းပြရမယ်။ Common failure: image မရှိရင် စာရင်း အလွတ်ဖြစ်မယ် — build အရင်လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "Image စာရင်း + size ပြပါ",
+       "text": "docker images"
+      }
+     ]
     },
     {
-      "id": "m3-registry-and-tagging",
-      "title": "Module 3 — Registry and Tagging",
-      "theory": [
-        "**Registry** က image တွေ သိမ်းပြီး မျှဝေတဲ့နေရာ — Docker Hub က public registry, AWS ECR, GitHub Container Registry (ghcr.io) တို့က private အတွက် သုံးတယ်။ Workflow: image ဆောက် → tag ပေး → registry ကို push → server က pull လုပ်ပြီး run။ ဒါက Week 30 CI/CD ရဲ့ အခြေခံပဲ — pipeline က build + push လုပ်ပြီး server က pull + run လုပ်တယ်။",
-        "**Tag ပေးပုံ** — image နာမည်ပုံစံက `registry/username/image:tag` (ဥပမာ `ghcr.io/example/lab-app:1.0`)။ Tag က version ကို ညွှန်းတယ်: `1.0.0` (semantic version), Git commit hash (`a1b2c3d`), ရက်စွဲ စသဖြင့်။ **`latest` tag ကို production မှာ မသုံးရ** — ဘယ် version run နေလဲ မသေချာဘူး, rollback လုပ်ရခက်တယ်။ Tag တိုင်းက မပြောင်းတဲ့ version တစ်ခုကို ညွှန်းရမယ် — ဒါမှ \"1.0 ကို ပြန်ချ\" ဆိုတာ အဓိပ္ပာယ်ရှိတယ် (rollback, Week 30)။",
-        "**Push/pull လုပ်ပုံ** — registry ကို login ဝင်ရတယ် (`docker login`), ပြီးမှ `docker push` / `docker pull`။ Private registry ဆိုရင် credential လိုတယ် — CI/CD မှာ secret store ကနေ ပေးတယ် (Week 28)။ Public registry ကို push ရင် လူတိုင်း image ကို ယူကြည့်လို့ရတယ် — **secret ပါတဲ့ image ကို public မတင်ရ**, private code ပါရင် private registry သုံးပါ။",
-        "**Image digest** — tag က ရွှေ့လို့ရတဲ့ နာမည်, **digest** (`sha256:...`) က image content ရဲ့ လက်ဗွေရာ, မပြောင်းဘူး။ Tag တစ်ခုတည်းကို image အသစ်နဲ့ ထပ်ရေးလို့ရတယ် ဒါပေမယ့် digest က content ပြောင်းရင် ပြောင်းတယ်။ အတိအကျ version ကို ညွှန်းချင်ရင် digest သုံးတယ် — supply chain လုံခြုံရေးမှာ အရေးကြီးတယ် (ကိုယ်စစ်ထားတဲ့ image အတိအကျ ဖြစ်ကြောင်း သက်သေ)။",
-        "**Registry ရွေးချယ်မှု** — Docker Hub က စတင်ဖို့ လွယ်တယ် ဒါပေမယ့် rate limit ရှိတယ်။ GitHub သုံးနေရင် ghcr.io က repo နဲ့ ချိတ်ရလွယ်တယ်။ AWS သုံးနေရင် ECR က IAM နဲ့ ချိတ်ရလွယ်တယ်။ စည်းကမ်း: code ရှိတဲ့နေရာနဲ့ နီးတဲ့ registry က အဆင်ပြေတယ်, private image အတွက် private registry ပဲ သုံးပါ။"
-      ],
-      "realLife": "Real life case — team တစ်ခုက latest tag ပဲ သုံးနေတယ်, production မှာ ပြဿနာဖြစ်တော့ ဘယ် version run နေလဲ မသိဘူး, အရင် version ကို ပြန်ချဖို့လည်း tag မရှိဘူး။ Version tag နဲ့ commit hash tag သုံးပြီးနောက် rollback က tag ပြောင်းရုံ ဖြစ်သွားတယ်။",
-      "commands": [
-        {
-          "cmd": "docker tag lab-app:2.0 ghcr.io/example/lab-app:2.0",
-          "explain": "Image ကို registry နာမည်နဲ့ tag အသစ် ပေးတယ် (username က ဥပမာ — ကိုယ့် account နာမည် သုံးပါ)။ Expected output: ဘာမှ မပြဘူး။ Tag ပေးတာက နာမည်အသစ် ထပ်ပေးရုံပဲ, image ကို ကူးတာ မဟုတ်ဘူး။ Common failure: နာမည်မှာ စာလုံးအကြီး ပါရင် error — lowercase ပဲ သုံးပါ။",
-          "parts": [
-            {
-              "text": "docker tag",
-              "label": "Tag အသစ် ပေးပါ"
-            },
-            {
-              "text": "lab-app:2.0",
-              "label": "မူရင်း image"
-            },
-            {
-              "text": "ghcr.io/example/lab-app:2.0",
-              "label": "Registry နာမည် (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "docker login ghcr.io",
-          "explain": "Registry ကို login ဝင်တယ် — username နဲ့ token/password မေးမယ်။ Expected output: `Login Succeeded`။ Token ကို secret အဖြစ် သဘောထားပါ, chat/code ထဲ မထည့်ရ။ Common failure: password မှားရင် denied — GitHub ဆိုရင် personal access token လိုတတ်တယ်, account password မဟုတ်ဘူး။",
-          "parts": [
-            {
-              "text": "docker login ghcr.io",
-              "label": "Registry login ဝင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker push ghcr.io/example/lab-app:2.0",
-          "explain": "Image ကို registry ကို တင်တယ် (နာမည်က ဥပမာ)။ Expected output: layer တွေ push လုပ်ပြီး digest ပြတယ်။ ဒုတိယအခါ push ရင် ရှိပြီးသား layer တွေကို skip လုပ်တယ် (layer cache ရဲ့ နောက်ထပ် အကျိုး)။ Common failure: login မဝင်ရသေးရင် denied, private repo ဆိုရင် permission စစ်ပါ။ Public registry ဆိုရင် လူတိုင်း မြင်ရတာ သတိရပါ။",
-          "parts": [
-            {
-              "text": "docker push",
-              "label": "Registry ကို တင်ပါ"
-            },
-            {
-              "text": "ghcr.io/example/lab-app:2.0",
-              "label": "Image နာမည် (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "docker pull ghcr.io/example/lab-app:2.0",
-          "explain": "Registry ကနေ image ဆွဲချတယ် — server မှာ deploy လုပ်တဲ့ အဆင့်။ Expected output: layer တွေ download လုပ်ပြီး digest ပြတယ်။ ရှိပြီးသား layer တွေ skip လုပ်လို့ update က မြန်တယ်။ Common failure: private image ဆိုရင် login လိုတယ်, tag မရှိရင် not found error။",
-          "parts": [
-            {
-              "text": "docker pull",
-              "label": "Registry ကနေ ဆွဲချပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Production မှာ latest tag မသုံးသင့်တဲ့ အကြောင်းက?",
-          "options": [
-            "နှေးလို့",
-            "ဘယ် version run နေလဲ မသေချာဘူး, rollback လုပ်ရခက်တယ်",
-            "Size ကြီးလို့",
-            "Registry က မခံလို့"
-          ],
-          "answer": 1,
-          "explain": "Tag တိုင်းက မပြောင်းတဲ့ version ကို ညွှန်းရမယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Digest နဲ့ tag ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Tag က ရွှေ့လို့ရတဲ့ နာမည်, digest က content လက်ဗွေရာ မပြောင်းဘူး",
-            "Digest က တိုတယ်",
-            "Tag က လုံခြုံတယ်"
-          ],
-          "answer": 1,
-          "explain": "အတိအကျ version ညွှန်းချင်ရင် digest သုံးတယ်။"
-        }
-      ]
+     "cmd": "docker history lab-app:1.0",
+     "explain": "Image ရဲ့ layer တစ်ခုချင်း size နဲ့ ဘယ် instruction က ဖြစ်လာလဲ ပြတယ်။ Expected output: layer စာရင်း, size အကြီးဆုံး layer က ဘယ်ဟာလဲ မြင်ရတယ်။ Size လျှော့ချင်ရင် အကြီးဆုံး layer ကနေ စစဉ်းစားပါ။ Common failure: image နာမည် မှားရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "Layer စာရင်း ပြပါ",
+       "text": "docker history"
+      },
+      {
+       "label": "Image နာမည်:tag",
+       "text": "lab-app:1.0"
+      }
+     ]
     },
     {
-      "id": "m4-scanning-and-security",
-      "title": "Module 4 — Vulnerability Scanning and Image Security",
-      "theory": [
-        "Image ထဲမှာ OS package တွေ, library တွေ အများကြီး ပါတယ် — အဲဒါတွေမှာ **သိပြီးသား vulnerability (CVE)** တွေ ရှိနိုင်တယ်။ **Scanner** (Trivy, Docker Scout, Grype) က image ကို စစ်ပြီး ဘယ် package မှာ ဘယ် CVE ရှိလဲ, severity ဘယ်လောက်လဲ report ထုတ်ပေးတယ်။ Base image ဟောင်းလေ CVE များလေ — ဒါကြောင့် base image ကို ပုံမှန် update လုပ်ပြီး ပြန် build ရတယ်။",
-        "**Scan report ဖတ်ပုံ** — severity အဆင့်တွေ: CRITICAL, HIGH, MEDIUM, LOW။ အကုန်လုံးကို ချက်ချင်း ပြင်ဖို့ မဖြစ်နိုင်ဘူး — CRITICAL/HIGH ကနေ စပြီး ကိုယ့် app က တကယ် သုံးတဲ့ package ဟုတ်လား, fix ရှိလား (fixed version) ကြည့်ပါ။ Fix ရှိရင် base image/package update လုပ်ပြီး ပြန် build ရုံပဲ။ Fix မရှိသေးရင် အန္တရာယ်ကို မှတ်ထားပြီး စောင့်ကြည့်ပါ။ Scanner finding ကို လျစ်လျူရှုတာလည်း မဟုတ်, အကုန်လုံး panic ဖြစ်တာလည်း မဟုတ် — ဦးစားပေး စီတာက ကျွမ်းကျင်မှုပဲ။",
-        "**Image လုံခြုံရေး checklist** — (၁) သေးတဲ့ base image + version pin, (၂) non-root user, (၃) secret မပါ (.dockerignore + runtime env), (၄) မလိုတဲ့ package/tool မထည့်, (၅) ပုံမှန် scan + base image update, (၆) private registry (private code ဆိုရင်), (၇) tag ကို version/commit နဲ့ ပေး။ ဒီ checklist က Week 28 guardrail တွေနဲ့ ပေါင်းရင် supply chain လုံခြုံရေး အခြေခံ ဖြစ်တယ်။",
-        "**Build argument vs env** — `ARG` က build အချိန်မှာ သုံးတဲ့ တန်ဖိုး, image history ထဲမှာ ကျန်နေတတ်တယ် — **secret ကို ARG နဲ့ မပေးရ**။ `ENV` က runtime တန်ဖိုး, image ထဲမှာ မြင်ရတယ် — secret ကို ENV နဲ့လည်း bake မလုပ်ရ။ Secret ကို container run တဲ့အချိန်မှာ `-e` flag ဒါမှမဟုတ် secret store ကနေ ပေးရတယ်။ Build အချိန်မှာ secret လိုရင် (private package download လိုမျိုး) BuildKit secret mount ဆိုတဲ့ နည်းလမ်း ရှိတယ် — အခုအပတ်မှာ concept ပဲ သိထားပါ။",
-        "**Update ပုံမှန် လုပ်ပါ** — base image ကို update လုပ်ပြီး ပြန် build + scan + test လုပ်တာကို ပုံမှန် အလေ့အကျင့် လုပ်ပါ (တစ်လတစ်ခါ လောက်)။ CI/CD pipeline ရှိရင် (Week 30) ဒါကို အလိုအလျောက် လုပ်ခိုင်းလို့ရတယ် — schedule နဲ့ build + scan, CRITICAL တွေ့ရင် alert ပို့။ Image က ဆောက်ပြီးရင် ပြီးသွားတာ မဟုတ်ဘူး, ထိန်းသိမ်းရတဲ့ အရာပဲ။"
-      ],
-      "realLife": "Real life case — company တစ်ခုရဲ့ image ကို တစ်နှစ်လောက် update မလုပ်ဘဲ သုံးနေတာ, scan လုပ်ကြည့်တော့ CRITICAL CVE ဒါဇင်နဲ့ချီ တွေ့တယ်။ Base image update + ပြန် build လုပ်လိုက်တော့ အများစု ပျောက်သွားတယ်။ Scan ကို ပုံမှန် လုပ်ထားရင် ဒီလို စုပုံမလာဘူး။",
-      "commands": [
-        {
-          "cmd": "trivy image lab-app:2.0",
-          "explain": "Trivy scanner နဲ့ image ကို စစ်တယ် (Trivy တင်ထားရမယ် — မရှိရင် install အဆင့် ကြည့်ပါ ဒါမှမဟုတ် docker scout သုံးပါ)။ Expected output: CVE စာရင်း severity အလိုက် အနှစ်ချုပ်။ Common failure: ပထမအခါမှာ vulnerability database download လုပ်ရလို့ ကြာနိုင်တယ်, internet လိုတယ်။",
-          "parts": [
-            {
-              "text": "trivy image",
-              "label": "Image scan လုပ်ပါ"
-            },
-            {
-              "text": "lab-app:2.0",
-              "label": "Scan မယ့် image"
-            }
-          ]
-        },
-        {
-          "cmd": "docker scout cves lab-app:2.0",
-          "explain": "Docker Scout နဲ့ CVE စစ်တယ် (Docker Desktop/CLI မှာ ပါတတ်တယ်)။ Expected output: severity အလိုက် CVE အနှစ်ချုပ်နဲ့ fix အကြံပြုချက်။ Common failure: Docker Hub login လိုတတ်တယ် — login မဝင်ချင်ရင် Trivy က အစားထိုး ရတယ်။",
-          "parts": [
-            {
-              "text": "docker scout cves",
-              "label": "CVE စစ်ပါ"
-            },
-            {
-              "text": "lab-app:2.0",
-              "label": "Image နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run --rm -e APP_ENV=lab lab-app:2.0",
-          "explain": "Env variable ကို runtime မှာ ပေးပြီး run တယ် — secret ကို ဒီလိုပဲ ပေးရတယ်, image ထဲ bake မလုပ်ရ။ Expected output: app က APP_ENV=lab နဲ့ စတယ်။ Common failure: တကယ့် secret ကို command မှာ တိုက်ရိုက်ရိုက်ရင် shell history ထဲ ကျန်တယ် — env file (Git ထဲ မထည့်) ဒါမှမဟုတ် secret store သုံးပါ။",
-          "parts": [
-            {
-              "text": "docker run --rm",
-              "label": "Container run"
-            },
-            {
-              "text": "-e APP_ENV=lab",
-              "label": "Runtime env ပေးပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Scan report မှာ CRITICAL CVE တွေ့တယ်, fix ရှိတယ်။ ဘာလုပ်ရမလဲ?",
-          "options": [
-            "လျစ်လျူရှု",
-            "Base image/package update လုပ်ပြီး ပြန် build + scan ထပ်စစ်",
-            "Image ဖျက်",
-            "Tag ပြောင်း"
-          ],
-          "answer": 1,
-          "explain": "Fix ရှိရင် update + rebuild က အဖြေ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Secret ကို ARG နဲ့ build အချိန်မှာ ပေးလို့ရလား?",
-          "options": [
-            "ရတယ်",
-            "မရဘူး — image history ထဲမှာ ကျန်နေတတ်တယ်, runtime မှာ ပေးရတယ်",
-            "Private image ဆိုရင် ရတယ်",
-            "ENV ဆိုရင် ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "ARG/ENV နှစ်ခုလုံး image ထဲမှာ မြင်ရတယ် — secret က runtime ပဲ။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Shrink an Image and Prove It",
-      "theory": [
-        "ဒီ lab မှာ app တစ်ခုအတွက် Dockerfile ကို အဆင့်ဆင့် ကောင်းအောင် လုပ်ပြီး size နှိုင်းပြမယ် — roadmap ရဲ့ lab ပဲ။ လိုအပ်ချက်: Docker တင်ထားတဲ့ စက် (ကိုယ့် computer ဒါမှမဟုတ် lab server), ရိုးရှင်းတဲ့ app တစ်ခု (Week 9/15 က app ဒါမှမဟုတ် hello-world web app အသေး)။ Registry push က optional — private code ဆိုရင် private registry ပဲ သုံးပါ, မသေချာရင် push မလုပ်ဘဲ local မှာပဲ ရပ်လို့ရတယ်။",
-        "**Step 1: Naive Dockerfile ဆောက်ပါ။** ရိုးရိုးပုံစံ: `FROM node:20` (ဒါမှမဟုတ် ကိုယ့် language ရဲ့ full image), `COPY . .`, `RUN npm install` (ဒါမှမဟုတ် သက်ဆိုင်ရာ), `CMD [...]`။ Build လုပ်ပြီး `docker images` နဲ့ size မှတ်ထားပါ။ `.dockerignore` မရှိသေးတာ သတိထားပါ။",
-        "**Step 2: Cache အစဉ် ပြင်ပါ။** Dependency file ကို အရင် copy, install, ပြီးမှ code copy တဲ့ ပုံစံ ပြောင်းပါ။ Code စာကြောင်းတစ်ကြောင်း ပြင်ပြီး ပြန် build လုပ်ကြည့်ပါ — build time ကွာခြားချက် မှတ်ထားပါ။ `.dockerignore` ဆောက်ပြီး .git, node_modules, .env ထည့်ပါ။",
-        "**Step 3: Multi-stage + alpine + non-root။** Builder stage နဲ့ final stage ခွဲပါ, final ကို alpine/runtime အသေးသုံးပါ, USER ထည့်ပါ, version pin လုပ်ပါ။ Build လုပ်ပြီး size မှတ်ပါ, `docker run` နဲ့ app အလုပ်လုပ်လား, `id` နဲ့ non-root ဖြစ်လား စစ်ပါ။",
-        "**Step 4: Scan and tag။** Trivy/Scout နဲ့ scan လုပ်ပြီး CRITICAL/HIGH အရေအတွက် မှတ်ပါ, naive image နဲ့ နှိုင်းပါ။ Version tag + commit hash tag ပေးပါ။ Push လုပ်ချင်ရင် private registry ကို login ဝင်ပြီး push ပါ, secret မပါတာ အရင်စစ်ပါ။",
-        "**Step 5: Report and commit။** Size နှိုင်းယှဉ်ချက် (naive vs final), build time, CVE အရေအတွက်ကို မှတ်စုရေးပြီး Dockerfile + .dockerignore + မှတ်စုကို commit လုပ်ပါ။ ဒီ Dockerfile က နောက်အပတ် CI/CD pipeline မှာ သုံးမယ့် အခြေခံပဲ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က exam case ရဲ့ လက်တွေ့ အဖြေပဲ: 2GB image ကို multi-stage, alpine, .dockerignore, cache အစဉ်နဲ့ လျှော့ချတာ။ ကိုယ်တိုင် လုပ်ဖူးထားရင် interview မှာ နံပါတ်တွေနဲ့ ပြောပြလို့ရတယ် — \"ကျွန်တော့် lab မှာ X MB ကနေ Y MB ထိ လျှော့နိုင်ခဲ့တယ်\" ဆိုတာ အလွတ်ကျက်တာထက် အများကြီး ပိုကောင်းတယ်။",
-      "commands": [
-        {
-          "cmd": "docker build -t lab-app:naive . && docker images lab-app",
-          "explain": "Naive image ဆောက်ပြီး size မှတ်တယ်။ Expected output: build ပြီးပြီး image စာရင်းမှာ naive tag ရဲ့ size။ ဒီနံပါတ်က နှိုင်းယှဉ်ချက် အစပဲ။ Common failure: app မရှိရင် ရိုးရှင်းတဲ့ hello app အရင် ဆောက်ပါ — lab ရဲ့ အဓိကက Dockerfile နည်းလမ်းပဲ။",
-          "parts": [
-            {
-              "text": "docker build -t lab-app:naive .",
-              "label": "Naive image ဆောက်ပါ"
-            },
-            {
-              "text": "docker images lab-app",
-              "label": "Size ကြည့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "time docker build -t lab-app:cached .",
-          "explain": "Cache အစဉ် ပြင်ပြီးနောက် build time တိုင်းတယ်။ Expected output: build log နဲ့ နောက်ဆုံးမှာ real time။ Code ပဲ ပြင်ပြီး ထပ် build ရင် cache ကြောင့် မြန်သွားတာ မြင်ရမယ်။ Common failure: time command က shell အလိုက် ကွဲတယ် — မရရင် လက်နဲ့ အချိန်မှတ်ပါ။",
-          "parts": [
-            {
-              "text": "time",
-              "label": "အချိန်တိုင်းပါ"
-            },
-            {
-              "text": "docker build -t lab-app:cached .",
-              "label": "Build လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker build -t lab-app:final . && docker images lab-app",
-          "explain": "Multi-stage final image ဆောက်ပြီး size အကုန် နှိုင်းကြည့်တယ်။ Expected output: naive/cached/final သုံးခု size စာရင်း — final က အသေးဆုံး ဖြစ်ရမယ်။ Common failure: final က ကြီးနေသေးရင် `docker history lab-app:final` နဲ့ အကြီးဆုံး layer ရှာပါ။",
-          "parts": [
-            {
-              "text": "docker build -t lab-app:final .",
-              "label": "Final image ဆောက်ပါ"
-            },
-            {
-              "text": "docker images lab-app",
-              "label": "Size နှိုင်းပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 29 dockerfile lab\" && git push",
-          "explain": "Dockerfile + .dockerignore + size မှတ်စုကို commit လုပ်တယ်။ Expected output: push success။ .env/secret မပါတာ `git status` နဲ့ စစ်ပါ။ Common failure: node_modules ပါသွားရင် .gitignore ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "Stage"
-            },
-            {
-              "text": "git commit -m ...",
-              "label": "Commit"
-            },
-            {
-              "text": "git push",
-              "label": "Push"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Final image က မျှော်လင့်သလောက် မသေးဘူး။ ပထမဆုံး စစ်ရမှာက?",
-          "options": [
-            "Tag",
-            "docker history နဲ့ အကြီးဆုံး layer ဘယ်ဟာလဲ",
-            "Registry",
-            "Git"
-          ],
-          "answer": 1,
-          "explain": "အကြီးဆုံး layer ကနေ စစဉ်းစားမှ size လျှော့လို့ရတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Lab report မှာ ပါရမယ့် နှိုင်းယှဉ်ချက်တွေက?",
-          "options": [
-            "Tag နာမည်တွေ",
-            "Naive vs final size, build time, CVE အရေအတွက်",
-            "Git commit အရေအတွက်",
-            "Port နံပါတ်"
-          ],
-          "answer": 1,
-          "explain": "နံပါတ်တွေနဲ့ သက်သေပြတာက lab ရဲ့ ရည်ရွယ်ချက်။"
-        }
-      ]
+     "cmd": "docker run --rm -p 8080:8080 lab-app:1.0",
+     "explain": "Container run ပြီး port 8080 ကို အပြင်ထုတ်တယ်။ Expected output: app log တွေ, terminal က ပိတ်နေမယ် (Ctrl+C နဲ့ ရပ်), browser/curl နဲ့ localhost:8080 စမ်းလို့ရတယ်။ `--rm` က ရပ်ရင် container အလိုအလျောက် ဖျက်ပေးတယ်။ Common failure: port သုံးနေပြီးသားဆိုရင် error — တခြား port ပြောင်းသုံး (ဥပမာ 8081:8080)။",
+     "parts": [
+      {
+       "label": "Run ပြီး ရပ်ရင် ဖျက်ပါ",
+       "text": "docker run --rm"
+      },
+      {
+       "label": "Host port:container port",
+       "text": "-p 8080:8080"
+      },
+      {
+       "label": "Image နာမည်",
+       "text": "lab-app:1.0"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-dockerfile-and-layers",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Image ဆောက်တဲ့ command (tag lab-app:1.0)",
-      "expected": "docker build -t lab-app:1.0 .",
-      "hint": "build -t name:tag ."
+     "answer": 2,
+     "explain": "မပြောင်းလွယ်တဲ့ dependency layer ကို အပေါ်၊ ပြောင်းလွယ်တဲ့ code layer ကို အောက် ထားရတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "context သေးပြီး secret မပါအောင် ကာကွယ်ပေမယ့် `COPY . .` hash ပြောင်းတိုင်း အောက်က `npm ci` layer က ပျက်နေဦးမှာမို့ ဒီနေရာမှာ မလုံလောက်ဘူး။ `.git` နဲ့ `.env` ဖယ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ dependency မပြောင်းဘဲ code ပဲ ခဏခဏ ပြောင်းနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "final image သေးသွားနိုင်ပေမယ့် install က code copy ရဲ့ အောက်မှာ ရှိနေသရွေ့ cache invalidation က ဆက်ဖြစ်နေမှာမို့ မရွေးသင့်ဘူး။ compiler ဖယ်တဲ့နေရာမှာတော့ multi-stage က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က dependency မပြောင်းဘဲ code ပဲ ခဏခဏ ပြောင်းနေတာ ဖြစ်နေတယ်။",
+      "မှန်တယ် — manifest မပြောင်းရင် dependency layer က cache hit ဖြစ်ပြီး code layer ပဲ ပြန် build ရတယ်။ ဒီ case မှာ dependency မပြောင်းဘဲ code ပဲ ခဏခဏ ပြောင်းနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "reproducibility ကောင်းလာပေမယ့် ပြဿနာက base image မဟုတ်ဘဲ instruction အစဉ်ဖြစ်လို့ ဒီနေရာမှာ မဖြေရှင်းနိုင်ဘူး။ မမျှော်လင့်ဘဲ version ပြောင်းတာကို တားတဲ့နေရာမှာတော့ pin လုပ်တာ အသုံးဝင်တယ်။ ဒီ case မှာ dependency မပြောင်းဘဲ code ပဲ ခဏခဏ ပြောင်းနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "`.dockerignore` ထည့်ပြီး build context ကိုပဲ အရင် သေးအောင် လုပ်မယ်",
+      "Multi-stage build ပြောင်းပြီး final stage မှာ code copy ပြီးမှ dependency install လုပ်မယ်",
+      "package manifest တွေပဲ အရင် copy၊ `npm ci` run၊ ပြီးမှ code copy လုပ်မယ်",
+      "Base image version ကို pin လုပ်ပြီး build cache ကို ပိုတည်ငြိမ်အောင် လုပ်မယ်"
+     ],
+     "question": "Node app မှာ code က တစ်နေ့ ၁၀ ကြိမ် ပြောင်းပြီး dependency က တစ်လ တစ်ကြိမ်ပဲ ပြောင်းတယ်။ Dockerfile က `COPY . .` ပြီးမှ `RUN npm ci` လုပ်ထားလို့ code တစ်ကြောင်း ပြင်တိုင်း build က ၅ မိနစ် ကြာနေတယ်။ ပထမဆုံး ဘယ်လို ပြင်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Image စာရင်းနဲ့ size ပြတဲ့ command",
-      "expected": "docker images",
-      "hint": "images"
+     "answer": 0,
+     "explain": ".dockerignore က နောက် build ကို ကာကွယ်ပြီး rotate လုပ်တာက ပေါက်ပြီးသား secret ကို ပိတ်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "မှန်တယ် — နောက် build မှာ secret မပါတော့သလို အဟောင်း image ရထားသူဆီက secret ကိုလည်း အသုံးမဝင်အောင် လုပ်ပြီးသား ဖြစ်တယ်။ ဒီ case ရဲ့ constraint က secret က push ပြီးသား layer ထဲမှာ ရှိနေတာ ဖြစ်နေတယ်။",
+      "Git ကို ကာကွယ်ပေမယ့် Docker build context က `.gitignore` ကို မဖတ်လို့ secret က image ထဲမှာ ဆက်ပါနေမှာမို့ မသုံးသင့်ဘူး။ secret ကို repo ထဲ မတင်မိအောင် တားတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ secret က push ပြီးသား layer ထဲမှာ ရှိနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "final filesystem မှာ မမြင်ရတော့ပေမယ့် အောက်က layer ထဲမှာ secret က ကျန်နေပြီး ထုတ်ယူလို့ရလို့ မသုံးသင့်ဘူး။ runtime မှာ မလိုတဲ့ file ကို ဖုံးတဲ့နေရာမှာတော့ `rm` က အသုံးဝင်တယ်။ ဒီ case မှာ secret က push ပြီးသား layer ထဲမှာ ရှိနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "private ဖြစ်တာက လူအရေအတွက်ကို လျှော့ပေးပေမယ့် pull ခွင့်ရသူတိုင်းက layer ထဲက secret ကို ထုတ်နိုင်လို့ မလုံလောက်ဘူး။ private code image ကို public မဖြစ်အောင် ထားတဲ့နေရာမှာတော့ private registry က အသုံးဝင်တယ်။ ဒီ case မှာ secret က push ပြီးသား layer ထဲမှာ ရှိနေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "`.dockerignore` ထည့်၊ image ပြန် build လုပ်ပြီး ပေါက်သွားတဲ့ secret ကို rotate လုပ်မယ်",
+      "`.env` ကို `.gitignore` ထဲ ထည့်ပြီး image ကို ဒီအတိုင်း ဆက်သုံးမယ်",
+      "Dockerfile နောက်ဆုံးမှာ `RUN rm .env` ထည့်ပြီး image ပြန် push လုပ်မယ်",
+      "Registry က private ဖြစ်နေလို့ access ရှိသူပဲ မြင်ရတယ်ဆိုပြီး စောင့်ကြည့်မယ်"
+     ],
+     "question": "Private registry ကို push ပြီးသား image ထဲမှာ `.env` ပါသွားတာ တွေ့တယ်။ Repo ထဲမှာ `.git` နဲ့ `node_modules` လည်း ရှိပြီး Dockerfile က `COPY . .` သုံးထားတယ်။ ဘာလုပ်ရမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Layer တစ်ခုချင်း size ပြတဲ့ command (lab-app:1.0)",
-      "expected": "docker history lab-app:1.0",
-      "hint": "history"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Container user စစ်တဲ့ command (lab-app:2.0)",
-      "expected": "docker run --rm lab-app:2.0 id",
-      "hint": "run --rm image id"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Registry နာမည်နဲ့ tag ပေးတဲ့ command",
-      "expected": "docker tag lab-app:2.0 ghcr.io/example/lab-app:2.0",
-      "hint": "tag old new"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Image ကို registry တင်တဲ့ command",
-      "expected": "docker push ghcr.io/example/lab-app:2.0",
-      "hint": "push"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Trivy နဲ့ image scan လုပ်တဲ့ command",
-      "expected": "trivy image lab-app:2.0",
-      "hint": "trivy image"
+     "answer": 3,
+     "explain": "Build time အလုပ်နဲ့ run time အလုပ်ကို RUN နဲ့ CMD ခွဲထားရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "build layer ထဲက process က container runtime မှာ ဆက်မရှိနိုင်လို့ ဒီနေရာမှာ မသုံးသင့်ဘူး။ build အတွင်း ခဏတာ service လိုတဲ့ test မှာတော့ background process က အသုံးဝင်တယ်။ ဒီ case မှာတော့ server က build အချိန်မှာ စပြီး container အချိန်မှာ မစတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "`EXPOSE` က port ကို ကြေညာရုံပဲဖြစ်ပြီး command ကို မစပေးလို့ ပြဿနာ မပြေလည်ဘူး။ port ကို မှတ်တမ်းတင်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ server က build အချိန်မှာ စပြီး container အချိန်မှာ မစတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "healthcheck က စပြီးသား app ကို စစ်တာဖြစ်ပြီး `CMD` က echo ပဲ ဖြစ်နေတာကို မပြင်ပေးလို့ မရွေးသင့်ဘူး။ app အသက်ရှင်မရှင် စောင့်ကြည့်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ server က build အချိန်မှာ စပြီး container အချိန်မှာ မစတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — `RUN` က build time အလုပ်အတွက်ဖြစ်ပြီး `CMD` က container စတဲ့အချိန် အလုပ်အတွက်ဖြစ်လို့ အချိန်ကိုက် ခွဲပြီးသား ဖြစ်တယ်။ ဒီ case မှာတော့ server က build အချိန်မှာ စပြီး container အချိန်မှာ မစတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Server ကို `RUN` ထဲမှာ background နဲ့ စပြီး build ကို ဆက်သွားစေမယ်",
+      "`EXPOSE 8080` ထည့်ပြီး server ကို container စချိန်မှာ အလိုအလျောက် စစေမယ်",
+      "`HEALTHCHECK` ထည့်ပြီး server မတက်ရင် container ကို ပြန်စခိုင်းမယ်",
+      "Dependency install ကို `RUN` မှာ ထားပြီး server စတာကို `CMD` မှာ ထားမယ်"
+     ],
+     "question": "Dockerfile မှာ `RUN [\"node\",\"server.js\"]` နဲ့ `CMD [\"echo\",\"ready\"]` ရေးထားတယ်။ Build လုပ်ရင် server က listen လုပ်နေပြီး build မပြီးဘူး၊ container စရင်တော့ `ready` ပဲ ပြပြီး ရပ်သွားတယ်။ ဘယ်လို ပြင်မလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — developer တစ်ယောက်ရဲ့ Dockerfile က code ကို အရင်ကူးပြီး dependency နောက်မှ တင်လို့ code စာကြောင်းတစ်ကြောင်း ပြင်တိုင်း build က ၅ မိနစ် ကြာတယ်။ အစဉ်ပြောင်းလိုက်တော့ build က ၁၀ စက္ကန့် ဖြစ်သွားတယ်။ နောက်တစ်ယောက်က .env file ကို image ထဲ ပါသွားလို့ DB password ပေါက်သွားတယ် — .dockerignore တစ်ကြောင်းက ကာကွယ်နိုင်ခဲ့မှာ။",
+   "theory": [
+    "Week 15 မှာ Docker အခြေခံ သင်ခဲ့တယ် — image vs container, port, volume, compose။ ဒီအပတ်မှာ **ကိုယ်ပိုင် image ကို ကောင်းကောင်း ဆောက်**တတ်အောင် လုပ်မယ်: သေးသေး, လုံခြုံ, မြန်မြန် build ဖြစ်တဲ့ Dockerfile ရေးနည်း။ ဒါက CI/CD phase ရဲ့ အစပဲ — နောက်အပတ် pipeline မှာ ဒီ image ကို အလိုအလျောက် build/deploy လုပ်မယ်။",
+    "**Dockerfile** က image ဆောက်တဲ့ ညွှန်ကြားချက် file ပဲ။ အဓိက instruction တွေ: `FROM` (အခြေခံ image), `WORKDIR` (အလုပ်လုပ်မယ့် folder), `COPY` (file ကူးထည့်), `RUN` (build အချိန်မှာ command run, ဥပမာ package တင်), `CMD` (container စတဲ့အခါ run မယ့် command), `EXPOSE` (port ကြေညာ), `USER` (ဘယ် user အဖြစ် run မလဲ), `ENV` (environment variable)။ Dockerfile က code ပဲ — Git ထဲ ထားပြီး review လုပ်လို့ရတယ်, image ကို ဘယ်အချိန်မဆို ပြန်ဆောက်လို့ရတယ်။",
+    "**Layer ဆိုတာ ဘာလဲ** — Dockerfile instruction တစ်ခုချင်းက **layer** တစ်ခု ဖြစ်တယ်, layer တွေကို အပေါ်မှာ ထပ်တင်ထားတဲ့ ပုံစံနဲ့ image ဖြစ်လာတယ်။ အရေးကြီးတဲ့ အချက်: layer တစ်ခုပြောင်းရင် သူ့နောက်က layer အကုန် ပြန်� build လုပ်ရတယ် ဒါပေမယ့် သူ့အရင်က layer တွေက **cache** ကနေ ပြန်သုံးတယ်။ ဒါကြောင့် Dockerfile အစဉ်က build မြန်ခြင်းကို ဆုံးဖြတ်တယ် — ခဏခဏ မပြောင်းတာ (package install) ကို အရင်ထား, ခဏခဏ ပြောင်းတာ (ကိုယ့် code) ကို နောက်မှ ထား။",
+    "**Cache အသုံးချပုံ လက်တွေ့** — Node app ဥပမာ: အရင် `COPY package.json package-lock.json ./` လုပ်ပြီး `RUN npm ci` (dependency တင်), ပြီးမှ `COPY . .` (code အကုန် ကူး)။ Code ပဲ ပြင်ရင် package.json မပြောင်းလို့ npm ci layer က cache ကနေ ရပြီး build က စက္ကန့်ပိုင်းပဲ ကြာတယ်။ အစဉ်ပြောင်းပြန် (code အရင်ကူး) ဆိုရင် code ပြင်တိုင်း dependency အကုန် ပြန်တင်ရပြီး build က မိနစ်နဲ့ချီ ကြာတယ်။ ဒါက Dockerfile ရေးတဲ့အခါ အရေးကြီးဆုံး အလေ့အကျင့်ပဲ။",
+    "**`.dockerignore`** — `COPY . .` လုပ်ရင် folder ထဲက အကုန် image ထဲ ပါသွားတယ်: `.git`, `node_modules`, test file, **secret ပါတဲ့ .env file** အထိ။ `.dockerignore` file မှာ မထည့်ချင်တာတွေ ရေးထားရတယ် (.gitignore လိုပဲ)။ Secret က image ထဲ ပါသွားရင် image ရတဲ့သူ အကုန် secret ကို ထုတ်ကြည့်လို့ရတယ် — Week 28 သင်ခန်းစာ အတူတူပဲ, secret ကို image ထဲ bake မလုပ်ရ, runtime မှာ env/secret store ကနေ ပေးရတယ်။"
+   ],
+   "title": "Module 1 — Dockerfile and Layers"
+  },
+  {
+   "commands": [
     {
-      "id": "layers-understood",
-      "label": "Layer နဲ့ cache အစဉ် ရှင်းပြတတ်ပြီ"
+     "cmd": "docker build -t lab-app:2.0 .",
+     "explain": "Multi-stage Dockerfile ကနေ image ဆောက်တယ်။ Expected output: stage နှစ်ခု build လုပ်ပြီး final image tag ရတယ်။ `docker images` နဲ့ 1.0 နဲ့ 2.0 size နှိုင်းကြည့်ပါ — 2.0 က အများကြီး သေးရမယ်။ Common failure: COPY --from နာမည် မှားရင် error — stage နာမည် (`AS builder`) စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Multi-stage image ဆောက်ပါ",
+       "text": "docker build -t lab-app:2.0 ."
+      }
+     ]
     },
     {
-      "id": "dockerignore",
-      "label": ".dockerignore ဆောက်ပြီး secret မပါအောင် လုပ်ပြီးပြီ"
+     "cmd": "docker run --rm lab-app:2.0 id",
+     "explain": "Container ထဲမှာ ဘယ် user အဖြစ် run နေလဲ စစ်တယ်။ Expected output: `uid=1000(appuser)` လိုမျိုး non-root user။ `uid=0(root)` ပြရင် USER instruction မပါသေးတာ — Dockerfile မှာ ထည့်ပါ။ Common failure: distroless image မှာ id command မပါဘူး — အဲဒါက ပုံမှန်ပဲ, shell မပါတာကိုက လုံခြုံရေး။",
+     "parts": [
+      {
+       "label": "Container run ပါ",
+       "text": "docker run --rm"
+      },
+      {
+       "label": "User စစ်တဲ့ command",
+       "text": "id"
+      }
+     ]
     },
     {
-      "id": "multi-stage",
-      "label": "Multi-stage Dockerfile ရေးတတ်ပြီ"
-    },
-    {
-      "id": "non-root",
-      "label": "Non-root USER နဲ့ run တတ်ပြီ, id နဲ့ စစ်ပြီးပြီ"
-    },
-    {
-      "id": "tagging",
-      "label": "Version tag ပေးတတ်, latest မသုံးရတာ သိပြီ"
-    },
-    {
-      "id": "scanned",
-      "label": "Trivy/Scout scan လုပ်ပြီး finding ဖတ်တတ်ပြီ"
-    },
-    {
-      "id": "lab-done",
-      "label": "Lab: naive vs final size နှိုင်းပြပြီး မှတ်စု ရေးပြီးပြီ"
-    },
-    {
-      "id": "committed",
-      "label": "Dockerfile + မှတ်စု commit + push ပြီးပြီ"
+     "cmd": "docker image inspect lab-app:2.0 --format '{{.Size}}'",
+     "explain": "Image size ကို byte နဲ့ ပြတယ် — lab မှာ size နှိုင်းပြဖို့ မှတ်ထားပါ။ Expected output: နံပါတ်တစ်ခု။ MB ပြောင်းချင်ရင် 1,000,000 နဲ့ စားပါ။ Common failure: format စာသား မှားရင် error — ကိုးကားချက် အတိအကျ ကူးပါ။",
+     "parts": [
+      {
+       "label": "Image အသေးစိတ် စစ်ပါ",
+       "text": "docker image inspect"
+      },
+      {
+       "label": "Size ပဲ ထုတ်ပြပါ",
+       "text": "--format '{{.Size}}'"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-multi-stage-builds",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: Docker image က 2GB ဖြစ်နေပြီး deploy နှေးတယ်။ ဘယ်လို လျှော့မလဲ?",
-      "guide": "docker history နဲ့ အကြီးဆုံး layer ရှာပါ။ Multi-stage, သေးတဲ့ base image (alpine/distroless), .dockerignore, မလိုတဲ့ package ဖယ်, cache အစဉ် ပြင် — အဆင့်တွေ စဉ်းစားပါ။ Size သေးရင် deploy/pull/rollback မြန်တာ ထည့်ပြောပါ။"
+     "answer": 1,
+     "explain": "Multi-stage build က build လိုအပ်ချက်နဲ့ runtime လိုအပ်ချက်ကို ခွဲထုတ်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "မြင်ရတဲ့ filesystem သန့်သွားပေမယ့် compiler ပါတဲ့ အောက် layer ကို ဆက် pull ရမှာမို့ size မလျော့ဘူး။ runtime မှာ tool မမြင်ရဖို့သက်သက်ဆိုရင်တော့ အသုံးဝင်တယ်။ ဒီ case မှာ runtime မှာ binary နဲ့ certificate ပဲ လိုတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — build tool တွေ final image ထဲ မပါတော့လို့ size ရော attack surface ပါ တစ်ပြိုင်တည်း လျော့သွားတယ်။ ဒီ case မှာ runtime မှာ binary နဲ့ certificate ပဲ လိုတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "archive သေးနိုင်ပေမယ့် server က deploy တိုင်း layer တွေကို pull ရတဲ့ ပြဿနာကို မဖြေရှင်းလို့ မရွေးသင့်ဘူး။ offline backup ပို့တဲ့နေရာမှာတော့ tar က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က runtime မှာ binary နဲ့ certificate ပဲ လိုတာ ဖြစ်နေတယ်။",
+      "apt cache လျော့သွားပေမယ့် compiler နဲ့ build dependency အများစုက final image ထဲ ကျန်နေဦးမှာမို့ မလုံလောက်ဘူး။ package cache ကြောင့် layer ကြီးနေတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ runtime မှာ binary နဲ့ certificate ပဲ လိုတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Compiler ကို နောက် layer မှာ `rm` နဲ့ ဖျက်ပြီး final filesystem ကို သန့်စေမယ်",
+      "Builder မှာ compile လုပ်ပြီး slim final ထဲ binary နဲ့ certificate ပဲ copy လုပ်မယ်",
+      "Image ကို tar အဖြစ် compress လုပ်ပြီး registry ထဲမှာ သေးသေး သိမ်းထားမယ်",
+      "Full base image ကိုပဲ ဆက်သုံးပြီး apt cache ကို install layer တစ်ခုတည်းမှာ ရှင်းမယ်"
+     ],
+     "question": "Go app binary က 15MB ပဲ ရှိပေမယ့် image က 1.4GB ဖြစ်နေတယ်။ Final image မှာ binary နဲ့ CA certificate ပဲ လိုပြီး compiler လုံးဝ မလိုဘူး။ Deploy pull က ၁၀ မိနစ် ကြာနေတယ်။ ဘယ်ပုံစံ ရွေးမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: image ထဲမှာ .env secret ပါသွားတာ တွေ့တယ်, registry ကို push လည်း လုပ်ပြီးပြီ။ ဘာလုပ်မလဲ?",
-      "guide": "Secret ကို rotate လုပ်ပါ (ပေါက်ပြီးသားလို့ သဘောထား), image ကို registry က ဖျက်, .dockerignore ပြင်, ပြန် build + scan, နောက် secret ကို runtime မှာ ပေးတဲ့ ပုံစံ ပြောင်းပါ။"
+     "answer": 1,
+     "explain": "Non-root user ကို လိုတဲ့ folder permission နဲ့ တွဲစီစဉ်ရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "upload ပြန်ရသွားပေမယ့် root risk ရော folder ကို လူတိုင်းရေးနိုင်တဲ့ risk ပါ ကျန်နေလို့ မရွေးသင့်ဘူး။ ခဏတာ lab စမ်းသပ်မှုမှာတော့ permission ပြဿနာကို ခွဲခြားဖို့ အသုံးဝင်တယ်။ ဒီ case မှာ app က uploads တစ်ခုတည်းကိုပဲ ရေးဖို့ လိုတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — app က လိုတဲ့ folder ကိုပဲ ရေးခွင့်ရပြီး container တစ်ခုလုံး root မဟုတ်တော့ဘူး။ ဒီ case မှာ app က uploads တစ်ခုတည်းကိုပဲ ရေးဖို့ လိုတာ က အဆုံးအဖြတ်ပဲ။",
+      "capability လျော့တာက ကောင်းပေမယ့် process က root ဖြစ်နေသေးပြီး file ပိုင်ဆိုင်မှုပြဿနာကိုလည်း မဖြေရှင်းလို့ မလုံလောက်ဘူး။ non-root နဲ့ တွဲသုံးတဲ့နေရာမှာတော့ capability drop က အသုံးဝင်တယ်။ ဒီ case မှာတော့ app က uploads တစ်ခုတည်းကိုပဲ ရေးဖို့ လိုတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "ရေးလို့ရသွားနိုင်ပေမယ့် container အစားထိုးရင် file ပျောက်နိုင်ပြီး root risk လည်း ကျန်နေလို့ မသုံးသင့်ဘူး။ ယာယီ cache file တွေအတွက်တော့ `/tmp` က အသုံးဝင်တယ်။ ဒီ case မှာ app က uploads တစ်ခုတည်းကိုပဲ ရေးဖို့ လိုတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Uploads folder ကို `chmod 777` ပေးပြီး root နဲ့ပဲ ဆက် run မယ်",
+      "`appuser` ကို uploads ပိုင်ဆိုင်မှုပေးပြီး `USER appuser` နဲ့ run မယ်",
+      "Root နဲ့ပဲ run ပြီး container capability တချို့ကို drop လုပ်ထားမယ်",
+      "Upload တွေကို `/tmp` ထဲ ရွှေ့ပြီး root container ကို ဒီအတိုင်း ထားမယ်"
+     ],
+     "question": "App က port 8080 မှာ run ပြီး `/app/uploads` ထဲ file ရေးရတယ်။ အခု root နဲ့ run နေလို့ `USER appuser` ပြောင်းလိုက်တော့ upload က permission denied ဖြစ်သွားတယ်။ လုံခြုံမှုလည်း မလျှော့ဘဲ ဘယ်လို ပြင်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: code စာကြောင်းတစ်ကြောင်း ပြင်တိုင်း build က ၅ မိနစ် ကြာတယ်။ ဘာကြောင့်လဲ, ဘယ်လို ပြင်မလဲ?",
-      "guide": "Layer cache အစဉ် စဉ်းစားပါ — dependency file အရင် copy + install, code နောက်မှ copy ဆိုရင် code ပြင်တိုင်း dependency ပြန်မတင်ရဘူး။"
+     "answer": 3,
+     "explain": "Pin လုပ်တာက တည်ငြိမ်မှုပေးပြီး ပုံမှန် update က security ကို ထိန်းတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "update မြန်မြန်ရပေမယ့် ဘယ် version ဝင်လာမလဲ မထိန်းနိုင်လို့ build က မမျှော်လင့်ဘဲ ပျက်နိုင်တယ်။ စမ်းသပ်သုံး image မှာတော့ latest က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က တူညီတဲ့ commit က ရက်အလိုက် မတူတဲ့ ရလဒ် ပေးနေတာ ဖြစ်နေတယ်။",
+      "အတိအကျ ပြန်ဆောက်လို့ရပေမယ့် CVE patch တွေ မရတော့လို့ ကြာလာရင် အန္တရာယ် စုလာမယ်။ audit အတွက် version တစ်ခုကို ခဏ freeze လုပ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ တူညီတဲ့ commit က ရက်အလိုက် မတူတဲ့ ရလဒ် ပေးနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "tool ပိုစုံလာပေမယ့် latest ပြဿနာက ဆက်ရှိနေပြီး image လည်း ကြီးလာမှာမို့ မရွေးသင့်ဘူး။ debug tool အများကြီး လိုတဲ့ builder stage မှာတော့ full image က အသုံးဝင်တယ်။ ဒီ case မှာ တူညီတဲ့ commit က ရက်အလိုက် မတူတဲ့ ရလဒ် ပေးနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — နေ့တိုင်း build က ခန့်မှန်းလို့ရပြီး security update ကိုလည်း စစ်ဆေးပြီးသား အချိန်မှာ ရတယ်။ ဒီ case ရဲ့ constraint က တူညီတဲ့ commit က ရက်အလိုက် မတူတဲ့ ရလဒ် ပေးနေတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "`node:latest` ကိုပဲ သုံးပြီး နေ့တိုင်း အလိုအလျောက် rebuild လုပ်မယ်",
+      "Digest ကို pin လုပ်ပြီး ဘယ်တော့မှ မပြောင်းဘဲ အမြဲ အဲဒါပဲ သုံးမယ်",
+      "Tool စုံတဲ့ `ubuntu:latest` ကို ပြောင်းသုံးပြီး library ပြဿနာ နည်းအောင် လုပ်မယ်",
+      "Version ကို pin လုပ်ထားပြီး လတိုင်း update လုပ်ကာ test နဲ့ scan ပြီးမှ တင်မယ်"
+     ],
+     "question": "တူညီတဲ့ commit ကို တနင်္လာနေ့မှာ build အောင်ပြီး သောကြာနေ့မှာ ပြန် build တော့ Node version ပြောင်းသွားလို့ ပျက်သွားတယ်။ Security update ကိုလည်း လတိုင်း လိုချင်တယ်။ Base image ကို ဘယ်လို စီမံမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — image က 2GB ဖြစ်နေလို့ deploy တိုင်း pull လုပ်ရတာ မိနစ်များစွာ ကြာတယ်, rollback လည်း နှေးတယ်။ Multi-stage + alpine ပြောင်းလိုက်တော့ 80MB ဖြစ်သွားပြီး deploy က စက္ကန့်ပိုင်း ဖြစ်သွားတယ်။ Exam case ရဲ့ အဖြေက ဒီအဆင့်တွေပဲ။",
+   "theory": [
+    "**ပြဿနာ** — app ကို build လုပ်ဖို့ compiler, build tool, dependency အကုန် လိုတယ် ဒါပေမယ့် run ဖို့အတွက်တော့ build ပြီးသား ရလဒ် (binary/jar/static file) နဲ့ runtime ပဲ လိုတယ်။ တစ်ခုတည်း image မှာ အကုန်ထည့်ရင် image က ကြီးတယ် (GB နဲ့ချီ), deploy နှေးတယ်, attack surface ကြီးတယ် (compiler တွေ ပါတာက attacker အတွက် tool ပိုရတယ်)။ Exam case ရဲ့ 2GB image ပြဿနာက ဒါပဲ။",
+    "**Multi-stage build** — Dockerfile ထဲမှာ `FROM` ကို နှစ်ခါ သုံးတယ်။ ပထမ stage (builder) မှာ build tool အစုံနဲ့ app ကို build လုပ်တယ်။ ဒုတိယ stage မှာ သေးတဲ့ runtime image ကနေ စပြီး builder stage က ရလဒ်ကိုပဲ `COPY --from=builder` နဲ့ ကူးယူတယ်။ နောက်ဆုံး image ထဲမှာ build tool တွေ မပါတော့ဘူး — သေးပြီး လုံခြုံတယ်။ ဥပမာ Go app: builder က golang image (ကြီး), final က alpine/distroless (သေး), ရလဒ် binary တစ်ခုတည်းပဲ ကူးတယ်။",
+    "**Base image ရွေးချယ်မှု** — `ubuntu`/`debian` က ကြီးပေမယ့် tool စုံတယ်, `alpine` က သေးတယ် (5MB လောက်) ဒါပေမယ့် တချို့ library နဲ့ မကိုက်တာ ရှိတတ်တယ်, `distroless` က app runtime ပဲ ပါပြီး shell တောင် မပါဘူး (အလုံခြုံဆုံး ဒါပေမယ့် debug လုပ်ရခက်), `scratch` က အလွတ်ကနေ စတာ (static binary အတွက်)။ စည်းကမ်း: **လိုသလောက် အသေးဆုံး** ရွေးပါ ဒါပေမယ့် debug လုပ်ရခက်တာနဲ့ ချိန်ဆပါ။ Version ကို pin လုပ်ပါ (`node:20-alpine` လိုမျိုး, `node:latest` မသုံးရ — latest က ပြောင်းသွားရင် build ပျက်နိုင်တယ်)။",
+    "**Non-root user** — container က default အနေနဲ့ root အဖြစ် run တယ်။ App မှာ အပေါက်ရှိပြီး attacker က container ထဲ ဝင်လာရင် root ဖြစ်နေတာ အန္တရာယ်ကြီးတယ်။ Dockerfile မှာ `USER appuser` (ဒါမှမဟုတ် base image မှာ ပါပြီးသား user, ဥပမာ node image မှာ `node` user) ထည့်ပြီး non-root အဖြစ် run ပါ။ File permission ကို အဲဒီ user ဖတ်လို့ရအောင် စီစဉ်ရတယ် — ဒါက အဖြစ်အများဆုံး ပြဿနာ, COPY မှာ `--chown` သုံးလို့ရတယ်။",
+    "**Size လျှော့နည်း အနှစ်ချုပ်** — (၁) multi-stage, (၂) သေးတဲ့ base image, (၃) `.dockerignore`, (၄) layer ထဲမှာ cache file မကျန်အောင် (apt install ပြီးရင် apt list ဖျက်, တစ်� layer တည်းမှာ လုပ်), (၅) မလိုတဲ့ file မကူး။ Size သေးရင် deploy မြန်, pull မြန်, storage သက်သာ, attack surface သေး — အကျိုးအကုန် ရတယ်။"
+   ],
+   "title": "Module 2 — Multi-Stage Builds: Small and Safe Images"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-29-study.pdf",
-      "title": "Week 29 Study PDF — Docker in Depth (complete theory)"
+     "cmd": "docker tag lab-app:2.0 ghcr.io/example/lab-app:2.0",
+     "explain": "Image ကို registry နာမည်နဲ့ tag အသစ် ပေးတယ် (username က ဥပမာ — ကိုယ့် account နာမည် သုံးပါ)။ Expected output: ဘာမှ မပြဘူး။ Tag ပေးတာက နာမည်အသစ် ထပ်ပေးရုံပဲ, image ကို ကူးတာ မဟုတ်ဘူး။ Common failure: နာမည်မှာ စာလုံးအကြီး ပါရင် error — lowercase ပဲ သုံးပါ။",
+     "parts": [
+      {
+       "label": "Tag အသစ် ပေးပါ",
+       "text": "docker tag"
+      },
+      {
+       "label": "မူရင်း image",
+       "text": "lab-app:2.0"
+      },
+      {
+       "label": "Registry နာမည် (ဥပမာ)",
+       "text": "ghcr.io/example/lab-app:2.0"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 29 Notes (also readable in the Notes tab)"
+     "cmd": "docker login ghcr.io",
+     "explain": "Registry ကို login ဝင်တယ် — username နဲ့ token/password မေးမယ်။ Expected output: `Login Succeeded`။ Token ကို secret အဖြစ် သဘောထားပါ, chat/code ထဲ မထည့်ရ။ Common failure: password မှားရင် denied — GitHub ဆိုရင် personal access token လိုတတ်တယ်, account password မဟုတ်ဘူး။",
+     "parts": [
+      {
+       "label": "Registry login ဝင်ပါ",
+       "text": "docker login ghcr.io"
+      }
+     ]
+    },
+    {
+     "cmd": "docker push ghcr.io/example/lab-app:2.0",
+     "explain": "Image ကို registry ကို တင်တယ် (နာမည်က ဥပမာ)။ Expected output: layer တွေ push လုပ်ပြီး digest ပြတယ်။ ဒုတိယအခါ push ရင် ရှိပြီးသား layer တွေကို skip လုပ်တယ် (layer cache ရဲ့ နောက်ထပ် အကျိုး)။ Common failure: login မဝင်ရသေးရင် denied, private repo ဆိုရင် permission စစ်ပါ။ Public registry ဆိုရင် လူတိုင်း မြင်ရတာ သတိရပါ။",
+     "parts": [
+      {
+       "label": "Registry ကို တင်ပါ",
+       "text": "docker push"
+      },
+      {
+       "label": "Image နာမည် (ဥပမာ)",
+       "text": "ghcr.io/example/lab-app:2.0"
+      }
+     ]
+    },
+    {
+     "cmd": "docker pull ghcr.io/example/lab-app:2.0",
+     "explain": "Registry ကနေ image ဆွဲချတယ် — server မှာ deploy လုပ်တဲ့ အဆင့်။ Expected output: layer တွေ download လုပ်ပြီး digest ပြတယ်။ ရှိပြီးသား layer တွေ skip လုပ်လို့ update က မြန်တယ်။ Common failure: private image ဆိုရင် login လိုတယ်, tag မရှိရင် not found error။",
+     "parts": [
+      {
+       "label": "Registry ကနေ ဆွဲချပါ",
+       "text": "docker pull"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-registry-and-tagging",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Production tag က မပြောင်းတဲ့ version တစ်ခုကို ညွှန်းရမယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "မှန်တယ် — server တိုင်းက တူညီတဲ့ မပြောင်းတဲ့ version ကို ညွှန်းပြီး rollback target က ရှင်းရှင်းလင်းလင်း ရှိတယ်။ ဒီ case မှာတော့ server နှစ်လုံးက latest နာမည်တူပေမယ့် content မတူတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "အဲဒီအချိန်မှာ တူနိုင်ပေမယ့် နောက် push တစ်ခုက latest ကို ထပ်ရွှေ့သွားရင် ဘယ် version လဲ ဆက်မသိနိုင်ဘူး။ lab မှာ အမြန်စမ်းတဲ့နေရာမှာတော့ latest က အသုံးဝင်တယ်။ ဒီ case မှာ server နှစ်လုံးက latest နာမည်တူပေမယ့် content မတူတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "version ကွာချိန်တိုသွားပေမယ့် စစ်မထားတဲ့ version က အလိုအလျောက် ဝင်လာနိုင်ပြီး rollback လည်း မရှင်းဘူး။ patch ကို မြန်မြန်ရဖို့ အရေးကြီးတဲ့ internal tool မှာတော့ အသုံးဝင်နိုင်တယ်။ ဒီ case မှာ server နှစ်လုံးက latest နာမည်တူပေမယ့် content မတူတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှတ်တမ်းရှိပေမယ့် tag က ရွှေ့သွားပြီးရင် အဲဒီအချိန်က image ကို အတိအကျ ပြန်ညွှန်းလို့ မရဘူး။ incident timeline မှတ်တဲ့နေရာမှာတော့ ရက်စွဲမှတ်တမ်းက အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က server နှစ်လုံးက latest နာမည်တူပေမယ့် content မတူတာ ဖြစ်နေတယ်။"
+     ],
+     "options": [
+      "Commit SHA ဒါမှမဟုတ် version tag အတိအကျနဲ့ deploy လုပ်ပြီး latest ကို အဆင်ပြေရုံပဲ ထားမယ်",
+      "Server အားလုံးကို `latest` တစ်ပြိုင်တည်း pull လုပ်ခိုင်းပြီး တူညီအောင် လုပ်မယ်",
+      "Server တွေကို နေ့တိုင်း restart လုပ်ပြီး `latest` အသစ်ကို အမြဲ ယူစေမယ်",
+      "Deploy လုပ်တဲ့ ရက်စွဲနဲ့ အချိန်ကို note ထဲမှာ မှတ်ပြီး latest ကိုပဲ ဆက်သုံးမယ်"
+     ],
+     "question": "Server နှစ်လုံးက `myapp:latest` ကို မတူတဲ့အချိန်မှာ pull လုပ်ထားလို့ version မတူဘဲ run နေတယ်။ ပြဿနာဖြစ်တော့ ဘယ် code လဲ၊ ဘယ်ကို rollback လုပ်ရမလဲ မသိဘူး။ Deploy စနစ်ကို ဘယ်လို ပြောင်းမလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Tag က ရွှေ့လို့ရတဲ့ နာမည်ဖြစ်ပြီး digest က မပြောင်းတဲ့ content လက်ဗွေရာဖြစ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "နောက်လူတွေ သတိထားနိုင်ပေမယ့် လက်ရှိ tag က စစ်ထားတဲ့ content ကို ညွှန်းသေးလား သက်သေမပြနိုင်ဘူး။ လူဖတ်ဖို့ version ပြတဲ့နေရာမှာတော့ tag က အသုံးဝင်တယ်။ ဒီ case မှာ tag ကို ထပ်ရေးထားမိပြီး အတိအကျ သက်သေ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "size တူနေရုံနဲ့ content တူတယ်လို့ မသေချာလို့ audit သက်သေအဖြစ် မလုံလောက်ဘူး။ size ရုတ်တရက် ပြောင်းတာ သတိထားမိတဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ tag ကို ထပ်ရေးထားမိပြီး အတိအကျ သက်သေ လိုနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — digest က content ရဲ့ လက်ဗွေရာဖြစ်လို့ tag ရွှေ့သွားလည်း စစ်ထားတဲ့ image ကိုပဲ အတိအကျ ညွှန်းတယ်။ ဒီ case မှာ tag ကို ထပ်ရေးထားမိပြီး အတိအကျ သက်သေ လိုနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "အချိန်က ဘယ် content လဲဆိုတာကို မဖော်ပြနိုင်ပြီး နောက် push ကြောင့်လည်း ပြောင်းသွားနိုင်တယ်။ ဘယ်သူ ဘယ်အချိန် push လုပ်လဲ စစ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာတော့ tag ကို ထပ်ရေးထားမိပြီး အတိအကျ သက်သေ လိုနေတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "`v1.2` tag ကိုပဲ ဆက်သုံးပြီး registry မှာ ထပ်မရေးဖို့ အဖွဲ့ကို ပြောထားမယ်",
+      "Image size နဲ့ tag ကို တွဲမှတ်ပြီး တူညီတဲ့ image ဖြစ်ကြောင်း ပြမယ်",
+      "Scan စစ်ထားတဲ့ `sha256:` digest နဲ့ deploy လုပ်ပြီး မှတ်တမ်းတင်ထားမယ်",
+      "Registry က last pushed အချိန်ကို မှတ်ပြီး အဲဒီ image ကို ပြန်ရှာမယ်"
+     ],
+     "question": "Auditor က scan စစ်ပြီးသား image အတိအကျကိုပဲ production မှာ run ထားကြောင်း သက်သေပြခိုင်းတယ်။ ဒါပေမယ့် `v1.2` tag ကို နောက်ပိုင်းမှာ image အသစ်နဲ့ ထပ်ရေးထားမိတယ်။ ဘာနဲ့ ညွှန်းရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — team တစ်ခုက latest tag ပဲ သုံးနေတယ်, production မှာ ပြဿနာဖြစ်တော့ ဘယ် version run နေလဲ မသိဘူး, အရင် version ကို ပြန်ချဖို့လည်း tag မရှိဘူး။ Version tag နဲ့ commit hash tag သုံးပြီးနောက် rollback က tag ပြောင်းရုံ ဖြစ်သွားတယ်။",
+   "theory": [
+    "**Registry** က image တွေ သိမ်းပြီး မျှဝေတဲ့နေရာ — Docker Hub က public registry, AWS ECR, GitHub Container Registry (ghcr.io) တို့က private အတွက် သုံးတယ်။ Workflow: image ဆောက် → tag ပေး → registry ကို push → server က pull လုပ်ပြီး run။ ဒါက Week 30 CI/CD ရဲ့ အခြေခံပဲ — pipeline က build + push လုပ်ပြီး server က pull + run လုပ်တယ်။",
+    "**Tag ပေးပုံ** — image နာမည်ပုံစံက `registry/username/image:tag` (ဥပမာ `ghcr.io/example/lab-app:1.0`)။ Tag က version ကို ညွှန်းတယ်: `1.0.0` (semantic version), Git commit hash (`a1b2c3d`), ရက်စွဲ စသဖြင့်။ **`latest` tag ကို production မှာ မသုံးရ** — ဘယ် version run နေလဲ မသေချာဘူး, rollback လုပ်ရခက်တယ်။ Tag တိုင်းက မပြောင်းတဲ့ version တစ်ခုကို ညွှန်းရမယ် — ဒါမှ \"1.0 ကို ပြန်ချ\" ဆိုတာ အဓိပ္ပာယ်ရှိတယ် (rollback, Week 30)။",
+    "**Push/pull လုပ်ပုံ** — registry ကို login ဝင်ရတယ် (`docker login`), ပြီးမှ `docker push` / `docker pull`။ Private registry ဆိုရင် credential လိုတယ် — CI/CD မှာ secret store ကနေ ပေးတယ် (Week 28)။ Public registry ကို push ရင် လူတိုင်း image ကို ယူကြည့်လို့ရတယ် — **secret ပါတဲ့ image ကို public မတင်ရ**, private code ပါရင် private registry သုံးပါ။",
+    "**Image digest** — tag က ရွှေ့လို့ရတဲ့ နာမည်, **digest** (`sha256:...`) က image content ရဲ့ လက်ဗွေရာ, မပြောင်းဘူး။ Tag တစ်ခုတည်းကို image အသစ်နဲ့ ထပ်ရေးလို့ရတယ် ဒါပေမယ့် digest က content ပြောင်းရင် ပြောင်းတယ်။ အတိအကျ version ကို ညွှန်းချင်ရင် digest သုံးတယ် — supply chain လုံခြုံရေးမှာ အရေးကြီးတယ် (ကိုယ်စစ်ထားတဲ့ image အတိအကျ ဖြစ်ကြောင်း သက်သေ)။",
+    "**Registry ရွေးချယ်မှု** — Docker Hub က စတင်ဖို့ လွယ်တယ် ဒါပေမယ့် rate limit ရှိတယ်။ GitHub သုံးနေရင် ghcr.io က repo နဲ့ ချိတ်ရလွယ်တယ်။ AWS သုံးနေရင် ECR က IAM နဲ့ ချိတ်ရလွယ်တယ်။ စည်းကမ်း: code ရှိတဲ့နေရာနဲ့ နီးတဲ့ registry က အဆင်ပြေတယ်, private image အတွက် private registry ပဲ သုံးပါ။"
+   ],
+   "title": "Module 3 — Registry and Tagging"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "trivy image lab-app:2.0",
+     "explain": "Trivy scanner နဲ့ image ကို စစ်တယ် (Trivy တင်ထားရမယ် — မရှိရင် install အဆင့် ကြည့်ပါ ဒါမှမဟုတ် docker scout သုံးပါ)။ Expected output: CVE စာရင်း severity အလိုက် အနှစ်ချုပ်။ Common failure: ပထမအခါမှာ vulnerability database download လုပ်ရလို့ ကြာနိုင်တယ်, internet လိုတယ်။",
+     "parts": [
+      {
+       "label": "Image scan လုပ်ပါ",
+       "text": "trivy image"
+      },
+      {
+       "label": "Scan မယ့် image",
+       "text": "lab-app:2.0"
+      }
+     ]
+    },
+    {
+     "cmd": "docker scout cves lab-app:2.0",
+     "explain": "Docker Scout နဲ့ CVE စစ်တယ် (Docker Desktop/CLI မှာ ပါတတ်တယ်)။ Expected output: severity အလိုက် CVE အနှစ်ချုပ်နဲ့ fix အကြံပြုချက်။ Common failure: Docker Hub login လိုတတ်တယ် — login မဝင်ချင်ရင် Trivy က အစားထိုး ရတယ်။",
+     "parts": [
+      {
+       "label": "CVE စစ်ပါ",
+       "text": "docker scout cves"
+      },
+      {
+       "label": "Image နာမည်",
+       "text": "lab-app:2.0"
+      }
+     ]
+    },
+    {
+     "cmd": "docker run --rm -e APP_ENV=lab lab-app:2.0",
+     "explain": "Env variable ကို runtime မှာ ပေးပြီး run တယ် — secret ကို ဒီလိုပဲ ပေးရတယ်, image ထဲ bake မလုပ်ရ။ Expected output: app က APP_ENV=lab နဲ့ စတယ်။ Common failure: တကယ့် secret ကို command မှာ တိုက်ရိုက်ရိုက်ရင် shell history ထဲ ကျန်တယ် — env file (Git ထဲ မထည့်) ဒါမှမဟုတ် secret store သုံးပါ။",
+     "parts": [
+      {
+       "label": "Container run",
+       "text": "docker run --rm"
+      },
+      {
+       "label": "Runtime env ပေးပါ",
+       "text": "-e APP_ENV=lab"
+      }
+     ]
+    }
+   ],
+   "id": "m4-scanning-and-security",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "CRITICAL ဖြစ်ပြီး fix ရှိရင် update လုပ်ပြီး ပြန်စစ်တာက ဦးစားပေးဖြစ်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "report သန့်သွားပေမယ့် vulnerable package က ဆက်ပါနေမှာမို့ မသုံးသင့်ဘူး။ false positive သေချာတဲ့ finding ကို မှတ်ထားတဲ့နေရာမှာတော့ suppress က အသုံးဝင်တယ်။ ဒီ case မှာ CVE က app သုံးနေတဲ့ package မှာဖြစ်ပြီး fix လည်း ရှိနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "အချိန်ဇယား မှန်ပေမယ့် fix ရှိတဲ့ CRITICAL ကို သိလျက်နဲ့ production တင်တာ ဖြစ်သွားတယ်။ LOW severity နဲ့ fix မရှိသေးတဲ့ CVE မှာတော့ စောင့်ကြည့်တာ အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က CVE က app သုံးနေတဲ့ package မှာဖြစ်ပြီး fix လည်း ရှိနေတာ ဖြစ်နေတယ်။",
+      "မှန်တယ် — fix ရှိနေပြီး app က တကယ်သုံးနေတာမို့ patch လုပ်တာက အန္တရာယ်ကို တိုက်ရိုက် ဖယ်ရှားတယ်။ ဒီ case မှာ CVE က app သုံးနေတဲ့ package မှာဖြစ်ပြီး fix လည်း ရှိနေတာ က အဆုံးအဖြတ်ပဲ။",
+      "တိုက်ခိုက်လမ်းတချို့ကို ပိတ်နိုင်ပေမယ့် package ကိုယ်တိုင်က ပျက်နေသေးလို့ အစားထိုး မရဘူး။ patch မရသေးခင် ယာယီ ကာကွယ်တဲ့နေရာမှာတော့ WAF က အသုံးဝင်တယ်။ ဒီ case မှာ CVE က app သုံးနေတဲ့ package မှာဖြစ်ပြီး fix လည်း ရှိနေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။"
+     ],
+     "options": [
+      "Scanner မှာ ဒီ CVE ကို suppress လုပ်ပြီး deploy ကို အစီအဉ်အတိုင်း ဆက်လုပ်မယ်",
+      "လစဉ် update အချိန်ရောက်မှ ပြင်ပြီး အခု deploy ကို အရင် တင်ထားမယ်",
+      "Package update၊ rebuild၊ scan/test ပြီးမှ deploy လုပ်မယ်",
+      "WAF rule တစ်ခု ထည့်ပြီး vulnerable package ကို ဒီအတိုင်း ထားထားမယ်"
+     ],
+     "question": "Scan မှာ app က တကယ်သုံးနေတဲ့ package မှာ CRITICAL CVE တွေ့ပြီး fixed version လည်း ရှိတယ်။ မနက်ဖြန် deploy လုပ်ဖို့ စီစဉ်ထားတယ်။ အသင့်တော်ဆုံး လုပ်ရပ်က ဘာလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Build secret ကို layer ထဲ မကျန်တဲ့ secret mount နဲ့ ပေးရတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "မှန်တယ် — build အချိန်မှာ token ကို သုံးလို့ရပေမယ့် final image နဲ့ history ထဲမှာ မကျန်တော့ဘူး။ ဒီ case ရဲ့ constraint က token က build မှာပဲ လိုပြီး image က push ပြီးသား ဖြစ်နေတာ ဖြစ်နေတယ်။",
+      "base64 က encryption မဟုတ်လို့ image ရသူက decode လုပ်ပြီး token ကို ပြန်ရနိုင်တယ်။ binary data ကို စာသားအဖြစ် ပို့တဲ့နေရာမှာတော့ base64 က အသုံးဝင်တယ်။ ဒီ case မှာတော့ token က build မှာပဲ လိုပြီး image က push ပြီးသား ဖြစ်နေတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "final environment မှာ မမြင်ရပေမယ့် build history နဲ့ layer ထဲမှာ တန်ဖိုး ကျန်နိုင်လို့ မလုံလောက်ဘူး။ runtime config အဟောင်းကို ဖယ်တဲ့နေရာမှာတော့ အသုံးဝင်တယ်။ ဒီ case မှာ token က build မှာပဲ လိုပြီး image က push ပြီးသား ဖြစ်နေတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "runtime secret အတွက် မှန်ပေမယ့် package download က build အချိန်မှာ ဖြစ်နေလို့ ဒီနေရာမှာ အလုပ်မဖြစ်ဘူး။ app run ချိန်မှာ လိုတဲ့ DB password အတွက်တော့ runtime env က အသုံးဝင်တယ်။ ဒီ case မှာ token က build မှာပဲ လိုပြီး image က push ပြီးသား ဖြစ်နေတာ က အဆုံးအဖြတ်ပဲ။"
+     ],
+     "options": [
+      "BuildKit secret mount သုံးပြီး token အဟောင်းကို rotate လုပ်မယ်",
+      "Token ကို base64 encode လုပ်ပြီး `ARG` နဲ့ ပေးကာ image ထဲမှာ ဖုံးထားမယ်",
+      "`ARG` နဲ့ ပေးပြီး နောက် layer မှာ `ENV` ကို ဖျက်ကာ history ကို သန့်စေမယ်",
+      "Token ကို runtime env အဖြစ်ပဲ ပေးပြီး build အချိန်မှာ package ကို download လုပ်ခိုင်းမယ်"
+     ],
+     "question": "Private npm package download လုပ်ဖို့ build အချိန်မှာပဲ token လိုတယ်။ အခု Dockerfile မှာ `ARG NPM_TOKEN` နဲ့ `ENV NPM_TOKEN=$NPM_TOKEN` ရေးထားပြီး image ကို push လုပ်ပြီးသား ဖြစ်တယ်။ ဘယ်လို ပြင်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — company တစ်ခုရဲ့ image ကို တစ်နှစ်လောက် update မလုပ်ဘဲ သုံးနေတာ, scan လုပ်ကြည့်တော့ CRITICAL CVE ဒါဇင်နဲ့ချီ တွေ့တယ်။ Base image update + ပြန် build လုပ်လိုက်တော့ အများစု ပျောက်သွားတယ်။ Scan ကို ပုံမှန် လုပ်ထားရင် ဒီလို စုပုံမလာဘူး။",
+   "theory": [
+    "Image ထဲမှာ OS package တွေ, library တွေ အများကြီး ပါတယ် — အဲဒါတွေမှာ **သိပြီးသား vulnerability (CVE)** တွေ ရှိနိုင်တယ်။ **Scanner** (Trivy, Docker Scout, Grype) က image ကို စစ်ပြီး ဘယ် package မှာ ဘယ် CVE ရှိလဲ, severity ဘယ်လောက်လဲ report ထုတ်ပေးတယ်။ Base image ဟောင်းလေ CVE များလေ — ဒါကြောင့် base image ကို ပုံမှန် update လုပ်ပြီး ပြန် build ရတယ်။",
+    "**Scan report ဖတ်ပုံ** — severity အဆင့်တွေ: CRITICAL, HIGH, MEDIUM, LOW။ အကုန်လုံးကို ချက်ချင်း ပြင်ဖို့ မဖြစ်နိုင်ဘူး — CRITICAL/HIGH ကနေ စပြီး ကိုယ့် app က တကယ် သုံးတဲ့ package ဟုတ်လား, fix ရှိလား (fixed version) ကြည့်ပါ။ Fix ရှိရင် base image/package update လုပ်ပြီး ပြန် build ရုံပဲ။ Fix မရှိသေးရင် အန္တရာယ်ကို မှတ်ထားပြီး စောင့်ကြည့်ပါ။ Scanner finding ကို လျစ်လျူရှုတာလည်း မဟုတ်, အကုန်လုံး panic ဖြစ်တာလည်း မဟုတ် — ဦးစားပေး စီတာက ကျွမ်းကျင်မှုပဲ။",
+    "**Image လုံခြုံရေး checklist** — (၁) သေးတဲ့ base image + version pin, (၂) non-root user, (၃) secret မပါ (.dockerignore + runtime env), (၄) မလိုတဲ့ package/tool မထည့်, (၅) ပုံမှန် scan + base image update, (၆) private registry (private code ဆိုရင်), (၇) tag ကို version/commit နဲ့ ပေး။ ဒီ checklist က Week 28 guardrail တွေနဲ့ ပေါင်းရင် supply chain လုံခြုံရေး အခြေခံ ဖြစ်တယ်။",
+    "**Build argument vs env** — `ARG` က build အချိန်မှာ သုံးတဲ့ တန်ဖိုး, image history ထဲမှာ ကျန်နေတတ်တယ် — **secret ကို ARG နဲ့ မပေးရ**။ `ENV` က runtime တန်ဖိုး, image ထဲမှာ မြင်ရတယ် — secret ကို ENV နဲ့လည်း bake မလုပ်ရ။ Secret ကို container run တဲ့အချိန်မှာ `-e` flag ဒါမှမဟုတ် secret store ကနေ ပေးရတယ်။ Build အချိန်မှာ secret လိုရင် (private package download လိုမျိုး) BuildKit secret mount ဆိုတဲ့ နည်းလမ်း ရှိတယ် — အခုအပတ်မှာ concept ပဲ သိထားပါ။",
+    "**Update ပုံမှန် လုပ်ပါ** — base image ကို update လုပ်ပြီး ပြန် build + scan + test လုပ်တာကို ပုံမှန် အလေ့အကျင့် လုပ်ပါ (တစ်လတစ်ခါ လောက်)။ CI/CD pipeline ရှိရင် (Week 30) ဒါကို အလိုအလျောက် လုပ်ခိုင်းလို့ရတယ် — schedule နဲ့ build + scan, CRITICAL တွေ့ရင် alert ပို့။ Image က ဆောက်ပြီးရင် ပြီးသွားတာ မဟုတ်ဘူး, ထိန်းသိမ်းရတဲ့ အရာပဲ။"
+   ],
+   "title": "Module 4 — Vulnerability Scanning and Image Security"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker build -t lab-app:naive . && docker images lab-app",
+     "explain": "Naive image ဆောက်ပြီး size မှတ်တယ်။ Expected output: build ပြီးပြီး image စာရင်းမှာ naive tag ရဲ့ size။ ဒီနံပါတ်က နှိုင်းယှဉ်ချက် အစပဲ။ Common failure: app မရှိရင် ရိုးရှင်းတဲ့ hello app အရင် ဆောက်ပါ — lab ရဲ့ အဓိကက Dockerfile နည်းလမ်းပဲ။",
+     "parts": [
+      {
+       "label": "Naive image ဆောက်ပါ",
+       "text": "docker build -t lab-app:naive ."
+      },
+      {
+       "label": "Size ကြည့်ပါ",
+       "text": "docker images lab-app"
+      }
+     ]
+    },
+    {
+     "cmd": "time docker build -t lab-app:cached .",
+     "explain": "Cache အစဉ် ပြင်ပြီးနောက် build time တိုင်းတယ်။ Expected output: build log နဲ့ နောက်ဆုံးမှာ real time။ Code ပဲ ပြင်ပြီး ထပ် build ရင် cache ကြောင့် မြန်သွားတာ မြင်ရမယ်။ Common failure: time command က shell အလိုက် ကွဲတယ် — မရရင် လက်နဲ့ အချိန်မှတ်ပါ။",
+     "parts": [
+      {
+       "label": "အချိန်တိုင်းပါ",
+       "text": "time"
+      },
+      {
+       "label": "Build လုပ်ပါ",
+       "text": "docker build -t lab-app:cached ."
+      }
+     ]
+    },
+    {
+     "cmd": "docker build -t lab-app:final . && docker images lab-app",
+     "explain": "Multi-stage final image ဆောက်ပြီး size အကုန် နှိုင်းကြည့်တယ်။ Expected output: naive/cached/final သုံးခု size စာရင်း — final က အသေးဆုံး ဖြစ်ရမယ်။ Common failure: final က ကြီးနေသေးရင် `docker history lab-app:final` နဲ့ အကြီးဆုံး layer ရှာပါ။",
+     "parts": [
+      {
+       "label": "Final image ဆောက်ပါ",
+       "text": "docker build -t lab-app:final ."
+      },
+      {
+       "label": "Size နှိုင်းပါ",
+       "text": "docker images lab-app"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 29 dockerfile lab\" && git push",
+     "explain": "Dockerfile + .dockerignore + size မှတ်စုကို commit လုပ်တယ်။ Expected output: push success။ .env/secret မပါတာ `git status` နဲ့ စစ်ပါ။ Common failure: node_modules ပါသွားရင် .gitignore ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "Stage",
+       "text": "git add ."
+      },
+      {
+       "label": "Commit",
+       "text": "git commit -m ..."
+      },
+      {
+       "label": "Push",
+       "text": "git push"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Size ပြဿနာကို layer အလိုက် တိုင်းပြီးမှ ပြင်ရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "alpine က သေးပေမယ့် `/app` တစ်ခုလုံး copy လုပ်ထားတဲ့ layer က ဆက်ကြီးနေပြီး library မကိုက်တာလည်း ဖြစ်နိုင်တယ်။ runtime library ကိုက်ညီမှု သေချာတဲ့နေရာမှာတော့ alpine က အသုံးဝင်တယ်။ ဒီ case မှာတော့ final stage က builder ရဲ့ `/app` တစ်ခုလုံးကို copy လုပ်ထားတာ ကို ကြည့်ပြီး ရွေးရတယ်။",
+      "local disk လွတ်သွားပေမယ့် push လုပ်မယ့် final image layer က မပြောင်းလို့ ပြဿနာ မပြေလည်ဘူး။ build machine disk ပြည့်နေတဲ့နေရာမှာတော့ prune က အသုံးဝင်တယ်။ ဒီ case မှာ final stage က builder ရဲ့ `/app` တစ်ခုလုံးကို copy လုပ်ထားတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "security အခြေအနေ သိရပေမယ့် ဘယ် layer က 900MB ဖြစ်စေလဲဆိုတာ မပြနိုင်ဘူး။ package များလွန်းတာ သံသယရှိတဲ့နေရာမှာတော့ scan က အသုံးဝင်တယ်။ ဒီ case မှာ final stage က builder ရဲ့ `/app` တစ်ခုလုံးကို copy လုပ်ထားတာ က အဆုံးအဖြတ်ပဲ။",
+      "မှန်တယ် — ဘယ် layer က ကြီးနေလဲ သိမှ မလိုတဲ့ dev file တွေ ပါနေတာကို အတိအကျ ဖယ်နိုင်တယ်။ ဒီ case မှာတော့ final stage က builder ရဲ့ `/app` တစ်ခုလုံးကို copy လုပ်ထားတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "Base image ကို alpine ပြောင်းပြီး size ကျသွားလား အရင် စမ်းကြည့်မယ်",
+      "Builder cache ကို prune လုပ်ပြီး local disk နေရာ ပြန်ရအောင် လုပ်မယ်",
+      "Vulnerability scan ပြန် run ပြီး CVE အရေအတွက်နဲ့ size ကို နှိုင်းကြည့်မယ်",
+      "`docker history` နဲ့ အကြီးဆုံး layer နဲ့ copy အတိုင်းအတာကို စစ်မယ်"
+     ],
+     "question": "Multi-stage ပြောင်းပြီးတာတောင် final image က 900MB ဖြစ်နေတယ်။ Final stage မှာ `COPY --from=builder /app .` လုပ်ထားပြီး builder ထဲမှာ dev dependency နဲ့ cache တွေ ရှိတယ်။ ပထမဆုံး ဘာစစ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Lab report က size တင်မဟုတ်ဘဲ အလုပ်လုပ်မှုနဲ့ လုံခြုံမှုကိုပါ တိုင်းပြရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "size သက်သေရပေမယ့် app ပျက်နေလား၊ root နဲ့ run နေလားဆိုတာ မသိနိုင်ဘူး။ အမြန်စစ်ဆေးတဲ့နေရာမှာတော့ screenshot က အသုံးဝင်တယ်။ ဒီ case မှာ size ကျသွားပေမယ့် app နဲ့ security ကို မစစ်ရသေးတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "မှန်တယ် — သေးသွားရုံတင်မဟုတ်ဘဲ မြန်လာတာ၊ လုံခြုံလာတာနဲ့ app အလုပ်လုပ်တာကိုပါ သက်သေပြနိုင်တယ်။ ဒီ case မှာ size ကျသွားပေမယ့် app နဲ့ security ကို မစစ်ရသေးတာ ကြောင့် ဒီရွေးချယ်မှုက ကိုက်ညီတယ်။",
+      "ဘာပြောင်းလဲ သိရပေမယ့် တကယ့် size၊ build time နဲ့ CVE ရလဒ်ကို မပြနိုင်ဘူး။ code review မှာတော့ diff က အသုံးဝင်တယ်။ ဒီ case ရဲ့ constraint က size ကျသွားပေမယ့် app နဲ့ security ကို မစစ်ရသေးတာ ဖြစ်နေတယ်။",
+      "security တိုးတက်တာ သိရပေမယ့် app အလုပ်လုပ်တာနဲ့ cache မြန်လာတာကို မသက်သေပြနိုင်ဘူး။ security audit report မှာတော့ CVE နှိုင်းယှဉ်ချက်က အသုံးဝင်တယ်။ ဒီ case မှာတော့ size ကျသွားပေမယ့် app နဲ့ security ကို မစစ်ရသေးတာ ကို ကြည့်ပြီး ရွေးရတယ်။"
+     ],
+     "options": [
+      "`docker images` screenshot တစ်ခုတည်းနဲ့ size လျော့သွားတာကို ပြမယ်",
+      "Size၊ cache build time၊ CVE၊ run/health နဲ့ `id` ရလဒ်ကို before/after နှိုင်းပြမယ်",
+      "Dockerfile diff ကိုပဲ ပြပြီး ပြောင်းထားတဲ့ instruction တွေကို ရှင်းပြမယ်",
+      "CVE အရေအတွက်ကိုပဲ နှိုင်းပြီး security တိုးတက်လာတာကို အဓိက ပြမယ်"
+     ],
+     "question": "Lab မှာ image က 900MB ကနေ 120MB ဖြစ်သွားတယ်လို့ ပြောချင်တယ်။ ဒါပေမယ့် app အလုပ်လုပ်လား၊ non-root လား၊ CVE ဘယ်လောက် လျော့လဲ မစစ်ရသေးဘူး။ Report ကို ဘယ်လို ပြည့်စုံအောင် လုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က exam case ရဲ့ လက်တွေ့ အဖြေပဲ: 2GB image ကို multi-stage, alpine, .dockerignore, cache အစဉ်နဲ့ လျှော့ချတာ။ ကိုယ်တိုင် လုပ်ဖူးထားရင် interview မှာ နံပါတ်တွေနဲ့ ပြောပြလို့ရတယ် — \"ကျွန်တော့် lab မှာ X MB ကနေ Y MB ထိ လျှော့နိုင်ခဲ့တယ်\" ဆိုတာ အလွတ်ကျက်တာထက် အများကြီး ပိုကောင်းတယ်။",
+   "theory": [
+    "ဒီ lab မှာ app တစ်ခုအတွက် Dockerfile ကို အဆင့်ဆင့် ကောင်းအောင် လုပ်ပြီး size နှိုင်းပြမယ် — roadmap ရဲ့ lab ပဲ။ လိုအပ်ချက်: Docker တင်ထားတဲ့ စက် (ကိုယ့် computer ဒါမှမဟုတ် lab server), ရိုးရှင်းတဲ့ app တစ်ခု (Week 9/15 က app ဒါမှမဟုတ် hello-world web app အသေး)။ Registry push က optional — private code ဆိုရင် private registry ပဲ သုံးပါ, မသေချာရင် push မလုပ်ဘဲ local မှာပဲ ရပ်လို့ရတယ်။",
+    "**Step 1: Naive Dockerfile ဆောက်ပါ။** ရိုးရိုးပုံစံ: `FROM node:20` (ဒါမှမဟုတ် ကိုယ့် language ရဲ့ full image), `COPY . .`, `RUN npm install` (ဒါမှမဟုတ် သက်ဆိုင်ရာ), `CMD [...]`။ Build လုပ်ပြီး `docker images` နဲ့ size မှတ်ထားပါ။ `.dockerignore` မရှိသေးတာ သတိထားပါ။",
+    "**Step 2: Cache အစဉ် ပြင်ပါ။** Dependency file ကို အရင် copy, install, ပြီးမှ code copy တဲ့ ပုံစံ ပြောင်းပါ။ Code စာကြောင်းတစ်ကြောင်း ပြင်ပြီး ပြန် build လုပ်ကြည့်ပါ — build time ကွာခြားချက် မှတ်ထားပါ။ `.dockerignore` ဆောက်ပြီး .git, node_modules, .env ထည့်ပါ။",
+    "**Step 3: Multi-stage + alpine + non-root။** Builder stage နဲ့ final stage ခွဲပါ, final ကို alpine/runtime အသေးသုံးပါ, USER ထည့်ပါ, version pin လုပ်ပါ။ Build လုပ်ပြီး size မှတ်ပါ, `docker run` နဲ့ app အလုပ်လုပ်လား, `id` နဲ့ non-root ဖြစ်လား စစ်ပါ။",
+    "**Step 4: Scan and tag။** Trivy/Scout နဲ့ scan လုပ်ပြီး CRITICAL/HIGH အရေအတွက် မှတ်ပါ, naive image နဲ့ နှိုင်းပါ။ Version tag + commit hash tag ပေးပါ။ Push လုပ်ချင်ရင် private registry ကို login ဝင်ပြီး push ပါ, secret မပါတာ အရင်စစ်ပါ။",
+    "**Step 5: Report and commit။** Size နှိုင်းယှဉ်ချက် (naive vs final), build time, CVE အရေအတွက်ကို မှတ်စုရေးပြီး Dockerfile + .dockerignore + မှတ်စုကို commit လုပ်ပါ။ ဒီ Dockerfile က နောက်အပတ် CI/CD pipeline မှာ သုံးမယ့် အခြေခံပဲ။"
+   ],
+   "title": "Module 5 — Guided Lab: Shrink an Image and Prove It"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-29-study.pdf",
+   "title": "Week 29 Study PDF — Docker in Depth (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 29 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "docker build -t lab-app:1.0 .",
+   "hint": "build -t name:tag .",
+   "id": "tp1",
+   "prompt": "Image ဆောက်တဲ့ command (tag lab-app:1.0)"
+  },
+  {
+   "expected": "docker images",
+   "hint": "images",
+   "id": "tp2",
+   "prompt": "Image စာရင်းနဲ့ size ပြတဲ့ command"
+  },
+  {
+   "expected": "docker history lab-app:1.0",
+   "hint": "history",
+   "id": "tp3",
+   "prompt": "Layer တစ်ခုချင်း size ပြတဲ့ command (lab-app:1.0)"
+  },
+  {
+   "expected": "docker run --rm lab-app:2.0 id",
+   "hint": "run --rm image id",
+   "id": "tp4",
+   "prompt": "Container user စစ်တဲ့ command (lab-app:2.0)"
+  },
+  {
+   "expected": "docker tag lab-app:2.0 ghcr.io/example/lab-app:2.0",
+   "hint": "tag old new",
+   "id": "tp5",
+   "prompt": "Registry နာမည်နဲ့ tag ပေးတဲ့ command"
+  },
+  {
+   "expected": "docker push ghcr.io/example/lab-app:2.0",
+   "hint": "push",
+   "id": "tp6",
+   "prompt": "Image ကို registry တင်တဲ့ command"
+  },
+  {
+   "expected": "trivy image lab-app:2.0",
+   "hint": "trivy image",
+   "id": "tp7",
+   "prompt": "Trivy နဲ့ image scan လုပ်တဲ့ command"
+  }
+ ],
+ "title": "Docker in Depth — Good Dockerfiles",
+ "week": 29
 }

@@ -1,669 +1,742 @@
 {
-  "week": 15,
-  "title": "Docker Basics",
-  "intro": "ဒီအပတ်မှာ app ကို container ထဲထည့်ပြီး ဘယ်နေရာမှာမဆို run လို့ရအောင် သင်မယ်။ Image vs container ကွာခြားချက်၊ docker run/ps/logs/exec၊ port mapping နဲ့ volume (data မပျောက်အောင်)၊ service အများကြီးကို file တစ်ခုနဲ့ run တဲ့ Docker Compose ကို လေ့ကျင့်ပြီး n8n compose ပုံစံကို ဖတ်နားလည်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — RAM နည်းလို့ alpine image လို ပေါ့တာတွေပဲ သုံးပါ၊ database port ကို public လုံးဝ မဖွင့်ရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "image-vs-container",
+   "label": "Image vs container ရှင်းပြတတ်၊ Docker တင်ပြီးပြီ (lab မှာ)"
+  },
+  {
+   "id": "run-logs-exec",
+   "label": "docker run/logs/exec/stop သုံးတတ်ပြီ"
+  },
+  {
+   "id": "restart-policy",
+   "label": "--restart unless-stopped ရဲ့ အကျိုး သိပြီ"
+  },
+  {
+   "id": "ports-understood",
+   "label": "Port mapping host:container နဲ့ localhost ပဲ ချိတ်တဲ့ စည်းကမ်း သိပြီ"
+  },
+  {
+   "id": "volumes-understood",
+   "label": "Named volume vs bind mount ခွဲတတ်၊ data ကို volume ထဲ ထားတတ်ပြီ"
+  },
+  {
+   "id": "compose-written",
+   "label": "Compose file ရေးပြီး up/ps/logs/down လုပ်တတ်ပြီ"
+  },
+  {
+   "id": "down-v-danger",
+   "label": "down နဲ့ down -v ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Compose file (secret မပါ) နဲ့ မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: container restart လုပ်လိုက်တာ data ပျောက်သွားတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ကာကွယ်မလဲ။",
+   "guide": "Container အတွင်း data က ဘာကြောင့် ယာယီလဲ စဉ်းစားပါ။ Volume အမျိုးအစား နှစ်ခုနဲ့ ဘယ်ဟာ ဘယ်အခါ သုံးမလဲ၊ backup ထဲမှာ volume data ဘယ်လို ထည့်မလဲ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: docker compose up လုပ်တော့ service တစ်ခု exited ဖြစ်နေတယ်၊ website မတက်ဘူး။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
+   "guide": "docker compose ps နဲ့ logs ကို အရင် ကြည့်ပုံ စဉ်းစားပါ။ Port ထပ်တာ၊ YAML indent မှားတာ၊ env variable မရှိတာ စတဲ့ အကြောင်းရင်းတွေကို ခွဲခြားပုံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: admin က docker compose down -v run မိလို့ database volume ပျောက်သွားတယ်။ ပြန်ဆယ်နည်း နဲ့ နောက်မဖြစ်အောင် ကာကွယ်နည်း ပြောပါ။",
+   "guide": "Volume backup ရှိလား အရင် စစ်ပုံ စဉ်းစားပါ။ down နဲ့ down -v ကွာခြားချက်၊ အန္တရာယ်ရှိတဲ့ command တွေအတွက် အလေ့အကျင့် (မလုပ်ခင် စဉ်းစား၊ backup စစ်) စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ app ကို container ထဲထည့်ပြီး ဘယ်နေရာမှာမဆို run လို့ရအောင် သင်မယ်။ Image vs container ကွာခြားချက်၊ docker run/ps/logs/exec၊ port mapping နဲ့ volume (data မပျောက်အောင်)၊ service အများကြီးကို file တစ်ခုနဲ့ run တဲ့ Docker Compose ကို လေ့ကျင့်ပြီး n8n compose ပုံစံကို ဖတ်နားလည်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — RAM နည်းလို့ alpine image လို ပေါ့တာတွေပဲ သုံးပါ၊ database port ကို public လုံးဝ မဖွင့်ရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-image-vs-container",
-      "title": "Module 1 — Image vs Container: Your First Docker Run",
-      "theory": [
-        "**Docker ဆိုတာ ဘာလဲ** — app နဲ့ သူလိုအပ်တဲ့ library/config အကုန်လုံးကို **container** ဆိုတဲ့ သီးသန့်အထုပ်ထဲ ထည့်ပြီး ဘယ် server မှာမဆို အတူတူ run လို့ရအောင် လုပ်ပေးတဲ့ စနစ်။ \"ကိုယ့်စက်မှာတော့ ရတယ်၊ server မှာ မရဘူး\" ဆိုတဲ့ ပြဿနာကို ဖြေရှင်းတာပဲ — app နဲ့အတူ သူ့ပတ်ဝန်းကျင်ကိုပါ ထုပ်ပိုးသွားလို့။ Virtual machine နဲ့ မတူဘူး — VM က OS တစ်ခုလုံး အသစ်တင်တာ (လေးတယ်)၊ container က host ရဲ့ kernel ကိုပဲ မျှသုံးပြီး process ကို သီးသန့် ခွဲထားတာ (ပေါ့တယ်၊ စက္ကန့်ပိုင်းနဲ့ စတယ်)။ Week 5 process အသိနဲ့ ဆက်စပ်တယ် — container ဆိုတာ အထူးခွဲထားတဲ့ process တစ်ခုပဲ။",
-        "**Image vs container** — **image** က ပုံစံခွက် (template)၊ **container** က အဲဒီပုံစံခွက်ကနေ run နေတဲ့ အကောင်။ Program vs process နဲ့ အတူတူပဲ (Week 5) — image တစ်ခုကနေ container အများကြီး run လို့ရတယ်။ Image ကို Docker Hub ကနေ download လုပ်တယ် (`docker pull`)၊ ဒါမှမဟုတ် ကိုယ်တိုင် ဆောက်တယ် (Dockerfile — နောက်ပိုင်း)။ Image နာမည်မှာ tag ပါတယ် — `nginx:alpine` ဆိုရင် nginx image ရဲ့ alpine version (သေးငယ်တဲ့ version)။ Tag မပါရင် `latest` လို့ ယူဆတယ် — production မှာ version အတိအကျ သတ်မှတ်တာ ပိုကောင်းတယ် (latest က ပြောင်းသွားနိုင်လို့)။",
-        "**Docker တင်နည်း (lab server မှာ)** — အလွယ်ဆုံးက `sudo apt update && sudo apt install docker.io -y` (Ubuntu/Debian package)။ ပြီးရင် `sudo systemctl enable --now docker` နဲ့ service ဖွင့်ပါ။ `docker` command ကို sudo မပါဘဲ သုံးချင်ရင် ကိုယ့် user ကို docker group ထဲ ထည့်ရတယ် — `sudo usermod -aG docker $USER` ပြီးရင် logout/login ပြန်လုပ်ရမယ်။ **⚠️ သတိ — docker group ထဲက user က root နဲ့ အတူတူလောက် အခွင့်ရှိတယ်** (container ကနေ host ကို ဝင်လို့ရလို့) — ယုံကြည်ရတဲ့သူပဲ ထည့်ပါ။ Lab မှာ root အဖြစ် ဝင်ထားရင် sudo မလိုဘဲ တန်းသုံးလို့ရတယ်။",
-        "**RAM/disk သတိပေးချက်** — Docker ကိုယ်တိုင်က RAM သိပ်မစားပေမယ့် container တွေက စားတယ်။ $1 lab VPS (RAM နည်းတယ်) မှာ container တစ်ခု နှစ်ခုလောက် အဆင်ပြေတယ် — n8n လို app ကြီးရင် RAM မလောက်နိုင်ဘူး။ Image တွေကလည်း disk စားတယ် — `docker system df` နဲ့ စစ်ပြီး မလိုတဲ့ image တွေ ရှင်းပါ (`docker image prune`)။ Lab မလုပ်ခင် `free -h` နဲ့ `df -h` အရင် စစ်တာ အလေ့အကျင့် လုပ်ပါ။",
-        "**ပထမဆုံး run** — `docker run hello-world` က Docker အလုပ်လုပ်လား စမ်းတဲ့ image အသေးလေး။ `docker images` က download လုပ်ထားတဲ့ image စာရင်း၊ `docker ps` က run နေတဲ့ container စာရင်း၊ `docker ps -a` က ရပ်နေတာတွေပါ ပြတယ်။ Container က သူ့အလုပ် ပြီးရင် ရပ်သွားတယ် — hello-world က စာထုတ်ပြီး တန်းရပ်တယ်၊ ဒါက ပုံမှန်ပဲ။"
-      ],
-      "realLife": "Real life case — developer က app ကို ကိုယ့်စက်မှာ စမ်းပြီး server ပေါ် တင်တော့ library version မတူလို့ မရဘူး။ Docker နဲ့ ထုပ်ပိုးထားရင် ကိုယ့်စက်မှာရော server မှာရော အတူတူ run တယ်။ n8n၊ Uptime Kuma လို tool အများစုက Docker နဲ့ တင်ဖို့ ညွှန်းထားတာ ဒါကြောင့်ပဲ — dependency ပြဿနာ မရှိတော့ဘူး။",
-      "commands": [
-        {
-          "cmd": "sudo apt update && sudo apt install docker.io -y",
-          "explain": "Lab server မှာ Docker တင်တယ်။ Expected output: `Setting up docker.io ...` ကြောင်းတွေ၊ မိနစ်အနည်းငယ် ကြာနိုင်တယ်။ Common failure: disk ပြည့်နေရင် error — `df -h` စစ်ပါ။ တင်ပြီးရင် service စလား `systemctl status docker` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "apt update",
-              "label": "စာရင်းအသစ်ယူ"
-            },
-            {
-              "text": "apt install docker.io -y",
-              "label": "Docker တင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run hello-world",
-          "explain": "Docker အလုပ်လုပ်လား စမ်းတယ် — image မရှိသေးရင် အရင် download လုပ်တယ်။ Expected output: `Hello from Docker!` ဆိုတဲ့ စာအရှည်။ Common failure: `permission denied` ဆိုရင် docker group ထဲ မပါသေးတာ — sudo နဲ့ run ဒါမှမဟုတ် group ထည့်ပြီး ပြန် login လုပ်ပါ။ `Cannot connect to the Docker daemon` ဆိုရင် service မစသေးတာ။",
-          "parts": [
-            {
-              "text": "docker run",
-              "label": "container run ပါ"
-            },
-            {
-              "text": "hello-world",
-              "label": "စမ်းသပ်တဲ့ image နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker images",
-          "explain": "Download လုပ်ထားတဲ့ image စာရင်း ပြတယ်။ Expected output: REPOSITORY/TAG/SIZE column တွေနဲ့ image တွေ။ Common failure: စာရင်း အလွတ်ဆိုရင် image တစ်ခု�ှ download မလုပ်ရသေးတာ။",
-          "parts": [
-            {
-              "text": "docker images",
-              "label": "image စာရင်း ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker ps -a",
-          "explain": "Container အကုန် (run နေတာရော ရပ်နေတာရော) ပြတယ်။ Expected output: CONTAINER ID/IMAGE/STATUS/NAMES column တွေ။ `docker ps` သက်သက်ဆိုရင် run နေတာပဲ ပြတယ်။ Common failure: STATUS က `Exited` ဖြစ်နေရင် container ရပ်သွားတာ — `docker logs` နဲ့ အကြောင်းရင်း ကြည့်ပါ (Module 2)။",
-          "parts": [
-            {
-              "text": "docker ps",
-              "label": "container စာရင်း"
-            },
-            {
-              "text": "-a",
-              "label": "ရပ်နေတာတွေပါ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Image နဲ့ container ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Image က ပုံစံခွက် (template)၊ container က အဲဒီကနေ run နေတဲ့ အကောင်",
-            "Container က file၊ image က run နေတာ",
-            "Image က ပိုကြီးတယ်"
-          ],
-          "answer": 1,
-          "explain": "Program vs process နဲ့ အတူတူပဲ။ Image တစ်ခုကနေ container အများကြီး run လို့ရတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Docker group ထဲ user ထည့်တာက ဘာကြောင့် သတိထားရတာလဲ?",
-          "options": [
-            "RAM စားလို့",
-            "Docker group က root နဲ့ အတူတူလောက် အခွင့်ရှိလို့ — ယုံကြည်ရတဲ့သူပဲ ထည့်ရမယ်",
-            "Disk ပြည့်လို့",
-            "Network နှေးလို့"
-          ],
-          "answer": 1,
-          "explain": "Container ကနေ host ကို ဝင်လို့ရတဲ့အတွက် docker အခွင့်က root အခွင့်နဲ့ နီးစပ်တယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Production မှာ nginx:latest အစား version အတိအကျ (nginx:1.27-alpine) သုံးသင့်တဲ့ အကြောင်းက?",
-          "options": [
-            "ပိုမြန်လို့",
-            "latest က ပြောင်းသွားနိုင်လို့ — မမျှော်လင့်ဘဲ version အသစ် တက်လာပြီး ပျက်နိုင်တယ်",
-            "Disk သက်သာလို့",
-            "စည်းကမ်းမို့လို့"
-          ],
-          "answer": 1,
-          "explain": "Version အတိအကျ သတ်မှတ်မှ ဘယ်အချိန် run run အတူတူ ဖြစ်မယ်။"
-        }
-      ]
+     "cmd": "sudo apt update && sudo apt install docker.io -y",
+     "explain": "Lab server မှာ Docker တင်တယ်။ Expected output: `Setting up docker.io ...` ကြောင်းတွေ၊ မိနစ်အနည်းငယ် ကြာနိုင်တယ်။ Common failure: disk ပြည့်နေရင် error — `df -h` စစ်ပါ။ တင်ပြီးရင် service စလား `systemctl status docker` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "စာရင်းအသစ်ယူ",
+       "text": "apt update"
+      },
+      {
+       "label": "Docker တင်ပါ",
+       "text": "apt install docker.io -y"
+      }
+     ]
     },
     {
-      "id": "m2-running-containers",
-      "title": "Module 2 — Running Containers: run, logs, exec, stop",
-      "theory": [
-        "**Container ကို နောက်ကွယ်မှာ run ခြင်း** — `docker run -d --name web nginx:alpine` — `-d` က detached (background မှာ run၊ terminal ပြန်ရ)၊ `--name web` က နာမည်ပေးတာ (နာမည်မပေးရင် random နာမည် ရမယ်၊ နာမည်ပေးတာ စီမံရလွယ်တယ်)။ Run ပြီးရင် container ID အရှည်ကြီး ပြန်ပြတယ်။ `docker ps` နဲ့ run နေလား စစ်ပါ။",
-        "**Logs ကြည့်ခြင်း** — container ထဲက app က ထုတ်တဲ့ စာတွေကို `docker logs web` နဲ့ ကြည့်တယ်။ `-f` ထည့်ရင် live လိုက်ကြည့်တယ် (Ctrl+C နဲ့ ထွက်)၊ `--tail 50` က နောက်ဆုံး ၅၀ ကြောင်း။ Container ရပ်သွားရင် ပထမဆုံး လုပ်ရမှာက logs ကြည့်တာ — error အကြောင်းရင်းက အဲဒီမှာ ရှိတယ်။ Week 6 log အသိနဲ့ ဆက်စပ်တယ် — container မှာတော့ log က docker က စုပေးထားတာ။",
-        "**Container ထဲ ဝင်ခြင်း** — `docker exec -it web sh` က run နေတဲ့ container ထဲ shell ဝင်တာ (`-it` က interactive terminal၊ `sh` က shell — alpine image မှာ bash မပါတတ်လို့ sh သုံးတယ်)။ အထဲမှာ file တွေ ကြည့်လို့ရတယ်၊ ဒါပေမယ့် **အထဲမှာ ပြင်တာတွေက container ဖျက်ရင် ပျောက်သွားမယ်** — data သိမ်းဖို့ volume သုံးရတယ် (Module 3)။ `exit` နဲ့ ထွက်ပါ။",
-        "**ရပ်ခြင်းနဲ့ ဖျက်ခြင်း** — `docker stop web` က ယဉ်ကျေးစွာ ရပ်တာ (SIGTERM — Week 5)၊ `docker start web` က ပြန်စတာ၊ `docker rm web` က container ကို ဖျက်တာ (ရပ်ပြီးမှ ဖျက်လို့ရတယ်၊ `docker rm -f web` က အတင်း ဖျက်တာ)။ `docker restart web` က restart။ **Restart policy** — `--restart unless-stopped` ထည့်ထားရင် server reboot လုပ်ရင်တောင် container က အလိုအလျောက် ပြန်တက်တယ် — production app တွေအတွက် အရေးကြီးတယ် (systemd service လိုပဲ)။",
-        "**Resource ကန့်သတ်ခြင်း** — container တစ်ခုက RAM အကုန် စားပစ်နိုင်တယ်။ `--memory=256m` လို ကန့်သတ်ထားရင် lab VPS လို RAM နည်းတဲ့ server မှာ တခြား container/service တွေကို ကာကွယ်တယ်။ `docker stats` က container တွေရဲ့ CPU/RAM သုံးတာ live ပြတယ် (top လိုပဲ)။"
-      ],
-      "realLife": "Real life case — container က စပြီး ချက်ချင်း ရပ်သွားတယ်၊ `docker ps` မှာ မမြင်ရဘူး။ `docker ps -a` မှာ Exited ပြပြီး `docker logs` ကြည့်တော့ config file မတွေ့တဲ့ error။ Logs မကြည့်ဘဲ ခန့်မှန်းနေရင် အချိန်ကုန်တယ်။ Container ပြဿနာတိုင်းရဲ့ ပထမအဆင့်က logs ပဲ။",
-      "commands": [
-        {
-          "cmd": "docker run -d --name web nginx:alpine",
-          "explain": "nginx container ကို background မှာ web နာမည်နဲ့ run တယ်။ Expected output: container ID အရှည်ကြီး တစ်ကြောင်း။ Image မရှိသေးရင် အရင် download လုပ်မယ်။ Common failure: `name is already in use` ဆိုရင် အဲဒီနာမည်နဲ့ container ရှိပြီးသား — `docker rm web` နဲ့ အဟောင်း ဖျက်ပါ ဒါမှမဟုတ် နာမည် ပြောင်းပါ။",
-          "parts": [
-            {
-              "text": "docker run",
-              "label": "container run ပါ"
-            },
-            {
-              "text": "-d",
-              "label": "background မှာ run (detached)"
-            },
-            {
-              "text": "--name web",
-              "label": "နာမည် web ပေးပါ"
-            },
-            {
-              "text": "nginx:alpine",
-              "label": "image:tag"
-            }
-          ]
-        },
-        {
-          "cmd": "docker logs web",
-          "explain": "web container ရဲ့ log ကြည့်တယ်။ Expected output: nginx စတဲ့ စာကြောင်းတွေ။ `-f` ထည့်ရင် live လိုက်ကြည့်တယ်။ Common failure: container နာမည် မှားရင် `No such container` ပြမယ် — `docker ps -a` နဲ့ နာမည် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "docker logs",
-              "label": "container log ပြပါ"
-            },
-            {
-              "text": "web",
-              "label": "container နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker exec -it web sh",
-          "explain": "Run နေတဲ့ web container ထဲ shell ဝင်တယ်။ Expected output: prompt က container အထဲက prompt ဖြစ်သွားမယ် (`/ #` လိုမျိုး)။ `exit` နဲ့ ထွက်ပါ။ Common failure: container ရပ်နေရင် exec လုပ်လို့မရဘူး — အရင် start လုပ်ပါ။ bash မရှိရင် sh သုံးပါ။",
-          "parts": [
-            {
-              "text": "docker exec",
-              "label": "run နေတဲ့ container ထဲ command run ပါ"
-            },
-            {
-              "text": "-it",
-              "label": "interactive terminal"
-            },
-            {
-              "text": "web sh",
-              "label": "web container ထဲမှာ sh shell"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stop web",
-          "explain": "web container ကို ယဉ်ကျေးစွာ ရပ်တယ် (SIGTERM)။ Expected output: `web` လို့ ပြန်ပြမယ်။ Common failure: ကြာနေရင် app က SIGTERM ကို မတုံ့ပြန်တာ — ၁၀ စက္ကန့်ကြာရင် Docker က အတင်း သတ်ပစ်တယ်။",
-          "parts": [
-            {
-              "text": "docker stop",
-              "label": "container ရပ်ပါ"
-            },
-            {
-              "text": "web",
-              "label": "container နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker stats",
-          "explain": "Container တွေရဲ့ CPU/RAM/network သုံးတာ live ပြတယ်။ Expected output: top လို ဇယား၊ Ctrl+C နဲ့ ထွက်။ Common failure: container မရှိရင် ဇယားအလွတ် ပြမယ်။ RAM နည်းတဲ့ lab မှာ ဘယ် container စားနေလဲ စစ်ဖို့ အသုံးဝင်တယ်။",
-          "parts": [
-            {
-              "text": "docker stats",
-              "label": "container resource live ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Container စပြီး ချက်ချင်း ရပ်သွားတယ်။ ပထမဆုံး ဘာကြည့်ရမလဲ?",
-          "options": [
-            "Server restart",
-            "docker logs နဲ့ error အကြောင်းရင်း ကြည့်",
-            "Image ဖျက်",
-            "RAM တိုး"
-          ],
-          "answer": 1,
-          "explain": "docker ps -a မှာ Exited မြင်ရင် logs က အဖြေပေးတယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "--restart unless-stopped ရဲ့ အကျိုးက?",
-          "options": [
-            "ပိုမြန်တယ်",
-            "Server reboot လုပ်ရင်တောင် container အလိုအလျောက် ပြန်တက်တယ်",
-            "RAM သက်သာတယ်",
-            "Log မပြည့်ဘူး"
-          ],
-          "answer": 1,
-          "explain": "Production app တွေအတွက် မရှိမဖြစ် — systemd service လို အလိုအလျောက် ပြန်တက်တာ။"
-        }
-      ]
+     "cmd": "docker run hello-world",
+     "explain": "Docker အလုပ်လုပ်လား စမ်းတယ် — image မရှိသေးရင် အရင် download လုပ်တယ်။ Expected output: `Hello from Docker!` ဆိုတဲ့ စာအရှည်။ Common failure: `permission denied` ဆိုရင် docker group ထဲ မပါသေးတာ — sudo နဲ့ run ဒါမှမဟုတ် group ထည့်ပြီး ပြန် login လုပ်ပါ။ `Cannot connect to the Docker daemon` ဆိုရင် service မစသေးတာ။",
+     "parts": [
+      {
+       "label": "container run ပါ",
+       "text": "docker run"
+      },
+      {
+       "label": "စမ်းသပ်တဲ့ image နာမည်",
+       "text": "hello-world"
+      }
+     ]
     },
     {
-      "id": "m3-ports-volumes",
-      "title": "Module 3 — Ports and Volumes: Reaching In, Keeping Data",
-      "theory": [
-        "**Port mapping** — container ထဲက app က သူ့ port နဲ့ နားထောင်တယ် (nginx ဆိုရင် 80)၊ ဒါပေမယ့် container က သီးသန့် network ထဲမှာ ရှိလို့ အပြင်ကနေ တိုက်ရိုက် မရောက်ဘူး။ `-p 8080:80` ဆိုရင် host (server) ရဲ့ port 8080 ကို container ရဲ့ port 80 ဆီ ချိတ်ပေးတယ် — `curl http://localhost:8080` နဲ့ ရောက်တယ်။ အစဉ်က **host:container** — ပြောင်းပြန် မှတ်မိတာ အဖြစ်များတယ်။ Host port က လွတ်နေရမယ် — တခြား service သုံးနေရင် `port is already allocated` error ပြမယ်။",
-        "**⚠️ Port mapping က firewall ကို ကျော်တယ်** — `-p 8080:80` လုပ်လိုက်ရင် အဲဒီ port က internet ဘက် ဖွင့်သွားနိုင်တယ် (Docker က iptables rule ထည့်လိုက်လို့၊ ufw ပိတ်ထားလည်း ကျော်သွားတတ်တယ်)။ Localhost ပဲ ဖွင့်ချင်ရင် `-p 127.0.0.1:8080:80` လို့ ရေးပါ — Week 13 Netdata / Week 14 database စည်းကမ်းနဲ့ အတူတူပဲ။ Database container ဆိုရင် port ကို public လုံးဝ မဖွင့်ရ။",
-        "**Volume — data မပျောက်အောင်** — container ထဲက file တွေက container ဖျက်လိုက်ရင် ပျောက်သွားတယ် (container ရဲ့ writable layer က ယာယီပဲ)။ **Volume** က container အပြင်မှာ data သိမ်းတဲ့နေရာ — container ဖျက်ပြီး အသစ် run ရင်တောင် data ကျန်တယ်။ နှစ်မျိုး — ၁) **named volume**: `docker volume create mydata` ပြီးရင် `-v mydata:/data` (Docker က စီမံပေးတယ်)၊ ၂) **bind mount**: `-v /home/user/site:/usr/share/nginx/html` (host folder ကို တိုက်ရိုက် ချိတ်တာ — config/static file အတွက် ကောင်းတယ်)။",
-        "**ဘယ်ဟာ သုံးရမလဲ** — database data၊ app data ဆိုရင် named volume (Docker က နေရာ စီမံပေးတယ်၊ backup လုပ်ရင် volume ကို backup လုပ်ရမယ်)။ ကိုယ်ပြင်နေတဲ့ config/website file ဆိုရင် bind mount (host မှာ ပြင်ရင် container ထဲမှာ တန်းပေါ်တယ်)။ Bind mount မှာ host path က အပြည့်အစုံ (absolute) ဖြစ်ရမယ်၊ folder မရှိရင် Docker က ဆောက်ပေးတယ် (root ပိုင်ရှင်နဲ့ ဖြစ်သွားတတ်လို့ permission သတိထားပါ)။",
-        "**Data ပျောက်တဲ့ အဖြစ်အများဆုံး** — volume မပါဘဲ database container run တယ်၊ data ထည့်တယ်၊ container ကို update လုပ်ဖို့ ဖျက်ပြီး အသစ် run လိုက်တော့ data အကုန် ပျောက်သွားတယ်။ Exam case 1 က ဒါပဲ။ စည်းကမ်း — **data ရှိတဲ့ container တိုင်းမှာ volume ပါရမယ်**၊ run မလုပ်ခင် \"ဒီ container ဖျက်ရင် ဘာပျောက်မလဲ\" လို့ အမြဲ မေးပါ။"
-      ],
-      "realLife": "Real life case — n8n ကို Docker နဲ့ တင်ပြီး workflow တွေ အများကြီး ဆောက်ထားတယ်၊ volume မပါဘူး။ Container update လုပ်လိုက်တော့ workflow အကုန် ပျောက်သွားတယ်။ Volume ပါခဲ့ရင် container အသစ်မှာလည်း workflow တွေ ကျန်နေမှာ။ Container က ယာယီ၊ volume က အမြဲ — ဒါကို မှတ်ထားပါ။",
-      "commands": [
-        {
-          "cmd": "docker run -d --name web -p 8080:80 nginx:alpine",
-          "explain": "nginx container ကို host port 8080 နဲ့ ချိတ်ပြီး run တယ်။ Expected output: container ID။ ပြီးရင် `curl http://localhost:8080` နဲ့ nginx စာမျက်နှာ ရရမယ်။ Common failure: `port is already allocated` ဆိုရင် 8080 ကို တခြားဟာ သုံးနေတာ — port ပြောင်းပါ (ဥပမာ 8081:80)။ အရင် web container ရှိရင် `docker rm -f web` နဲ့ ဖျက်ပြီးမှ run ပါ။",
-          "parts": [
-            {
-              "text": "docker run -d --name web",
-              "label": "background မှာ web နာမည်နဲ့ run"
-            },
-            {
-              "text": "-p 8080:80",
-              "label": "host 8080 → container 80"
-            },
-            {
-              "text": "nginx:alpine",
-              "label": "image"
-            }
-          ]
-        },
-        {
-          "cmd": "curl http://localhost:8080",
-          "explain": "Container ထဲက nginx တုံ့ပြန်လား စစ်တယ်။ Expected output: `Welcome to nginx!` ပါတဲ့ HTML စာတွေ။ Common failure: `Connection refused` ဆိုရင် container မစသေးတာ ဒါမှမဟုတ် port mapping မှားတာ — `docker ps` မှာ PORTS column စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl",
-              "label": "HTTP တောင်းပါ"
-            },
-            {
-              "text": "http://localhost:8080",
-              "label": "host port 8080 ကနေတစ်ဆင့် container ဆီ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker volume create mydata",
-          "explain": "mydata ဆိုတဲ့ named volume ဆောက်တယ်။ Expected output: `mydata`။ `docker volume ls` နဲ့ စာရင်း ကြည့်လို့ရတယ်။ Common failure: မရှိသလောက်ပဲ။ Volume က container ဖျက်လည်း ကျန်တယ် — `docker volume rm` နဲ့ သီးသန့် ဖျက်မှ ပျောက်တယ်။",
-          "parts": [
-            {
-              "text": "docker volume create",
-              "label": "named volume ဆောက်ပါ"
-            },
-            {
-              "text": "mydata",
-              "label": "volume နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker run -d --name app -v mydata:/data nginx:alpine",
-          "explain": "mydata volume ကို container ရဲ့ /data folder မှာ ချိတ်ပြီး run တယ် — /data ထဲ ရေးသမျှ volume ထဲမှာ ကျန်မယ်။ Expected output: container ID။ Common failure: container အတွင်း path က app က တကယ် သုံးတဲ့နေရာ ဖြစ်ရမယ် — app documentation မှာ data path ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "docker run -d --name app",
-              "label": "app container run"
-            },
-            {
-              "text": "-v mydata:/data",
-              "label": "volume mydata → container /data"
-            },
-            {
-              "text": "nginx:alpine",
-              "label": "image"
-            }
-          ]
-        },
-        {
-          "cmd": "docker volume ls",
-          "explain": "Volume စာရင်း ပြတယ်။ Expected output: DRIVER/VOLUME NAME column တွေနဲ့ mydata ပါတဲ့ စာရင်း။ Common failure: မရှိသလောက်ပဲ။ Backup လုပ်ရင် ဒီ volume တွေထဲက data ကိုပါ ထည့်ရမယ်။",
-          "parts": [
-            {
-              "text": "docker volume ls",
-              "label": "volume စာရင်း ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "-p 8080:80 မှာ ဘယ်ဟာက host port လဲ?",
-          "options": [
-            "80",
-            "8080 — အစဉ်က host:container",
-            "နှစ်ခုလုံး host",
-            "နှစ်ခုလုံး container"
-          ],
-          "answer": 1,
-          "explain": "Host:container အစဉ်ပဲ။ curl က host port (8080) ကို သုံးတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Container restart/ဖျက်ပြီးနောက် data ပျောက်သွားတယ်။ အကြောင်းရင်းက?",
-          "options": [
-            "Docker ပျက်နေတာ",
-            "Volume မပါဘဲ container အတွင်းမှာပဲ data သိမ်းထားလို့ — container ဖျက်ရင် ပျောက်တယ်",
-            "RAM မလောက်တာ",
-            "Network ပြဿနာ"
-          ],
-          "answer": 1,
-          "explain": "Container က ယာယီ၊ volume က အမြဲ။ Data ရှိတဲ့ container တိုင်းမှာ volume ပါရမယ်။"
-        },
-        {
-          "id": "m3q3",
-          "question": "Database container ရဲ့ port ကို ဘယ်လို ဖွင့်ရမလဲ?",
-          "options": [
-            "Public ဖွင့်",
-            "မဖွင့်ရ ဒါမှမဟုတ် 127.0.0.1 ပဲ ချိတ်ထား — internet ဘက် လုံးဝ မဖွင့်ရ",
-            "Password နဲ့ ဖွင့်",
-            "Firewall ပိတ်ပြီး ဖွင့်"
-          ],
-          "answer": 1,
-          "explain": "-p က firewall ကို ကျော်တတ်တယ်။ Localhost ပဲ ချိတ်ပါ (127.0.0.1:port:port)။"
-        }
-      ]
+     "cmd": "docker images",
+     "explain": "Download လုပ်ထားတဲ့ image စာရင်း ပြတယ်။ Expected output: REPOSITORY/TAG/SIZE column တွေနဲ့ image တွေ။ Common failure: စာရင်း အလွတ်ဆိုရင် image တစ်ခု�ှ download မလုပ်ရသေးတာ။",
+     "parts": [
+      {
+       "label": "image စာရင်း ပြပါ",
+       "text": "docker images"
+      }
+     ]
     },
     {
-      "id": "m4-docker-compose",
-      "title": "Module 4 — Docker Compose: Many Services, One File",
-      "theory": [
-        "**Compose ဆိုတာ ဘာလဲ** — container တွေ အများကြီး (ဥပမာ app + database + nginx) ကို `docker run` command အရှည်ကြီးတွေနဲ့ တစ်ခုချင်း run ရတာ ခက်ပြီး မေ့လွယ်တယ်။ **Docker Compose** က service အကုန်လုံးကို `compose.yaml` file တစ်ခုထဲမှာ ရေးထားပြီး `docker compose up -d` တစ်ချက်နဲ့ အကုန် စပေးတယ်။ File က Git ထဲ ထည့်ထားလို့ရတယ် (secret မပါရင်) — configuration as code ပဲ (Week 1 အယူအဆ)။",
-        "**Compose file ဖွဲ့စည်းပုံ** — `services:` အောက်မှာ service တစ်ခုချင်း — `image:` (ဘယ် image), `ports:` (port mapping စာရင်း), `volumes:` (volume ချိတ်တာ), `environment:` (env variable — secret ကို .env file ကနေ ဖတ်ခိုင်းပါ၊ file ထဲ တိုက်ရိုက် မရေးရ), `restart: unless-stopped`။ YAML format မို့ **indent (space) က အရေးကြီးတယ်** — tab မသုံးရ၊ space ၂ ခုစီ သုံးပါ။ Indent မှားတာက compose error အဖြစ်အများဆုံးပဲ။",
-        "**n8n ကို နားလည်ပြီး ပြန် run ခြင်း** — n8n compose ပုံစံက ဒီလိုမျိုး — image က `n8nio/n8n`, port က `127.0.0.1:5678:5678` (localhost ပဲ — အပြင်က ဝင်ချင်ရင် nginx reverse proxy ကနေတစ်ဆင့်), volume က `n8n_data:/home/node/.n8n` (workflow data က ဒီထဲမှာ — volume မပါရင် ပျောက်မယ်)။ ဒီပုံစံကို ဖတ်တတ်ရင် tool တိုင်းရဲ့ compose file ကို နားလည်နိုင်တယ်။ **RAM သတိ** — n8n က RAM 500MB+ စားနိုင်တယ်၊ $1 lab မှာ မနိုင်ရင် lab မှာ မတင်ဘဲ file ကို ဖတ်နားလည်ရုံပဲ လုပ်ပါ။",
-        "**Compose command တွေ** — `docker compose up -d` (အကုန် စ), `docker compose ps` (အခြေအနေ), `docker compose logs -f` (log အားလုံး), `docker compose down` (ရပ်ပြီး container ဖျက် — **volume ကျန်တယ်**), `docker compose down -v` (**volume ပါ ဖျက်တယ် — data အကုန် ပျောက်မယ်၊ အလွန်သတိထား**)။ Command တွေကို compose.yaml ရှိတဲ့ folder ထဲကနေ run ရမယ်။ Compose က Docker နဲ့အတူ ပါလာတတ်တယ် — `docker compose version` နဲ့ စစ်ပါ၊ မရှိရင် `sudo apt install docker-compose-plugin` ဒါမှမဟုတ် `docker-compose` package တင်ပါ။",
-        "**Service အချင်းချင်း ချိတ်ခြင်း** — compose ထဲက service တွေက နာမည်နဲ့ အချင်းချင်း ချိတ်လို့ရတယ် — app က database ကို `db:5432` လို့ ချိတ်တယ် (db က service နာမည်)။ Database port ကို host ဘက် ဖွင့်စရာ မလိုဘူး — compose network အတွင်းမှာပဲ ချိတ်တာ လုံခြုံတယ်။ ဒါက Week 14 \"DB ကို internet မဖွင့်ရ\" စည်းကမ်းကို Docker မှာ အသုံးချတာပဲ။"
-      ],
-      "realLife": "Real life case — admin က `docker compose down -v` ကို `down` နဲ့ မှားပြီး run မိတယ်။ Volume ပါ ပျောက်သွားပြီး database data အကုန် ဆုံးရှုံးတယ်။ `-v` တစ်လုံးက data နဲ့ မရှိခြင်းကြား ကွာခြားချက်ပဲ။ Compose command run တိုင်း ဘာပါသွားမလဲ စဉ်းစားပါ — backup ရှိရင် ပြန်ဆယ်နိုင်တယ် (Week 13)။",
-      "commands": [
-        {
-          "cmd": "docker compose version",
-          "explain": "Compose ရှိလား စစ်တယ်။ Expected output: `Docker Compose version v2.x.x`။ Common failure: `unknown command` ဆိုရင် compose plugin မရှိသေးတာ — `sudo apt install docker-compose-plugin -y` ဒါမှမဟုတ် distro package တင်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose",
-              "label": "compose tool"
-            },
-            {
-              "text": "version",
-              "label": "version ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose up -d",
-          "explain": "compose.yaml ထဲက service အကုန် background မှာ စတယ် (file ရှိတဲ့ folder ထဲက run ရမယ်)။ Expected output: network/volume/container ဆောက်တဲ့ စာကြောင်းတွေ။ Common failure: YAML indent မှားရင် parse error ပြမယ် — space သုံးထားလား၊ tab မပါဘူးလား စစ်ပါ။ Port ထပ်နေရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "docker compose up",
-              "label": "service အကုန် စပါ"
-            },
-            {
-              "text": "-d",
-              "label": "background မှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose ps",
-          "explain": "Compose service တွေရဲ့ အခြေအနေ ပြတယ်။ Expected output: service နာမည်၊ status (running/exited)၊ port တွေ။ Common failure: service က exited ဖြစ်နေရင် `docker compose logs` ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose ps",
-              "label": "service အခြေအနေ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose logs -f",
-          "explain": "Service အကုန်ရဲ့ log ကို live လိုက်ကြည့်တယ်။ Ctrl+C နဲ့ ထွက်။ Common failure: log အများကြီး ရောနေရင် `docker compose logs -f web` လို service နာမည် ထည့်ပြီး စစ်ထုတ်ပါ။",
-          "parts": [
-            {
-              "text": "docker compose logs",
-              "label": "log ပြပါ"
-            },
-            {
-              "text": "-f",
-              "label": "live လိုက်ကြည့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose down",
-          "explain": "Service အကုန် ရပ်ပြီး container/network ဖျက်တယ် — **volume က ကျန်တယ်** (data မပျောက်ဘူး)။ Expected output: container/network ဖျက်တဲ့ စာကြောင်းတွေ။ **⚠️ `down -v` က volume ပါ ဖျက်ပြီး data အကုန် ပျောက်မယ်** — သေချာမှ သုံးပါ။ Common failure: folder မှားကနေ run ရင် compose file မတွေ့ဘူး။",
-          "parts": [
-            {
-              "text": "docker compose down",
-              "label": "service အကုန် ရပ်/ဖျက် (volume ကျန်)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "docker compose down -v က ဘာလုပ်တာလဲ?",
-          "options": [
-            "down နဲ့ အတူတူပဲ",
-            "Container အပြင် volume ပါ ဖျက်တယ် — data အကုန် ပျောက်မယ်",
-            "Version ပြတယ်",
-            "Log ဖျက်တယ်"
-          ],
-          "answer": 1,
-          "explain": "-v တစ်လုံးက data ဆုံးရှုံးမှုနဲ့ မဆုံးရှုံးမှုကြား ကွာခြားချက်ပဲ။ သေချာမှ သုံးပါ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Compose ထဲမှာ app က database service (နာမည် db) ကို ဘယ်လို ချိတ်လဲ?",
-          "options": [
-            "Public IP နဲ့",
-            "Service နာမည်နဲ့ — db:5432 (compose network အတွင်း)",
-            "SSH tunnel နဲ့",
-            "ချိတ်လို့မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Service တွေက နာမည်နဲ့ အချင်းချင်း ချိတ်တယ်။ DB port ကို host ဘက် ဖွင့်စရာ မလိုဘူး။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: nginx and an App with Compose",
-      "theory": [
-        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ Compose file တစ်ခုနဲ့ service နှစ်ခု တင်မယ် — `web` (nginx static site, host port 8080) နဲ့ `app` (နောက်ထပ် nginx တစ်ခု, host port 8081, volume နဲ့ data သိမ်း)။ RAM သက်သာအောင် `nginx:alpine` image ကိုပဲ သုံးမယ်။ အရင် `free -h` နဲ့ `df -h` စစ်ပြီး RAM/disk လောက်လား ကြည့်ပါ — PostgreSQL ရပ်ထားတာ သေချာပါစေ (Week 14)။",
-        "အဆင့်တွေ — ၁) lab ထဲ ဝင် hostname စစ်၊ ၂) `mkdir ~/compose-lab && cd ~/compose-lab`၊ ၃) `nano compose.yaml` နဲ့ file ရေး (notes ထဲက ပုံစံအတိုင်း၊ indent က space ၂ ခု)၊ ၄) `docker compose up -d`၊ ၅) `docker compose ps` + `curl` နှစ်ခုလုံး စမ်း၊ ၆) app container ဖျက်ပြီး ပြန် up လုပ်ကာ volume data ကျန်လား စမ်း၊ ၇) `docker compose down` (volume ကျန်တာ အတည်ပြု)။",
-        "အဆင့် ၆ က ဒီအပတ်ရဲ့ အရေးအကြီးဆုံး သင်ခန်းစာပဲ — container ဖျက်လိုက်ပေမယ့် volume ထဲက data ကျန်နေတာ ကိုယ်တိုင် မြင်ရမယ်။ Volume မပါတဲ့ container ထဲက file ကတော့ ပျောက်သွားတာ နှိုင်းကြည့်ပါ။ ဒါက exam case 1 ရဲ့ လက်တွေ့အဖြေပဲ။",
-        "Lab ပြီးရင် compose.yaml ကို (secret မပါ) linux-notes repo ထဲ ထည့်ပြီး မှတ်တမ်းနဲ့အတူ commit + push လုပ်ပါ။ RAM ပြန်လွတ်ချင်ရင် `docker compose down` လုပ်ထားပါ — volume က ကျန်နေမယ်၊ နောက်အပတ် load balancing lab မှာ ပြန်သုံးမယ်။"
-      ],
-      "realLife": "Real life case — compose file တစ်ခု ရှိရင် server အသစ်မှာ app အကုန်လုံးကို မိနစ်ပိုင်းအတွင်း ပြန်တင်နိုင်တယ်။ File ကိုယ်တိုင်က မှတ်တမ်းလည်း ဖြစ်တယ် — ဘာ service တွေ၊ ဘာ port တွေ၊ ဘာ volume တွေ ဆိုတာ ဖတ်လိုက်တာနဲ့ သိတယ်။ ဒါက configuration as code ရဲ့ အားသာချက်ပဲ။",
-      "commands": [
-        {
-          "cmd": "mkdir -p ~/compose-lab && cd ~/compose-lab",
-          "explain": "အဆင့် ၂ — lab folder ဆောက်ပြီး ဝင်ပါ။ Expected output: prompt မှာ folder ပြောင်းသွားမယ်။ Common failure: မရှိသလောက်ပဲ။ Compose command တွေကို ဒီ folder ထဲကနေ run ရမယ်။",
-          "parts": [
-            {
-              "text": "mkdir -p ~/compose-lab",
-              "label": "lab folder ဆောက်"
-            },
-            {
-              "text": "cd ~/compose-lab",
-              "label": "အဲဒီ folder ထဲ ဝင်"
-            }
-          ]
-        },
-        {
-          "cmd": "nano compose.yaml",
-          "explain": "အဆင့် ၃ — compose file ရေးပါ (notes ထဲက ပုံစံကို ကူးရေးပါ၊ indent က space ၂ ခုစီ၊ tab လုံးဝ မသုံးရ)။ Ctrl+O save, Ctrl+X ထွက်။ Common failure: indent မှားရင် up လုပ်တဲ့အခါ YAML parse error ပြမယ် — စာကြောင်းတိုင်း စစ်ပါ။",
-          "parts": [
-            {
-              "text": "nano",
-              "label": "text editor"
-            },
-            {
-              "text": "compose.yaml",
-              "label": "compose file နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose up -d",
-          "explain": "အဆင့် ၄ — service နှစ်ခုလုံး စပါ။ Expected output: network/container ဆောက်ပြီး `Started` စာကြောင်းတွေ။ Common failure: port 8080/8081 ကို တခြားဟာ သုံးနေရင် error — Module 3 က web container ကို `docker rm -f web app` နဲ့ အရင် ရှင်းပါ။",
-          "parts": [
-            {
-              "text": "docker compose up -d",
-              "label": "service အကုန် background မှာ စ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl http://localhost:8080 && curl http://localhost:8081",
-          "explain": "အဆင့် ၅ — service နှစ်ခုလုံး တုံ့ပြန်လား စမ်းပါ။ Expected output: nginx HTML စာတွေ နှစ်ခါ။ Common failure: တစ်ခုပဲ ရရင် `docker compose ps` နဲ့ ဘယ် service ကျလဲ စစ်ပြီး logs ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "curl http://localhost:8080",
-              "label": "web service စမ်း"
-            },
-            {
-              "text": "&& curl http://localhost:8081",
-              "label": "app service စမ်း"
-            }
-          ]
-        },
-        {
-          "cmd": "docker compose down && docker volume ls",
-          "explain": "အဆင့် ၇ — service တွေ ရပ်ပြီး volume ကျန်လား စစ်ပါ။ Expected output: container ဖျက်တဲ့ စာကြောင်းတွေ၊ ပြီးရင် volume စာရင်းထဲမှာ lab volume ပါနေရမယ်။ Common failure: volume မမြင်ရရင် compose file မှာ volume သတ်မှတ်ထားလား စစ်ပါ။ `down -v` လုံးဝ မသုံးပါနဲ့ — data ပျောက်မယ်။",
-          "parts": [
-            {
-              "text": "docker compose down",
-              "label": "service ရပ်/ဖျက် (volume ကျန်)"
-            },
-            {
-              "text": "docker volume ls",
-              "label": "volume ကျန်လား စစ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab မှာ container ဖျက်ပြီး ပြန် up လုပ်တော့ volume data ကျန်နေတယ်။ သင်ခန်းစာက?",
-          "options": [
-            "Docker က magic",
-            "Container က ယာယီ၊ volume က အမြဲ — data ကို volume ထဲ ထားရမယ်",
-            "Data က မပျောက်တတ်ဘူး",
-            "Backup မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "Exam case 1 ရဲ့ အဖြေပဲ။ Volume မပါရင် data ပျောက်တယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Compose file ကို Git repo ထဲ ထည့်လို့ရလား?",
-          "options": [
-            "လုံးဝ မရ",
-            "ရတယ် — secret မပါရင် configuration as code အဖြစ် ထည့်သင့်တယ်၊ secret က .env ကနေ ဖတ်ခိုင်းပါ",
-            "Password ပါ ထည့်ရမယ်",
-            "Image ပါ ထည့်ရမယ်"
-          ],
-          "answer": 1,
-          "explain": "Compose file က မှတ်တမ်းလည်း ဖြစ်တယ်။ Secret ကိုတော့ .env ထဲမှာပဲ ထားပါ (Week 14)။"
-        }
-      ]
+     "cmd": "docker ps -a",
+     "explain": "Container အကုန် (run နေတာရော ရပ်နေတာရော) ပြတယ်။ Expected output: CONTAINER ID/IMAGE/STATUS/NAMES column တွေ။ `docker ps` သက်သက်ဆိုရင် run နေတာပဲ ပြတယ်။ Common failure: STATUS က `Exited` ဖြစ်နေရင် container ရပ်သွားတာ — `docker logs` နဲ့ အကြောင်းရင်း ကြည့်ပါ (Module 2)။",
+     "parts": [
+      {
+       "label": "container စာရင်း",
+       "text": "docker ps"
+      },
+      {
+       "label": "ရပ်နေတာတွေပါ ပြပါ",
+       "text": "-a"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-image-vs-container",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Run နေတဲ့ container စာရင်း ပြတဲ့ command",
-      "expected": "docker ps",
-      "hint": "docker + ps"
+     "answer": 0,
+     "explain": "Image တစ်ခုကနေ container အများကြီး သီးခြား run လို့ရတယ်။ တစ်ခုရပ်တာက ကျန်တာတွေကို မထိဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Container တစ်ခုချင်းစီက image ကနေ သီးခြား run နေတာမို့ တစ်ခုရပ်တာက နောက်တစ်ခုကို မထိဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Image က template သက်သက်မို့ container ရပ်တာနဲ့ မပျက်ဘူး။ image ကိုယ်တိုင် ဖျက်ပစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Container နှစ်ခုက file system သီးခြားစီမို့ data အလိုလို မကူးဘူး။ shared volume ချိတ်ထားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Port mapping က container စတင်ချိန်မှာ သတ်မှတ်ထားတာမို့ အလိုလို မပြောင်းဘူး။ load balancer က port ပြန်ခွဲပေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "web2 ဆက် run နေပြီး image လည်း မပျက်ဘူး",
+      "web2 လည်း ရပ်သွားပြီး image ပါ ပျက်သွားမယ်",
+      "web1 ရဲ့ data က web2 ဆီ အလိုလို ကူးသွားမယ်",
+      "web2 က web1 ရဲ့ port 8080 ကို အလိုလို ယူလိုက်မယ်"
+     ],
+     "question": "Lab VPS မှာ nginx:alpine image တစ်ခုကနေ web1 (8080) နဲ့ web2 (8081) container နှစ်ခု run ထားတယ်။ web1 ကို stop လုပ်လိုက်ရင် ဘာဖြစ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "web container ရဲ့ log ကြည့်တဲ့ command",
-      "expected": "docker logs web",
-      "hint": "docker logs + နာမည်"
+     "answer": 1,
+     "explain": "Disk ရှင်းရင် မသုံးတဲ့ image က စပြီး၊ data ပါတဲ့ volume နဲ့ rollback လမ်းကြောင်းကို အမြဲ ချန်ထားရတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Volume ပါ ပျက်ပြီး rollback tag လည်း ကျန်မှာ မဟုတ်ဘူး။ lab server ကို အစအဆုံး ပြန်ဆောက်မယ့် case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Run နေတဲ့ container နဲ့ volume ကို မထိဘဲ disk နေရာ ပြန်ရတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Service ရပ်သွားပြီး rollback လုပ်စရာလည်း မကျန်တော့ဘူး။ service ကို အပြီးပိတ်တော့မယ့် case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Data ပျောက်သွားမှာမို့ disk ရှင်းဖို့ အန္တရာယ် အကြီးဆုံးနည်းပဲ။ data က တခြားနေရာမှာ backup ရှိပြီးသား case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "docker system prune -a --volumes နဲ့ အကုန် တစ်ခါတည်း ရှင်းမယ်",
+      "rollback tag တစ်ခုချန်ပြီး image အဟောင်းတွေ ဖျက်မယ်",
+      "Run နေတဲ့ container ကို ဖျက်ပြီး image တွေ အကုန် ရှင်းမယ်",
+      "Volume တွေကို ဖျက်ပြီး container ကို restart လုပ်မယ်"
+     ],
+     "question": "Singapore production VPS disk 92% ပြည့်နေတယ်။ docker images မှာ nginx tag အဟောင်း ၆ ခု၊ run နေတဲ့ container က အသစ်ဆုံးကို သုံးနေပြီး မနက်ဖြန် rollback လိုနိုင်လို့ tag တစ်ခုတော့ ထားချင်တယ်။ Volume data လည်း မပျောက်ရဘူး။ အသင့်တော်ဆုံး ရှင်းနည်းက?"
     },
     {
-      "id": "tp3",
-      "prompt": "web container ကို ရပ်တဲ့ command",
-      "expected": "docker stop web",
-      "hint": "docker stop + နာမည်"
-    },
-    {
-      "id": "tp4",
-      "prompt": "nginx:alpine ကို host port 8080 နဲ့ background run တဲ့ command",
-      "expected": "docker run -d -p 8080:80 nginx:alpine",
-      "hint": "docker run -d -p host:container image"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Volume စာရင်း ပြတဲ့ command",
-      "expected": "docker volume ls",
-      "hint": "docker volume + ls"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Compose service အကုန် background မှာ စတဲ့ command",
-      "expected": "docker compose up -d",
-      "hint": "docker compose up + -d"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Compose service အကုန် ရပ်တဲ့ command (volume ကျန်ရမယ်)",
-      "expected": "docker compose down",
-      "hint": "down ပဲ၊ -v မပါ"
+     "answer": 2,
+     "explain": "Docker ရဲ့ အဓိက အကျိုးက 'ကိုယ့်စက်မှာ ရတယ် server မှာ မရဘူး' ပြဿနာကို ပတ်ဝန်းကျင် တူအောင် ထုပ်ပိုးပြီး ဖြေရှင်းတာပဲ။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Docker က hardware မတိုးပေးဘူး၊ ထုပ်ပိုးပေးတာပဲ လုပ်တယ်။ server ကို upgrade လုပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Latency က network အကွာအဝေးကြောင့်မို့ container နဲ့ မဆိုင်ဘူး။ CDN ထားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Image ထဲမှာ app နဲ့ လိုအပ်တဲ့ library တွေ ပါသွားလို့ ပတ်ဝန်းကျင် တူညီသွားတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Data က volume/database သီးခြားမို့ image ထဲ အလိုလို မပါဘူး။ database migration လုပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Server ရဲ့ RAM နဲ့ CPU က အလိုလို တိုးလာမယ်",
+      "Network latency က လုံးဝ ပျောက်သွားမယ်",
+      "Runtime/library version တွေ အတူတူ run မယ်",
+      "Database data က server အသစ်ဆီ အလိုလို ရွှေ့သွားမယ်"
+     ],
+     "question": "School app က ကိုယ့်စက်မှာ Python 3.12 နဲ့ ရပေမယ့် server မှာ Python 3.9 မို့ library error တက်တယ်။ Docker image နဲ့ ထုပ်ပြီး ပို့ရင် ဘာကို သေချာစေသလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — developer က app ကို ကိုယ့်စက်မှာ စမ်းပြီး server ပေါ် တင်တော့ library version မတူလို့ မရဘူး။ Docker နဲ့ ထုပ်ပိုးထားရင် ကိုယ့်စက်မှာရော server မှာရော အတူတူ run တယ်။ n8n၊ Uptime Kuma လို tool အများစုက Docker နဲ့ တင်ဖို့ ညွှန်းထားတာ ဒါကြောင့်ပဲ — dependency ပြဿနာ မရှိတော့ဘူး။",
+   "theory": [
+    "**Docker ဆိုတာ ဘာလဲ** — app နဲ့ သူလိုအပ်တဲ့ library/config အကုန်လုံးကို **container** ဆိုတဲ့ သီးသန့်အထုပ်ထဲ ထည့်ပြီး ဘယ် server မှာမဆို အတူတူ run လို့ရအောင် လုပ်ပေးတဲ့ စနစ်။ \"ကိုယ့်စက်မှာတော့ ရတယ်၊ server မှာ မရဘူး\" ဆိုတဲ့ ပြဿနာကို ဖြေရှင်းတာပဲ — app နဲ့အတူ သူ့ပတ်ဝန်းကျင်ကိုပါ ထုပ်ပိုးသွားလို့။ Virtual machine နဲ့ မတူဘူး — VM က OS တစ်ခုလုံး အသစ်တင်တာ (လေးတယ်)၊ container က host ရဲ့ kernel ကိုပဲ မျှသုံးပြီး process ကို သီးသန့် ခွဲထားတာ (ပေါ့တယ်၊ စက္ကန့်ပိုင်းနဲ့ စတယ်)။ Week 5 process အသိနဲ့ ဆက်စပ်တယ် — container ဆိုတာ အထူးခွဲထားတဲ့ process တစ်ခုပဲ။",
+    "**Image vs container** — **image** က ပုံစံခွက် (template)၊ **container** က အဲဒီပုံစံခွက်ကနေ run နေတဲ့ အကောင်။ Program vs process နဲ့ အတူတူပဲ (Week 5) — image တစ်ခုကနေ container အများကြီး run လို့ရတယ်။ Image ကို Docker Hub ကနေ download လုပ်တယ် (`docker pull`)၊ ဒါမှမဟုတ် ကိုယ်တိုင် ဆောက်တယ် (Dockerfile — နောက်ပိုင်း)။ Image နာမည်မှာ tag ပါတယ် — `nginx:alpine` ဆိုရင် nginx image ရဲ့ alpine version (သေးငယ်တဲ့ version)။ Tag မပါရင် `latest` လို့ ယူဆတယ် — production မှာ version အတိအကျ သတ်မှတ်တာ ပိုကောင်းတယ် (latest က ပြောင်းသွားနိုင်လို့)။",
+    "**Docker တင်နည်း (lab server မှာ)** — အလွယ်ဆုံးက `sudo apt update && sudo apt install docker.io -y` (Ubuntu/Debian package)။ ပြီးရင် `sudo systemctl enable --now docker` နဲ့ service ဖွင့်ပါ။ `docker` command ကို sudo မပါဘဲ သုံးချင်ရင် ကိုယ့် user ကို docker group ထဲ ထည့်ရတယ် — `sudo usermod -aG docker $USER` ပြီးရင် logout/login ပြန်လုပ်ရမယ်။ **⚠️ သတိ — docker group ထဲက user က root နဲ့ အတူတူလောက် အခွင့်ရှိတယ်** (container ကနေ host ကို ဝင်လို့ရလို့) — ယုံကြည်ရတဲ့သူပဲ ထည့်ပါ။ Lab မှာ root အဖြစ် ဝင်ထားရင် sudo မလိုဘဲ တန်းသုံးလို့ရတယ်။",
+    "**RAM/disk သတိပေးချက်** — Docker ကိုယ်တိုင်က RAM သိပ်မစားပေမယ့် container တွေက စားတယ်။ $1 lab VPS (RAM နည်းတယ်) မှာ container တစ်ခု နှစ်ခုလောက် အဆင်ပြေတယ် — n8n လို app ကြီးရင် RAM မလောက်နိုင်ဘူး။ Image တွေကလည်း disk စားတယ် — `docker system df` နဲ့ စစ်ပြီး မလိုတဲ့ image တွေ ရှင်းပါ (`docker image prune`)။ Lab မလုပ်ခင် `free -h` နဲ့ `df -h` အရင် စစ်တာ အလေ့အကျင့် လုပ်ပါ။",
+    "**ပထမဆုံး run** — `docker run hello-world` က Docker အလုပ်လုပ်လား စမ်းတဲ့ image အသေးလေး။ `docker images` က download လုပ်ထားတဲ့ image စာရင်း၊ `docker ps` က run နေတဲ့ container စာရင်း၊ `docker ps -a` က ရပ်နေတာတွေပါ ပြတယ်။ Container က သူ့အလုပ် ပြီးရင် ရပ်သွားတယ် — hello-world က စာထုတ်ပြီး တန်းရပ်တယ်၊ ဒါက ပုံမှန်ပဲ။"
+   ],
+   "title": "Module 1 — Image vs Container: Your First Docker Run"
+  },
+  {
+   "commands": [
     {
-      "id": "image-vs-container",
-      "label": "Image vs container ရှင်းပြတတ်၊ Docker တင်ပြီးပြီ (lab မှာ)"
+     "cmd": "docker run -d --name web nginx:alpine",
+     "explain": "nginx container ကို background မှာ web နာမည်နဲ့ run တယ်။ Expected output: container ID အရှည်ကြီး တစ်ကြောင်း။ Image မရှိသေးရင် အရင် download လုပ်မယ်။ Common failure: `name is already in use` ဆိုရင် အဲဒီနာမည်နဲ့ container ရှိပြီးသား — `docker rm web` နဲ့ အဟောင်း ဖျက်ပါ ဒါမှမဟုတ် နာမည် ပြောင်းပါ။",
+     "parts": [
+      {
+       "label": "container run ပါ",
+       "text": "docker run"
+      },
+      {
+       "label": "background မှာ run (detached)",
+       "text": "-d"
+      },
+      {
+       "label": "နာမည် web ပေးပါ",
+       "text": "--name web"
+      },
+      {
+       "label": "image:tag",
+       "text": "nginx:alpine"
+      }
+     ]
     },
     {
-      "id": "run-logs-exec",
-      "label": "docker run/logs/exec/stop သုံးတတ်ပြီ"
+     "cmd": "docker logs web",
+     "explain": "web container ရဲ့ log ကြည့်တယ်။ Expected output: nginx စတဲ့ စာကြောင်းတွေ။ `-f` ထည့်ရင် live လိုက်ကြည့်တယ်။ Common failure: container နာမည် မှားရင် `No such container` ပြမယ် — `docker ps -a` နဲ့ နာမည် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "container log ပြပါ",
+       "text": "docker logs"
+      },
+      {
+       "label": "container နာမည်",
+       "text": "web"
+      }
+     ]
     },
     {
-      "id": "restart-policy",
-      "label": "--restart unless-stopped ရဲ့ အကျိုး သိပြီ"
+     "cmd": "docker exec -it web sh",
+     "explain": "Run နေတဲ့ web container ထဲ shell ဝင်တယ်။ Expected output: prompt က container အထဲက prompt ဖြစ်သွားမယ် (`/ #` လိုမျိုး)။ `exit` နဲ့ ထွက်ပါ။ Common failure: container ရပ်နေရင် exec လုပ်လို့မရဘူး — အရင် start လုပ်ပါ။ bash မရှိရင် sh သုံးပါ။",
+     "parts": [
+      {
+       "label": "run နေတဲ့ container ထဲ command run ပါ",
+       "text": "docker exec"
+      },
+      {
+       "label": "interactive terminal",
+       "text": "-it"
+      },
+      {
+       "label": "web container ထဲမှာ sh shell",
+       "text": "web sh"
+      }
+     ]
     },
     {
-      "id": "ports-understood",
-      "label": "Port mapping host:container နဲ့ localhost ပဲ ချိတ်တဲ့ စည်းကမ်း သိပြီ"
+     "cmd": "docker stop web",
+     "explain": "web container ကို ယဉ်ကျေးစွာ ရပ်တယ် (SIGTERM)။ Expected output: `web` လို့ ပြန်ပြမယ်။ Common failure: ကြာနေရင် app က SIGTERM ကို မတုံ့ပြန်တာ — ၁၀ စက္ကန့်ကြာရင် Docker က အတင်း သတ်ပစ်တယ်။",
+     "parts": [
+      {
+       "label": "container ရပ်ပါ",
+       "text": "docker stop"
+      },
+      {
+       "label": "container နာမည်",
+       "text": "web"
+      }
+     ]
     },
     {
-      "id": "volumes-understood",
-      "label": "Named volume vs bind mount ခွဲတတ်၊ data ကို volume ထဲ ထားတတ်ပြီ"
-    },
-    {
-      "id": "compose-written",
-      "label": "Compose file ရေးပြီး up/ps/logs/down လုပ်တတ်ပြီ"
-    },
-    {
-      "id": "down-v-danger",
-      "label": "down နဲ့ down -v ကွာခြားချက် သိပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Compose file (secret မပါ) နဲ့ မှတ်တမ်းကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "docker stats",
+     "explain": "Container တွေရဲ့ CPU/RAM/network သုံးတာ live ပြတယ်။ Expected output: top လို ဇယား၊ Ctrl+C နဲ့ ထွက်။ Common failure: container မရှိရင် ဇယားအလွတ် ပြမယ်။ RAM နည်းတဲ့ lab မှာ ဘယ် container စားနေလဲ စစ်ဖို့ အသုံးဝင်တယ်။",
+     "parts": [
+      {
+       "label": "container resource live ပြပါ",
+       "text": "docker stats"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-running-containers",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: container restart လုပ်လိုက်တာ data ပျောက်သွားတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ကာကွယ်မလဲ။",
-      "guide": "Container အတွင်း data က ဘာကြောင့် ယာယီလဲ စဉ်းစားပါ။ Volume အမျိုးအစား နှစ်ခုနဲ့ ဘယ်ဟာ ဘယ်အခါ သုံးမလဲ၊ backup ထဲမှာ volume data ဘယ်လို ထည့်မလဲ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Container ချက်ချင်း ရပ်သွားရင် ခန့်မှန်းမနေဘဲ docker logs ကို အရင် ကြည့်တာက အမြန်ဆုံး လမ်းပဲ။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Container ရပ်နေပြီမို့ exec ဝင်လို့ မရဘူး။ container run နေတုန်း စစ်ဆေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Error က config ကြောင့် ဖြစ်နိုင်ပြီး image ပြန်ဆွဲတာက အကြောင်းရင်း မသိဘဲ လုပ်တာ ဖြစ်တယ်။ image ပျက်စီးနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Port ပြဿနာဆိုရင် error message က မတူဘဲ၊ အရင် log ကြည့်သင့်တယ်။ port conflict ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Exit code 1 က app error ဖြစ်တာမို့ log မှာ အကြောင်းရင်း ပါလိမ့်မယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "docker exec -it web sh နဲ့ အထဲဝင် ပြင်မယ်",
+      "Image ကို ဖျက်ပြီး အသစ် ပြန် pull လုပ်မယ်",
+      "Port mapping ကို ပြောင်းပြီး container အသစ် run မယ်",
+      "docker logs web နဲ့ အကြောင်းရင်း ကြည့်မယ်"
+     ],
+     "question": "docker run -d --name web nginx:alpine run ပြီးတာနဲ့ docker ps မှာ မတွေ့ဘူး၊ docker ps -a မှာတော့ Exited (1) ပြနေတယ်။ ပထမဆုံး ဘာလုပ်ရမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: docker compose up လုပ်တော့ service တစ်ခု exited ဖြစ်နေတယ်၊ website မတက်ဘူး။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
-      "guide": "docker compose ps နဲ့ logs ကို အရင် ကြည့်ပုံ စဉ်းစားပါ။ Port ထပ်တာ၊ YAML indent မှားတာ၊ env variable မရှိတာ စတဲ့ အကြောင်းရင်းတွေကို ခွဲခြားပုံ စဉ်းစားပါ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: admin က docker compose down -v run မိလို့ database volume ပျောက်သွားတယ်။ ပြန်ဆယ်နည်း နဲ့ နောက်မဖြစ်အောင် ကာကွယ်နည်း ပြောပါ။",
-      "guide": "Volume backup ရှိလား အရင် စစ်ပုံ စဉ်းစားပါ။ down နဲ့ down -v ကွာခြားချက်၊ အန္တရာယ်ရှိတဲ့ command တွေအတွက် အလေ့အကျင့် (မလုပ်ခင် စဉ်းစား၊ backup စစ်) စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Container အထဲမှာ ပြင်တာက စမ်းသပ်ဖို့ပဲ ကောင်းတယ်။ အမြဲတမ်း အပြောင်းအလဲက image ဒါမှမဟုတ် compose file ထဲမှာ ရှိရမယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Restart policy က ပြန်စပေးတာပဲ၊ file ပြောင်းလဲမှုကို မသိမ်းဘူး။ server reboot နောက် အလိုလို ပြန်စစေချင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "နာမည်တူတာက file system ကို မထိန်းပေးဘူး။ script က နာမည်နဲ့ ခေါ်သုံးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Container အထဲက ပြောင်းလဲမှုက ယာယီပဲမို့ မူရင်းနေရာမှာ ပြင်မှ ကျန်မယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "လူက မေ့တတ်ပြီး recreate တိုင်း ပြဿနာ ပြန်ပေါ်မယ်။ တစ်ခါတည်း စမ်းသပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Restart policy ကို always ထားပြီး exec ထဲက ပြင်တာကို သိမ်းမယ်",
+      "Container နာမည်ကို အရင်အတိုင်း တူအောင် ထားမယ်",
+      "Config ကို compose file မှာ ပြင်ပြီး ပြန်ဆောက်မယ်",
+      "Exec ဝင်တိုင်း config ကို လက်နဲ့ ပြန်ပြင်နေမယ်"
+     ],
+     "question": "web container ထဲ docker exec ဝင်ပြီး config ပြင်လိုက်တာ အလုပ်ဖြစ်တယ်။ ဒါပေမယ့် container ကို recreate လုပ်လိုက်တော့ ပြင်ထားတာ ပျောက်သွားတယ်။ အမြဲတမ်း ဖြစ်အောင် ဘယ်လို လုပ်ရမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — container က စပြီး ချက်ချင်း ရပ်သွားတယ်၊ `docker ps` မှာ မမြင်ရဘူး။ `docker ps -a` မှာ Exited ပြပြီး `docker logs` ကြည့်တော့ config file မတွေ့တဲ့ error။ Logs မကြည့်ဘဲ ခန့်မှန်းနေရင် အချိန်ကုန်တယ်။ Container ပြဿနာတိုင်းရဲ့ ပထမအဆင့်က logs ပဲ။",
+   "theory": [
+    "**Container ကို နောက်ကွယ်မှာ run ခြင်း** — `docker run -d --name web nginx:alpine` — `-d` က detached (background မှာ run၊ terminal ပြန်ရ)၊ `--name web` က နာမည်ပေးတာ (နာမည်မပေးရင် random နာမည် ရမယ်၊ နာမည်ပေးတာ စီမံရလွယ်တယ်)။ Run ပြီးရင် container ID အရှည်ကြီး ပြန်ပြတယ်။ `docker ps` နဲ့ run နေလား စစ်ပါ။",
+    "**Logs ကြည့်ခြင်း** — container ထဲက app က ထုတ်တဲ့ စာတွေကို `docker logs web` နဲ့ ကြည့်တယ်။ `-f` ထည့်ရင် live လိုက်ကြည့်တယ် (Ctrl+C နဲ့ ထွက်)၊ `--tail 50` က နောက်ဆုံး ၅၀ ကြောင်း။ Container ရပ်သွားရင် ပထမဆုံး လုပ်ရမှာက logs ကြည့်တာ — error အကြောင်းရင်းက အဲဒီမှာ ရှိတယ်။ Week 6 log အသိနဲ့ ဆက်စပ်တယ် — container မှာတော့ log က docker က စုပေးထားတာ။",
+    "**Container ထဲ ဝင်ခြင်း** — `docker exec -it web sh` က run နေတဲ့ container ထဲ shell ဝင်တာ (`-it` က interactive terminal၊ `sh` က shell — alpine image မှာ bash မပါတတ်လို့ sh သုံးတယ်)။ အထဲမှာ file တွေ ကြည့်လို့ရတယ်၊ ဒါပေမယ့် **အထဲမှာ ပြင်တာတွေက container ဖျက်ရင် ပျောက်သွားမယ်** — data သိမ်းဖို့ volume သုံးရတယ် (Module 3)။ `exit` နဲ့ ထွက်ပါ။",
+    "**ရပ်ခြင်းနဲ့ ဖျက်ခြင်း** — `docker stop web` က ယဉ်ကျေးစွာ ရပ်တာ (SIGTERM — Week 5)၊ `docker start web` က ပြန်စတာ၊ `docker rm web` က container ကို ဖျက်တာ (ရပ်ပြီးမှ ဖျက်လို့ရတယ်၊ `docker rm -f web` က အတင်း ဖျက်တာ)။ `docker restart web` က restart။ **Restart policy** — `--restart unless-stopped` ထည့်ထားရင် server reboot လုပ်ရင်တောင် container က အလိုအလျောက် ပြန်တက်တယ် — production app တွေအတွက် အရေးကြီးတယ် (systemd service လိုပဲ)။",
+    "**Resource ကန့်သတ်ခြင်း** — container တစ်ခုက RAM အကုန် စားပစ်နိုင်တယ်။ `--memory=256m` လို ကန့်သတ်ထားရင် lab VPS လို RAM နည်းတဲ့ server မှာ တခြား container/service တွေကို ကာကွယ်တယ်။ `docker stats` က container တွေရဲ့ CPU/RAM သုံးတာ live ပြတယ် (top လိုပဲ)။"
+   ],
+   "title": "Module 2 — Running Containers: run, logs, exec, stop"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-15-study.pdf",
-      "title": "Week 15 Study PDF — Docker Basics (complete theory)"
+     "cmd": "docker run -d --name web -p 8080:80 nginx:alpine",
+     "explain": "nginx container ကို host port 8080 နဲ့ ချိတ်ပြီး run တယ်။ Expected output: container ID။ ပြီးရင် `curl http://localhost:8080` နဲ့ nginx စာမျက်နှာ ရရမယ်။ Common failure: `port is already allocated` ဆိုရင် 8080 ကို တခြားဟာ သုံးနေတာ — port ပြောင်းပါ (ဥပမာ 8081:80)။ အရင် web container ရှိရင် `docker rm -f web` နဲ့ ဖျက်ပြီးမှ run ပါ။",
+     "parts": [
+      {
+       "label": "background မှာ web နာမည်နဲ့ run",
+       "text": "docker run -d --name web"
+      },
+      {
+       "label": "host 8080 → container 80",
+       "text": "-p 8080:80"
+      },
+      {
+       "label": "image",
+       "text": "nginx:alpine"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 15 Notes (also readable in the Notes tab)"
+     "cmd": "curl http://localhost:8080",
+     "explain": "Container ထဲက nginx တုံ့ပြန်လား စစ်တယ်။ Expected output: `Welcome to nginx!` ပါတဲ့ HTML စာတွေ။ Common failure: `Connection refused` ဆိုရင် container မစသေးတာ ဒါမှမဟုတ် port mapping မှားတာ — `docker ps` မှာ PORTS column စစ်ပါ။",
+     "parts": [
+      {
+       "label": "HTTP တောင်းပါ",
+       "text": "curl"
+      },
+      {
+       "label": "host port 8080 ကနေတစ်ဆင့် container ဆီ",
+       "text": "http://localhost:8080"
+      }
+     ]
+    },
+    {
+     "cmd": "docker volume create mydata",
+     "explain": "mydata ဆိုတဲ့ named volume ဆောက်တယ်။ Expected output: `mydata`။ `docker volume ls` နဲ့ စာရင်း ကြည့်လို့ရတယ်။ Common failure: မရှိသလောက်ပဲ။ Volume က container ဖျက်လည်း ကျန်တယ် — `docker volume rm` နဲ့ သီးသန့် ဖျက်မှ ပျောက်တယ်။",
+     "parts": [
+      {
+       "label": "named volume ဆောက်ပါ",
+       "text": "docker volume create"
+      },
+      {
+       "label": "volume နာမည်",
+       "text": "mydata"
+      }
+     ]
+    },
+    {
+     "cmd": "docker run -d --name app -v mydata:/data nginx:alpine",
+     "explain": "mydata volume ကို container ရဲ့ /data folder မှာ ချိတ်ပြီး run တယ် — /data ထဲ ရေးသမျှ volume ထဲမှာ ကျန်မယ်။ Expected output: container ID။ Common failure: container အတွင်း path က app က တကယ် သုံးတဲ့နေရာ ဖြစ်ရမယ် — app documentation မှာ data path ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "app container run",
+       "text": "docker run -d --name app"
+      },
+      {
+       "label": "volume mydata → container /data",
+       "text": "-v mydata:/data"
+      },
+      {
+       "label": "image",
+       "text": "nginx:alpine"
+      }
+     ]
+    },
+    {
+     "cmd": "docker volume ls",
+     "explain": "Volume စာရင်း ပြတယ်။ Expected output: DRIVER/VOLUME NAME column တွေနဲ့ mydata ပါတဲ့ စာရင်း။ Common failure: မရှိသလောက်ပဲ။ Backup လုပ်ရင် ဒီ volume တွေထဲက data ကိုပါ ထည့်ရမယ်။",
+     "parts": [
+      {
+       "label": "volume စာရင်း ပြပါ",
+       "text": "docker volume ls"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-ports-volumes",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Localhost ရပြီး အပြင်က မရရင် container မဟုတ်ဘဲ firewall အဆင့်ကို စစ်ရတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Localhost ရနေတာက container နဲ့ port mapping အလုပ်လုပ်နေကြောင်း ပြတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Container ထဲက nginx က 80 မှာ နားထောင်တာမို့ အစဉ် ပြောင်းရင် ပျက်မယ်။ app က 8080 မှာ နားထောင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Host port နဲ့ container port မတူတာ ပုံမှန်ပဲမို့ ပြဿနာ မဟုတ်ဘူး။ app config မှာ port သတ်မှတ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Volume က data သိမ်းဖို့မို့ network ရောက်မရောက်နဲ့ မဆိုင်ဘူး။ data ပျောက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Provider firewall မှာ 8080 ဖွင့်ထားလား စစ်မယ်",
+      "Port mapping ကို -p 80:8080 လို့ ပြောင်းပစ်မယ်",
+      "Container ထဲက nginx port ကို 8080 ပြောင်းမယ်",
+      "Volume တစ်ခု ထပ်ချိတ်ပြီး container ပြန် run မယ်"
+     ],
+     "question": "-p 8080:80 နဲ့ run ထားတဲ့ container ကို server ပေါ်မှာ curl localhost:8080 ရတယ်။ ဒါပေမယ့် ဖုန်းကနေ public IP:8080 နဲ့ ဝင်လို့ မရဘူး။ အဖြစ်နိုင်ဆုံး စစ်ရမှာက?"
+    },
+    {
+     "answer": 3,
+     "explain": "Data ရှိတဲ့ container တိုင်းမှာ volume ပါရမယ်။ Container က အစားထိုးလို့ရတဲ့ အရာဖြစ်ပြီး data က သီးခြား ကျန်ရမယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Update လုပ်ရင် recreate လုပ်ရမှာမို့ data ကာကွယ်မှု မဖြစ်ဘူး။ server reboot တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Version ထိန်းတာက ကောင်းပေမယ့် data သိမ်းတဲ့ ပြဿနာကို မဖြေရှင်းဘူး။ update ကြောင့် app ပျက်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "နာမည်တူပေမယ့် file system အသစ်မို့ data ပြန်မလာဘူး။ monitoring script က နာမည်နဲ့ ရှာတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Volume က container အပြင်မှာ ရှိလို့ recreate လုပ်လည်း data ကျန်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Restart policy always ထားပြီး container မဖျက်အောင် နေမယ်",
+      "Image tag ကို latest အစား version အတိအကျ သုံးမယ်",
+      "Container နာမည်ကို အရင်အတိုင်း တူအောင် ပြန်ပေးမယ်",
+      "Data folder ကို named volume နဲ့ mount လုပ်ပြီး run မယ်"
+     ],
+     "question": "n8n ကို volume မပါဘဲ run ထားပြီး workflow ၄၀ ကျော် ဆောက်ထားတယ်။ Container update လုပ်ပြီး recreate လုပ်လိုက်တော့ workflow အကုန် ပျောက်သွားတယ်။ နောက်တစ်ခါ မဖြစ်အောင် ဘယ်လို setup လုပ်ရမလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Host file ကို တိုက်ရိုက် သုံးချင်ရင် bind mount၊ data ကို Docker စီမံစေချင်ရင် named volume သုံးတယ်။",
+     "id": "m3q3",
+     "optionExplains": [
+      "လက်နဲ့ copy လုပ်ရတာ မေ့လွယ်ပြီး version လွဲတတ်တယ်။ database data သိမ်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Host မှာ ပြင်တာ container မှာ တန်းပေါ်ပြီး container က ပြန်ပြင်လို့ မရဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Recreate လုပ်ရင် ပျောက်ပြီး ပြင်တိုင်း ထပ်လုပ်ရမယ်။ တစ်ခါတည်း file ပို့တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Recreate လုပ်ရင် ပျောက်သွားမှာမို့ အမြဲတမ်း မဖြစ်ဘူး။ အရေးပေါ် စမ်းသပ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Named volume ထဲ copy ကူးပြီး ပြင်တိုင်း ပြန် copy လုပ်မယ်",
+      "Host folder ကို bind mount လုပ်ပြီး :ro (read-only) တပ်မယ်",
+      "docker cp နဲ့ file ကို container ထဲ တစ်ခုချင်း ကူးထည့်မယ်",
+      "docker exec ဝင်ပြီး container အထဲမှာ တိုက်ရိုက် ပြင်မယ်"
+     ],
+     "question": "School website ရဲ့ static file တွေကို host folder ထဲမှာ တိုက်ရိုက် ပြင်ချင်တယ်၊ container က ဖတ်ရုံပဲ ဖတ်ရမယ်၊ ပြင်လို့ မရစေချင်ဘူး။ ဘယ်နည်း အသင့်တော်ဆုံးလဲ?"
+    }
+   ],
+   "realLife": "Real life case — n8n ကို Docker နဲ့ တင်ပြီး workflow တွေ အများကြီး ဆောက်ထားတယ်၊ volume မပါဘူး။ Container update လုပ်လိုက်တော့ workflow အကုန် ပျောက်သွားတယ်။ Volume ပါခဲ့ရင် container အသစ်မှာလည်း workflow တွေ ကျန်နေမှာ။ Container က ယာယီ၊ volume က အမြဲ — ဒါကို မှတ်ထားပါ။",
+   "theory": [
+    "**Port mapping** — container ထဲက app က သူ့ port နဲ့ နားထောင်တယ် (nginx ဆိုရင် 80)၊ ဒါပေမယ့် container က သီးသန့် network ထဲမှာ ရှိလို့ အပြင်ကနေ တိုက်ရိုက် မရောက်ဘူး။ `-p 8080:80` ဆိုရင် host (server) ရဲ့ port 8080 ကို container ရဲ့ port 80 ဆီ ချိတ်ပေးတယ် — `curl http://localhost:8080` နဲ့ ရောက်တယ်။ အစဉ်က **host:container** — ပြောင်းပြန် မှတ်မိတာ အဖြစ်များတယ်။ Host port က လွတ်နေရမယ် — တခြား service သုံးနေရင် `port is already allocated` error ပြမယ်။",
+    "**⚠️ Port mapping က firewall ကို ကျော်တယ်** — `-p 8080:80` လုပ်လိုက်ရင် အဲဒီ port က internet ဘက် ဖွင့်သွားနိုင်တယ် (Docker က iptables rule ထည့်လိုက်လို့၊ ufw ပိတ်ထားလည်း ကျော်သွားတတ်တယ်)။ Localhost ပဲ ဖွင့်ချင်ရင် `-p 127.0.0.1:8080:80` လို့ ရေးပါ — Week 13 Netdata / Week 14 database စည်းကမ်းနဲ့ အတူတူပဲ။ Database container ဆိုရင် port ကို public လုံးဝ မဖွင့်ရ။",
+    "**Volume — data မပျောက်အောင်** — container ထဲက file တွေက container ဖျက်လိုက်ရင် ပျောက်သွားတယ် (container ရဲ့ writable layer က ယာယီပဲ)။ **Volume** က container အပြင်မှာ data သိမ်းတဲ့နေရာ — container ဖျက်ပြီး အသစ် run ရင်တောင် data ကျန်တယ်။ နှစ်မျိုး — ၁) **named volume**: `docker volume create mydata` ပြီးရင် `-v mydata:/data` (Docker က စီမံပေးတယ်)၊ ၂) **bind mount**: `-v /home/user/site:/usr/share/nginx/html` (host folder ကို တိုက်ရိုက် ချိတ်တာ — config/static file အတွက် ကောင်းတယ်)။",
+    "**ဘယ်ဟာ သုံးရမလဲ** — database data၊ app data ဆိုရင် named volume (Docker က နေရာ စီမံပေးတယ်၊ backup လုပ်ရင် volume ကို backup လုပ်ရမယ်)။ ကိုယ်ပြင်နေတဲ့ config/website file ဆိုရင် bind mount (host မှာ ပြင်ရင် container ထဲမှာ တန်းပေါ်တယ်)။ Bind mount မှာ host path က အပြည့်အစုံ (absolute) ဖြစ်ရမယ်၊ folder မရှိရင် Docker က ဆောက်ပေးတယ် (root ပိုင်ရှင်နဲ့ ဖြစ်သွားတတ်လို့ permission သတိထားပါ)။",
+    "**Data ပျောက်တဲ့ အဖြစ်အများဆုံး** — volume မပါဘဲ database container run တယ်၊ data ထည့်တယ်၊ container ကို update လုပ်ဖို့ ဖျက်ပြီး အသစ် run လိုက်တော့ data အကုန် ပျောက်သွားတယ်။ Exam case 1 က ဒါပဲ။ စည်းကမ်း — **data ရှိတဲ့ container တိုင်းမှာ volume ပါရမယ်**၊ run မလုပ်ခင် \"ဒီ container ဖျက်ရင် ဘာပျောက်မလဲ\" လို့ အမြဲ မေးပါ။"
+   ],
+   "title": "Module 3 — Ports and Volumes: Reaching In, Keeping Data"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "docker compose version",
+     "explain": "Compose ရှိလား စစ်တယ်။ Expected output: `Docker Compose version v2.x.x`။ Common failure: `unknown command` ဆိုရင် compose plugin မရှိသေးတာ — `sudo apt install docker-compose-plugin -y` ဒါမှမဟုတ် distro package တင်ပါ။",
+     "parts": [
+      {
+       "label": "compose tool",
+       "text": "docker compose"
+      },
+      {
+       "label": "version ပြပါ",
+       "text": "version"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose up -d",
+     "explain": "compose.yaml ထဲက service အကုန် background မှာ စတယ် (file ရှိတဲ့ folder ထဲက run ရမယ်)။ Expected output: network/volume/container ဆောက်တဲ့ စာကြောင်းတွေ။ Common failure: YAML indent မှားရင် parse error ပြမယ် — space သုံးထားလား၊ tab မပါဘူးလား စစ်ပါ။ Port ထပ်နေရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "service အကုန် စပါ",
+       "text": "docker compose up"
+      },
+      {
+       "label": "background မှာ",
+       "text": "-d"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose ps",
+     "explain": "Compose service တွေရဲ့ အခြေအနေ ပြတယ်။ Expected output: service နာမည်၊ status (running/exited)၊ port တွေ။ Common failure: service က exited ဖြစ်နေရင် `docker compose logs` ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "service အခြေအနေ ပြပါ",
+       "text": "docker compose ps"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose logs -f",
+     "explain": "Service အကုန်ရဲ့ log ကို live လိုက်ကြည့်တယ်။ Ctrl+C နဲ့ ထွက်။ Common failure: log အများကြီး ရောနေရင် `docker compose logs -f web` လို service နာမည် ထည့်ပြီး စစ်ထုတ်ပါ။",
+     "parts": [
+      {
+       "label": "log ပြပါ",
+       "text": "docker compose logs"
+      },
+      {
+       "label": "live လိုက်ကြည့်ပါ",
+       "text": "-f"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose down",
+     "explain": "Service အကုန် ရပ်ပြီး container/network ဖျက်တယ် — **volume က ကျန်တယ်** (data မပျောက်ဘူး)။ Expected output: container/network ဖျက်တဲ့ စာကြောင်းတွေ။ **⚠️ `down -v` က volume ပါ ဖျက်ပြီး data အကုန် ပျောက်မယ်** — သေချာမှ သုံးပါ။ Common failure: folder မှားကနေ run ရင် compose file မတွေ့ဘူး။",
+     "parts": [
+      {
+       "label": "service အကုန် ရပ်/ဖျက် (volume ကျန်)",
+       "text": "docker compose down"
+      }
+     ]
+    }
+   ],
+   "id": "m4-docker-compose",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Compose service အချင်းချင်း service နာမည်နဲ့ ချိတ်ရတယ်။ localhost က ကိုယ့် container ကိုယ်ပဲ ညွှန်းတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "127.0.0.1 က app container ကိုယ်တိုင်ကိုပဲ ညွှန်းတာမို့ အတူတူပဲ ပျက်မယ်။ database က host ပေါ်မှာ တိုက်ရိုက် run နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Compose network ထဲမှာ service နာမည်က DNS အဖြစ် အလုပ်လုပ်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Container recreate လုပ်ရင် IP ပြောင်းနိုင်လို့ နာမည်က ပိုစိတ်ချရတယ်။ compose မသုံးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Database port ကို အပြင် ဖွင့်တာ လုံခြုံရေး အန္တရာယ် ရှိတယ်။ တခြား server က database ကို သုံးရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "127.0.0.1:5432 လို့ ပြောင်းပြီး ပြန်စမ်းမယ်",
+      "Host ကို db လို့ ပြောင်းပြီး ချိတ်မယ်",
+      "db container ရဲ့ IP ကို ရှာပြီး hardcode ထည့်မယ်",
+      "Server public IP နဲ့ port 5432 ကို အပြင်ကနေ ချိတ်မယ်"
+     ],
+     "question": "Compose မှာ app နဲ့ db service နှစ်ခု ရှိတယ်။ App က database ကို localhost:5432 နဲ့ ချိတ်တာ connection refused ဖြစ်နေတယ်။ ဘယ်လို ပြင်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "down နဲ့ down -v က စာလုံးတစ်လုံး ကွာပေမယ့် data ရှိခြင်း မရှိခြင်း ကွာတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "-v က volume ပါ ဖျက်တာမို့ data အကုန် ပျောက်မယ်။ lab ကို အစအဆုံး ပြန်စတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Data volume ကို မသုံးဘူးထင်ပြီး ဖျက်မိနိုင်လို့ အန္တရာယ် ရှိတယ်။ disk ရှင်းပြီး volume စာရင်း စစ်ပြီးသား case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Compose စီမံထားတာကို လက်နဲ့ ဖျက်ရင် အခြေအနေ ရှုပ်သွားမယ်။ compose မသုံးတဲ့ container တစ်လုံး case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "down က container/network ပဲ ဖျက်ပြီး named volume ကို ချန်ထားတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "docker compose down -v သုံးပြီး အကုန် သန့်ရှင်းမယ်",
+      "docker volume prune နဲ့ မသုံးတဲ့ volume ရှင်းမယ်",
+      "Container တွေကို docker rm -f နဲ့ အတင်း ဖျက်မယ်",
+      "docker compose down သုံးပြီး volume ကို ချန်ထားမယ်"
+     ],
+     "question": "Compose app + database ကို update လုပ်ဖို့ ခဏ ရပ်ချင်တယ်။ Database volume ထဲက student data ၃ နှစ်စာ မပျောက်ရဘူး။ ဘယ် command သုံးရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — admin က `docker compose down -v` ကို `down` နဲ့ မှားပြီး run မိတယ်။ Volume ပါ ပျောက်သွားပြီး database data အကုန် ဆုံးရှုံးတယ်။ `-v` တစ်လုံးက data နဲ့ မရှိခြင်းကြား ကွာခြားချက်ပဲ။ Compose command run တိုင်း ဘာပါသွားမလဲ စဉ်းစားပါ — backup ရှိရင် ပြန်ဆယ်နိုင်တယ် (Week 13)။",
+   "theory": [
+    "**Compose ဆိုတာ ဘာလဲ** — container တွေ အများကြီး (ဥပမာ app + database + nginx) ကို `docker run` command အရှည်ကြီးတွေနဲ့ တစ်ခုချင်း run ရတာ ခက်ပြီး မေ့လွယ်တယ်။ **Docker Compose** က service အကုန်လုံးကို `compose.yaml` file တစ်ခုထဲမှာ ရေးထားပြီး `docker compose up -d` တစ်ချက်နဲ့ အကုန် စပေးတယ်။ File က Git ထဲ ထည့်ထားလို့ရတယ် (secret မပါရင်) — configuration as code ပဲ (Week 1 အယူအဆ)။",
+    "**Compose file ဖွဲ့စည်းပုံ** — `services:` အောက်မှာ service တစ်ခုချင်း — `image:` (ဘယ် image), `ports:` (port mapping စာရင်း), `volumes:` (volume ချိတ်တာ), `environment:` (env variable — secret ကို .env file ကနေ ဖတ်ခိုင်းပါ၊ file ထဲ တိုက်ရိုက် မရေးရ), `restart: unless-stopped`။ YAML format မို့ **indent (space) က အရေးကြီးတယ်** — tab မသုံးရ၊ space ၂ ခုစီ သုံးပါ။ Indent မှားတာက compose error အဖြစ်အများဆုံးပဲ။",
+    "**n8n ကို နားလည်ပြီး ပြန် run ခြင်း** — n8n compose ပုံစံက ဒီလိုမျိုး — image က `n8nio/n8n`, port က `127.0.0.1:5678:5678` (localhost ပဲ — အပြင်က ဝင်ချင်ရင် nginx reverse proxy ကနေတစ်ဆင့်), volume က `n8n_data:/home/node/.n8n` (workflow data က ဒီထဲမှာ — volume မပါရင် ပျောက်မယ်)။ ဒီပုံစံကို ဖတ်တတ်ရင် tool တိုင်းရဲ့ compose file ကို နားလည်နိုင်တယ်။ **RAM သတိ** — n8n က RAM 500MB+ စားနိုင်တယ်၊ $1 lab မှာ မနိုင်ရင် lab မှာ မတင်ဘဲ file ကို ဖတ်နားလည်ရုံပဲ လုပ်ပါ။",
+    "**Compose command တွေ** — `docker compose up -d` (အကုန် စ), `docker compose ps` (အခြေအနေ), `docker compose logs -f` (log အားလုံး), `docker compose down` (ရပ်ပြီး container ဖျက် — **volume ကျန်တယ်**), `docker compose down -v` (**volume ပါ ဖျက်တယ် — data အကုန် ပျောက်မယ်၊ အလွန်သတိထား**)။ Command တွေကို compose.yaml ရှိတဲ့ folder ထဲကနေ run ရမယ်။ Compose က Docker နဲ့အတူ ပါလာတတ်တယ် — `docker compose version` နဲ့ စစ်ပါ၊ မရှိရင် `sudo apt install docker-compose-plugin` ဒါမှမဟုတ် `docker-compose` package တင်ပါ။",
+    "**Service အချင်းချင်း ချိတ်ခြင်း** — compose ထဲက service တွေက နာမည်နဲ့ အချင်းချင်း ချိတ်လို့ရတယ် — app က database ကို `db:5432` လို့ ချိတ်တယ် (db က service နာမည်)။ Database port ကို host ဘက် ဖွင့်စရာ မလိုဘူး — compose network အတွင်းမှာပဲ ချိတ်တာ လုံခြုံတယ်။ ဒါက Week 14 \"DB ကို internet မဖွင့်ရ\" စည်းကမ်းကို Docker မှာ အသုံးချတာပဲ။"
+   ],
+   "title": "Module 4 — Docker Compose: Many Services, One File"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "mkdir -p ~/compose-lab && cd ~/compose-lab",
+     "explain": "အဆင့် ၂ — lab folder ဆောက်ပြီး ဝင်ပါ။ Expected output: prompt မှာ folder ပြောင်းသွားမယ်။ Common failure: မရှိသလောက်ပဲ။ Compose command တွေကို ဒီ folder ထဲကနေ run ရမယ်။",
+     "parts": [
+      {
+       "label": "lab folder ဆောက်",
+       "text": "mkdir -p ~/compose-lab"
+      },
+      {
+       "label": "အဲဒီ folder ထဲ ဝင်",
+       "text": "cd ~/compose-lab"
+      }
+     ]
+    },
+    {
+     "cmd": "nano compose.yaml",
+     "explain": "အဆင့် ၃ — compose file ရေးပါ (notes ထဲက ပုံစံကို ကူးရေးပါ၊ indent က space ၂ ခုစီ၊ tab လုံးဝ မသုံးရ)။ Ctrl+O save, Ctrl+X ထွက်။ Common failure: indent မှားရင် up လုပ်တဲ့အခါ YAML parse error ပြမယ် — စာကြောင်းတိုင်း စစ်ပါ။",
+     "parts": [
+      {
+       "label": "text editor",
+       "text": "nano"
+      },
+      {
+       "label": "compose file နာမည်",
+       "text": "compose.yaml"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose up -d",
+     "explain": "အဆင့် ၄ — service နှစ်ခုလုံး စပါ။ Expected output: network/container ဆောက်ပြီး `Started` စာကြောင်းတွေ။ Common failure: port 8080/8081 ကို တခြားဟာ သုံးနေရင် error — Module 3 က web container ကို `docker rm -f web app` နဲ့ အရင် ရှင်းပါ။",
+     "parts": [
+      {
+       "label": "service အကုန် background မှာ စ",
+       "text": "docker compose up -d"
+      }
+     ]
+    },
+    {
+     "cmd": "curl http://localhost:8080 && curl http://localhost:8081",
+     "explain": "အဆင့် ၅ — service နှစ်ခုလုံး တုံ့ပြန်လား စမ်းပါ။ Expected output: nginx HTML စာတွေ နှစ်ခါ။ Common failure: တစ်ခုပဲ ရရင် `docker compose ps` နဲ့ ဘယ် service ကျလဲ စစ်ပြီး logs ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "web service စမ်း",
+       "text": "curl http://localhost:8080"
+      },
+      {
+       "label": "app service စမ်း",
+       "text": "&& curl http://localhost:8081"
+      }
+     ]
+    },
+    {
+     "cmd": "docker compose down && docker volume ls",
+     "explain": "အဆင့် ၇ — service တွေ ရပ်ပြီး volume ကျန်လား စစ်ပါ။ Expected output: container ဖျက်တဲ့ စာကြောင်းတွေ၊ ပြီးရင် volume စာရင်းထဲမှာ lab volume ပါနေရမယ်။ Common failure: volume မမြင်ရရင် compose file မှာ volume သတ်မှတ်ထားလား စစ်ပါ။ `down -v` လုံးဝ မသုံးပါနဲ့ — data ပျောက်မယ်။",
+     "parts": [
+      {
+       "label": "service ရပ်/ဖျက် (volume ကျန်)",
+       "text": "docker compose down"
+      },
+      {
+       "label": "volume ကျန်လား စစ်",
+       "text": "docker volume ls"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Service exited ဖြစ်ရင် log က အဖြေပဲ။ Port ပြောင်းတာက အကြောင်းရင်း မသိဘဲ လုပ်တာ ဖြစ်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Service exited ဖြစ်နေတာက port ပြဿနာ မဟုတ်ဘဲ app error ဖြစ်ကြောင်း ပြတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "web နဲ့ port တိုက်ပြီး နှစ်ခုလုံး ပျက်သွားမယ်။ port conflict ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Volume data ပျောက်ပြီး အကြောင်းရင်းလည်း မသိရဘူး။ lab data ကို စွန့်ပစ်ဖို့ သေချာတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Error က config ကြောင့်ဆိုရင် image အသစ်လည်း အတူတူ ပျက်မယ်။ image version ဟောင်းလို့ bug ပါတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "docker compose logs app ကြည့်မယ်",
+      "app ရဲ့ host port ကို 8080 ပြောင်းပြီး ပြန် run မယ်",
+      "docker compose down -v လုပ်ပြီး အစက ပြန်စမယ်",
+      "Image အသစ် pull လုပ်ပြီး compose up ပြန် run မယ်"
+     ],
+     "question": "Lab compose မှာ web (8080) နဲ့ app (8081) ရှိတယ်။ curl 8080 ရပြီး 8081 က connection refused၊ docker compose ps မှာ app က exited ပြနေတယ်။ နောက်တစ်ဆင့် ဘာလုပ်ရမလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Compose file က ပြန်ဆောက်ဖို့ မြေပုံပဲ။ Data က volume backup ကနေ သီးခြား ပြန်ထည့်ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "File က စာသားသက်သက်မို့ database data မပါဘူး။ config ပဲ ရွှေ့ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Volume data က image အပြင်မှာ ရှိလို့ image နဲ့ မလိုက်ဘူး။ static file တွေ image ထဲ ထည့်ထားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Compose file က setup ကိုပဲ ဖော်ပြပြီး volume data က သီးခြား ရှိတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Page တက်လာတာက DNS ရနေကြောင်း ပြပြီး data က သီးခြား ပြဿနာပဲ။ domain က server အဟောင်းကို ညွှန်းနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Compose file က data အကုန်လုံးကို အလိုလို ပါလာစေတယ်",
+      "Image ထဲမှာ volume data အကုန် ပါလာရမယ်",
+      "Volume data က သီးခြား restore လိုတယ်",
+      "DNS record မပြောင်းရသေးလို့ data အဟောင်း မပေါ်တာ"
+     ],
+     "question": "Server အသစ်မှာ compose.yaml ကို copy ကူးပြီး docker compose up -d လုပ်လိုက်တာ page တက်လာပေမယ့် data အလွတ် ဖြစ်နေတယ်။ အကြောင်းရင်းက?"
+    }
+   ],
+   "realLife": "Real life case — compose file တစ်ခု ရှိရင် server အသစ်မှာ app အကုန်လုံးကို မိနစ်ပိုင်းအတွင်း ပြန်တင်နိုင်တယ်။ File ကိုယ်တိုင်က မှတ်တမ်းလည်း ဖြစ်တယ် — ဘာ service တွေ၊ ဘာ port တွေ၊ ဘာ volume တွေ ဆိုတာ ဖတ်လိုက်တာနဲ့ သိတယ်။ ဒါက configuration as code ရဲ့ အားသာချက်ပဲ။",
+   "theory": [
+    "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ Compose file တစ်ခုနဲ့ service နှစ်ခု တင်မယ် — `web` (nginx static site, host port 8080) နဲ့ `app` (နောက်ထပ် nginx တစ်ခု, host port 8081, volume နဲ့ data သိမ်း)။ RAM သက်သာအောင် `nginx:alpine` image ကိုပဲ သုံးမယ်။ အရင် `free -h` နဲ့ `df -h` စစ်ပြီး RAM/disk လောက်လား ကြည့်ပါ — PostgreSQL ရပ်ထားတာ သေချာပါစေ (Week 14)။",
+    "အဆင့်တွေ — ၁) lab ထဲ ဝင် hostname စစ်၊ ၂) `mkdir ~/compose-lab && cd ~/compose-lab`၊ ၃) `nano compose.yaml` နဲ့ file ရေး (notes ထဲက ပုံစံအတိုင်း၊ indent က space ၂ ခု)၊ ၄) `docker compose up -d`၊ ၅) `docker compose ps` + `curl` နှစ်ခုလုံး စမ်း၊ ၆) app container ဖျက်ပြီး ပြန် up လုပ်ကာ volume data ကျန်လား စမ်း၊ ၇) `docker compose down` (volume ကျန်တာ အတည်ပြု)။",
+    "အဆင့် ၆ က ဒီအပတ်ရဲ့ အရေးအကြီးဆုံး သင်ခန်းစာပဲ — container ဖျက်လိုက်ပေမယ့် volume ထဲက data ကျန်နေတာ ကိုယ်တိုင် မြင်ရမယ်။ Volume မပါတဲ့ container ထဲက file ကတော့ ပျောက်သွားတာ နှိုင်းကြည့်ပါ။ ဒါက exam case 1 ရဲ့ လက်တွေ့အဖြေပဲ။",
+    "Lab ပြီးရင် compose.yaml ကို (secret မပါ) linux-notes repo ထဲ ထည့်ပြီး မှတ်တမ်းနဲ့အတူ commit + push လုပ်ပါ။ RAM ပြန်လွတ်ချင်ရင် `docker compose down` လုပ်ထားပါ — volume က ကျန်နေမယ်၊ နောက်အပတ် load balancing lab မှာ ပြန်သုံးမယ်။"
+   ],
+   "title": "Module 5 — Guided Lab: nginx and an App with Compose"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-15-study.pdf",
+   "title": "Week 15 Study PDF — Docker Basics (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 15 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "docker ps",
+   "hint": "docker + ps",
+   "id": "tp1",
+   "prompt": "Run နေတဲ့ container စာရင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "docker logs web",
+   "hint": "docker logs + နာမည်",
+   "id": "tp2",
+   "prompt": "web container ရဲ့ log ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "docker stop web",
+   "hint": "docker stop + နာမည်",
+   "id": "tp3",
+   "prompt": "web container ကို ရပ်တဲ့ command"
+  },
+  {
+   "expected": "docker run -d -p 8080:80 nginx:alpine",
+   "hint": "docker run -d -p host:container image",
+   "id": "tp4",
+   "prompt": "nginx:alpine ကို host port 8080 နဲ့ background run တဲ့ command"
+  },
+  {
+   "expected": "docker volume ls",
+   "hint": "docker volume + ls",
+   "id": "tp5",
+   "prompt": "Volume စာရင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "docker compose up -d",
+   "hint": "docker compose up + -d",
+   "id": "tp6",
+   "prompt": "Compose service အကုန် background မှာ စတဲ့ command"
+  },
+  {
+   "expected": "docker compose down",
+   "hint": "down ပဲ၊ -v မပါ",
+   "id": "tp7",
+   "prompt": "Compose service အကုန် ရပ်တဲ့ command (volume ကျန်ရမယ်)"
+  }
+ ],
+ "title": "Docker Basics",
+ "week": 15
 }

@@ -1,638 +1,711 @@
 {
-  "week": 9,
-  "title": "Web Stack + Reverse Proxy",
-  "intro": "ဒီအပတ်မှာ browser request ကို nginx က လက်ခံပြီး app ဆီ ပို့ပေးတဲ့ ပုံစံကို သင်မယ်။ အပတ်ကုန်ရင် HTTP status code ဖတ်တတ်၊ nginx config ရေးတတ်၊ reverse proxy ဆောက်ပြီး 502 ကို ရှာပြင်တတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "http-flow",
+   "label": "HTTP request/response flow ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "status-codes",
+   "label": "200/403/404/500/502/503 ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "nginx-config",
+   "label": "nginx server block ရေးတတ်ပြီ"
+  },
+  {
+   "id": "sites-enabled",
+   "label": "sites-available/enabled symlink ပုံစံ နားလည်ပြီ"
+  },
+  {
+   "id": "reverse-proxy",
+   "label": "Reverse proxy ဆောက်တတ်ပြီ (header တွေပါ)"
+  },
+  {
+   "id": "502-debug",
+   "label": "502 ကို အစဉ်လိုက် ရှာပြင်တတ်ပြီ"
+  },
+  {
+   "id": "proxy-lab",
+   "label": "Proxy ဆောက်၊ app ရပ်ပြီး 502 စမ်း lab ပြီးပြီ"
+  },
+  {
+   "id": "notes-commit",
+   "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: site ဖွင့်ရင် 502 Bad Gateway ပြတယ်။ ဘာဖြစ်နိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
+   "guide": "nginx ရှင်လား၊ app ကို တိုက်ရိုက် curl နဲ့ စမ်းပုံ၊ error.log မှာ connect() failed ရှာပုံ အစဉ်လိုက် စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: site config ရေးပြီးပြီ ဒါပေမယ့် default page ပဲ ပေါ်နေတယ်။ ဘာစစ်မလဲ။",
+   "guide": "sites-enabled symlink ရှိလား၊ server_name ကိုက်လား၊ nginx -t + reload လုပ်ပြီးလား စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: site က 403 Forbidden ပြနေတယ်။ ဘာဖြစ်နိုင်လဲ။",
+   "guide": "File permission (644) နဲ့ folder permission၊ www-data user က ဖတ်လို့ရလား၊ error.log ကြောင်း စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ browser request ကို nginx က လက်ခံပြီး app ဆီ ပို့ပေးတဲ့ ပုံစံကို သင်မယ်။ အပတ်ကုန်ရင် HTTP status code ဖတ်တတ်၊ nginx config ရေးတတ်၊ reverse proxy ဆောက်ပြီး 502 ကို ရှာပြင်တတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-http-basics",
-      "title": "Module 1 — HTTP Basics: Request, Response, Status Codes",
-      "theory": [
-        "Browser မှာ site ဖွင့်လိုက်ရင် နောက်ကွယ်မှာ **HTTP request** တစ်ခု သွားတယ် — \"GET /index.html\" လို တောင်းဆိုချက်။ Server က **HTTP response** ပြန်ပေးတယ် — status code၊ header တွေ၊ ပြီးတော့ page အကြောင်းအရာ။ ဒီ request/response အတွဲက web ရဲ့ အခြေခံပဲ။ HTTPS က ဒီအတိုင်းပဲ ဒါပေမယ့် encrypted လုပ်ထားတာ (နောက်အပတ်)။",
-        "**Method** တွေ — **GET** က တောင်းယူတာ (page ကြည့်)၊ **POST** က ပို့တာ (form တင်၊ login)၊ PUT/DELETE က ပြင်/ဖျက်။ Browser address bar မှာ ရိုက်တာက GET ပဲ။ API တွေမှာ method က အရေးကြီးတယ် — GET နဲ့ data ဖျက်လို့မရဘူး ဆိုတဲ့ စည်းကမ်းမျိုး။",
-        "**Status code** က အဖြေရဲ့ အကျဉ်းချုပ် — **200** OK (အောင်မြင်)၊ **301/302** redirect (တခြားနေရာ သွား)၊ **403** Forbidden (ခွင့်မပြု)၊ **404** Not Found (မရှိ)၊ **500** Internal Server Error (app ပျက်)၊ **502** Bad Gateway (reverse proxy နောက်က app မဖြေ)၊ **503** Service Unavailable (ခဏ မရနိုင်)။ ပထမဂဏန်းက အမျိုးအစား — 2xx အောင်မြင်၊ 3xx redirect၊ 4xx ကိုယ့်အမှား (client)၊ 5xx server အမှား။",
-        "**Header** တွေက request/response နဲ့အတူ ပါတဲ့ အချက်အလက် အပိုတွေ — Host (ဘယ် domain ကို တောင်းတာလဲ)၊ User-Agent (ဘာ browser လဲ)၊ Content-Type (data အမျိုးအစား)၊ Set-Cookie (login မှတ်ထားဖို့)။ `curl -I` နဲ့ header တွေ မြင်ရတယ် (Week 8)။ Host header က အရေးကြီးတယ် — server တစ်လုံးမှာ site အများကြီး ထားပြီး ဘယ် site ပြမလဲ ဆိုတာ Host က ဆုံးဖြတ်တယ် (virtual host)။",
-        "Request တစ်ခု ခရီးစဉ် အပြည့်အစုံ — ၁) DNS က domain → IP (Week 8)၊ ၂) အဲဒီ IP ရဲ့ port 80/443 ကို TCP ချိတ်၊ ၃) HTTP request ပို့ (GET + Host header)၊ ၄) nginx က လက်ခံပြီး file ပြန် ဒါမှမဟုတ် app ဆီ လွှဲ၊ ၅) Response ပြန်လာ၊ browser က ပြတယ်။ ဒီအပတ်မှာ အဆင့် ၄ ကို ကိုယ်တိုင် ဆောက်မယ်။"
-      ],
-      "realLife": "Real life case — site ဖွင့်ရင် 502 Bad Gateway ပြတယ်။ Status code ကိုက အရိပ်အမြွက် ပေးနေတာ — nginx (gateway) က အသက်ရှင်တယ် ဒါပေမယ့် နောက်က app က မဖြေဘူး။ 404 ဆိုရင် nginx/app က အလုပ်လုပ်တယ် ဒါပေမယ့် တောင်းတဲ့ page မရှိဘူး။ 403 ဆိုရင် permission ပြဿနာ။ Status code ဖတ်တတ်ရင် ပြဿနာ ဘယ်အလွှာမှာ ရှိလဲ တန်းသိတယ်။ ဒီအပတ် exam case က 502 ပဲ။",
-      "commands": [
-        {
-          "cmd": "curl -I http://example.com/",
-          "explain": "example.com ကို header ပဲ တောင်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ Content-Type, Date စတဲ့ header တွေ။ Common failure: internet မရရင် timeout ပြမယ် — lab server ကနေ ရိုက်တာ သေချာအောင် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header ပဲ တောင်းပါ"
-            },
-            {
-              "text": "http://example.com/",
-              "label": "တောင်းမယ့် လိပ်စာ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -v http://127.0.0.1/ 2>&1 | head -30",
-          "explain": "ကိုယ့် nginx ကို verbose mode နဲ့ တောင်းတယ် — request/response header အကုန် မြင်ရတယ်။ Expected output: `> GET / HTTP/1.1` (ပို့တာ)၊ `< HTTP/1.1 200 OK` (ပြန်ရတာ) ကြောင်းတွေ။ Common failure: nginx မတင်ထား/run မနေရင် Connection refused — Module 2 မှာ တင်မယ်။",
-          "parts": [
-            {
-              "text": "curl -v",
-              "label": "အသေးစိတ် ပြပါ"
-            },
-            {
-              "text": "http://127.0.0.1/",
-              "label": "localhost"
-            },
-            {
-              "text": "2>&1 | head -30",
-              "label": "အစောပိုင်း ၃၀ ကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -o /dev/null -s -w \"%{http_code}\\n\" http://127.0.0.1/notfound",
-          "explain": "မရှိတဲ့ page တောင်းပြီး status code ပဲ ထုတ်တယ်။ Expected output: `404`။ Common failure: 200 ပြရင် nginx config က မရှိတဲ့ page ကိုပါ index ပြန်ပေးနေတာ ဖြစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "curl -o /dev/null -s",
-              "label": "အကြောင်းအရာ မပြ၊ တိတ်တိတ်နေ"
-            },
-            {
-              "text": "-w \"%{http_code}\\n\"",
-              "label": "status code ပဲ ထုတ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "502 Bad Gateway က ဘာကို ဆိုလိုလဲ?",
-          "options": [
-            "Page မရှိဘူး",
-            "Reverse proxy (nginx) က အသက်ရှင်တယ် ဒါပေမယ့် နောက်က app က မဖြေဘူး",
-            "Password မှား",
-            "DNS မှား"
-          ],
-          "answer": 1,
-          "explain": "5xx က server အမှား၊ 502 က gateway နောက်က app ပြဿနာ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "4xx နဲ့ 5xx ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "4xx = client အမှား (404, 403)၊ 5xx = server အမှား (500, 502)",
-            "4xx က ပိုဆိုးတယ်",
-            "5xx က redirect"
-          ],
-          "answer": 1,
-          "explain": "ပထမဂဏန်းက အမျိုးအစား ပြောတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Host header က ဘာအတွက်လဲ?",
-          "options": [
-            "Password",
-            "Server တစ်လုံးမှာ site အများကြီးထဲက ဘယ် site တောင်းတာလဲ ပြောဖို့",
-            "အချိန်",
-            "Browser နာမည်"
-          ],
-          "answer": 1,
-          "explain": "Virtual host က Host header နဲ့ ဆုံးဖြတ်တယ်။"
-        }
-      ]
+     "cmd": "curl -I http://example.com/",
+     "explain": "example.com ကို header ပဲ တောင်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ Content-Type, Date စတဲ့ header တွေ။ Common failure: internet မရရင် timeout ပြမယ် — lab server ကနေ ရိုက်တာ သေချာအောင် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ တောင်းပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "တောင်းမယ့် လိပ်စာ",
+       "text": "http://example.com/"
+      }
+     ]
     },
     {
-      "id": "m2-nginx-web-server",
-      "title": "Module 2 — nginx as a Web Server: Virtual Hosts",
-      "theory": [
-        "**nginx** က web server — HTTP request လက်ခံပြီး file ပြန်ပေးတယ် ဒါမှမဟုတ် app ဆီ လွှဲပေးတယ်။ **Prerequisite** — lab server မှာ nginx မတင်ထားသေးရင် `sudo apt update && sudo apt install nginx -y` နဲ့ တင်ပါ (root ဆိုရင် sudo မလို)။ တင်ပြီးရင် `systemctl is-active nginx` က active ပြရမယ်၊ browser/curl နဲ့ lab IP ကို ဖွင့်ရင် \"Welcome to nginx\" page မြင်ရမယ်။",
-        "nginx config နေရာတွေ — အဓိက file က `/etc/nginx/nginx.conf`၊ site တစ်ခုချင်းစီ config က `/etc/nginx/sites-available/` ထဲမှာ ထားပြီး ဖွင့်ချင်ရင် `/etc/nginx/sites-enabled/` ထဲ symlink ချိတ်တယ် (Week 2 symlink!)။ sites-available မှာ ရှိရုံနဲ့ အသက်မဝင်ဘူး — sites-enabled မှာ link ရှိမှ nginx က ဖတ်တယ်။ Site ပိတ်ချင်ရင် link ဖျက်ရုံပဲ၊ file ကျန်နေတယ်။",
-        "**Virtual host (server block)** — site တစ်ခုရဲ့ config အပိုင်း။ အဓိက စာကြောင်းတွေ — `listen 80;` (port 80 မှာ နားထောင်)၊ `server_name example.com;` (ဒီ domain အတွက်)၊ `root /var/www/html;` (file တွေ ထားတဲ့ folder)၊ `index index.html;` (folder တောင်းရင် ပြမယ့် file)။ Request လာရင် nginx က Host header ကို server_name နဲ့ တိုက်ပြီး ကိုက်တဲ့ server block ကို သုံးတယ်။",
-        "ကိုယ့် page တင်နည်း — `/var/www/html/index.html` ကို ပြင်ပြီး ကိုယ့်စာသား ရေးပါ။ Permission သတိ — /var/www က admin နေရာမို့ sudo နဲ့ nano ဖွင့်ရမယ်။ ပြင်ပြီးရင် curl နဲ့ စမ်းပါ။ File permission က 644 ဖြစ်ရမယ် (Week 4) — nginx worker က www-data user အဖြစ် run တာမို့ လူတိုင်းဖတ်လို့ရမှ ပြနိုင်မယ်။ 403 Forbidden ပြရင် permission ကို အရင် သံသယဝင်ပါ။",
-        "Config ပြင်ပြီးတိုင်း အစဉ်က — **၁) `sudo nginx -t` နဲ့ စစ်၊ ၂) `sudo systemctl reload nginx` နဲ့ reload** (Week 6/7)။ Restart မလိုဘူး၊ reload က user မထိခိုက်ဘူး။ nginx -t fail ရင် reload မလုပ်ပါနဲ့ — အဟောင်းက ဆက် အလုပ်လုပ်နေမယ်၊ အမှားကို အရင် ပြင်ပါ။"
-      ],
-      "realLife": "Real life case — site အသစ် တင်ပြီး config ရေးပြီးပြီ ဒါပေမယ့် ဖွင့်ရင် default page ပဲ ပေါ်နေတယ်။ အကြောင်းရင်း အဖြစ်အများဆုံးက sites-enabled မှာ symlink မချိတ်ထားတာ — config က sites-available ထဲမှာပဲ ရှိနေပြီး nginx က မဖတ်ဘူး။ `ls -l /etc/nginx/sites-enabled/` နဲ့ စစ်တာ ပထမအဆင့်ပဲ။",
-      "commands": [
-        {
-          "cmd": "sudo apt update && sudo apt install nginx -y",
-          "explain": "Lab server မှာ nginx တင်တယ် (ရှိပြီးသားဆိုရင် ကျော်သွားမယ်)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေနဲ့ nginx အလိုအလျောက် စသွားမယ်။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: port 80 ကို တခြား program ကိုင်ထားရင် nginx စလို့မရဘူး — `sudo ss -tlnp | grep :80` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo apt update",
-              "label": "package စာရင်း အသစ်ယူပါ"
-            },
-            {
-              "text": "apt install nginx -y",
-              "label": "nginx တင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ls -l /etc/nginx/sites-enabled/",
-          "explain": "ဖွင့်ထားတဲ့ site config တွေ ပြတယ်။ Expected output: `default -> /etc/nginx/sites-available/default` လို symlink ကြောင်း။ Common failure: ဘာမှ မရှိရင် site တစ်ခု​မှ မဖွင့်ထားဘူး — symlink ချိတ်ရမယ်။",
-          "parts": [
-            {
-              "text": "ls -l",
-              "label": "အသေးစိတ် ပြ"
-            },
-            {
-              "text": "/etc/nginx/sites-enabled/",
-              "label": "ဖွင့်ထားတဲ့ site တွေ"
-            }
-          ]
-        },
-        {
-          "cmd": "cat /etc/nginx/sites-enabled/default",
-          "explain": "Default site config ဖတ်တယ် — listen, root, index, server_name ကြောင်းတွေ ရှာကြည့်ပါ။ Expected output: server { ... } block တစ်ခု။ Common failure: မရှိဘူး — ဒါပေမယ့် comment (#) ကြောင်းတွေ များတယ်၊ # မပါတဲ့ ကြောင်းတွေပဲ အသက်ဝင်တယ်။",
-          "parts": [
-            {
-              "text": "cat",
-              "label": "file ပြပါ"
-            },
-            {
-              "text": "/etc/nginx/sites-enabled/default",
-              "label": "default site config"
-            }
-          ]
-        },
-        {
-          "cmd": "echo \"<h1>Hello from my lab</h1>\" | sudo tee /var/www/html/index.html",
-          "explain": "ကိုယ့် page စာသားကို index.html ထဲ ရေးတယ်။ Expected output: ရေးလိုက်တဲ့ စာကြောင်း ပြန်ပေါ်လာမယ်။ ပြီးရင် `curl http://127.0.0.1/` နဲ့ စမ်းပါ။ Common failure: sudo မပါရင် permission denied — tee ကို sudo နဲ့ run ထားတာ သတိထားပါ။",
-          "parts": [
-            {
-              "text": "echo \"...\"",
-              "label": "စာသား ထုတ်ပါ"
-            },
-            {
-              "text": "| sudo tee",
-              "label": "admin အခွင့်နဲ့ file ထဲ ရေးပါ"
-            },
-            {
-              "text": "/var/www/html/index.html",
-              "label": "web root က index file"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo nginx -t && sudo systemctl reload nginx",
-          "explain": "Config စစ်ပြီး အောင်မြင်မှ reload လုပ်တယ်။ Expected output: `syntax is ok` + `test is successful`၊ reload က တိတ်နေမယ်။ Common failure: nginx -t fail ရင် reload မလုပ်ဘဲ ရပ်သွားမယ် (&& ကြောင့်) — error ကြောင်းက file+စာကြောင်း ပြောပြမယ်။",
-          "parts": [
-            {
-              "text": "sudo nginx -t",
-              "label": "config စစ်ပါ"
-            },
-            {
-              "text": "&&",
-              "label": "အောင်မြင်မှ နောက်ဟာ"
-            },
-            {
-              "text": "systemctl reload nginx",
-              "label": "config ပြန်ဖတ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "sites-available ထဲ config ရေးထားပေမယ့် site မတက်ဘူး။ ဘာကြောင့် ဖြစ်နိုင်လဲ?",
-          "options": [
-            "RAM မလောက်",
-            "sites-enabled မှာ symlink မချိတ်ထားလို့ nginx က မဖတ်ဘူး",
-            "DNS မှား",
-            "Port မှား"
-          ],
-          "answer": 1,
-          "explain": "Available ≠ enabled။ Link ချိတ်မှ အသက်ဝင်တယ်။"
-        },
-        {
-          "id": "m2q2",
-          "question": "403 Forbidden ပြရင် အရင် သံသယဝင်ရမှာက?",
-          "options": [
-            "DNS",
-            "File permission — nginx worker (www-data) က ဖတ်လို့မရတာ",
-            "CPU",
-            "TTL"
-          ],
-          "answer": 1,
-          "explain": "Web file က 644 ဖြစ်ရမယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Config ပြင်ပြီးရင် မှန်တဲ့ အစဉ်က?",
-          "options": [
-            "Restart တန်း",
-            "nginx -t စစ် → reload",
-            "Reboot",
-            "kill -9"
-          ],
-          "answer": 1,
-          "explain": "စစ်ပြီးမှ reload။ Fail ရင် အဟောင်းက ဆက် run နေမယ်။"
-        }
-      ]
+     "cmd": "curl -v http://127.0.0.1/ 2>&1 | head -30",
+     "explain": "ကိုယ့် nginx ကို verbose mode နဲ့ တောင်းတယ် — request/response header အကုန် မြင်ရတယ်။ Expected output: `> GET / HTTP/1.1` (ပို့တာ)၊ `< HTTP/1.1 200 OK` (ပြန်ရတာ) ကြောင်းတွေ။ Common failure: nginx မတင်ထား/run မနေရင် Connection refused — Module 2 မှာ တင်မယ်။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် ပြပါ",
+       "text": "curl -v"
+      },
+      {
+       "label": "localhost",
+       "text": "http://127.0.0.1/"
+      },
+      {
+       "label": "အစောပိုင်း ၃၀ ကြောင်း",
+       "text": "2>&1 | head -30"
+      }
+     ]
     },
     {
-      "id": "m3-location-and-logs",
-      "title": "Module 3 — Location Blocks, Logs and Troubleshooting",
-      "theory": [
-        "Server block ထဲမှာ **location block** တွေက URL လမ်းကြောင်း အလိုက် အပြုအမူ ခွဲပေးတယ်။ `location / { ... }` က လမ်းကြောင်း အကုန်လုံး၊ `location /api/ { ... }` က /api/ နဲ့ စတဲ့ လမ်းကြောင်းတွေ။ nginx က အရှည်ဆုံး ကိုက်ညီတဲ့ location ကို ရွေးတယ်။ Reverse proxy (Module 4) က location block ထဲမှာပဲ ရေးရတာ။",
-        "Static file ပြတဲ့ ပုံစံ — `try_files $uri $uri/ =404;` ဆိုတာ \"တောင်းတဲ့ file ရှိရင် ပြ၊ folder ဆိုရင် index ပြ၊ မရှိရင် 404 ပြန်\" လို့ ဆိုလိုတယ်။ ဒီစာကြောင်းကို default config မှာ မြင်ရမယ်။ SPA (React လို) site တွေမှာတော့ `try_files $uri /index.html;` လို ရေးပြီး လမ်းကြောင်းအကုန်ကို index ဆီ ပို့တယ်။",
-        "nginx log နှစ်ခု ပြန်မှတ်ပါ (Week 7) — **access.log** က request တိုင်း တစ်ကြောင်း (IP, အချိန်, တောင်းတဲ့ လမ်းကြောင်း, status code, size)၊ **error.log** က ပြဿနာတွေ။ Troubleshooting အစဉ် — site ပြဿနာ ဖြစ်ရင် access.log မှာ status code ကြည့် (404 လား 502 လား)၊ error.log မှာ အကြောင်းရင်း ရှာ။ `sudo tail -f /var/log/nginx/access.log` နဲ့ live ကြည့်ရင်း curl ပို့တာ လေ့ကျင့်ပါ။",
-        "အဖြစ်များတဲ့ error တွေ — `bind() to 0.0.0.0:80 failed (98: Address already in use)` က port 80 ကို တခြားသူ ကိုင်ထားတာ (nginx နှစ်ခု run နေတာ ဖြစ်တတ်)။ `permission denied` က file permission။ `unknown directive` က config စာလုံးပေါင်း မှားတာ။ Error ကြောင်းတိုင်းမှာ အကြောင်းရင်း ပါတယ် — သေချာ ဖတ်ပါ။",
-        "Config ကို အပိုင်းခွဲထားတဲ့ အလေ့အကျင့် — site တစ်ခုချင်းစီကို file တစ်ခုစီ ခွဲရေးပြီး sites-available ထဲ ထားတာ။ ပြဿနာ ဖြစ်ရင် အဲဒီ site ကိုပဲ ပိတ်လို့ရတယ် (symlink ဖျက် + reload)၊ ကျန်တဲ့ site တွေ မထိခိုက်ဘူး။ ဒါက production admin တွေ လုပ်တဲ့ ပုံစံပဲ။"
-      ],
-      "realLife": "Real life case — site က တချို့ page တွေ ရတယ်၊ တချို့က 404 ပြတယ်။ Access log ကြည့်တော့ 404 ဖြစ်တဲ့ လမ်းကြောင်းတွေမှာ ပုံစံတစ်ခု တွေ့တယ် — /api/ နဲ့ စတာတွေပဲ။ Location block မှာ /api/ အတွက် proxy setting ပျောက်နေတာ။ Log က ပုံစံကို ပြပေးတယ်၊ config က အကြောင်းရင်းကို ပြတယ်။",
-      "commands": [
-        {
-          "cmd": "sudo tail -20 /var/log/nginx/access.log",
-          "explain": "Access log နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: IP, အချိန်, \"GET / HTTP/1.1\", status code ပါတဲ့ ကြောင်းတွေ။ Common failure: ဘာမှ မရှိရင် request မလာသေးတာ — curl နဲ့ အရင် ပို့ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "sudo tail -20",
-              "label": "နောက်ဆုံး ၂၀ ကြောင်း"
-            },
-            {
-              "text": "/var/log/nginx/access.log",
-              "label": "access log"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo grep \" 404 \" /var/log/nginx/access.log | tail -10",
-          "explain": "404 ပြန်ခဲ့တဲ့ request နောက်ဆုံး ၁၀ ခု ထုတ်တယ်။ Expected output: 404 ပါတဲ့ ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: quote ထဲက space တွေ အရေးကြီးတယ် — status code ကို သီးသန့် ရှာဖို့။",
-          "parts": [
-            {
-              "text": "grep \" 404 \"",
-              "label": "404 status ရှာပါ"
-            },
-            {
-              "text": "| tail -10",
-              "label": "နောက်ဆုံး ၁၀"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ss -tlnp | grep nginx",
-          "explain": "nginx ဘယ် port တွေမှာ နားထောင်နေလဲ ပြတယ်။ Expected output: `0.0.0.0:80` ပါတဲ့ ကြောင်း (master + worker)။ Common failure: ဘာမှ မထွက်ရင် nginx run မနေဘူး — systemctl status စစ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo ss -tlnp",
-              "label": "listening port + process"
-            },
-            {
-              "text": "| grep nginx",
-              "label": "nginx ပဲ စစ်ထုတ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "try_files $uri $uri/ =404; က ဘာလုပ်လဲ?",
-          "options": [
-            "File ဖျက်တယ်",
-            "တောင်းတဲ့ file ရှိရင် ပြ၊ မရှိရင် 404 ပြန်တယ်",
-            "Redirect လုပ်တယ်",
-            "Cache ရှင်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "Static site ရဲ့ ပုံမှန် ပုံစံပဲ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Address already in use error က ဘာကို ဆိုလိုလဲ?",
-          "options": [
-            "Disk ပြည့်",
-            "Port ကို တခြား process က ကိုင်ထားပြီးသား",
-            "Password မှား",
-            "DNS မှား"
-          ],
-          "answer": 1,
-          "explain": "ss -tlnp နဲ့ ဘယ်သူ ကိုင်ထားလဲ စစ်ပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m4-reverse-proxy",
-      "title": "Module 4 — Reverse Proxy: nginx in Front, App Behind",
-      "theory": [
-        "**Reverse proxy** ဆိုတာ nginx က ရှေ့ကနေ request လက်ခံပြီး နောက်ကွယ်က app ဆီ လွှဲပေးတာ၊ app အဖြေကို user ဆီ ပြန်ပေးတယ်။ User က nginx ကိုပဲ မြင်တယ်၊ app ကို တိုက်ရိုက် မမြင်ဘူး။ ကိုယ့် subscription setup ကို စဉ်းစားကြည့် — frontend က ရှေ့မှာ၊ တကယ့် service က နောက်မှာ။ ဒီပုံစံက production web ရဲ့ အခြေခံပဲ။",
-        "ဘာကြောင့် ဒီလို လုပ်လဲ — ၁) App ကို 127.0.0.1 မှာပဲ နားထောင်ခိုင်းပြီး အပြင်က တိုက်ရိုက် ဝင်မရအောင် လုံခြုံရေး၊ ၂) HTTPS ကို nginx မှာပဲ ထိန်းပြီး app က ရိုးရိုး HTTP ပဲ ပြောရတယ် (နောက်အပတ်)၊ ၃) Site အများကြီးကို port 80/443 တစ်ခုတည်းကနေ domain အလိုက် ခွဲပို့နိုင်တယ်၊ ၄) App ကျရင် nginx က 502 ပြပြီး log ရေးပေးတယ်။",
-        "Config က location block ထဲမှာ `proxy_pass http://127.0.0.1:8000;` တစ်ကြောင်းပဲ အဓိက။ ဒါပေမယ့် header တွေ ထပ်ထည့်ရတယ် — `proxy_set_header Host $host;` (မူရင်း domain ပြောဖို့)၊ `proxy_set_header X-Real-IP $remote_addr;` (user ရဲ့ တကယ့် IP)၊ `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`၊ `proxy_set_header X-Forwarded-Proto $scheme;` (http လား https လား)။ ဒါတွေ မပါရင် app က user IP အဖြစ် 127.0.0.1 ကိုပဲ မြင်နေမယ် — log နဲ့ rate-limit ပျက်မယ်။",
-        "**Prerequisite app** — lab မှာ စမ်းဖို့ app အသေးတစ်ခု လိုတယ်။ Python က Ubuntu မှာ ပါပြီးသား ဖြစ်တတ်တယ် — `python3 --version` နဲ့ စစ်ပါ၊ မရှိရင် `sudo apt install python3 -y`။ `python3 -m http.server 8000 --bind 127.0.0.1` က လက်ရှိ folder ကို port 8000 မှာ ပြပေးတဲ့ အသေးစား web server ပဲ — စမ်းဖို့ လုံလောက်တယ်။ ဒါကို background မှာ run ပြီး (Week 5 `&`) nginx ကနေ proxy လုပ်မယ်။",
-        "502 ပြဿနာ ရှာနည်း — ၁) App ကိုယ်တိုင် ရလား `curl http://127.0.0.1:8000/` နဲ့ တိုက်ရိုက် စမ်း၊ ၂) မရရင် app ကျတာ (systemctl/log)၊ ၃) ရရင် nginx config/log စစ် (`error.log` မှာ `connect() failed` ကြောင်း ရှာ)။ ဒီခွဲခြားနည်းက exam case ရဲ့ အဖြေပဲ — **proxy ကို အပြစ်မတင်ခင် app ကို တိုက်ရိုက် စမ်း**။"
-      ],
-      "realLife": "Real life case — subscription link တွေ အလုပ်မလုပ်ဘူး၊ browser မှာ 502 ပြတယ်။ Frontend (proxy) က အသက်ရှင်တယ်၊ နောက်က subscription service က ကျသွားတာ။ Service ကို တိုက်ရိုက် စမ်းကြည့်တော့ connection refused — service ကို ပြန်စလိုက်တော့ 502 ပျောက်သွားတယ်။ Proxy ပုံစံ နားလည်ရင် ဘယ်အလွှာ ကျလဲ တန်းခွဲခြားနိုင်တယ်။",
-      "commands": [
-        {
-          "cmd": "python3 --version",
-          "explain": "Python ရှိလား စစ်တယ်။ Expected output: `Python 3.x.x`။ Common failure: command not found ဆိုရင် `sudo apt install python3 -y` နဲ့ lab မှာ တင်ပါ။",
-          "parts": [
-            {
-              "text": "python3 --version",
-              "label": "Python version ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "cd /tmp && python3 -m http.server 8000 --bind 127.0.0.1 &",
-          "explain": "အသေးစား app server ကို 127.0.0.1:8000 မှာ background စတယ်။ Expected output: `[1] 12345` လို job ကြောင်း။ Common failure: `Address already in use` ဆိုရင် port 8000 ကို တခြားသူ ကိုင်ထားတာ — `jobs` နဲ့ စစ်ပါ။ SSH ပြတ်ရင် ဒီ app သေမယ် (စမ်းဖို့ပဲ မို့လို့ အဆင်ပြေတယ်)။",
-          "parts": [
-            {
-              "text": "cd /tmp",
-              "label": "/tmp ထဲ သွားပါ"
-            },
-            {
-              "text": "python3 -m http.server 8000",
-              "label": "port 8000 မှာ file ပြပေးတဲ့ server"
-            },
-            {
-              "text": "--bind 127.0.0.1",
-              "label": "localhost မှာပဲ နားထောင်"
-            },
-            {
-              "text": "&",
-              "label": "background"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -I http://127.0.0.1:8000/",
-          "explain": "App ကို တိုက်ရိုက် စမ်းတယ်။ Expected output: `HTTP/1.0 200 OK` နဲ့ Server: SimpleHTTP header။ Common failure: Connection refused ဆိုရင် app မစနေတာ — အပေါ်က command ပြန်ရိုက်ပါ။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header တောင်းပါ"
-            },
-            {
-              "text": "http://127.0.0.1:8000/",
-              "label": "app လိပ်စာ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo nano /etc/nginx/sites-available/app",
-          "explain": "App အတွက် site config ဆောက်တယ်။ အထဲမှာ ရေးပါ — server { listen 80; server_name _; location / { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; } }။ Ctrl+O, Enter, Ctrl+X။ Common failure: semicolon (;) မေ့ရင် nginx -t fail ဖြစ်မယ် — error ကြောင်းက စာကြောင်း ပြောပြမယ်။",
-          "parts": [
-            {
-              "text": "sudo nano",
-              "label": "admin editor"
-            },
-            {
-              "text": "/etc/nginx/sites-available/app",
-              "label": "site config file"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app && sudo rm /etc/nginx/sites-enabled/default && sudo nginx -t && sudo systemctl reload nginx",
-          "explain": "Site ကို ဖွင့် (symlink), default ကို ပိတ်, config စစ်, reload လုပ်တယ်။ Expected output: `test is successful`။ ပြီးရင် `curl -I http://127.0.0.1/` က app အဖြေ (SimpleHTTP header) ပြရမယ် — proxy အလုပ်လုပ်တဲ့ သက်သေ။ Common failure: default မပိတ်ရင် ဘယ် site ပြမလဲ ရောထွေးနိုင်တယ်။ ပြန်ထားချင်ရင် default symlink ပြန်ချိတ်ပါ။",
-          "parts": [
-            {
-              "text": "ln -s .../app .../app",
-              "label": "site ဖွင့်ပါ"
-            },
-            {
-              "text": "rm .../default",
-              "label": "default site ပိတ်ပါ"
-            },
-            {
-              "text": "nginx -t && reload",
-              "label": "စစ်ပြီး reload"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Reverse proxy မှာ app ကို 127.0.0.1 မှာပဲ နားထောင်ခိုင်းတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "မြန်လို့",
-            "အပြင်က တိုက်ရိုက် ဝင်မရအောင် — nginx ကနေပဲ ဝင်ရတယ်",
-            "RAM သက်သာလို့",
-            "DNS ကြောင့်"
-          ],
-          "answer": 1,
-          "explain": "App ကို ဖျောက်ထားပြီး nginx က ရှေ့က ခံတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "X-Real-IP header မထည့်ရင် ဘာဖြစ်မလဲ?",
-          "options": [
-            "Site ကျမယ်",
-            "App က user IP အဖြစ် 127.0.0.1 ကိုပဲ မြင်နေမယ် — log/rate-limit ပျက်မယ်",
-            "HTTPS ပျက်မယ်",
-            "DNS ပျက်မယ်"
-          ],
-          "answer": 1,
-          "explain": "Proxy header တွေက မူရင်း အချက်အလက် လွှဲပေးတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Build the Proxy, Break the App, See the 502",
-      "theory": [
-        "ဒီ lab က lab server မှာပဲ လုပ်ပါ။ ရည်ရွယ်ချက် — reverse proxy အပြည့်အစုံ ဆောက်ပြီး app ကို တမင် ရပ်ကာ 502 ကို ကိုယ်တိုင် မြင်ပြီး ပြန်ပြင်ဖို့။ Exam case ရဲ့ လက်တွေ့ပဲ။",
-        "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ်၊ nginx + python3 ရှိတာ သေချာအောင် လုပ်၊ ၂) Module 4 အတိုင်း app (python http.server 8000) စ၊ proxy config ဆောက်၊ enable လုပ်၊ nginx -t + reload၊ ၃) `curl -I http://127.0.0.1/` က 200 ပြတာ စစ် (proxy ကနေတစ်ဆင့် app အဖြေ)၊ ၄) app ကို ရပ် (`jobs` ကြည့်ပြီး `kill %1`)၊ ၅) `curl -I http://127.0.0.1/` ထပ်ရိုက် — **502 Bad Gateway** ပေါ်လာမယ်၊ ၆) error.log မှာ `connect() failed` ကြောင်း ရှာ၊ ၇) app ပြန်စ၊ 200 ပြန်ဖြစ်တာ စစ်။",
-        "502 ဖြစ်တဲ့အချိန်မှာ troubleshooting အစဉ်ကို လေ့ကျင့်ပါ — nginx အသက်ရှင်လား (`systemctl is-active nginx`)၊ app တိုက်ရိုက် ရလား (`curl http://127.0.0.1:8000/`)၊ log မှာ ဘာပြောလဲ (`sudo tail /var/log/nginx/error.log`)။ ဒီသုံးချက်က 502 တိုင်းရဲ့ အဖြေပဲ။",
-        "ပြီးရင် app ကို service အဖြစ် ပြောင်းတဲ့ အတွေးကို စဉ်းစားပါ — အခု app က background job ပဲ၊ SSH ပြတ်ရင် သေမယ်။ Production မှာဆိုရင် Week 6 လို systemd service ဆောက်ပြီး Restart=on-failure ထည့်ရမယ်။ ဒီအပတ်မှာ အတွေးအဆင့်ပဲ၊ လက်တွေ့က ကိုယ့်အချိန်မှာ စမ်းကြည့်ပါ။",
-        "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — proxy config အကြောင်းအရာ၊ 200 → 502 → 200 ပြောင်းလဲမှု၊ error.log ကြောင်း၊ ဒီအပတ် cheat-sheet။ Default site ကို ပြန်ထားချင်ရင် symlink ပြန်ချိတ်ပြီး app site link ဖျက်ပါ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production 502 ရဲ့ အတုပဲ။ App ကျတိုင်း user က 502 မြင်တယ်။ Admin က log ဖတ်ပြီး app ကို ပြန်စပေးရင် မိနစ်ပိုင်းအတွင်း ပြန်ကောင်းတယ်။ Restart=on-failure ပါတဲ့ service အဖြစ် app ကို ထားရင် ကိုယ်တိုင် ပြန်တက်လာပြီး user တောင် မသိလိုက်ဘူး။",
-      "commands": [
-        {
-          "cmd": "curl -I http://127.0.0.1/",
-          "explain": "Proxy ကနေတစ်ဆင့် app အဖြေ စစ်တယ်။ Expected output: app run နေရင် `200 OK` + SimpleHTTP header၊ app ရပ်ထားရင် `502 Bad Gateway` + Server: nginx header။ Header က ဘယ်သူ ဖြေလဲ ပြောပြတယ်။ Common failure: Connection refused ဆိုရင် nginx ကိုယ်တိုင် ကျနေတာ။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header တောင်းပါ"
-            },
-            {
-              "text": "http://127.0.0.1/",
-              "label": "nginx လိပ်စာ (port 80)"
-            }
-          ]
-        },
-        {
-          "cmd": "jobs && kill %1",
-          "explain": "Background app job ကို ကြည့်ပြီး ရပ်တယ် (502 စမ်းဖို့)။ Expected output: job စာရင်းပြပြီး ရပ်သွားမယ်။ Common failure: job မရှိရင် app က တခြား session မှာ run နေတာ — `pgrep -a http.server` နဲ့ ရှာပြီး PID နဲ့ kill လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "jobs",
-              "label": "background job စာရင်း"
-            },
-            {
-              "text": "kill %1",
-              "label": "job 1 ကို SIGTERM နဲ့ ရပ်"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo tail -5 /var/log/nginx/error.log",
-          "explain": "Error log နောက်ဆုံး ၅ ကြောင်း ပြတယ်။ Expected output: `connect() failed (111: Connection refused) while connecting to upstream` ကြောင်း — 502 ရဲ့ အကြောင်းရင်း။ Common failure: ကြောင်း မပေါ်ရင် curl ကို အရင် ပို့ပြီးမှ ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "sudo tail -5",
-              "label": "နောက်ဆုံး ၅ ကြောင်း"
-            },
-            {
-              "text": "/var/log/nginx/error.log",
-              "label": "error log"
-            }
-          ]
-        },
-        {
-          "cmd": "cd /tmp && python3 -m http.server 8000 --bind 127.0.0.1 &",
-          "explain": "App ကို ပြန်စတယ်။ ပြီးရင် `curl -I http://127.0.0.1/` က 200 ပြန်ဖြစ်ရမယ်။ Expected output: job ကြောင်း။ Common failure: port ကိုင်ထားသေးရင် စက္ကန့်အနည်းငယ် စောင့်ပြီး ပြန်စမ်းပါ။",
-          "parts": [
-            {
-              "text": "python3 -m http.server 8000",
-              "label": "app ပြန်စ"
-            },
-            {
-              "text": "--bind 127.0.0.1 &",
-              "label": "localhost + background"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "502 ဖြစ်ရင် ပထမဆုံး စမ်းရမှာက?",
-          "options": [
-            "nginx reinstall",
-            "App ကို တိုက်ရိုက် curl နဲ့ စမ်း (127.0.0.1:8000)",
-            "Reboot",
-            "DNS ပြောင်း"
-          ],
-          "answer": 1,
-          "explain": "Proxy ကို အပြစ်မတင်ခင် app ကို တိုက်ရိုက် စမ်း။"
-        },
-        {
-          "id": "m5q2",
-          "question": "error.log မှာ connect() failed ကြောင်း တွေ့တယ်။ အဓိပ္ပာယ်က?",
-          "options": [
-            "DNS မှား",
-            "nginx က app (upstream) ဆီ ချိတ်လို့မရတာ — app ကျနေတာ",
-            "Permission မှား",
-            "Disk ပြည့်"
-          ],
-          "answer": 1,
-          "explain": "Upstream = နောက်က app။ ချိတ်မရရင် app ကို စစ်။"
-        }
-      ]
+     "cmd": "curl -o /dev/null -s -w \"%{http_code}\\n\" http://127.0.0.1/notfound",
+     "explain": "မရှိတဲ့ page တောင်းပြီး status code ပဲ ထုတ်တယ်။ Expected output: `404`။ Common failure: 200 ပြရင် nginx config က မရှိတဲ့ page ကိုပါ index ပြန်ပေးနေတာ ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "အကြောင်းအရာ မပြ၊ တိတ်တိတ်နေ",
+       "text": "curl -o /dev/null -s"
+      },
+      {
+       "label": "status code ပဲ ထုတ်ပါ",
+       "text": "-w \"%{http_code}\\n\""
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-http-basics",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Header ပဲ တောင်းပြီး status code ကြည့်တဲ့ command",
-      "expected": "curl -I http://example.com/",
-      "hint": "curl -I"
+     "answer": 2,
+     "explain": "502 က proxy ကိုယ်တိုင် အလုပ်လုပ်ပြီး upstream app ကို မရောက်တဲ့ လက္ခဏာပဲ။",
+     "id": "m1q1",
+     "optionExplains": [
+      "DNS မှားရင် request က ဒီ nginx ဆီကို မရောက်ဘဲ log မှာလည်း upstream error မပေါ်ဘူး။ Domain resolve မရတဲ့ case မှာတော့ DNS ကို စစ်ရတယ်။",
+      "Page မရှိရင် 404 ပြမှာဖြစ်ပြီး upstream connection refused log မပေါ်ဘူး။ လမ်းကြောင်း မှားတဲ့ case မှာတော့ 404 က မှန်တဲ့ အဖြေ ဖြစ်တယ်။",
+      "Log က app port ကို ချိတ်မရတာ တိုက်ရိုက် ပြောနေလို့ app ကို အရင် စစ်ရမယ်။",
+      "Permission ပြဿနာက 403 ပြတတ်ပြီး app ချိတ်မရတဲ့ log နဲ့ မဆိုင်ဘူး။ Static file ဖတ်မရတဲ့ case မှာတော့ permission က အကြောင်းရင်း ဖြစ်တယ်။"
+     ],
+     "options": [
+      "Domain ရဲ့ DNS record က IP မှားညွှန်းနေလို့ request က တခြားဆီ ရောက်နေတာ",
+      "User တောင်းတဲ့ page လမ်းကြောင်း မရှိလို့ nginx က ရှာမတွေ့ဘဲ ပြန်ဖြေနေတာ",
+      "Nginx က အသက်ရှင်ပေမယ့် နောက်က app က မဖြေလို့ gateway အနေနဲ့ 502 ပြနေတာ",
+      "File permission ကြောင့် nginx worker က page file ကို ဖတ်ခွင့် မရဘဲ ငြင်းနေတာ"
+     ],
+     "question": "Subscription link က 502 Bad Gateway ပြတယ်၊ nginx က run နေပြီး error.log မှာ upstream 127.0.0.1:8000 ကို connect refused လို့ ပါတယ်။ ပြဿနာ ဘယ်အလွှာမှာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "nginx config စစ်တဲ့ command",
-      "expected": "sudo nginx -t",
-      "hint": "nginx -t"
+     "answer": 0,
+     "explain": "GET က data ဖတ်ဖို့ပဲ ဖြစ်သင့်ပြီး state ပြောင်းတဲ့ အလုပ်က POST/DELETE နဲ့ လုပ်ရတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Method ခွဲထားရင် prefetch/crawler က GET ပဲ ပို့လို့ record မပျောက်တော့ဘူး။",
+      "Link ရှည်တာက လုံခြုံရေး မဟုတ်ဘူး၊ page ထဲက link ကို prefetch က မြင်နေဆဲပဲ။ Secret token link ပို့တဲ့ case မှာတော့ ရှည်တဲ့ token က အသုံးဝင်တယ်။",
+      "နှစ်ခါ click က လူ့အမှားကို လျှော့ပေမယ့် prefetch က ပထမ GET နဲ့တင် ဖျက်ပြီးသား ဖြစ်မယ်။ အန္တရာယ်ရှိတဲ့ action ကို အတည်ပြုခိုင်းတဲ့ case မှာတော့ confirmation က ကောင်းတဲ့ အပိုအလွှာ ဖြစ်တယ်။",
+      "Redirect က browser ကို နေရာရွှေ့ခိုင်းတာပဲ၊ ဖျက်တဲ့ action ကို GET ကနေ မခွဲပေးဘူး။ Domain/URL ပြောင်းတဲ့ case မှာ 301 က မှန်တယ်။"
+     ],
+     "options": [
+      "ဖျက်တာကို POST/DELETE method နဲ့ လုပ်ပြီး GET ကို ဖတ်ဖို့ပဲ သီးသန့် ထားရမယ်",
+      "Link ကို ပိုရှည်အောင် လုပ်ပြီး prefetch က ခန့်မှန်းမရအောင် ဖျောက်ထားရမယ်",
+      "GET link ကို ဆက်သုံးပြီး user ကို နှစ်ခါ click ခိုင်းကာ အတည်ပြုခိုင်းထားရမယ်",
+      "Record ဖျက်တာကို 301 redirect နဲ့ လုပ်ပြီး browser ကို တခြားနေရာ ပို့ထားရမယ်"
+     ],
+     "question": "ကျောင်း attendance system မှာ student record ဖျက်တာကို GET /delete?id=5 link နဲ့ လုပ်ထားတယ်၊ browser prefetch က link ကို ကြိုဖွင့်လိုက်လို့ record ပျောက်သွားတယ်။ ဘယ်လို ပြင်သင့်လဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Config ပြင်ပြီး user မထိဘဲ အသက်ဝင်စေတဲ့ command",
-      "expected": "sudo systemctl reload nginx",
-      "hint": "reload"
-    },
-    {
-      "id": "tp4",
-      "prompt": "ဖွင့်ထားတဲ့ site တွေ ကြည့်တဲ့ command",
-      "expected": "ls -l /etc/nginx/sites-enabled/",
-      "hint": "sites-enabled"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Site config ကို ဖွင့်တဲ့ command (symlink)",
-      "expected": "sudo ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app",
-      "hint": "ln -s"
-    },
-    {
-      "id": "tp6",
-      "prompt": "App ကို တိုက်ရိုက် စမ်းတဲ့ command",
-      "expected": "curl -I http://127.0.0.1:8000/",
-      "hint": "app လိပ်စာ တိုက်ရိုက်"
-    },
-    {
-      "id": "tp7",
-      "prompt": "nginx error log နောက်ဆုံး ကြောင်းတွေ ပြတဲ့ command",
-      "expected": "sudo tail -5 /var/log/nginx/error.log",
-      "hint": "tail error.log"
+     "answer": 1,
+     "explain": "Virtual host က Host header နဲ့ server_name ကိုက်တဲ့ server block ကို ရွေးပေးတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "DNS က IP ပဲ ပေးပြီး port ကို မသတ်မှတ်ဘူး၊ site နှစ်ခုလုံး port 80 မှာပဲ ရှိတယ်။ Subdomain ကို တခြား server ညွှန်းတဲ့ case မှာတော့ DNS က ခွဲပေးတယ်။",
+      "IP တစ်ခုတည်းမှာ site အများကြီး ထားနိုင်တာက Host header ကြောင့်ပဲ ဖြစ်တယ်။",
+      "Cookie မရှိတဲ့ ပထမဆုံး request မှာလည်း site မှန်တက်လို့ cookie က အကြောင်းရင်း မဟုတ်ဘူး။ Login session မှတ်တဲ့ case မှာ cookie က အသုံးဝင်တယ်။",
+      "Certificate က identity သက်သေပြတာပဲ၊ ဘယ် folder ပြရမလဲ မဆုံးဖြတ်ဘူး။ HTTPS site ခွဲတဲ့ case မှာတော့ SNI/server_name က အလုပ်လုပ်တယ်။"
+     ],
+     "options": [
+      "DNS က domain တိုင်းကို မတူတဲ့ port ဆီ ပို့ပေးလို့ nginx က ခွဲသိနေတာ",
+      "Request ရဲ့ Host header ကို nginx က server_name နဲ့ တိုက်ပြီး site ရွေးနေတာ",
+      "Browser က cookie ထဲမှာ site နာမည် သိမ်းထားပြီး server ကို ပြန်ပြောနေတာ",
+      "TLS certificate က domain အလိုက် file folder ကို အလိုအလျောက် ရွေးပေးနေတာ"
+     ],
+     "question": "Server တစ်လုံးမှာ school site နဲ့ lab site နှစ်ခု ရှိတယ်။ IP တိုက်ရိုက် ဖွင့်ရင် default page၊ school domain နဲ့ ဖွင့်ရင် school site တက်တယ်။ ဒါ ဘာကြောင့် အလုပ်လုပ်နေတာလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — site ဖွင့်ရင် 502 Bad Gateway ပြတယ်။ Status code ကိုက အရိပ်အမြွက် ပေးနေတာ — nginx (gateway) က အသက်ရှင်တယ် ဒါပေမယ့် နောက်က app က မဖြေဘူး။ 404 ဆိုရင် nginx/app က အလုပ်လုပ်တယ် ဒါပေမယ့် တောင်းတဲ့ page မရှိဘူး။ 403 ဆိုရင် permission ပြဿနာ။ Status code ဖတ်တတ်ရင် ပြဿနာ ဘယ်အလွှာမှာ ရှိလဲ တန်းသိတယ်။ ဒီအပတ် exam case က 502 ပဲ။",
+   "theory": [
+    "Browser မှာ site ဖွင့်လိုက်ရင် နောက်ကွယ်မှာ **HTTP request** တစ်ခု သွားတယ် — \"GET /index.html\" လို တောင်းဆိုချက်။ Server က **HTTP response** ပြန်ပေးတယ် — status code၊ header တွေ၊ ပြီးတော့ page အကြောင်းအရာ။ ဒီ request/response အတွဲက web ရဲ့ အခြေခံပဲ။ HTTPS က ဒီအတိုင်းပဲ ဒါပေမယ့် encrypted လုပ်ထားတာ (နောက်အပတ်)။",
+    "**Method** တွေ — **GET** က တောင်းယူတာ (page ကြည့်)၊ **POST** က ပို့တာ (form တင်၊ login)၊ PUT/DELETE က ပြင်/ဖျက်။ Browser address bar မှာ ရိုက်တာက GET ပဲ။ API တွေမှာ method က အရေးကြီးတယ် — GET နဲ့ data ဖျက်လို့မရဘူး ဆိုတဲ့ စည်းကမ်းမျိုး။",
+    "**Status code** က အဖြေရဲ့ အကျဉ်းချုပ် — **200** OK (အောင်မြင်)၊ **301/302** redirect (တခြားနေရာ သွား)၊ **403** Forbidden (ခွင့်မပြု)၊ **404** Not Found (မရှိ)၊ **500** Internal Server Error (app ပျက်)၊ **502** Bad Gateway (reverse proxy နောက်က app မဖြေ)၊ **503** Service Unavailable (ခဏ မရနိုင်)။ ပထမဂဏန်းက အမျိုးအစား — 2xx အောင်မြင်၊ 3xx redirect၊ 4xx ကိုယ့်အမှား (client)၊ 5xx server အမှား။",
+    "**Header** တွေက request/response နဲ့အတူ ပါတဲ့ အချက်အလက် အပိုတွေ — Host (ဘယ် domain ကို တောင်းတာလဲ)၊ User-Agent (ဘာ browser လဲ)၊ Content-Type (data အမျိုးအစား)၊ Set-Cookie (login မှတ်ထားဖို့)။ `curl -I` နဲ့ header တွေ မြင်ရတယ် (Week 8)။ Host header က အရေးကြီးတယ် — server တစ်လုံးမှာ site အများကြီး ထားပြီး ဘယ် site ပြမလဲ ဆိုတာ Host က ဆုံးဖြတ်တယ် (virtual host)။",
+    "Request တစ်ခု ခရီးစဉ် အပြည့်အစုံ — ၁) DNS က domain → IP (Week 8)၊ ၂) အဲဒီ IP ရဲ့ port 80/443 ကို TCP ချိတ်၊ ၃) HTTP request ပို့ (GET + Host header)၊ ၄) nginx က လက်ခံပြီး file ပြန် ဒါမှမဟုတ် app ဆီ လွှဲ၊ ၅) Response ပြန်လာ၊ browser က ပြတယ်။ ဒီအပတ်မှာ အဆင့် ၄ ကို ကိုယ်တိုင် ဆောက်မယ်။"
+   ],
+   "title": "Module 1 — HTTP Basics: Request, Response, Status Codes"
+  },
+  {
+   "commands": [
     {
-      "id": "http-flow",
-      "label": "HTTP request/response flow ရှင်းပြတတ်ပြီ"
+     "cmd": "sudo apt update && sudo apt install nginx -y",
+     "explain": "Lab server မှာ nginx တင်တယ် (ရှိပြီးသားဆိုရင် ကျော်သွားမယ်)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေနဲ့ nginx အလိုအလျောက် စသွားမယ်။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: port 80 ကို တခြား program ကိုင်ထားရင် nginx စလို့မရဘူး — `sudo ss -tlnp | grep :80` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "package စာရင်း အသစ်ယူပါ",
+       "text": "sudo apt update"
+      },
+      {
+       "label": "nginx တင်ပါ",
+       "text": "apt install nginx -y"
+      }
+     ]
     },
     {
-      "id": "status-codes",
-      "label": "200/403/404/500/502/503 ကွာခြားချက် သိပြီ"
+     "cmd": "ls -l /etc/nginx/sites-enabled/",
+     "explain": "ဖွင့်ထားတဲ့ site config တွေ ပြတယ်။ Expected output: `default -> /etc/nginx/sites-available/default` လို symlink ကြောင်း။ Common failure: ဘာမှ မရှိရင် site တစ်ခု​မှ မဖွင့်ထားဘူး — symlink ချိတ်ရမယ်။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် ပြ",
+       "text": "ls -l"
+      },
+      {
+       "label": "ဖွင့်ထားတဲ့ site တွေ",
+       "text": "/etc/nginx/sites-enabled/"
+      }
+     ]
     },
     {
-      "id": "nginx-config",
-      "label": "nginx server block ရေးတတ်ပြီ"
+     "cmd": "cat /etc/nginx/sites-enabled/default",
+     "explain": "Default site config ဖတ်တယ် — listen, root, index, server_name ကြောင်းတွေ ရှာကြည့်ပါ။ Expected output: server { ... } block တစ်ခု။ Common failure: မရှိဘူး — ဒါပေမယ့် comment (#) ကြောင်းတွေ များတယ်၊ # မပါတဲ့ ကြောင်းတွေပဲ အသက်ဝင်တယ်။",
+     "parts": [
+      {
+       "label": "file ပြပါ",
+       "text": "cat"
+      },
+      {
+       "label": "default site config",
+       "text": "/etc/nginx/sites-enabled/default"
+      }
+     ]
     },
     {
-      "id": "sites-enabled",
-      "label": "sites-available/enabled symlink ပုံစံ နားလည်ပြီ"
+     "cmd": "echo \"<h1>Hello from my lab</h1>\" | sudo tee /var/www/html/index.html",
+     "explain": "ကိုယ့် page စာသားကို index.html ထဲ ရေးတယ်။ Expected output: ရေးလိုက်တဲ့ စာကြောင်း ပြန်ပေါ်လာမယ်။ ပြီးရင် `curl http://127.0.0.1/` နဲ့ စမ်းပါ။ Common failure: sudo မပါရင် permission denied — tee ကို sudo နဲ့ run ထားတာ သတိထားပါ။",
+     "parts": [
+      {
+       "label": "စာသား ထုတ်ပါ",
+       "text": "echo \"...\""
+      },
+      {
+       "label": "admin အခွင့်နဲ့ file ထဲ ရေးပါ",
+       "text": "| sudo tee"
+      },
+      {
+       "label": "web root က index file",
+       "text": "/var/www/html/index.html"
+      }
+     ]
     },
     {
-      "id": "reverse-proxy",
-      "label": "Reverse proxy ဆောက်တတ်ပြီ (header တွေပါ)"
-    },
-    {
-      "id": "502-debug",
-      "label": "502 ကို အစဉ်လိုက် ရှာပြင်တတ်ပြီ"
-    },
-    {
-      "id": "proxy-lab",
-      "label": "Proxy ဆောက်၊ app ရပ်ပြီး 502 စမ်း lab ပြီးပြီ"
-    },
-    {
-      "id": "notes-commit",
-      "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+     "cmd": "sudo nginx -t && sudo systemctl reload nginx",
+     "explain": "Config စစ်ပြီး အောင်မြင်မှ reload လုပ်တယ်။ Expected output: `syntax is ok` + `test is successful`၊ reload က တိတ်နေမယ်။ Common failure: nginx -t fail ရင် reload မလုပ်ဘဲ ရပ်သွားမယ် (&& ကြောင့်) — error ကြောင်းက file+စာကြောင်း ပြောပြမယ်။",
+     "parts": [
+      {
+       "label": "config စစ်ပါ",
+       "text": "sudo nginx -t"
+      },
+      {
+       "label": "အောင်မြင်မှ နောက်ဟာ",
+       "text": "&&"
+      },
+      {
+       "label": "config ပြန်ဖတ်ပါ",
+       "text": "systemctl reload nginx"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-nginx-web-server",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: site ဖွင့်ရင် 502 Bad Gateway ပြတယ်။ ဘာဖြစ်နိုင်လဲ၊ ဘယ်လို စစ်မလဲ။",
-      "guide": "nginx ရှင်လား၊ app ကို တိုက်ရိုက် curl နဲ့ စမ်းပုံ၊ error.log မှာ connect() failed ရှာပုံ အစဉ်လိုက် စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "sites-available ထဲ ရှိရုံနဲ့ nginx က မဖတ်ဘူး၊ sites-enabled symlink ရှိမှ အသက်ဝင်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Default page တက်နေတာကိုက request က server ဆီ ရောက်နေတာ သေချာလို့ DNS က မှန်နေပြီ။ Site လုံးဝ မတက်တဲ့ case မှာတော့ dig က ပထမ အဆင့် ဖြစ်တယ်။",
+      "Static/default page ပြနေတာက app port နဲ့ မဆိုင်ဘူး၊ config ကိုယ်တိုင် မဖတ်ရသေးတာ ဖြစ်နိုင်တယ်။ Reverse proxy 502 case မှာတော့ app port ကို စစ်ရတယ်။",
+      "Nginx က page ဖြေနေလို့ RAM ပြဿနာ မဟုတ်ဘူး။ Service ကျနေတဲ့ case မှာတော့ resource စစ်တာ အသုံးဝင်တယ်။",
+      "Config ရေးထားပေမယ့် enable မလုပ်ထားရင် nginx က default site ကိုပဲ ဆက်ပြနေမယ်။"
+     ],
+     "options": [
+      "DNS A record က lab IP ကို ညွှန်းနေလား dig နဲ့ အရင် စစ်ကြည့်ရမယ်",
+      "App port 8000 ကို UFW မှာ allow လုပ်ထားလား အရင် စစ်ကြည့်ရမယ်",
+      "RAM လုံလောက်လား free -h နဲ့ စစ်ပြီး nginx ကို restart လုပ်ကြည့်ရမယ်",
+      "sites-enabled မှာ symlink ချိတ်ထားလား ls -l နဲ့ အရင် စစ်ကြည့်ရမယ်"
+     ],
+     "question": "Lab site config ကို sites-available/app မှာ ရေးပြီး nginx -t အောင်တယ်၊ reload လည်း လုပ်တယ်၊ ဒါပေမယ့် ဖွင့်ရင် default Welcome page ပဲ ပေါ်နေတယ်။ အရင် စစ်ရမှာက?"
     },
     {
-      "id": "exam2",
-      "case": "Case: site config ရေးပြီးပြီ ဒါပေမယ့် default page ပဲ ပေါ်နေတယ်။ ဘာစစ်မလဲ။",
-      "guide": "sites-enabled symlink ရှိလား၊ server_name ကိုက်လား၊ nginx -t + reload လုပ်ပြီးလား စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "403 + 600 root file က www-data က ဖတ်ခွင့် မရှိတာ သေချာစေလို့ 644 က ပြင်နည်း ဖြစ်တယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "Web file က လူတိုင်း ဖတ်လို့ရမှ nginx worker က ပြနိုင်မှာမို့ 644 က သင့်တော်တယ်။",
+      "လမ်းကြောင်း မှားရင် ပုံမှန်အားဖြင့် 404 ပြမှာဖြစ်ပြီး 403 က permission ကို ညွှန်းတယ်။ File မတွေ့တဲ့ case မှာတော့ root path ကို စစ်ရတယ်။",
+      "Request က ဒီ site block ဆီ ရောက်ပြီး 403 ပြနေလို့ server_name က ကိုက်နေပြီ။ Default page ပဲ ပေါ်တဲ့ case မှာတော့ server_name ကို စစ်ရတယ်။",
+      "TTL cache က အဖြေဟောင်း ပြစေနိုင်ပေမယ့် 403 က server ကိုယ်တိုင် ငြင်းတာ ဖြစ်တယ်။ DNS ပြောင်းပြီးခါစ case မှာတော့ TTL စောင့်တာ မှန်တယ်။"
+     ],
+     "options": [
+      "File ကို 644 လုပ်ပြီး www-data အပါအဝင် လူတိုင်း ဖတ်လို့ရအောင် ထားမယ်",
+      "Root folder လမ်းကြောင်းကို ပြင်ပြီး file ရှိတဲ့ နေရာအမှန်ကို ညွှန်းထားမယ်",
+      "server_name ကို domain နဲ့ ကိုက်အောင် ပြင်ပြီး reload လုပ်ကြည့်နေမယ်",
+      "DNS TTL ကို လျှော့ပြီး cache ကုန်တဲ့အထိ စောင့်ကာ ပြန်စမ်းကြည့်နေမယ်"
+     ],
+     "question": "အသစ်တင်တဲ့ index.html က 403 Forbidden ပြတယ်၊ file က root ပိုင် 600 ဖြစ်နေပြီး nginx worker က www-data အဖြစ် run နေတယ်။ ဘယ်လို ပြင်မလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: site က 403 Forbidden ပြနေတယ်။ ဘာဖြစ်နိုင်လဲ။",
-      "guide": "File permission (644) နဲ့ folder permission၊ www-data user က ဖတ်လို့ရလား၊ error.log ကြောင်း စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "nginx -t fail ရင် reload/restart မလုပ်ရဘူး၊ အဟောင်းက ဆက် အလုပ်လုပ်နေတာကို ကာကွယ်ရမယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "Syntax မှားတဲ့ config နဲ့ restart ရင် nginx ပြန်မတက်ဘဲ site တစ်ခုလုံး ကျသွားမယ်။ Config မှန်ပြီး process ချိတ်နေတဲ့ case မှာတော့ restart က မှန်နိုင်တယ်။",
+      "အမှားကို ပြင်ပြီး test အောင်မှ reload လုပ်တာက user မထိခိုက်ဘဲ အသစ် အသက်ဝင်စေတယ်။",
+      "Reboot က မှားတဲ့ config ကိုပဲ ပြန်ဖတ်မှာမို့ boot မှာ nginx မတက်ဘဲ ပိုဆိုးသွားမယ်။ Kernel update ပြီးတဲ့ case မှာတော့ reboot က လိုအပ်တယ်။",
+      "Config ဖျက်ရင် site setting တွေ ဆုံးရှုံးပြီး ပြဿနာကို မဖြေရှင်းဘူး။ Config ပျက်စီးပြီး backup က ပြန်ထားရတဲ့ case မှာတော့ အစားထိုးတာ မှန်တယ်။"
+     ],
+     "options": [
+      "systemctl restart nginx လုပ်ပြီး config အသစ်ကို အတင်း အသက်သွင်းကြည့်မယ်",
+      "Error ညွှန်းတဲ့ line ကို ပြင်ပြီး nginx -t အောင်မှ reload မယ်",
+      "Server ကို reboot လုပ်ပြီး boot တက်ချိန်မှာ config အသစ် ဖတ်ခိုင်းကြည့်မယ်",
+      "Config file ကို ဖျက်ပြီး default site နဲ့ အစားထိုးကာ site ကို ပြန်တင်ထားမယ်"
+     ],
+     "question": "Production nginx config ပြင်ပြီးနောက် nginx -t က syntax error ပြတယ်၊ ဒါပေမယ့် site က အဟောင်းအတိုင်း ဆက် run နေတယ်။ ဘာလုပ်သင့်လဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — site အသစ် တင်ပြီး config ရေးပြီးပြီ ဒါပေမယ့် ဖွင့်ရင် default page ပဲ ပေါ်နေတယ်။ အကြောင်းရင်း အဖြစ်အများဆုံးက sites-enabled မှာ symlink မချိတ်ထားတာ — config က sites-available ထဲမှာပဲ ရှိနေပြီး nginx က မဖတ်ဘူး။ `ls -l /etc/nginx/sites-enabled/` နဲ့ စစ်တာ ပထမအဆင့်ပဲ။",
+   "theory": [
+    "**nginx** က web server — HTTP request လက်ခံပြီး file ပြန်ပေးတယ် ဒါမှမဟုတ် app ဆီ လွှဲပေးတယ်။ **Prerequisite** — lab server မှာ nginx မတင်ထားသေးရင် `sudo apt update && sudo apt install nginx -y` နဲ့ တင်ပါ (root ဆိုရင် sudo မလို)။ တင်ပြီးရင် `systemctl is-active nginx` က active ပြရမယ်၊ browser/curl နဲ့ lab IP ကို ဖွင့်ရင် \"Welcome to nginx\" page မြင်ရမယ်။",
+    "nginx config နေရာတွေ — အဓိက file က `/etc/nginx/nginx.conf`၊ site တစ်ခုချင်းစီ config က `/etc/nginx/sites-available/` ထဲမှာ ထားပြီး ဖွင့်ချင်ရင် `/etc/nginx/sites-enabled/` ထဲ symlink ချိတ်တယ် (Week 2 symlink!)။ sites-available မှာ ရှိရုံနဲ့ အသက်မဝင်ဘူး — sites-enabled မှာ link ရှိမှ nginx က ဖတ်တယ်။ Site ပိတ်ချင်ရင် link ဖျက်ရုံပဲ၊ file ကျန်နေတယ်။",
+    "**Virtual host (server block)** — site တစ်ခုရဲ့ config အပိုင်း။ အဓိက စာကြောင်းတွေ — `listen 80;` (port 80 မှာ နားထောင်)၊ `server_name example.com;` (ဒီ domain အတွက်)၊ `root /var/www/html;` (file တွေ ထားတဲ့ folder)၊ `index index.html;` (folder တောင်းရင် ပြမယ့် file)။ Request လာရင် nginx က Host header ကို server_name နဲ့ တိုက်ပြီး ကိုက်တဲ့ server block ကို သုံးတယ်။",
+    "ကိုယ့် page တင်နည်း — `/var/www/html/index.html` ကို ပြင်ပြီး ကိုယ့်စာသား ရေးပါ။ Permission သတိ — /var/www က admin နေရာမို့ sudo နဲ့ nano ဖွင့်ရမယ်။ ပြင်ပြီးရင် curl နဲ့ စမ်းပါ။ File permission က 644 ဖြစ်ရမယ် (Week 4) — nginx worker က www-data user အဖြစ် run တာမို့ လူတိုင်းဖတ်လို့ရမှ ပြနိုင်မယ်။ 403 Forbidden ပြရင် permission ကို အရင် သံသယဝင်ပါ။",
+    "Config ပြင်ပြီးတိုင်း အစဉ်က — **၁) `sudo nginx -t` နဲ့ စစ်၊ ၂) `sudo systemctl reload nginx` နဲ့ reload** (Week 6/7)။ Restart မလိုဘူး၊ reload က user မထိခိုက်ဘူး။ nginx -t fail ရင် reload မလုပ်ပါနဲ့ — အဟောင်းက ဆက် အလုပ်လုပ်နေမယ်၊ အမှားကို အရင် ပြင်ပါ။"
+   ],
+   "title": "Module 2 — nginx as a Web Server: Virtual Hosts"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-09-study.pdf",
-      "title": "Week 9 Study PDF — Web Stack + Reverse Proxy (complete theory)"
+     "cmd": "sudo tail -20 /var/log/nginx/access.log",
+     "explain": "Access log နောက်ဆုံး ၂၀ ကြောင်း ပြတယ်။ Expected output: IP, အချိန်, \"GET / HTTP/1.1\", status code ပါတဲ့ ကြောင်းတွေ။ Common failure: ဘာမှ မရှိရင် request မလာသေးတာ — curl နဲ့ အရင် ပို့ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "နောက်ဆုံး ၂၀ ကြောင်း",
+       "text": "sudo tail -20"
+      },
+      {
+       "label": "access log",
+       "text": "/var/log/nginx/access.log"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 9 Notes (also readable in the Notes tab)"
+     "cmd": "sudo grep \" 404 \" /var/log/nginx/access.log | tail -10",
+     "explain": "404 ပြန်ခဲ့တဲ့ request နောက်ဆုံး ၁၀ ခု ထုတ်တယ်။ Expected output: 404 ပါတဲ့ ကြောင်းတွေ (မရှိရင် ဘာမှ မထွက်)။ Common failure: quote ထဲက space တွေ အရေးကြီးတယ် — status code ကို သီးသန့် ရှာဖို့။",
+     "parts": [
+      {
+       "label": "404 status ရှာပါ",
+       "text": "grep \" 404 \""
+      },
+      {
+       "label": "နောက်ဆုံး ၁၀",
+       "text": "| tail -10"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ss -tlnp | grep nginx",
+     "explain": "nginx ဘယ် port တွေမှာ နားထောင်နေလဲ ပြတယ်။ Expected output: `0.0.0.0:80` ပါတဲ့ ကြောင်း (master + worker)။ Common failure: ဘာမှ မထွက်ရင် nginx run မနေဘူး — systemctl status စစ်ပါ။",
+     "parts": [
+      {
+       "label": "listening port + process",
+       "text": "sudo ss -tlnp"
+      },
+      {
+       "label": "nginx ပဲ စစ်ထုတ်",
+       "text": "| grep nginx"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-location-and-logs",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "SPA route က file မဟုတ်လို့ nginx က index.html ပြန်ပေးမှ React router က ဆက်ကိုင်တွယ်နိုင်တယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "=404 က အခု ဖြစ်နေတဲ့ ပြဿနာကိုပဲ ဆက်ဖြစ်စေမယ်။ Static site မှာ မရှိတဲ့ page ကို 404 ပြရတဲ့ case မှာတော့ ဒါက မှန်တယ်။",
+      "API proxy က /api/ အတွက်ပဲ၊ page route refresh ပြဿနာကို မဖြေရှင်းဘူး။ Backend API ခွဲပို့တဲ့ case မှာတော့ /api/ proxy က မှန်တယ်။",
+      "File မရှိတဲ့ route ကို index.html ပေးလိုက်ရင် SPA က URL ကို ဖတ်ပြီး မှန်တဲ့ page ပြနိုင်တယ်။",
+      "Home ကို redirect ရင် user က ကြည့်နေတဲ့ student page ကို ဆုံးရှုံးသွားမယ်။ URL အဟောင်းကို အသစ်ဆီ ရွှေ့တဲ့ case မှာတော့ 301 က မှန်တယ်။"
+     ],
+     "options": [
+      "try_files $uri $uri/ =404; ထားပြီး မရှိတဲ့ လမ်းကြောင်းတိုင်းကို 404 ပြန်ခိုင်းမယ်",
+      "location /api/ ကို proxy_pass လုပ်ပြီး API request တွေကို app ဆီ လွှဲပေးထားမယ်",
+      "try_files $uri /index.html; ထားပြီး app route တွေကို index ကနေ ကိုင်တွယ်ခိုင်းမယ်",
+      "301 redirect နဲ့ /students/123 ကို home page ဆီ အမြဲ ပြန်ပို့ပေးထားလိုက်မယ်"
+     ],
+     "question": "React SPA က home page ရတယ်၊ ဒါပေမယ့် /students/123 ကို refresh လုပ်ရင် nginx က 404 ပြတယ်၊ အဲဒီ လမ်းကြောင်းက တကယ့် file မဟုတ်ဘဲ app route ဖြစ်တယ်။ ဘယ်လို ပြင်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Address already in use က port ကို တခြား process က ကိုင်ထားပြီးသား ဆိုတာ ပြောတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Disk ပြည့်ရင် log/write error ပြမှာဖြစ်ပြီး bind error မဟုတ်ဘူး။ No space left ပြတဲ့ case မှာတော့ disk ကို စစ်ရတယ်။",
+      "စာလုံးပေါင်း မှားရင် unknown directive error ပြမှာဖြစ်ပြီး port ကိစ္စ မဟုတ်ဘူး။ nginx -t fail ဖြစ်တဲ့ case မှာတော့ config spelling ကို စစ်ရတယ်။",
+      "Permission ပြဿနာက 403 ဒါမှမဟုတ် permission denied ပြတတ်ပြီး bind မပျက်ဘူး။ Static file 403 case မှာတော့ permission က အကြောင်းရင်း ဖြစ်တယ်။",
+      "ရှိနေတဲ့ nginx ကို reload လုပ်ရမှာဖြစ်ပြီး ဒုတိယတစ်ခု ထပ်စစရာ မလိုဘူး။"
+     ],
+     "options": [
+      "Disk ပြည့်နေလို့ nginx က log file အသစ် ဆောက်မရဘဲ စတင်မရတာ",
+      "Config စာလုံးပေါင်း မှားနေလို့ nginx က directive ကို နားမလည်တာ",
+      "File permission မရှိလို့ nginx worker က page file ကို ဖတ်မရတာ",
+      "Port 80 ကို run နေတဲ့ nginx က ကိုင်ထားလို့ ဒုတိယတစ်ခု စမရတာ"
+     ],
+     "question": "Nginx ကို လက်နဲ့ ထပ်စဖို့ ကြိုးစားတော့ bind() to 0.0.0.0:80 failed (98: Address already in use) ပြတယ်၊ ss မှာ nginx process က port 80 ကိုင်ထားပြီးသား တွေ့တယ်။ အဓိပ္ပာယ်က?"
+    }
+   ],
+   "realLife": "Real life case — site က တချို့ page တွေ ရတယ်၊ တချို့က 404 ပြတယ်။ Access log ကြည့်တော့ 404 ဖြစ်တဲ့ လမ်းကြောင်းတွေမှာ ပုံစံတစ်ခု တွေ့တယ် — /api/ နဲ့ စတာတွေပဲ။ Location block မှာ /api/ အတွက် proxy setting ပျောက်နေတာ။ Log က ပုံစံကို ပြပေးတယ်၊ config က အကြောင်းရင်းကို ပြတယ်။",
+   "theory": [
+    "Server block ထဲမှာ **location block** တွေက URL လမ်းကြောင်း အလိုက် အပြုအမူ ခွဲပေးတယ်။ `location / { ... }` က လမ်းကြောင်း အကုန်လုံး၊ `location /api/ { ... }` က /api/ နဲ့ စတဲ့ လမ်းကြောင်းတွေ။ nginx က အရှည်ဆုံး ကိုက်ညီတဲ့ location ကို ရွေးတယ်။ Reverse proxy (Module 4) က location block ထဲမှာပဲ ရေးရတာ။",
+    "Static file ပြတဲ့ ပုံစံ — `try_files $uri $uri/ =404;` ဆိုတာ \"တောင်းတဲ့ file ရှိရင် ပြ၊ folder ဆိုရင် index ပြ၊ မရှိရင် 404 ပြန်\" လို့ ဆိုလိုတယ်။ ဒီစာကြောင်းကို default config မှာ မြင်ရမယ်။ SPA (React လို) site တွေမှာတော့ `try_files $uri /index.html;` လို ရေးပြီး လမ်းကြောင်းအကုန်ကို index ဆီ ပို့တယ်။",
+    "nginx log နှစ်ခု ပြန်မှတ်ပါ (Week 7) — **access.log** က request တိုင်း တစ်ကြောင်း (IP, အချိန်, တောင်းတဲ့ လမ်းကြောင်း, status code, size)၊ **error.log** က ပြဿနာတွေ။ Troubleshooting အစဉ် — site ပြဿနာ ဖြစ်ရင် access.log မှာ status code ကြည့် (404 လား 502 လား)၊ error.log မှာ အကြောင်းရင်း ရှာ။ `sudo tail -f /var/log/nginx/access.log` နဲ့ live ကြည့်ရင်း curl ပို့တာ လေ့ကျင့်ပါ။",
+    "အဖြစ်များတဲ့ error တွေ — `bind() to 0.0.0.0:80 failed (98: Address already in use)` က port 80 ကို တခြားသူ ကိုင်ထားတာ (nginx နှစ်ခု run နေတာ ဖြစ်တတ်)။ `permission denied` က file permission။ `unknown directive` က config စာလုံးပေါင်း မှားတာ။ Error ကြောင်းတိုင်းမှာ အကြောင်းရင်း ပါတယ် — သေချာ ဖတ်ပါ။",
+    "Config ကို အပိုင်းခွဲထားတဲ့ အလေ့အကျင့် — site တစ်ခုချင်းစီကို file တစ်ခုစီ ခွဲရေးပြီး sites-available ထဲ ထားတာ။ ပြဿနာ ဖြစ်ရင် အဲဒီ site ကိုပဲ ပိတ်လို့ရတယ် (symlink ဖျက် + reload)၊ ကျန်တဲ့ site တွေ မထိခိုက်ဘူး။ ဒါက production admin တွေ လုပ်တဲ့ ပုံစံပဲ။"
+   ],
+   "title": "Module 3 — Location Blocks, Logs and Troubleshooting"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "python3 --version",
+     "explain": "Python ရှိလား စစ်တယ်။ Expected output: `Python 3.x.x`။ Common failure: command not found ဆိုရင် `sudo apt install python3 -y` နဲ့ lab မှာ တင်ပါ။",
+     "parts": [
+      {
+       "label": "Python version ပြပါ",
+       "text": "python3 --version"
+      }
+     ]
+    },
+    {
+     "cmd": "cd /tmp && python3 -m http.server 8000 --bind 127.0.0.1 &",
+     "explain": "အသေးစား app server ကို 127.0.0.1:8000 မှာ background စတယ်။ Expected output: `[1] 12345` လို job ကြောင်း။ Common failure: `Address already in use` ဆိုရင် port 8000 ကို တခြားသူ ကိုင်ထားတာ — `jobs` နဲ့ စစ်ပါ။ SSH ပြတ်ရင် ဒီ app သေမယ် (စမ်းဖို့ပဲ မို့လို့ အဆင်ပြေတယ်)။",
+     "parts": [
+      {
+       "label": "/tmp ထဲ သွားပါ",
+       "text": "cd /tmp"
+      },
+      {
+       "label": "port 8000 မှာ file ပြပေးတဲ့ server",
+       "text": "python3 -m http.server 8000"
+      },
+      {
+       "label": "localhost မှာပဲ နားထောင်",
+       "text": "--bind 127.0.0.1"
+      },
+      {
+       "label": "background",
+       "text": "&"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -I http://127.0.0.1:8000/",
+     "explain": "App ကို တိုက်ရိုက် စမ်းတယ်။ Expected output: `HTTP/1.0 200 OK` နဲ့ Server: SimpleHTTP header။ Common failure: Connection refused ဆိုရင် app မစနေတာ — အပေါ်က command ပြန်ရိုက်ပါ။",
+     "parts": [
+      {
+       "label": "header တောင်းပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "app လိပ်စာ",
+       "text": "http://127.0.0.1:8000/"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo nano /etc/nginx/sites-available/app",
+     "explain": "App အတွက် site config ဆောက်တယ်။ အထဲမှာ ရေးပါ — server { listen 80; server_name _; location / { proxy_pass http://127.0.0.1:8000; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for; proxy_set_header X-Forwarded-Proto $scheme; } }။ Ctrl+O, Enter, Ctrl+X။ Common failure: semicolon (;) မေ့ရင် nginx -t fail ဖြစ်မယ် — error ကြောင်းက စာကြောင်း ပြောပြမယ်။",
+     "parts": [
+      {
+       "label": "admin editor",
+       "text": "sudo nano"
+      },
+      {
+       "label": "site config file",
+       "text": "/etc/nginx/sites-available/app"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app && sudo rm /etc/nginx/sites-enabled/default && sudo nginx -t && sudo systemctl reload nginx",
+     "explain": "Site ကို ဖွင့် (symlink), default ကို ပိတ်, config စစ်, reload လုပ်တယ်။ Expected output: `test is successful`။ ပြီးရင် `curl -I http://127.0.0.1/` က app အဖြေ (SimpleHTTP header) ပြရမယ် — proxy အလုပ်လုပ်တဲ့ သက်သေ။ Common failure: default မပိတ်ရင် ဘယ် site ပြမလဲ ရောထွေးနိုင်တယ်။ ပြန်ထားချင်ရင် default symlink ပြန်ချိတ်ပါ။",
+     "parts": [
+      {
+       "label": "site ဖွင့်ပါ",
+       "text": "ln -s .../app .../app"
+      },
+      {
+       "label": "default site ပိတ်ပါ",
+       "text": "rm .../default"
+      },
+      {
+       "label": "စစ်ပြီး reload",
+       "text": "nginx -t && reload"
+      }
+     ]
+    }
+   ],
+   "id": "m4-reverse-proxy",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Proxy header မပါရင် app က nginx ရဲ့ 127.0.0.1 ကိုပဲ မြင်နေလို့ user ခွဲခြားမရဘူး။",
+     "id": "m4q1",
+     "optionExplains": [
+      "မူရင်း user IP ကို header နဲ့ လွှဲပေးမှ log နဲ့ rate-limit က user တစ်ယောက်ချင်း အလုပ်လုပ်တယ်။",
+      "တိုက်ရိုက် ဖွင့်ရင် IP မှန်သွားပေမယ့် app ကို internet ဘက် ဖွင့်ပေးတဲ့ လုံခြုံရေး ပြဿနာ ဖြစ်လာမယ်။ Proxy မလိုတဲ့ internal tool case မှာတော့ တိုက်ရိုက် bind က မှန်နိုင်တယ်။",
+      "Rate-limit ပိတ်ရင် abuse ကာကွယ်မှု ပျောက်သွားပြီး ပြဿနာ အမြစ်ကို မပြင်ဘူး။ Limit က မှားချိန်ထားတဲ့ case မှာတော့ threshold ပြင်တာ မှန်တယ်။",
+      "DNS ပြောင်းတာက proxy ကို ကျော်သွားပြီး HTTPS/domain စီမံမှုပါ ပျက်သွားမယ်။ Server ရွှေ့တဲ့ case မှာတော့ DNS ပြောင်းတာ မှန်တယ်။"
+     ],
+     "options": [
+      "proxy_set_header X-Real-IP နဲ့ X-Forwarded-For ထည့်ပြီး app က အဲဒါကို ဖတ်ခိုင်းမယ်",
+      "App ကို 0.0.0.0:8000 ဖွင့်ပြီး user တွေကို nginx ကျော်ကာ တိုက်ရိုက် ဝင်ခိုင်းထားမယ်",
+      "Rate-limit ကို လုံးဝ ပိတ်ပြီး user အားလုံး အကန့်အသတ်မရှိ သုံးခွင့်ပေးထားလိုက်မယ်",
+      "DNS record ကို app IP ဆီ ပြောင်းပြီး proxy အလွှာကို ဖယ်ရှားပစ်လိုက်တော့မယ်"
+     ],
+     "question": "Reverse proxy နောက်က app log မှာ user အားလုံးရဲ့ IP က 127.0.0.1 လို့ပဲ ပေါ်နေတယ်၊ rate-limit က user တစ်ယောက် အလွန်အကျွံ သုံးတာနဲ့ အားလုံးကို ပိတ်ပစ်တယ်။ ဘယ်လို ပြင်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Nginx က HTTPS တံခါး ဖြစ်ပြီး app က loopback မှာ လုံခြုံစွာ ကျန်နေတဲ့ ပုံစံပဲ။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Port 8000 ဖွင့်ရင် app ကို တိုက်ရိုက် ဝင်လို့ရပြီး HTTPS/domain ပုံစံလည်း မရဘူး။ App ကို တိုက်ရိုက် ပြရတဲ့ case မှာတော့ UFW allow က လိုအပ်တယ်။",
+      "User က 443 ကိုပဲ မြင်ပြီး app က အတွင်းမှာပဲ ရှိလို့ လုံခြုံရေးနဲ့ HTTPS နှစ်ခုလုံး ရတယ်။",
+      "A record က IP ပဲ ပေးပြီး port ကို မသတ်မှတ်နိုင်ဘူး။ Domain ကို server ညွှန်းတဲ့ case မှာတော့ A record က လိုအပ်တယ်။",
+      "App မှာ TLS တင်တာ ဖြစ်နိုင်ပေမယ့် port ကို အပြင် ဖွင့်ရပြီး စီမံရ ပိုခက်တယ်။ Proxy မသုံးတဲ့ standalone app case မှာတော့ ဒါက မှန်နိုင်တယ်။"
+     ],
+     "options": [
+      "UFW မှာ 8000 ကို allow လုပ်ပြီး user ကို domain:8000 နဲ့ တိုက်ရိုက် ဝင်ခိုင်းမယ်",
+      "Nginx က 443 မှာ HTTPS လက်ခံပြီး 127.0.0.1:8000 ဆီ proxy_pass လုပ်ပေးမယ်",
+      "DNS A record မှာ port 8000 ပါ ထည့်ရေးပြီး browser ကို အလိုအလျောက် ပို့ခိုင်းမယ်",
+      "App ကိုယ်တိုင်မှာ certificate တင်ပြီး 8000 ကို HTTPS port အဖြစ် ဖွင့်ထားမယ်"
+     ],
+     "question": "App က 127.0.0.1:8000 မှာ run နေတယ်၊ user တွေကို domain နဲ့ HTTPS ကနေ ဝင်စေချင်ပြီး app port ကိုတော့ အပြင် မဖွင့်ချင်ဘူး။ ဘယ် ပုံစံက မှန်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — subscription link တွေ အလုပ်မလုပ်ဘူး၊ browser မှာ 502 ပြတယ်။ Frontend (proxy) က အသက်ရှင်တယ်၊ နောက်က subscription service က ကျသွားတာ။ Service ကို တိုက်ရိုက် စမ်းကြည့်တော့ connection refused — service ကို ပြန်စလိုက်တော့ 502 ပျောက်သွားတယ်။ Proxy ပုံစံ နားလည်ရင် ဘယ်အလွှာ ကျလဲ တန်းခွဲခြားနိုင်တယ်။",
+   "theory": [
+    "**Reverse proxy** ဆိုတာ nginx က ရှေ့ကနေ request လက်ခံပြီး နောက်ကွယ်က app ဆီ လွှဲပေးတာ၊ app အဖြေကို user ဆီ ပြန်ပေးတယ်။ User က nginx ကိုပဲ မြင်တယ်၊ app ကို တိုက်ရိုက် မမြင်ဘူး။ ကိုယ့် subscription setup ကို စဉ်းစားကြည့် — frontend က ရှေ့မှာ၊ တကယ့် service က နောက်မှာ။ ဒီပုံစံက production web ရဲ့ အခြေခံပဲ။",
+    "ဘာကြောင့် ဒီလို လုပ်လဲ — ၁) App ကို 127.0.0.1 မှာပဲ နားထောင်ခိုင်းပြီး အပြင်က တိုက်ရိုက် ဝင်မရအောင် လုံခြုံရေး၊ ၂) HTTPS ကို nginx မှာပဲ ထိန်းပြီး app က ရိုးရိုး HTTP ပဲ ပြောရတယ် (နောက်အပတ်)၊ ၃) Site အများကြီးကို port 80/443 တစ်ခုတည်းကနေ domain အလိုက် ခွဲပို့နိုင်တယ်၊ ၄) App ကျရင် nginx က 502 ပြပြီး log ရေးပေးတယ်။",
+    "Config က location block ထဲမှာ `proxy_pass http://127.0.0.1:8000;` တစ်ကြောင်းပဲ အဓိက။ ဒါပေမယ့် header တွေ ထပ်ထည့်ရတယ် — `proxy_set_header Host $host;` (မူရင်း domain ပြောဖို့)၊ `proxy_set_header X-Real-IP $remote_addr;` (user ရဲ့ တကယ့် IP)၊ `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`၊ `proxy_set_header X-Forwarded-Proto $scheme;` (http လား https လား)။ ဒါတွေ မပါရင် app က user IP အဖြစ် 127.0.0.1 ကိုပဲ မြင်နေမယ် — log နဲ့ rate-limit ပျက်မယ်။",
+    "**Prerequisite app** — lab မှာ စမ်းဖို့ app အသေးတစ်ခု လိုတယ်။ Python က Ubuntu မှာ ပါပြီးသား ဖြစ်တတ်တယ် — `python3 --version` နဲ့ စစ်ပါ၊ မရှိရင် `sudo apt install python3 -y`။ `python3 -m http.server 8000 --bind 127.0.0.1` က လက်ရှိ folder ကို port 8000 မှာ ပြပေးတဲ့ အသေးစား web server ပဲ — စမ်းဖို့ လုံလောက်တယ်။ ဒါကို background မှာ run ပြီး (Week 5 `&`) nginx ကနေ proxy လုပ်မယ်။",
+    "502 ပြဿနာ ရှာနည်း — ၁) App ကိုယ်တိုင် ရလား `curl http://127.0.0.1:8000/` နဲ့ တိုက်ရိုက် စမ်း၊ ၂) မရရင် app ကျတာ (systemctl/log)၊ ၃) ရရင် nginx config/log စစ် (`error.log` မှာ `connect() failed` ကြောင်း ရှာ)။ ဒီခွဲခြားနည်းက exam case ရဲ့ အဖြေပဲ — **proxy ကို အပြစ်မတင်ခင် app ကို တိုက်ရိုက် စမ်း**။"
+   ],
+   "title": "Module 4 — Reverse Proxy: nginx in Front, App Behind"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "curl -I http://127.0.0.1/",
+     "explain": "Proxy ကနေတစ်ဆင့် app အဖြေ စစ်တယ်။ Expected output: app run နေရင် `200 OK` + SimpleHTTP header၊ app ရပ်ထားရင် `502 Bad Gateway` + Server: nginx header။ Header က ဘယ်သူ ဖြေလဲ ပြောပြတယ်။ Common failure: Connection refused ဆိုရင် nginx ကိုယ်တိုင် ကျနေတာ။",
+     "parts": [
+      {
+       "label": "header တောင်းပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "nginx လိပ်စာ (port 80)",
+       "text": "http://127.0.0.1/"
+      }
+     ]
+    },
+    {
+     "cmd": "jobs && kill %1",
+     "explain": "Background app job ကို ကြည့်ပြီး ရပ်တယ် (502 စမ်းဖို့)။ Expected output: job စာရင်းပြပြီး ရပ်သွားမယ်။ Common failure: job မရှိရင် app က တခြား session မှာ run နေတာ — `pgrep -a http.server` နဲ့ ရှာပြီး PID နဲ့ kill လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "background job စာရင်း",
+       "text": "jobs"
+      },
+      {
+       "label": "job 1 ကို SIGTERM နဲ့ ရပ်",
+       "text": "kill %1"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo tail -5 /var/log/nginx/error.log",
+     "explain": "Error log နောက်ဆုံး ၅ ကြောင်း ပြတယ်။ Expected output: `connect() failed (111: Connection refused) while connecting to upstream` ကြောင်း — 502 ရဲ့ အကြောင်းရင်း။ Common failure: ကြောင်း မပေါ်ရင် curl ကို အရင် ပို့ပြီးမှ ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "နောက်ဆုံး ၅ ကြောင်း",
+       "text": "sudo tail -5"
+      },
+      {
+       "label": "error log",
+       "text": "/var/log/nginx/error.log"
+      }
+     ]
+    },
+    {
+     "cmd": "cd /tmp && python3 -m http.server 8000 --bind 127.0.0.1 &",
+     "explain": "App ကို ပြန်စတယ်။ ပြီးရင် `curl -I http://127.0.0.1/` က 200 ပြန်ဖြစ်ရမယ်။ Expected output: job ကြောင်း။ Common failure: port ကိုင်ထားသေးရင် စက္ကန့်အနည်းငယ် စောင့်ပြီး ပြန်စမ်းပါ။",
+     "parts": [
+      {
+       "label": "app ပြန်စ",
+       "text": "python3 -m http.server 8000"
+      },
+      {
+       "label": "localhost + background",
+       "text": "--bind 127.0.0.1 &"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "502 မှာ proxy ကို အပြစ်မတင်ခင် upstream app ကို တိုက်ရိုက် စမ်းတာ အမြန်ဆုံး ခွဲခြားနည်းပဲ။",
+     "id": "m5q1",
+     "optionExplains": [
+      "Reinstall က config ကောင်းနေရင်တောင် အချိန်ကုန်ပြီး app ကျတဲ့ အကြောင်းရင်းကို မပြင်ဘူး။ Package ပျက်စီးတဲ့ case မှာတော့ reinstall က နောက်ဆုံး နည်းလမ်း ဖြစ်တယ်။",
+      "Localhost proxy ကို စမ်းနေတာမို့ DNS က ဒီလမ်းကြောင်းမှာ မပါဘူး။ Domain နဲ့ မတက်တဲ့ case မှာတော့ dig က ပထမ အဆင့် ဖြစ်တယ်။",
+      "တိုက်ရိုက် curl ရရင် nginx config/log၊ မရရင် app ကိုယ်တိုင် ဆိုပြီး ချက်ချင်း ခွဲသိနိုင်တယ်။",
+      "Reboot က အကြောင်းရင်းကို ဖျောက်ပစ်ပြီး ပြန်ဖြစ်ရင် ရှာရခက်သွားမယ်။ Kernel update ပြီးတဲ့ case မှာတော့ reboot က လိုအပ်တယ်။"
+     ],
+     "options": [
+      "Nginx ကို reinstall လုပ်ပြီး config အသစ်နဲ့ အစကနေ ပြန်ဆောက်ကြည့်မယ်",
+      "DNS record ကို ပြင်ပြီး domain က တခြား IP ကို ညွှန်းနေလား စစ်ကြည့်မယ်",
+      "App ကို 127.0.0.1:8000 ဆီ တိုက်ရိုက် curl စမ်းမယ်",
+      "Server ကို reboot လုပ်ပြီး service အားလုံး အသစ် ပြန်တက်လာတာ စောင့်မယ်"
+     ],
+     "question": "Lab မှာ proxy ကနေတစ်ဆင့် curl ရင် 502 ပြတယ်၊ nginx က active ဖြစ်နေတယ်။ ပထမဆုံး ခွဲခြားစစ်ရမှာက?"
+    },
+    {
+     "answer": 3,
+     "explain": "connect() failed upstream က nginx က app port ကို ချိတ်မရတဲ့ တိုက်ရိုက် သက်သေပဲ။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Upstream က 127.0.0.1 IP တိုက်ရိုက်မို့ DNS resolve လုပ်စရာ မရှိဘူး။ Domain upstream သုံးတဲ့ case မှာတော့ DNS error က သီးသန့် ပေါ်တယ်။",
+      "Permission ပြဿနာက 403 နဲ့ permission denied log ပြမှာဖြစ်ပြီး upstream connect မဟုတ်ဘူး။ Static file case မှာတော့ permission ကို စစ်ရတယ်။",
+      "Disk ပြည့်ရင် write error တွေ ပြမှာဖြစ်ပြီး app ချိတ်မရတာနဲ့ မဆိုင်ဘူး။ Log ရေးမရတဲ့ case မှာတော့ df -h ကို စစ်ရတယ်။",
+      "App ပြန်စလိုက်ရင် upstream ချိတ်ရပြီး 502 ပျောက်သွားတာ ဒီ အဓိပ္ပာယ်ကို အတည်ပြုတယ်။"
+     ],
+     "options": [
+      "DNS resolver က domain ကို ရှာမတွေ့လို့ nginx က လမ်းကြောင်း မသိတာ",
+      "File permission ကြောင့် nginx က static file ကို ဖတ်ခွင့် မရတော့တာ",
+      "Disk ပြည့်နေလို့ nginx က access log ကို ဆက်ရေးလို့ မရတော့တာ",
+      "Nginx က upstream app ဆီ ချိတ်မရတာ၊ app ရပ်နေလို့ connection ငြင်းခံရတာ"
+     ],
+     "question": "App ကို kill %1 နဲ့ ရပ်လိုက်ပြီးနောက် proxy curl က 502 ပြတယ်၊ error.log မှာ connect() failed while connecting to upstream ကြောင်း ပေါ်လာတယ်။ ဒီကြောင်းက ဘာပြောတာလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production 502 ရဲ့ အတုပဲ။ App ကျတိုင်း user က 502 မြင်တယ်။ Admin က log ဖတ်ပြီး app ကို ပြန်စပေးရင် မိနစ်ပိုင်းအတွင်း ပြန်ကောင်းတယ်။ Restart=on-failure ပါတဲ့ service အဖြစ် app ကို ထားရင် ကိုယ်တိုင် ပြန်တက်လာပြီး user တောင် မသိလိုက်ဘူး။",
+   "theory": [
+    "ဒီ lab က lab server မှာပဲ လုပ်ပါ။ ရည်ရွယ်ချက် — reverse proxy အပြည့်အစုံ ဆောက်ပြီး app ကို တမင် ရပ်ကာ 502 ကို ကိုယ်တိုင် မြင်ပြီး ပြန်ပြင်ဖို့။ Exam case ရဲ့ လက်တွေ့ပဲ။",
+    "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ်၊ nginx + python3 ရှိတာ သေချာအောင် လုပ်၊ ၂) Module 4 အတိုင်း app (python http.server 8000) စ၊ proxy config ဆောက်၊ enable လုပ်၊ nginx -t + reload၊ ၃) `curl -I http://127.0.0.1/` က 200 ပြတာ စစ် (proxy ကနေတစ်ဆင့် app အဖြေ)၊ ၄) app ကို ရပ် (`jobs` ကြည့်ပြီး `kill %1`)၊ ၅) `curl -I http://127.0.0.1/` ထပ်ရိုက် — **502 Bad Gateway** ပေါ်လာမယ်၊ ၆) error.log မှာ `connect() failed` ကြောင်း ရှာ၊ ၇) app ပြန်စ၊ 200 ပြန်ဖြစ်တာ စစ်။",
+    "502 ဖြစ်တဲ့အချိန်မှာ troubleshooting အစဉ်ကို လေ့ကျင့်ပါ — nginx အသက်ရှင်လား (`systemctl is-active nginx`)၊ app တိုက်ရိုက် ရလား (`curl http://127.0.0.1:8000/`)၊ log မှာ ဘာပြောလဲ (`sudo tail /var/log/nginx/error.log`)။ ဒီသုံးချက်က 502 တိုင်းရဲ့ အဖြေပဲ။",
+    "ပြီးရင် app ကို service အဖြစ် ပြောင်းတဲ့ အတွေးကို စဉ်းစားပါ — အခု app က background job ပဲ၊ SSH ပြတ်ရင် သေမယ်။ Production မှာဆိုရင် Week 6 လို systemd service ဆောက်ပြီး Restart=on-failure ထည့်ရမယ်။ ဒီအပတ်မှာ အတွေးအဆင့်ပဲ၊ လက်တွေ့က ကိုယ့်အချိန်မှာ စမ်းကြည့်ပါ။",
+    "Lab ပြီးရင် ရလဒ်ကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — proxy config အကြောင်းအရာ၊ 200 → 502 → 200 ပြောင်းလဲမှု၊ error.log ကြောင်း၊ ဒီအပတ် cheat-sheet။ Default site ကို ပြန်ထားချင်ရင် symlink ပြန်ချိတ်ပြီး app site link ဖျက်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: Build the Proxy, Break the App, See the 502"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-09-study.pdf",
+   "title": "Week 9 Study PDF — Web Stack + Reverse Proxy (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 9 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "curl -I http://example.com/",
+   "hint": "curl -I",
+   "id": "tp1",
+   "prompt": "Header ပဲ တောင်းပြီး status code ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "sudo nginx -t",
+   "hint": "nginx -t",
+   "id": "tp2",
+   "prompt": "nginx config စစ်တဲ့ command"
+  },
+  {
+   "expected": "sudo systemctl reload nginx",
+   "hint": "reload",
+   "id": "tp3",
+   "prompt": "Config ပြင်ပြီး user မထိဘဲ အသက်ဝင်စေတဲ့ command"
+  },
+  {
+   "expected": "ls -l /etc/nginx/sites-enabled/",
+   "hint": "sites-enabled",
+   "id": "tp4",
+   "prompt": "ဖွင့်ထားတဲ့ site တွေ ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "sudo ln -s /etc/nginx/sites-available/app /etc/nginx/sites-enabled/app",
+   "hint": "ln -s",
+   "id": "tp5",
+   "prompt": "Site config ကို ဖွင့်တဲ့ command (symlink)"
+  },
+  {
+   "expected": "curl -I http://127.0.0.1:8000/",
+   "hint": "app လိပ်စာ တိုက်ရိုက်",
+   "id": "tp6",
+   "prompt": "App ကို တိုက်ရိုက် စမ်းတဲ့ command"
+  },
+  {
+   "expected": "sudo tail -5 /var/log/nginx/error.log",
+   "hint": "tail error.log",
+   "id": "tp7",
+   "prompt": "nginx error log နောက်ဆုံး ကြောင်းတွေ ပြတဲ့ command"
+  }
+ ],
+ "title": "Web Stack + Reverse Proxy",
+ "week": 9
 }

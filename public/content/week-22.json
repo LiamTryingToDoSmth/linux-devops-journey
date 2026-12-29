@@ -1,630 +1,703 @@
 {
-  "week": 22,
-  "title": "VPC — Your Private Network in the Cloud",
-  "intro": "ဒီအပတ်မှာ cloud ထဲမှာ ကိုယ်ပိုင် private network ဆောက်တဲ့ VPC ကို သင်မယ် — public/private subnet ခွဲနည်း၊ CIDR နဲ့ IP range တွက်နည်း၊ route table၊ internet gateway နဲ့ NAT gateway ကွာခြားချက်၊ security group နဲ့ NACL ကွာခြားချက်တွေ ပါမယ်။ ⚠️ Cost သတိပေးချက် — VPC/subnet/route table/security group က အခမဲ့ ဖြစ်ပေမယ့် NAT gateway က တစ်နာရီ + data ပမာဏအလိုက် ပိုက်ဆံ ဖြတ်တယ်၊ lab မှာ NAT gateway ကို မဆောက်ပါနဲ့ (သဘောတရားပဲ သင်မယ်)။ EC2 စမ်းရင် Week 21 အတိုင်း free-tier label စစ်ပြီး lab ပြီးတာနဲ့ terminate လုပ်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "vpc-cidr",
+   "label": "VPC/CIDR တွက်နည်း (/16, /24, AWS ကြိုယူ 5 IP) သိပြီ"
+  },
+  {
+   "id": "public-private",
+   "label": "Public/private subnet ကွာခြားချက်နဲ့ route က သတ်မှတ်တာ သိပြီ"
+  },
+  {
+   "id": "igw-nat",
+   "label": "IGW နဲ့ NAT gateway ကွာခြားချက် + NAT cost သတိပေးချက် သိပြီ"
+  },
+  {
+   "id": "sg-nacl",
+   "label": "Security group vs NACL (stateful/stateless) ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "three-tier",
+   "label": "Three-tier design (LB public, app private, DB private) ဆွဲတတ်ပြီ"
+  },
+  {
+   "id": "lab-vpc-built",
+   "label": "Lab VPC ကို public/private subnet နဲ့ ဆောက်ပြီးပြီ (NAT မဆောက်ခဲ့)"
+  },
+  {
+   "id": "cleanup-done",
+   "label": "Lab resource တွေ အစဉ်လိုက် cleanup လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Design ပုံနဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: private subnet ထဲက server က internet ကို update ဆွဲမရဘူး။ ဘာလိုနေလဲ။",
+   "guide": "Private subnet မှာ IGW route မရှိတာ ပုံမှန် ဖြစ်ကြောင်း စဉ်းစားပါ။ Internet ထွက်ဖို့ public subnet မှာ NAT gateway + Elastic IP ထားပြီး private route table မှာ 0.0.0.0/0 → nat ထည့်ပုံ စဉ်းစားပါ။ Cost သတိပေးချက်၊ security group/NACL/DNS စစ်ပုံ၊ VPC endpoint အစားထိုး နည်းလည်း စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: Public subnet မှာ EC2 တင်ထားပေမယ့် SSH ဝင်လို့မရဘူး။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?",
+   "guide": "Route table မှာ IGW route ရှိလား၊ IGW attach ဖြစ်လား၊ instance မှာ public IP ရှိလား စဉ်းစားပါ။ Security group မှာ port 22 ကို ကိုယ့် လက်ရှိ IP ဖွင့်ထားလား (checkip နဲ့ စစ်)၊ NACL၊ server အတွင်း sshd/ufw စဉ်းစားပါ။ Timeout နဲ့ connection refused ကွာခြားချက်လည်း စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ VPC design မှာ ဘာမှားနေလဲ၊ ဘယ်လို ပြင်မလဲ?",
+   "guide": "Database က public subnet မှာ ရှိနေလား၊ public IP ရှိလား၊ SG မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားလား စဉ်းစားပါ။ Private subnet ကို ရွှေ့ပြီး DB SG source ကို app SG ပဲ ခွင့်ပြုပုံ စဉ်းစားပါ။ Week 23 RDS မှာ ဒါကို လက်တွေ့ လုပ်မယ်။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ cloud ထဲမှာ ကိုယ်ပိုင် private network ဆောက်တဲ့ VPC ကို သင်မယ် — public/private subnet ခွဲနည်း၊ CIDR နဲ့ IP range တွက်နည်း၊ route table၊ internet gateway နဲ့ NAT gateway ကွာခြားချက်၊ security group နဲ့ NACL ကွာခြားချက်တွေ ပါမယ်။ ⚠️ Cost သတိပေးချက် — VPC/subnet/route table/security group က အခမဲ့ ဖြစ်ပေမယ့် NAT gateway က တစ်နာရီ + data ပမာဏအလိုက် ပိုက်ဆံ ဖြတ်တယ်၊ lab မှာ NAT gateway ကို မဆောက်ပါနဲ့ (သဘောတရားပဲ သင်မယ်)။ EC2 စမ်းရင် Week 21 အတိုင်း free-tier label စစ်ပြီး lab ပြီးတာနဲ့ terminate လုပ်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-vpc-and-cidr",
-      "title": "Module 1 — VPC and CIDR: Your Own Address Space",
-      "theory": [
-        "**VPC (Virtual Private Cloud)** ဆိုတာ AWS cloud ထဲမှာ ကိုယ့်အတွက် သီးခြား ခွဲပေးထားတဲ့ private network ပဲ။ ကိုယ့် အိမ်ခြံဝင်းလိုပဲ — အတွင်းမှာ server တွေ (EC2)၊ database တွေ ထားတယ်၊ အပြင်နဲ့ ချိတ်တဲ့ တံခါး (internet gateway) ကို ကိုယ်က ထိန်းတယ်။ Account ဆောက်ရင် **default VPC** တစ်ခု အသင့် ပါလာတယ် — စမ်းသပ်ဖို့ အဆင်ပြေပေမယ့် production အတွက် ကိုယ်ပိုင် VPC ကို design လုပ်ပြီး ဆောက်တာ စံပဲ။ VPC က region တစ်ခုအတွင်းမှာ နေတယ်။",
-        "VPC ဆောက်ရင် **CIDR block** နဲ့ IP range သတ်မှတ်ရတယ်။ CIDR notation ကို ပြန်နွှေးပါ — `10.0.0.0/16` ဆိုရင် ပထမ 16 bit က network အပိုင်း ပုံသေ၊ ကျန်တဲ့ 16 bit က host အတွက် — IP စုစုပေါင်း 65,536 ခု ရတယ်။ `/24` ဆိုရင် host bit 8 ခု — IP 256 ခု။ Private IP range တွေက `10.0.0.0/8`၊ `172.16.0.0/12`၊ `192.168.0.0/16` — VPC အတွက် ဒီထဲက တစ်ခုကို သုံးရတယ်။ ပုံမှန် ရွေးချယ်မှုက VPC အတွက် `10.0.0.0/16`၊ subnet တွေအတွက် `10.0.1.0/24`၊ `10.0.2.0/24` စသဖြင့် ခွဲတာပဲ။",
-        "CIDR တွက်နည်း လက်တွေ့ — `/24` subnet မှာ IP 256 ခု ရှိပေမယ့် AWS က subnet တိုင်းမှာ IP 5 ခု ကြိုယူထားတယ် (network၊ router၊ DNS၊ future use၊ broadcast) — ဒါကြောင့် သုံးလို့ရတာ 251 ခု။ Subnet အရွယ်အစား ရွေးတဲ့အခါ ဒါကို ထည့်တွက်ပါ။ နောက်ပြီး VPC CIDR ကို ဆောက်ပြီးရင် အလွယ်တကူ ပြောင်းလို့မရဘူး — နောင်မှာ တခြား network တွေနဲ့ ချိတ်ဖို့ (VPN/peering) စဉ်းစားရင် IP range မထပ်အောင် အစကတည်းက စီစဉ်ပါ။ ကိုယ့် VPN server တွေရဲ့ private range နဲ့ မထပ်အောင် သတိထားပါ။",
-        "VPC အတွင်းမှာ **subnet** တွေ ခွဲတယ် — subnet ဆိုတာ VPC IP range ရဲ့ အပိုင်းတစ်ခုဖြစ်ပြီး **AZ တစ်ခုအတွင်းမှာ** နေတယ်။ ဥပမာ — `10.0.1.0/24` က AZ-a မှာ၊ `10.0.2.0/24` က AZ-b မှာ။ App ကို AZ နှစ်ခုက subnet နှစ်ခုမှာ ခွဲထားရင် AZ တစ်ခု ကျလည်း ကျန်တစ်ခုက ဆက် run နိုင်တယ် (Week 20/21 HA)။ Subnet က public လား private လား ဆိုတာ subnet ကိုယ်တိုင်က သတ်မှတ်တာ မဟုတ်ဘူး — **route table** က သတ်မှတ်တာ (Module 2/3)။",
-        "VPC ရဲ့ အခြေခံ အစိတ်အပိုင်းမြေပုံ — VPC (ခြံဝင်း) → subnet တွေ (အခန်းတွေ၊ AZ အလိုက်) → route table (လမ်းညွှန် ဆိုင်းဘုတ်) → internet gateway (အပြင် တံခါး) → NAT gateway (အတွင်းကနေ အပြင် ထွက်ဖို့ တစ်လမ်းမောင်း တံခါး) → security group (server တစ်ခုချင်းစီရဲ့ တံခါးစောင့်) → NACL (subnet အဆင့် တံခါးစောင့်)။ ဒီမြေပုံကို မှတ်ထားရင် ဒီအပတ် တစ်ခုလုံး ရှင်းသွားမယ်။ Lab မှာ ဒါတွေကို ကိုယ်တိုင် ဆောက်ကြည့်မယ် (NAT gateway ကလွဲလို့ — cost ကြောင့်)။"
-      ],
-      "realLife": "Real life case — company တစ်ခုက VPC ကို `10.0.0.0/24` (IP 256 ခု) ပဲ ဆောက်ထားပြီး နောက်ပိုင်း server တွေ တိုးလာတော့ IP ကုန်သွားတယ်။ VPC CIDR ကို ချဲ့ဖို့ ခက်လို့ VPC အသစ် ဆောက်ပြီး ရွှေ့ရတဲ့ အလုပ်ကြီး ဖြစ်သွားတယ်။ သင်ခန်းစာ — VPC ကို အစမှာ ကြီးကြီး (`/16`) ဆောက်ထားပါ၊ IP က အခမဲ့ ဖြစ်ပြီး နောင်မှ ချဲ့ရတာ ခက်တယ်။ Subnet တွေကိုလည်း ကြီးလာမယ့် အရွယ်အစားနဲ့ စီစဉ်ပါ။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-vpcs --region ap-southeast-1 --query \"Vpcs[].[VpcId,CidrBlock,IsDefault]\" --output table",
-          "explain": "Region ထဲက VPC စာရင်း ကြည့်တယ် — default VPC ပါမယ်။ Expected output: VPC ID၊ CIDR block၊ default ဟုတ်/မဟုတ် ဇယား။ Common failure: region မှားရင် တခြား VPC တွေ မြင်ရမယ် — ap-southeast-1 ဖြစ်တာ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-vpcs",
-              "label": "VPC စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID/CIDR/default ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-subnets --region ap-southeast-1 --query \"Subnets[].[SubnetId,VpcId,CidrBlock,AvailabilityZone]\" --output table",
-          "explain": "Subnet စာရင်းကို CIDR နဲ့ AZ ပါ ကြည့်တယ်။ Expected output: subnet တစ်ခုချင်းစီရဲ့ CIDR နဲ့ AZ ဇယား။ Common failure: subnet အများကြီး မြင်ရရင် default VPC ရဲ့ subnet တွေ ဖြစ်နိုင်တယ် — VpcId ကို ကြည့်ပြီး ခွဲပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-subnets",
-              "label": "subnet စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID/VPC/CIDR/AZ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "python3 -c \"import ipaddress; n=ipaddress.ip_network('10.0.0.0/16'); print(n.num_addresses); print(list(n.subnets(new_prefix=24))[:3])\"",
-          "explain": "CIDR တွက်တာကို python နဲ့ စမ်းကြည့်တယ် — /16 မှာ IP ဘယ်နှခု ရှိလဲ၊ /24 subnet တွေ ဘယ်လို ခွဲလဲ။ Expected output: 65536 နဲ့ 10.0.0.0/24၊ 10.0.1.0/24၊ 10.0.2.0/24 စာရင်း။ Common failure: python3 မရှိရင် lab server မှာ run ပါ။ ဒါက ကိုယ့် computer/lab မှာ လုပ်တဲ့ တွက်ချက်မှုပဲ၊ AWS ကို မထိဘူး။",
-          "parts": [
-            {
-              "text": "python3 -c",
-              "label": "python code တစ်ကြောင်း run ပါ"
-            },
-            {
-              "text": "ipaddress.ip_network('10.0.0.0/16')",
-              "label": "CIDR network object ဆောက်"
-            },
-            {
-              "text": "num_addresses/subnets",
-              "label": "IP အရေအတွက်နဲ့ subnet ခွဲပုံ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 create-vpc --cidr-block 10.0.0.0/16 --region ap-southeast-1",
-          "explain": "CLI ကနေ VPC ဆောက်တဲ့ ပုံစံ (console နဲ့ ဆောက်လည်း ရတယ်)။ Expected output: VpcId ပါတဲ့ JSON။ Common failure: CIDR ထပ်နေရင် error ပြမယ်။ VPC ဆောက်တာ အခမဲ့ ပဲ။ ဆောက်ပြီးရင် tag Name=lab-vpc ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 create-vpc",
-              "label": "VPC ဆောက်ပါ"
-            },
-            {
-              "text": "--cidr-block 10.0.0.0/16",
-              "label": "IP range သတ်မှတ်"
-            },
-            {
-              "text": "--region ap-southeast-1",
-              "label": "Singapore region"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "10.0.0.0/16 VPC မှာ IP ဘယ်နှခု ရှိလဲ?",
-          "options": [
-            "256",
-            "65,536",
-            "16",
-            "1,024"
-          ],
-          "answer": 1,
-          "explain": "Host bit 16 ခု = 2^16 = 65,536။ /24 ဆိုရင် 256 ခု။"
-        },
-        {
-          "id": "m1q2",
-          "question": "/24 subnet မှာ သုံးလို့ရတဲ့ IP က 251 ခု ဖြစ်တဲ့ အကြောင်းက?",
-          "options": [
-            "256 - 5 = 251၊ AWS က subnet တိုင်းမှာ IP 5 ခု ကြိုယူထားတယ်",
-            "Broadcast ကြောင့် 1 ခုပဲ လျော့တယ်",
-            "CIDR တွက်မှားတာ",
-            "Region ကြောင့်"
-          ],
-          "answer": 0,
-          "explain": "Network/router/DNS/future/broadcast အတွက် 5 ခု ကြိုယူထားတယ်။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Subnet တစ်ခုက AZ ဘယ်နှခုမှာ နေနိုင်လဲ?",
-          "options": [
-            "AZ အားလုံးမှာ",
-            "AZ တစ်ခုအတွင်းမှာပဲ — HA အတွက် AZ အလိုက် subnet ခွဲရတယ်",
-            "Region အပြင်မှာ",
-            "AZ မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "AZ နှစ်ခုမှာ subnet နှစ်ခု ခွဲထားမှ AZ တစ်ခု ကျလည်း ဆက် run နိုင်တယ်။"
-        }
-      ]
+     "cmd": "aws ec2 describe-vpcs --region ap-southeast-1 --query \"Vpcs[].[VpcId,CidrBlock,IsDefault]\" --output table",
+     "explain": "Region ထဲက VPC စာရင်း ကြည့်တယ် — default VPC ပါမယ်။ Expected output: VPC ID၊ CIDR block၊ default ဟုတ်/မဟုတ် ဇယား။ Common failure: region မှားရင် တခြား VPC တွေ မြင်ရမယ် — ap-southeast-1 ဖြစ်တာ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "VPC စာရင်း တောင်း",
+       "text": "aws ec2 describe-vpcs"
+      },
+      {
+       "label": "ID/CIDR/default ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "id": "m2-public-private-subnets",
-      "title": "Module 2 — Public vs Private Subnets",
-      "theory": [
-        "**Public subnet** ဆိုတာ internet ကနေ တိုက်ရိုက် ဝင်လို့ရတဲ့ subnet ပဲ — route table မှာ internet gateway (IGW) ဆီ သွားတဲ့ route ရှိပြီး အထဲက server တွေမှာ public IP ရှိတယ်။ Web server၊ load balancer လိုမျိုး အပြင်က ဝင်ရမယ့် အရာတွေကို ဒီမှာ ထားတယ်။ **Private subnet** ဆိုတာ internet ကနေ တိုက်ရိုက် ဝင်လို့မရတဲ့ subnet — IGW route မရှိဘူး၊ server တွေမှာ private IP ပဲ ရှိတယ်။ Database၊ app server အတွင်းပိုင်းတွေကို ဒီမှာ ထားတယ်။",
-        "ဘာကြောင့် ခွဲတာလဲ — **defense in depth** (အလွှာလိုက် ကာကွယ်ခြင်း) ပဲ။ Database ကို private subnet မှာ ထားရင် internet က attacker က database port ကို တိုက်ရိုက် စမ်းလို့တောင် မရဘူး — network အဆင့်မှာကတည်းက ပိတ်ထားတာ။ App server ကနေပဲ database ကို ချိတ်လို့ရအောင် security group နဲ့ ထပ်ကာတယ်။ တစ်လွှာ ပေါက်သွားလည်း နောက်တစ်လွှာ ရှိနေသေးတယ်။ Week 23 RDS lab က ဒီပုံစံကို အတိအကျ သုံးမယ်။",
-        "ပုံမှန် design ပုံစံ (three-tier) — **Public subnet** (AZ-a, AZ-b): load balancer၊ bastion host။ **Private app subnet** (AZ-a, AZ-b): app server တွေ။ **Private data subnet** (AZ-a, AZ-b): database။ Traffic စီးဆင်းပုံက — user → LB (public) → app (private) → database (private data)။ အဆင့်တိုင်းက နောက်အဆင့်ကိုပဲ ချိတ်လို့ရပြီး အပြင်ကနေ အတွင်းကို ကျော်ဝင်လို့မရဘူး။ ဒီပုံစံက cloud architecture ရဲ့ စံပဲ။",
-        "Private subnet ထဲက server က internet ကို **ထွက်ဖို့** လိုရင် (software update ဆွဲတာ၊ API ခေါ်တာ) **NAT gateway** ကို public subnet မှာ ထားပြီး route ကို အဲဒီဆီ ညွှန်းရတယ် — Module 3 မှာ အသေးစိတ် သင်မယ်။ NAT က အတွင်းကနေ အပြင် ထွက်ခွင့်ပေးပေမယ့် အပြင်ကနေ အတွင်း ဝင်ခွင့် မပေးဘူး။ ဒါပေမယ့် NAT gateway က **ပိုက်ဆံ ဖြတ်တယ်** (နာရီအလိုက် + data) — lab မှာ မဆောက်ပါနဲ့၊ သဘောတရားပဲ နားလည်ထားပါ။",
-        "အရေးကြီး အမှားအယွင်း — subnet နာမည်မှာ \"public\" လို့ ရေးထားရုံနဲ့ public မဖြစ်ဘူး၊ **route table မှာ IGW route ရှိမှ** public ဖြစ်တယ်။ နာမည်က လူ ဖတ်ဖို့ပဲ။ ဒါကြောင့် ပြဿနာ ရှာရင် နာမည်ကို မယုံဘဲ route table ကို စစ်ရတယ်။ နောက်တစ်ခုက — public subnet ထဲမှာ ရှိပေမယ့် public IP မရှိတဲ့ server က internet ကနေ ဝင်လို့မရဘူး။ Public ဖြစ်ဖို့ အချက် နှစ်ခု လိုတယ် — IGW route + public IP။"
-      ],
-      "realLife": "Real life case — database server ကို public subnet မှာ ထားပြီး security group မှာ database port ကို 0.0.0.0/0 ဖွင့်ထားမိတယ်။ Bot တွေက port ကို ရှာတွေ့ပြီး password စမ်းတာ ခံရတယ်။ ပြင်နည်းက database ကို private subnet ကို ရွှေ့ပြီး app server ကနေပဲ ချိတ်ခွင့် ပေးတာ။ Network အဆင့်မှာ ပိတ်ထားရင် password အားနည်းရင်တောင် အပြင်က စမ်းလို့မရဘူး။ Exam case (private subnet က update ဆွဲမရ) ကလည်း ဒီအကြောင်းရဲ့ နောက်တစ်မျက်နှာပဲ။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --query \"RouteTables[].{Id:RouteTableId,Vpc:VpcId,Routes:Routes[].DestinationCidrBlock}\" --output table",
-          "explain": "Route table တွေနဲ့ သူတို့ရဲ့ destination စာရင်း ကြည့်တယ်။ Expected output: route table ID နဲ့ destination CIDR တွေ။ Common failure: output ရှုပ်ရင် console VPC → Route Tables မှာ ကြည့်ပါ။ 0.0.0.0/0 route ရှိပြီး target က igw- ဆိုရင် public subnet ဖြစ်တယ်။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-route-tables",
-              "label": "route table စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID/VPC/destination ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-internet-gateways --region ap-southeast-1 --output table",
-          "explain": "Internet gateway တွေ ဘာရှိလဲ၊ ဘယ် VPC နဲ့ တွဲထားလဲ စစ်တယ်။ Expected output: IGW ID နဲ့ attachment အခြေအနေ။ Common failure: IGW မရှိရင် public subnet က internet ထွက်လို့မရဘူး — ဆောက်ပြီး VPC နဲ့ တွဲရမယ်။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-internet-gateways",
-              "label": "IGW စာရင်း တောင်း"
-            },
-            {
-              "text": "--output table",
-              "label": "ဇယားပုံစံ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 create-subnet --vpc-id vpc-0123456789abcdef0 --cidr-block 10.0.1.0/24 --availability-zone ap-southeast-1a --region ap-southeast-1",
-          "explain": "Public subnet ဆောက်တဲ့ CLI ပုံစံ (VPC ID က ဥပမာ — တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: SubnetId ပါတဲ့ JSON။ Common failure: CIDR က VPC range အပြင် ဖြစ်ရင် error ပြမယ်။ Subnet ဆောက်ရုံနဲ့ public မဖြစ်သေးဘူး — IGW route လိုသေးတယ်။",
-          "parts": [
-            {
-              "text": "aws ec2 create-subnet",
-              "label": "subnet ဆောက်ပါ"
-            },
-            {
-              "text": "--cidr-block 10.0.1.0/24",
-              "label": "subnet IP range"
-            },
-            {
-              "text": "--availability-zone ap-southeast-1a",
-              "label": "AZ ရွေးပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Subnet တစ်ခုက public ဖြစ်ဖို့ လိုတဲ့ အချက် နှစ်ခုက?",
-          "options": [
-            "နာမည်မှာ public ပါတာ + tag",
-            "Route table မှာ IGW route ရှိတာ + server မှာ public IP ရှိတာ",
-            "Security group ဖွင့်တာ + password",
-            "NAT gateway + DNS"
-          ],
-          "answer": 1,
-          "explain": "နာမည်က လူဖတ်ဖို့ပဲ။ Route က တကယ် သတ်မှတ်တာ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Database ကို private subnet မှာ ထားတဲ့ အကြောင်းက?",
-          "options": [
-            "ပိုမြန်လို့",
-            "Internet ကနေ တိုက်ရိုက် ဝင်စမ်းလို့မရအောင် network အဆင့်မှာ ပိတ်ထားတာ (defense in depth)",
-            "Cost သက်သာလို့",
-            "Backup လွယ်လို့"
-          ],
-          "answer": 1,
-          "explain": "App server ကနေပဲ ချိတ်ခွင့်ပေးပြီး အလွှာလိုက် ကာကွယ်တာ။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Three-tier design မှာ public subnet ထဲ ထားသင့်တာက?",
-          "options": [
-            "Database",
-            "Load balancer / bastion host",
-            "App server အတွင်းပိုင်း",
-            "Backup file"
-          ],
-          "answer": 1,
-          "explain": "အပြင်က ဝင်ရမယ့် အရာပဲ public မှာ၊ ကျန်တာ private မှာ။"
-        }
-      ]
+     "cmd": "aws ec2 describe-subnets --region ap-southeast-1 --query \"Subnets[].[SubnetId,VpcId,CidrBlock,AvailabilityZone]\" --output table",
+     "explain": "Subnet စာရင်းကို CIDR နဲ့ AZ ပါ ကြည့်တယ်။ Expected output: subnet တစ်ခုချင်းစီရဲ့ CIDR နဲ့ AZ ဇယား။ Common failure: subnet အများကြီး မြင်ရရင် default VPC ရဲ့ subnet တွေ ဖြစ်နိုင်တယ် — VpcId ကို ကြည့်ပြီး ခွဲပါ။",
+     "parts": [
+      {
+       "label": "subnet စာရင်း တောင်း",
+       "text": "aws ec2 describe-subnets"
+      },
+      {
+       "label": "ID/VPC/CIDR/AZ ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "id": "m3-route-tables",
-      "title": "Module 3 — Route Tables: IGW vs NAT Gateway",
-      "theory": [
-        "**Route table** ဆိုတာ subnet ထဲက traffic က ဘယ်လမ်းသွားမလဲ ဆုံးဖြတ်တဲ့ လမ်းညွှန် ဆိုင်းဘုတ်ပဲ။ Route တစ်ခုချင်းစီမှာ destination (ဘယ်ကို သွားမလဲ၊ CIDR) နဲ့ target (ဘယ်ကနေ သွားမလဲ) ပါတယ်။ ဥပမာ — `10.0.0.0/16 → local` (VPC အတွင်း traffic က အတွင်းမှာပဲ သွား)၊ `0.0.0.0/0 → igw-xxxx` (ကျန်တဲ့ အကုန် internet gateway ကနေ ထွက်)။ **0.0.0.0/0** ဆိုတာ \"အခြား နေရာအားလုံး\" ဆိုတဲ့ default route ပဲ။ Subnet တိုင်းက route table တစ်ခုနဲ့ တွဲထားရတယ်။",
-        "Route ရွေးချယ်မှုက **longest prefix match** စည်းကမ်းနဲ့ အလုပ်လုပ်တယ် — destination နဲ့ အတိအကျ အကိုက်ဆုံး (prefix အရှည်ဆုံး) route ကို ရွေးတယ်။ `10.0.1.0/24` ဆီ သွားတဲ့ traffic က `10.0.0.0/16 → local` ကို ရွေးပြီး `0.0.0.0/0 → igw` ကို မရွေးဘူး — /16 က /0 ထက် ပိုတိကျလို့။ ဒီစည်းကမ်းက internet routing တစ်ခုလုံးရဲ့ အခြေခံပဲ။ Route table မှာ local route က အမြဲ ရှိပြီး ဖျက်လို့မရဘူး — VPC အတွင်း ဆက်သွယ်မှုက အမြဲ အလုပ်လုပ်တယ်။",
-        "**Internet Gateway (IGW)** ဆိုတာ VPC ရဲ့ အပြင် တံခါးပဲ — VPC တစ်ခုမှာ IGW တစ်ခု တွဲလို့ရတယ်၊ အခမဲ့ ဖြစ်တယ်။ Public subnet က traffic က IGW ကနေ internet ကို ထွက်ပြီး အပြင်က traffic ကလည်း IGW ကနေ public IP ရှိတဲ့ server ဆီ ဝင်လာတယ် — **နှစ်လမ်းမောင်း** ပဲ။ IGW က public IP နဲ့ private IP ကြား ဘာသာပြန်ပေးတယ် (NAT လုပ်ပေးတယ်)။ IGW မရှိရင် VPC က internet နဲ့ လုံးဝ မချိတ်ဘူး။",
-        "**NAT Gateway** ဆိုတာ private subnet က server တွေ internet ကို **ထွက်ဖို့ပဲ** သုံးတဲ့ တစ်လမ်းမောင်း တံခါးပဲ။ NAT gateway ကို **public subnet** ထဲမှာ ထားပြီး Elastic IP (ပုံသေ public IP) တွဲပေးရတယ်။ Private subnet ရဲ့ route table မှာ `0.0.0.0/0 → nat-xxxx` လို့ ညွှန်းရင် private server က update ဆွဲတာ/API ခေါ်တာ လုပ်လို့ရတယ်၊ ဒါပေမယ့် အပြင်ကနေ private server ကို တိုက်ရိုက် ဝင်လို့မရဘူး။ ⚠️ **Cost** — NAT gateway က တစ်နာရီ ဖြတ်ခ + data ဖြတ်ခ ရှိပြီး တစ်လ ထားရင် သိသာတဲ့ ပမာဏ ကျတယ်။ Lab မှာ **မဆောက်ပါနဲ့** — exam case ကို စာရွက်ပေါ်မှာ ဖြေနိုင်ရင် လုံလောက်တယ်။",
-        "Exam case ကို ဒီမှာ ဖြေကြည့်ပါ — private subnet ထဲက server က internet ကို update ဆွဲမရဘူး။ အကြောင်းက private subnet မှာ IGW route မရှိလို့ (ရှိရင် private မဟုတ်တော့ဘူး) နဲ့ NAT gateway route လည်း မရှိလို့ပဲ။ ဖြေရှင်းနည်းက — public subnet မှာ NAT gateway ဆောက်၊ private route table မှာ `0.0.0.0/0 → nat` ထည့်။ ဒါမှမဟုတ် update ကို bastion/proxy ကနေတစ်ဆင့် ဆွဲတာ၊ ဒါမှမဟုတ် VPC endpoint သုံးတာ (S3 လို AWS service အတွက် internet မဖြတ်ဘဲ ချိတ်တာ)။ Cost ကို သတိထားပြီး ရွေးရတယ်။"
-      ],
-      "realLife": "Real life case — app server ကို private subnet မှာ ထားတာ မှန်ပေမယ့် `apt update` လုပ်လို့မရလို့ admin က စိတ်ရှုပ်သွားတယ်။ အကြောင်းက NAT gateway မရှိလို့ internet ထွက်လမ်း မရှိတာ။ ယာယီနည်းအဖြစ် server ကို public subnet ကို ရွှေ့လိုက်တာက လုံခြုံရေး အဆင့် ကျသွားတယ်။ မှန်တဲ့နည်းက NAT gateway ထည့်တာ (cost ရှိတယ်) ဒါမှမဟုတ် update package တွေကို အတွင်း mirror ကနေ ပေးတာပဲ။ Design ဆုံးဖြတ်ချက်တိုင်းမှာ cost နဲ့ လုံခြုံရေး အပေးအယူ ပါတယ်။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --route-table-ids rtb-0123456789abcdef0",
-          "explain": "Route table တစ်ခုရဲ့ အသေးစိတ် ကြည့်တယ် (ID က ဥပမာ — describe-route-tables က တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: Routes နဲ့ Associations ပါတဲ့ JSON။ Common failure: ID မှားရင် error ပြမယ်။ 0.0.0.0/0 ရဲ့ target က igw-/nat- ဘာလဲ ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-route-tables",
-              "label": "route table အသေးစိတ် တောင်း"
-            },
-            {
-              "text": "--route-table-ids rtb-...",
-              "label": "ကြည့်မယ့် route table ID (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-nat-gateways --region ap-southeast-1 --output table",
-          "explain": "NAT gateway ရှိလား စစ်တယ် — lab မှာ မရှိသင့်ဘူး (cost ကြောင့် မဆောက်ထားဘူး)။ Expected output: အလွတ် ဒါမှမဟုတ် စာရင်း။ Common failure/သတိပေးချက်: NAT gateway တွေ့ရပြီး မလိုတော့ရင် ဖျက်ပါ — တစ်နာရီ ဖြတ်ခ ဆက်တက်နေမယ်။ Elastic IP ကိုပါ လွှတ်ပေးဖို့ သတိရပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-nat-gateways",
-              "label": "NAT gateway စာရင်း တောင်း"
-            },
-            {
-              "text": "--output table",
-              "label": "ဇယားပုံစံ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ip route",
-          "explain": "Lab server ရဲ့ ကိုယ်ပိုင် routing table ကို ကြည့်တယ် — VPC route table သဘောတရားနဲ့ တူတယ်။ Expected output: default via <gateway> ကြောင်းနဲ့ local network ကြောင်းတွေ။ Common failure: default route မရှိရင် internet ထွက်လို့မရဘူး။ 0.0.0.0/0 က default route ဆိုတာ ဒီမှာ မြင်ရမယ်။",
-          "parts": [
-            {
-              "text": "ip route",
-              "label": "routing table ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 create-internet-gateway --region ap-southeast-1",
-          "explain": "Internet gateway ဆောက်တဲ့ CLI ပုံစံ — ဆောက်ပြီးရင် VPC နဲ့ attach လုပ်ရသေးတယ်။ Expected output: InternetGatewayId ပါတဲ့ JSON။ Common failure: attach မလုပ်ရင် public subnet က internet ထွက်လို့မရဘူး။ IGW က အခမဲ့ ပဲ။",
-          "parts": [
-            {
-              "text": "aws ec2 create-internet-gateway",
-              "label": "IGW ဆောက်ပါ"
-            },
-            {
-              "text": "--region ap-southeast-1",
-              "label": "Singapore region"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "0.0.0.0/0 route ဆိုတာ?",
-          "options": [
-            "IP မရှိတာ",
-            "Default route — အခြား နေရာအားလုံးဆီ သွားမယ့် လမ်း",
-            "Local traffic ပဲ",
-            "Broadcast address"
-          ],
-          "answer": 1,
-          "explain": "ပိုတိကျတဲ့ route မရှိရင် default route ကို သုံးတယ် (longest prefix match)။"
-        },
-        {
-          "id": "m3q2",
-          "question": "IGW နဲ့ NAT gateway ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "IGW က နှစ်လမ်းမောင်း (public subnet အတွက်)၊ NAT က တစ်လမ်းမောင်း အထွက်ပဲ (private subnet အတွက်) ပြီး cost ရှိတယ်",
-            "NAT က အခမဲ့",
-            "IGW က private subnet အတွက်"
-          ],
-          "answer": 1,
-          "explain": "NAT gateway ကို public subnet မှာ ထားပြီး private route က အဲဒီဆီ ညွှန်းတယ်။"
-        }
-      ]
+     "cmd": "python3 -c \"import ipaddress; n=ipaddress.ip_network('10.0.0.0/16'); print(n.num_addresses); print(list(n.subnets(new_prefix=24))[:3])\"",
+     "explain": "CIDR တွက်တာကို python နဲ့ စမ်းကြည့်တယ် — /16 မှာ IP ဘယ်နှခု ရှိလဲ၊ /24 subnet တွေ ဘယ်လို ခွဲလဲ။ Expected output: 65536 နဲ့ 10.0.0.0/24၊ 10.0.1.0/24၊ 10.0.2.0/24 စာရင်း။ Common failure: python3 မရှိရင် lab server မှာ run ပါ။ ဒါက ကိုယ့် computer/lab မှာ လုပ်တဲ့ တွက်ချက်မှုပဲ၊ AWS ကို မထိဘူး။",
+     "parts": [
+      {
+       "label": "python code တစ်ကြောင်း run ပါ",
+       "text": "python3 -c"
+      },
+      {
+       "label": "CIDR network object ဆောက်",
+       "text": "ipaddress.ip_network('10.0.0.0/16')"
+      },
+      {
+       "label": "IP အရေအတွက်နဲ့ subnet ခွဲပုံ",
+       "text": "num_addresses/subnets"
+      }
+     ]
     },
     {
-      "id": "m4-sg-vs-nacl",
-      "title": "Module 4 — Security Groups vs NACLs: Two Firewalls",
-      "theory": [
-        "**Security Group (SG)** ဆိုတာ server (instance) အဆင့် firewall ပဲ — EC2 instance တစ်ခုချင်းစီမှာ တွဲထားပြီး ဘယ် traffic ဝင်ခွင့်/ထွက်ခွင့် ရှိလဲ သတ်မှတ်တယ်။ Week 21 မှာ SSH ကို ကိုယ့် IP ပဲ ဖွင့်ခဲ့တာ SG rule ပဲ။ SG ရဲ့ ထူးခြားချက်က **stateful** ဖြစ်တာ — ဝင်ခွင့်ပေးထားတဲ့ request ရဲ့ အဖြေ (response) ကို အလိုလို ပြန်ထွက်ခွင့်ပေးတယ်၊ သီးခြား rule မလိုဘူး။ SG မှာ **allow rule ပဲ** ရှိတယ် — deny rule ရေးလို့မရဘူး၊ ခွင့်မပေးထားရင် အလိုလို ပိတ်ပြီးသား။",
-        "SG rule မှာ source အဖြစ် IP အစား **တခြား security group** ကို ညွှန်းလို့ရတယ် — ဥပမာ database SG က \"app server SG က လာတဲ့ port 5432 traffic ကိုပဲ ခွင့်ပြု\" လို့ ရေးလို့ရတယ်။ IP တွေ ပြောင်းသွားလည်း rule က ဆက်အလုပ်လုပ်တယ်။ ဒါက three-tier design ရဲ့ အဓိက နည်းပညာပဲ — LB SG → app SG → DB SG ဆိုပြီး အဆင့်လိုက် ခွင့်ပြုထားတာ။ IP အခြေခံ rule ထက် ဒီနည်းက ထိန်းရလွယ်ပြီး လုံခြုံတယ်။",
-        "**NACL (Network ACL)** ဆိုတာ **subnet အဆင့်** firewall ပဲ — subnet တစ်ခုလုံးကို ဝင်တဲ့/ထွက်တဲ့ traffic ကို စစ်တယ်။ SG နဲ့ ကွာတာက — **stateless** ဖြစ်တယ် (response traffic အတွက် သီးခြား rule လိုတယ်၊ ephemeral port တွေ ဖွင့်ရတယ်)၊ **allow နဲ့ deny နှစ်မျိုးလုံး** ရေးလို့ရတယ်၊ rule တွေကို နံပါတ်အစဉ်လိုက် စစ်ပြီး ပထမ ကိုက်တဲ့ rule က ဆုံးဖြတ်တယ်။ Default NACL က အကုန် ခွင့်ပြုထားတယ်။",
-        "ဘယ်ဟာ ဘယ်အချိန် သုံးမလဲ — နေ့တိုင်း အလုပ်အတွက် **security group က အဓိက** ပဲ၊ server အလိုက် တိကျတဲ့ rule ရေးရလွယ်တယ်။ NACL က subnet အဆင့်မှာ IP တစ်ခုကို အတိအကျ ပိတ်ချင်တဲ့ အခါ (deny rule လိုတဲ့ အခါ) ဒါမှမဟုတ် အလွှာတစ်ခု ထပ်ကာချင်တဲ့ အခါ သုံးတယ်။ NACL က stateless ဖြစ်လို့ rule မှားရေးရင် traffic ပြတ်သွားတတ်တယ် — သတိနဲ့ သုံးပါ။ Exam အတွက် မှတ်ရမှာက — **SG = instance အဆင့်၊ stateful၊ allow ပဲ။ NACL = subnet အဆင့်၊ stateless၊ allow + deny**။",
-        "ပြဿနာ ရှာနည်း — server ကို ချိတ်မရရင် အလွှာလိုက် စစ်ပါ။ ၁) Route table မှန်လား (public ဆိုရင် IGW route ရှိလား)၊ ၂) Security group မှာ port/source ဖွင့်ထားလား၊ ၃) NACL က ပိတ်နေလား (default ဆိုရင် မပိတ်ဘူး)၊ ၄) Server ကိုယ်တိုင်က port မှာ နားထောင်နေလား (`ss -tlnp`)၊ ၅) Server အတွင်း firewall (ufw) က ပိတ်နေလား။ ဒီအစဉ်နဲ့ စစ်ရင် ဘယ်အလွှာမှာ ပိတ်နေလဲ တွေ့မယ်။ အများဆုံး အကြောင်းက SG rule မေ့တာ ဒါမှမဟုတ် ကိုယ့် IP ပြောင်းသွားတာပဲ။"
-      ],
-      "realLife": "Real life case — admin က EC2 server ဆောက်ပြီး SSH ဝင်လို့မရဘူး။ Server က running ဖြစ်နေတယ်၊ public IP လည်း ရှိတယ်။ စစ်ကြည့်တော့ security group မှာ SSH rule က အိမ်က IP အဟောင်းကို ညွှန်းထားပြီး အခု ရုံးက IP က မတူတော့ဘူး။ SG rule ကို လက်ရှိ IP နဲ့ ပြင်လိုက်တော့ ဝင်လို့ရသွားတယ်။ သင်ခန်းစာ — ချိတ်မရရင် SG ကို အရင် စစ်ပါ၊ ကိုယ့် public IP က ပြောင်းတတ်တယ် ဆိုတာ သတိရပါ။ နောက်တစ်မျိုး — database ကို app က ချိတ်မရတာ DB SG မှာ app SG ကို ခွင့်မပြုထားလို့ ဖြစ်တတ်တယ်။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-security-groups --region ap-southeast-1 --query \"SecurityGroups[].[GroupId,GroupName]\" --output table",
-          "explain": "Security group စာရင်း ကြည့်တယ်။ Expected output: SG ID နဲ့ နာမည် ဇယား။ Common failure: region မှားရင် တခြား SG တွေ မြင်ရမယ်။ အသေးစိတ် rule ကြည့်ချင်ရင် --group-ids နဲ့ တစ်ခုချင်း စစ်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-security-groups",
-              "label": "SG စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID နဲ့ နာမည် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s https://checkip.amazonaws.com",
-          "explain": "ကိုယ့် လက်ရှိ public IP ကို စစ်တယ် — SG မှာ SSH ဖွင့်ဖို့ ဒီ IP လိုတယ်။ Expected output: IP address တစ်ကြောင်း။ Common failure: internet မရရင် timeout ဖြစ်မယ်။ IP က ပြောင်းတတ်လို့ SSH ဝင်မရရင် ဒါကို အရင် ပြန်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "https://checkip.amazonaws.com",
-              "label": "ကိုယ့် public IP ပြန်ပေးတဲ့ AWS service"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-network-acls --region ap-southeast-1 --query \"NetworkAcls[].{Id:NetworkAclId,Default:IsDefault}\" --output table",
-          "explain": "NACL စာရင်းနဲ့ default ဟုတ်/မဟုတ် ကြည့်တယ်။ Expected output: NACL ID ဇယား။ Common failure: output ရှုပ်ရင် console VPC → Network ACLs မှာ ကြည့်ပါ။ Default NACL က အကုန် ခွင့်ပြုထားတယ် — ပြင်ထားမှ ပိတ်တာ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-network-acls",
-              "label": "NACL စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID နဲ့ default flag ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 authorize-security-group-ingress --group-id sg-0123456789abcdef0 --protocol tcp --port 22 --cidr 203.0.113.10/32 --region ap-southeast-1",
-          "explain": "Security group မှာ SSH ကို ကိုယ့် IP တစ်ခုတည်းကနေ ဖွင့်တဲ့ CLI ပုံစံ (SG ID နဲ့ IP က ဥပမာ — ကိုယ့် SG ID နဲ့ checkip က ရတဲ့ IP/32 နဲ့ အစားထိုးပါ)။ Expected output: JSON အဖြေ။ Common failure: rule ရှိပြီးသားဆိုရင် duplicate error ပြမယ်။ /32 ဆိုတာ IP တစ်ခုတည်း။",
-          "parts": [
-            {
-              "text": "authorize-security-group-ingress",
-              "label": "ဝင်ခွင့် rule ထည့်ပါ"
-            },
-            {
-              "text": "--port 22",
-              "label": "SSH port"
-            },
-            {
-              "text": "--cidr 203.0.113.10/32",
-              "label": "ကိုယ့် IP တစ်ခုတည်း (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Security group ရဲ့ ထူးခြားချက်က?",
-          "options": [
-            "Subnet အဆင့်၊ stateless",
-            "Instance အဆင့်၊ stateful၊ allow rule ပဲ ရှိတယ်",
-            "Deny rule ရေးလို့ရတယ်",
-            "Route table အစား သုံးတယ်"
-          ],
-          "answer": 1,
-          "explain": "Response traffic ကို အလိုလို ခွင့်ပြုတယ်။ ခွင့်မပေးထားရင် ပိတ်ပြီးသား။"
-        },
-        {
-          "id": "m4q2",
-          "question": "NACL ကို SG အစား သုံးရမယ့် အခြေအနေက?",
-          "options": [
-            "နေ့တိုင်း အလုပ်တိုင်း",
-            "Subnet အဆင့်မှာ IP တစ်ခုကို deny rule နဲ့ အတိအကျ ပိတ်ချင်တဲ့ အခါ",
-            "SSH ဖွင့်ချင်တဲ့ အခါ",
-            "Database ချိတ်ချင်တဲ့ အခါ"
-          ],
-          "answer": 1,
-          "explain": "NACL က stateless ဖြစ်လို့ သတိနဲ့ သုံးပါ။ နေ့တိုင်းက SG က အဓိက။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Build a VPC With Public and Private Subnets",
-      "theory": [
-        "ဒီ lab က AWS console မှာ ကိုယ်ပိုင် VPC ဆောက်တာပဲ။ Prerequisite — Week 21 account/IAM/budget alert ပြီးထားရမယ်၊ region က ap-southeast-1 (Singapore) ထားပါ။ ⚠️ Cost — VPC/subnet/route table/IGW/security group က **အခမဲ့** ပဲ။ **NAT gateway ကို မဆောက်ပါနဲ့** (တစ်နာရီ ဖြတ်ခ ရှိတယ်)။ EC2 instance စမ်းထည့်ရင် free-tier label စစ်ပြီး lab ပြီးတာနဲ့ terminate လုပ်ပါ။ Lab ပြီးရင် ဆောက်ထားတာတွေ အစဉ်လိုက် ပြန်ဖျက်ပါ။",
-        "အဆင့်တွေ (console VPC → Create VPC) — ၁) VPC ဆောက်: နာမည် lab-vpc၊ CIDR `10.0.0.0/16`။ AWS console မှာ \"VPC and more\" wizard သုံးရင် subnet/route/IGW ကို တစ်ခါတည်း ဆောက်ပေးတယ် — ဒါပေမယ့် NAT gateway ရွေးစရာမှာ **None** ရွေးပါ (cost!)။ ကိုယ်တိုင် တစ်ဆင့်ချင်း ဆောက်တာက ပိုနားလည်စေတယ် — အောက်က အဆင့်တွေက manual ပုံစံပဲ။ ၂) Public subnet ဆောက်: `10.0.1.0/24`၊ AZ-a။ ၃) Private subnet ဆောက်: `10.0.2.0/24`၊ AZ-a (ဒါမှမဟုတ် AZ-b)။",
-        "၄) Internet gateway ဆောက်၊ lab-vpc နဲ့ attach လုပ်။ ၅) Public route table ဆောက်/ပြင်: `0.0.0.0/0 → igw` route ထည့်၊ public subnet နဲ့ associate လုပ်။ ၆) Private route table က local route ပဲ ရှိတာ စစ် (internet route မရှိ — ဒါက private ဖြစ်တဲ့ အကြောင်း)။ ၇) Security group ဆောက်: lab-web-sg (HTTP 80 ကို 0.0.0.0/0၊ SSH 22 ကို ကိုယ့် IP ပဲ)။",
-        "၈) (ရွေးချယ်ခွင့်) EC2 instance တစ်လုံး public subnet မှာ တင်ပြီး SSH ဝင်ကြည့်၊ private subnet မှာ တင်ရင် public IP မရလို့ တိုက်ရိုက် ဝင်မရတာ သတိထားကြည့် — ဒါက private subnet ရဲ့ အဓိပ္ပာယ်ပဲ (ဝင်ဖို့ bastion လိုတယ်၊ Week 23)။ EC2 တင်ရင် free-tier label စစ်ပြီး ပြီးတာနဲ့ terminate လုပ်ပါ။ ၉) CLI နဲ့ စစ် — describe-vpcs/subnets/route-tables နဲ့ ကိုယ် ဆောက်ထားတာ မြင်ရလား။",
-        "**Cleanup အစဉ်** (ပြောင်းပြန်) — EC2 terminate → security group ဖျက် → route table association ဖယ်/ဖျက် → IGW detach + ဖျက် → subnet တွေ ဖျက် → VPC ဖျက်။ အစဉ်မှားရင် \"dependency violation\" error ပြမယ် — တွဲနေတဲ့ အရာကို အရင် ဖယ်ရတယ် ဆိုတဲ့ အဓိပ္ပာယ်ပဲ။ Cleanup ပြီးရင် describe-vpcs နဲ့ lab-vpc မရှိတော့တာ အတည်ပြုပါ။ ရလဒ်နဲ့ design ပုံကို linux-notes ထဲ commit လုပ်ပါ (account ID/IP အစစ် မထည့်ရ)။"
-      ],
-      "realLife": "Real life case — ဒီ lab က Week 23 ALB/RDS design ရဲ့ အုတ်မြစ်ပဲ။ ALB က public subnet နှစ်ခုမှာ၊ EC2 က private/public မှာ၊ RDS က private subnet နှစ်ခုမှာ နေမယ်။ VPC ကို ကိုယ်တိုင် ဆောက်ဖူးရင် အဲဒီ design က စာရွက်ပေါ်က ပုံ မဟုတ်တော့ဘဲ ကိုယ် ဆောက်တတ်တဲ့ အရာ ဖြစ်သွားမယ်။ Production VPC design မှာလည်း ဒီအဆင့်တွေပဲ — CIDR စီစဉ်၊ AZ ခွဲ၊ route ချ၊ SG ကာ၊ cost စစ်။",
-      "commands": [
-        {
-          "cmd": "aws ec2 describe-vpcs --region ap-southeast-1 --filters \"Name=tag:Name,Values=lab-vpc\" --query \"Vpcs[].[VpcId,CidrBlock]\" --output table",
-          "explain": "Lab VPC ဆောက်ပြီးလား နာမည်နဲ့ စစ်တယ်။ Expected output: VPC ID နဲ့ 10.0.0.0/16။ Common failure: အလွတ်ပြရင် VPC မဆောက်ရသေးတာ ဒါမှမဟုတ် tag နာမည် မတူတာ — describe-vpcs အကုန် ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-vpcs",
-              "label": "VPC စာရင်း တောင်း"
-            },
-            {
-              "text": "--filters Name=tag:Name,...",
-              "label": "နာမည်နဲ့ စစ်ထုတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-subnets --region ap-southeast-1 --filters \"Name=vpc-id,Values=vpc-0123456789abcdef0\" --query \"Subnets[].[CidrBlock,AvailabilityZone]\" --output table",
-          "explain": "Lab VPC ရဲ့ subnet တွေ CIDR/AZ နဲ့ ကြည့်တယ် (VPC ID က ဥပမာ — တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: 10.0.1.0/24 နဲ့ 10.0.2.0/24 ကြောင်းတွေ။ Common failure: subnet တစ်ခုပဲ မြင်ရရင် ဒုတိယတစ်ခု မဆောက်ရသေးတာ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-subnets",
-              "label": "subnet စာရင်း တောင်း"
-            },
-            {
-              "text": "--filters Name=vpc-id,...",
-              "label": "ဒီ VPC ရဲ့ subnet ပဲ ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --filters \"Name=vpc-id,Values=vpc-0123456789abcdef0\" --output table",
-          "explain": "Lab VPC ရဲ့ route table တွေ စစ်တယ် — public မှာ IGW route ရှိပြီး private မှာ မရှိတာ အတည်ပြုပါ။ Expected output: route table ဇယား။ Common failure: private subnet က public route table နဲ့ တွဲနေရင် private မဟုတ်တော့ဘူး — association ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-route-tables",
-              "label": "route table စာရင်း တောင်း"
-            },
-            {
-              "text": "--filters Name=vpc-id,...",
-              "label": "ဒီ VPC ရဲ့ route table ပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 describe-nat-gateways --region ap-southeast-1 --query \"NatGateways[].[NatGatewayId,State]\" --output table",
-          "explain": "NAT gateway မဆောက်ထားတာ အတည်ပြုတယ် — cost ကာကွယ်ဖို့။ Expected output: အလွတ် (ဒါမှမဟုတ် deleted state)။ Common failure/သတိပေးချက်: available NAT gateway တွေ့ရင် တစ်နာရီ ဖြတ်ခ တက်နေပြီ — မလိုရင် ချက်ချင်း ဖျက်ပြီး Elastic IP လွှတ်ပါ။",
-          "parts": [
-            {
-              "text": "aws ec2 describe-nat-gateways",
-              "label": "NAT gateway စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "ID နဲ့ state ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws ec2 delete-vpc --vpc-id vpc-0123456789abcdef0 --region ap-southeast-1",
-          "explain": "Lab VPC ကို ဖျက်တဲ့ CLI ပုံစံ (VPC ID က ဥပမာ) — subnet/IGW/SG အကုန် အရင် ဖယ်ပြီးမှ ရမယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: DependencyViolation ဆိုရင် တွဲနေတာ ကျန်နေသေးတာ။",
-          "parts": [
-            {
-              "text": "aws ec2 delete-vpc",
-              "label": "VPC ဖျက်ပါ"
-            },
-            {
-              "text": "--vpc-id vpc-...",
-              "label": "ဖျက်မယ့် VPC ID (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab မှာ NAT gateway မဆောက်ရတဲ့ အကြောင်းက?",
-          "options": [
-            "ဆောက်လို့မရလို့",
-            "တစ်နာရီ + data ဖြတ်ခ ရှိလို့ — သဘောတရားပဲ သင်ပြီး cost ရှောင်တာ",
-            "VPC ပျက်သွားလို့",
-            "Private subnet မလိုလို့"
-          ],
-          "answer": 1,
-          "explain": "VPC/subnet/IGW/SG က အခမဲ့၊ NAT gateway က ပိုက်ဆံ ဖြတ်တယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Cleanup လုပ်ရင် dependency violation error ပြရင် အဓိပ္ပာယ်က?",
-          "options": [
-            "Account ပိတ်ခံရတာ",
-            "တွဲနေတဲ့ အရာ (instance/SG/IGW) ကို အရင် ဖယ်ရမယ် — အစဉ် မှားနေတာ",
-            "Region မှားတာ",
-            "Bill မပေးရသေးတာ"
-          ],
-          "answer": 1,
-          "explain": "ပြောင်းပြန် အစဉ်နဲ့ ဖျက်ပါ — EC2 → SG → route → IGW → subnet → VPC။"
-        }
-      ]
+     "cmd": "aws ec2 create-vpc --cidr-block 10.0.0.0/16 --region ap-southeast-1",
+     "explain": "CLI ကနေ VPC ဆောက်တဲ့ ပုံစံ (console နဲ့ ဆောက်လည်း ရတယ်)။ Expected output: VpcId ပါတဲ့ JSON။ Common failure: CIDR ထပ်နေရင် error ပြမယ်။ VPC ဆောက်တာ အခမဲ့ ပဲ။ ဆောက်ပြီးရင် tag Name=lab-vpc ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "VPC ဆောက်ပါ",
+       "text": "aws ec2 create-vpc"
+      },
+      {
+       "label": "IP range သတ်မှတ်",
+       "text": "--cidr-block 10.0.0.0/16"
+      },
+      {
+       "label": "Singapore region",
+       "text": "--region ap-southeast-1"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-vpc-and-cidr",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "VPC စာရင်း CIDR နဲ့ ကြည့်တဲ့ command",
-      "expected": "aws ec2 describe-vpcs --region ap-southeast-1 --output table",
-      "hint": "describe-vpcs"
+     "answer": 0,
+     "explain": "VPC CIDR က နောင်ချဲ့ရခက်လို့ အစမှာ ကြီးကြီးရွေးရပြီး ချိတ်မယ့် network တွေနဲ့ မထပ်ရဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "မှန်တယ် — /16 က subnet အများကြီး ခွဲဖို့ နေရာပေးပြီး 172.16 range နဲ့ မထပ်လို့ နောင်ချိတ်ဆက်ရင် route conflict မဖြစ်ဘူး။ ဒီ case ရဲ့ ကြီးထွားမှုနဲ့ on-premise constraint နှစ်ခုလုံးနဲ့ ကိုက်တယ်။",
+      "/24 က အခုလုံပေမယ့် subnet ခွဲစရာနေရာ မြန်မြန်ကုန်ပြီး VPC အသစ်ရွှေ့ရနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Server အနည်းငယ်ပဲရှိတဲ့ throwaway lab case မှာ /24 က အသုံးဝင်တယ်။",
+      "Range တူနေရင် နောင် VPN/peering ချိတ်တဲ့အခါ ဘယ် 172.16 ကို သွားရမလဲ route က ခွဲမရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ဘယ်တော့မှ မချိတ်မယ့် သီးခြား lab case မှာ တူညီတဲ့ range က ပြဿနာမဖြစ်နိုင်ဘူး။",
+      "VPC အတွင်းက private address space အတွက် public range သုံးစရာမလိုဘဲ conflict ဖြစ်နိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ကိုယ်ပိုင် public range တကယ်ပိုင်ပြီး advertise လုပ်တဲ့ အထူး case မှာ စဉ်းစားနိုင်တယ်။"
+     ],
+     "options": [
+      "10.0.0.0/16 လို ကြီးတဲ့ private range ကို on-premise နဲ့ မထပ်အောင် ရွေးမယ်",
+      "10.0.0.0/24 ပဲ ရွေးမယ်၊ IP 256 ခုက server ၂၀ အတွက် လုံလောက်နေသေးတယ်",
+      "172.16.0.0/16 ကိုပဲ ရွေးမယ်၊ on-premise နဲ့ တူရင် မှတ်ရလွယ်ပြီး စီမံရလွယ်တယ်",
+      "Public IP range ကြီးတစ်ခုကို ရွေးမယ်၊ internet နဲ့ တိုက်ရိုက်ချိတ်ရင် ပိုမြန်မယ်"
+     ],
+     "question": "Production VPC အသစ်ဆောက်မယ်။ အခု server ၂၀ ပဲရှိပေမယ့် နောက် ၂ နှစ်မှာ app, DB, cache subnet အများကြီး ခွဲရနိုင်တယ်၊ on-premise network က 172.16.0.0/16 သုံးနေတယ်။ CIDR ဘယ်လို ရွေးမလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Subnet စာရင်း CIDR/AZ နဲ့ ကြည့်တဲ့ command",
-      "expected": "aws ec2 describe-subnets --region ap-southeast-1 --output table",
-      "hint": "describe-subnets"
+     "answer": 1,
+     "explain": "/24 မှာ IP ၂၅၆ ခုရှိပေမယ့် AWS reserved ၅ ခုနှုတ်ရင် ၂၅၁ ခုပဲ သုံးလို့ရတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Network, broadcast နဲ့ AWS service အတွက် ၅ ခုကို သုံးလို့မရလို့ ၂၅၆ လုံး မရဘူး၊ ဒီတွက်ချက်မှုကို မသုံးသင့်ဘူး။ ကိုယ့် on-premise subnet မှာ reserved မရှိတဲ့ case မှာ ၂၅၆ နီးပါး တွက်နိုင်တယ်။",
+      "မှန်တယ် — 256-5=251 မို့ ၂၄၀ က ဝင်ဆံ့ပေမယ့် ကြီးထွားဖို့ နေရာနီးပါးမကျန်ဘူး။ ဒီ case ရဲ့ အရေအတွက်အရ /24 က လုံရုံလေးပဲ ဖြစ်နေတယ်။",
+      "ပုံမှန် network မှာ ၂၅၄ ဆိုပေမယ့် AWS က နောက်ထပ် ၃ ခု ထပ်ယူထားတယ်၊ ဒီနေရာမှာ ၂၅၄ လို့ မတွက်သင့်ဘူး။ AWS မဟုတ်တဲ့ local LAN case မှာ ၂၅၄ ခုဆိုတဲ့ တွက်နည်းက မှန်တယ်။",
+      "/24 က host bit ၈ ခုမို့ ၂၅၆ ခုရှိတယ်၊ ၁၂၈ ဆိုတာ /25 ရဲ့ အရွယ်ပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Server ၁၀၀ ဝန်းကျင်ပဲလိုတဲ့ subnet case မှာ /25 ကို စဉ်းစားတာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "IP ၂၅၆ ခုလုံး သုံးလို့ရလို့ server ၂၄၀ အတွက် နေရာ ၁၆ ခု ပိုကျန်နေမယ်",
+      "AWS က IP ၅ ခု ကြိုယူထားလို့ သုံးလို့ရတာ ၂၅၁ ခုပဲ၊ ၂၄၀ အတွက် ကျဉ်းကျဉ်းလေး လုံမယ်",
+      "Subnet mask ကြောင့် သုံးလို့ရတာ ၂၅၄ ခုဖြစ်လို့ server ၂၄၀ အတွက် လုံလောက်တယ်",
+      "/24 က server ၁၂၈ ခုပဲ ဆံ့လို့ အစတည်းက /23 subnet ကို ဆောက်ရမယ်"
+     ],
+     "question": "App subnet တစ်ခုမှာ server ၂၄၀ အထိ ထားဖို့ စီစဉ်ထားတယ်။ /24 subnet ဆောက်လိုက်ရင် ဘာဖြစ်မလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Route table စာရင်း ကြည့်တဲ့ command",
-      "expected": "aws ec2 describe-route-tables --region ap-southeast-1 --output table",
-      "hint": "describe-route-tables"
-    },
-    {
-      "id": "tp4",
-      "prompt": "ကိုယ့် public IP စစ်တဲ့ command",
-      "expected": "curl -s https://checkip.amazonaws.com",
-      "hint": "checkip.amazonaws.com"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Security group စာရင်း ကြည့်တဲ့ command",
-      "expected": "aws ec2 describe-security-groups --region ap-southeast-1 --output table",
-      "hint": "describe-security-groups"
-    },
-    {
-      "id": "tp6",
-      "prompt": "NAT gateway ရှိလား စစ်တဲ့ command (cost စစ်)",
-      "expected": "aws ec2 describe-nat-gateways --region ap-southeast-1 --output table",
-      "hint": "describe-nat-gateways"
-    },
-    {
-      "id": "tp7",
-      "prompt": "Lab server routing table ကြည့်တဲ့ command",
-      "expected": "ip route",
-      "hint": "ip route"
+     "answer": 2,
+     "explain": "Subnet တစ်ခုက AZ တစ်ခုအတွင်းမှာပဲ ရှိပြီး HA အတွက် AZ အလိုက် subnet တွေ ခွဲရတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Subnet ဆောက်ချိန်မှာ AZ တစ်ခုပဲ ရွေးရပြီး နောက်မှ ဖြန့်လို့မရဘူး၊ ဒီနည်းကို မသုံးသင့်ဘူး။ ALB လို AZ အများကြီး ရွေးလို့ရတဲ့ resource case မှာ multi-AZ select က အသုံးဝင်တယ်။",
+      "VPC က region အဆင့်ဖြစ်ပေမယ့် subnet က AZ အဆင့်ပဲ၊ ဒီအထင်နဲ့ design မလုပ်သင့်ဘူး။ VPC CIDR စီစဉ်တဲ့ region-level case မှာ VPC ကို region တစ်ခုလုံးအဖြစ် စဉ်းစားတာ မှန်တယ်။",
+      "မှန်တယ် — subnet က AZ တစ်ခုနဲ့ တွဲထားလို့ HA အတွက် AZ တစ်ခုစီမှာ subnet ခွဲဆောက်ရတယ်။ ဒီ case ရဲ့ AZ နှစ်ခုခွဲချင်တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "VPC တစ်ခုတည်းအတွင်းမှာ subnet အများကြီး ဆောက်လို့ရတယ်၊ VPC ခွဲစရာမလိုဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Account/team ကို သီးခြားခွဲချင်တဲ့ isolation case မှာ VPC ခွဲတာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ရတယ် — subnet ကို AZ နှစ်ခုလုံး select လုပ်ရင် server တွေကို အလိုလိုခွဲပေးမယ်",
+      "ရတယ် — VPC က region တစ်ခုလုံးမှာရှိလို့ subnet ကလည်း AZ အားလုံးမှာ ရှိနေမယ်",
+      "မရဘူး — subnet တစ်ခုက AZ တစ်ခုမှာပဲနေလို့ AZ အလိုက် subnet နှစ်ခု ဆောက်ရမယ်",
+      "မရဘူး — server တစ်လုံးကို subnet တစ်ခုစီ ပေးရလို့ VPC နှစ်ခု ဆောက်ရမယ်"
+     ],
+     "question": "App server ၂ လုံးကို AZ-a နဲ့ AZ-b မှာ ခွဲထားချင်တယ်။ Subnet တစ်ခုတည်းကို AZ နှစ်ခုလုံး ဖြန့်ထားလို့ ရမလား?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — company တစ်ခုက VPC ကို `10.0.0.0/24` (IP 256 ခု) ပဲ ဆောက်ထားပြီး နောက်ပိုင်း server တွေ တိုးလာတော့ IP ကုန်သွားတယ်။ VPC CIDR ကို ချဲ့ဖို့ ခက်လို့ VPC အသစ် ဆောက်ပြီး ရွှေ့ရတဲ့ အလုပ်ကြီး ဖြစ်သွားတယ်။ သင်ခန်းစာ — VPC ကို အစမှာ ကြီးကြီး (`/16`) ဆောက်ထားပါ၊ IP က အခမဲ့ ဖြစ်ပြီး နောင်မှ ချဲ့ရတာ ခက်တယ်။ Subnet တွေကိုလည်း ကြီးလာမယ့် အရွယ်အစားနဲ့ စီစဉ်ပါ။",
+   "theory": [
+    "**VPC (Virtual Private Cloud)** ဆိုတာ AWS cloud ထဲမှာ ကိုယ့်အတွက် သီးခြား ခွဲပေးထားတဲ့ private network ပဲ။ ကိုယ့် အိမ်ခြံဝင်းလိုပဲ — အတွင်းမှာ server တွေ (EC2)၊ database တွေ ထားတယ်၊ အပြင်နဲ့ ချိတ်တဲ့ တံခါး (internet gateway) ကို ကိုယ်က ထိန်းတယ်။ Account ဆောက်ရင် **default VPC** တစ်ခု အသင့် ပါလာတယ် — စမ်းသပ်ဖို့ အဆင်ပြေပေမယ့် production အတွက် ကိုယ်ပိုင် VPC ကို design လုပ်ပြီး ဆောက်တာ စံပဲ။ VPC က region တစ်ခုအတွင်းမှာ နေတယ်။",
+    "VPC ဆောက်ရင် **CIDR block** နဲ့ IP range သတ်မှတ်ရတယ်။ CIDR notation ကို ပြန်နွှေးပါ — `10.0.0.0/16` ဆိုရင် ပထမ 16 bit က network အပိုင်း ပုံသေ၊ ကျန်တဲ့ 16 bit က host အတွက် — IP စုစုပေါင်း 65,536 ခု ရတယ်။ `/24` ဆိုရင် host bit 8 ခု — IP 256 ခု။ Private IP range တွေက `10.0.0.0/8`၊ `172.16.0.0/12`၊ `192.168.0.0/16` — VPC အတွက် ဒီထဲက တစ်ခုကို သုံးရတယ်။ ပုံမှန် ရွေးချယ်မှုက VPC အတွက် `10.0.0.0/16`၊ subnet တွေအတွက် `10.0.1.0/24`၊ `10.0.2.0/24` စသဖြင့် ခွဲတာပဲ။",
+    "CIDR တွက်နည်း လက်တွေ့ — `/24` subnet မှာ IP 256 ခု ရှိပေမယ့် AWS က subnet တိုင်းမှာ IP 5 ခု ကြိုယူထားတယ် (network၊ router၊ DNS၊ future use၊ broadcast) — ဒါကြောင့် သုံးလို့ရတာ 251 ခု။ Subnet အရွယ်အစား ရွေးတဲ့အခါ ဒါကို ထည့်တွက်ပါ။ နောက်ပြီး VPC CIDR ကို ဆောက်ပြီးရင် အလွယ်တကူ ပြောင်းလို့မရဘူး — နောင်မှာ တခြား network တွေနဲ့ ချိတ်ဖို့ (VPN/peering) စဉ်းစားရင် IP range မထပ်အောင် အစကတည်းက စီစဉ်ပါ။ ကိုယ့် VPN server တွေရဲ့ private range နဲ့ မထပ်အောင် သတိထားပါ။",
+    "VPC အတွင်းမှာ **subnet** တွေ ခွဲတယ် — subnet ဆိုတာ VPC IP range ရဲ့ အပိုင်းတစ်ခုဖြစ်ပြီး **AZ တစ်ခုအတွင်းမှာ** နေတယ်။ ဥပမာ — `10.0.1.0/24` က AZ-a မှာ၊ `10.0.2.0/24` က AZ-b မှာ။ App ကို AZ နှစ်ခုက subnet နှစ်ခုမှာ ခွဲထားရင် AZ တစ်ခု ကျလည်း ကျန်တစ်ခုက ဆက် run နိုင်တယ် (Week 20/21 HA)။ Subnet က public လား private လား ဆိုတာ subnet ကိုယ်တိုင်က သတ်မှတ်တာ မဟုတ်ဘူး — **route table** က သတ်မှတ်တာ (Module 2/3)။",
+    "VPC ရဲ့ အခြေခံ အစိတ်အပိုင်းမြေပုံ — VPC (ခြံဝင်း) → subnet တွေ (အခန်းတွေ၊ AZ အလိုက်) → route table (လမ်းညွှန် ဆိုင်းဘုတ်) → internet gateway (အပြင် တံခါး) → NAT gateway (အတွင်းကနေ အပြင် ထွက်ဖို့ တစ်လမ်းမောင်း တံခါး) → security group (server တစ်ခုချင်းစီရဲ့ တံခါးစောင့်) → NACL (subnet အဆင့် တံခါးစောင့်)။ ဒီမြေပုံကို မှတ်ထားရင် ဒီအပတ် တစ်ခုလုံး ရှင်းသွားမယ်။ Lab မှာ ဒါတွေကို ကိုယ်တိုင် ဆောက်ကြည့်မယ် (NAT gateway ကလွဲလို့ — cost ကြောင့်)။"
+   ],
+   "title": "Module 1 — VPC and CIDR: Your Own Address Space"
+  },
+  {
+   "commands": [
     {
-      "id": "vpc-cidr",
-      "label": "VPC/CIDR တွက်နည်း (/16, /24, AWS ကြိုယူ 5 IP) သိပြီ"
+     "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --query \"RouteTables[].{Id:RouteTableId,Vpc:VpcId,Routes:Routes[].DestinationCidrBlock}\" --output table",
+     "explain": "Route table တွေနဲ့ သူတို့ရဲ့ destination စာရင်း ကြည့်တယ်။ Expected output: route table ID နဲ့ destination CIDR တွေ။ Common failure: output ရှုပ်ရင် console VPC → Route Tables မှာ ကြည့်ပါ။ 0.0.0.0/0 route ရှိပြီး target က igw- ဆိုရင် public subnet ဖြစ်တယ်။",
+     "parts": [
+      {
+       "label": "route table စာရင်း တောင်း",
+       "text": "aws ec2 describe-route-tables"
+      },
+      {
+       "label": "ID/VPC/destination ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "id": "public-private",
-      "label": "Public/private subnet ကွာခြားချက်နဲ့ route က သတ်မှတ်တာ သိပြီ"
+     "cmd": "aws ec2 describe-internet-gateways --region ap-southeast-1 --output table",
+     "explain": "Internet gateway တွေ ဘာရှိလဲ၊ ဘယ် VPC နဲ့ တွဲထားလဲ စစ်တယ်။ Expected output: IGW ID နဲ့ attachment အခြေအနေ။ Common failure: IGW မရှိရင် public subnet က internet ထွက်လို့မရဘူး — ဆောက်ပြီး VPC နဲ့ တွဲရမယ်။",
+     "parts": [
+      {
+       "label": "IGW စာရင်း တောင်း",
+       "text": "aws ec2 describe-internet-gateways"
+      },
+      {
+       "label": "ဇယားပုံစံ ပြပါ",
+       "text": "--output table"
+      }
+     ]
     },
     {
-      "id": "igw-nat",
-      "label": "IGW နဲ့ NAT gateway ကွာခြားချက် + NAT cost သတိပေးချက် သိပြီ"
-    },
-    {
-      "id": "sg-nacl",
-      "label": "Security group vs NACL (stateful/stateless) ခွဲတတ်ပြီ"
-    },
-    {
-      "id": "three-tier",
-      "label": "Three-tier design (LB public, app private, DB private) ဆွဲတတ်ပြီ"
-    },
-    {
-      "id": "lab-vpc-built",
-      "label": "Lab VPC ကို public/private subnet နဲ့ ဆောက်ပြီးပြီ (NAT မဆောက်ခဲ့)"
-    },
-    {
-      "id": "cleanup-done",
-      "label": "Lab resource တွေ အစဉ်လိုက် cleanup လုပ်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Design ပုံနဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "aws ec2 create-subnet --vpc-id vpc-0123456789abcdef0 --cidr-block 10.0.1.0/24 --availability-zone ap-southeast-1a --region ap-southeast-1",
+     "explain": "Public subnet ဆောက်တဲ့ CLI ပုံစံ (VPC ID က ဥပမာ — တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: SubnetId ပါတဲ့ JSON။ Common failure: CIDR က VPC range အပြင် ဖြစ်ရင် error ပြမယ်။ Subnet ဆောက်ရုံနဲ့ public မဖြစ်သေးဘူး — IGW route လိုသေးတယ်။",
+     "parts": [
+      {
+       "label": "subnet ဆောက်ပါ",
+       "text": "aws ec2 create-subnet"
+      },
+      {
+       "label": "subnet IP range",
+       "text": "--cidr-block 10.0.1.0/24"
+      },
+      {
+       "label": "AZ ရွေးပါ",
+       "text": "--availability-zone ap-southeast-1a"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-public-private-subnets",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: private subnet ထဲက server က internet ကို update ဆွဲမရဘူး။ ဘာလိုနေလဲ။",
-      "guide": "Private subnet မှာ IGW route မရှိတာ ပုံမှန် ဖြစ်ကြောင်း စဉ်းစားပါ။ Internet ထွက်ဖို့ public subnet မှာ NAT gateway + Elastic IP ထားပြီး private route table မှာ 0.0.0.0/0 → nat ထည့်ပုံ စဉ်းစားပါ။ Cost သတိပေးချက်၊ security group/NACL/DNS စစ်ပုံ၊ VPC endpoint အစားထိုး နည်းလည်း စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Subnet က public ဖြစ်ဖို့ IGW route နဲ့ public IP လိုပြီး နာမည်က traffic ကို မထိန်းဘူး။",
+     "id": "m2q1",
+     "optionExplains": [
+      "နာမည်က label သက်သက်ပဲ၊ route ကို မပြောင်းဘူး၊ ဒီအထင်ကို အားမကိုးသင့်ဘူး။ Console မှာ resource ရှာရလွယ်အောင် နာမည်ပေးတဲ့ case မှာ label က အသုံးဝင်တယ်။",
+      "ဘာထားထားလဲဆိုတာက subnet ရဲ့ route သဘောကို မပြောင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ DB ကို private မှာထားသင့်တဲ့ placement ဆုံးဖြတ်တဲ့ case မှာ ဒီအချက်က လမ်းညွှန်အဖြစ် အသုံးဝင်တယ်။",
+      "NAT မရှိတာက အကြောင်းရင်းမဟုတ်ဘူး၊ IGW route ကိုယ်တိုင်က public ဖြစ်စေတာပဲ၊ ဒီရှင်းပြချက်ကို မသုံးသင့်ဘူး။ Private server update မရတဲ့ case မှာ NAT ရှိမရှိ စစ်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — public/private ကို နာမည်ကမဟုတ်ဘဲ route နဲ့ public IP က ဆုံးဖြတ်တယ်။ ဒီ case မှာ နှစ်ခုလုံးရှိနေလို့ အပြင်က ရောက်နိုင်တယ်။"
+     ],
+     "options": [
+      "မရောက်နိုင်ဘူး — နာမည်မှာ private လို့ ပါထားလို့ AWS က အလိုလို ပိတ်ပေးထားမယ်",
+      "မရောက်နိုင်ဘူး — database server ထားတဲ့ subnet က အမြဲတမ်း private ဖြစ်နေမယ်",
+      "ရောက်နိုင်တယ် — NAT gateway မရှိလို့ traffic အားလုံး IGW ကနေ အလိုလို ထွက်နေမယ်",
+      "ရောက်နိုင်တယ် — IGW route နဲ့ public IP ရှိလို့ public subnet ဖြစ်နေတယ်"
+     ],
+     "question": "'private-db' လို့ နာမည်ပေးထားတဲ့ subnet မှာ route table က 0.0.0.0/0 → IGW ဖြစ်ပြီး DB server က public IP လည်း ရထားတယ်။ အပြင်ကနေ ရောက်နိုင်လား?"
     },
     {
-      "id": "exam2",
-      "case": "Case: Public subnet မှာ EC2 တင်ထားပေမယ့် SSH ဝင်လို့မရဘူး။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ?",
-      "guide": "Route table မှာ IGW route ရှိလား၊ IGW attach ဖြစ်လား၊ instance မှာ public IP ရှိလား စဉ်းစားပါ။ Security group မှာ port 22 ကို ကိုယ့် လက်ရှိ IP ဖွင့်ထားလား (checkip နဲ့ စစ်)၊ NACL၊ server အတွင်း sshd/ufw စဉ်းစားပါ။ Timeout နဲ့ connection refused ကွာခြားချက်လည်း စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "DB ကို private subnet မှာထားတာက SG တစ်ခုတည်းကို အားကိုးတာထက် အလွှာလိုက် ကာကွယ်ပေးတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "SG rule တစ်ခါမှားတာနဲ့ DB က internet ပေါ် တိုက်ရိုက်ပေါ်သွားနိုင်တယ်၊ တစ်လွှာတည်းကို အားမကိုးသင့်ဘူး။ ယာယီ lab DB ကို မြန်မြန်စမ်းတဲ့ case မှာ SG ကန့်သတ်တာက အဆင့်တစ်ခုအဖြစ် အသုံးဝင်တယ်။",
+      "မှန်တယ် — private subnet က network အဆင့်မှာ အပြင်ကရောက်လမ်းကို ဖြတ်ပေးလို့ SG မှားဖွင့်မိရင်တောင် အလွှာတစ်ခု ကျန်တယ်။ ဒီ case ရဲ့ defense in depth လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "Port ကို ကမ္ဘာလုံးဖွင့်ရင် bot တွေ အဆက်မပြတ် စမ်းနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public web port 443 ကို ဖွင့်တဲ့ case မှာ 0.0.0.0/0 က လိုအပ်ပြီး အသုံးဝင်တယ်။",
+      "နာမည်ပြောင်းတာက route ကို မပြောင်းဘူး၊ ဒီနည်းကို မသုံးသင့်ဘူး။ အဖွဲ့ဝင်တွေ မရှုပ်အောင် နာမည်စီစဉ်တဲ့ case မှာ naming က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "လုံခြုံပြီ — SG မှာ app IP ပဲ ဖွင့်ထားရင် subnet နေရာက အရေးမကြီးတော့ဘူး",
+      "DB ကို private subnet ရွှေ့ပြီး app SG ကနေပဲ ချိတ်ခွင့်ပေးတာ ပိုကောင်းတယ်",
+      "DB port ကို 0.0.0.0/0 ဖွင့်ပြီး password ကိုပဲ ပိုအားကောင်းအောင် လုပ်သင့်တယ်",
+      "DB ကို public မှာပဲထားပြီး နာမည်ကို private-db လို့ ပြောင်းလိုက်ရင် လုံခြုံမယ်"
+     ],
+     "question": "DB ကို public subnet မှာထားပြီး SG မှာ DB port ကို app server IP ပဲ ဖွင့်ထားတယ်။ Password ကလည်း အားကောင်းတယ်။ ဒါဆို လုံခြုံပြီလား၊ ဘာပြင်သင့်လဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: Database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ VPC design မှာ ဘာမှားနေလဲ၊ ဘယ်လို ပြင်မလဲ?",
-      "guide": "Database က public subnet မှာ ရှိနေလား၊ public IP ရှိလား၊ SG မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားလား စဉ်းစားပါ။ Private subnet ကို ရွှေ့ပြီး DB SG source ကို app SG ပဲ ခွင့်ပြုပုံ စဉ်းစားပါ။ Week 23 RDS မှာ ဒါကို လက်တွေ့ လုပ်မယ်။"
+     "answer": 2,
+     "explain": "Public subnet မှာ LB/bastion လို အပြင်က ဝင်ရမယ့်အရာပဲထားပြီး app/DB ကို private မှာ ထားရတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "App က တိုက်ရိုက်ပေါ်နေရင် LB ကျော်ပြီး တိုက်ခိုက်လို့ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ LB မလိုတဲ့ ရိုးရှင်းတဲ့ single-server website case မှာ app ကို public ထားတာ အသုံးဝင်နိုင်တယ်။",
+      "DB ကို အပြင်ပေါ်စေတာက အန္တရာယ်ကြီးပြီး မြန်နှုန်းလည်း မတက်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public read-only data service ကို တမင်ဖွင့်တဲ့ အထူး case မှာ ဒီပုံစံကို စဉ်းစားနိုင်တယ်။",
+      "မှန်တယ် — user က LB ကိုပဲ မြင်ရပြီး app/DB က အတွင်းမှာပဲ နေတယ်။ ဒီ case ရဲ့ tier ခွဲထားတဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "SG မှားတာနဲ့ အလွှာအားလုံး ပေါ်သွားနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ အမြန်စမ်းတဲ့ throwaway lab case မှာ အားလုံး public ထားတာက အချိန်သက်သာစေတယ်။"
+     ],
+     "options": [
+      "App server တွေကို public မှာထားပြီး DB ကိုပဲ private subnet မှာ ထားမယ်",
+      "DB ကို public မှာထားပြီး app ကို private မှာ ထားရင် user က data မြန်မြန်ရမယ်",
+      "Load balancer ကို public မှာထားပြီး app နဲ့ DB ကို private subnet မှာ ထားမယ်",
+      "အားလုံးကို public မှာထားပြီး SG rule တွေနဲ့ပဲ tier တွေကို ခွဲထားမယ်"
+     ],
+     "question": "Three-tier app ဆောက်မယ် — user က website ဝင်ရမယ်၊ app က DB ချိတ်ရမယ်၊ DB ကို အပြင်က မမြင်ရဘူး။ Public subnet မှာ ဘာထားမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — database server ကို public subnet မှာ ထားပြီး security group မှာ database port ကို 0.0.0.0/0 ဖွင့်ထားမိတယ်။ Bot တွေက port ကို ရှာတွေ့ပြီး password စမ်းတာ ခံရတယ်။ ပြင်နည်းက database ကို private subnet ကို ရွှေ့ပြီး app server ကနေပဲ ချိတ်ခွင့် ပေးတာ။ Network အဆင့်မှာ ပိတ်ထားရင် password အားနည်းရင်တောင် အပြင်က စမ်းလို့မရဘူး။ Exam case (private subnet က update ဆွဲမရ) ကလည်း ဒီအကြောင်းရဲ့ နောက်တစ်မျက်နှာပဲ။",
+   "theory": [
+    "**Public subnet** ဆိုတာ internet ကနေ တိုက်ရိုက် ဝင်လို့ရတဲ့ subnet ပဲ — route table မှာ internet gateway (IGW) ဆီ သွားတဲ့ route ရှိပြီး အထဲက server တွေမှာ public IP ရှိတယ်။ Web server၊ load balancer လိုမျိုး အပြင်က ဝင်ရမယ့် အရာတွေကို ဒီမှာ ထားတယ်။ **Private subnet** ဆိုတာ internet ကနေ တိုက်ရိုက် ဝင်လို့မရတဲ့ subnet — IGW route မရှိဘူး၊ server တွေမှာ private IP ပဲ ရှိတယ်။ Database၊ app server အတွင်းပိုင်းတွေကို ဒီမှာ ထားတယ်။",
+    "ဘာကြောင့် ခွဲတာလဲ — **defense in depth** (အလွှာလိုက် ကာကွယ်ခြင်း) ပဲ။ Database ကို private subnet မှာ ထားရင် internet က attacker က database port ကို တိုက်ရိုက် စမ်းလို့တောင် မရဘူး — network အဆင့်မှာကတည်းက ပိတ်ထားတာ။ App server ကနေပဲ database ကို ချိတ်လို့ရအောင် security group နဲ့ ထပ်ကာတယ်။ တစ်လွှာ ပေါက်သွားလည်း နောက်တစ်လွှာ ရှိနေသေးတယ်။ Week 23 RDS lab က ဒီပုံစံကို အတိအကျ သုံးမယ်။",
+    "ပုံမှန် design ပုံစံ (three-tier) — **Public subnet** (AZ-a, AZ-b): load balancer၊ bastion host။ **Private app subnet** (AZ-a, AZ-b): app server တွေ။ **Private data subnet** (AZ-a, AZ-b): database။ Traffic စီးဆင်းပုံက — user → LB (public) → app (private) → database (private data)။ အဆင့်တိုင်းက နောက်အဆင့်ကိုပဲ ချိတ်လို့ရပြီး အပြင်ကနေ အတွင်းကို ကျော်ဝင်လို့မရဘူး။ ဒီပုံစံက cloud architecture ရဲ့ စံပဲ။",
+    "Private subnet ထဲက server က internet ကို **ထွက်ဖို့** လိုရင် (software update ဆွဲတာ၊ API ခေါ်တာ) **NAT gateway** ကို public subnet မှာ ထားပြီး route ကို အဲဒီဆီ ညွှန်းရတယ် — Module 3 မှာ အသေးစိတ် သင်မယ်။ NAT က အတွင်းကနေ အပြင် ထွက်ခွင့်ပေးပေမယ့် အပြင်ကနေ အတွင်း ဝင်ခွင့် မပေးဘူး။ ဒါပေမယ့် NAT gateway က **ပိုက်ဆံ ဖြတ်တယ်** (နာရီအလိုက် + data) — lab မှာ မဆောက်ပါနဲ့၊ သဘောတရားပဲ နားလည်ထားပါ။",
+    "အရေးကြီး အမှားအယွင်း — subnet နာမည်မှာ \"public\" လို့ ရေးထားရုံနဲ့ public မဖြစ်ဘူး၊ **route table မှာ IGW route ရှိမှ** public ဖြစ်တယ်။ နာမည်က လူ ဖတ်ဖို့ပဲ။ ဒါကြောင့် ပြဿနာ ရှာရင် နာမည်ကို မယုံဘဲ route table ကို စစ်ရတယ်။ နောက်တစ်ခုက — public subnet ထဲမှာ ရှိပေမယ့် public IP မရှိတဲ့ server က internet ကနေ ဝင်လို့မရဘူး။ Public ဖြစ်ဖို့ အချက် နှစ်ခု လိုတယ် — IGW route + public IP။"
+   ],
+   "title": "Module 2 — Public vs Private Subnets"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-22-study.pdf",
-      "title": "Week 22 Study PDF — VPC (complete theory)"
+     "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --route-table-ids rtb-0123456789abcdef0",
+     "explain": "Route table တစ်ခုရဲ့ အသေးစိတ် ကြည့်တယ် (ID က ဥပမာ — describe-route-tables က တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: Routes နဲ့ Associations ပါတဲ့ JSON။ Common failure: ID မှားရင် error ပြမယ်။ 0.0.0.0/0 ရဲ့ target က igw-/nat- ဘာလဲ ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "route table အသေးစိတ် တောင်း",
+       "text": "aws ec2 describe-route-tables"
+      },
+      {
+       "label": "ကြည့်မယ့် route table ID (ဥပမာ)",
+       "text": "--route-table-ids rtb-..."
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 22 Notes (also readable in the Notes tab)"
+     "cmd": "aws ec2 describe-nat-gateways --region ap-southeast-1 --output table",
+     "explain": "NAT gateway ရှိလား စစ်တယ် — lab မှာ မရှိသင့်ဘူး (cost ကြောင့် မဆောက်ထားဘူး)။ Expected output: အလွတ် ဒါမှမဟုတ် စာရင်း။ Common failure/သတိပေးချက်: NAT gateway တွေ့ရပြီး မလိုတော့ရင် ဖျက်ပါ — တစ်နာရီ ဖြတ်ခ ဆက်တက်နေမယ်။ Elastic IP ကိုပါ လွှတ်ပေးဖို့ သတိရပါ။",
+     "parts": [
+      {
+       "label": "NAT gateway စာရင်း တောင်း",
+       "text": "aws ec2 describe-nat-gateways"
+      },
+      {
+       "label": "ဇယားပုံစံ ပြပါ",
+       "text": "--output table"
+      }
+     ]
+    },
+    {
+     "cmd": "ip route",
+     "explain": "Lab server ရဲ့ ကိုယ်ပိုင် routing table ကို ကြည့်တယ် — VPC route table သဘောတရားနဲ့ တူတယ်။ Expected output: default via <gateway> ကြောင်းနဲ့ local network ကြောင်းတွေ။ Common failure: default route မရှိရင် internet ထွက်လို့မရဘူး။ 0.0.0.0/0 က default route ဆိုတာ ဒီမှာ မြင်ရမယ်။",
+     "parts": [
+      {
+       "label": "routing table ပြပါ",
+       "text": "ip route"
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 create-internet-gateway --region ap-southeast-1",
+     "explain": "Internet gateway ဆောက်တဲ့ CLI ပုံစံ — ဆောက်ပြီးရင် VPC နဲ့ attach လုပ်ရသေးတယ်။ Expected output: InternetGatewayId ပါတဲ့ JSON။ Common failure: attach မလုပ်ရင် public subnet က internet ထွက်လို့မရဘူး။ IGW က အခမဲ့ ပဲ။",
+     "parts": [
+      {
+       "label": "IGW ဆောက်ပါ",
+       "text": "aws ec2 create-internet-gateway"
+      },
+      {
+       "label": "Singapore region",
+       "text": "--region ap-southeast-1"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-route-tables",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Route ရွေးတာက longest prefix match နဲ့ဖြစ်ပြီး 0.0.0.0/0 က ကျန်တာအားလုံးအတွက်ပဲ ဖြစ်တယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "/0 က အားလုံးနဲ့ကိုက်ပေမယ့် အတိုဆုံး prefix မို့ ပိုတိကျတဲ့ route ကို ရှုံးတယ်၊ ဒီအထင်ကို မသုံးသင့်ဘူး။ VPC ပြင်ပ destination သွားတဲ့ case မှာ default route က အသုံးဝင်တယ်။",
+      "Route table က လမ်းတစ်ခုတည်းကိုပဲ ရွေးတယ်၊ copy မခွဲဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Traffic ကို mirror လုပ်ပြီး စစ်တဲ့ monitoring case မှာ copy ပို့တာက အသုံးဝင်တယ်။",
+      "Prefix အရှည်မတူရင် conflict မဟုတ်ဘဲ တိကျတာကို ရွေးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Prefix တူပြီး target မတူတဲ့ route conflict case မှာ ဒီစိုးရိမ်မှုက အသုံးဝင်တယ်။",
+      "မှန်တယ် — destination နဲ့ အကိုက်ဆုံး prefix အရှည်ဆုံး route ကို ရွေးတယ်။ ဒီ case မှာ 10.0.1.5 က /16 အတွင်းဝင်လို့ local ပဲ သွားတယ်။"
+     ],
+     "options": [
+      "IGW ကို သွားမယ် — 0.0.0.0/0 က destination အားလုံးနဲ့ ကိုက်ညီနေလို့ ဖြစ်တယ်",
+      "Route နှစ်ခုလုံး တစ်ပြိုင်နက် သွားမယ် — packet ကို copy ခွဲပြီး နှစ်လမ်းပို့မယ်",
+      "ဘယ်လမ်းမှ မသွားဘူး — route နှစ်ခု ထပ်နေလို့ conflict ဖြစ်ပြီး packet ကျမယ်",
+      "Local route ကို သွားမယ် — /16 က /0 ထက် ပိုတိကျတဲ့ longest prefix match ဖြစ်လို့"
+     ],
+     "question": "Route table မှာ 10.0.0.0/16 → local နဲ့ 0.0.0.0/0 → IGW နှစ်ခုရှိတယ်။ 10.0.1.5 ဆီ သွားတဲ့ packet က ဘယ်လမ်းသွားမလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "NAT gateway က private server ကို outbound ပဲ ပေးပြီး IGW က နှစ်လမ်းမောင်း ဖြစ်တယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "မှန်တယ် — NAT က outbound စတဲ့ connection ရဲ့ အပြန်ကိုပဲ လက်ခံပြီး အပြင်က အသစ်စတာကို လက်မခံဘူး။ ဒီ case ရဲ့ update ရပြီး inbound မရတဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "ဒါဆို subnet က public ဖြစ်သွားပြီး အပြင်က တိုက်ရိုက်ရောက်နိုင်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Web server ကို internet က ဝင်ရမယ့် public subnet case မှာ IGW route က အသုံးဝင်တယ်။",
+      "SG က ခွင့်ပြုရုံပဲ၊ internet ထွက်လမ်း route/NAT မရှိရင် packet က ထွက်စရာမရှိဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Route ရှိပြီး port ပိတ်နေတဲ့ case မှာ SG outbound စစ်တာက အသုံးဝင်တယ်။",
+      "နေရာရွှေ့တာက app ကို အပြင်ပေါ်စေပြီး လုံခြုံရေးအဆင့် ကျသွားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီစမ်းသပ်တဲ့ lab server case မှာ public ရွှေ့တာက အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "Public subnet မှာ NAT gateway ထားပြီး private route table က 0.0.0.0/0 ကို အဲဒီဆီ ပို့မယ်",
+      "Private subnet ရဲ့ route table မှာ 0.0.0.0/0 → IGW ထည့်ပြီး public IP ပေးမယ်",
+      "Security group မှာ outbound ကို 0.0.0.0/0 ဖွင့်လိုက်ရင် update က အလိုလို ရသွားမယ်",
+      "App server ကို public subnet ရွှေ့ပြီး SG မှာ SSH ကိုပဲ ပိတ်ထားလိုက်မယ်"
+     ],
+     "question": "Private subnet က app server က apt update လုပ်ချင်တယ်၊ ဒါပေမယ့် internet က သူ့ဆီ တိုက်ရိုက် connection စလို့ မရစေချင်ဘူး။ ဘာထည့်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — app server ကို private subnet မှာ ထားတာ မှန်ပေမယ့် `apt update` လုပ်လို့မရလို့ admin က စိတ်ရှုပ်သွားတယ်။ အကြောင်းက NAT gateway မရှိလို့ internet ထွက်လမ်း မရှိတာ။ ယာယီနည်းအဖြစ် server ကို public subnet ကို ရွှေ့လိုက်တာက လုံခြုံရေး အဆင့် ကျသွားတယ်။ မှန်တဲ့နည်းက NAT gateway ထည့်တာ (cost ရှိတယ်) ဒါမှမဟုတ် update package တွေကို အတွင်း mirror ကနေ ပေးတာပဲ။ Design ဆုံးဖြတ်ချက်တိုင်းမှာ cost နဲ့ လုံခြုံရေး အပေးအယူ ပါတယ်။",
+   "theory": [
+    "**Route table** ဆိုတာ subnet ထဲက traffic က ဘယ်လမ်းသွားမလဲ ဆုံးဖြတ်တဲ့ လမ်းညွှန် ဆိုင်းဘုတ်ပဲ။ Route တစ်ခုချင်းစီမှာ destination (ဘယ်ကို သွားမလဲ၊ CIDR) နဲ့ target (ဘယ်ကနေ သွားမလဲ) ပါတယ်။ ဥပမာ — `10.0.0.0/16 → local` (VPC အတွင်း traffic က အတွင်းမှာပဲ သွား)၊ `0.0.0.0/0 → igw-xxxx` (ကျန်တဲ့ အကုန် internet gateway ကနေ ထွက်)။ **0.0.0.0/0** ဆိုတာ \"အခြား နေရာအားလုံး\" ဆိုတဲ့ default route ပဲ။ Subnet တိုင်းက route table တစ်ခုနဲ့ တွဲထားရတယ်။",
+    "Route ရွေးချယ်မှုက **longest prefix match** စည်းကမ်းနဲ့ အလုပ်လုပ်တယ် — destination နဲ့ အတိအကျ အကိုက်ဆုံး (prefix အရှည်ဆုံး) route ကို ရွေးတယ်။ `10.0.1.0/24` ဆီ သွားတဲ့ traffic က `10.0.0.0/16 → local` ကို ရွေးပြီး `0.0.0.0/0 → igw` ကို မရွေးဘူး — /16 က /0 ထက် ပိုတိကျလို့။ ဒီစည်းကမ်းက internet routing တစ်ခုလုံးရဲ့ အခြေခံပဲ။ Route table မှာ local route က အမြဲ ရှိပြီး ဖျက်လို့မရဘူး — VPC အတွင်း ဆက်သွယ်မှုက အမြဲ အလုပ်လုပ်တယ်။",
+    "**Internet Gateway (IGW)** ဆိုတာ VPC ရဲ့ အပြင် တံခါးပဲ — VPC တစ်ခုမှာ IGW တစ်ခု တွဲလို့ရတယ်၊ အခမဲ့ ဖြစ်တယ်။ Public subnet က traffic က IGW ကနေ internet ကို ထွက်ပြီး အပြင်က traffic ကလည်း IGW ကနေ public IP ရှိတဲ့ server ဆီ ဝင်လာတယ် — **နှစ်လမ်းမောင်း** ပဲ။ IGW က public IP နဲ့ private IP ကြား ဘာသာပြန်ပေးတယ် (NAT လုပ်ပေးတယ်)။ IGW မရှိရင် VPC က internet နဲ့ လုံးဝ မချိတ်ဘူး။",
+    "**NAT Gateway** ဆိုတာ private subnet က server တွေ internet ကို **ထွက်ဖို့ပဲ** သုံးတဲ့ တစ်လမ်းမောင်း တံခါးပဲ။ NAT gateway ကို **public subnet** ထဲမှာ ထားပြီး Elastic IP (ပုံသေ public IP) တွဲပေးရတယ်။ Private subnet ရဲ့ route table မှာ `0.0.0.0/0 → nat-xxxx` လို့ ညွှန်းရင် private server က update ဆွဲတာ/API ခေါ်တာ လုပ်လို့ရတယ်၊ ဒါပေမယ့် အပြင်ကနေ private server ကို တိုက်ရိုက် ဝင်လို့မရဘူး။ ⚠️ **Cost** — NAT gateway က တစ်နာရီ ဖြတ်ခ + data ဖြတ်ခ ရှိပြီး တစ်လ ထားရင် သိသာတဲ့ ပမာဏ ကျတယ်။ Lab မှာ **မဆောက်ပါနဲ့** — exam case ကို စာရွက်ပေါ်မှာ ဖြေနိုင်ရင် လုံလောက်တယ်။",
+    "Exam case ကို ဒီမှာ ဖြေကြည့်ပါ — private subnet ထဲက server က internet ကို update ဆွဲမရဘူး။ အကြောင်းက private subnet မှာ IGW route မရှိလို့ (ရှိရင် private မဟုတ်တော့ဘူး) နဲ့ NAT gateway route လည်း မရှိလို့ပဲ။ ဖြေရှင်းနည်းက — public subnet မှာ NAT gateway ဆောက်၊ private route table မှာ `0.0.0.0/0 → nat` ထည့်။ ဒါမှမဟုတ် update ကို bastion/proxy ကနေတစ်ဆင့် ဆွဲတာ၊ ဒါမှမဟုတ် VPC endpoint သုံးတာ (S3 လို AWS service အတွက် internet မဖြတ်ဘဲ ချိတ်တာ)။ Cost ကို သတိထားပြီး ရွေးရတယ်။"
+   ],
+   "title": "Module 3 — Route Tables: IGW vs NAT Gateway"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "aws ec2 describe-security-groups --region ap-southeast-1 --query \"SecurityGroups[].[GroupId,GroupName]\" --output table",
+     "explain": "Security group စာရင်း ကြည့်တယ်။ Expected output: SG ID နဲ့ နာမည် ဇယား။ Common failure: region မှားရင် တခြား SG တွေ မြင်ရမယ်။ အသေးစိတ် rule ကြည့်ချင်ရင် --group-ids နဲ့ တစ်ခုချင်း စစ်ပါ။",
+     "parts": [
+      {
+       "label": "SG စာရင်း တောင်း",
+       "text": "aws ec2 describe-security-groups"
+      },
+      {
+       "label": "ID နဲ့ နာမည် ပြပါ",
+       "text": "--query ..."
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s https://checkip.amazonaws.com",
+     "explain": "ကိုယ့် လက်ရှိ public IP ကို စစ်တယ် — SG မှာ SSH ဖွင့်ဖို့ ဒီ IP လိုတယ်။ Expected output: IP address တစ်ကြောင်း။ Common failure: internet မရရင် timeout ဖြစ်မယ်။ IP က ပြောင်းတတ်လို့ SSH ဝင်မရရင် ဒါကို အရင် ပြန်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s"
+      },
+      {
+       "label": "ကိုယ့် public IP ပြန်ပေးတဲ့ AWS service",
+       "text": "https://checkip.amazonaws.com"
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 describe-network-acls --region ap-southeast-1 --query \"NetworkAcls[].{Id:NetworkAclId,Default:IsDefault}\" --output table",
+     "explain": "NACL စာရင်းနဲ့ default ဟုတ်/မဟုတ် ကြည့်တယ်။ Expected output: NACL ID ဇယား။ Common failure: output ရှုပ်ရင် console VPC → Network ACLs မှာ ကြည့်ပါ။ Default NACL က အကုန် ခွင့်ပြုထားတယ် — ပြင်ထားမှ ပိတ်တာ။",
+     "parts": [
+      {
+       "label": "NACL စာရင်း တောင်း",
+       "text": "aws ec2 describe-network-acls"
+      },
+      {
+       "label": "ID နဲ့ default flag ပြပါ",
+       "text": "--query ..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 authorize-security-group-ingress --group-id sg-0123456789abcdef0 --protocol tcp --port 22 --cidr 203.0.113.10/32 --region ap-southeast-1",
+     "explain": "Security group မှာ SSH ကို ကိုယ့် IP တစ်ခုတည်းကနေ ဖွင့်တဲ့ CLI ပုံစံ (SG ID နဲ့ IP က ဥပမာ — ကိုယ့် SG ID နဲ့ checkip က ရတဲ့ IP/32 နဲ့ အစားထိုးပါ)။ Expected output: JSON အဖြေ။ Common failure: rule ရှိပြီးသားဆိုရင် duplicate error ပြမယ်။ /32 ဆိုတာ IP တစ်ခုတည်း။",
+     "parts": [
+      {
+       "label": "ဝင်ခွင့် rule ထည့်ပါ",
+       "text": "authorize-security-group-ingress"
+      },
+      {
+       "label": "SSH port",
+       "text": "--port 22"
+      },
+      {
+       "label": "ကိုယ့် IP တစ်ခုတည်း (ဥပမာ)",
+       "text": "--cidr 203.0.113.10/32"
+      }
+     ]
+    }
+   ],
+   "id": "m4-sg-vs-nacl",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Security group က instance အဆင့် stateful firewall ဖြစ်ပြီး allow rule ပဲ ရှိတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "SG stateful မို့ return အတွက် သီးခြား rule မလိုဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ NACL လို stateless firewall case မှာ return port ကို သီးခြားဖွင့်ရတာ အသုံးဝင်တယ်။",
+      "အကြောင်းရင်းက SG stateful ဖြစ်တာပဲ၊ NACL က အလိုလို မဖွင့်ဘူး၊ ဒီရှင်းပြချက်ကို မသုံးသင့်ဘူး။ Subnet အဆင့် traffic ပိတ်နေတဲ့ case မှာ NACL ephemeral port စစ်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — SG က connection ကို မှတ်ထားပြီး return traffic ကို သီးခြား rule မလိုဘဲ ခွင့်ပြုတယ်။ ဒီ case ရဲ့ response ပြန်ထွက်တဲ့ အခြေအနေနဲ့ ကိုက်တယ်။",
+      "SG မှာ deny rule ရေးလို့မရဘဲ allow မရှိတာကိုပဲ ပိတ်တာဖြစ်ပြီး return traffic က ခြွင်းချက်ပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Explicit deny လိုတဲ့ NACL case မှာ deny rule က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "မရဘူး — outbound မှာ 443 ကို သီးခြား allow rule ရေးမှ response က ပြန်ထွက်နိုင်မယ်",
+      "ရတယ် — NACL က ephemeral port တွေကို အလိုလို ဖွင့်ပေးလို့ response ထွက်နိုင်တယ်",
+      "ရတယ် — SG က stateful မို့ ခွင့်ပြုထားတဲ့ request ရဲ့ response ကို အလိုလို ပြန်ခွင့်ပြုတယ်",
+      "မရဘူး — SG မှာ deny rule မရေးထားလို့ response ကို default အနေနဲ့ ပိတ်ထားမယ်"
+     ],
+     "question": "Web server SG မှာ inbound 443 ကို 0.0.0.0/0 ဖွင့်ထားတယ်၊ outbound rule သီးခြား မရေးထားဘူး။ User request ရဲ့ response က ပြန်ထွက်လို့ ရမလား?"
+    },
+    {
+     "answer": 3,
+     "explain": "NACL က subnet အဆင့် stateless firewall ဖြစ်ပြီး deny rule ရေးလို့ရတာ SG နဲ့ ကွာတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "SG မှာ deny rule ရေးလို့မရဘူး၊ allow ပဲရှိတယ်၊ ဒီနည်းကို မသုံးသင့်ဘူး။ Allow source ကို ကျဉ်းအောင် ပြင်တဲ့ SG case မှာ rule ပြင်တာက အသုံးဝင်တယ်။",
+      "User အားလုံးပါ ထိခိုက်လို့ မလိုအပ်ဘဲ service ကျသွားမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ အရေးပေါ် incident မှာ service ကို တမင်ရပ်ရတဲ့ case မှာ ဒီနည်းက အသုံးဝင်နိုင်တယ်။",
+      "Route table က destination အလိုက် လမ်းညွှန်တာပဲ၊ source IP ကို ပိတ်တဲ့ firewall မဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Traffic လမ်းကြောင်း ပြောင်းရတဲ့ routing case မှာ route ပြင်တာက အသုံးဝင်တယ်။",
+      "မှန်တယ် — NACL က subnet အဆင့်ဖြစ်ပြီး explicit deny ရေးလို့ရလို့ IP တစ်ခုကို အတိအကျ ပိတ်နိုင်တယ်။ ဒီ case ရဲ့ subnet တစ်ခုလုံး ကာကွယ်ရတဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "SG တိုင်းမှာ အဲဒီ IP အတွက် deny rule တစ်ခုစီ ထည့်ပြီး ပိတ်လိုက်မယ်",
+      "Server အားလုံးရဲ့ SG မှာ inbound အားလုံး ပိတ်ပြီး user တွေကိုပါ ခဏ ရပ်ထားမယ်",
+      "Route table မှာ အဲဒီ IP အတွက် IGW route ကို ဖျက်ပြီး လမ်းပိတ်လိုက်မယ်",
+      "NACL မှာ အဲဒီ IP ကို deny rule ရေးပြီး subnet အဆင့်မှာ ပိတ်လိုက်မယ်"
+     ],
+     "question": "Attacker IP တစ်ခုက subnet ထဲက server အားလုံးကို ဆက်တိုက် စမ်းနေတယ်။ SG တွေမှာ အဲဒီ IP ကို deny လုပ်ချင်ပေမယ့် SG မှာ deny rule မရှိဘူး။ ဘာသုံးမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — admin က EC2 server ဆောက်ပြီး SSH ဝင်လို့မရဘူး။ Server က running ဖြစ်နေတယ်၊ public IP လည်း ရှိတယ်။ စစ်ကြည့်တော့ security group မှာ SSH rule က အိမ်က IP အဟောင်းကို ညွှန်းထားပြီး အခု ရုံးက IP က မတူတော့ဘူး။ SG rule ကို လက်ရှိ IP နဲ့ ပြင်လိုက်တော့ ဝင်လို့ရသွားတယ်။ သင်ခန်းစာ — ချိတ်မရရင် SG ကို အရင် စစ်ပါ၊ ကိုယ့် public IP က ပြောင်းတတ်တယ် ဆိုတာ သတိရပါ။ နောက်တစ်မျိုး — database ကို app က ချိတ်မရတာ DB SG မှာ app SG ကို ခွင့်မပြုထားလို့ ဖြစ်တတ်တယ်။",
+   "theory": [
+    "**Security Group (SG)** ဆိုတာ server (instance) အဆင့် firewall ပဲ — EC2 instance တစ်ခုချင်းစီမှာ တွဲထားပြီး ဘယ် traffic ဝင်ခွင့်/ထွက်ခွင့် ရှိလဲ သတ်မှတ်တယ်။ Week 21 မှာ SSH ကို ကိုယ့် IP ပဲ ဖွင့်ခဲ့တာ SG rule ပဲ။ SG ရဲ့ ထူးခြားချက်က **stateful** ဖြစ်တာ — ဝင်ခွင့်ပေးထားတဲ့ request ရဲ့ အဖြေ (response) ကို အလိုလို ပြန်ထွက်ခွင့်ပေးတယ်၊ သီးခြား rule မလိုဘူး။ SG မှာ **allow rule ပဲ** ရှိတယ် — deny rule ရေးလို့မရဘူး၊ ခွင့်မပေးထားရင် အလိုလို ပိတ်ပြီးသား။",
+    "SG rule မှာ source အဖြစ် IP အစား **တခြား security group** ကို ညွှန်းလို့ရတယ် — ဥပမာ database SG က \"app server SG က လာတဲ့ port 5432 traffic ကိုပဲ ခွင့်ပြု\" လို့ ရေးလို့ရတယ်။ IP တွေ ပြောင်းသွားလည်း rule က ဆက်အလုပ်လုပ်တယ်။ ဒါက three-tier design ရဲ့ အဓိက နည်းပညာပဲ — LB SG → app SG → DB SG ဆိုပြီး အဆင့်လိုက် ခွင့်ပြုထားတာ။ IP အခြေခံ rule ထက် ဒီနည်းက ထိန်းရလွယ်ပြီး လုံခြုံတယ်။",
+    "**NACL (Network ACL)** ဆိုတာ **subnet အဆင့်** firewall ပဲ — subnet တစ်ခုလုံးကို ဝင်တဲ့/ထွက်တဲ့ traffic ကို စစ်တယ်။ SG နဲ့ ကွာတာက — **stateless** ဖြစ်တယ် (response traffic အတွက် သီးခြား rule လိုတယ်၊ ephemeral port တွေ ဖွင့်ရတယ်)၊ **allow နဲ့ deny နှစ်မျိုးလုံး** ရေးလို့ရတယ်၊ rule တွေကို နံပါတ်အစဉ်လိုက် စစ်ပြီး ပထမ ကိုက်တဲ့ rule က ဆုံးဖြတ်တယ်။ Default NACL က အကုန် ခွင့်ပြုထားတယ်။",
+    "ဘယ်ဟာ ဘယ်အချိန် သုံးမလဲ — နေ့တိုင်း အလုပ်အတွက် **security group က အဓိက** ပဲ၊ server အလိုက် တိကျတဲ့ rule ရေးရလွယ်တယ်။ NACL က subnet အဆင့်မှာ IP တစ်ခုကို အတိအကျ ပိတ်ချင်တဲ့ အခါ (deny rule လိုတဲ့ အခါ) ဒါမှမဟုတ် အလွှာတစ်ခု ထပ်ကာချင်တဲ့ အခါ သုံးတယ်။ NACL က stateless ဖြစ်လို့ rule မှားရေးရင် traffic ပြတ်သွားတတ်တယ် — သတိနဲ့ သုံးပါ။ Exam အတွက် မှတ်ရမှာက — **SG = instance အဆင့်၊ stateful၊ allow ပဲ။ NACL = subnet အဆင့်၊ stateless၊ allow + deny**။",
+    "ပြဿနာ ရှာနည်း — server ကို ချိတ်မရရင် အလွှာလိုက် စစ်ပါ။ ၁) Route table မှန်လား (public ဆိုရင် IGW route ရှိလား)၊ ၂) Security group မှာ port/source ဖွင့်ထားလား၊ ၃) NACL က ပိတ်နေလား (default ဆိုရင် မပိတ်ဘူး)၊ ၄) Server ကိုယ်တိုင်က port မှာ နားထောင်နေလား (`ss -tlnp`)၊ ၅) Server အတွင်း firewall (ufw) က ပိတ်နေလား။ ဒီအစဉ်နဲ့ စစ်ရင် ဘယ်အလွှာမှာ ပိတ်နေလဲ တွေ့မယ်။ အများဆုံး အကြောင်းက SG rule မေ့တာ ဒါမှမဟုတ် ကိုယ့် IP ပြောင်းသွားတာပဲ။"
+   ],
+   "title": "Module 4 — Security Groups vs NACLs: Two Firewalls"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "aws ec2 describe-vpcs --region ap-southeast-1 --filters \"Name=tag:Name,Values=lab-vpc\" --query \"Vpcs[].[VpcId,CidrBlock]\" --output table",
+     "explain": "Lab VPC ဆောက်ပြီးလား နာမည်နဲ့ စစ်တယ်။ Expected output: VPC ID နဲ့ 10.0.0.0/16။ Common failure: အလွတ်ပြရင် VPC မဆောက်ရသေးတာ ဒါမှမဟုတ် tag နာမည် မတူတာ — describe-vpcs အကုန် ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "VPC စာရင်း တောင်း",
+       "text": "aws ec2 describe-vpcs"
+      },
+      {
+       "label": "နာမည်နဲ့ စစ်ထုတ်",
+       "text": "--filters Name=tag:Name,..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 describe-subnets --region ap-southeast-1 --filters \"Name=vpc-id,Values=vpc-0123456789abcdef0\" --query \"Subnets[].[CidrBlock,AvailabilityZone]\" --output table",
+     "explain": "Lab VPC ရဲ့ subnet တွေ CIDR/AZ နဲ့ ကြည့်တယ် (VPC ID က ဥပမာ — တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: 10.0.1.0/24 နဲ့ 10.0.2.0/24 ကြောင်းတွေ။ Common failure: subnet တစ်ခုပဲ မြင်ရရင် ဒုတိယတစ်ခု မဆောက်ရသေးတာ။",
+     "parts": [
+      {
+       "label": "subnet စာရင်း တောင်း",
+       "text": "aws ec2 describe-subnets"
+      },
+      {
+       "label": "ဒီ VPC ရဲ့ subnet ပဲ ရွေးပြ",
+       "text": "--filters Name=vpc-id,..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 describe-route-tables --region ap-southeast-1 --filters \"Name=vpc-id,Values=vpc-0123456789abcdef0\" --output table",
+     "explain": "Lab VPC ရဲ့ route table တွေ စစ်တယ် — public မှာ IGW route ရှိပြီး private မှာ မရှိတာ အတည်ပြုပါ။ Expected output: route table ဇယား။ Common failure: private subnet က public route table နဲ့ တွဲနေရင် private မဟုတ်တော့ဘူး — association ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "route table စာရင်း တောင်း",
+       "text": "aws ec2 describe-route-tables"
+      },
+      {
+       "label": "ဒီ VPC ရဲ့ route table ပဲ",
+       "text": "--filters Name=vpc-id,..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 describe-nat-gateways --region ap-southeast-1 --query \"NatGateways[].[NatGatewayId,State]\" --output table",
+     "explain": "NAT gateway မဆောက်ထားတာ အတည်ပြုတယ် — cost ကာကွယ်ဖို့။ Expected output: အလွတ် (ဒါမှမဟုတ် deleted state)။ Common failure/သတိပေးချက်: available NAT gateway တွေ့ရင် တစ်နာရီ ဖြတ်ခ တက်နေပြီ — မလိုရင် ချက်ချင်း ဖျက်ပြီး Elastic IP လွှတ်ပါ။",
+     "parts": [
+      {
+       "label": "NAT gateway စာရင်း တောင်း",
+       "text": "aws ec2 describe-nat-gateways"
+      },
+      {
+       "label": "ID နဲ့ state ပြပါ",
+       "text": "--query ..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws ec2 delete-vpc --vpc-id vpc-0123456789abcdef0 --region ap-southeast-1",
+     "explain": "Lab VPC ကို ဖျက်တဲ့ CLI ပုံစံ (VPC ID က ဥပမာ) — subnet/IGW/SG အကုန် အရင် ဖယ်ပြီးမှ ရမယ်။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: DependencyViolation ဆိုရင် တွဲနေတာ ကျန်နေသေးတာ။",
+     "parts": [
+      {
+       "label": "VPC ဖျက်ပါ",
+       "text": "aws ec2 delete-vpc"
+      },
+      {
+       "label": "ဖျက်မယ့် VPC ID (ဥပမာ)",
+       "text": "--vpc-id vpc-..."
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "NAT gateway က traffic မရှိလည်း နာရီကြေးကုန်လို့ lab မှာ လိုမှပဲ ဆောက်သင့်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "မှန်တယ် — outbound မလိုတဲ့ တစ်ရက် lab မှာ NAT cost က မတန်ဘူး။ ဒီ case ရဲ့ cost constraint နဲ့ ကိုက်တယ်။",
+      "မသုံးဘဲ ထားရင် နာရီကြေး အလကားကုန်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Production private app က update/API ခေါ်ရတဲ့ case မှာ NAT အသင့်ထားတာ အသုံးဝင်တယ်။",
+      "Public ရွှေ့တာက private design ကို ပျက်စေတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Internet က တိုက်ရိုက်ဝင်ရမယ့် web server case မှာ public subnet က အသုံးဝင်တယ်။",
+      "IGW route က subnet ကို public ဖြစ်စေပြီး နှစ်လမ်းမောင်း ဖြစ်သွားမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public subnet ကနေ internet ထွက်ရတဲ့ case မှာ IGW route က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "NAT မဆောက်ဘဲ သဘောတရားကိုပဲ မှတ်ထားပြီး lab ပြီးရင် cleanup လုပ်မယ်",
+      "NAT ကို ဆောက်ထားမယ် — နောက်မှ လိုလာရင် အသင့်ဖြစ်နေအောင် ထားသင့်တယ်",
+      "App ကို public subnet ရွှေ့ပြီး NAT ကို အစားထိုးလိုက်ရင် cost လည်း သက်သာမယ်",
+      "IGW ကို private route table မှာ ထည့်လိုက်ရင် NAT လိုပဲ outbound ပဲ ရသွားမယ်"
+     ],
+     "question": "Lab မှာ private subnet ဆောက်ပြီး app ထားတယ်။ NAT gateway က နာရီကြေးနဲ့ data ဖြတ်ခ ရှိတယ်၊ lab က တစ်ရက်ပဲ ကြာမယ်၊ app က update မလိုဘူး။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Cleanup မှာ dependency violation ဆိုတာ တွဲနေတဲ့အရာကို အရင်ဖယ်ရမယ်လို့ ဆိုလိုတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "AWS က တွဲနေတဲ့ resource ရှိရင် VPC ကို အတင်းဖျက်ခွင့် မပေးဘူး၊ ဒီနည်းကို မသုံးသင့်ဘူး။ Local folder ကို force delete လုပ်တဲ့ case မှာ ဒီအတွေ့အကြုံက အသုံးဝင်တယ်။",
+      "မှန်တယ် — တွဲနေတဲ့ resource တွေ ရှိနေသရွေ့ VPC ကို ဖျက်လို့မရဘူး။ ဒီ case ရဲ့ dependency error နဲ့ ကိုက်တဲ့ အစဉ်ပဲ။",
+      "Resource တွေက bill ဆက်တက်နေနိုင်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ခဏစောင့်ရင် ပြီးတဲ့ async deletion case မှာ စောင့်တာက အသုံးဝင်တယ်။",
+      "EC2 ရှိနေတဲ့ subnet ကိုလည်း ဖျက်လို့မရဘူး၊ အစဉ်မှားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Resource မရှိတဲ့ empty subnet ကို ရှင်းတဲ့ case မှာ subnet အရင်ဖျက်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "VPC ကို force delete လုပ်တဲ့ option ရှာပြီး အတင်း ဖျက်လိုက်မယ်",
+      "EC2 ကို terminate လုပ်၊ IGW ကို detach/delete လုပ်ပြီးမှ VPC ကို ဖျက်မယ်",
+      "Error ကို လျစ်လျူရှုပြီး lab ကို ဒီအတိုင်းထားမယ် — နောက်မှ အလိုလို ပျောက်သွားမယ်",
+      "Subnet တွေကိုပဲ အရင်ဖျက်ပြီး EC2 နဲ့ IGW ကို နောက်မှ ဖျက်လိုက်မယ်"
+     ],
+     "question": "Lab cleanup မှာ VPC ကို ဖျက်တာ dependency violation error ပြတယ်။ VPC ထဲမှာ EC2 တစ်လုံးနဲ့ IGW တွဲနေသေးတယ်။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က Week 23 ALB/RDS design ရဲ့ အုတ်မြစ်ပဲ။ ALB က public subnet နှစ်ခုမှာ၊ EC2 က private/public မှာ၊ RDS က private subnet နှစ်ခုမှာ နေမယ်။ VPC ကို ကိုယ်တိုင် ဆောက်ဖူးရင် အဲဒီ design က စာရွက်ပေါ်က ပုံ မဟုတ်တော့ဘဲ ကိုယ် ဆောက်တတ်တဲ့ အရာ ဖြစ်သွားမယ်။ Production VPC design မှာလည်း ဒီအဆင့်တွေပဲ — CIDR စီစဉ်၊ AZ ခွဲ၊ route ချ၊ SG ကာ၊ cost စစ်။",
+   "theory": [
+    "ဒီ lab က AWS console မှာ ကိုယ်ပိုင် VPC ဆောက်တာပဲ။ Prerequisite — Week 21 account/IAM/budget alert ပြီးထားရမယ်၊ region က ap-southeast-1 (Singapore) ထားပါ။ ⚠️ Cost — VPC/subnet/route table/IGW/security group က **အခမဲ့** ပဲ။ **NAT gateway ကို မဆောက်ပါနဲ့** (တစ်နာရီ ဖြတ်ခ ရှိတယ်)။ EC2 instance စမ်းထည့်ရင် free-tier label စစ်ပြီး lab ပြီးတာနဲ့ terminate လုပ်ပါ။ Lab ပြီးရင် ဆောက်ထားတာတွေ အစဉ်လိုက် ပြန်ဖျက်ပါ။",
+    "အဆင့်တွေ (console VPC → Create VPC) — ၁) VPC ဆောက်: နာမည် lab-vpc၊ CIDR `10.0.0.0/16`။ AWS console မှာ \"VPC and more\" wizard သုံးရင် subnet/route/IGW ကို တစ်ခါတည်း ဆောက်ပေးတယ် — ဒါပေမယ့် NAT gateway ရွေးစရာမှာ **None** ရွေးပါ (cost!)။ ကိုယ်တိုင် တစ်ဆင့်ချင်း ဆောက်တာက ပိုနားလည်စေတယ် — အောက်က အဆင့်တွေက manual ပုံစံပဲ။ ၂) Public subnet ဆောက်: `10.0.1.0/24`၊ AZ-a။ ၃) Private subnet ဆောက်: `10.0.2.0/24`၊ AZ-a (ဒါမှမဟုတ် AZ-b)။",
+    "၄) Internet gateway ဆောက်၊ lab-vpc နဲ့ attach လုပ်။ ၅) Public route table ဆောက်/ပြင်: `0.0.0.0/0 → igw` route ထည့်၊ public subnet နဲ့ associate လုပ်။ ၆) Private route table က local route ပဲ ရှိတာ စစ် (internet route မရှိ — ဒါက private ဖြစ်တဲ့ အကြောင်း)။ ၇) Security group ဆောက်: lab-web-sg (HTTP 80 ကို 0.0.0.0/0၊ SSH 22 ကို ကိုယ့် IP ပဲ)။",
+    "၈) (ရွေးချယ်ခွင့်) EC2 instance တစ်လုံး public subnet မှာ တင်ပြီး SSH ဝင်ကြည့်၊ private subnet မှာ တင်ရင် public IP မရလို့ တိုက်ရိုက် ဝင်မရတာ သတိထားကြည့် — ဒါက private subnet ရဲ့ အဓိပ္ပာယ်ပဲ (ဝင်ဖို့ bastion လိုတယ်၊ Week 23)။ EC2 တင်ရင် free-tier label စစ်ပြီး ပြီးတာနဲ့ terminate လုပ်ပါ။ ၉) CLI နဲ့ စစ် — describe-vpcs/subnets/route-tables နဲ့ ကိုယ် ဆောက်ထားတာ မြင်ရလား။",
+    "**Cleanup အစဉ်** (ပြောင်းပြန်) — EC2 terminate → security group ဖျက် → route table association ဖယ်/ဖျက် → IGW detach + ဖျက် → subnet တွေ ဖျက် → VPC ဖျက်။ အစဉ်မှားရင် \"dependency violation\" error ပြမယ် — တွဲနေတဲ့ အရာကို အရင် ဖယ်ရတယ် ဆိုတဲ့ အဓိပ္ပာယ်ပဲ။ Cleanup ပြီးရင် describe-vpcs နဲ့ lab-vpc မရှိတော့တာ အတည်ပြုပါ။ ရလဒ်နဲ့ design ပုံကို linux-notes ထဲ commit လုပ်ပါ (account ID/IP အစစ် မထည့်ရ)။"
+   ],
+   "title": "Module 5 — Guided Lab: Build a VPC With Public and Private Subnets"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-22-study.pdf",
+   "title": "Week 22 Study PDF — VPC (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 22 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "aws ec2 describe-vpcs --region ap-southeast-1 --output table",
+   "hint": "describe-vpcs",
+   "id": "tp1",
+   "prompt": "VPC စာရင်း CIDR နဲ့ ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "aws ec2 describe-subnets --region ap-southeast-1 --output table",
+   "hint": "describe-subnets",
+   "id": "tp2",
+   "prompt": "Subnet စာရင်း CIDR/AZ နဲ့ ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "aws ec2 describe-route-tables --region ap-southeast-1 --output table",
+   "hint": "describe-route-tables",
+   "id": "tp3",
+   "prompt": "Route table စာရင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "curl -s https://checkip.amazonaws.com",
+   "hint": "checkip.amazonaws.com",
+   "id": "tp4",
+   "prompt": "ကိုယ့် public IP စစ်တဲ့ command"
+  },
+  {
+   "expected": "aws ec2 describe-security-groups --region ap-southeast-1 --output table",
+   "hint": "describe-security-groups",
+   "id": "tp5",
+   "prompt": "Security group စာရင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "aws ec2 describe-nat-gateways --region ap-southeast-1 --output table",
+   "hint": "describe-nat-gateways",
+   "id": "tp6",
+   "prompt": "NAT gateway ရှိလား စစ်တဲ့ command (cost စစ်)"
+  },
+  {
+   "expected": "ip route",
+   "hint": "ip route",
+   "id": "tp7",
+   "prompt": "Lab server routing table ကြည့်တဲ့ command"
+  }
+ ],
+ "title": "VPC — Your Private Network in the Cloud",
+ "week": 22
 }

@@ -1,642 +1,715 @@
 {
-  "week": 23,
-  "title": "Cloud Services — ALB, RDS and Route 53",
-  "intro": "ဒီအပတ်မှာ managed service တွေ သုံးပြီး ကိုယ်တိုင် ထိန်းရတာ လျှော့တဲ့ နည်းကို သင်မယ် — ALB/NLB (cloud load balancer)၊ RDS (managed database)၊ Route 53 (DNS)၊ bastion host တွေ ပါမယ်။ ⚠️ Cost သတိပေးချက် အရေးကြီးတယ် — ALB နဲ့ RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်၊ free tier ကျော်ရင် တစ်လ ထားရင် သိသာတဲ့ ပမာဏ ကျတယ်။ Lab ကို တစ်ထိုင်တည်း လုပ်ပြီး ပြီးတာနဲ့ အစဉ်လိုက် ဖျက်ပါ (ALB → target group → EC2 → RDS)၊ budget alert ရှိတာ အရင် အတည်ပြုပါ။ မသေချာရင် lab ကို console မှာ ကြည့်ရုံ လုပ်ပြီး ဆောက်တာ ရပ်ထားပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "alb-nlb",
+   "label": "ALB (L7) vs NLB (L4) ရွေးတတ်ပြီ"
+  },
+  {
+   "id": "target-health",
+   "label": "Target group/health check အလုပ်လုပ်ပုံနဲ့ 503 ရှာနည်း သိပြီ"
+  },
+  {
+   "id": "rds-private",
+   "label": "RDS ကို private subnet မှာ လုံခြုံအောင် ထားတတ်ပြီ (public No, SG source app ပဲ)"
+  },
+  {
+   "id": "multi-az",
+   "label": "Multi-AZ (HA) vs read replica (scale) ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "route53-bastion",
+   "label": "Route 53 alias နဲ့ bastion host သဘောတရား သိပြီ"
+  },
+  {
+   "id": "lab-built",
+   "label": "Lab: ALB နောက်မှာ EC2 နှစ်လုံး၊ RDS private မှာ ဆောက်ပြီး စမ်းပြီးပြီ"
+  },
+  {
+   "id": "cleanup-verified",
+   "label": "Cleanup အစဉ်လိုက် ဖျက်ပြီး အကြွင်း မရှိတာ CLI နဲ့ အတည်ပြုပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ (secret မပါ)"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ ဘာမှားပြီး ဘယ်လို ပြင်မလဲ။",
+   "guide": "RDS က public subnet/publicly accessible Yes ဖြစ်နေလား၊ SG မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားလား စဉ်းစားပါ။ Private subnet ကို ရွှေ့ပုံ၊ publicly accessible ပိတ်ပုံ၊ SG source ကို app SG ပဲ ခွင့်ပြုပုံ၊ password ပြောင်းပုံ စဉ်းစားပါ။ Bastion ကနေတစ်ဆင့် admin ဝင်ပုံလည်း စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: ALB တင်ပြီးမှ site က 503 ပြနေတယ်။ App server တွေက run နေတယ်။ ဘာတွေ စစ်မလဲ?",
+   "guide": "Target group health status ကို အရင် စစ်ပုံ စဉ်းစားပါ။ Health check path က 404 ပြန်နေလား၊ app က port မှာ နားထောင်နေလား၊ SG က ALB SG ကနေ app port ကို ခွင့်ပြုထားလား စဉ်းစားပါ။ Listener rule/target group တွဲထားတာ မှန်လား စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Lab ပြီးသွားပေမယ့် နောက်လမှာ AWS bill က ဒေါ်လာ ဆယ်ဂဏန်း တက်လာတယ်။ ဘာတွေ မေ့ထားနိုင်လဲ၊ ဘယ်လို ကာကွယ်မလဲ?",
+   "guide": "ALB/RDS/NAT gateway/EBS volume/Elastic IP လို တစ်နာရီ ဖြတ်ခ ရှိတဲ့ resource မေ့ထားနိုင်တာ စဉ်းစားပါ။ Billing/Cost Explorer မှာ service/region ခွဲစစ်ပုံ၊ cleanup checklist နဲ့ အကြွင်း စစ်ပုံ၊ budget alert ထားပုံ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ managed service တွေ သုံးပြီး ကိုယ်တိုင် ထိန်းရတာ လျှော့တဲ့ နည်းကို သင်မယ် — ALB/NLB (cloud load balancer)၊ RDS (managed database)၊ Route 53 (DNS)၊ bastion host တွေ ပါမယ်။ ⚠️ Cost သတိပေးချက် အရေးကြီးတယ် — ALB နဲ့ RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်၊ free tier ကျော်ရင် တစ်လ ထားရင် သိသာတဲ့ ပမာဏ ကျတယ်။ Lab ကို တစ်ထိုင်တည်း လုပ်ပြီး ပြီးတာနဲ့ အစဉ်လိုက် ဖျက်ပါ (ALB → target group → EC2 → RDS)၊ budget alert ရှိတာ အရင် အတည်ပြုပါ။ မသေချာရင် lab ကို console မှာ ကြည့်ရုံ လုပ်ပြီး ဆောက်တာ ရပ်ထားပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-alb-vs-nlb",
-      "title": "Module 1 — ALB vs NLB: Layer 7 vs Layer 4",
-      "theory": [
-        "AWS မှာ load balancer အမျိုးအစား အဓိက နှစ်ခု ရှိတယ်။ **ALB (Application Load Balancer)** က **Layer 7** (HTTP/HTTPS အဆင့်) မှာ အလုပ်လုပ်တယ် — URL path (`/api/*` ကို server အစုတစ်ခု၊ `/images/*` ကို နောက်တစ်ခု)၊ host name၊ header တွေကို ကြည့်ပြီး routing ဆုံးဖြတ်နိုင်တယ်။ Web app အတွက် စံ ရွေးချယ်မှုက ALB ပဲ။ HTTPS certificate ကို ALB မှာ တပ်ပြီး TLS ကို ALB မှာတင် အဆုံးသတ်တာ (TLS termination) လုပ်လို့ရတယ်။",
-        "**NLB (Network Load Balancer)** က **Layer 4** (TCP/UDP အဆင့်) မှာ အလုပ်လုပ်တယ် — HTTP အကြောင်းအရာကို မကြည့်ဘဲ connection ကို server ဆီ တိုက်ရိုက် လွှဲပေးတယ်။ အရမ်းမြန်ပြီး latency နည်းတယ်၊ static IP ပေးလို့ရတယ်။ သုံးတဲ့နေရာက — HTTP မဟုတ်တဲ့ protocol တွေ (game server၊ MQTT၊ database port)၊ အရမ်းမြန်ဖို့ လိုတဲ့ အခြေအနေ၊ ပုံသေ IP လိုတဲ့ အခြေအနေ။ VPN လို TCP/UDP traffic အတွက် NLB သဘောတရားက ဆိုင်တယ် — ALB က HTTP ပဲ နားလည်လို့ VPN traffic ကို မလွှဲနိုင်ဘူး။",
-        "ALB/NLB နှစ်ခုလုံးက **managed service** ဖြစ်တယ် — AWS က LB server တွေကို ထိန်းပေးတယ်၊ AZ အများကြီးမှာ အလိုလို ပျံ့နေတယ်၊ traffic များလာရင် အလိုလို scale လုပ်တယ်။ Week 20 မှာ သင်ခဲ့တဲ့ \"LB ကိုယ်တိုင်က SPOF\" ပြဿနာကို managed LB က ဖြေရှင်းပေးတယ် — ကိုယ်တိုင် nginx LB နှစ်လုံး ထိန်းစရာ မလိုတော့ဘူး။ အပေးအယူက **cost** ပဲ — ALB/NLB က တစ်နာရီ ဖြတ်ခ + traffic ပမာဏ ဖြတ်ခ ရှိတယ်။",
-        "ရွေးချယ်နည်း အကျဉ်း — website/web app/API ဆိုရင် **ALB**၊ HTTP မဟုတ်တဲ့ TCP/UDP ဒါမှမဟုတ် static IP လိုရင် **NLB**။ ALB က path-based routing၊ host-based routing၊ HTTPS termination၊ user authentication integration တွေ ရတယ်။ NLB က မြန်နှုန်း၊ static IP၊ TCP/UDP support ရတယ်။ နှစ်ခုလုံးက target group နဲ့ health check ကို သုံးတယ် (Module 2)။ Lab မှာ ALB ကို သုံးမယ် — web app အတွက် အသုံးအများဆုံးမို့ပဲ။",
-        "⚠️ Cost အသေးစိတ် — ALB က run နေတဲ့ နာရီတိုင်း ဖြတ်ပြီး lab ကို တစ်နာရီ လုပ်ရင် cent အနည်းငယ် ပဲ ကျပေမယ့် **မေ့ထားပြီး တစ်လ ထားရင်** ဒေါ်လာ ဆယ်ဂဏန်း ကျသွားမယ်။ Lab မစခင် budget alert စစ်၊ lab ပြီးတာနဲ့ ALB ကို အရင် ဖျက်၊ ပြီးရင် target group/EC2/RDS ကို အစဉ်လိုက် ဖျက်ပါ။ Cleanup ကို lab ရဲ့ အစိတ်အပိုင်းအဖြစ် သတ်မှတ်ပါ။"
-      ],
-      "realLife": "Real life case — web app တစ်ခုက nginx LB ကို ကိုယ်တိုင် ထိန်းနေရပြီး LB server ကျသွားတိုင်း site တစ်ခုလုံး ကျတယ်။ ALB ကို ရွှေ့လိုက်တော့ LB က AZ နှစ်ခုမှာ အလိုလို ပျံ့နေပြီး health check က ကျတဲ့ app server ကို အလိုလို ဖယ်ပေးတယ်။ ထိန်းရတာ လျော့သွားပေမယ့် လစဉ် ALB cost တစ်ခု တိုးလာတယ် — ဒါက managed service ရဲ့ အပေးအယူပဲ၊ ကိုယ့် အချိန်နဲ့ ငွေ လဲတာပဲ။",
-      "commands": [
-        {
-          "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --query \"LoadBalancers[].[LoadBalancerName,Type,State.Code]\" --output table",
-          "explain": "Load balancer စာရင်း အမျိုးအစား/state နဲ့ ကြည့်တယ်။ Expected output: နာမည်/type (application/network)/state ဇယား ဒါမှမဟုတ် အလွတ်။ Common failure: region မှားရင် အလွတ်ပြမယ်။ Lab အစမှာ baseline မှတ်ထားပြီး ပြီးရင် အကြွင်း စစ်ပါ။",
-          "parts": [
-            {
-              "text": "aws elbv2 describe-load-balancers",
-              "label": "LB စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "နာမည်/type/state ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 describe-target-groups --region ap-southeast-1 --output table",
-          "explain": "Target group စာရင်း ကြည့်တယ်။ Expected output: target group နာမည်/protocol/port ဇယား။ Common failure: ALB ဖျက်ပြီးလည်း target group ကျန်နေတတ်တယ် — cleanup မှာ နှစ်ခုလုံး ဖျက်ပါ (target group က cost မရှိပေမယ့် အကြွင်း မထားသင့်ဘူး)။",
-          "parts": [
-            {
-              "text": "aws elbv2 describe-target-groups",
-              "label": "target group စာရင်း တောင်း"
-            },
-            {
-              "text": "--output table",
-              "label": "ဇယားပုံစံ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 create-load-balancer --name lab-alb --type application --subnets subnet-0123456789abcdef0 subnet-0123456789abcdef1 --region ap-southeast-1",
-          "explain": "ALB ဆောက်တဲ့ CLI ပုံစံ (subnet ID တွေက ဥပမာ — public subnet နှစ်ခုရဲ့ တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: ARN/DNS ပါတဲ့ JSON။ Cost သတိ — ALB က ဆောက်တာနဲ့ တစ်နာရီ ဖြတ်ခ စတက်တယ်၊ lab ပြီးတာနဲ့ ဖျက်ပါ။ Common failure: subnet က AZ တစ်ခုတည်းမှာ ဆိုရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "aws elbv2 create-load-balancer",
-              "label": "LB ဆောက်ပါ"
-            },
-            {
-              "text": "--type application",
-              "label": "ALB အမျိုးအစား"
-            },
-            {
-              "text": "--subnets ... ...",
-              "label": "public subnet နှစ်ခု (AZ မတူ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "ALB နဲ့ NLB ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "ALB က Layer 7 (HTTP path/host routing)၊ NLB က Layer 4 (TCP/UDP၊ မြန်၊ static IP)",
-            "NLB က HTTP ပဲ ရတယ်",
-            "ALB က အခမဲ့"
-          ],
-          "answer": 1,
-          "explain": "Web app ဆိုရင် ALB၊ HTTP မဟုတ်တဲ့ protocol ဆိုရင် NLB။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Managed LB က ဖြေရှင်းပေးတဲ့ ပြဿနာက?",
-          "options": [
-            "Database နှေးတာ",
-            "LB ကိုယ်တိုင်က SPOF ဖြစ်နေတာ — AZ အများကြီးမှာ အလိုလို ပျံ့ပြီး AWS က ထိန်းပေးတယ်",
-            "DNS နှေးတာ",
-            "Code bug"
-          ],
-          "answer": 1,
-          "explain": "အပေးအယူက တစ်နာရီ ဖြတ်ခ cost ပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "VPN TCP/UDP traffic အတွက် ALB သုံးလို့ရလား?",
-          "options": [
-            "ရတယ်",
-            "မရဘူး — ALB က HTTP/HTTPS ပဲ နားလည်တယ်၊ TCP/UDP အတွက် NLB သဘောတရား လိုတယ်",
-            "DNS ပြောင်းရင် ရတယ်",
-            "Port 80 သုံးရင် ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "Protocol အလိုက် LB ရွေးရတယ်။"
-        }
-      ]
+     "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --query \"LoadBalancers[].[LoadBalancerName,Type,State.Code]\" --output table",
+     "explain": "Load balancer စာရင်း အမျိုးအစား/state နဲ့ ကြည့်တယ်။ Expected output: နာမည်/type (application/network)/state ဇယား ဒါမှမဟုတ် အလွတ်။ Common failure: region မှားရင် အလွတ်ပြမယ်။ Lab အစမှာ baseline မှတ်ထားပြီး ပြီးရင် အကြွင်း စစ်ပါ။",
+     "parts": [
+      {
+       "label": "LB စာရင်း တောင်း",
+       "text": "aws elbv2 describe-load-balancers"
+      },
+      {
+       "label": "နာမည်/type/state ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "id": "m2-target-groups-health",
-      "title": "Module 2 — Target Groups and Health Checks",
-      "theory": [
-        "**Target group** ဆိုတာ LB က traffic ပို့မယ့် server အစုပဲ — EC2 instance တွေ၊ IP တွေ၊ ဒါမှမဟုတ် container တွေ ဖြစ်နိုင်တယ်။ ALB ရဲ့ **listener** က port (ဥပမာ 80/443) မှာ နားထောင်ပြီး rule အလိုက် target group ဆီ ပို့တယ် — ဥပမာ `/api/*` က api-target-group၊ ကျန်တာက web-target-group။ Target group တစ်ခုချင်းစီမှာ ကိုယ်ပိုင် health check setting ရှိတယ်။",
-        "**Health check** က target တစ်ခုချင်းစီကို အချိန်မှန် တောင်းကြည့်တယ် — ပုံမှန်အားဖြင့် HTTP GET `/health` ဒါမှမဟုတ် `/` ကို တောင်းပြီး 200 ပြန်လာမှ ကျန်းမာတယ်လို့ သတ်မှတ်တယ်။ Setting တွေက — interval (ဘယ်နှစ် စက္ကန့်တိုင်း စစ်မလဲ)၊ timeout၊ healthy threshold (ဘယ်နှစ် ခါ အောင်မြင်မှ ပြန်ထည့်မလဲ)၊ unhealthy threshold (ဘယ်နှစ် ခါ ကျမှ ဖယ်မလဲ)။ Week 20 failover ရဲ့ detection အဆင့်က ဒါပဲ — interval တိုရင် မြန်မြန် သိပေမယ့် server ကို ဝန်ပိုစေတယ်။",
-        "Health check endpoint design — `/health` က ရိုးရှင်းပြီး မြန်ရမယ်၊ ဒါပေမယ့် အဓိပ္ပာယ် ရှိရမယ်။ Server အသက်ရှင်ရုံ ပြန်ဖြေတာက အခြေခံပဲ။ Database ချိတ်မိလားပါ စစ်ရင် ပိုမှန်ပေမယ့် database ခဏ နှေးတာနဲ့ app server အကုန် unhealthy ဖြစ်ပြီး site တစ်ခုလုံး ကျသွားနိုင်တယ်။ ပုံမှန် အလေ့အကျင့်က — LB health check က app အသက်ရှင်လား ပဲ စစ်ပြီး database ပြဿနာကို monitoring/alert နဲ့ သီးခြား စစ်တာပဲ။",
-        "**Deregistration delay / connection draining** — server တစ်ခုကို target group က ဖယ်လိုက်ရင် (deploy/update အတွက်) လက်ရှိ connection တွေကို ပြီးအောင် စောင့်ပေးတဲ့ အချိန်ပဲ။ ဒါမရှိရင် update လုပ်တိုင်း user connection တွေ ပြတ်သွားမယ်။ **Sticky session** ကိုလည်း target group မှာ ဖွင့်လို့ရတယ် — Week 18 မှာ သင်ခဲ့သလို ယာယီနည်းပဲ ဖြစ်ပြီး shared session store က ပိုကောင်းတယ် ဆိုတာ သတိရပါ။",
-        "ပြဿနာ ရှာနည်း — ALB က 502/503 ပြန်လာရင် အကြောင်းအများစုက target တွေ unhealthy ဖြစ်နေတာ ဒါမှမဟုတ် target မရှိတာပဲ။ စစ်ရမှာတွေက — target group health status (console/CLI)၊ app server က port မှာ နားထောင်နေလား၊ security group က ALB SG ကနေ app port ကို ခွင့်ပြုထားလား၊ health check path က မှန်လား (404 ပြန်နေရင် unhealthy ဖြစ်မယ်)။ ဒီအစဉ်နဲ့ စစ်ရင် အကြောင်းရင်း တွေ့မယ်။"
-      ],
-      "realLife": "Real life case — ALB တင်ပြီးမှ site က 503 ပြနေတယ်။ App server တွေက run နေပြီး တိုက်ရိုက် တောင်းရင် အလုပ်လုပ်တယ်။ စစ်ကြည့်တော့ health check path က `/health` ဖြစ်နေပေမယ့် app မှာ အဲဒီ endpoint မရှိလို့ 404 ပြန်နေပြီး target အကုန် unhealthy ဖြစ်နေတာ။ Health check path ကို `/` ပြောင်းလိုက်တော့ target တွေ healthy ဖြစ်ပြီး site ပြန်တက်လာတယ်။ သင်ခန်းစာ — 503 ဆိုရင် target health ကို အရင် စစ်ပါ။",
-      "commands": [
-        {
-          "cmd": "aws elbv2 describe-target-health --region ap-southeast-1 --target-group-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/lab-tg/0123456789abcdef",
-          "explain": "Target group ထဲက target တွေရဲ့ health status ကြည့်တယ် (ARN က ဥပမာ — describe-target-groups က တကယ့် ARN နဲ့ အစားထိုးပါ)။ Expected output: target ID နဲ့ healthy/unhealthy state JSON။ Common failure: ARN မှားရင် error ပြမယ်။ Unhealthy ဆိုရင် reason ကို ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "aws elbv2 describe-target-health",
-              "label": "target health တောင်း"
-            },
-            {
-              "text": "--target-group-arn arn:...",
-              "label": "target group ARN (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
-          "explain": "ALB DNS နာမည်ကနေ site ကို တောင်းကြည့်တယ် (DNS နာမည်က ဥပမာ — console က တကယ့် ALB DNS နဲ့ အစားထိုးပါ)။ Expected output: 200။ Common failure: 503 ဆိုရင် target unhealthy/မရှိ၊ 502 ဆိုရင် target က အဖြေ မှားပြန်နေတာ။ Target health ကို အရင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s -o /dev/null",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "-w \"%{http_code}\"",
-              "label": "status code ပဲ ပြပါ"
-            },
-            {
-              "text": "http://lab-alb-...elb.amazonaws.com/",
-              "label": "ALB DNS နာမည် (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "for i in 1 2 3 4; do curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/; done",
-          "explain": "ALB ကို လေးခါ တောင်းပြီး backend server အလှည့်ကျ ပြောင်းလား ကြည့်တယ် (DNS က ဥပမာ)။ Expected output: server နာမည်/hostname အလှည့်ကျ ပြောင်းနေတာ (app က hostname ပြရင်)။ Common failure: အမြဲ တစ်ခုတည်း ပြန်လာရင် sticky ဖွင့်ထားတာ ဒါမှမဟုတ် target တစ်ခု unhealthy ဖြစ်နေတာ။",
-          "parts": [
-            {
-              "text": "for i in 1 2 3 4; do ...; done",
-              "label": "လေးခါ ထပ်လုပ်ပါ"
-            },
-            {
-              "text": "curl -s http://lab-alb-.../",
-              "label": "ALB ကို တောင်း (ဥပမာ DNS)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 register-targets --target-group-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/lab-tg/0123456789abcdef --targets Id=i-0123456789abcdef0 --region ap-southeast-1",
-          "explain": "EC2 instance ကို target group ထဲ ထည့်တဲ့ CLI ပုံစံ (ARN နဲ့ instance ID က ဥပမာ)။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: instance က တခြား VPC မှာ ဆိုရင် error ပြမယ်။ Health check အောင်မြင်မှ traffic ရမယ်။",
-          "parts": [
-            {
-              "text": "aws elbv2 register-targets",
-              "label": "target ထည့်ပါ"
-            },
-            {
-              "text": "--targets Id=i-...",
-              "label": "EC2 instance ID (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "ALB က 503 ပြန်လာရင် အရင်ဆုံး စစ်ရမှာက?",
-          "options": [
-            "DNS",
-            "Target group health — target တွေ unhealthy ဖြစ်နေလား/မရှိဘူးလား",
-            "Browser cache",
-            "Region"
-          ],
-          "answer": 1,
-          "explain": "Health check path မှားတာ (404) က အကြောင်းရင်း အများဆုံးထဲက တစ်ခု။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Health check endpoint က database ကိုပါ စစ်သင့်လား?",
-          "options": [
-            "အမြဲ စစ်သင့်တယ်",
-            "သတိထားရတယ် — DB ခဏ နှေးတာနဲ့ app အကုန် unhealthy ဖြစ်ပြီး site ကျသွားနိုင်တယ်",
-            "လုံးဝ မစစ်ရ",
-            "ALB က အလိုလို စစ်ပေးတယ်"
-          ],
-          "answer": 1,
-          "explain": "LB health check က app အသက်ရှင်လား ပဲ စစ်ပြီး DB ကို monitoring နဲ့ သီးခြား စစ်တာ ပုံမှန်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Target group ဆိုတာ?",
-          "options": [
-            "DNS record အစု",
-            "LB က traffic ပို့မယ့် server အစု၊ ကိုယ်ပိုင် health check ပါတယ်",
-            "Security group အစု",
-            "Subnet အစု"
-          ],
-          "answer": 1,
-          "explain": "Listener rule က path/host အလိုက် target group ဆီ ပို့တယ်။"
-        }
-      ]
+     "cmd": "aws elbv2 describe-target-groups --region ap-southeast-1 --output table",
+     "explain": "Target group စာရင်း ကြည့်တယ်။ Expected output: target group နာမည်/protocol/port ဇယား။ Common failure: ALB ဖျက်ပြီးလည်း target group ကျန်နေတတ်တယ် — cleanup မှာ နှစ်ခုလုံး ဖျက်ပါ (target group က cost မရှိပေမယ့် အကြွင်း မထားသင့်ဘူး)။",
+     "parts": [
+      {
+       "label": "target group စာရင်း တောင်း",
+       "text": "aws elbv2 describe-target-groups"
+      },
+      {
+       "label": "ဇယားပုံစံ ပြပါ",
+       "text": "--output table"
+      }
+     ]
     },
     {
-      "id": "m3-rds",
-      "title": "Module 3 — RDS: Managed Database in a Private Subnet",
-      "theory": [
-        "**RDS (Relational Database Service)** ဆိုတာ AWS က ထိန်းပေးတဲ့ managed database ပဲ — MySQL၊ PostgreSQL စတဲ့ engine တွေ ရွေးလို့ရတယ်။ AWS က လုပ်ပေးတာတွေက — server ထိန်းတာ၊ OS/database patch တင်တာ၊ အလိုအလျောက် backup (နေ့တိုင်း snapshot + point-in-time recovery)၊ failover အတွက် standby replica (Multi-AZ)။ ကိုယ်က လုပ်ရတာက — schema/data၊ query၊ permission၊ security group config ပဲ။ ကိုယ်တိုင် EC2 မှာ database တင်ထိန်းတာနဲ့ ယှဉ်ရင် အလုပ် အများကြီး လျော့တယ်။",
-        "**Multi-AZ** ဆိုတာ RDS ကို AZ နှစ်ခုမှာ primary + standby အဖြစ် ထားတာပဲ — primary ကျသွားရင် AWS က standby ကို အလိုလို promote လုပ်ပြီး DNS endpoint က အဲဒီဆီ ညွှန်းသွားတယ် (failover က မိနစ်ပိုင်း ကြာတတ်တယ်)။ Week 20 replication/failover သဘောတရားကို managed ပုံစံနဲ့ ရတာ။ **Read replica** က သီးခြားပဲ — read ဝန် ခွဲဖို့ replica ထပ်ထည့်တာ။ Multi-AZ က HA အတွက်၊ read replica က scale အတွက် — မရောပါနဲ့။",
-        "**DB subnet group** — RDS ကို ထားမယ့် private subnet အစုကို သတ်မှတ်ရတယ်၊ AZ အနည်းဆုံး နှစ်ခုက subnet တွေ ပါရတယ် (Multi-AZ အတွက်)။ RDS ကို **private subnet မှာပဲ** ထားပါ၊ **Publicly accessible = No** ထားပါ။ Security group မှာ database port (PostgreSQL 5432/MySQL 3306) ကို **app server SG ကနေပဲ** ခွင့်ပြုပါ၊ 0.0.0.0/0 လုံးဝ မဖွင့်ပါနဲ့။ Exam case (database ကို internet က ဝင်လို့ရနေတယ်) က ဒီစည်းကမ်း ချိုးဖောက်ထားတာပဲ။",
-        "⚠️ **Cost** — RDS က instance အရွယ်အစားအလိုက် တစ်နာရီ ဖြတ်ခ + storage ဖြတ်ခ ရှိတယ်။ Free tier မှာ အသေးဆုံး instance က လအနည်းငယ် အခမဲ့ ရတတ်ပေမယ့် account/region အလိုက် ကွဲတယ် — console မှာ label စစ်ပါ။ Multi-AZ ဖွင့်ရင် cost က နှစ်ဆ နီးပါး တက်တယ် — lab မှာ Multi-AZ **မဖွင့်ပါနဲ့**။ Lab ပြီးရင် RDS ကို delete လုပ်ပါ (final snapshot မေးရင် lab အတွက် skip ရွေးပါ၊ snapshot က cost ဆက်ရှိတယ်)။",
-        "App က RDS ကို ချိတ်ပုံ — RDS endpoint DNS နာမည် (ဥပမာ `lab-db.abc123.ap-southeast-1.rds.amazonaws.com`)၊ port၊ database နာမည်၊ username/password နဲ့ ချိတ်တယ်။ Password ကို code ထဲ မထည့်ဘဲ environment variable/secrets manager ကနေ ဖတ်ပါ။ RDS က private subnet မှာ ရှိလို့ ကိုယ့် computer ကနေ တိုက်ရိုက် ချိတ်လို့မရဘူး — bastion host ကနေတစ်ဆင့် ဝင်ရတယ် (Module 4) ဒါမှမဟုတ် app server ကနေပဲ ချိတ်ရတယ်။ ဒါက အဆင်မပြေသလို ထင်ရပေမယ့် လုံခြုံရေးအတွက် တမင် လုပ်ထားတာပဲ။"
-      ],
-      "realLife": "Real life case — exam case အတိုင်းပဲ၊ database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ စစ်ကြည့်တော့ RDS က public subnet မှာ ရှိပြီး Publicly accessible = Yes၊ security group မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားတာ။ Bot တွေက password စမ်းနေပြီ။ ပြင်နည်းက — RDS ကို private subnet ကို ရွှေ့ (ဒါမှမဟုတ် snapshot ကနေ private မှာ ပြန်ဆောက်)၊ publicly accessible ပိတ်၊ SG source ကို app SG ပဲ ခွင့်ပြု၊ password အသစ် ပြောင်း။ Network အဆင့်မှာ ပိတ်ထားတာက အကောင်းဆုံး ကာကွယ်မှုပဲ။",
-      "commands": [
-        {
-          "cmd": "aws rds describe-db-instances --region ap-southeast-1 --query \"DBInstances[].[DBInstanceIdentifier,Engine,DBInstanceStatus,PubliclyAccessible]\" --output table",
-          "explain": "RDS instance စာရင်းနဲ့ publicly accessible ဟုတ်/မဟုတ် စစ်တယ်။ Expected output: နာမည်/engine/status/False ဇယား။ Common failure/အန္တရာယ်: PubliclyAccessible က True ဆိုရင် internet က ဝင်လို့ရနေတာ — ချက်ချင်း ပြင်ပါ။ Lab အစမှာ baseline မှတ်ထားပါ။",
-          "parts": [
-            {
-              "text": "aws rds describe-db-instances",
-              "label": "RDS စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "နာမည်/engine/status/public flag ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws rds describe-db-subnet-groups --region ap-southeast-1 --output table",
-          "explain": "DB subnet group တွေ ကြည့်တယ် — private subnet တွေ ဟုတ်/မဟုတ်၊ AZ နှစ်ခု ပါလား စစ်ပါ။ Expected output: subnet group နာမည်နဲ့ subnet စာရင်း။ Common failure: subnet group မရှိရင် RDS ဆောက်လို့မရဘူး — private subnet နှစ်ခုနဲ့ အရင် ဆောက်ပါ။",
-          "parts": [
-            {
-              "text": "aws rds describe-db-subnet-groups",
-              "label": "DB subnet group စာရင်း တောင်း"
-            },
-            {
-              "text": "--output table",
-              "label": "ဇယားပုံစံ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short lab-db.abc123.ap-southeast-1.rds.amazonaws.com",
-          "explain": "RDS endpoint က ဘယ် IP ကို ညွှန်းလဲ စစ်တယ် (endpoint က ဥပမာ — console က တကယ့် endpoint နဲ့ အစားထိုးပါ)။ Expected output: private IP (10.0.x.x) ပြန်လာရမယ်။ Common failure: public IP ပြန်လာရင် publicly accessible ဖြစ်နေနိုင်တယ် — SG နဲ့ setting စစ်ပါ။ VPC အပြင်ကနေ မေးရင် private IP ကို မြင်ရပေမယ့် ချိတ်လို့မရဘူး။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "DNS အဖြေ တိုတိုပြပါ"
-            },
-            {
-              "text": "lab-db...rds.amazonaws.com",
-              "label": "RDS endpoint (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws rds create-db-instance --db-instance-identifier lab-db --db-instance-class db.t3.micro --engine postgres --master-username labadmin --allocated-storage 20 --db-subnet-group-name lab-db-subnets --no-publicly-accessible --region ap-southeast-1",
-          "explain": "RDS ဆောက်တဲ့ CLI ပုံစံ အကျဉ်း (password ကို ဒီမှာ မထည့်ထားဘူး — console မှာ ဆောက်တာ ပိုလုံခြုံတယ်၊ password ကို command history ထဲ မထားရ)။ Cost သတိ — RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်၊ အသေးဆုံး class သုံး၊ Multi-AZ မဖွင့်ရ၊ ပြီးတာနဲ့ delete လုပ်ပါ။ Common failure: subnet group မရှိရင် error ပြမယ်။",
-          "parts": [
-            {
-              "text": "aws rds create-db-instance",
-              "label": "RDS ဆောက်ပါ"
-            },
-            {
-              "text": "--db-instance-class db.t3.micro",
-              "label": "အသေးဆုံး အရွယ်အစား"
-            },
-            {
-              "text": "--no-publicly-accessible",
-              "label": "internet က ဝင်လို့မရအောင် ပိတ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Multi-AZ နဲ့ read replica ကွာခြားချက်က?",
-          "options": [
-            "အတူတူပဲ",
-            "Multi-AZ က HA failover အတွက် standby၊ read replica က read ဝန် ခွဲဖို့ scale အတွက်",
-            "Read replica က backup",
-            "Multi-AZ က အခမဲ့"
-          ],
-          "answer": 1,
-          "explain": "Multi-AZ ဖွင့်ရင် cost နှစ်ဆ နီးပါး — lab မှာ မဖွင့်ပါနဲ့။"
-        },
-        {
-          "id": "m3q2",
-          "question": "RDS ကို ဘယ်မှာ ထားသင့်လဲ?",
-          "options": [
-            "Public subnet, publicly accessible Yes",
-            "Private subnet မှာပဲ၊ publicly accessible No၊ SG source က app SG ပဲ",
-            "ALB နောက်မှာ",
-            "S3 ထဲမှာ"
-          ],
-          "answer": 1,
-          "explain": "Database ကို internet က တိုက်ရိုက် ဝင်လို့ရတာ အန္တရာယ် ကြီးတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-route53-bastion",
-      "title": "Module 4 — Route 53 and Bastion Hosts",
-      "theory": [
-        "**Route 53** ဆိုတာ AWS ရဲ့ DNS service ပဲ — domain ရဲ့ DNS record တွေ စီမံတယ်၊ health check နဲ့ DNS failover လုပ်လို့ရတယ်၊ geo-routing (user ဒေသအလိုက် မတူတဲ့ အဖြေ ပေးတာ) ရတယ်။ Cloudflare DNS နဲ့ သဘောတရား တူတယ် — domain တစ်ခုကို ဘယ် DNS provider သုံးမလဲ ဆိုတာ ရွေးချယ်မှုပဲ။ AWS အတွင်းမှာ ALB/RDS လို resource တွေနဲ့ ချိတ်ရင် **alias record** သုံးလို့ရတယ် — ALB DNS နာမည်ကို ကိုယ့် domain (ဥပမာ `app.example.com`) နဲ့ ညွှန်းတာ။",
-        "DNS record အမျိုးအစား ပြန်နွှေးပါ — **A record** က domain → IPv4၊ **CNAME** က domain → နောက် domain နာမည်၊ **alias** က AWS resource (ALB) → domain ညွှန်းတာ (root domain မှာပါ သုံးလို့ရတယ်)။ Route 53 hosted zone ဆောက်ရင် လစဉ် ဖြတ်ခ အနည်းငယ် + query ဖြတ်ခ ရှိတယ် — lab အတွက် domain အစစ် မလိုဘူး၊ ALB DNS နာမည်နဲ့ပဲ စမ်းလို့ရတယ်။ Domain ဝယ်ထားတာ ရှိရင် DNS ကို Cloudflare မှာပဲ ထားပြီး CNAME နဲ့ ALB ကို ညွှန်းလို့လည်း ရတယ်။",
-        "**Bastion host (jump host)** ဆိုတာ public subnet မှာ ထားတဲ့ သေးသေး server တစ်ခုဖြစ်ပြီး private subnet ထဲက server/database ကို ဝင်ဖို့ **တစ်ခုတည်းသော တံခါး** အဖြစ် သုံးတယ်။ Admin က bastion ကို SSH ဝင်ပြီး အဲဒီကနေတစ်ဆင့် private server ကို ဆက်ဝင်တယ်။ Bastion ရဲ့ SG မှာ SSH ကို ကိုယ့် IP ပဲ ဖွင့်ထားပြီး private server တွေရဲ့ SG မှာ SSH ကို bastion SG ကနေပဲ ခွင့်ပြုထားတယ်။ ဒါဆိုရင် private server တွေကို internet က တိုက်ရိုက် စမ်းလို့မရဘဲ admin ကတော့ ဝင်လို့ရတယ်။",
-        "SSH jump နည်းက `ssh -J` (ProxyJump) နဲ့ တစ်ကြောင်းတည်း ဝင်လို့ရတယ် — `ssh -J ubuntu@<bastion-IP> ubuntu@<private-IP>` ဆိုရင် SSH က bastion ကို အရင် ချိတ်ပြီး private server ဆီ ဆက်သွားပေးတယ်။ Key တွေကို bastion ပေါ် ကူးမထားပါနဲ့ — ကိုယ့် computer က key ကိုပဲ သုံးပြီး agent forwarding ကိုလည်း သတိနဲ့ သုံးပါ။ Bastion ကိုယ်တိုင်က တိုက်ခိုက်ခံရမယ့် နေရာမို့ patch မှန်မှန် တင်၊ SSH ကို ကိုယ့် IP ပဲ ဖွင့်၊ key login ပဲ သုံးပါ။",
-        "အခုခေတ် အစားထိုး နည်းက **AWS Systems Manager Session Manager** ပဲ — bastion server မလိုဘဲ AWS console/CLI ကနေ private instance ကို လုံခြုံစွာ ဝင်လို့ရတယ်၊ SSH port ဖွင့်စရာတောင် မလိုဘူး။ ဒါပေမယ့် bastion သဘောတရားကို နားလည်ထားတာက အခြေခံပဲ — cloud မဟုတ်တဲ့နေရာမှာလည်း သုံးတယ်၊ exam မှာလည်း မေးတယ်။ စည်းကမ်းက အတူတူပဲ — **private resource ကို ဝင်ဖို့ ထိန်းချုပ်ထားတဲ့ တံခါး တစ်ခုတည်းပဲ ရှိရမယ်**။"
-      ],
-      "realLife": "Real life case — RDS ကို private subnet မှာ ထားလိုက်တော့ admin က ကိုယ့် computer ကနေ database ကို တိုက်ရိုက် ချိတ်လို့မရတော့ဘူး။ အရင်က အဆင်ပြေခဲ့တဲ့ အလုပ်က ခက်သွားတယ်။ ဖြေရှင်းနည်းက bastion host ကနေတစ်ဆင့် SSH tunnel ဖွင့်ပြီး database tool ကို အဲဒီ tunnel ကနေ ချိတ်တာပဲ။ အဆင့်တစ်ခု ပိုလာပေမယ့် database က internet ကနေ လုံးဝ မမြင်ရတော့ဘူး။ လုံခြုံရေးနဲ့ အဆင်ပြေမှု အပေးအယူကို နားလည်ပြီး မှန်တဲ့ ဘက်ကို ရွေးတာက engineer အလုပ်ပဲ။",
-      "commands": [
-        {
-          "cmd": "ssh -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
-          "explain": "Bastion ကနေတစ်ဆင့် private server ကို ဝင်တယ် (IP တွေက ဥပမာ — bastion public IP နဲ့ private server IP အစစ်နဲ့ အစားထိုးပါ)။ Expected output: private server ရဲ့ prompt။ Common failure: timeout ဆိုရင် bastion SG/private SG rule စစ်ပါ၊ permission denied ဆိုရင် key/user စစ်ပါ။ Key ကို bastion ပေါ် ကူးမထားပါနဲ့။",
-          "parts": [
-            {
-              "text": "ssh -J",
-              "label": "ProxyJump — bastion ကနေတစ်ဆင့် ဝင်ပါ"
-            },
-            {
-              "text": "ubuntu@203.0.113.10",
-              "label": "bastion host (ဥပမာ public IP)"
-            },
-            {
-              "text": "ubuntu@10.0.2.50",
-              "label": "private server (ဥပမာ private IP)"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short app.example.com",
-          "explain": "Domain က ဘယ် IP/DNS ကို ညွှန်းနေလဲ စစ်တယ် (app.example.com က ဥပမာ)။ Expected output: IP ဒါမှမဟုတ် ALB DNS နာမည်။ Common failure: အဖြေ မရှိရင် DNS record မရှိတာ ဒါမှမဟုတ် TTL ကြောင့် ပျံ့နေတုန်း။ DNS ပြောင်းပြီးရင် resolver အမျိုးမျိုးက စစ်ပါ (Week 20)။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "DNS အဖြေ တိုတိုပြပါ"
-            },
-            {
-              "text": "app.example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws route53 list-hosted-zones --output table",
-          "explain": "Route 53 hosted zone စာရင်း ကြည့်တယ်။ Expected output: zone နာမည်တွေ ဒါမှမဟုတ် အလွတ်။ Common failure: zone မရှိရင် domain DNS က တခြားနေရာ (Cloudflare လိုမျိုး) မှာ ရှိနေတာ ဖြစ်နိုင်တယ် — အဲဒါလည်း အဆင်ပြေတယ်။ Hosted zone က လစဉ် ဖြတ်ခ ရှိလို့ မလိုရင် မဆောက်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "aws route53 list-hosted-zones",
-              "label": "hosted zone စာရင်း တောင်း"
-            },
-            {
-              "text": "--output table",
-              "label": "ဇယားပုံစံ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ssh -L 5433:lab-db.abc123.ap-southeast-1.rds.amazonaws.com:5432 -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
-          "explain": "Bastion ကနေတစ်ဆင့် RDS ကို SSH tunnel ဖွင့်တယ် — localhost:5433 ကို ချိတ်ရင် tunnel ကနေ RDS ဆီ ရောက်တယ် (endpoint/IP တွေက ဥပမာ)။ Expected output: private server prompt၊ tunnel ပွင့်နေမယ်။ Common failure: port 5433 သုံးနေရင် တခြား port ရွေးပါ။",
-          "parts": [
-            {
-              "text": "ssh -L 5433:<rds-endpoint>:5432",
-              "label": "local port ကို RDS ဆီ လွှဲပါ"
-            },
-            {
-              "text": "-J ubuntu@203.0.113.10",
-              "label": "bastion ကနေတစ်ဆင့် (ဥပမာ)"
-            },
-            {
-              "text": "ubuntu@10.0.2.50",
-              "label": "private server (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Bastion host ရဲ့ အလုပ်က?",
-          "options": [
-            "Load balance လုပ်တာ",
-            "Private resource ကို ဝင်ဖို့ ထိန်းချုပ်ထားတဲ့ တစ်ခုတည်းသော တံခါး အဖြစ် public subnet မှာ နေတာ",
-            "Database backup လုပ်တာ",
-            "DNS ဖြေတာ"
-          ],
-          "answer": 1,
-          "explain": "Admin က bastion ကနေတစ်ဆင့် private server ကို ဝင်တယ်။ SSH ကို ကိုယ့် IP ပဲ ဖွင့်ပါ။"
-        },
-        {
-          "id": "m4q2",
-          "question": "ssh -J က ဘာလုပ်ပေးလဲ?",
-          "options": [
-            "Key ကူးပေးတယ်",
-            "Bastion ကို အရင် ချိတ်ပြီး private server ဆီ ဆက်သွားပေးတယ် (ProxyJump)",
-            "Port ဖွင့်ပေးတယ်",
-            "DNS ပြောင်းပေးတယ်"
-          ],
-          "answer": 1,
-          "explain": "Key ကို bastion ပေါ် ကူးမထားပါနဲ့။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: ALB, Two EC2s and Private RDS",
-      "theory": [
-        "⚠️ ဒီ lab က **cost အရှိဆုံး lab** ပဲ — ALB + EC2 နှစ်လုံး + RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်။ Prerequisite — Week 21 budget alert + IAM/CLI၊ Week 22 VPC (public/private subnet AZ နှစ်ခု) ပြီးထားရမယ်။ Lab ကို **တစ်ထိုင်တည်း** လုပ်ပြီး ပြီးတာနဲ့ cleanup လုပ်ပါ။ Free tier ရှိရင် EC2/RDS အသေးဆုံးက အခမဲ့ ရတတ်ပေမယ့် ALB က free tier မှာ အကန့်အသတ် ရှိတယ် — console မှာ cost ခန့်မှန်းချက် စစ်ပါ။ မသေချာရင် ဆောက်တာ ရပ်ပြီး အဆင့်တွေကို ဖတ်ရုံ လုပ်ပါ။",
-        "အဆင့် ၁ — **EC2 နှစ်လုံး** ကို AZ မတူတဲ့ public subnet နှစ်ခုမှာ တင်ပါ (Ubuntu၊ အသေးဆုံး type၊ free-tier label စစ်)။ တစ်ခုချင်းစီမှာ nginx တင်ပြီး index page မှာ ကိုယ့် hostname ပြအောင် လုပ်ပါ — ALB က အလှည့်ကျ ပို့တာ မြင်ရဖို့။ Security group: HTTP 80 ကို ALB SG ကနေပဲ (ဒါမှမဟုတ် lab အတွက် 0.0.0.0/0 ခဏ)၊ SSH 22 ကို ကိုယ့် IP ပဲ။",
-        "အဆင့် ၂ — **Target group** ဆောက်ပါ (HTTP 80၊ health check path `/`)၊ EC2 နှစ်လုံးကို register လုပ်ပါ။ အဆင့် ၃ — **ALB** ဆောက်ပါ (internet-facing၊ public subnet နှစ်ခု၊ listener 80 → target group)။ ALB DNS နာမည် ရလာရင် curl နဲ့ လေးခါ တောင်းပြီး hostname အလှည့်ကျ ပြောင်းတာ ကြည့်ပါ။ Target health က healthy ဖြစ်တာ အတည်ပြုပါ — 503 ဆိုရင် Module 2 အစဉ်နဲ့ စစ်ပါ။",
-        "အဆင့် ၄ — **RDS** ကို private subnet နှစ်ခုနဲ့ DB subnet group ဆောက်ပြီး အသေးဆုံး instance တင်ပါ (Multi-AZ **မဖွင့်ပါနဲ့**၊ publicly accessible **No**၊ SG source က EC2 SG ပဲ)။ EC2 တစ်ခုကနေ database ကို ချိတ်ကြည့်ပါ (psql/mysql client တင်ပြီး endpoint ကို ချိတ်)။ ကိုယ့် computer ကနေ တိုက်ရိုက် ချိတ်လို့မရတာ သတိထားကြည့်ပါ — ဒါက private ဖြစ်တဲ့ သက်သေပဲ။",
-        "အဆင့် ၅ — **Cleanup (အရေးအကြီးဆုံး)** — အစဉ်က: ALB ဖျက် → target group ဖျက် → EC2 နှစ်လုံး terminate → RDS delete (final snapshot skip) → DB subnet group ဖျက် → security group တွေ ဖျက် → (Week 22 VPC ကို ဆက်ထားမလား ဖျက်မလား ဆုံးဖြတ်)။ CLI နဲ့ အကြွင်း စစ် — describe-load-balancers၊ describe-instances၊ describe-db-instances အလွတ် ဖြစ်ရမယ်။ နောက်နေ့ Billing console စစ်ပါ။ ရလဒ်ကို linux-notes ထဲ commit လုပ်ပါ (account ID/endpoint/password မထည့်ရ)။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production web app architecture ရဲ့ အသေးစား ပုံစံပဲ — ALB (public) → app server တွေ (AZ နှစ်ခု) → RDS (private)။ ဒါကို ကိုယ်တိုင် ဆောက်/ဖျက် လုပ်ဖူးရင် cloud architecture ပုံတွေကို ဖတ်တတ်သွားပြီး ကိုယ့် VPN စနစ်ကို cloud ပေါ် ရွှေ့ဖို့ စဉ်းစားတဲ့အခါ အခြေခံ ရှိသွားမယ်။ Cleanup ကို lab ရဲ့ တစ်ဝက်အဖြစ် သတ်မှတ်ပါ — ဆောက်တတ်ရုံ မဟုတ်ဘဲ ဖျက်တတ်တာပါ engineer အရည်အချင်းပဲ။",
-      "commands": [
-        {
-          "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --query \"LoadBalancers[].[LoadBalancerName,DNSName,State.Code]\" --output table",
-          "explain": "Lab အစမှာ ALB baseline စစ်ပြီး ဆောက်ပြီးရင် DNS နာမည် ယူတယ်။ Expected output: ALB နာမည်/DNS/state ဇယား။ Common failure: state က provisioning ဆိုရင် ခဏ စောင့်ပါ။ DNS နာမည်ကို curl စမ်းဖို့ သုံးပါ။",
-          "parts": [
-            {
-              "text": "aws elbv2 describe-load-balancers",
-              "label": "LB စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "နာမည်/DNS/state ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
-          "explain": "ALB ကနေတစ်ဆင့် app ကို တောင်းကြည့်တယ် (DNS က ဥပမာ — တကယ့် ALB DNS နဲ့ အစားထိုးပါ)။ Expected output: EC2 တစ်ခုရဲ့ hostname ပါတဲ့ page။ လေးခါ တောင်းရင် hostname အလှည့်ကျ ပြောင်းရမယ်။ Common failure: 503 ဆိုရင် target health စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s",
-              "label": "တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "http://lab-alb-...elb.amazonaws.com/",
-              "label": "ALB DNS (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "aws rds describe-db-instances --region ap-southeast-1 --query \"DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,PubliclyAccessible]\" --output table",
-          "explain": "RDS အခြေအနေနဲ့ publicly accessible False ဖြစ်တာ အတည်ပြုတယ်။ Expected output: နာမည်/available/False။ Common failure: status က creating ဆိုရင် မိနစ်အနည်းငယ် စောင့်ပါ။ True ဆိုရင် ချက်ချင်း ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "aws rds describe-db-instances",
-              "label": "RDS စာရင်း တောင်း"
-            },
-            {
-              "text": "--query ...",
-              "label": "နာမည်/status/public flag ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --output table && aws ec2 describe-instances --region ap-southeast-1 --filters \"Name=instance-state-name,Values=running\" --output table && aws rds describe-db-instances --region ap-southeast-1 --output table",
-          "explain": "Cleanup ပြီးရင် အကြွင်း စစ်တဲ့ အတွဲလိုက် command — ALB၊ running EC2၊ RDS အလွတ် ဖြစ်ရမယ်။ Expected output: ဇယား သုံးခု အလွတ် (ဒါမှမဟုတ် ကိုယ် တမင် ထားထားတာပဲ)။ Common failure: တစ်ခုခု ကျန်နေရင် cost ဆက်တက်နေမယ် — ဖျက်ပါ။ ဒါက lab ရဲ့ နောက်ဆုံး အဆင့်ပဲ။",
-          "parts": [
-            {
-              "text": "describe-load-balancers",
-              "label": "ALB အကြွင်း စစ်"
-            },
-            {
-              "text": "describe-instances running",
-              "label": "run နေတဲ့ EC2 စစ်"
-            },
-            {
-              "text": "describe-db-instances",
-              "label": "RDS အကြွင်း စစ်"
-            }
-          ]
-        },
-        {
-          "cmd": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:loadbalancer/app/lab-alb/0123456789abcdef --region ap-southeast-1",
-          "explain": "Lab ALB ကို ဖျက်တဲ့ CLI ပုံစံ (ARN က ဥပမာ) — cleanup ရဲ့ ပထမဆုံး အဆင့်၊ တစ်နာရီ ဖြတ်ခ ရပ်ဖို့။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: ARN မှားရင် error ပြမယ်။ ပြီးရင် target group/EC2/RDS ကို အစဉ်လိုက် ဖျက်ပါ။",
-          "parts": [
-            {
-              "text": "aws elbv2 delete-load-balancer",
-              "label": "ALB ဖျက်ပါ (cost ရပ်ဖို့)"
-            },
-            {
-              "text": "--load-balancer-arn arn:...",
-              "label": "ALB ARN (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab cleanup အစဉ်က ဘာကြောင့် အရေးကြီးတာလဲ?",
-          "options": [
-            "အစဉ် မရေးရင် မရလို့",
-            "ALB/RDS/EC2 က တစ်နာရီ ဖြတ်ခ ရှိလို့ မေ့ထားရင် bill တက်တယ် — အစဉ်လိုက် ဖျက်ပြီး အကြွင်း စစ်ရတယ်",
-            "Console က အစဉ် တောင်းလို့",
-            "DNS ကြောင့်"
-          ],
-          "answer": 1,
-          "explain": "ဆောက်တတ်ရုံ မဟုတ်ဘဲ ဖျက်တတ်တာပါ engineer အရည်အချင်းပဲ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "RDS ကို ကိုယ့် computer ကနေ တိုက်ရိုက် ချိတ်လို့မရတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "RDS ပျက်နေလို့",
-            "Private subnet မှာ ရှိပြီး publicly accessible ပိတ်ထားလို့ — bastion/app server ကနေပဲ ချိတ်ရတယ်",
-            "Password မှားလို့",
-            "Region မှားလို့"
-          ],
-          "answer": 1,
-          "explain": "ဒါက လုံခြုံရေးအတွက် တမင် လုပ်ထားတာ။ Bastion ကနေတစ်ဆင့် ဝင်ပါ။"
-        }
-      ]
+     "cmd": "aws elbv2 create-load-balancer --name lab-alb --type application --subnets subnet-0123456789abcdef0 subnet-0123456789abcdef1 --region ap-southeast-1",
+     "explain": "ALB ဆောက်တဲ့ CLI ပုံစံ (subnet ID တွေက ဥပမာ — public subnet နှစ်ခုရဲ့ တကယ့် ID နဲ့ အစားထိုးပါ)။ Expected output: ARN/DNS ပါတဲ့ JSON။ Cost သတိ — ALB က ဆောက်တာနဲ့ တစ်နာရီ ဖြတ်ခ စတက်တယ်၊ lab ပြီးတာနဲ့ ဖျက်ပါ။ Common failure: subnet က AZ တစ်ခုတည်းမှာ ဆိုရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "LB ဆောက်ပါ",
+       "text": "aws elbv2 create-load-balancer"
+      },
+      {
+       "label": "ALB အမျိုးအစား",
+       "text": "--type application"
+      },
+      {
+       "label": "public subnet နှစ်ခု (AZ မတူ)",
+       "text": "--subnets ... ..."
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-alb-vs-nlb",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Load balancer စာရင်း ကြည့်တဲ့ command",
-      "expected": "aws elbv2 describe-load-balancers --region ap-southeast-1 --output table",
-      "hint": "elbv2 describe-load-balancers"
+     "answer": 1,
+     "explain": "ALB က Layer 7 HTTP routing လုပ်ပြီး NLB က Layer 4 TCP/UDP ကို ကိုင်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "NLB က TCP connection ပဲ မြင်ပြီး HTTP path ကို မမြင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ TCP/UDP traffic ကို မြန်မြန်ဖြတ်ရတဲ့ case မှာ NLB က အသုံးဝင်တယ်။",
+      "မှန်တယ် — ALB က HTTP request အတွင်းပိုင်းကို နားလည်လို့ path-based routing ရတယ်။ ဒီ case ရဲ့ /api နဲ့ /images ခွဲချင်တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။",
+      "DNS က domain ကိုပဲ ဖြေရှင်းပြီး URL path ကို မမြင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Domain အလိုက် region ခွဲပို့တဲ့ case မှာ Route 53 က အသုံးဝင်တယ်။",
+      "SG က ဝင်ခွင့်ပဲ ထိန်းပြီး routing မလုပ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Port တစ်ခုကို source အလိုက် ကန့်သတ်တဲ့ case မှာ SG က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "NLB သုံးမယ် — Layer 4 မှာ မြန်လို့ path routing ကိုလည်း ပိုမြန်မြန် လုပ်နိုင်မယ်",
+      "ALB သုံးမယ် — Layer 7 မှာ HTTP path/host ကို ကြည့်ပြီး routing လုပ်နိုင်တယ်",
+      "Route 53 သုံးမယ် — DNS record ခွဲလိုက်ရင် path အလိုက် server ခွဲပို့နိုင်မယ်",
+      "Security group သုံးမယ် — port rule ခွဲလိုက်ရင် path အလိုက် traffic ခွဲသွားမယ်"
+     ],
+     "question": "Website ကို path အလိုက် ခွဲချင်တယ် — /api ကို app server၊ /images ကို image server ဆီ ပို့ချင်တယ်။ ဘယ် LB သုံးမလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Target group စာရင်း ကြည့်တဲ့ command",
-      "expected": "aws elbv2 describe-target-groups --region ap-southeast-1 --output table",
-      "hint": "describe-target-groups"
+     "answer": 2,
+     "explain": "Managed LB ရဲ့ အဓိကတန်ဖိုးက LB ကိုယ်တိုင် single point of failure မဖြစ်တော့တာပဲ။",
+     "id": "m1q2",
+     "optionExplains": [
+      "ALB က code မပြင်ဘူး၊ traffic ပဲ ခွဲပေးတယ်၊ ဒီအထင်ကို မသုံးသင့်ဘူး။ Health check နဲ့ မကောင်းတဲ့ target ကို ရှောင်တဲ့ case မှာ ALB က အသုံးဝင်တယ်။",
+      "App တစ်လုံးတည်းဆိုရင် အဲဒါက SPOF ဆက်ဖြစ်နေတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Traffic နည်းတဲ့ lab website case မှာ server တစ်လုံးက လုံလောက်နိုင်တယ်။",
+      "မှန်တယ် — managed LB က တစ်လုံးတည်း ကျတဲ့ ပြဿနာကို ဖယ်ပေးတယ်။ ဒီ case ရဲ့ LB SPOF ပြဿနာနဲ့ ကိုက်တယ်။",
+      "ALB က DB backup မလုပ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ RDS automated backup သုံးတဲ့ case မှာ data ကာကွယ်မှုက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ALB က app code ကို အလိုလို ပြင်ပေးလို့ server ကျတာကိုပါ ကာကွယ်ပေးမယ်",
+      "ALB သုံးရင် app server တစ်လုံးတည်းနဲ့ လုံလောက်ပြီး HA အလိုလို ရသွားမယ်",
+      "ALB က AZ အများကြီးမှာ ပျံ့နေပြီး AWS က ထိန်းပေးလို့ LB ကိုယ်တိုင် SPOF မဖြစ်တော့ဘူး",
+      "ALB က DB ကိုပါ backup လုပ်ပေးလို့ data ဆုံးရှုံးမှုကို ကာကွယ်ပေးမယ်"
+     ],
+     "question": "ကိုယ်တိုင်ဆောက်ထားတဲ့ Nginx LB တစ်လုံးတည်းက site တစ်ခုလုံးရဲ့ ဝင်ပေါက်ဖြစ်နေတယ်။ အဲဒီစက်ကျရင် app server တွေ ကောင်းနေလည်း site ကျတယ်။ Managed ALB က ဘာဖြေရှင်းပေးလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "RDS instance စာရင်းနဲ့ public flag စစ်တဲ့ command",
-      "expected": "aws rds describe-db-instances --region ap-southeast-1 --output table",
-      "hint": "rds describe-db-instances"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Bastion ကနေတစ်ဆင့် private server ဝင်တဲ့ command",
-      "expected": "ssh -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
-      "hint": "ssh -J bastion private"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Domain DNS အဖြေ တိုတိုစစ်တဲ့ command",
-      "expected": "dig +short app.example.com",
-      "hint": "dig +short + domain"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Route 53 hosted zone စာရင်း ကြည့်တဲ့ command",
-      "expected": "aws route53 list-hosted-zones --output table",
-      "hint": "route53 list-hosted-zones"
-    },
-    {
-      "id": "tp7",
-      "prompt": "ALB ကို curl နဲ့ တောင်းကြည့်တဲ့ command",
-      "expected": "curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
-      "hint": "curl + ALB DNS"
+     "answer": 3,
+     "explain": "ALB က HTTP/HTTPS အတွက်ပဲဖြစ်ပြီး TCP/UDP အတွက် NLB လိုတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "Port ပြောင်းရုံနဲ့ VPN protocol က HTTP ဖြစ်မသွားဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ HTTPS website ကို 443 နဲ့ serve လုပ်တဲ့ case မှာ ALB က အသုံးဝင်တယ်။",
+      "SG က ဝင်ခွင့်ပဲ ပေးပြီး protocol နားလည်မှုကို မပြောင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Port ပိတ်နေလို့ connection မရတဲ့ case မှာ SG စစ်တာက အသုံးဝင်တယ်။",
+      "DNS က IP ပဲ ပြန်ပေးပြီး connection အလိုက် load balancing မလုပ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Domain ကို region အလိုက် ညွှန်တဲ့ case မှာ Route 53 က အသုံးဝင်တယ်။",
+      "မှန်တယ် — VPN traffic က HTTP မဟုတ်လို့ Layer 4 LB လိုတယ်။ ဒီ case ရဲ့ TCP/UDP constraint နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "ALB က port 443 ပဲ ရလို့ VPN port ကို 443 ပြောင်းရင် ALB သုံးလို့ရမယ်",
+      "SG rule မှာ VPN port ဖွင့်လိုက်ရင် ALB က TCP/UDP ကို နားလည်သွားမယ်",
+      "Route 53 record နှစ်ခု ထည့်လိုက်ရင် UDP traffic ကို အညီအမျှ ခွဲပေးမယ်",
+      "ALB က HTTP/HTTPS ပဲ နားလည်လို့ TCP/UDP အတွက် NLB သဘောတရား လိုတယ်"
+     ],
+     "question": "VPN service ရဲ့ TCP/UDP traffic ကို server နှစ်လုံးဆီ ခွဲပို့ချင်တယ်။ ALB မှာ listener ဆောက်လို့ မရဘူး။ ဘာကြောင့်လဲ၊ ဘာသုံးမလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — web app တစ်ခုက nginx LB ကို ကိုယ်တိုင် ထိန်းနေရပြီး LB server ကျသွားတိုင်း site တစ်ခုလုံး ကျတယ်။ ALB ကို ရွှေ့လိုက်တော့ LB က AZ နှစ်ခုမှာ အလိုလို ပျံ့နေပြီး health check က ကျတဲ့ app server ကို အလိုလို ဖယ်ပေးတယ်။ ထိန်းရတာ လျော့သွားပေမယ့် လစဉ် ALB cost တစ်ခု တိုးလာတယ် — ဒါက managed service ရဲ့ အပေးအယူပဲ၊ ကိုယ့် အချိန်နဲ့ ငွေ လဲတာပဲ။",
+   "theory": [
+    "AWS မှာ load balancer အမျိုးအစား အဓိက နှစ်ခု ရှိတယ်။ **ALB (Application Load Balancer)** က **Layer 7** (HTTP/HTTPS အဆင့်) မှာ အလုပ်လုပ်တယ် — URL path (`/api/*` ကို server အစုတစ်ခု၊ `/images/*` ကို နောက်တစ်ခု)၊ host name၊ header တွေကို ကြည့်ပြီး routing ဆုံးဖြတ်နိုင်တယ်။ Web app အတွက် စံ ရွေးချယ်မှုက ALB ပဲ။ HTTPS certificate ကို ALB မှာ တပ်ပြီး TLS ကို ALB မှာတင် အဆုံးသတ်တာ (TLS termination) လုပ်လို့ရတယ်။",
+    "**NLB (Network Load Balancer)** က **Layer 4** (TCP/UDP အဆင့်) မှာ အလုပ်လုပ်တယ် — HTTP အကြောင်းအရာကို မကြည့်ဘဲ connection ကို server ဆီ တိုက်ရိုက် လွှဲပေးတယ်။ အရမ်းမြန်ပြီး latency နည်းတယ်၊ static IP ပေးလို့ရတယ်။ သုံးတဲ့နေရာက — HTTP မဟုတ်တဲ့ protocol တွေ (game server၊ MQTT၊ database port)၊ အရမ်းမြန်ဖို့ လိုတဲ့ အခြေအနေ၊ ပုံသေ IP လိုတဲ့ အခြေအနေ။ VPN လို TCP/UDP traffic အတွက် NLB သဘောတရားက ဆိုင်တယ် — ALB က HTTP ပဲ နားလည်လို့ VPN traffic ကို မလွှဲနိုင်ဘူး။",
+    "ALB/NLB နှစ်ခုလုံးက **managed service** ဖြစ်တယ် — AWS က LB server တွေကို ထိန်းပေးတယ်၊ AZ အများကြီးမှာ အလိုလို ပျံ့နေတယ်၊ traffic များလာရင် အလိုလို scale လုပ်တယ်။ Week 20 မှာ သင်ခဲ့တဲ့ \"LB ကိုယ်တိုင်က SPOF\" ပြဿနာကို managed LB က ဖြေရှင်းပေးတယ် — ကိုယ်တိုင် nginx LB နှစ်လုံး ထိန်းစရာ မလိုတော့ဘူး။ အပေးအယူက **cost** ပဲ — ALB/NLB က တစ်နာရီ ဖြတ်ခ + traffic ပမာဏ ဖြတ်ခ ရှိတယ်။",
+    "ရွေးချယ်နည်း အကျဉ်း — website/web app/API ဆိုရင် **ALB**၊ HTTP မဟုတ်တဲ့ TCP/UDP ဒါမှမဟုတ် static IP လိုရင် **NLB**။ ALB က path-based routing၊ host-based routing၊ HTTPS termination၊ user authentication integration တွေ ရတယ်။ NLB က မြန်နှုန်း၊ static IP၊ TCP/UDP support ရတယ်။ နှစ်ခုလုံးက target group နဲ့ health check ကို သုံးတယ် (Module 2)။ Lab မှာ ALB ကို သုံးမယ် — web app အတွက် အသုံးအများဆုံးမို့ပဲ။",
+    "⚠️ Cost အသေးစိတ် — ALB က run နေတဲ့ နာရီတိုင်း ဖြတ်ပြီး lab ကို တစ်နာရီ လုပ်ရင် cent အနည်းငယ် ပဲ ကျပေမယ့် **မေ့ထားပြီး တစ်လ ထားရင်** ဒေါ်လာ ဆယ်ဂဏန်း ကျသွားမယ်။ Lab မစခင် budget alert စစ်၊ lab ပြီးတာနဲ့ ALB ကို အရင် ဖျက်၊ ပြီးရင် target group/EC2/RDS ကို အစဉ်လိုက် ဖျက်ပါ။ Cleanup ကို lab ရဲ့ အစိတ်အပိုင်းအဖြစ် သတ်မှတ်ပါ။"
+   ],
+   "title": "Module 1 — ALB vs NLB: Layer 7 vs Layer 4"
+  },
+  {
+   "commands": [
     {
-      "id": "alb-nlb",
-      "label": "ALB (L7) vs NLB (L4) ရွေးတတ်ပြီ"
+     "cmd": "aws elbv2 describe-target-health --region ap-southeast-1 --target-group-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/lab-tg/0123456789abcdef",
+     "explain": "Target group ထဲက target တွေရဲ့ health status ကြည့်တယ် (ARN က ဥပမာ — describe-target-groups က တကယ့် ARN နဲ့ အစားထိုးပါ)။ Expected output: target ID နဲ့ healthy/unhealthy state JSON။ Common failure: ARN မှားရင် error ပြမယ်။ Unhealthy ဆိုရင် reason ကို ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "target health တောင်း",
+       "text": "aws elbv2 describe-target-health"
+      },
+      {
+       "label": "target group ARN (ဥပမာ)",
+       "text": "--target-group-arn arn:..."
+      }
+     ]
     },
     {
-      "id": "target-health",
-      "label": "Target group/health check အလုပ်လုပ်ပုံနဲ့ 503 ရှာနည်း သိပြီ"
+     "cmd": "curl -s -o /dev/null -w \"%{http_code}\\n\" http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
+     "explain": "ALB DNS နာမည်ကနေ site ကို တောင်းကြည့်တယ် (DNS နာမည်က ဥပမာ — console က တကယ့် ALB DNS နဲ့ အစားထိုးပါ)။ Expected output: 200။ Common failure: 503 ဆိုရင် target unhealthy/မရှိ၊ 502 ဆိုရင် target က အဖြေ မှားပြန်နေတာ။ Target health ကို အရင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s -o /dev/null"
+      },
+      {
+       "label": "status code ပဲ ပြပါ",
+       "text": "-w \"%{http_code}\""
+      },
+      {
+       "label": "ALB DNS နာမည် (ဥပမာ)",
+       "text": "http://lab-alb-...elb.amazonaws.com/"
+      }
+     ]
     },
     {
-      "id": "rds-private",
-      "label": "RDS ကို private subnet မှာ လုံခြုံအောင် ထားတတ်ပြီ (public No, SG source app ပဲ)"
+     "cmd": "for i in 1 2 3 4; do curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/; done",
+     "explain": "ALB ကို လေးခါ တောင်းပြီး backend server အလှည့်ကျ ပြောင်းလား ကြည့်တယ် (DNS က ဥပမာ)။ Expected output: server နာမည်/hostname အလှည့်ကျ ပြောင်းနေတာ (app က hostname ပြရင်)။ Common failure: အမြဲ တစ်ခုတည်း ပြန်လာရင် sticky ဖွင့်ထားတာ ဒါမှမဟုတ် target တစ်ခု unhealthy ဖြစ်နေတာ။",
+     "parts": [
+      {
+       "label": "လေးခါ ထပ်လုပ်ပါ",
+       "text": "for i in 1 2 3 4; do ...; done"
+      },
+      {
+       "label": "ALB ကို တောင်း (ဥပမာ DNS)",
+       "text": "curl -s http://lab-alb-.../"
+      }
+     ]
     },
     {
-      "id": "multi-az",
-      "label": "Multi-AZ (HA) vs read replica (scale) ခွဲတတ်ပြီ"
-    },
-    {
-      "id": "route53-bastion",
-      "label": "Route 53 alias နဲ့ bastion host သဘောတရား သိပြီ"
-    },
-    {
-      "id": "lab-built",
-      "label": "Lab: ALB နောက်မှာ EC2 နှစ်လုံး၊ RDS private မှာ ဆောက်ပြီး စမ်းပြီးပြီ"
-    },
-    {
-      "id": "cleanup-verified",
-      "label": "Cleanup အစဉ်လိုက် ဖျက်ပြီး အကြွင်း မရှိတာ CLI နဲ့ အတည်ပြုပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ (secret မပါ)"
+     "cmd": "aws elbv2 register-targets --target-group-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:targetgroup/lab-tg/0123456789abcdef --targets Id=i-0123456789abcdef0 --region ap-southeast-1",
+     "explain": "EC2 instance ကို target group ထဲ ထည့်တဲ့ CLI ပုံစံ (ARN နဲ့ instance ID က ဥပမာ)။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: instance က တခြား VPC မှာ ဆိုရင် error ပြမယ်။ Health check အောင်မြင်မှ traffic ရမယ်။",
+     "parts": [
+      {
+       "label": "target ထည့်ပါ",
+       "text": "aws elbv2 register-targets"
+      },
+      {
+       "label": "EC2 instance ID (ဥပမာ)",
+       "text": "--targets Id=i-..."
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-target-groups-health",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ ဘာမှားပြီး ဘယ်လို ပြင်မလဲ။",
-      "guide": "RDS က public subnet/publicly accessible Yes ဖြစ်နေလား၊ SG မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားလား စဉ်းစားပါ။ Private subnet ကို ရွှေ့ပုံ၊ publicly accessible ပိတ်ပုံ၊ SG source ကို app SG ပဲ ခွင့်ပြုပုံ၊ password ပြောင်းပုံ စဉ်းစားပါ။ Bastion ကနေတစ်ဆင့် admin ဝင်ပုံလည်း စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "ALB 503 ရဲ့ အဖြစ်အများဆုံး အကြောင်းက healthy target မရှိတာပဲ ဖြစ်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "မှန်တယ် — healthy target မရှိရင် ALB က 503 ပြန်တယ်။ ဒီ case မှာ process run နေတယ်ဆိုတာနဲ့ health check အောင်တာက မတူဘူး။",
+      "503 က ALB ဆီ ရောက်ပြီးမှ ပြန်တာမို့ DNS က အလုပ်လုပ်နေပြီ၊ ဒီနေရာမှာ အရင်မစစ်သင့်ဘူး။ Domain လုံးဝ resolve မဖြစ်တဲ့ case မှာ DNS စစ်တာက အသုံးဝင်တယ်။",
+      "Target health မစစ်ဘဲ DB restart က အကြောင်းရင်းကို မသိဘဲ လုပ်တာပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ App log မှာ DB timeout တွေ့တဲ့ case မှာ DB စစ်တာက အသုံးဝင်တယ်။",
+      "Managed ALB ပျက်တာက ရှားပြီး target ပြဿနာက ပိုဖြစ်များတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Listener config မှားဆောက်မိတဲ့ lab case မှာ ပြန်ဆောက်တာက အသုံးဝင်နိုင်တယ်။"
+     ],
+     "options": [
+      "Target group health ကို စစ်မယ် — target တွေ unhealthy ဖြစ်နေလား၊ မရှိဘူးလား ကြည့်မယ်",
+      "DNS record ကို အရင်စစ်မယ် — domain က ALB ကို ညွှန်နေလား ကြည့်လိုက်မယ်",
+      "DB ကို restart လုပ်မယ် — DB နှေးရင် ALB က 503 ပြန်တတ်လို့ အရင်ရှင်းမယ်",
+      "ALB ကို ဖျက်ပြီး အသစ်ဆောက်မယ် — LB ကိုယ်တိုင် ပျက်နေတာ ဖြစ်နိုင်တယ်"
+     ],
+     "question": "ALB က 503 ပြန်လာတယ်။ App server တွေမှာ process က run နေတယ်လို့ ထင်ရတယ်။ ပထမဆုံး ဘာစစ်မလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: ALB တင်ပြီးမှ site က 503 ပြနေတယ်။ App server တွေက run နေတယ်။ ဘာတွေ စစ်မလဲ?",
-      "guide": "Target group health status ကို အရင် စစ်ပုံ စဉ်းစားပါ။ Health check path က 404 ပြန်နေလား၊ app က port မှာ နားထောင်နေလား၊ SG က ALB SG ကနေ app port ကို ခွင့်ပြုထားလား စဉ်းစားပါ။ Listener rule/target group တွဲထားတာ မှန်လား စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Health check endpoint က database လို dependency ကို စစ်ရင် သတိထားရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "ပိုနက်လေ တစ်နေရာနှေးတာနဲ့ အားလုံးကျလေ ဖြစ်မယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Monitoring dashboard အတွက် deep check သုံးတဲ့ case မှာ နက်တဲ့ စစ်ချက်က အသုံးဝင်တယ်။",
+      "ပိတ်လိုက်ရင် တကယ်ကျတဲ့ server ဆီပါ traffic ပို့နေမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီ debug လုပ်တဲ့ lab case မှာ health check ခဏပိတ်တာက အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — နက်တဲ့ dependency စစ်ချက်က တစ်နေရာနှေးတာနဲ့ အားလုံးကို unhealthy လုပ်ပစ်နိုင်တယ်။ ဒီ case ရဲ့ cascading failure နဲ့ ကိုက်တယ်။",
+      "Size ကြီးတာက နှေးတဲ့ အကြောင်းရင်းတိုင်းကို မဖြေရှင်းဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ DB က CPU ပြည့်နေတာ သေချာတဲ့ case မှာ size တင်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Health check ကို ပိုနက်အောင် လုပ်ရမယ် — DB အပြင် cache နဲ့ API တွေပါ စစ်သင့်တယ်",
+      "ALB health check ကို လုံးဝပိတ်လိုက်ရမယ် — ဒါမှ app တွေ unhealthy မဖြစ်တော့ဘူး",
+      "Health check ကို ပေါ့ပေါ့ထားရမယ် — DB ခဏနှေးတာနဲ့ app အားလုံး မကျသင့်ဘူး",
+      "DB ကို ပိုကြီးတဲ့ size ပြောင်းလိုက်ရင် health check ပြဿနာ လုံးဝ ပျောက်သွားမယ်"
+     ],
+     "question": "Health check endpoint /health က DB query ပါ လုပ်တယ်။ DB က စက္ကန့် ၃၀ နှေးသွားတော့ app အားလုံး unhealthy ဖြစ်ပြီး site ကျသွားတယ်။ ဘာသင်ခန်းစာရလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: Lab ပြီးသွားပေမယ့် နောက်လမှာ AWS bill က ဒေါ်လာ ဆယ်ဂဏန်း တက်လာတယ်။ ဘာတွေ မေ့ထားနိုင်လဲ၊ ဘယ်လို ကာကွယ်မလဲ?",
-      "guide": "ALB/RDS/NAT gateway/EBS volume/Elastic IP လို တစ်နာရီ ဖြတ်ခ ရှိတဲ့ resource မေ့ထားနိုင်တာ စဉ်းစားပါ။ Billing/Cost Explorer မှာ service/region ခွဲစစ်ပုံ၊ cleanup checklist နဲ့ အကြွင်း စစ်ပုံ၊ budget alert ထားပုံ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Target group ဆိုတာ LB က traffic ပို့မယ့် server အစုဖြစ်ပြီး ကိုယ်ပိုင် health check ပါတယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "SG က routing မလုပ်လို့ path ခွဲလို့မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Port ဝင်ခွင့် ကန့်သတ်တဲ့ case မှာ SG က အသုံးဝင်တယ်။",
+      "DNS က path ကို မမြင်လို့ ဒီနည်းက မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Domain မတူတဲ့ website နှစ်ခုကို ခွဲတဲ့ case မှာ ALB နှစ်ခုက အသုံးဝင်နိုင်တယ်။",
+      "ALB က target group ကနေတစ်ဆင့်ပဲ ပို့တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Nginx upstream လို ကိုယ်တိုင် config ရေးတဲ့ case မှာ IP တိုက်ရိုက်ရေးတာ အသုံးဝင်တယ်။",
+      "မှန်တယ် — target group က traffic ပို့မယ့် server အစုဖြစ်ပြီး health check က သီးခြားစီ ရှိတယ်။ ဒီ case ရဲ့ app နှစ်မျိုး ခွဲပို့တဲ့ လိုအပ်ချက်နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Target group တစ်ခုတည်းမှာ server အားလုံး ထည့်ပြီး path ကို SG နဲ့ ခွဲပို့မယ်",
+      "ALB နှစ်ခု ဆောက်ပြီး DNS record နဲ့ path အလိုက် ခွဲပို့လိုက်မယ်",
+      "Target group မလိုဘူး — ALB က server IP တွေကို တိုက်ရိုက် မှတ်ထားပြီး ပို့မယ်",
+      "App တစ်မျိုးစီ target group တစ်ခုစီ ဆောက်ပြီး health check သီးခြားထားမယ်"
+     ],
+     "question": "ALB တစ်ခုတည်းမှာ website app နဲ့ API app နှစ်မျိုးကို path ခွဲပြီး ပို့ချင်တယ်။ Target group ကို ဘယ်လိုစီစဉ်မလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — ALB တင်ပြီးမှ site က 503 ပြနေတယ်။ App server တွေက run နေပြီး တိုက်ရိုက် တောင်းရင် အလုပ်လုပ်တယ်။ စစ်ကြည့်တော့ health check path က `/health` ဖြစ်နေပေမယ့် app မှာ အဲဒီ endpoint မရှိလို့ 404 ပြန်နေပြီး target အကုန် unhealthy ဖြစ်နေတာ။ Health check path ကို `/` ပြောင်းလိုက်တော့ target တွေ healthy ဖြစ်ပြီး site ပြန်တက်လာတယ်။ သင်ခန်းစာ — 503 ဆိုရင် target health ကို အရင် စစ်ပါ။",
+   "theory": [
+    "**Target group** ဆိုတာ LB က traffic ပို့မယ့် server အစုပဲ — EC2 instance တွေ၊ IP တွေ၊ ဒါမှမဟုတ် container တွေ ဖြစ်နိုင်တယ်။ ALB ရဲ့ **listener** က port (ဥပမာ 80/443) မှာ နားထောင်ပြီး rule အလိုက် target group ဆီ ပို့တယ် — ဥပမာ `/api/*` က api-target-group၊ ကျန်တာက web-target-group။ Target group တစ်ခုချင်းစီမှာ ကိုယ်ပိုင် health check setting ရှိတယ်။",
+    "**Health check** က target တစ်ခုချင်းစီကို အချိန်မှန် တောင်းကြည့်တယ် — ပုံမှန်အားဖြင့် HTTP GET `/health` ဒါမှမဟုတ် `/` ကို တောင်းပြီး 200 ပြန်လာမှ ကျန်းမာတယ်လို့ သတ်မှတ်တယ်။ Setting တွေက — interval (ဘယ်နှစ် စက္ကန့်တိုင်း စစ်မလဲ)၊ timeout၊ healthy threshold (ဘယ်နှစ် ခါ အောင်မြင်မှ ပြန်ထည့်မလဲ)၊ unhealthy threshold (ဘယ်နှစ် ခါ ကျမှ ဖယ်မလဲ)။ Week 20 failover ရဲ့ detection အဆင့်က ဒါပဲ — interval တိုရင် မြန်မြန် သိပေမယ့် server ကို ဝန်ပိုစေတယ်။",
+    "Health check endpoint design — `/health` က ရိုးရှင်းပြီး မြန်ရမယ်၊ ဒါပေမယ့် အဓိပ္ပာယ် ရှိရမယ်။ Server အသက်ရှင်ရုံ ပြန်ဖြေတာက အခြေခံပဲ။ Database ချိတ်မိလားပါ စစ်ရင် ပိုမှန်ပေမယ့် database ခဏ နှေးတာနဲ့ app server အကုန် unhealthy ဖြစ်ပြီး site တစ်ခုလုံး ကျသွားနိုင်တယ်။ ပုံမှန် အလေ့အကျင့်က — LB health check က app အသက်ရှင်လား ပဲ စစ်ပြီး database ပြဿနာကို monitoring/alert နဲ့ သီးခြား စစ်တာပဲ။",
+    "**Deregistration delay / connection draining** — server တစ်ခုကို target group က ဖယ်လိုက်ရင် (deploy/update အတွက်) လက်ရှိ connection တွေကို ပြီးအောင် စောင့်ပေးတဲ့ အချိန်ပဲ။ ဒါမရှိရင် update လုပ်တိုင်း user connection တွေ ပြတ်သွားမယ်။ **Sticky session** ကိုလည်း target group မှာ ဖွင့်လို့ရတယ် — Week 18 မှာ သင်ခဲ့သလို ယာယီနည်းပဲ ဖြစ်ပြီး shared session store က ပိုကောင်းတယ် ဆိုတာ သတိရပါ။",
+    "ပြဿနာ ရှာနည်း — ALB က 502/503 ပြန်လာရင် အကြောင်းအများစုက target တွေ unhealthy ဖြစ်နေတာ ဒါမှမဟုတ် target မရှိတာပဲ။ စစ်ရမှာတွေက — target group health status (console/CLI)၊ app server က port မှာ နားထောင်နေလား၊ security group က ALB SG ကနေ app port ကို ခွင့်ပြုထားလား၊ health check path က မှန်လား (404 ပြန်နေရင် unhealthy ဖြစ်မယ်)။ ဒီအစဉ်နဲ့ စစ်ရင် အကြောင်းရင်း တွေ့မယ်။"
+   ],
+   "title": "Module 2 — Target Groups and Health Checks"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-23-study.pdf",
-      "title": "Week 23 Study PDF — Cloud Services (complete theory)"
+     "cmd": "aws rds describe-db-instances --region ap-southeast-1 --query \"DBInstances[].[DBInstanceIdentifier,Engine,DBInstanceStatus,PubliclyAccessible]\" --output table",
+     "explain": "RDS instance စာရင်းနဲ့ publicly accessible ဟုတ်/မဟုတ် စစ်တယ်။ Expected output: နာမည်/engine/status/False ဇယား။ Common failure/အန္တရာယ်: PubliclyAccessible က True ဆိုရင် internet က ဝင်လို့ရနေတာ — ချက်ချင်း ပြင်ပါ။ Lab အစမှာ baseline မှတ်ထားပါ။",
+     "parts": [
+      {
+       "label": "RDS စာရင်း တောင်း",
+       "text": "aws rds describe-db-instances"
+      },
+      {
+       "label": "နာမည်/engine/status/public flag ပြပါ",
+       "text": "--query ..."
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 23 Notes (also readable in the Notes tab)"
+     "cmd": "aws rds describe-db-subnet-groups --region ap-southeast-1 --output table",
+     "explain": "DB subnet group တွေ ကြည့်တယ် — private subnet တွေ ဟုတ်/မဟုတ်၊ AZ နှစ်ခု ပါလား စစ်ပါ။ Expected output: subnet group နာမည်နဲ့ subnet စာရင်း။ Common failure: subnet group မရှိရင် RDS ဆောက်လို့မရဘူး — private subnet နှစ်ခုနဲ့ အရင် ဆောက်ပါ။",
+     "parts": [
+      {
+       "label": "DB subnet group စာရင်း တောင်း",
+       "text": "aws rds describe-db-subnet-groups"
+      },
+      {
+       "label": "ဇယားပုံစံ ပြပါ",
+       "text": "--output table"
+      }
+     ]
+    },
+    {
+     "cmd": "dig +short lab-db.abc123.ap-southeast-1.rds.amazonaws.com",
+     "explain": "RDS endpoint က ဘယ် IP ကို ညွှန်းလဲ စစ်တယ် (endpoint က ဥပမာ — console က တကယ့် endpoint နဲ့ အစားထိုးပါ)။ Expected output: private IP (10.0.x.x) ပြန်လာရမယ်။ Common failure: public IP ပြန်လာရင် publicly accessible ဖြစ်နေနိုင်တယ် — SG နဲ့ setting စစ်ပါ။ VPC အပြင်ကနေ မေးရင် private IP ကို မြင်ရပေမယ့် ချိတ်လို့မရဘူး။",
+     "parts": [
+      {
+       "label": "DNS အဖြေ တိုတိုပြပါ",
+       "text": "dig +short"
+      },
+      {
+       "label": "RDS endpoint (ဥပမာ)",
+       "text": "lab-db...rds.amazonaws.com"
+      }
+     ]
+    },
+    {
+     "cmd": "aws rds create-db-instance --db-instance-identifier lab-db --db-instance-class db.t3.micro --engine postgres --master-username labadmin --allocated-storage 20 --db-subnet-group-name lab-db-subnets --no-publicly-accessible --region ap-southeast-1",
+     "explain": "RDS ဆောက်တဲ့ CLI ပုံစံ အကျဉ်း (password ကို ဒီမှာ မထည့်ထားဘူး — console မှာ ဆောက်တာ ပိုလုံခြုံတယ်၊ password ကို command history ထဲ မထားရ)။ Cost သတိ — RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်၊ အသေးဆုံး class သုံး၊ Multi-AZ မဖွင့်ရ၊ ပြီးတာနဲ့ delete လုပ်ပါ။ Common failure: subnet group မရှိရင် error ပြမယ်။",
+     "parts": [
+      {
+       "label": "RDS ဆောက်ပါ",
+       "text": "aws rds create-db-instance"
+      },
+      {
+       "label": "အသေးဆုံး အရွယ်အစား",
+       "text": "--db-instance-class db.t3.micro"
+      },
+      {
+       "label": "internet က ဝင်လို့မရအောင် ပိတ်ပါ",
+       "text": "--no-publicly-accessible"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-rds",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Multi-AZ က HA failover အတွက်ဖြစ်ပြီး read replica က read scale အတွက် ဖြစ်တယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "မှန်တယ် — နှစ်ခုက ရည်ရွယ်ချက်မတူဘူး၊ တစ်ခုက HA၊ တစ်ခုက read scale ပဲ။ ဒီ case ရဲ့ လိုအပ်ချက်နှစ်ခုနဲ့ ကိုက်တယ်။",
+      "အပြန်အလှန် မှားနေတယ် — replica က read အတွက်၊ Multi-AZ standby က failover အတွက်ပဲ၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Read ဝန်များတဲ့ report case မှာ replica ကို ရွေးတာက အသုံးဝင်တယ်။",
+      "Standby က read query လက်မခံလို့ read ဝန် မခွဲဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ HA ပဲလိုပြီး read ဝန်နည်းတဲ့ case မှာ Multi-AZ တစ်ခုတည်းက လုံလောက်ပြီး အသုံးဝင်တယ်။",
+      "Replica ကို promote လုပ်ရတာ manual ဖြစ်တတ်ပြီး Multi-AZ လို အလိုလို failover မဟုတ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Disaster recovery အတွက် replica promote လုပ်တဲ့ case မှာ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Multi-AZ က failover အတွက် standby၊ read replica က read ဝန် ခွဲဖို့ သုံးမယ်",
+      "Read replica က failover အတွက် standby ဖြစ်ပြီး Multi-AZ က read ဝန် ခွဲပေးတယ်",
+      "Multi-AZ တစ်ခုတည်းက failover ရော read scale ရော နှစ်ခုလုံး လုပ်ပေးမယ်",
+      "Read replica တစ်ခုတည်းက AZ ကျရင် အလိုလို primary ဖြစ်ပြီး HA ရမယ်"
+     ],
+     "question": "RDS DB က AZ-a ကျရင် site မကျစေချင်ဘူး၊ တစ်ချိန်တည်းမှာ report query တွေက read ဝန်များနေတယ်။ Multi-AZ နဲ့ read replica ကို ဘယ်လိုခွဲသုံးမလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "RDS ကို private subnet မှာထားပြီး SG source ကို app SG ပဲ ကန့်သတ်ရတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "IP ပြောင်းတိုင်း ပြင်ရပြီး DB က internet ပေါ် ပေါ်နေတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီ data စမ်းထည့်တဲ့ lab DB case မှာ ကိုယ့် IP ဖွင့်တာက အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — DB ကို အပြင်က မရောက်စေဘဲ app ကနေပဲ ချိတ်ခွင့်ပေးတယ်။ ဒီ case ရဲ့ app က private မှာရှိတဲ့ design နဲ့ ကိုက်တယ်။",
+      "Password တစ်ခုတည်းကို အားကိုးရပြီး port က အပြင်ပေါ်နေတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public website port ကို password/login နဲ့ ကာကွယ်တဲ့ case မှာ ဒီပုံစံက အသုံးဝင်တယ်။",
+      "VPC အတွင်းက ဘယ်သူမဆို DB ကို စမ်းနိုင်သွားတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Lab အတွင်း အမြန်စမ်းတဲ့ case မှာ ကျယ်ကျယ်ဖွင့်တာက အချိန်သက်သာစေတယ်။"
+     ],
+     "options": [
+      "Publicly accessible Yes ထားပြီး SG မှာ ကိုယ့် IP ပဲ ဖွင့်ထားလိုက်မယ်",
+      "Private မှာပဲထားပြီး publicly accessible No၊ SG source က app SG ပဲ",
+      "Public subnet မှာထားပြီး password ကို အားကောင်းအောင် လုပ်ထားလိုက်မယ်",
+      "Private မှာထားပြီး SG source ကို 0.0.0.0/0 ဖွင့်ထားရင် app က ချိတ်ရလွယ်မယ်"
+     ],
+     "question": "RDS ဆောက်တော့ 'Publicly accessible: Yes' ရွေးရင် laptop ကနေ တိုက်ရိုက် ချိတ်ရလွယ်မယ်။ App က private subnet မှာ ရှိတယ်။ ဘယ်လိုထားမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — exam case အတိုင်းပဲ၊ database ကို internet ကနေ တိုက်ရိုက် ဝင်လို့ရနေတယ်။ စစ်ကြည့်တော့ RDS က public subnet မှာ ရှိပြီး Publicly accessible = Yes၊ security group မှာ DB port ကို 0.0.0.0/0 ဖွင့်ထားတာ။ Bot တွေက password စမ်းနေပြီ။ ပြင်နည်းက — RDS ကို private subnet ကို ရွှေ့ (ဒါမှမဟုတ် snapshot ကနေ private မှာ ပြန်ဆောက်)၊ publicly accessible ပိတ်၊ SG source ကို app SG ပဲ ခွင့်ပြု၊ password အသစ် ပြောင်း။ Network အဆင့်မှာ ပိတ်ထားတာက အကောင်းဆုံး ကာကွယ်မှုပဲ။",
+   "theory": [
+    "**RDS (Relational Database Service)** ဆိုတာ AWS က ထိန်းပေးတဲ့ managed database ပဲ — MySQL၊ PostgreSQL စတဲ့ engine တွေ ရွေးလို့ရတယ်။ AWS က လုပ်ပေးတာတွေက — server ထိန်းတာ၊ OS/database patch တင်တာ၊ အလိုအလျောက် backup (နေ့တိုင်း snapshot + point-in-time recovery)၊ failover အတွက် standby replica (Multi-AZ)။ ကိုယ်က လုပ်ရတာက — schema/data၊ query၊ permission၊ security group config ပဲ။ ကိုယ်တိုင် EC2 မှာ database တင်ထိန်းတာနဲ့ ယှဉ်ရင် အလုပ် အများကြီး လျော့တယ်။",
+    "**Multi-AZ** ဆိုတာ RDS ကို AZ နှစ်ခုမှာ primary + standby အဖြစ် ထားတာပဲ — primary ကျသွားရင် AWS က standby ကို အလိုလို promote လုပ်ပြီး DNS endpoint က အဲဒီဆီ ညွှန်းသွားတယ် (failover က မိနစ်ပိုင်း ကြာတတ်တယ်)။ Week 20 replication/failover သဘောတရားကို managed ပုံစံနဲ့ ရတာ။ **Read replica** က သီးခြားပဲ — read ဝန် ခွဲဖို့ replica ထပ်ထည့်တာ။ Multi-AZ က HA အတွက်၊ read replica က scale အတွက် — မရောပါနဲ့။",
+    "**DB subnet group** — RDS ကို ထားမယ့် private subnet အစုကို သတ်မှတ်ရတယ်၊ AZ အနည်းဆုံး နှစ်ခုက subnet တွေ ပါရတယ် (Multi-AZ အတွက်)။ RDS ကို **private subnet မှာပဲ** ထားပါ၊ **Publicly accessible = No** ထားပါ။ Security group မှာ database port (PostgreSQL 5432/MySQL 3306) ကို **app server SG ကနေပဲ** ခွင့်ပြုပါ၊ 0.0.0.0/0 လုံးဝ မဖွင့်ပါနဲ့။ Exam case (database ကို internet က ဝင်လို့ရနေတယ်) က ဒီစည်းကမ်း ချိုးဖောက်ထားတာပဲ။",
+    "⚠️ **Cost** — RDS က instance အရွယ်အစားအလိုက် တစ်နာရီ ဖြတ်ခ + storage ဖြတ်ခ ရှိတယ်။ Free tier မှာ အသေးဆုံး instance က လအနည်းငယ် အခမဲ့ ရတတ်ပေမယ့် account/region အလိုက် ကွဲတယ် — console မှာ label စစ်ပါ။ Multi-AZ ဖွင့်ရင် cost က နှစ်ဆ နီးပါး တက်တယ် — lab မှာ Multi-AZ **မဖွင့်ပါနဲ့**။ Lab ပြီးရင် RDS ကို delete လုပ်ပါ (final snapshot မေးရင် lab အတွက် skip ရွေးပါ၊ snapshot က cost ဆက်ရှိတယ်)။",
+    "App က RDS ကို ချိတ်ပုံ — RDS endpoint DNS နာမည် (ဥပမာ `lab-db.abc123.ap-southeast-1.rds.amazonaws.com`)၊ port၊ database နာမည်၊ username/password နဲ့ ချိတ်တယ်။ Password ကို code ထဲ မထည့်ဘဲ environment variable/secrets manager ကနေ ဖတ်ပါ။ RDS က private subnet မှာ ရှိလို့ ကိုယ့် computer ကနေ တိုက်ရိုက် ချိတ်လို့မရဘူး — bastion host ကနေတစ်ဆင့် ဝင်ရတယ် (Module 4) ဒါမှမဟုတ် app server ကနေပဲ ချိတ်ရတယ်။ ဒါက အဆင်မပြေသလို ထင်ရပေမယ့် လုံခြုံရေးအတွက် တမင် လုပ်ထားတာပဲ။"
+   ],
+   "title": "Module 3 — RDS: Managed Database in a Private Subnet"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ssh -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
+     "explain": "Bastion ကနေတစ်ဆင့် private server ကို ဝင်တယ် (IP တွေက ဥပမာ — bastion public IP နဲ့ private server IP အစစ်နဲ့ အစားထိုးပါ)။ Expected output: private server ရဲ့ prompt။ Common failure: timeout ဆိုရင် bastion SG/private SG rule စစ်ပါ၊ permission denied ဆိုရင် key/user စစ်ပါ။ Key ကို bastion ပေါ် ကူးမထားပါနဲ့။",
+     "parts": [
+      {
+       "label": "ProxyJump — bastion ကနေတစ်ဆင့် ဝင်ပါ",
+       "text": "ssh -J"
+      },
+      {
+       "label": "bastion host (ဥပမာ public IP)",
+       "text": "ubuntu@203.0.113.10"
+      },
+      {
+       "label": "private server (ဥပမာ private IP)",
+       "text": "ubuntu@10.0.2.50"
+      }
+     ]
+    },
+    {
+     "cmd": "dig +short app.example.com",
+     "explain": "Domain က ဘယ် IP/DNS ကို ညွှန်းနေလဲ စစ်တယ် (app.example.com က ဥပမာ)။ Expected output: IP ဒါမှမဟုတ် ALB DNS နာမည်။ Common failure: အဖြေ မရှိရင် DNS record မရှိတာ ဒါမှမဟုတ် TTL ကြောင့် ပျံ့နေတုန်း။ DNS ပြောင်းပြီးရင် resolver အမျိုးမျိုးက စစ်ပါ (Week 20)။",
+     "parts": [
+      {
+       "label": "DNS အဖြေ တိုတိုပြပါ",
+       "text": "dig +short"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "app.example.com"
+      }
+     ]
+    },
+    {
+     "cmd": "aws route53 list-hosted-zones --output table",
+     "explain": "Route 53 hosted zone စာရင်း ကြည့်တယ်။ Expected output: zone နာမည်တွေ ဒါမှမဟုတ် အလွတ်။ Common failure: zone မရှိရင် domain DNS က တခြားနေရာ (Cloudflare လိုမျိုး) မှာ ရှိနေတာ ဖြစ်နိုင်တယ် — အဲဒါလည်း အဆင်ပြေတယ်။ Hosted zone က လစဉ် ဖြတ်ခ ရှိလို့ မလိုရင် မဆောက်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "hosted zone စာရင်း တောင်း",
+       "text": "aws route53 list-hosted-zones"
+      },
+      {
+       "label": "ဇယားပုံစံ ပြပါ",
+       "text": "--output table"
+      }
+     ]
+    },
+    {
+     "cmd": "ssh -L 5433:lab-db.abc123.ap-southeast-1.rds.amazonaws.com:5432 -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
+     "explain": "Bastion ကနေတစ်ဆင့် RDS ကို SSH tunnel ဖွင့်တယ် — localhost:5433 ကို ချိတ်ရင် tunnel ကနေ RDS ဆီ ရောက်တယ် (endpoint/IP တွေက ဥပမာ)။ Expected output: private server prompt၊ tunnel ပွင့်နေမယ်။ Common failure: port 5433 သုံးနေရင် တခြား port ရွေးပါ။",
+     "parts": [
+      {
+       "label": "local port ကို RDS ဆီ လွှဲပါ",
+       "text": "ssh -L 5433:<rds-endpoint>:5432"
+      },
+      {
+       "label": "bastion ကနေတစ်ဆင့် (ဥပမာ)",
+       "text": "-J ubuntu@203.0.113.10"
+      },
+      {
+       "label": "private server (ဥပမာ)",
+       "text": "ubuntu@10.0.2.50"
+      }
+     ]
+    }
+   ],
+   "id": "m4-route53-bastion",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Bastion host က private resource ကို ဝင်ဖို့ ထိန်းချုပ်ထားတဲ့ တစ်ခုတည်းသော တံခါး ဖြစ်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Bastion က admin ဝင်ပေါက်ပဲ၊ user traffic မကိုင်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ User traffic ခွဲပို့တဲ့ case မှာ ALB က အသုံးဝင်တယ်။",
+      "Bastion က backup မလုပ်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ RDS automated backup သုံးတဲ့ case မှာ data ကာကွယ်မှုက အသုံးဝင်တယ်။",
+      "Private server တွေက private ပဲ ဆက်နေပြီး bastion ကနေပဲ ဝင်ရတယ်၊ ဒီအထင်ကို မသုံးသင့်ဘူး။ IGW route ထည့်လိုက်တဲ့ subnet case မှာ public ဖြစ်သွားတာက မှန်တယ်။",
+      "မှန်တယ် — အပြင်က bastion ကိုပဲ ရောက်ပြီး အဲဒီကနေ private server ဆီ ဆက်သွားတယ်။ ဒီ case ရဲ့ public IP မပေးချင်တဲ့ constraint နဲ့ ကိုက်တယ်။"
+     ],
+     "options": [
+      "Bastion က app traffic ကို load balance လုပ်ပေးပြီး site ကို မြန်စေတယ်",
+      "Bastion က DB ကို backup လုပ်ပေးပြီး private data ကို ကာကွယ်ပေးတယ်",
+      "Bastion ထားလိုက်ရင် private server တွေက အလိုလို public ဖြစ်သွားမယ်",
+      "Bastion က ထိန်းချုပ်ထားတဲ့ တစ်ခုတည်းသော တံခါးအဖြစ် ဝင်ခွင့်ပေးတယ်"
+     ],
+     "question": "Private subnet က app server တွေကို SSH ဝင်ချင်တယ်၊ ဒါပေမယ့် server တိုင်းကို public IP မပေးချင်ဘူး။ Bastion host က ဘာလုပ်ပေးလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "ssh -J က ProxyJump ဖြစ်ပြီး bastion ကနေတစ်ဆင့် private server ကို ချိတ်ပေးတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "မှန်တယ် — -J က jump host ကနေတစ်ဆင့် ချိတ်ပေးလို့ နှစ်ဆင့်လက်နဲ့ ဝင်စရာမလိုဘူး။ ဒီ case ရဲ့ private IP ကို တိုက်ရိုက်မရောက်တဲ့ အခြေအနေနဲ့ ကိုက်တယ်။",
+      "-J က IP မပေးဘူး၊ ချိတ်ဆက်မှုလမ်းကြောင်းပဲ ဖန်တီးပေးတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Elastic IP တွဲပေးတဲ့ public server case မှာ public IP က အသုံးဝင်တယ်။",
+      "Key ကို bastion ပေါ် တင်စရာမလိုဘဲ laptop ကနေပဲ authentication လုပ်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Key ကို server ရဲ့ authorized_keys မှာ ထည့်တဲ့ case မှာ public key copy က အသုံးဝင်တယ်။",
+      "-J က SG မပြင်ဘူး၊ bastion ကနေ ဝင်ခွင့်က SG မှာ ကြိုရှိရမယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ SG rule ပြင်ရတဲ့ access case မှာ console/CLI ကနေ ပြင်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Bastion ကနေတစ်ဆင့် private server ဆီ ဆက်သွားပေးတယ် (ProxyJump)",
+      "Private server ကို public IP အလိုလို ပေးပြီး တိုက်ရိုက် ချိတ်ပေးတယ်",
+      "SSH key ကို bastion ပေါ် copy လုပ်ပေးပြီး အဲဒီကနေ ဝင်စေတယ်",
+      "Private server ရဲ့ SG ကို အလိုလို ပြင်ပေးပြီး laptop IP ကို ဖွင့်ပေးတယ်"
+     ],
+     "question": "Laptop ကနေ private app server (10.0.2.5) ကို bastion (1.2.3.4) ကနေတစ်ဆင့် ဝင်ချင်တယ်။ ssh -J က ဘာလုပ်ပေးလဲ?"
+    }
+   ],
+   "realLife": "Real life case — RDS ကို private subnet မှာ ထားလိုက်တော့ admin က ကိုယ့် computer ကနေ database ကို တိုက်ရိုက် ချိတ်လို့မရတော့ဘူး။ အရင်က အဆင်ပြေခဲ့တဲ့ အလုပ်က ခက်သွားတယ်။ ဖြေရှင်းနည်းက bastion host ကနေတစ်ဆင့် SSH tunnel ဖွင့်ပြီး database tool ကို အဲဒီ tunnel ကနေ ချိတ်တာပဲ။ အဆင့်တစ်ခု ပိုလာပေမယ့် database က internet ကနေ လုံးဝ မမြင်ရတော့ဘူး။ လုံခြုံရေးနဲ့ အဆင်ပြေမှု အပေးအယူကို နားလည်ပြီး မှန်တဲ့ ဘက်ကို ရွေးတာက engineer အလုပ်ပဲ။",
+   "theory": [
+    "**Route 53** ဆိုတာ AWS ရဲ့ DNS service ပဲ — domain ရဲ့ DNS record တွေ စီမံတယ်၊ health check နဲ့ DNS failover လုပ်လို့ရတယ်၊ geo-routing (user ဒေသအလိုက် မတူတဲ့ အဖြေ ပေးတာ) ရတယ်။ Cloudflare DNS နဲ့ သဘောတရား တူတယ် — domain တစ်ခုကို ဘယ် DNS provider သုံးမလဲ ဆိုတာ ရွေးချယ်မှုပဲ။ AWS အတွင်းမှာ ALB/RDS လို resource တွေနဲ့ ချိတ်ရင် **alias record** သုံးလို့ရတယ် — ALB DNS နာမည်ကို ကိုယ့် domain (ဥပမာ `app.example.com`) နဲ့ ညွှန်းတာ။",
+    "DNS record အမျိုးအစား ပြန်နွှေးပါ — **A record** က domain → IPv4၊ **CNAME** က domain → နောက် domain နာမည်၊ **alias** က AWS resource (ALB) → domain ညွှန်းတာ (root domain မှာပါ သုံးလို့ရတယ်)။ Route 53 hosted zone ဆောက်ရင် လစဉ် ဖြတ်ခ အနည်းငယ် + query ဖြတ်ခ ရှိတယ် — lab အတွက် domain အစစ် မလိုဘူး၊ ALB DNS နာမည်နဲ့ပဲ စမ်းလို့ရတယ်။ Domain ဝယ်ထားတာ ရှိရင် DNS ကို Cloudflare မှာပဲ ထားပြီး CNAME နဲ့ ALB ကို ညွှန်းလို့လည်း ရတယ်။",
+    "**Bastion host (jump host)** ဆိုတာ public subnet မှာ ထားတဲ့ သေးသေး server တစ်ခုဖြစ်ပြီး private subnet ထဲက server/database ကို ဝင်ဖို့ **တစ်ခုတည်းသော တံခါး** အဖြစ် သုံးတယ်။ Admin က bastion ကို SSH ဝင်ပြီး အဲဒီကနေတစ်ဆင့် private server ကို ဆက်ဝင်တယ်။ Bastion ရဲ့ SG မှာ SSH ကို ကိုယ့် IP ပဲ ဖွင့်ထားပြီး private server တွေရဲ့ SG မှာ SSH ကို bastion SG ကနေပဲ ခွင့်ပြုထားတယ်။ ဒါဆိုရင် private server တွေကို internet က တိုက်ရိုက် စမ်းလို့မရဘဲ admin ကတော့ ဝင်လို့ရတယ်။",
+    "SSH jump နည်းက `ssh -J` (ProxyJump) နဲ့ တစ်ကြောင်းတည်း ဝင်လို့ရတယ် — `ssh -J ubuntu@<bastion-IP> ubuntu@<private-IP>` ဆိုရင် SSH က bastion ကို အရင် ချိတ်ပြီး private server ဆီ ဆက်သွားပေးတယ်။ Key တွေကို bastion ပေါ် ကူးမထားပါနဲ့ — ကိုယ့် computer က key ကိုပဲ သုံးပြီး agent forwarding ကိုလည်း သတိနဲ့ သုံးပါ။ Bastion ကိုယ်တိုင်က တိုက်ခိုက်ခံရမယ့် နေရာမို့ patch မှန်မှန် တင်၊ SSH ကို ကိုယ့် IP ပဲ ဖွင့်၊ key login ပဲ သုံးပါ။",
+    "အခုခေတ် အစားထိုး နည်းက **AWS Systems Manager Session Manager** ပဲ — bastion server မလိုဘဲ AWS console/CLI ကနေ private instance ကို လုံခြုံစွာ ဝင်လို့ရတယ်၊ SSH port ဖွင့်စရာတောင် မလိုဘူး။ ဒါပေမယ့် bastion သဘောတရားကို နားလည်ထားတာက အခြေခံပဲ — cloud မဟုတ်တဲ့နေရာမှာလည်း သုံးတယ်၊ exam မှာလည်း မေးတယ်။ စည်းကမ်းက အတူတူပဲ — **private resource ကို ဝင်ဖို့ ထိန်းချုပ်ထားတဲ့ တံခါး တစ်ခုတည်းပဲ ရှိရမယ်**။"
+   ],
+   "title": "Module 4 — Route 53 and Bastion Hosts"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --query \"LoadBalancers[].[LoadBalancerName,DNSName,State.Code]\" --output table",
+     "explain": "Lab အစမှာ ALB baseline စစ်ပြီး ဆောက်ပြီးရင် DNS နာမည် ယူတယ်။ Expected output: ALB နာမည်/DNS/state ဇယား။ Common failure: state က provisioning ဆိုရင် ခဏ စောင့်ပါ။ DNS နာမည်ကို curl စမ်းဖို့ သုံးပါ။",
+     "parts": [
+      {
+       "label": "LB စာရင်း တောင်း",
+       "text": "aws elbv2 describe-load-balancers"
+      },
+      {
+       "label": "နာမည်/DNS/state ပြပါ",
+       "text": "--query ..."
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
+     "explain": "ALB ကနေတစ်ဆင့် app ကို တောင်းကြည့်တယ် (DNS က ဥပမာ — တကယ့် ALB DNS နဲ့ အစားထိုးပါ)။ Expected output: EC2 တစ်ခုရဲ့ hostname ပါတဲ့ page။ လေးခါ တောင်းရင် hostname အလှည့်ကျ ပြောင်းရမယ်။ Common failure: 503 ဆိုရင် target health စစ်ပါ။",
+     "parts": [
+      {
+       "label": "တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s"
+      },
+      {
+       "label": "ALB DNS (ဥပမာ)",
+       "text": "http://lab-alb-...elb.amazonaws.com/"
+      }
+     ]
+    },
+    {
+     "cmd": "aws rds describe-db-instances --region ap-southeast-1 --query \"DBInstances[].[DBInstanceIdentifier,DBInstanceStatus,PubliclyAccessible]\" --output table",
+     "explain": "RDS အခြေအနေနဲ့ publicly accessible False ဖြစ်တာ အတည်ပြုတယ်။ Expected output: နာမည်/available/False။ Common failure: status က creating ဆိုရင် မိနစ်အနည်းငယ် စောင့်ပါ။ True ဆိုရင် ချက်ချင်း ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "RDS စာရင်း တောင်း",
+       "text": "aws rds describe-db-instances"
+      },
+      {
+       "label": "နာမည်/status/public flag ပြပါ",
+       "text": "--query ..."
+      }
+     ]
+    },
+    {
+     "cmd": "aws elbv2 describe-load-balancers --region ap-southeast-1 --output table && aws ec2 describe-instances --region ap-southeast-1 --filters \"Name=instance-state-name,Values=running\" --output table && aws rds describe-db-instances --region ap-southeast-1 --output table",
+     "explain": "Cleanup ပြီးရင် အကြွင်း စစ်တဲ့ အတွဲလိုက် command — ALB၊ running EC2၊ RDS အလွတ် ဖြစ်ရမယ်။ Expected output: ဇယား သုံးခု အလွတ် (ဒါမှမဟုတ် ကိုယ် တမင် ထားထားတာပဲ)။ Common failure: တစ်ခုခု ကျန်နေရင် cost ဆက်တက်နေမယ် — ဖျက်ပါ။ ဒါက lab ရဲ့ နောက်ဆုံး အဆင့်ပဲ။",
+     "parts": [
+      {
+       "label": "ALB အကြွင်း စစ်",
+       "text": "describe-load-balancers"
+      },
+      {
+       "label": "run နေတဲ့ EC2 စစ်",
+       "text": "describe-instances running"
+      },
+      {
+       "label": "RDS အကြွင်း စစ်",
+       "text": "describe-db-instances"
+      }
+     ]
+    },
+    {
+     "cmd": "aws elbv2 delete-load-balancer --load-balancer-arn arn:aws:elasticloadbalancing:ap-southeast-1:123456789012:loadbalancer/app/lab-alb/0123456789abcdef --region ap-southeast-1",
+     "explain": "Lab ALB ကို ဖျက်တဲ့ CLI ပုံစံ (ARN က ဥပမာ) — cleanup ရဲ့ ပထမဆုံး အဆင့်၊ တစ်နာရီ ဖြတ်ခ ရပ်ဖို့။ Expected output: ဘာမှ မပြဘူး (အောင်မြင်)။ Common failure: ARN မှားရင် error ပြမယ်။ ပြီးရင် target group/EC2/RDS ကို အစဉ်လိုက် ဖျက်ပါ။",
+     "parts": [
+      {
+       "label": "ALB ဖျက်ပါ (cost ရပ်ဖို့)",
+       "text": "aws elbv2 delete-load-balancer"
+      },
+      {
+       "label": "ALB ARN (ဥပမာ)",
+       "text": "--load-balancer-arn arn:..."
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Lab cleanup ကို အစဉ်လိုက် လုပ်ပြီး ကျန်နေတဲ့ resource ရှိမရှိ စစ်ရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "နာရီကြေးက traffic နဲ့ မဆိုင်ဘဲ ဆက်ကုန်တယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Data transfer ကြေးပဲ ရှိတဲ့ service case မှာ traffic မရှိရင် မကုန်တာက မှန်တယ်။",
+      "မှန်တယ် — ALB/RDS/EC2 က traffic မရှိလည်း ကုန်ကျတယ်။ ဒီ case ရဲ့ lab ပြီးသွားတဲ့ အခြေအနေနဲ့ ကိုက်တယ်။",
+      "ALB/RDS က သီးခြား resource မို့ ကိုယ်တိုင် ဖျက်ရတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Target group လို တွဲနေတဲ့ resource case မှာ အစဉ်လိုက် ဖျက်တာက အသုံးဝင်တယ်။",
+      "Dependency ရှိလို့ VPC ကို အရင်ဖျက်လို့မရဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Empty VPC ကို ရှင်းတဲ့ case မှာ VPC တိုက်ရိုက်ဖျက်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Traffic မရှိရင် ကုန်ကျစရိတ် မရှိလို့ နောက်နေ့မှ ဖျက်လည်း အဆင်ပြေတယ်",
+      "နာရီကြေး ဆက်ကုန်မယ် — အစဉ်လိုက် ဖျက်ပြီး အကြွင်း စစ်ရမယ်",
+      "EC2 ကိုပဲ ဖျက်ရင် ALB နဲ့ RDS က အလိုလို လိုက်ပျက်သွားမယ်",
+      "VPC ကို အရင်ဖျက်ရင် အထဲက အားလုံး တစ်ခါတည်း ပျက်သွားမယ်"
+     ],
+     "question": "Lab ပြီးပြီ — ALB, EC2 နှစ်လုံး, RDS ရှိတယ်။ Cleanup ကို နောက်နေ့မှ လုပ်မယ်ဆိုရင် ဘာဖြစ်မလဲ၊ ဘယ်လိုလုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Private RDS ကို အပြင်က တိုက်ရိုက်ချိတ်လို့မရဘဲ bastion/app ကနေပဲ ချိတ်ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "Password မှားရင် access denied ပြမှာဖြစ်ပြီး timeout က network မရောက်တာကို ပြတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Access denied error ရတဲ့ case မှာ password စစ်တာက အသုံးဝင်တယ်။",
+      "ရပေမယ့် DB ကို internet ပေါ် ပေါ်စေလို့ လုံခြုံရေးကျတယ်၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ ယာယီ lab data စမ်းတဲ့ case မှာ ကိုယ့် IP ကန့်သတ်ပြီး public ဖွင့်တာက အမြန်နည်းအဖြစ် အသုံးဝင်နိုင်တယ်။",
+      "မှန်တယ် — ဒါက design အတိုင်းပဲ အလုပ်လုပ်နေတာဖြစ်ပြီး အမှားမဟုတ်ဘူး။ ဒီ case ရဲ့ private placement နဲ့ ကိုက်တယ်။",
+      "Route/public IP မရှိရင် SG တစ်ခုတည်းနဲ့ မရောက်ဘူး၊ ဒီနေရာမှာ မသုံးသင့်ဘူး။ Public resource ရဲ့ port ပိတ်နေတဲ့ case မှာ SG မှာ IP ထည့်တာက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Password မှားနေလို့ timeout ဖြစ်တာပဲ — password ကို reset လုပ်ရမယ်",
+      "RDS ကို public ပြောင်းလိုက်ရင် laptop ကနေ အမြဲ တိုက်ရိုက် ချိတ်နိုင်မယ်",
+      "Private မှာရှိလို့ အပြင်က တိုက်ရိုက်မရောက်ဘူး — bastion/app server ကနေ ချိတ်ရမယ်",
+      "SG မှာ laptop IP ထည့်လိုက်ရင် private RDS ကို တိုက်ရိုက် ချိတ်နိုင်မယ်"
+     ],
+     "question": "RDS ကို laptop ကနေ MySQL client နဲ့ တိုက်ရိုက် ချိတ်တာ timeout ဖြစ်တယ်။ RDS က private subnet မှာ၊ publicly accessible No ထားတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လိုချိတ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production web app architecture ရဲ့ အသေးစား ပုံစံပဲ — ALB (public) → app server တွေ (AZ နှစ်ခု) → RDS (private)။ ဒါကို ကိုယ်တိုင် ဆောက်/ဖျက် လုပ်ဖူးရင် cloud architecture ပုံတွေကို ဖတ်တတ်သွားပြီး ကိုယ့် VPN စနစ်ကို cloud ပေါ် ရွှေ့ဖို့ စဉ်းစားတဲ့အခါ အခြေခံ ရှိသွားမယ်။ Cleanup ကို lab ရဲ့ တစ်ဝက်အဖြစ် သတ်မှတ်ပါ — ဆောက်တတ်ရုံ မဟုတ်ဘဲ ဖျက်တတ်တာပါ engineer အရည်အချင်းပဲ။",
+   "theory": [
+    "⚠️ ဒီ lab က **cost အရှိဆုံး lab** ပဲ — ALB + EC2 နှစ်လုံး + RDS က တစ်နာရီ ဖြတ်ခ ရှိတယ်။ Prerequisite — Week 21 budget alert + IAM/CLI၊ Week 22 VPC (public/private subnet AZ နှစ်ခု) ပြီးထားရမယ်။ Lab ကို **တစ်ထိုင်တည်း** လုပ်ပြီး ပြီးတာနဲ့ cleanup လုပ်ပါ။ Free tier ရှိရင် EC2/RDS အသေးဆုံးက အခမဲ့ ရတတ်ပေမယ့် ALB က free tier မှာ အကန့်အသတ် ရှိတယ် — console မှာ cost ခန့်မှန်းချက် စစ်ပါ။ မသေချာရင် ဆောက်တာ ရပ်ပြီး အဆင့်တွေကို ဖတ်ရုံ လုပ်ပါ။",
+    "အဆင့် ၁ — **EC2 နှစ်လုံး** ကို AZ မတူတဲ့ public subnet နှစ်ခုမှာ တင်ပါ (Ubuntu၊ အသေးဆုံး type၊ free-tier label စစ်)။ တစ်ခုချင်းစီမှာ nginx တင်ပြီး index page မှာ ကိုယ့် hostname ပြအောင် လုပ်ပါ — ALB က အလှည့်ကျ ပို့တာ မြင်ရဖို့။ Security group: HTTP 80 ကို ALB SG ကနေပဲ (ဒါမှမဟုတ် lab အတွက် 0.0.0.0/0 ခဏ)၊ SSH 22 ကို ကိုယ့် IP ပဲ။",
+    "အဆင့် ၂ — **Target group** ဆောက်ပါ (HTTP 80၊ health check path `/`)၊ EC2 နှစ်လုံးကို register လုပ်ပါ။ အဆင့် ၃ — **ALB** ဆောက်ပါ (internet-facing၊ public subnet နှစ်ခု၊ listener 80 → target group)။ ALB DNS နာမည် ရလာရင် curl နဲ့ လေးခါ တောင်းပြီး hostname အလှည့်ကျ ပြောင်းတာ ကြည့်ပါ။ Target health က healthy ဖြစ်တာ အတည်ပြုပါ — 503 ဆိုရင် Module 2 အစဉ်နဲ့ စစ်ပါ။",
+    "အဆင့် ၄ — **RDS** ကို private subnet နှစ်ခုနဲ့ DB subnet group ဆောက်ပြီး အသေးဆုံး instance တင်ပါ (Multi-AZ **မဖွင့်ပါနဲ့**၊ publicly accessible **No**၊ SG source က EC2 SG ပဲ)။ EC2 တစ်ခုကနေ database ကို ချိတ်ကြည့်ပါ (psql/mysql client တင်ပြီး endpoint ကို ချိတ်)။ ကိုယ့် computer ကနေ တိုက်ရိုက် ချိတ်လို့မရတာ သတိထားကြည့်ပါ — ဒါက private ဖြစ်တဲ့ သက်သေပဲ။",
+    "အဆင့် ၅ — **Cleanup (အရေးအကြီးဆုံး)** — အစဉ်က: ALB ဖျက် → target group ဖျက် → EC2 နှစ်လုံး terminate → RDS delete (final snapshot skip) → DB subnet group ဖျက် → security group တွေ ဖျက် → (Week 22 VPC ကို ဆက်ထားမလား ဖျက်မလား ဆုံးဖြတ်)။ CLI နဲ့ အကြွင်း စစ် — describe-load-balancers၊ describe-instances၊ describe-db-instances အလွတ် ဖြစ်ရမယ်။ နောက်နေ့ Billing console စစ်ပါ။ ရလဒ်ကို linux-notes ထဲ commit လုပ်ပါ (account ID/endpoint/password မထည့်ရ)။"
+   ],
+   "title": "Module 5 — Guided Lab: ALB, Two EC2s and Private RDS"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-23-study.pdf",
+   "title": "Week 23 Study PDF — Cloud Services (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 23 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "aws elbv2 describe-load-balancers --region ap-southeast-1 --output table",
+   "hint": "elbv2 describe-load-balancers",
+   "id": "tp1",
+   "prompt": "Load balancer စာရင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "aws elbv2 describe-target-groups --region ap-southeast-1 --output table",
+   "hint": "describe-target-groups",
+   "id": "tp2",
+   "prompt": "Target group စာရင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "aws rds describe-db-instances --region ap-southeast-1 --output table",
+   "hint": "rds describe-db-instances",
+   "id": "tp3",
+   "prompt": "RDS instance စာရင်းနဲ့ public flag စစ်တဲ့ command"
+  },
+  {
+   "expected": "ssh -J ubuntu@203.0.113.10 ubuntu@10.0.2.50",
+   "hint": "ssh -J bastion private",
+   "id": "tp4",
+   "prompt": "Bastion ကနေတစ်ဆင့် private server ဝင်တဲ့ command"
+  },
+  {
+   "expected": "dig +short app.example.com",
+   "hint": "dig +short + domain",
+   "id": "tp5",
+   "prompt": "Domain DNS အဖြေ တိုတိုစစ်တဲ့ command"
+  },
+  {
+   "expected": "aws route53 list-hosted-zones --output table",
+   "hint": "route53 list-hosted-zones",
+   "id": "tp6",
+   "prompt": "Route 53 hosted zone စာရင်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "curl -s http://lab-alb-123456789.ap-southeast-1.elb.amazonaws.com/",
+   "hint": "curl + ALB DNS",
+   "id": "tp7",
+   "prompt": "ALB ကို curl နဲ့ တောင်းကြည့်တဲ့ command"
+  }
+ ],
+ "title": "Cloud Services — ALB, RDS and Route 53",
+ "week": 23
 }

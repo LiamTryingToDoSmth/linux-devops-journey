@@ -1,588 +1,661 @@
 {
-  "week": 45,
-  "title": "Build Your Portfolio",
-  "intro": "ဒီအပတ်မှာ သင်ထားတာတွေကို **သက်သေအဖြစ် ပြနိုင်အောင်** portfolio ဆောက်မယ်။ အလုပ်ရှင်က 'Linux သိပါတယ်' ဆိုတဲ့ စကားကို မယုံဘူး — project document၊ GitHub repo၊ demo ကို ကြည့်တယ်။ William မှာ ပြစရာ အများကြီး ရှိပြီးသား — VPN project (production user တွေ ရှိနေတယ်!)၊ linux-notes repo (အပတ်တိုင်း commit လုပ်ထားတာ)၊ runbook တွေ၊ certificate (ရှိရင်)။ ဒီအပတ်မှာ VPN project ကို document လုပ်မယ် (architecture diagram ပါပြီး)၊ GitHub profile ကို သပ်ရပ်အောင် လုပ်မယ်၊ capstone demo ပြင်မယ်။ **အရေးကြီးဆုံး စည်းကမ်း — portfolio မှာ secret၊ real IP၊ real domain၊ user data လုံးဝ မထည့်ရ။** Sanitized example ပဲ သုံးပါ (example.com၊ 203.0.113.10)။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "vpn-doc",
+   "label": "VPN project document ရေးပြီးပြီ (Problem/Architecture/Challenges/Results ပါပြီး)"
+  },
+  {
+   "id": "sanitized",
+   "label": "Document/diagram/video မှာ real IP/domain/secret/user data မပါဘူး"
+  },
+  {
+   "id": "diagram-done",
+   "label": "Architecture diagram ဆွဲပြီး GitHub မှာ render ဖြစ်တာ စစ်ပြီးပြီ"
+  },
+  {
+   "id": "profile-readme",
+   "label": "GitHub profile README ဆောက်ပြီးပြီ"
+  },
+  {
+   "id": "repos-pinned",
+   "label": "အကောင်းဆုံး repo တွေ pin လုပ်ပြီး README တွေ သပ်ရပ်ပြီ"
+  },
+  {
+   "id": "demo-ready",
+   "label": "Demo video အတို ဒါမှမဟုတ် screenshot walkthrough အသင့်ရှိပြီ"
+  },
+  {
+   "id": "portfolio-live",
+   "label": "Portfolio page publish လုပ်ပြီး link တိုင်း စစ်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Portfolio မှတ်တမ်းကို commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: interviewer က 'မင်းရဲ့ အကောင်းဆုံး project ကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
+   "guide": "Project document ပုံစံနဲ့ စဉ်းစားပါ — Problem က ဘာလဲ၊ Architecture ကို diagram နဲ့ ဘယ်လို ပြမလဲ၊ Challenges မှာ ဘာပြဿနာ ဖြေရှင်းခဲ့လဲ၊ Results ကို နံပါတ်နဲ့ ဘယ်လို ပြောမလဲ။ ၂-၃ မိနစ် အတွင်း ပြောနိုင်အောင် စီပါ။ Secret/real IP မပြောမိဖို့ မှတ်ပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: portfolio မှာ VPN project ကို ပြချင်တယ် ဒါပေမယ့် code မှာ secret တွေ ပါနေတယ်။ ဘယ်လို လုပ်မလဲ?",
+   "guide": "Code repo ကို private ထားပြီး document repo ကို public လုပ်ပုံ စဉ်းစားပါ။ Sanitize လုပ်ပုံ (example.com၊ 203.0.113.10)၊ history မှာ secret ပါမပါ စစ်ပုံ၊ secret ပေါက်ရင် rotate လုပ်ပုံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: GitHub profile မှာ repo တွေ ရှုပ်နေတယ်၊ README မရှိဘူး။ အလုပ်လျှောက်ခါနီး ဘာတွေ အရင် ပြင်ရမလဲ?",
+   "guide": "Profile README ဆောက်ပုံ၊ အကောင်းဆုံး repo pin လုပ်ပုံ၊ repo တိုင်းမှာ README တစ်ပိုဒ် ထည့်ပုံ၊ စမ်းသပ် repo တွေ private/archive လုပ်ပုံ စဉ်းစားပါ။ linux-notes repo က သင်ယူမှု သက်သေ ဖြစ်ပုံ ပြောပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ သင်ထားတာတွေကို **သက်သေအဖြစ် ပြနိုင်အောင်** portfolio ဆောက်မယ်။ အလုပ်ရှင်က 'Linux သိပါတယ်' ဆိုတဲ့ စကားကို မယုံဘူး — project document၊ GitHub repo၊ demo ကို ကြည့်တယ်။ William မှာ ပြစရာ အများကြီး ရှိပြီးသား — VPN project (production user တွေ ရှိနေတယ်!)၊ linux-notes repo (အပတ်တိုင်း commit လုပ်ထားတာ)၊ runbook တွေ၊ certificate (ရှိရင်)။ ဒီအပတ်မှာ VPN project ကို document လုပ်မယ် (architecture diagram ပါပြီး)၊ GitHub profile ကို သပ်ရပ်အောင် လုပ်မယ်၊ capstone demo ပြင်မယ်။ **အရေးကြီးဆုံး စည်းကမ်း — portfolio မှာ secret၊ real IP၊ real domain၊ user data လုံးဝ မထည့်ရ။** Sanitized example ပဲ သုံးပါ (example.com၊ 203.0.113.10)။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-document-vpn-project",
-      "title": "Module 1 — Document the VPN Project",
-      "theory": [
-        "**Project document ရဲ့ ရည်ရွယ်ချက်**က ဖတ်တဲ့လူ (အလုပ်ရှင်/interviewer) က ၅ မိနစ်အတွင်း 'ဒီလူ ဘာဆောက်ထားလဲ၊ ဘာတွေ သိလဲ' နားလည်သွားဖို့ပဲ။ ပုံစံက — (၁) **Problem**: ဘာပြဿနာကို ဖြေရှင်းတာလဲ၊ (၂) **Solution/Architecture**: ဘယ်လို ဆောက်ထားလဲ (diagram နဲ့)၊ (၃) **Tech stack**: ဘာတွေ သုံးထားလဲ၊ (၄) **Challenges**: ဘာပြဿနာတွေ ကြုံပြီး ဘယ်လို ဖြေရှင်းခဲ့လဲ၊ (၅) **Results**: နံပါတ်နဲ့ ရလဒ် (user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်)၊ (၆) **What I learned**: ဘာသင်ယူခဲ့လဲ။ ဒီပုံစံက interview မှာလည်း အတူတူ သုံးလို့ရတယ် (Week 46)။",
-        "**Sanitize လုပ်ပါ — အရေးကြီးဆုံး အဆင့်** — Portfolio က public ဖြစ်မယ်။ ဒါတွေ လုံးဝ မထည့်ရ — real server IP၊ real domain (production domain)၊ API key/secret/password၊ user တွေရဲ့ အချက်အလက်၊ subscription link ပုံစံအတိအကျ။ အစားထိုးသုံးပါ — example.com၊ 203.0.113.10၊ 'Singapore region server' လို ယေဘုယျ ဖော်ပြချက်။ Diagram မှာလည်း အတူတူပဲ။ Publish မလုပ်ခင် တစ်ကြောင်းချင်း ပြန်စစ်ပါ — တစ်ခါ public ဖြစ်သွားရင် ပြန်ဖျက်လည်း cache မှာ ကျန်နိုင်တယ်။",
-        "**Challenges အပိုင်းက အတန်ဖိုးအရှိဆုံး** — အလုပ်ရှင်က 'အကုန်ချောချောမွေ့မွေ့ ဖြစ်ခဲ့တယ်' ဆိုတာကို မယုံဘူး။ တကယ့် ပြဿနာနဲ့ ဖြေရှင်းခဲ့တာကို ရေးပါ — ဥပမာ server ပြောင်းတဲ့အခါ user တွေ မပြတ်အောင် traffic ကြိုရွှေ့ခဲ့တာ၊ disk ပြည့်လို့ log rotation ထည့်ခဲ့တာ၊ certificate သက်တမ်းကုန်လို့ auto-renew စီစဉ်ခဲ့တာ။ ပြဿနာ → စစ်ဆေးပုံ → ဖြေရှင်းပုံ → သင်ခန်းစာ ပုံစံနဲ့ ရေးပါ။ ဒါက Week 43 postmortem ပုံစံနဲ့ အတူတူပဲ — postmortem တွေကို portfolio အတွက် ပြန်သုံးလို့ရတယ် (sanitize လုပ်ပြီးမှ)။",
-        "**နံပါတ်နဲ့ ပြပါ** — 'User များတယ်' ဆိုတာထက် 'active user ၂၀၀ ကျော်' (ကိုယ့်တကယ့်နံပါတ် ထည့်ပါ၊ မဖောင်းပါနဲ့) က ပိုယုံကြည်ရတယ်။ Uptime၊ server အရေအတွက်၊ လည်ပတ်နေတဲ့ လ အရေအတွက် စတဲ့ နံပါတ်တွေ ထည့်ပါ။ မဖောင်းပါနဲ့ — interview မှာ အသေးစိတ် မေးရင် ဖြေနိုင်ရမယ်။ ရိုးသားတဲ့ နံပါတ်အသေးက ဖောင်းထားတဲ့ နံပါတ်အကြီးထက် သာတယ်။",
-        "**ဘယ်မှာ ထားမလဲ** — GitHub repo တစ်ခုရဲ့ README အဖြစ် ထားတာ အလွယ်ဆုံးနဲ့ အထိရောက်ဆုံးပဲ။ Repo နာမည်ကို ရှင်းရှင်းပေးပါ (ဥပမာ `vpn-project-overview`)။ Code ကိုယ်တိုင်ကို public လုပ်စရာ မလိုဘူး — document ပဲ public လုပ်လို့ရတယ်။ Code မှာ secret ပါတတ်လို့ code repo ကို private ထားပြီး document repo ကို public လုပ်တာ လုံခြုံတယ်။"
-      ],
-      "realLife": "Real life case — Interviewer က CV နှစ်ခုကို ကြည့်တယ်။ ပထမတစ်ခုမှာ 'Linux, Docker, Kubernetes' လို့ skill စာရင်းပဲ ပါတယ်။ ဒုတိယတစ်ခုမှာ 'Production VPN service — user ၂၀၀ ကျော်၊ Singapore server၊ architecture diagram နဲ့ incident postmortem တွေ GitHub မှာ' လို့ ပါတယ်။ ဒုတိယလူကို interview ခေါ်တယ်။ Skill စာရင်းက claim ပဲ၊ project document က သက်သေပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: draft the project document outline",
-          "explain": "Task card — ကိုယ့် computer မှာ document အပိုင်းခေါင်းစဉ်တွေ (Problem, Architecture, Tech Stack, Challenges, Results, What I Learned) ကို အရင် ရေးပါ။ ပြီးမှ တစ်ပိုင်းချင်း ဖြည့်ပါ။ Expected result: အပိုင်းစုံတဲ့ outline။ Common failure: တစ်ခါတည်း အပြည့်ရေးဖို့ ကြိုးစားပြီး မပြီးတာ — outline အရင်၊ အသေးစိတ် နောက်။",
-          "parts": [
-            {
-              "text": "Task: draft the outline",
-              "label": "အကြမ်းပုံစံ အရင် ရေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "grep -rn \"203.0.113\" portfolio/",
-          "explain": "Document ထဲမှာ sanitized IP သုံးထားလား စစ်တယ် (ကိုယ့် computer မှာ)။ Expected output: 203.0.113.10 ပါတဲ့ စာကြောင်းတွေ။ Real IP ပါမပါကိုလည်း ကိုယ့် real IP စာလုံးနဲ့ ရှာပြီး စစ်ပါ — တွေ့ရင် ချက်ချင်း ဖျက်ပါ။ Common failure: publish လုပ်ပြီးမှ secret ပါတာ သိရတာ — publish မလုပ်ခင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "grep -rn",
-              "label": "folder တစ်ခုလုံး ရှာ"
-            },
-            {
-              "text": "\"203.0.113\"",
-              "label": "sanitized IP အစပိုင်း"
-            },
-            {
-              "text": "portfolio/",
-              "label": "portfolio folder"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: sanitize check before publishing",
-          "explain": "Task card — Publish မလုပ်ခင် document တစ်ခုလုံးကို ဖတ်ပြီး real IP/domain/secret/user data ပါမပါ စစ်ပါ။ သံသယရှိရင် ဖျက်ပါ ဒါမှမဟုတ် example နဲ့ အစားထိုးပါ။ Expected result: public လုပ်လို့ လုံခြုံတဲ့ document။ Common failure: diagram ထဲမှာ real domain ပါသွားတာ — ပုံတွေကိုပါ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: sanitize check",
-              "label": "လုံခြုံရေး စစ်ဆေးပါ"
-            },
-            {
-              "text": "before publishing",
-              "label": "publish မလုပ်ခင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Portfolio မှာ လုံးဝ မထည့်ရမှာက?",
-          "options": [
-            "Architecture diagram",
-            "Real server IP၊ domain၊ secret၊ user data",
-            "Tech stack",
-            "သင်ယူခဲ့တာတွေ"
-          ],
-          "answer": 1,
-          "explain": "Public document မှာ sanitized example ပဲ သုံးပါ — example.com၊ 203.0.113.10။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Project document မှာ အတန်ဖိုးအရှိဆုံး အပိုင်းက?",
-          "options": [
-            "Skill စာရင်း",
-            "Challenges — ပြဿနာနဲ့ ဖြေရှင်းခဲ့ပုံ",
-            "ကိုယ့်ဓာတ်ပုံ",
-            "သုံးတဲ့ font"
-          ],
-          "answer": 1,
-          "explain": "အလုပ်ရှင်က တကယ့် ပြဿနာဖြေရှင်းနိုင်တာကို ကြည့်တယ်။ Postmortem ပုံစံနဲ့ ရေးပါ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Code repo ကို ဘယ်လို ထားသင့်လဲ?",
-          "options": [
-            "Public လုပ်ပြီး secret ပါ တင်",
-            "Private ထားပြီး document repo ကိုပဲ public လုပ်",
-            "ဖျက်လိုက်",
-            "Email နဲ့ ပို့"
-          ],
-          "answer": 1,
-          "explain": "Code မှာ secret ပါတတ်တယ်။ Document ပဲ public လုပ်တာ လုံခြုံတယ်။"
-        }
-      ]
+     "cmd": "Task: draft the project document outline",
+     "explain": "Task card — ကိုယ့် computer မှာ document အပိုင်းခေါင်းစဉ်တွေ (Problem, Architecture, Tech Stack, Challenges, Results, What I Learned) ကို အရင် ရေးပါ။ ပြီးမှ တစ်ပိုင်းချင်း ဖြည့်ပါ။ Expected result: အပိုင်းစုံတဲ့ outline။ Common failure: တစ်ခါတည်း အပြည့်ရေးဖို့ ကြိုးစားပြီး မပြီးတာ — outline အရင်၊ အသေးစိတ် နောက်။",
+     "parts": [
+      {
+       "label": "အကြမ်းပုံစံ အရင် ရေးပါ",
+       "text": "Task: draft the outline"
+      }
+     ]
     },
     {
-      "id": "m2-architecture-diagram",
-      "title": "Module 2 — Drawing an Architecture Diagram",
-      "theory": [
-        "**Architecture diagram ဆိုတာ** စနစ်ရဲ့ အပိုင်းတွေနဲ့ ဆက်သွယ်ပုံကို ပုံအဖြစ် ပြတာပဲ။ စာနဲ့ တစ်မျက်နှာ ရှင်းရတာကို diagram က စက္ကန့်ပိုင်းနဲ့ ပြနိုင်တယ်။ Interview မှာ whiteboard ပေါ် diagram ဆွဲပြနိုင်တာက အမှတ်အများကြီး ရတယ်။ Diagram က လှဖို့ မလိုဘူး — ရှင်းဖို့ပဲ လိုတယ်။ Box တွေ၊ မြားတွေ၊ label တွေပဲ။",
-        "**ဆွဲနည်း အဆင့်ဆင့်** — (၁) အဓိက အပိုင်းတွေကို စာရင်းလုပ်ပါ (user/app၊ server၊ database၊ cache၊ CDN စသဖြင့် ကိုယ့်စနစ်မှာ ရှိတာတွေ)၊ (၂) User ကို ဘယ်ဘက်မှာ၊ backend ကို ညာဘက်မှာ ထားပါ (ဘယ်ကနေ ညာ ဖတ်ရအောင်)၊ (၃) Box တစ်ခုချင်းမှာ နာမည်နဲ့ tech ကို ရေးပါ (ဥပမာ 'Reverse Proxy — Nginx')၊ (၄) မြားတွေမှာ ဘာစီးဆင်းလဲ ရေးပါ (HTTPS request၊ subscription update စသဖြင့်)၊ (၅) Sanitized label ပဲ သုံးပါ (example.com)။",
-        "**Tool ရွေးချယ်မှု** — အလွယ်ဆုံးက စာသားနဲ့ ဆွဲတာ (ASCII diagram) ဒါမှမဟုတ် Mermaid (Markdown ထဲမှာ code နဲ့ diagram ဆွဲတဲ့နည်း၊ GitHub က render လုပ်ပေးတယ်)။ Mermaid ဥပမာ — `graph LR; User-->Proxy; Proxy-->Server` လို ရေးရင် GitHub README မှာ ပုံအဖြစ် ပေါ်တယ်။ တခြား free tool တွေ — draw.io (diagrams.net) က browser မှာ အခမဲ့ သုံးလို့ရတယ်။ ဘယ် tool ပဲသုံးသုံး ရှင်းလင်းမှုက အဓိကပဲ။ အသစ် tool သင်ဖို့ အချိန်အများကြီး မကုန်ပါနဲ့။",
-        "**Diagram မှာ ဘာတွေ ပြရမလဲ** — Request တစ်ခု ဘယ်လို စီးဆင်းလဲ (user ကနေ server အထိ လမ်းကြောင်း)၊ data ဘယ်မှာ သိမ်းလဲ၊ ဘယ်အပိုင်းက ဘာအလုပ် လုပ်လဲ။ အသေးစိတ် အကုန် ထည့်စရာ မလိုဘူး — အဓိက လမ်းကြောင်းကို ပြပါ။ Interviewer က အသေးစိတ် မေးရင် ပါးစပ်နဲ့ ရှင်းပြပါ။ Diagram က စကားပြောဖို့ အထောက်အကူပဲ၊ အကုန်လုံး မဟုတ်ဘူး။",
-        "**VPN project diagram ဥပမာ** — User App → (HTTPS) → Subscription Service → (config) → User App → (VPN tunnel) → VPN Server (Singapore region) → Internet။ ဒီလို လမ်းကြောင်းကို box နဲ့ မြားနဲ့ ပြပါ။ Real domain/IP မထည့်ဘဲ 'example.com'၊ '203.0.113.10' သုံးပါ။ ကိုယ့်စနစ်အမှန်နဲ့ ကိုက်အောင် ညှိပါ — မရှိတဲ့ အပိုင်းကို ရှိသလို မဆွဲပါနဲ့၊ interview မှာ မေးရင် ဖြေနိုင်ရမယ်။"
-      ],
-      "realLife": "Real life case — Interview မှာ 'မင်း project ကို ရှင်းပြပါ' လို့ မေးတယ်။ ကျောင်းသားတစ်ယောက်က စကားနဲ့ပဲ ပြောတော့ interviewer က လမ်းကြောင်း ပျောက်သွားတယ်။ နောက်တစ်ယောက်က 'diagram ဆွဲပြမယ်' ဆိုပြီး box တွေ ဆွဲပြတယ် — interviewer က ချက်ချင်း နားလည်ပြီး နက်နက်နဲနဲ မေးခွန်းတွေ မေးလာတယ်။ Diagram က စကားဝိုင်းကို ပြောင်းလဲပစ်တယ်။",
-      "commands": [
-        {
-          "cmd": "Task: list the components first",
-          "explain": "Task card — Diagram မဆွဲခင် စနစ်ရဲ့ အဓိက အပိုင်းတွေကို စာရင်းလုပ်ပါ (user app၊ proxy၊ server၊ database စသဖြင့် ကိုယ့်စနစ်မှာ တကယ်ရှိတာတွေ)။ Expected result: အပိုင်း ၄-၇ ခု စာရင်း။ Common failure: မရှိတဲ့ အပိုင်းကို ထည့်ဆွဲတာ — interview မှာ ဖြေမနိုင်ဖြစ်မယ်။",
-          "parts": [
-            {
-              "text": "Task: list the components",
-              "label": "အပိုင်းတွေ စာရင်းလုပ်ပါ"
-            },
-            {
-              "text": "first",
-              "label": "အရင်ဆုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: draw it with Mermaid in the README",
-          "explain": "Task card — README.md ထဲမှာ Mermaid code block ထည့်ပါ။ ဥပမာ: ```mermaid graph LR; User-->Proxy; Proxy-->Server ``` ပုံစံ။ GitHub မှာ push လုပ်ပြီး render ဖြစ်လား စစ်ပါ။ Expected result: README မှာ diagram ပုံ ပေါ်တယ်။ Common failure: Mermaid syntax မှားရင် code အတိုင်းပဲ ပေါ်နေမယ် — GitHub မှာ စစ်ပြီး ပြင်ပါ။",
-          "parts": [
-            {
-              "text": "Task: draw with Mermaid",
-              "label": "Mermaid နဲ့ diagram ဆွဲပါ"
-            },
-            {
-              "text": "in the README",
-              "label": "README ထဲမှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add README.md && git commit -m \"add architecture diagram\"",
-          "explain": "Diagram ပါတဲ့ README ကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ Push လုပ်ပြီး GitHub မှာ diagram ပေါ်မပေါ် စစ်ပါ။ Common failure: local မှာပဲ ကြည့်ပြီး GitHub render ကို မစစ်တာ။",
-          "parts": [
-            {
-              "text": "git add README.md",
-              "label": "README ကို stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "commit လုပ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Architecture diagram ရဲ့ အဓိက ရည်ရွယ်ချက်က?",
-          "options": [
-            "လှဖို့",
-            "စနစ်ရဲ့ အပိုင်းတွေနဲ့ request စီးဆင်းပုံကို ရှင်းရှင်း ပြဖို့",
-            "အသေးစိတ် အကုန် ပြဖို့",
-            "Real IP တွေ ပြဖို့"
-          ],
-          "answer": 1,
-          "explain": "ရှင်းလင်းမှုက အဓိက။ အသေးစိတ်ကို ပါးစပ်နဲ့ ရှင်းပြပါ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Mermaid diagram ကို ဘယ်မှာ ထားရင် GitHub က ပုံအဖြစ် ပြပေးလဲ?",
-          "options": [
-            "Email ထဲ",
-            "README.md ထဲက mermaid code block",
-            "File နာမည်ထဲ",
-            "Commit message ထဲ"
-          ],
-          "answer": 1,
-          "explain": "GitHub က Markdown ထဲက Mermaid code ကို diagram အဖြစ် render လုပ်ပေးတယ်။"
-        }
-      ]
+     "cmd": "grep -rn \"203.0.113\" portfolio/",
+     "explain": "Document ထဲမှာ sanitized IP သုံးထားလား စစ်တယ် (ကိုယ့် computer မှာ)။ Expected output: 203.0.113.10 ပါတဲ့ စာကြောင်းတွေ။ Real IP ပါမပါကိုလည်း ကိုယ့် real IP စာလုံးနဲ့ ရှာပြီး စစ်ပါ — တွေ့ရင် ချက်ချင်း ဖျက်ပါ။ Common failure: publish လုပ်ပြီးမှ secret ပါတာ သိရတာ — publish မလုပ်ခင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "folder တစ်ခုလုံး ရှာ",
+       "text": "grep -rn"
+      },
+      {
+       "label": "sanitized IP အစပိုင်း",
+       "text": "\"203.0.113\""
+      },
+      {
+       "label": "portfolio folder",
+       "text": "portfolio/"
+      }
+     ]
     },
     {
-      "id": "m3-github-profile",
-      "title": "Module 3 — GitHub Profile and README Cleanup",
-      "theory": [
-        "**GitHub profile က ကိုယ့် CV ရဲ့ တစ်စိတ်တစ်ပိုင်း** ပဲ။ အလုပ်ရှင်က profile ကို ဖွင့်ကြည့်တဲ့အခါ ပထမမြင်ရတာက — profile README (ရှိရင်)၊ pinned repo တွေ၊ contribution graph (commit မှတ်တမ်း)။ William ရဲ့ linux-notes repo က အပတ်တိုင်း commit လုပ်ထားတာမို့ contribution graph က သင်ယူမှု သက်သေပဲ။ ဒီအပတ်မှာ profile ကို သပ်ရပ်အောင် လုပ်မယ်။",
-        "**Profile README ဆောက်နည်း** — GitHub မှာ ကိုယ့် username နဲ့ အတိအကျတူတဲ့ repo ဆောက်ပါ (ဥပမာ username က `exampleuser` ဆိုရင် repo နာမည်လည်း `exampleuser`)။ အဲဒီ repo ရဲ့ README.md က profile စာမျက်နှာမှာ ပေါ်တယ်။ ပါရမှာတွေ — ကိုယ်ဘယ်သူလဲ တစ်ကြောင်း၊ skill တွေ၊ အဓိက project link တွေ၊ ဆက်သွယ်ရန် (email/LinkedIn ရှိရင်)။ ရှည်စရာ မလိုဘူး — ရှင်းရှင်းနဲ့ link တွေ မှန်ဖို့ပဲ လိုတယ်။ Prerequisite — GitHub account ရှိပြီးသား ဖြစ်ရမယ် (Week 1 မှာ ဆောက်ထားတယ်)၊ ကိုယ့် computer ကနေ git push လုပ်လို့ရရမယ်။",
-        "**Repo တွေ သပ်ရပ်အောင် လုပ်ပါ** — Repo တိုင်းမှာ README ရှိရမယ် (ဘာလုပ်တဲ့ repo လဲ တစ်ပိုဒ်)။ မလိုတော့တဲ့ စမ်းသပ်� repo တွေကို private လုပ်ပါ ဒါမှမဟုတ် archive လုပ်ပါ။ အကောင်းဆုံး repo ၃-၆ ခုကို pin လုပ်ပါ (profile မှာ အရင်ပေါ်အောင်) — VPN project document၊ linux-notes၊ runbook တွေ။ Repo နာမည်တွေက ရှင်းရှင်းဖြစ်ရမယ် — `test123` လို နာမည်က မကောင်းဘူး။",
-        "**Secret စစ်ဆေးချက် — publish မလုပ်ခင်** — Repo တစ်ခုကို public မလုပ်ခင် history တစ်ခုလုံးမှာ secret ပါမပါ စစ်ပါ။ Secret က နောက်ဆုံး commit မှာ မပါပေမယ့် အရင် commit မှာ ပါနေနိုင်တယ်။ သံသယရှိရင် အဲဒီ repo ကို public မလုပ်ပါနဲ့ — document အသစ်ကို repo အသစ်မှာ သန့်သန့်ရှင်းရှင်း ဆောက်ပါ။ Secret ပေါက်သွားရင် အဲဒီ secret ကို ချက်ချင်း ပြောင်းပါ (rotate) — ဖျက်ရုံနဲ့ မလုံလောက်ဘူး၊ တစ်ယောက်ယောက် ကူးထားနိုင်တယ်။",
-        "**linux-notes repo က သက်သေပဲ** — အပတ်တိုင်း commit လုပ်ထားတဲ့ notes repo က 'ဒီလူက ပုံမှန် သင်ယူနေတယ်၊ document လုပ်တတ်တယ်' ဆိုတာကို ပြတယ်။ README မှာ 'Linux/Cloud/DevOps သင်ယူမှု မှတ်တမ်း — အပတ်စဉ် notes နဲ့ lab တွေ' လို့ ရှင်းပြထားပါ။ ဒါက certificate ထက်တောင် တချို့ အလုပ်ရှင်အတွက် ပိုယုံကြည်ရတယ် — လုပ်ထားတာကို မြင်ရလို့ပဲ။"
-      ],
-      "realLife": "Real life case — Hiring manager တစ်ယောက်က candidate ရဲ့ GitHub ကို ဖွင့်ကြည့်တယ်။ Repo တွေမှာ README မရှိ၊ နာမည်တွေက test1, test2၊ နောက်ဆုံး commit က လွန်ခဲ့တဲ့ တစ်နှစ်။ နောက် candidate ရဲ့ profile မှာ ရှင်းတဲ့ README၊ pinned project တွေ၊ အပတ်တိုင်း commit တွေ ရှိတယ်။ ဒုတိယလူကို interview ခေါ်တယ်။ GitHub profile က အလုပ်ရဖို့ အခွင့်အရေးကို တိုက်ရိုက် ထိခိုက်တယ်။",
-      "commands": [
-        {
-          "cmd": "Task: create the profile README repo",
-          "explain": "Task card — GitHub website မှာ ကိုယ့် username နဲ့ အတိအကျတူတဲ့ repo အသစ် ဆောက်ပါ (public)။ README.md မှာ ကိုယ်ဘယ်သူလဲ၊ skill၊ project link တွေ ရေးပါ။ Expected result: profile စာမျက်နှာမှာ README ပေါ်တယ်။ Common failure: repo နာမည် username နဲ့ မတူတာ — အတိအကျ တူရမယ်။",
-          "parts": [
-            {
-              "text": "Task: create the profile README repo",
-              "label": "profile README repo ဆောက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git clone git@github.com:exampleuser/exampleuser.git",
-          "explain": "Profile repo ကို ကိုယ့် computer ကို clone လုပ်တယ် (exampleuser က ဥပမာ — ကိုယ့် username နဲ့ အစားထိုးပါ)။ Expected output: folder အသစ် ဖြစ်လာတယ်။ Common failure: SSH key မချိတ်ထားရင် permission denied ပြမယ် — Week 1 က SSH setup ကို ပြန်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "git clone",
-              "label": "repo ကို local ကို ချပါ"
-            },
-            {
-              "text": "git@github.com:exampleuser/exampleuser.git",
-              "label": "repo လိပ်စာ (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: pin your best repositories",
-          "explain": "Task card — GitHub profile မှာ 'Customize your pins' ကနေ အကောင်းဆုံး repo ၃-၆ ခုကို pin လုပ်ပါ (VPN project document၊ linux-notes စသဖြင့်)။ Expected result: profile မှာ အဲဒီ repo တွေ အရင်ပေါ်တယ်။ Common failure: စမ်းသပ် repo တွေကို pin လုပ်မိတာ — အကောင်းဆုံးတွေကိုပဲ ရွေးပါ။",
-          "parts": [
-            {
-              "text": "Task: pin your best repositories",
-              "label": "အကောင်းဆုံး repo တွေ pin လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: check for secrets before going public",
-          "explain": "Task card — Repo ကို public မလုပ်ခင် secret ပါမပါ စစ်ပါ။ သံသယရှိရင် public မလုပ်ဘဲ document အသစ်ကို repo အသစ်မှာ ဆောက်ပါ။ Expected result: လုံခြုံတဲ့ public repo တွေ။ Common failure: နောက်ဆုံး commit ကိုပဲ စစ်ပြီး history ကို မစစ်တာ။",
-          "parts": [
-            {
-              "text": "Task: check for secrets",
-              "label": "secret ပါမပါ စစ်ပါ"
-            },
-            {
-              "text": "before going public",
-              "label": "public မလုပ်ခင်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Profile README repo ရဲ့ နာမည်က ဘာဖြစ်ရမလဲ?",
-          "options": [
-            "readme",
-            "ကိုယ့် username နဲ့ အတိအကျတူရမယ်",
-            "portfolio",
-            "profile"
-          ],
-          "answer": 1,
-          "explain": "Username နဲ့ တူတဲ့ repo ရဲ့ README က profile မှာ ပေါ်တယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Repo တစ်ခုမှာ secret ပါနေတာ တွေ့တယ်။ ဘာလုပ်မလဲ?",
-          "options": [
-            "Public လုပ်လိုက်၊ ဘယ်သူမှ မကြည့်ဘူး",
-            "Public မလုပ်ဘဲ secret ကို rotate လုပ်၊ document အသစ်ကို repo အသစ်မှာ ဆောက်",
-            "Secret ကို ဖျက်ပြီး public လုပ်",
-            "Repo ကို rename လုပ်"
-          ],
-          "answer": 1,
-          "explain": "History မှာ secret ကျန်နိုင်တယ်။ Rotate လုပ်ပြီး သန့်တဲ့ repo အသစ် ဆောက်ပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m4-capstone-demo",
-      "title": "Module 4 — Capstone Demo: Show, Do Not Just Tell",
-      "theory": [
-        "**Capstone demo ဆိုတာ** ကိုယ်လုပ်ထားတာကို လက်တွေ့ ပြတာပဲ။ Document က ဖတ်ရတာ၊ demo က မြင်ရတာ။ Interview မှာ 'demo ပြနိုင်လား' လို့ မေးတတ်တယ်။ Demo ပုံစံ သုံးမျိုး — (၁) **Live demo**: တကယ် run ပြတာ (အန္တရာယ်ရှိတယ် — internet/server ပြဿနာ ဖြစ်နိုင်တယ်)၊ (၂) **Recorded video**: ကြိုရိုက်ထားတဲ့ video အတို (လုံခြုံတယ်၊ ပြန်ကြည့်လို့ရတယ်)၊ (၃) **Screenshot/doc walkthrough**: ပုံတွေနဲ့ ရှင်းပြတာ (အလုံခြုံဆုံး)။ အကောင်းဆုံးက video + doc နှစ်ခုလုံး ရှိတာ။",
-        "**Demo video အတို လုပ်နည်း** — ၃-၅ မိနစ်ထက် မရှည်ပါနဲ့။ ပုံစံ — (၁) ပြဿနာက ဘာလဲ (၃၀ စက္ကန့်)၊ (၂) Architecture diagram ပြပြီး ရှင်းပြ (၁ မိနစ်)၊ (၃) တကယ် အလုပ်လုပ်တာ ပြပါ (၂ မိနစ် — ဥပမာ app ကနေ ချိတ်ပြတာ၊ dashboard ပြတာ)၊ (၄) သင်ယူခဲ့တာ တစ်ကြောင်း။ Screen recording tool က ကိုယ့် computer/phone မှာ ရှိပြီးသား ဖြစ်တတ်တယ်။ **သတိ — video မှာ real IP/domain/secret/user data မပေါ်အောင် စစ်ပါ။** Lab/demo environment ကို သုံးပါ၊ production ကို မပြပါနဲ့။",
-        "**Demo script ရေးပါ** — မရိုက်ခင် ဘာပြောမလဲ အကြမ်းရေးပါ။ အလွတ်ကျက်စရာ မလိုဘူး — အချက်တွေ စီထားရုံပဲ။ ပထမအကြိမ် ရိုက်တာ မကောင်းရင် ပြန်ရိုက်ပါ — ဒါက video ရဲ့ အားသာချက်ပဲ။ အသံက ရှင်းဖို့ လိုတယ်၊ တိတ်ဆိတ်တဲ့နေရာမှာ ရိုက်ပါ။ English လို ပြောနိုင်ရင် ပိုကောင်းတယ် (အလုပ်ရှင် ပိုများများ ကြည့်နိုင်တယ်) ဒါပေမယ့် မဖြစ်မနေ မဟုတ်ဘူး — ရှင်းလင်းမှုက အဓိက။",
-        "**Portfolio page ဆောက်ပါ** — Roadmap lab အတိုင်း portfolio page တစ်ခု ဆောက်ရမယ်။ အလွယ်ဆုံးက GitHub Pages (အခမဲ့) — repo ထဲက HTML/Markdown ကို website အဖြစ် ပြပေးတယ်။ Page မှာ ပါရမှာတွေ — ကိုယ်ဘယ်သူလဲ၊ project တွေ (diagram + link)၊ skill တွေ၊ certificate (ရှိရင်)၊ ဆက်သွယ်ရန်။ အလှအပထက် ရှင်းလင်းမှုနဲ့ link မှန်မှုက အရေးကြီးတယ်။ Custom domain ဝယ်စရာ မလိုဘူး — GitHub Pages ရဲ့ အခမဲ့ လိပ်စာနဲ့ လုံလောက်တယ်။ ပိုက်ဆံကုန်မယ့် service ကို မဝယ်ခင် အခမဲ့နဲ့ လုံလောက်လား အရင် စဉ်းစားပါ။",
-        "**Demo ကို စမ်းပါ** — Portfolio page link ကို ဖွင့်ကြည့်ပါ၊ video ကို ကြည့်ပါ၊ link တွေ အကုန် အလုပ်လုပ်လား စစ်ပါ။ သူငယ်ချင်းတစ်ယောက်ကို ပြပြီး '၅ မိနစ်အတွင်း ငါ ဘာလုပ်ထားလဲ နားလည်လား' မေးပါ။ နားမလည်ရင် ရှင်းလင်းမှု လိုနေသေးတယ်။ Portfolio က ကိုယ့်အတွက် မဟုတ်ဘူး — ဖတ်တဲ့လူအတွက် ဖြစ်တယ်။"
-      ],
-      "realLife": "Real life case — Candidate တစ်ယောက်က interview မှာ live demo ပြဖို့ ကြိုးစားတယ်၊ internet ပြတ်သွားလို့ demo ပျက်သွားတယ်။ နောက် candidate က ကြိုရိုက်ထားတဲ့ ၄ မိနစ် video ကို ပြတယ် — ချောချောမွေ့မွေ့ ပြီးသွားတယ်။ သင်ခန်းစာ — live demo က အန္တရာယ်ရှိတယ်၊ recorded demo က လုံခြုံတယ်။ နှစ်ခုလုံး ပြင်ထားရင် အကောင်းဆုံးပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: write the demo script outline",
-          "explain": "Task card — Demo video အတွက် အချက်တွေ ရေးပါ — ပြဿနာ၊ architecture၊ လက်တွေ့ပြ၊ သင်ယူခဲ့တာ။ ၃-၅ မိနစ် စာလောက်။ Expected result: ရိုက်ဖို့ အသင့် outline။ Common failure: script မရှိဘဲ ရိုက်ပြီး လမ်းကြောင်း ပျောက်တာ။",
-          "parts": [
-            {
-              "text": "Task: write the demo script",
-              "label": "demo script ရေးပါ"
-            },
-            {
-              "text": "outline",
-              "label": "အကြမ်းပုံစံ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: record a short demo video",
-          "explain": "Task card — Screen recording နဲ့ ၃-၅ မိနစ် demo video ရိုက်ပါ။ Lab/demo environment သုံးပါ၊ real IP/secret မပေါ်အောင် စစ်ပါ။ Expected result: ရှင်းလင်းတဲ့ video file။ Common failure: production ကို ပြမိပြီး user data ပေါ်သွားတာ — မရိုက်ခင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: record a demo video",
-              "label": "demo video ရိုက်ပါ"
-            },
-            {
-              "text": "short",
-              "label": "အတို (၃-၅ မိနစ်)"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: build the portfolio page",
-          "explain": "Task card — GitHub Pages နဲ့ portfolio page ဆောက်ပါ (အခမဲ့)။ Project၊ skill၊ certificate၊ ဆက်သွယ်ရန် ထည့်ပါ။ Expected result: ဖွင့်လို့ရတဲ့ portfolio link။ Common failure: link တွေ မစစ်ဘဲ publish လုပ်တာ — တစ်ခုချင်း ဖွင့်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: build the portfolio page",
-              "label": "portfolio page ဆောက်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -I https://example.com",
-          "explain": "Portfolio page တုံ့ပြန်လား စစ်တဲ့နည်း (example.com က ဥပမာ — ကိုယ့် portfolio link နဲ့ အစားထိုးပါ)။ Expected output: `HTTP/2 200`။ Common failure: 404 ဆိုရင် page မတက်သေးတာ ဒါမှမဟုတ် link မှားတာ။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header ပဲ ယူပါ"
-            },
-            {
-              "text": "https://example.com",
-              "label": "portfolio link (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Demo video က live demo ထက် ဘာကြောင့် လုံခြုံလဲ?",
-          "options": [
-            "ပိုရှည်လို့",
-            "Internet/server ပြဿနာကြောင့် ပျက်စရာ မရှိဘူး၊ ပြန်ရိုက်လို့ရတယ်",
-            "အသံ ပိုကောင်းလို့",
-            "အခမဲ့ ဖြစ်လို့"
-          ],
-          "answer": 1,
-          "explain": "Live demo က ပတ်ဝန်းကျင်အပေါ် မူတည်တယ်။ Recorded က ထိန်းချုပ်လို့ရတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Portfolio page အတွက် အကောင်းဆုံး စတင်နည်းက?",
-          "options": [
-            "Custom domain နဲ့ paid hosting ဝယ်",
-            "GitHub Pages အခမဲ့နဲ့ စပြီး ရှင်းလင်းမှုကို အာရုံစိုက်",
-            "Website မဆောက်ဘူး",
-            "Social media ပဲ သုံး"
-          ],
-          "answer": 1,
-          "explain": "အခမဲ့နဲ့ လုံလောက်တယ်။ ပိုက်ဆံကုန်မယ့်ဟာကို မဝယ်ခင် စဉ်းစားပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Build the Portfolio Page",
-      "theory": [
-        "ဒီ lab မှာ **portfolio page တစ်ခု အပြည့်အစုံ** ဆောက်ရမယ် — roadmap lab အတိုင်းပဲ။ အဆင့်တွေက Module 1-4 ကို စုထားတာ — project document ရေး၊ diagram ဆွဲ၊ GitHub profile သပ်ရပ်အောင်လုပ်၊ demo ပြင်၊ portfolio page publish လုပ်။ တစ်ရက်တည်းနဲ့ အကုန်ပြီးဖို့ မလိုဘူး — အပတ်အတွင်း တစ်ဆင့်ချင်း လုပ်ပါ။",
-        "**Prerequisite တွေ** — ကိုယ့် computer၊ GitHub account (Week 1 က)၊ git push လုပ်လို့ရတဲ့ အခြေအနေ၊ linux-notes repo၊ VPN project အချက်အလက်တွေ (sanitized လုပ်ဖို့)။ အကုန်လုံး အခမဲ့ tool တွေပဲ သုံးမယ် — GitHub၊ GitHub Pages၊ Mermaid။ ပိုက်ဆံကုန်စရာ မရှိဘူး။",
-        "**အဆင့်ဆင့်** — (၁) VPN project document ကို repo အသစ်မှာ ရေးပါ (sanitize စစ်ပြီး)။ (၂) Mermaid diagram ထည့်ပြီး GitHub မှာ render စစ်ပါ။ (၃) Profile README ဆောက်ပြီး repo တွေ pin လုပ်ပါ။ (၄) Demo video အတို ရိုက်ပါ ဒါမှမဟုတ် screenshot walkthrough လုပ်ပါ။ (၅) Portfolio page ကို GitHub Pages နဲ့ publish လုပ်ပြီး link တွေ စစ်ပါ။",
-        "**နောက်ဆုံး စစ်ဆေးချက်** — Portfolio link ကို incognito/private window မှာ ဖွင့်ကြည့်ပါ (login မလုပ်ထားတဲ့ အမြင်နဲ့)။ Link တိုင်း အလုပ်လုပ်လား၊ diagram ပေါ်လား၊ secret ပါနေလား စစ်ပါ။ သူငယ်ချင်းတစ်ယောက်ကို ပြပြီး feedback ယူပါ။ ပြီးရင် မှတ်တမ်းကို commit လုပ်ပါ။",
-        "**Portfolio က အသက်ရှင်နေတဲ့ အရာ** — Project အသစ် လုပ်တိုင်း၊ certificate ရတိုင်း update လုပ်ပါ။ တစ်ခါဆောက်ပြီး ပစ်ထားရင် တန်ဖိုး ကျသွားတယ်။ လစဉ် တစ်ခါ ပြန်ကြည့်ပြီး update လုပ်တဲ့ အလေ့အကျင့် လုပ်ပါ။"
-      ],
-      "realLife": "Real life case — Portfolio ဆောက်ပြီးတဲ့ ကျောင်းသားက အလုပ်လျှောက်တဲ့အခါ CV နဲ့အတူ portfolio link ကို ထည့်ပို့တယ်။ Interviewer က link ကို ဖွင့်ကြည့်ပြီး project document နဲ့ diagram ကို မြင်တော့ interview မှာ နက်နက်နဲနဲ မေးခွန်းတွေ မေးလာတယ် — အဲဒါက ကောင်းတဲ့လက္ခဏာပဲ၊ စိတ်ဝင်စားလို့ မေးတာ။ Portfolio မရှိတဲ့လူက အဲဒီအခွင့်အရေး မရဘူး။",
-      "commands": [
-        {
-          "cmd": "mkdir -p portfolio && cd portfolio",
-          "explain": "ကိုယ့် computer မှာ portfolio folder ဆောက်ပြီး ဝင်တယ်။ Expected output: ဘာမှ မပြဘူး၊ prompt မှာ folder နာမည် ပြောင်းသွားမယ်။ Common failure: မှားတဲ့နေရာမှာ ဆောက်မိတာ — `pwd` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "mkdir -p portfolio",
-              "label": "portfolio folder ဆောက်"
-            },
-            {
-              "text": "&& cd portfolio",
-              "label": "ပြီးရင် အထဲ ဝင်"
-            }
-          ]
-        },
-        {
-          "cmd": "git init",
-          "explain": "Folder ကို git repo အဖြစ် စတယ်။ Expected output: `Initialized empty Git repository...`။ Common failure: repo ရှိပြီးသား folder မှာ ထပ် init လုပ်တာ — အန္တရာယ်မရှိပေမယ့် မလိုဘူး။",
-          "parts": [
-            {
-              "text": "git init",
-              "label": "git repo စပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: write README with diagram and links",
-          "explain": "Task card — README.md မှာ project document၊ Mermaid diagram၊ link တွေ ရေးပါ။ Sanitize စစ်ပြီးမှ ဆက်လုပ်ပါ။ Expected result: အပိုင်းစုံတဲ့ README။ Common failure: real IP/domain ပါသွားတာ — publish မလုပ်ခင် တစ်ကြောင်းချင်း စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: write README",
-              "label": "README ရေးပါ"
-            },
-            {
-              "text": "with diagram and links",
-              "label": "diagram နဲ့ link ပါပြီး"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"portfolio v1\"",
-          "explain": "Portfolio ကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ Common failure: commit message မပါရင် editor ပွင့်လာမယ်။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "commit လုပ်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: publish and test every link",
-          "explain": "Task card — GitHub ကို push လုပ်ပြီး portfolio page ကို publish လုပ်ပါ။ Link တိုင်းကို incognito window မှာ ဖွင့်စစ်ပါ။ Expected result: အကုန် အလုပ်လုပ်တယ်။ Common failure: ကိုယ့် browser မှာ login ဝင်ထားလို့ ပေါ်နေပေမယ့် သူများမှာ မပေါ်တာ — incognito နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: publish",
-              "label": "publish လုပ်ပါ"
-            },
-            {
-              "text": "test every link",
-              "label": "link တိုင်း စစ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Portfolio publish လုပ်ပြီးရင် နောက်ဆုံး စစ်ဆေးချက်က?",
-          "options": [
-            "ကိုယ့် browser မှာ ဖွင့်ကြည့်",
-            "Incognito window မှာ link တိုင်း ဖွင့်စစ်၊ secret ပါမပါ ကြည့်",
-            "ဘာမှ မစစ်ရ",
-            "သူငယ်ချင်းကို မပြရ"
-          ],
-          "answer": 1,
-          "explain": "Login မလုပ်ထားတဲ့ အမြင်နဲ့ စစ်မှ တကယ့်အခြေအနေ သိရမယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Portfolio ကို ဘယ်လို ထိန်းသိမ်းရမလဲ?",
-          "options": [
-            "တစ်ခါဆောက်ပြီး ပစ်ထား",
-            "Project/certificate အသစ်ရတိုင်း update လုပ်",
-            "နေ့တိုင်း ပြန်ဆောက်",
-            "ဖျက်လိုက်"
-          ],
-          "answer": 1,
-          "explain": "အသက်ရှင်နေတဲ့ document ပဲ။ ပုံမှန် update လုပ်ပါ။"
-        },
-        {
-          "id": "m5q3",
-          "question": "Portfolio page အတွက် custom domain ဝယ်ဖို့ လိုလား?",
-          "options": [
-            "လိုတယ်",
-            "မလိုဘူး — GitHub Pages အခမဲ့ လိပ်စာနဲ့ လုံလောက်တယ်၊ ရှင်းလင်းမှုက အဓိက",
-            "ဝယ်မှ အလုပ်ရမယ်",
-            "Domain မရှိရင် page မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "ပိုက်ဆံကုန်မယ့်ဟာကို မဝယ်ခင် အခမဲ့နဲ့ လုံလောက်လား အရင် စဉ်းစားပါ။"
-        }
-      ]
+     "cmd": "Task: sanitize check before publishing",
+     "explain": "Task card — Publish မလုပ်ခင် document တစ်ခုလုံးကို ဖတ်ပြီး real IP/domain/secret/user data ပါမပါ စစ်ပါ။ သံသယရှိရင် ဖျက်ပါ ဒါမှမဟုတ် example နဲ့ အစားထိုးပါ။ Expected result: public လုပ်လို့ လုံခြုံတဲ့ document။ Common failure: diagram ထဲမှာ real domain ပါသွားတာ — ပုံတွေကိုပါ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "လုံခြုံရေး စစ်ဆေးပါ",
+       "text": "Task: sanitize check"
+      },
+      {
+       "label": "publish မလုပ်ခင်",
+       "text": "before publishing"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-document-vpn-project",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Folder တစ်ခုလုံးမှာ စာသား ရှာတဲ့ command (စာကြောင်းနံပါတ်ပါ)",
-      "expected": "grep -rn",
-      "hint": "grep -r -n"
+     "answer": 1,
+     "explain": "Sanitize က အရေးအကြီးဆုံး အဆင့် — real IP/secret/user data လုံးဝ မထည့်ရဘူး။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Real IP တင်ရင် တိုက်ခိုက်မှု ပစ်မှတ် ဖြစ်သွားမယ်။ Public demo server case မှာ IP တင်တာ ရတယ်။",
+      "အန္တရာယ်ရှိတာ ဖယ်ပြီးမှ တင်တာက လုံခြုံပြီး document လည်း ပြည့်စုံတယ်။",
+      "Screenshot ဖြုတ်တာက လုံခြုံပေမယ့် သက်သေ အားနည်းသွားတယ်။ Sanitize မရတဲ့ case မှာ ပုံဖြုတ်တာ မှန်တယ်။",
+      "User email က ကိုယ်ရေးအချက်အလက်မို့ ထားလို့ မရဘူး။ ကိုယ့် email ကိုယ် တင်တဲ့ case မှာ ထားလို့ရတယ်။"
+     ],
+     "options": [
+      "တကယ့်အချက်အလက် ဖြစ်လို့ ပိုယုံကြည်ရအောင် ဒီအတိုင်း တင်မယ်",
+      "IP နဲ့ user data ကို ဖျက်/blur လုပ်ပြီး sanitize လုပ်ပြီးမှ publish လုပ်မယ်",
+      "Screenshot ကို ဖြုတ်ပြီး စာသားချည်းပဲ ရေးကာ ပုံ မထည့်တော့ဘူး",
+      "IP ကို တခြား IP အတုနဲ့ လဲပြီး user email ကို ဒီအတိုင်း ထားမယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်မယ်"
+     ],
+     "question": "VPN project document ရေးနေတယ်။ Screenshot ထဲမှာ server IP အစစ်နဲ့ user email တချို့ ပေါ်နေတယ်။ Publish မလုပ်ခင် ဘာလုပ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Git repo အသစ် စတဲ့ command",
-      "expected": "git init",
-      "hint": "git init"
+     "answer": 3,
+     "explain": "Challenges အပိုင်းက အတန်ဖိုးအရှိဆုံး — ပြဿနာဖြေရှင်းပုံနဲ့ နံပါတ်တွေက သက်သေပဲ။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Logo တွေက ကိုယ် ဘာလုပ်ခဲ့လဲ မပြဘူး။ Tech stack အပိုင်း case မှာ tool စာရင်း အသုံးဝင်တယ်။",
+      "Code အပြည့် ကူးထည့်ရင် ဖတ်ရခက်ပြီး repo link က ပိုကောင်းတယ်။ Code review case မှာ code တိုက်ရိုက် ကြည့်တာ သင့်တယ်။",
+      "အမည်တပ်ကြွားတာ သက်သေ မဟုတ်ဘူး။ Title အမှန်ရှိတဲ့ case မှာ title ရေးတာ ရတယ်။",
+      "Challenge + ဖြေရှင်းပုံ + နံပါတ်က interviewer မေးစရာ ဇာတ်လမ်း ဖြစ်တယ်။"
+     ],
+     "options": [
+      "သုံးခဲ့တဲ့ tool အားလုံးရဲ့ logo တွေကို စာမျက်နှာ အပြည့် ထည့်မယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်မယ်",
+      "Code အားလုံးကို document ထဲ copy ကူးထည့်ပြီး ရှည်အောင် လုပ်မယ်",
+      "ကိုယ့်ကိုယ်ကို 'expert' လို့ ခေါ်ပြီး အရည်အချင်း ကြွားရေးမယ်",
+      "ကြုံခဲ့တဲ့ challenge တွေ၊ ဘယ်လို ဖြေရှင်းခဲ့လဲနဲ့ user အရေအတွက် လို နံပါတ်တွေ ထည့်မယ်"
+     ],
+     "question": "Project document မှာ 'ကျွန်တော် VPN ဆောက်ခဲ့တယ်၊ အလုပ်လုပ်တယ်' လို့ပဲ ရေးထားတယ်။ Interviewer ကို အထင်ကြီးစေဖို့ ဘာထည့်မလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Repo ကို local ကို clone လုပ်တဲ့ command ပုံစံ",
-      "expected": "git clone",
-      "hint": "git clone + လိပ်စာ"
-    },
-    {
-      "id": "tp4",
-      "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command",
-      "expected": "git add .",
-      "hint": "git add + dot"
-    },
-    {
-      "id": "tp5",
-      "prompt": "GitHub ကို push လုပ်တဲ့ command",
-      "expected": "git push",
-      "hint": "git push"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Website header စစ်တဲ့ command (site: example.com)",
-      "expected": "curl -I https://example.com",
-      "hint": "curl -I + URL"
-    },
-    {
-      "id": "tp7",
-      "prompt": "လက်ရှိ folder ကြည့်တဲ့ command",
-      "expected": "pwd",
-      "hint": "pwd"
+     "answer": 0,
+     "explain": "Publish မလုပ်ခင် secret စစ်ဆေးချက် မဖြစ်မနေ လုပ်ရတယ် — history ထဲမှာပါ ရှိနိုင်တယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "စစ်ပြီး rotate လုပ်မှ secret ပေါက်ကြားမှု အန္တရာယ် ကုန်တယ်။",
+      "Public လုပ်ပြီးမှ ဖယ်ရင် bot တွေက စက္ကန့်ပိုင်းအတွင်း တွေ့သွားမယ်။ Secret မပါတာ သေချာတဲ့ case မှာ တန်း public ရတယ်။",
+      "Private repo link က interviewer ဝင်ကြည့်လို့ မရဘူး။ NDA အောက် code case မှာ private ထားပြီး ရှင်းပြတာ မှန်တယ်။",
+      "File ဖျက်ရုံနဲ့ history ထဲက secret က ကျန်နေတယ်။ Secret တစ်ခါမှ commit မလုပ်ဖူးတဲ့ case မှာ file ဖျက်ရုံ ရတယ်။"
+     ],
+     "options": [
+      "Secret တွေ စစ်ပြီး ဖယ်ရှား/rotate လုပ်ကာ သန့်ရှင်းမှ public လုပ်မယ်",
+      "Repo ကို ဒီအတိုင်း public လုပ်ပြီး secret ကို နောက်မှ ဖယ်မယ်",
+      "Repo ကို private ထားပြီး portfolio မှာ link ပဲ တင်မယ်",
+      "Secret ပါတဲ့ file ကို ဖျက်ပြီး commit history ကို ဒီအတိုင်း ထားမယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားမယ်"
+     ],
+     "question": "VPN code repo ကို portfolio မှာ ပြချင်တယ်။ Repo ထဲမှာ config file ထဲ secret တချို့ ပါနေနိုင်တယ်။ ဘာလုပ်မလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — Interviewer က CV နှစ်ခုကို ကြည့်တယ်။ ပထမတစ်ခုမှာ 'Linux, Docker, Kubernetes' လို့ skill စာရင်းပဲ ပါတယ်။ ဒုတိယတစ်ခုမှာ 'Production VPN service — user ၂၀၀ ကျော်၊ Singapore server၊ architecture diagram နဲ့ incident postmortem တွေ GitHub မှာ' လို့ ပါတယ်။ ဒုတိယလူကို interview ခေါ်တယ်။ Skill စာရင်းက claim ပဲ၊ project document က သက်သေပဲ။",
+   "theory": [
+    "**Project document ရဲ့ ရည်ရွယ်ချက်**က ဖတ်တဲ့လူ (အလုပ်ရှင်/interviewer) က ၅ မိနစ်အတွင်း 'ဒီလူ ဘာဆောက်ထားလဲ၊ ဘာတွေ သိလဲ' နားလည်သွားဖို့ပဲ။ ပုံစံက — (၁) **Problem**: ဘာပြဿနာကို ဖြေရှင်းတာလဲ၊ (၂) **Solution/Architecture**: ဘယ်လို ဆောက်ထားလဲ (diagram နဲ့)၊ (၃) **Tech stack**: ဘာတွေ သုံးထားလဲ၊ (၄) **Challenges**: ဘာပြဿနာတွေ ကြုံပြီး ဘယ်လို ဖြေရှင်းခဲ့လဲ၊ (၅) **Results**: နံပါတ်နဲ့ ရလဒ် (user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်)၊ (၆) **What I learned**: ဘာသင်ယူခဲ့လဲ။ ဒီပုံစံက interview မှာလည်း အတူတူ သုံးလို့ရတယ် (Week 46)။",
+    "**Sanitize လုပ်ပါ — အရေးကြီးဆုံး အဆင့်** — Portfolio က public ဖြစ်မယ်။ ဒါတွေ လုံးဝ မထည့်ရ — real server IP၊ real domain (production domain)၊ API key/secret/password၊ user တွေရဲ့ အချက်အလက်၊ subscription link ပုံစံအတိအကျ။ အစားထိုးသုံးပါ — example.com၊ 203.0.113.10၊ 'Singapore region server' လို ယေဘုယျ ဖော်ပြချက်။ Diagram မှာလည်း အတူတူပဲ။ Publish မလုပ်ခင် တစ်ကြောင်းချင်း ပြန်စစ်ပါ — တစ်ခါ public ဖြစ်သွားရင် ပြန်ဖျက်လည်း cache မှာ ကျန်နိုင်တယ်။",
+    "**Challenges အပိုင်းက အတန်ဖိုးအရှိဆုံး** — အလုပ်ရှင်က 'အကုန်ချောချောမွေ့မွေ့ ဖြစ်ခဲ့တယ်' ဆိုတာကို မယုံဘူး။ တကယ့် ပြဿနာနဲ့ ဖြေရှင်းခဲ့တာကို ရေးပါ — ဥပမာ server ပြောင်းတဲ့အခါ user တွေ မပြတ်အောင် traffic ကြိုရွှေ့ခဲ့တာ၊ disk ပြည့်လို့ log rotation ထည့်ခဲ့တာ၊ certificate သက်တမ်းကုန်လို့ auto-renew စီစဉ်ခဲ့တာ။ ပြဿနာ → စစ်ဆေးပုံ → ဖြေရှင်းပုံ → သင်ခန်းစာ ပုံစံနဲ့ ရေးပါ။ ဒါက Week 43 postmortem ပုံစံနဲ့ အတူတူပဲ — postmortem တွေကို portfolio အတွက် ပြန်သုံးလို့ရတယ် (sanitize လုပ်ပြီးမှ)။",
+    "**နံပါတ်နဲ့ ပြပါ** — 'User များတယ်' ဆိုတာထက် 'active user ၂၀၀ ကျော်' (ကိုယ့်တကယ့်နံပါတ် ထည့်ပါ၊ မဖောင်းပါနဲ့) က ပိုယုံကြည်ရတယ်။ Uptime၊ server အရေအတွက်၊ လည်ပတ်နေတဲ့ လ အရေအတွက် စတဲ့ နံပါတ်တွေ ထည့်ပါ။ မဖောင်းပါနဲ့ — interview မှာ အသေးစိတ် မေးရင် ဖြေနိုင်ရမယ်။ ရိုးသားတဲ့ နံပါတ်အသေးက ဖောင်းထားတဲ့ နံပါတ်အကြီးထက် သာတယ်။",
+    "**ဘယ်မှာ ထားမလဲ** — GitHub repo တစ်ခုရဲ့ README အဖြစ် ထားတာ အလွယ်ဆုံးနဲ့ အထိရောက်ဆုံးပဲ။ Repo နာမည်ကို ရှင်းရှင်းပေးပါ (ဥပမာ `vpn-project-overview`)။ Code ကိုယ်တိုင်ကို public လုပ်စရာ မလိုဘူး — document ပဲ public လုပ်လို့ရတယ်။ Code မှာ secret ပါတတ်လို့ code repo ကို private ထားပြီး document repo ကို public လုပ်တာ လုံခြုံတယ်။"
+   ],
+   "title": "Module 1 — Document the VPN Project"
+  },
+  {
+   "commands": [
     {
-      "id": "vpn-doc",
-      "label": "VPN project document ရေးပြီးပြီ (Problem/Architecture/Challenges/Results ပါပြီး)"
+     "cmd": "Task: list the components first",
+     "explain": "Task card — Diagram မဆွဲခင် စနစ်ရဲ့ အဓိက အပိုင်းတွေကို စာရင်းလုပ်ပါ (user app၊ proxy၊ server၊ database စသဖြင့် ကိုယ့်စနစ်မှာ တကယ်ရှိတာတွေ)။ Expected result: အပိုင်း ၄-၇ ခု စာရင်း။ Common failure: မရှိတဲ့ အပိုင်းကို ထည့်ဆွဲတာ — interview မှာ ဖြေမနိုင်ဖြစ်မယ်။",
+     "parts": [
+      {
+       "label": "အပိုင်းတွေ စာရင်းလုပ်ပါ",
+       "text": "Task: list the components"
+      },
+      {
+       "label": "အရင်ဆုံး",
+       "text": "first"
+      }
+     ]
     },
     {
-      "id": "sanitized",
-      "label": "Document/diagram/video မှာ real IP/domain/secret/user data မပါဘူး"
+     "cmd": "Task: draw it with Mermaid in the README",
+     "explain": "Task card — README.md ထဲမှာ Mermaid code block ထည့်ပါ။ ဥပမာ: ```mermaid graph LR; User-->Proxy; Proxy-->Server ``` ပုံစံ။ GitHub မှာ push လုပ်ပြီး render ဖြစ်လား စစ်ပါ။ Expected result: README မှာ diagram ပုံ ပေါ်တယ်။ Common failure: Mermaid syntax မှားရင် code အတိုင်းပဲ ပေါ်နေမယ် — GitHub မှာ စစ်ပြီး ပြင်ပါ။",
+     "parts": [
+      {
+       "label": "Mermaid နဲ့ diagram ဆွဲပါ",
+       "text": "Task: draw with Mermaid"
+      },
+      {
+       "label": "README ထဲမှာ",
+       "text": "in the README"
+      }
+     ]
     },
     {
-      "id": "diagram-done",
-      "label": "Architecture diagram ဆွဲပြီး GitHub မှာ render ဖြစ်တာ စစ်ပြီးပြီ"
-    },
-    {
-      "id": "profile-readme",
-      "label": "GitHub profile README ဆောက်ပြီးပြီ"
-    },
-    {
-      "id": "repos-pinned",
-      "label": "အကောင်းဆုံး repo တွေ pin လုပ်ပြီး README တွေ သပ်ရပ်ပြီ"
-    },
-    {
-      "id": "demo-ready",
-      "label": "Demo video အတို ဒါမှမဟုတ် screenshot walkthrough အသင့်ရှိပြီ"
-    },
-    {
-      "id": "portfolio-live",
-      "label": "Portfolio page publish လုပ်ပြီး link တိုင်း စစ်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Portfolio မှတ်တမ်းကို commit + push ပြီးပြီ"
+     "cmd": "git add README.md && git commit -m \"add architecture diagram\"",
+     "explain": "Diagram ပါတဲ့ README ကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ Push လုပ်ပြီး GitHub မှာ diagram ပေါ်မပေါ် စစ်ပါ။ Common failure: local မှာပဲ ကြည့်ပြီး GitHub render ကို မစစ်တာ။",
+     "parts": [
+      {
+       "label": "README ကို stage လုပ်",
+       "text": "git add README.md"
+      },
+      {
+       "label": "commit လုပ်",
+       "text": "git commit -m \"...\""
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-architecture-diagram",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: interviewer က 'မင်းရဲ့ အကောင်းဆုံး project ကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
-      "guide": "Project document ပုံစံနဲ့ စဉ်းစားပါ — Problem က ဘာလဲ၊ Architecture ကို diagram နဲ့ ဘယ်လို ပြမလဲ၊ Challenges မှာ ဘာပြဿနာ ဖြေရှင်းခဲ့လဲ၊ Results ကို နံပါတ်နဲ့ ဘယ်လို ပြောမလဲ။ ၂-၃ မိနစ် အတွင်း ပြောနိုင်အောင် စီပါ။ Secret/real IP မပြောမိဖို့ မှတ်ပါ။"
+     "answer": 2,
+     "explain": "Diagram ရဲ့ ရည်ရွယ်ချက်က တစ်ချက်ကြည့်ရုံနဲ့ နားလည်ဖို့ပဲ — ရှုပ်ရင် အသုံးမဝင်ဘူး။",
+     "id": "m2q1",
+     "optionExplains": [
+      "အသေးစိတ် ပိုထည့်ရင် ပိုရှုပ်သွားမယ်။ Deep-dive diagram case မှာ အသေးစိတ် လိုတယ်။",
+      "စာသားချည်းက flow ကို မြင်ရခက်တယ်။ ရိုးရှင်းလွန်းတဲ့ စနစ် case မှာ စာသားပဲ ရတယ်။",
+      "အဓိက အစိတ်အပိုင်းနဲ့ flow ပဲ ပြတာက ဖတ်သူကို မြန်မြန် နားလည်စေတယ်။",
+      "အရောင်က ရှုပ်တာကို မဖြေရှင်းဘူး။ အမျိုးအစား ခွဲပြတဲ့ case မှာ အရောင် အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Component တိုင်းကို အသေးစိတ် ထည့်ပြီး ပြည့်စုံအောင် ပိုထည့်မယ်၊ ပြီးရင် ရလဒ်ကို မှတ်တမ်းတင်ထားမယ်",
+      "Diagram ကို ဖြုတ်ပြီး စာသားနဲ့ပဲ ရှင်းပြတော့မယ်",
+      "အဓိက component တွေပဲ ထားပြီး data flow မြှားတွေကို ရှင်းရှင်းလင်းလင်း ပြန်ဆွဲမယ်",
+      "အရောင်တွေ များများ သုံးပြီး လှအောင် လုပ်ကာ ရှုပ်တာ ဖုံးမယ်"
+     ],
+     "question": "Architecture diagram ဆွဲနေတယ်။ Box တွေ အများကြီး၊ မြှားတွေ ရှုပ်နေပြီး ကိုယ်တိုင်တောင် ပြန်ဖတ်ရခက်တယ်။ ဘာပြင်မလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: portfolio မှာ VPN project ကို ပြချင်တယ် ဒါပေမယ့် code မှာ secret တွေ ပါနေတယ်။ ဘယ်လို လုပ်မလဲ?",
-      "guide": "Code repo ကို private ထားပြီး document repo ကို public လုပ်ပုံ စဉ်းစားပါ။ Sanitize လုပ်ပုံ (example.com၊ 203.0.113.10)၊ history မှာ secret ပါမပါ စစ်ပုံ၊ secret ပေါက်ရင် rotate လုပ်ပုံ စဉ်းစားပါ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: GitHub profile မှာ repo တွေ ရှုပ်နေတယ်၊ README မရှိဘူး။ အလုပ်လျှောက်ခါနီး ဘာတွေ အရင် ပြင်ရမလဲ?",
-      "guide": "Profile README ဆောက်ပုံ၊ အကောင်းဆုံး repo pin လုပ်ပုံ၊ repo တိုင်းမှာ README တစ်ပိုဒ် ထည့်ပုံ၊ စမ်းသပ် repo တွေ private/archive လုပ်ပုံ စဉ်းစားပါ။ linux-notes repo က သင်ယူမှု သက်သေ ဖြစ်ပုံ ပြောပါ။"
+     "answer": 2,
+     "explain": "GitHub က README ထဲက mermaid code block ကို ပုံအဖြစ် render လုပ်ပေးတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "PNG တင်တာလည်း ရပေမယ့် ပြင်တိုင်း export ပြန်လုပ်ရတယ်။ Mermaid မရတဲ့ platform case မှာ PNG က မှန်တယ်။",
+      ".txt file ကို GitHub က ပုံအဖြစ် render မလုပ်ဘူး။ Code မျှဝေတဲ့ case မှာ txt link အသုံးဝင်တယ်။",
+      "Code block အဖြစ် ရေးတာက ပြင်ရလွယ်ပြီး version control နဲ့လည်း ကိုက်တယ်။",
+      "Comment ကို GitHub က render မလုပ်ဘူး။ မှတ်စု ထားတဲ့ case မှာ comment သုံးတာ ရတယ်။"
+     ],
+     "options": [
+      "Diagram ကို PNG အဖြစ် export လုပ်ပြီး repo ထဲ တင်ကာ link ထည့်မယ်",
+      "Mermaid code ကို .txt file ထဲ ရေးပြီး README ကနေ link ပေးမယ်",
+      "README.md ထဲမှာ ```mermaid code block ရေးပြီး commit လုပ်မယ်",
+      "Diagram code ကို comment အဖြစ် ရေးပြီး GitHub ပြပေးတာ စောင့်မယ်"
+     ],
+     "question": "README မှာ Mermaid diagram ထည့်ချင်တယ်။ GitHub မှာ ပုံအဖြစ် ပေါ်အောင် ဘယ်လို လုပ်မလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — Interview မှာ 'မင်း project ကို ရှင်းပြပါ' လို့ မေးတယ်။ ကျောင်းသားတစ်ယောက်က စကားနဲ့ပဲ ပြောတော့ interviewer က လမ်းကြောင်း ပျောက်သွားတယ်။ နောက်တစ်ယောက်က 'diagram ဆွဲပြမယ်' ဆိုပြီး box တွေ ဆွဲပြတယ် — interviewer က ချက်ချင်း နားလည်ပြီး နက်နက်နဲနဲ မေးခွန်းတွေ မေးလာတယ်။ Diagram က စကားဝိုင်းကို ပြောင်းလဲပစ်တယ်။",
+   "theory": [
+    "**Architecture diagram ဆိုတာ** စနစ်ရဲ့ အပိုင်းတွေနဲ့ ဆက်သွယ်ပုံကို ပုံအဖြစ် ပြတာပဲ။ စာနဲ့ တစ်မျက်နှာ ရှင်းရတာကို diagram က စက္ကန့်ပိုင်းနဲ့ ပြနိုင်တယ်။ Interview မှာ whiteboard ပေါ် diagram ဆွဲပြနိုင်တာက အမှတ်အများကြီး ရတယ်။ Diagram က လှဖို့ မလိုဘူး — ရှင်းဖို့ပဲ လိုတယ်။ Box တွေ၊ မြားတွေ၊ label တွေပဲ။",
+    "**ဆွဲနည်း အဆင့်ဆင့်** — (၁) အဓိက အပိုင်းတွေကို စာရင်းလုပ်ပါ (user/app၊ server၊ database၊ cache၊ CDN စသဖြင့် ကိုယ့်စနစ်မှာ ရှိတာတွေ)၊ (၂) User ကို ဘယ်ဘက်မှာ၊ backend ကို ညာဘက်မှာ ထားပါ (ဘယ်ကနေ ညာ ဖတ်ရအောင်)၊ (၃) Box တစ်ခုချင်းမှာ နာမည်နဲ့ tech ကို ရေးပါ (ဥပမာ 'Reverse Proxy — Nginx')၊ (၄) မြားတွေမှာ ဘာစီးဆင်းလဲ ရေးပါ (HTTPS request၊ subscription update စသဖြင့်)၊ (၅) Sanitized label ပဲ သုံးပါ (example.com)။",
+    "**Tool ရွေးချယ်မှု** — အလွယ်ဆုံးက စာသားနဲ့ ဆွဲတာ (ASCII diagram) ဒါမှမဟုတ် Mermaid (Markdown ထဲမှာ code နဲ့ diagram ဆွဲတဲ့နည်း၊ GitHub က render လုပ်ပေးတယ်)။ Mermaid ဥပမာ — `graph LR; User-->Proxy; Proxy-->Server` လို ရေးရင် GitHub README မှာ ပုံအဖြစ် ပေါ်တယ်။ တခြား free tool တွေ — draw.io (diagrams.net) က browser မှာ အခမဲ့ သုံးလို့ရတယ်။ ဘယ် tool ပဲသုံးသုံး ရှင်းလင်းမှုက အဓိကပဲ။ အသစ် tool သင်ဖို့ အချိန်အများကြီး မကုန်ပါနဲ့။",
+    "**Diagram မှာ ဘာတွေ ပြရမလဲ** — Request တစ်ခု ဘယ်လို စီးဆင်းလဲ (user ကနေ server အထိ လမ်းကြောင်း)၊ data ဘယ်မှာ သိမ်းလဲ၊ ဘယ်အပိုင်းက ဘာအလုပ် လုပ်လဲ။ အသေးစိတ် အကုန် ထည့်စရာ မလိုဘူး — အဓိက လမ်းကြောင်းကို ပြပါ။ Interviewer က အသေးစိတ် မေးရင် ပါးစပ်နဲ့ ရှင်းပြပါ။ Diagram က စကားပြောဖို့ အထောက်အကူပဲ၊ အကုန်လုံး မဟုတ်ဘူး။",
+    "**VPN project diagram ဥပမာ** — User App → (HTTPS) → Subscription Service → (config) → User App → (VPN tunnel) → VPN Server (Singapore region) → Internet။ ဒီလို လမ်းကြောင်းကို box နဲ့ မြားနဲ့ ပြပါ။ Real domain/IP မထည့်ဘဲ 'example.com'၊ '203.0.113.10' သုံးပါ။ ကိုယ့်စနစ်အမှန်နဲ့ ကိုက်အောင် ညှိပါ — မရှိတဲ့ အပိုင်းကို ရှိသလို မဆွဲပါနဲ့၊ interview မှာ မေးရင် ဖြေနိုင်ရမယ်။"
+   ],
+   "title": "Module 2 — Drawing an Architecture Diagram"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-45-study.pdf",
-      "title": "Week 45 Study PDF — Build Your Portfolio (complete theory)"
+     "cmd": "Task: create the profile README repo",
+     "explain": "Task card — GitHub website မှာ ကိုယ့် username နဲ့ အတိအကျတူတဲ့ repo အသစ် ဆောက်ပါ (public)။ README.md မှာ ကိုယ်ဘယ်သူလဲ၊ skill၊ project link တွေ ရေးပါ။ Expected result: profile စာမျက်နှာမှာ README ပေါ်တယ်။ Common failure: repo နာမည် username နဲ့ မတူတာ — အတိအကျ တူရမယ်။",
+     "parts": [
+      {
+       "label": "profile README repo ဆောက်ပါ",
+       "text": "Task: create the profile README repo"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 45 Notes (also readable in the Notes tab)"
+     "cmd": "git clone git@github.com:exampleuser/exampleuser.git",
+     "explain": "Profile repo ကို ကိုယ့် computer ကို clone လုပ်တယ် (exampleuser က ဥပမာ — ကိုယ့် username နဲ့ အစားထိုးပါ)။ Expected output: folder အသစ် ဖြစ်လာတယ်။ Common failure: SSH key မချိတ်ထားရင် permission denied ပြမယ် — Week 1 က SSH setup ကို ပြန်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "repo ကို local ကို ချပါ",
+       "text": "git clone"
+      },
+      {
+       "label": "repo လိပ်စာ (ဥပမာ)",
+       "text": "git@github.com:exampleuser/exampleuser.git"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: pin your best repositories",
+     "explain": "Task card — GitHub profile မှာ 'Customize your pins' ကနေ အကောင်းဆုံး repo ၃-၆ ခုကို pin လုပ်ပါ (VPN project document၊ linux-notes စသဖြင့်)။ Expected result: profile မှာ အဲဒီ repo တွေ အရင်ပေါ်တယ်။ Common failure: စမ်းသပ် repo တွေကို pin လုပ်မိတာ — အကောင်းဆုံးတွေကိုပဲ ရွေးပါ။",
+     "parts": [
+      {
+       "label": "အကောင်းဆုံး repo တွေ pin လုပ်ပါ",
+       "text": "Task: pin your best repositories"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: check for secrets before going public",
+     "explain": "Task card — Repo ကို public မလုပ်ခင် secret ပါမပါ စစ်ပါ။ သံသယရှိရင် public မလုပ်ဘဲ document အသစ်ကို repo အသစ်မှာ ဆောက်ပါ။ Expected result: လုံခြုံတဲ့ public repo တွေ။ Common failure: နောက်ဆုံး commit ကိုပဲ စစ်ပြီး history ကို မစစ်တာ။",
+     "parts": [
+      {
+       "label": "secret ပါမပါ စစ်ပါ",
+       "text": "Task: check for secrets"
+      },
+      {
+       "label": "public မလုပ်ခင်",
+       "text": "before going public"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-github-profile",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Profile README repo နာမည်က username နဲ့ အတိအကျ တူရတယ် — ဒါမှ GitHub က profile မှာ ပြတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Username တူ repo ရဲ့ README က profile စာမျက်နှာမှာ ပေါ်တယ်။",
+      "နာမည်မတူရင် profile မှာ မပေါ်ဘူး။ Project repo case မှာ ကြိုက်တဲ့နာမည် ရတယ်။",
+      "Pin လုပ်တာက repo ကို ပြပေမယ့် profile README မဖြစ်ဘူး။ Project ပြတဲ့ case မှာ pin လုပ်တာ အသုံးဝင်တယ်။",
+      "Bio က စာလုံး အကန့်အသတ် ရှိပြီး အသေးစိတ် မရဘူး။ အတိုချုံး မိတ်ဆက် case မှာ bio ရတယ်။"
+     ],
+     "options": [
+      "Username နဲ့ အတိအကျ တူတဲ့ LiamTryingToDoSmth ဆိုတဲ့ repo ဆောက်မယ်",
+      "profile-readme ဆိုတဲ့ နာမည်နဲ့ repo ဆောက်ပြီး README ရေးမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်မယ်",
+      "my-portfolio ဆိုတဲ့ repo မှာ README ရေးပြီး pin လုပ်ထားမယ်",
+      "Repo မဆောက်ဘဲ profile bio မှာပဲ အရှည်ကြီး ရေးမယ်"
+     ],
+     "question": "GitHub profile README ဆောက်ချင်တယ်။ Username က LiamTryingToDoSmth ဖြစ်တယ်။ Repo နာမည် ဘာပေးမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Secret ပေါက်ရင် rotate လုပ်တာ အရင် — history ထဲ ကျန်နေလို့ ဖျက်ရုံ မရဘူး။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Commit အသစ်မှာ ဖျက်ရုံနဲ့ history အဟောင်းထဲ key ကျန်တယ်။ Key တစ်ခါမှ commit မလုပ်ဖူးတဲ့ case မှာ ဖျက်ရုံ ရတယ်။",
+      "Comment လုပ်ထားလည်း key က ဖတ်လို့ရနေတယ်။ ဥပမာ key အတု case မှာ comment ထားတာ ရတယ်။",
+      "စောင့်ကြည့်နေတုန်း key အလွဲသုံးခံရနိုင်တယ်။ Honeypot စမ်းသပ်တဲ့ case မှာ စောင့်ကြည့်တာ ရည်ရွယ်ချက် ရှိတယ်။",
+      "Rotate + history ရှင်းမှ key အဟောင်း အသုံးမဝင်တော့ဘူး။"
+     ],
+     "options": [
+      "File ကနေ key ကို ဖျက်ပြီး commit အသစ် လုပ်ကာ public လုပ်မယ်",
+      "Key ကို comment လုပ်ပြီး public လုပ်ကာ နောက်မှ ပြင်မယ်",
+      "Repo ကို public လုပ်ပြီး key ကို သုံးတဲ့သူ ရှိမရှိ စောင့်ကြည့်မယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားမယ်",
+      "Key ကို rotate/revoke လုပ်ပြီး history ကနေ ဖယ်ကာ .gitignore ထည့်ပြီးမှ public လုပ်မယ်"
+     ],
+     "question": "Repo ကို public လုပ်ခါနီး config ထဲမှာ API key အစစ် ပါနေတာ တွေ့တယ်။ Key ကို အရင်က commit လုပ်ဖူးတယ်။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Hiring manager တစ်ယောက်က candidate ရဲ့ GitHub ကို ဖွင့်ကြည့်တယ်။ Repo တွေမှာ README မရှိ၊ နာမည်တွေက test1, test2၊ နောက်ဆုံး commit က လွန်ခဲ့တဲ့ တစ်နှစ်။ နောက် candidate ရဲ့ profile မှာ ရှင်းတဲ့ README၊ pinned project တွေ၊ အပတ်တိုင်း commit တွေ ရှိတယ်။ ဒုတိယလူကို interview ခေါ်တယ်။ GitHub profile က အလုပ်ရဖို့ အခွင့်အရေးကို တိုက်ရိုက် ထိခိုက်တယ်။",
+   "theory": [
+    "**GitHub profile က ကိုယ့် CV ရဲ့ တစ်စိတ်တစ်ပိုင်း** ပဲ။ အလုပ်ရှင်က profile ကို ဖွင့်ကြည့်တဲ့အခါ ပထမမြင်ရတာက — profile README (ရှိရင်)၊ pinned repo တွေ၊ contribution graph (commit မှတ်တမ်း)။ William ရဲ့ linux-notes repo က အပတ်တိုင်း commit လုပ်ထားတာမို့ contribution graph က သင်ယူမှု သက်သေပဲ။ ဒီအပတ်မှာ profile ကို သပ်ရပ်အောင် လုပ်မယ်။",
+    "**Profile README ဆောက်နည်း** — GitHub မှာ ကိုယ့် username နဲ့ အတိအကျတူတဲ့ repo ဆောက်ပါ (ဥပမာ username က `exampleuser` ဆိုရင် repo နာမည်လည်း `exampleuser`)။ အဲဒီ repo ရဲ့ README.md က profile စာမျက်နှာမှာ ပေါ်တယ်။ ပါရမှာတွေ — ကိုယ်ဘယ်သူလဲ တစ်ကြောင်း၊ skill တွေ၊ အဓိက project link တွေ၊ ဆက်သွယ်ရန် (email/LinkedIn ရှိရင်)။ ရှည်စရာ မလိုဘူး — ရှင်းရှင်းနဲ့ link တွေ မှန်ဖို့ပဲ လိုတယ်။ Prerequisite — GitHub account ရှိပြီးသား ဖြစ်ရမယ် (Week 1 မှာ ဆောက်ထားတယ်)၊ ကိုယ့် computer ကနေ git push လုပ်လို့ရရမယ်။",
+    "**Repo တွေ သပ်ရပ်အောင် လုပ်ပါ** — Repo တိုင်းမှာ README ရှိရမယ် (ဘာလုပ်တဲ့ repo လဲ တစ်ပိုဒ်)။ မလိုတော့တဲ့ စမ်းသပ်� repo တွေကို private လုပ်ပါ ဒါမှမဟုတ် archive လုပ်ပါ။ အကောင်းဆုံး repo ၃-၆ ခုကို pin လုပ်ပါ (profile မှာ အရင်ပေါ်အောင်) — VPN project document၊ linux-notes၊ runbook တွေ။ Repo နာမည်တွေက ရှင်းရှင်းဖြစ်ရမယ် — `test123` လို နာမည်က မကောင်းဘူး။",
+    "**Secret စစ်ဆေးချက် — publish မလုပ်ခင်** — Repo တစ်ခုကို public မလုပ်ခင် history တစ်ခုလုံးမှာ secret ပါမပါ စစ်ပါ။ Secret က နောက်ဆုံး commit မှာ မပါပေမယ့် အရင် commit မှာ ပါနေနိုင်တယ်။ သံသယရှိရင် အဲဒီ repo ကို public မလုပ်ပါနဲ့ — document အသစ်ကို repo အသစ်မှာ သန့်သန့်ရှင်းရှင်း ဆောက်ပါ။ Secret ပေါက်သွားရင် အဲဒီ secret ကို ချက်ချင်း ပြောင်းပါ (rotate) — ဖျက်ရုံနဲ့ မလုံလောက်ဘူး၊ တစ်ယောက်ယောက် ကူးထားနိုင်တယ်။",
+    "**linux-notes repo က သက်သေပဲ** — အပတ်တိုင်း commit လုပ်ထားတဲ့ notes repo က 'ဒီလူက ပုံမှန် သင်ယူနေတယ်၊ document လုပ်တတ်တယ်' ဆိုတာကို ပြတယ်။ README မှာ 'Linux/Cloud/DevOps သင်ယူမှု မှတ်တမ်း — အပတ်စဉ် notes နဲ့ lab တွေ' လို့ ရှင်းပြထားပါ။ ဒါက certificate ထက်တောင် တချို့ အလုပ်ရှင်အတွက် ပိုယုံကြည်ရတယ် — လုပ်ထားတာကို မြင်ရလို့ပဲ။"
+   ],
+   "title": "Module 3 — GitHub Profile and README Cleanup"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: write the demo script outline",
+     "explain": "Task card — Demo video အတွက် အချက်တွေ ရေးပါ — ပြဿနာ၊ architecture၊ လက်တွေ့ပြ၊ သင်ယူခဲ့တာ။ ၃-၅ မိနစ် စာလောက်။ Expected result: ရိုက်ဖို့ အသင့် outline။ Common failure: script မရှိဘဲ ရိုက်ပြီး လမ်းကြောင်း ပျောက်တာ။",
+     "parts": [
+      {
+       "label": "demo script ရေးပါ",
+       "text": "Task: write the demo script"
+      },
+      {
+       "label": "အကြမ်းပုံစံ",
+       "text": "outline"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: record a short demo video",
+     "explain": "Task card — Screen recording နဲ့ ၃-၅ မိနစ် demo video ရိုက်ပါ။ Lab/demo environment သုံးပါ၊ real IP/secret မပေါ်အောင် စစ်ပါ။ Expected result: ရှင်းလင်းတဲ့ video file။ Common failure: production ကို ပြမိပြီး user data ပေါ်သွားတာ — မရိုက်ခင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "demo video ရိုက်ပါ",
+       "text": "Task: record a demo video"
+      },
+      {
+       "label": "အတို (၃-၅ မိနစ်)",
+       "text": "short"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: build the portfolio page",
+     "explain": "Task card — GitHub Pages နဲ့ portfolio page ဆောက်ပါ (အခမဲ့)။ Project၊ skill၊ certificate၊ ဆက်သွယ်ရန် ထည့်ပါ။ Expected result: ဖွင့်လို့ရတဲ့ portfolio link။ Common failure: link တွေ မစစ်ဘဲ publish လုပ်တာ — တစ်ခုချင်း ဖွင့်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "portfolio page ဆောက်ပါ",
+       "text": "Task: build the portfolio page"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -I https://example.com",
+     "explain": "Portfolio page တုံ့ပြန်လား စစ်တဲ့နည်း (example.com က ဥပမာ — ကိုယ့် portfolio link နဲ့ အစားထိုးပါ)။ Expected output: `HTTP/2 200`။ Common failure: 404 ဆိုရင် page မတက်သေးတာ ဒါမှမဟုတ် link မှားတာ။",
+     "parts": [
+      {
+       "label": "header ပဲ ယူပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "portfolio link (ဥပမာ)",
+       "text": "https://example.com"
+      }
+     ]
+    }
+   ],
+   "id": "m4-capstone-demo",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Recorded video က live ထက် လုံခြုံတယ် — အမှားပြင်လို့ရပြီး internet မလိုဘူး။",
+     "id": "m4q1",
+     "optionExplains": [
+      "Live တစ်ခုတည်းက internet/server ပြဿနာနဲ့ ပျက်နိုင်တယ်။ Interactive မေးခွန်း များတဲ့ case မှာ live က အသုံးဝင်တယ်။",
+      "Video အဓိက + live အပိုက အန္တရာယ် အနည်းဆုံးပဲ။",
+      "စာသားချည်းက 'show, do not just tell' ကို မပြည့်ဘူး။ Demo လုပ်မရတဲ့ confidential case မှာ စာသားပဲ ရတယ်။",
+      "Screenshot တစ်ပုံက flow ကို မပြနိုင်ဘူး။ ရလဒ် တစ်ခုတည်း ပြတဲ့ case မှာ screenshot ရတယ်။"
+     ],
+     "options": [
+      "Live demo ပဲ လုပ်ပြီး internet ကောင်းဖို့ ဆုတောင်းမယ်၊ ပြီးရင် ရလဒ်ကို မှတ်တမ်းတင်ထားမယ်",
+      "Recorded video ကို အဓိက သုံးပြီး live ကို အပို အနေနဲ့ ပြင်ထားမယ်",
+      "Demo မလုပ်ဘဲ စာသားနဲ့ပဲ ရှင်းပြပြီး ပြီးအောင် လုပ်မယ်",
+      "Screenshot တစ်ပုံတည်း ပြပြီး ကျန်တာ နှုတ်နဲ့ ပြောမယ်"
+     ],
+     "question": "Capstone demo လုပ်မယ်။ Live demo က internet ပြဿနာ ဖြစ်ရင် ပျက်နိုင်တယ်၊ recorded video လည်း ရိုက်လို့ရတယ်။ ဘယ်ဟာ ရွေးမလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Portfolio အတွက် အကောင်းဆုံး စတင်နည်းက ရိုးရှင်းတာ အရင် တင်ပြီး နောက်မှ တိုးတာပဲ။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Static page က မြန်ပြီး project ပြဖို့ လုံလောက်တယ်။",
+      "Framework အသစ် သင်တာက တစ်ညနေနဲ့ မပြီးဘူး။ အချိန် အများကြီး ရှိပြီး သင်ယူချင်တဲ့ case မှာ framework သင်တာ ရတယ်။",
+      "Design ကြာကြာ စဉ်းစားရင် page က မထွက်လာဘူး။ Brand အရေးကြီးတဲ့ case မှာ design အချိန်ယူတာ သင့်တယ်။",
+      "Social post က ရှာရခက်ပြီး စနစ်တကျ မရှိဘူး။ ကြေညာချက် case မှာ post က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ရိုးရှင်းတဲ့ static page တစ်ခု အရင် ဆောက်ပြီး project တွေ တင်ကာ နောက်မှ တိုးချဲ့မယ်",
+      "Framework အသစ် သင်ပြီး အစအဆုံး ကိုယ်တိုင် ရေးကာ ဆောက်မယ်",
+      "Design ကို အပတ်ချီ စဉ်းစားပြီး ပြီးမှ code စရေးမယ်",
+      "Page မဆောက်ဘဲ social media post တစ်ခုနဲ့ အစားထိုးမယ်"
+     ],
+     "question": "Portfolio page စဆောက်မယ်။ အချိန်က တစ်ညနေပဲ ရှိတယ်။ ဘယ်လို စမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Candidate တစ်ယောက်က interview မှာ live demo ပြဖို့ ကြိုးစားတယ်၊ internet ပြတ်သွားလို့ demo ပျက်သွားတယ်။ နောက် candidate က ကြိုရိုက်ထားတဲ့ ၄ မိနစ် video ကို ပြတယ် — ချောချောမွေ့မွေ့ ပြီးသွားတယ်။ သင်ခန်းစာ — live demo က အန္တရာယ်ရှိတယ်၊ recorded demo က လုံခြုံတယ်။ နှစ်ခုလုံး ပြင်ထားရင် အကောင်းဆုံးပဲ။",
+   "theory": [
+    "**Capstone demo ဆိုတာ** ကိုယ်လုပ်ထားတာကို လက်တွေ့ ပြတာပဲ။ Document က ဖတ်ရတာ၊ demo က မြင်ရတာ။ Interview မှာ 'demo ပြနိုင်လား' လို့ မေးတတ်တယ်။ Demo ပုံစံ သုံးမျိုး — (၁) **Live demo**: တကယ် run ပြတာ (အန္တရာယ်ရှိတယ် — internet/server ပြဿနာ ဖြစ်နိုင်တယ်)၊ (၂) **Recorded video**: ကြိုရိုက်ထားတဲ့ video အတို (လုံခြုံတယ်၊ ပြန်ကြည့်လို့ရတယ်)၊ (၃) **Screenshot/doc walkthrough**: ပုံတွေနဲ့ ရှင်းပြတာ (အလုံခြုံဆုံး)။ အကောင်းဆုံးက video + doc နှစ်ခုလုံး ရှိတာ။",
+    "**Demo video အတို လုပ်နည်း** — ၃-၅ မိနစ်ထက် မရှည်ပါနဲ့။ ပုံစံ — (၁) ပြဿနာက ဘာလဲ (၃၀ စက္ကန့်)၊ (၂) Architecture diagram ပြပြီး ရှင်းပြ (၁ မိနစ်)၊ (၃) တကယ် အလုပ်လုပ်တာ ပြပါ (၂ မိနစ် — ဥပမာ app ကနေ ချိတ်ပြတာ၊ dashboard ပြတာ)၊ (၄) သင်ယူခဲ့တာ တစ်ကြောင်း။ Screen recording tool က ကိုယ့် computer/phone မှာ ရှိပြီးသား ဖြစ်တတ်တယ်။ **သတိ — video မှာ real IP/domain/secret/user data မပေါ်အောင် စစ်ပါ။** Lab/demo environment ကို သုံးပါ၊ production ကို မပြပါနဲ့။",
+    "**Demo script ရေးပါ** — မရိုက်ခင် ဘာပြောမလဲ အကြမ်းရေးပါ။ အလွတ်ကျက်စရာ မလိုဘူး — အချက်တွေ စီထားရုံပဲ။ ပထမအကြိမ် ရိုက်တာ မကောင်းရင် ပြန်ရိုက်ပါ — ဒါက video ရဲ့ အားသာချက်ပဲ။ အသံက ရှင်းဖို့ လိုတယ်၊ တိတ်ဆိတ်တဲ့နေရာမှာ ရိုက်ပါ။ English လို ပြောနိုင်ရင် ပိုကောင်းတယ် (အလုပ်ရှင် ပိုများများ ကြည့်နိုင်တယ်) ဒါပေမယ့် မဖြစ်မနေ မဟုတ်ဘူး — ရှင်းလင်းမှုက အဓိက။",
+    "**Portfolio page ဆောက်ပါ** — Roadmap lab အတိုင်း portfolio page တစ်ခု ဆောက်ရမယ်။ အလွယ်ဆုံးက GitHub Pages (အခမဲ့) — repo ထဲက HTML/Markdown ကို website အဖြစ် ပြပေးတယ်။ Page မှာ ပါရမှာတွေ — ကိုယ်ဘယ်သူလဲ၊ project တွေ (diagram + link)၊ skill တွေ၊ certificate (ရှိရင်)၊ ဆက်သွယ်ရန်။ အလှအပထက် ရှင်းလင်းမှုနဲ့ link မှန်မှုက အရေးကြီးတယ်။ Custom domain ဝယ်စရာ မလိုဘူး — GitHub Pages ရဲ့ အခမဲ့ လိပ်စာနဲ့ လုံလောက်တယ်။ ပိုက်ဆံကုန်မယ့် service ကို မဝယ်ခင် အခမဲ့နဲ့ လုံလောက်လား အရင် စဉ်းစားပါ။",
+    "**Demo ကို စမ်းပါ** — Portfolio page link ကို ဖွင့်ကြည့်ပါ၊ video ကို ကြည့်ပါ၊ link တွေ အကုန် အလုပ်လုပ်လား စစ်ပါ။ သူငယ်ချင်းတစ်ယောက်ကို ပြပြီး '၅ မိနစ်အတွင်း ငါ ဘာလုပ်ထားလဲ နားလည်လား' မေးပါ။ နားမလည်ရင် ရှင်းလင်းမှု လိုနေသေးတယ်။ Portfolio က ကိုယ့်အတွက် မဟုတ်ဘူး — ဖတ်တဲ့လူအတွက် ဖြစ်တယ်။"
+   ],
+   "title": "Module 4 — Capstone Demo: Show, Do Not Just Tell"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "mkdir -p portfolio && cd portfolio",
+     "explain": "ကိုယ့် computer မှာ portfolio folder ဆောက်ပြီး ဝင်တယ်။ Expected output: ဘာမှ မပြဘူး၊ prompt မှာ folder နာမည် ပြောင်းသွားမယ်။ Common failure: မှားတဲ့နေရာမှာ ဆောက်မိတာ — `pwd` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "portfolio folder ဆောက်",
+       "text": "mkdir -p portfolio"
+      },
+      {
+       "label": "ပြီးရင် အထဲ ဝင်",
+       "text": "&& cd portfolio"
+      }
+     ]
+    },
+    {
+     "cmd": "git init",
+     "explain": "Folder ကို git repo အဖြစ် စတယ်။ Expected output: `Initialized empty Git repository...`။ Common failure: repo ရှိပြီးသား folder မှာ ထပ် init လုပ်တာ — အန္တရာယ်မရှိပေမယ့် မလိုဘူး။",
+     "parts": [
+      {
+       "label": "git repo စပါ",
+       "text": "git init"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: write README with diagram and links",
+     "explain": "Task card — README.md မှာ project document၊ Mermaid diagram၊ link တွေ ရေးပါ။ Sanitize စစ်ပြီးမှ ဆက်လုပ်ပါ။ Expected result: အပိုင်းစုံတဲ့ README။ Common failure: real IP/domain ပါသွားတာ — publish မလုပ်ခင် တစ်ကြောင်းချင်း စစ်ပါ။",
+     "parts": [
+      {
+       "label": "README ရေးပါ",
+       "text": "Task: write README"
+      },
+      {
+       "label": "diagram နဲ့ link ပါပြီး",
+       "text": "with diagram and links"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"portfolio v1\"",
+     "explain": "Portfolio ကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ Common failure: commit message မပါရင် editor ပွင့်လာမယ်။",
+     "parts": [
+      {
+       "label": "stage လုပ်",
+       "text": "git add ."
+      },
+      {
+       "label": "commit လုပ်",
+       "text": "git commit -m \"...\""
+      }
+     ]
+    },
+    {
+     "cmd": "Task: publish and test every link",
+     "explain": "Task card — GitHub ကို push လုပ်ပြီး portfolio page ကို publish လုပ်ပါ။ Link တိုင်းကို incognito window မှာ ဖွင့်စစ်ပါ။ Expected result: အကုန် အလုပ်လုပ်တယ်။ Common failure: ကိုယ့် browser မှာ login ဝင်ထားလို့ ပေါ်နေပေမယ့် သူများမှာ မပေါ်တာ — incognito နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "publish လုပ်ပါ",
+       "text": "Task: publish"
+      },
+      {
+       "label": "link တိုင်း စစ်ပါ",
+       "text": "test every link"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Publish ပြီးရင် incognito ကနေ စစ်မှ login မရှိတဲ့သူ မြင်ရမယ့်ပုံကို သိရတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ကိုယ့် browser က cache/login ကြောင့် မှားမြင်နိုင်တယ်။ ကိုယ်ပဲ သုံးတဲ့ page case မှာ ကိုယ့် browser စစ်ရုံ ရတယ်။",
+      "Design ပြင်တာက link အလုပ်လုပ်မလုပ် စစ်တာကို အစားမထိုးဘူး။ Design အဆင့် case မှာ ပြင်တာ အဓိကပဲ။",
+      "Incognito စစ်တာက permission/link ပြဿနာကို ကြိုတွေ့တယ်။",
+      "မစစ်ဘဲ ပို့ရင် ပျက်တဲ့ link ရောက်သွားနိုင်တယ်။ အတွင်းအဖွဲ့ case မှာ တန်းပို့ပြီး feedback ယူတာ ရတယ်။"
+     ],
+     "options": [
+      "ကိုယ့် browser မှာပဲ refresh လုပ်ပြီး ပေါ်ရင် ရပြီလို့ ယူဆမယ်",
+      "Page ကို ထပ်ပြင်ပြီး design ပိုလှအောင် အချိန်ထပ်ယူမယ်",
+      "Incognito/private window ကနေ ဝင်ကြည့်ပြီး link တွေ အလုပ်လုပ်မလုပ် စစ်မယ်",
+      "Link ကို မစစ်ဘဲ တန်းပို့ပြီး သူငယ်ချင်း ပြောတာ စောင့်မယ်"
+     ],
+     "question": "Portfolio page publish လုပ်ပြီးပြီ။ Link ကို သူငယ်ချင်းကို ပို့ခါနီး နောက်ဆုံး စစ်ဆေးချက် ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Portfolio က အသက်ရှင်နေတဲ့ အရာ — ပုံမှန် update လုပ်မှ လက်ရှိ အရည်အချင်း ပြတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ဒီအတိုင်းထားရင် လက်ရှိ အရည်အချင်း မပေါ်ဘူး။ Project ပြီးဆုံးပြီး archive လုပ်တဲ့ case မှာ ဒီအတိုင်း ထားတာ ရတယ်။",
+      "Update လုပ်တာက ဟောင်းတဲ့ အချက်အလက်ကြောင့် အထင်လွဲတာ ကာကွယ်တယ်။",
+      "အစက ပြန်ဆောက်တာ အချိန်ဖြုန်းပြီး link တွေ ပျက်နိုင်တယ်။ Page လုံးဝ မှားနေတဲ့ case မှာ ပြန်ဆောက်တာ သင့်တယ်။",
+      "Social media က portfolio ကို အစားမထိုးဘူး။ ကြေညာချက် case မှာ social post အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Portfolio က ပြီးသွားပြီမို့ ဒီအတိုင်း ထားပြီး မထိတော့ဘူး",
+      "Project အသစ်တွေ ထည့်ပြီး ဟောင်းတဲ့ အချက်အလက် ပြင်ကာ ပုံမှန် update လုပ်မယ်",
+      "Page အဟောင်းကို ဖျက်ပြီး အစက အသစ် ပြန်ဆောက်မယ်",
+      "Project အသစ်တွေကို social media မှာပဲ တင်ပြီး page ကို ထားခဲ့မယ်"
+     ],
+     "question": "Portfolio ကို publish လုပ်ပြီး ၆ လ ကြာသွားပြီ။ Project အသစ်တွေ လုပ်ထားပေမယ့် page မှာ မရှိဘူး။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Custom domain က မဖြစ်မနေ မဟုတ်ဘူး — content က အရင်၊ domain က နောက်မှ ရတယ်။",
+     "id": "m5q3",
+     "optionExplains": [
+      "Domain မရှိလည်း portfolio အလုပ်လုပ်တယ်။ Brand အရေးကြီးတဲ့ business case မှာ domain က အရေးပါတယ်။",
+      "Premium domain က အလုပ်ရဖို့ အာမမခံဘူး။ Domain က brand ဖြစ်နေတဲ့ case မှာ ဝယ်တာ ရတယ်။",
+      "Domain အရင် ဝယ်ပြီး page မရှိရင် အသုံးမဝင်ဘူး။ Domain ကုန်ခါနီး case မှာ ကြိုဝယ်တာ ရတယ်။",
+      "Free နဲ့ စတာက ပိုက်ဆံ မကုန်ဘဲ portfolio ကို အရင် ထွက်စေတယ်။"
+     ],
+     "options": [
+      "Domain မရှိရင် portfolio က အသုံးမဝင်ဘူးလို့ ယူဆပြီး မစသေးဘူး",
+      "ပိုက်ဆံ အများကြီး သုံးပြီး premium domain ကို ချက်ချင်း ဝယ်မယ်",
+      "Domain ဝယ်ပြီး page ကို နောက်မှ အေးအေး ဆောက်မယ်",
+      "အရင် free subdomain နဲ့ စပြီး အလုပ်ရှာရာမှာ လိုအပ်မှ domain ဝယ်မယ်"
+     ],
+     "question": "Portfolio page အတွက် custom domain ဝယ်ဖို့ စဉ်းစားနေတယ်။ ပိုက်ဆံက အကန့်အသတ် ရှိတယ်။ ဘာဆုံးဖြတ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Portfolio ဆောက်ပြီးတဲ့ ကျောင်းသားက အလုပ်လျှောက်တဲ့အခါ CV နဲ့အတူ portfolio link ကို ထည့်ပို့တယ်။ Interviewer က link ကို ဖွင့်ကြည့်ပြီး project document နဲ့ diagram ကို မြင်တော့ interview မှာ နက်နက်နဲနဲ မေးခွန်းတွေ မေးလာတယ် — အဲဒါက ကောင်းတဲ့လက္ခဏာပဲ၊ စိတ်ဝင်စားလို့ မေးတာ။ Portfolio မရှိတဲ့လူက အဲဒီအခွင့်အရေး မရဘူး။",
+   "theory": [
+    "ဒီ lab မှာ **portfolio page တစ်ခု အပြည့်အစုံ** ဆောက်ရမယ် — roadmap lab အတိုင်းပဲ။ အဆင့်တွေက Module 1-4 ကို စုထားတာ — project document ရေး၊ diagram ဆွဲ၊ GitHub profile သပ်ရပ်အောင်လုပ်၊ demo ပြင်၊ portfolio page publish လုပ်။ တစ်ရက်တည်းနဲ့ အကုန်ပြီးဖို့ မလိုဘူး — အပတ်အတွင်း တစ်ဆင့်ချင်း လုပ်ပါ။",
+    "**Prerequisite တွေ** — ကိုယ့် computer၊ GitHub account (Week 1 က)၊ git push လုပ်လို့ရတဲ့ အခြေအနေ၊ linux-notes repo၊ VPN project အချက်အလက်တွေ (sanitized လုပ်ဖို့)။ အကုန်လုံး အခမဲ့ tool တွေပဲ သုံးမယ် — GitHub၊ GitHub Pages၊ Mermaid။ ပိုက်ဆံကုန်စရာ မရှိဘူး။",
+    "**အဆင့်ဆင့်** — (၁) VPN project document ကို repo အသစ်မှာ ရေးပါ (sanitize စစ်ပြီး)။ (၂) Mermaid diagram ထည့်ပြီး GitHub မှာ render စစ်ပါ။ (၃) Profile README ဆောက်ပြီး repo တွေ pin လုပ်ပါ။ (၄) Demo video အတို ရိုက်ပါ ဒါမှမဟုတ် screenshot walkthrough လုပ်ပါ။ (၅) Portfolio page ကို GitHub Pages နဲ့ publish လုပ်ပြီး link တွေ စစ်ပါ။",
+    "**နောက်ဆုံး စစ်ဆေးချက်** — Portfolio link ကို incognito/private window မှာ ဖွင့်ကြည့်ပါ (login မလုပ်ထားတဲ့ အမြင်နဲ့)။ Link တိုင်း အလုပ်လုပ်လား၊ diagram ပေါ်လား၊ secret ပါနေလား စစ်ပါ။ သူငယ်ချင်းတစ်ယောက်ကို ပြပြီး feedback ယူပါ။ ပြီးရင် မှတ်တမ်းကို commit လုပ်ပါ။",
+    "**Portfolio က အသက်ရှင်နေတဲ့ အရာ** — Project အသစ် လုပ်တိုင်း၊ certificate ရတိုင်း update လုပ်ပါ။ တစ်ခါဆောက်ပြီး ပစ်ထားရင် တန်ဖိုး ကျသွားတယ်။ လစဉ် တစ်ခါ ပြန်ကြည့်ပြီး update လုပ်တဲ့ အလေ့အကျင့် လုပ်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: Build the Portfolio Page"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-45-study.pdf",
+   "title": "Week 45 Study PDF — Build Your Portfolio (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 45 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "grep -rn",
+   "hint": "grep -r -n",
+   "id": "tp1",
+   "prompt": "Folder တစ်ခုလုံးမှာ စာသား ရှာတဲ့ command (စာကြောင်းနံပါတ်ပါ)"
+  },
+  {
+   "expected": "git init",
+   "hint": "git init",
+   "id": "tp2",
+   "prompt": "Git repo အသစ် စတဲ့ command"
+  },
+  {
+   "expected": "git clone",
+   "hint": "git clone + လိပ်စာ",
+   "id": "tp3",
+   "prompt": "Repo ကို local ကို clone လုပ်တဲ့ command ပုံစံ"
+  },
+  {
+   "expected": "git add .",
+   "hint": "git add + dot",
+   "id": "tp4",
+   "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command"
+  },
+  {
+   "expected": "git push",
+   "hint": "git push",
+   "id": "tp5",
+   "prompt": "GitHub ကို push လုပ်တဲ့ command"
+  },
+  {
+   "expected": "curl -I https://example.com",
+   "hint": "curl -I + URL",
+   "id": "tp6",
+   "prompt": "Website header စစ်တဲ့ command (site: example.com)"
+  },
+  {
+   "expected": "pwd",
+   "hint": "pwd",
+   "id": "tp7",
+   "prompt": "လက်ရှိ folder ကြည့်တဲ့ command"
+  }
+ ],
+ "title": "Build Your Portfolio",
+ "week": 45
 }

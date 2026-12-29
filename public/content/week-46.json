@@ -1,596 +1,669 @@
 {
-  "week": 46,
-  "title": "Résumé + Interview Practice",
-  "intro": "ဒီအပတ်မှာ **အလုပ်လျှောက်ဖို့ အသင့်ဖြစ်** အောင် ပြင်ဆင်မယ် — résumé တစ်မျက်နှာ၊ technical interview မှာ ပါးစပ်နဲ့ ရှင်းပြတတ်အောင်၊ mock interview လေ့ကျင့်ခန်း။ Week 45 portfolio က သက်သေ၊ ဒီအပတ်က အဲဒီသက်သေကို တင်ပြတတ်အောင် လုပ်တာ။ အရေးကြီးဆုံး အမြင် — interview က စစ်ဆေးပွဲ မဟုတ်ဘူး၊ စကားဝိုင်းပဲ။ အလုပ်ရှင်က 'ဒီလူနဲ့ အတူတူ အလုပ်လုပ်လို့ရမလား' ကို ကြည့်နေတာ။ မသိတာကို မသိဘူးပြောပြီး စဉ်းစားပုံ ပြတာက လိမ်ပြောတာထက် အများကြီး သာတယ်။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "resume-done",
+   "label": "Résumé တစ်မျက်နှာ PDF အသင့်ရှိပြီ (နံပါတ်ပါတဲ့ bullet တွေနဲ့)"
+  },
+  {
+   "id": "skills-honest",
+   "label": "Skill စာရင်း ရိုးသားပြီး production/lab အဆင့်ခွဲထားပြီ"
+  },
+  {
+   "id": "star-stories",
+   "label": "STAR story ၄ ခု ရေးပြီး အသံထွက် လေ့ကျင့်ပြီးပြီ"
+  },
+  {
+   "id": "weakness-answer",
+   "label": "အားနည်းချက် အဖြေ ပြင်ထားပြီ"
+  },
+  {
+   "id": "technical-explain",
+   "label": "Load balancing နဲ့ Kubernetes ကို ပါးစပ်နဲ့ ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "mock-one",
+   "label": "Mock interview ပထမအကြိမ် လုပ်ပြီး record ပြန်နားထောင်ပြီးပြီ"
+  },
+  {
+   "id": "feedback-fixed",
+   "label": "Feedback log ရေးပြီး အကြီးဆုံး ပြဿနာတစ်ခု ပြင်ကာ ဒုတိယ mock လုပ်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "မှတ်တမ်းတွေကို commit လုပ်ပြီးပြီ (résumé PDF က private မှာ) "
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: 'Kubernetes ကို မသုံးဖူးတဲ့ သူကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
+   "guide": "ရိုးရိုးစကားနဲ့ စဉ်းစားပါ — container ပြဿနာက ဘာလဲ၊ container များလာရင် လက်နဲ့ စီမံလို့ ဘာကြောင့် မရလဲ၊ Kubernetes က ဘာကို အလိုအလျောက် လုပ်ပေးလဲ (ကျရင် ပြန်စ၊ load များရင် တိုး)။ Lab အတွေ့အကြုံကို ရိုးသားစွာ ပြောပုံ၊ jargon မသုံးဘဲ ဥပမာနဲ့ ရှင်းပြပုံ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: interview မှာ မသိတဲ့ tech တစ်ခုအကြောင်း မေးလာတယ်။ လိမ်ဖြေမလား၊ မသိဘူးပြောမလား?",
+   "guide": "ရိုးသားမှုရဲ့ တန်ဖိုးကို စဉ်းစားပါ — လိမ်ထားတာ ပေါ်သွားရင် ဘာဖြစ်မလဲ။ မသိဘူးပြောပြီး စဉ်းစားပုံ ပြပုံ၊ နီးစပ်တဲ့ သိတာနဲ့ ချိတ်ဆက်ပုံ စဉ်းစားပါ။ Interviewer က စဉ်းစားပုံကို ကြည့်နေတာ မှတ်ပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: résumé မှာ skill တွေ အများကြီး ထည့်ချင်တယ် ဒါပေမယ့် တချို့ကို lab မှာပဲ သုံးဖူးတယ်။ ဘယ်လို ရေးမလဲ?",
+   "guide": "Production experience နဲ့ lab experience ခွဲရေးပုံ စဉ်းစားပါ။ နံပါတ်နဲ့ ရလဒ် ပြပုံ၊ project ကို အပေါ်မှာ ထားပုံ၊ တစ်မျက်နှာ ထိန်းပုံ စဉ်းစားပါ။ Interview မှာ အသေးစိတ် မေးခံရမှာ မှတ်ပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ **အလုပ်လျှောက်ဖို့ အသင့်ဖြစ်** အောင် ပြင်ဆင်မယ် — résumé တစ်မျက်နှာ၊ technical interview မှာ ပါးစပ်နဲ့ ရှင်းပြတတ်အောင်၊ mock interview လေ့ကျင့်ခန်း။ Week 45 portfolio က သက်သေ၊ ဒီအပတ်က အဲဒီသက်သေကို တင်ပြတတ်အောင် လုပ်တာ။ အရေးကြီးဆုံး အမြင် — interview က စစ်ဆေးပွဲ မဟုတ်ဘူး၊ စကားဝိုင်းပဲ။ အလုပ်ရှင်က 'ဒီလူနဲ့ အတူတူ အလုပ်လုပ်လို့ရမလား' ကို ကြည့်နေတာ။ မသိတာကို မသိဘူးပြောပြီး စဉ်းစားပုံ ပြတာက လိမ်ပြောတာထက် အများကြီး သာတယ်။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-resume",
-      "title": "Module 1 — Résumé: One Page, Numbers First",
-      "theory": [
-        "**Résumé ရဲ့ ရည်ရွယ်ချက်**က interview ရဖို့ပဲ — အလုပ်ရဖို့ မဟုတ်ဘူး။ Recruiter က résumé တစ်ခုကို စက္ကန့်အနည်းငယ်ပဲ ကြည့်တယ်။ ဒါကြောင့် **တစ်မျက်နှာ** ပဲ ဖြစ်ရမယ် (အတွေ့အကြုံ နှစ်ရှည်တဲ့လူတောင် နှစ်မျက်နှာထက် မပိုဘူး)။ ရှင်းရှင်းလင်းလင်း၊ အရေးကြီးတာ အပေါ်မှာ၊ နံပါတ်နဲ့ ရလဒ်တွေ ပါရမယ်။",
-        "**ပါရမယ့် အပိုင်းတွေ** — (၁) **Header**: နာမည်၊ email၊ GitHub link၊ portfolio link၊ မြို့ (Yangon, Myanmar လိုမျိုး)၊ (၂) **Summary**: ကိုယ်ဘယ်သူလဲ နှစ်ကြောင်း (ဥပမာ 'Linux/Cloud/DevOps ကို production VPN service လည်ပတ်ရင်း သင်ယူထားသူ')၊ (၃) **Skills**: tech စာရင်း (Linux, Nginx, Docker, Kubernetes, AWS/GCP, Git, Bash စသဖြင့် တကယ်သိတာပဲ)၊ (၄) **Projects**: VPN project ကို နံပါတ်နဲ့ (user ဘယ်နှစ်ယောက်၊ uptime)၊ portfolio link နဲ့၊ (၅) **Certification**: ရှိရင် နာမည်နဲ့ ရက်စွဲ၊ (၆) **Experience/Education**: အလုပ်အတွေ့အကြုံ၊ ပညာရေး။ အစဉ်က အရေးကြီးတာ အပေါ်မှာ — project က education ထက် အပေါ်မှာ ထားပါ (William အတွက် project က ပိုအားကောင်းတယ်)။",
-        "**နံပါတ်နဲ့ ရလဒ် ပြပါ** — Roadmap bullet အတိုင်းပဲ — 'user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်'။ ဥပမာ bullet တွေ — 'Production VPN service ကို လည်ပတ်ပြီး active user ၂၀၀ ကျော်ကို ဝန်ဆောင်မှုပေးနေတယ်' (ကိုယ့်တကယ့်နံပါတ် ထည့်ပါ)၊ 'Server migration ကို user မပြတ်အောင် traffic ကြိုရွှေ့ပြီး လုပ်ခဲ့တယ်'၊ 'Incident runbook တွေ ရေးပြီး တုံ့ပြန်ချိန် လျှော့ချခဲ့တယ်'။ Verb နဲ့ စပါ (Built, Operated, Migrated, Automated)၊ နံပါတ်နဲ့ ပိတ်ပါ။ မဖောင်းပါနဲ့ — interview မှာ အသေးစိတ် မေးခံရမယ်။",
-        "**Skill စာရင်းမှာ ရိုးသားပါ** — မသုံးဖူးတဲ့ tech ကို မထည့်ပါနဲ့။ Interviewer က 'Kubernetes သုံးဖူးလား' လို့ မေးပြီး နက်နက်နဲနဲ မေးလာရင် လိမ်ထားတာ ပေါ်သွားမယ်။ အဆင့်ခွဲရေးလို့ရတယ် — 'Production experience: Linux, Nginx, Git' နဲ့ 'Lab experience: Docker, Kubernetes, Terraform' လိုမျိုး။ ဒါက ရိုးသားပြီး အားနည်းချက် မဟုတ်ဘူး — သင်ယူနေတာကို ပြတာ။",
-        "**Format နဲ့ file** — PDF အဖြစ် ပို့ပါ (Word file က format ပျက်တတ်တယ်)။ File နာမည်ကို ရှင်းရှင်းပေးပါ (ဥပမာ `William-Tun-Resume.pdf` — ကိုယ့်နာမည်နဲ့)။ Font က ရိုးရှင်းတာ သုံးပါ၊ အရောင်တွေ များများမသုံးပါနဲ့။ Link တွေ အလုပ်လုပ်လား စစ်ပါ။ အလုပ်တစ်ခုချင်းစီအတွက် résumé ကို နည်းနည်း ညှိပါ — job description ထဲက keyword တွေ ကိုယ့်မှာ တကယ်ရှိရင် ထည့်ပါ (ATS လို့ခေါ်တဲ့ software က keyword စစ်တတ်တယ်)။"
-      ],
-      "realLife": "Real life case — Recruiter က résumé ၁၀၀ ကို ကြည့်ရတယ်။ တစ်မျက်နှာ၊ နံပါတ်ပါတဲ့ bullet တွေ၊ project link ပါတဲ့ résumé ကို အရင် ဖတ်တယ်။ သုံးမျက်နှာ၊ စာပိုဒ်အရှည်ကြီးတွေ၊ နံပါတ်မပါတဲ့ résumé ကို ကျော်သွားတယ်။ Résumé က ကိုယ့်ဘဝဇာတ်ကြောင်း မဟုတ်ဘူး — interview ရဖို့ ကြော်ငြာစာရွက်ပဲ။",
-      "commands": [
-        {
-          "cmd": "Task: draft the one-page resume",
-          "explain": "Task card — ကိုယ့် computer မှာ résumé ကို တစ်မျက်နှာ အဖြစ် ရေးပါ။ Header, Summary, Skills, Projects, Certification, Experience/Education အပိုင်းတွေ ပါရမယ်။ Expected result: တစ်မျက်နှာ PDF။ Common failure: နှစ်မျက်နှာ ကျော်သွားတာ — အရေးမကြီးတာ ဖျက်ပြီး တစ်မျက်နှာ ဖြစ်အောင် လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: draft the resume",
-              "label": "résumé အကြမ်းရေးပါ"
-            },
-            {
-              "text": "one-page",
-              "label": "တစ်မျက်နှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: add numbers to every bullet",
-          "explain": "Task card — Project/experience bullet တိုင်းမှာ နံပါတ် ထည့်ပါ (user အရေအတွက်၊ uptime၊ server အရေအတွက်၊ လ အရေအတွက်)။ ကိုယ့်တကယ့်နံပါတ်ပဲ သုံးပါ။ Expected result: နံပါတ်ပါတဲ့ bullet တွေ။ Common failure: နံပါတ် ဖောင်းတာ — interview မှာ ပေါ်သွားမယ်။",
-          "parts": [
-            {
-              "text": "Task: add numbers",
-              "label": "နံပါတ် ထည့်ပါ"
-            },
-            {
-              "text": "to every bullet",
-              "label": "bullet တိုင်းမှာ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: export as PDF and test links",
-          "explain": "Task card — Résumé ကို PDF export လုပ်ပြီး link တိုင်း (GitHub၊ portfolio) ဖွင့်စစ်ပါ။ File နာမည်ကို ရှင်းရှင်းပေးပါ။ Expected result: ပို့လို့ရတဲ့ PDF။ Common failure: link ပျက်နေတာ ဒါမှမဟုတ် format ပျက်နေတာ — PDF ကို ဖွင့်ကြည့်ပြီး စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: export as PDF",
-              "label": "PDF ထုတ်ပါ"
-            },
-            {
-              "text": "test links",
-              "label": "link တွေ စစ်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Résumé က ဘယ်နှစ်မျက်နှာ ဖြစ်သင့်လဲ?",
-          "options": [
-            "သုံးမျက်နှာ",
-            "တစ်မျက်နှာ (အရေးကြီးတာ အပေါ်မှာ)",
-            "ဆယ်မျက်နှာ",
-            "မျက်နှာ မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "Recruiter က စက္ကန့်ပိုင်းပဲ ကြည့်တယ်။ တစ်မျက်နှာ၊ ရှင်းရှင်း၊ နံပါတ်နဲ့။"
-        },
-        {
-          "id": "m1q2",
-          "question": "Skill စာရင်းမှာ ဘယ်လို ရေးသင့်လဲ?",
-          "options": [
-            "သိသမျှ tech အကုန် ထည့်",
-            "တကယ်သိတာပဲ၊ production/lab အဆင့်ခွဲရေးလို့ရ",
-            "မသုံးဖူးတာလည်း ထည့်",
-            "Skill မထည့်ရ"
-          ],
-          "answer": 1,
-          "explain": "လိမ်ထားရင် interview မှာ ပေါ်သွားမယ်။ ရိုးသားတာက အားသာချက်ပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Résumé ကို ဘယ် format နဲ့ ပို့သင့်လဲ?",
-          "options": [
-            "Word file",
-            "PDF (format မပျက်ဘူး)",
-            "ဓာတ်ပုံ",
-            "Text message"
-          ],
-          "answer": 1,
-          "explain": "PDF က ဘယ် machine မှာမဆို ပုံစံတူတယ်။ Link တွေ စစ်ဖို့ မမေ့ပါနဲ့။"
-        }
-      ]
+     "cmd": "Task: draft the one-page resume",
+     "explain": "Task card — ကိုယ့် computer မှာ résumé ကို တစ်မျက်နှာ အဖြစ် ရေးပါ။ Header, Summary, Skills, Projects, Certification, Experience/Education အပိုင်းတွေ ပါရမယ်။ Expected result: တစ်မျက်နှာ PDF။ Common failure: နှစ်မျက်နှာ ကျော်သွားတာ — အရေးမကြီးတာ ဖျက်ပြီး တစ်မျက်နှာ ဖြစ်အောင် လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "résumé အကြမ်းရေးပါ",
+       "text": "Task: draft the resume"
+      },
+      {
+       "label": "တစ်မျက်နှာ",
+       "text": "one-page"
+      }
+     ]
     },
     {
-      "id": "m2-star-stories",
-      "title": "Module 2 — STAR Stories: Answering Behavioral Questions",
-      "theory": [
-        "**Behavioral question ဆိုတာ** 'ပြဿနာတစ်ခု ကြုံဖူးလား၊ ဘယ်လို ဖြေရှင်းခဲ့လဲ' လို မေးခွန်းမျိုးပဲ။ အလုပ်ရှင်က အတိတ်အပြုအမူက အနာဂတ်အပြုအမူကို ခန့်မှန်းတယ်လို့ ယုံတယ်။ ဒီမေးခွန်းတွေကို ဖြေဖို့ ပုံစံက **STAR** — **S**ituation (အခြေအနေ)၊ **T**ask (ကိုယ့်တာဝန်)၊ **A**ction (ကိုယ်လုပ်ခဲ့တာ)၊ **R**esult (ရလဒ်၊ နံပါတ်နဲ့)။",
-        "**STAR ဥပမာ — server migration** — **S**: 'Japan server ကို ပိတ်ဖို့ လိုလာတယ်၊ user တွေ အဲဒီ server ကို သုံးနေတယ်'။ **T**: 'User တွေ မပြတ်အောင် Singapore ကို ရွှေ့ဖို့ ကျွန်တော့်တာဝန်'။ **A**: 'Subscription link တွေ auto-update ဖြစ်အောင် စီစဉ်ပြီး traffic ကို ကြိုရွှေ့တယ်၊ တစ်ပတ်လောက် နှစ်ခုလုံး parallel run ထားတယ်'။ **R**: 'User အများစုရဲ့ key တွေ Singapore ကို အလိုအလျောက် ပြောင်းသွားပြီး ပြတ်တောက်မှု မရှိသလောက် ဖြစ်ခဲ့တယ်'။ ဒါက William ရဲ့ တကယ့်အတွေ့အကြုံပဲ — ဒီလို story တွေ ၄-၅ ခု ပြင်ထားပါ။",
-        "**Story ပြင်ဆင်နည်း** — ကိုယ့်အတွေ့အကြုံကနေ story ၄-၅ ခု ရွေးပါ — incident ဖြေရှင်းခဲ့တာ၊ migration လုပ်ခဲ့တာ၊ အသစ်သင်ယူခဲ့တာ (Linux/DevOps ခရီး)၊ အမှားလုပ်ပြီး ပြင်ခဲ့တာ၊ user တစ်ယောက်ကို ကူညီခဲ့တာ။ တစ်ခုချင်းကို STAR ပုံစံနဲ့ ရေးပြီး အသံထွက် လေ့ကျင့်ပါ။ အလွတ်ကျက်စရာ မလိုဘူး — အချက်တွေ မှတ်မိရင် ရတယ်။ တစ်ခု ၂ မိနစ်ထက် မရှည်ပါနဲ့။",
-        "**'အားနည်းချက် ဘာလဲ' မေးခွန်း** — လူတိုင်း ကြောက်တဲ့ မေးခွန်း။ မှန်တဲ့နည်း — တကယ့် အားနည်းချက်တစ်ခုကို ပြောပြီး ပြင်နေပုံကို ပြောပါ။ ဥပမာ — 'အရင်က document မလုပ်ဘဲ command တွေ ရိုက်တတ်တယ်၊ အခု runbook နဲ့ notes ရေးတဲ့ အလေ့အကျင့် လုပ်ထားတယ်'။ 'ကျွန်တော်က perfectionist ပါ' လို လိမ်တဲ့ အဖြေကို interviewer တွေ သိတယ်။ ရိုးသားပြီး ပြင်နေတာကို ပြပါ။",
-        "**'ကိုယ့်အကြောင်း ပြောပြပါ' မေးခွန်း** — Interview အစမှာ မေးတတ်တယ်။ ၁-၂ မိနစ် အဖြေ ပြင်ထားပါ — အခု ဘာလုပ်နေလဲ (VPN service လည်ပတ် + DevOps သင်ယူ)၊ အရင်က ဘာလုပ်ခဲ့လဲ၊ ဘာကြောင့် ဒီအလုပ်ကို လိုချင်လဲ။ ဘဝဇာတ်ကြောင်း အကုန် မပြောပါနဲ့ — အလုပ်နဲ့ ဆိုင်တာပဲ။"
-      ],
-      "realLife": "Real life case — Interviewer က 'ခက်တဲ့ ပြဿနာ ဖြေရှင်းဖူးလား' လို့ မေးတယ်။ Candidate တစ်ယောက်က 'ဖြေရှင်းဖူးပါတယ်' လို့ပဲ ဖြေတယ်။ နောက်တစ်ယောက်က STAR ပုံစံနဲ့ server migration story ကို နံပါတ်နဲ့ ပြောပြတယ်။ ဒုတိယလူကို မှတ်မိပြီး အလုပ်ရတယ်။ Story က မှတ်မိစေတယ်၊ claim က မေ့သွားတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: write four STAR stories",
-          "explain": "Task card — ကိုယ့်အတွေ့အကြုံက story ၄ ခုကို STAR ပုံစံနဲ့ ရေးပါ (incident၊ migration၊ သင်ယူမှု၊ အမှားပြင်ဆင်မှု)။ တစ်ခုချင်း ၂ မိနစ် စာလောက်။ Expected result: ရေးထားတဲ့ story တွေ။ Common failure: Result မှာ နံပါတ် မပါတာ — ရလဒ်ကို နံပါတ်နဲ့ ပိတ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: write STAR stories",
-              "label": "STAR story တွေ ရေးပါ"
-            },
-            {
-              "text": "four",
-              "label": "လေးခု"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: practice out loud with a timer",
-          "explain": "Task card — Story တစ်ခုချင်းကို အသံထွက် ပြောပြီး timer နဲ့ တိုင်းပါ။ ၂ မိနစ်ထက် ရှည်ရင် တိုအောင် ပြင်ပါ။ Expected result: ချောချောမွေ့မွေ့ ပြောနိုင်တဲ့ story တွေ။ Common failure: စိတ်ထဲမှာပဲ လေ့ကျင့်တာ — အသံထွက် ပြောမှ တကယ့်အခြေအနေနဲ့ တူတယ်။",
-          "parts": [
-            {
-              "text": "Task: practice out loud",
-              "label": "အသံထွက် လေ့ကျင့်ပါ"
-            },
-            {
-              "text": "with a timer",
-              "label": "timer နဲ့"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: prepare the weakness answer",
-          "explain": "Task card — 'အားနည်းချက် ဘာလဲ' အတွက် တကယ့်အားနည်းချက်နဲ့ ပြင်နေပုံကို ပြင်ထားပါ။ Expected result: ရိုးသားတဲ့ အဖြေ။ Common failure: 'perfectionist ပါ' လို လိမ်တဲ့ အဖြေ — interviewer သိတယ်။",
-          "parts": [
-            {
-              "text": "Task: prepare the weakness answer",
-              "label": "အားနည်းချက် အဖြေ ပြင်ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "STAR ဆိုတာ?",
-          "options": [
-            "Situation, Task, Action, Result",
-            "Skill, Tech, Ability, Role",
-            "Start, Try, Ask, Run",
-            "Server, Tool, App, Repo"
-          ],
-          "answer": 0,
-          "explain": "Behavioral မေးခွန်းဖြေတဲ့ ပုံစံ — အခြေအနေ၊ တာဝန်၊ လုပ်ခဲ့တာ၊ ရလဒ် (နံပါတ်နဲ့)။"
-        },
-        {
-          "id": "m2q2",
-          "question": "'အားနည်းချက် ဘာလဲ' ကို ဘယ်လို ဖြေသင့်လဲ?",
-          "options": [
-            "'အားနည်းချက် မရှိဘူး'",
-            "တကယ့်အားနည်းချက်နဲ့ ပြင်နေပုံကို ရိုးသားစွာ ပြော",
-            "'Perfectionist ပါ'",
-            "မေးခွန်းကို ရှောင်"
-          ],
-          "answer": 1,
-          "explain": "ရိုးသားပြီး ပြင်နေတာကို ပြပါ။ လိမ်တဲ့ အဖြေကို interviewer သိတယ်။"
-        }
-      ]
+     "cmd": "Task: add numbers to every bullet",
+     "explain": "Task card — Project/experience bullet တိုင်းမှာ နံပါတ် ထည့်ပါ (user အရေအတွက်၊ uptime၊ server အရေအတွက်၊ လ အရေအတွက်)။ ကိုယ့်တကယ့်နံပါတ်ပဲ သုံးပါ။ Expected result: နံပါတ်ပါတဲ့ bullet တွေ။ Common failure: နံပါတ် ဖောင်းတာ — interview မှာ ပေါ်သွားမယ်။",
+     "parts": [
+      {
+       "label": "နံပါတ် ထည့်ပါ",
+       "text": "Task: add numbers"
+      },
+      {
+       "label": "bullet တိုင်းမှာ",
+       "text": "to every bullet"
+      }
+     ]
     },
     {
-      "id": "m3-technical-explanations",
-      "title": "Module 3 — Technical Interviews: Explain It Simply",
-      "theory": [
-        "**Technical interview ရဲ့ အဓိက**က ပါးစပ်နဲ့ ရှင်းပြနိုင်တာပဲ။ Command ရိုက်တတ်ရုံ မလုံလောက်ဘူး — 'load balancing ဆိုတာ ဘာလဲ၊ ဘာကြောင့် လိုလဲ' လို မေးခွန်းကို ရှင်းပြနိုင်ရမယ်။ Roadmap bullet အတိုင်း — load balancing၊ Kubernetes ကို ပါးစပ်နဲ့ ရှင်းပြ လေ့ကျင့်ရမယ်။ ရှင်းပြနည်း ပုံစံ — (၁) တစ်ကြောင်းတည်း အဓိပ္ပာယ်၊ (၂) ဘာကြောင့် လိုလဲ (ပြဿနာ)၊ (၃) ဘယ်လို အလုပ်လုပ်လဲ (အခြေခံ)၊ (၄) ကိုယ့်အတွေ့အကြုံနဲ့ ချိတ်ဆက်ပါ။",
-        "**Load balancing ရှင်းပြနည်း ဥပမာ** — 'Load balancer ဆိုတာ request တွေကို server အများကြီးဆီ ခွဲဝေပေးတဲ့ အရာပဲ။ Server တစ်ခုတည်းဆိုရင် user များလာတဲ့အခါ အဲဒီ server က ပိတ်သွားမယ်၊ ကျသွားရင် အကုန်ကျမယ်။ Load balancer က request တွေကို server တွေဆီ အလှည့်ကျ ဒါမှမဟုတ် အားအနည်းဆုံး server ဆီ ပို့ပေးတယ်။ Server တစ်ခု ကျသွားရင် ကျန်တဲ့ဟာတွေဆီ ပို့ပေးလို့ service မပြတ်ဘူး။ ကျွန်တော့် VPN မှာလည်း server အများကြီး ထားပြီး user တွေကို ခွဲထားပါတယ်။' — ဒီလို ရိုးရိုးရှင်းရှင်း၊ ဥပမာနဲ့၊ ကိုယ့်အတွေ့အကြုံနဲ့ ချိတ်ပြီး ဖြေပါ။",
-        "**Kubernetes ရှင်းပြနည်း ဥပမာ** — 'Kubernetes ဆိုတာ container တွေကို စီမံပေးတဲ့ စနစ်ပဲ။ Container တစ်ခုတည်းကို လက်နဲ့ run လို့ရပေမယ့် container ရာနဲ့ချီ ရှိလာရင် ဘယ်ဟာ ဘယ် server မှာ run မလဲ၊ ကျသွားရင် ဘယ်လို ပြန်စမလဲ ဆိုတာကို လက်နဲ့ လုပ်လို့မရတော့ဘူး။ Kubernetes က အဲဒါကို အလိုအလျောက် လုပ်ပေးတယ် — container ကျသွားရင် ပြန်စတယ်၊ load များလာရင် အရေအတွက် တိုးပေးတယ်။ Lab မှာ လေ့ကျင့်ထားပြီး production အတွေ့အကြုံကိုတော့ ဆက်တည်ဆောက်နေပါတယ်။' — နောက်ဆုံးကြောင်းက ရိုးသားမှုပဲ၊ lab အတွေ့အကြုံကို production လို့ မလိမ်ပါနဲ့။",
-        "**မသိရင် မသိဘူး ပြောပါ** — Roadmap bullet အတိုင်းပဲ။ မသိတဲ့မေးခွန်း တွေ့ရင် လိမ်ပြီး မဖြေပါနဲ့။ မှန်တဲ့နည်း — 'အဲဒါကို တိုက်ရိုက် မသုံးဖူးသေးဘူး၊ ဒါပေမယ့် ဒီလို စဉ်းစားမယ်...' ဆိုပြီး စဉ်းစားပုံကို ပြပါ။ Interviewer က အဖြေအမှန်တင်မကဘူး၊ စဉ်းစားပုံကိုပါ ကြည့်နေတာ။ နီးစပ်တဲ့ သိတာကို ပြောပါ — 'X ကို မသိပေမယ့် Y နဲ့ ဆင်တူတယ်လို့ ထင်တယ်၊ ဘာကြောင့်လဲဆိုတော့...'။",
-        "**မေးခွန်းမေးပါ** — Interview အဆုံးမှာ 'မေးစရာ ရှိလား' လို့ မေးတတ်တယ်။ 'မရှိဘူး' လို့ မဖြေပါနဲ့ — စိတ်မဝင်စားသလို ဖြစ်တယ်။ ပြင်ထားတဲ့ မေးခွန်း ၂-၃ ခု မေးပါ — 'အဖွဲ့က ဘယ်လို အလုပ်လုပ်လဲ'၊ 'ဒီ role မှာ ပထမ ၃ လအတွင်း ဘာတွေ မျှော်လင့်လဲ'၊ 'On-call စနစ် ဘယ်လိုရှိလဲ'။ ဒါက စိတ်ဝင်စားမှုကို ပြတယ်။"
-      ],
-      "realLife": "Real life case — Interviewer က 'Kubernetes ရှင်းပြပါ' လို့ မေးတယ်။ Candidate တစ်ယောက်က အလွတ်ကျက်ထားတဲ့ အဓိပ္ပာယ်ကို ရွတ်ပြတယ်၊ interviewer က 'ဘာကြောင့် လိုလဲ' လို့ ဆက်မေးတော့ မဖြေနိုင်ဘူး။ နောက်တစ်ယောက်က ပြဿနာကနေ စပြီး ရိုးရိုးရှင်းရှင်း ရှင်းပြတယ်၊ lab အတွေ့အကြုံကိုလည်း ရိုးသားစွာ ပြောတယ်။ ဒုတိယလူ အလုပ်ရတယ်။ နားလည်တာနဲ့ အလွတ်ကျက်တာ ကွာတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: explain load balancing out loud",
-          "explain": "Task card — Load balancing ကို အသံထွက် ရှင်းပြပါ — အဓိပ္ပာယ်၊ ဘာကြောင့်လို၊ ဘယ်လိုအလုပ်လုပ်၊ ကိုယ့်အတွေ့အကြုံ။ Timer နဲ့ ၂ မိနစ်အတွင်း ဖြစ်အောင် လေ့ကျင့်ပါ။ Expected result: ချောချောမွေ့မွေ့ ရှင်းပြနိုင်တယ်။ Common failure: အလွတ်ကျက်ထားတာ ရွတ်တာ — 'ဘာကြောင့်' ကို ပြောနိုင်ရမယ်။",
-          "parts": [
-            {
-              "text": "Task: explain load balancing",
-              "label": "load balancing ရှင်းပြပါ"
-            },
-            {
-              "text": "out loud",
-              "label": "အသံထွက်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: explain Kubernetes to a beginner",
-          "explain": "Task card — Kubernetes ကို မသုံးဖူးတဲ့လူ နားလည်အောင် ရှင်းပြပါ။ Container ပြဿနာကနေ စပါ။ Lab အတွေ့အကြုံကို ရိုးသားစွာ ပြောပါ။ Expected result: ရိုးရှင်းတဲ့ ရှင်းလင်းချက်။ Common failure: jargon တွေ အများကြီး သုံးတာ — ရိုးရိုးစကားနဲ့ ပြောပါ။",
-          "parts": [
-            {
-              "text": "Task: explain Kubernetes",
-              "label": "Kubernetes ရှင်းပြပါ"
-            },
-            {
-              "text": "to a beginner",
-              "label": "အစပြုသူ နားလည်အောင်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: prepare questions to ask them",
-          "explain": "Task card — Interviewer ကို မေးမယ့် မေးခွန်း ၃ ခု ပြင်ထားပါ (အဖွဲ့၊ role မျှော်လင့်ချက်၊ on-call)။ Expected result: မေးစရာ အသင့်ရှိတယ်။ Common failure: 'မေးစရာ မရှိဘူး' လို့ ဖြေတာ။",
-          "parts": [
-            {
-              "text": "Task: prepare questions",
-              "label": "မေးခွန်းတွေ ပြင်ပါ"
-            },
-            {
-              "text": "to ask them",
-              "label": "သူတို့ကို မေးဖို့"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: prepare a salary range answer",
-          "explain": "Task card — လစာ မျှော်လင့်ချက် မေးခွန်းအတွက် စျေးကွက်ကို လေ့လာပြီး range တစ်ခု ပြင်ထားပါ။ နံပါတ်တစ်ခုတည်း မပြောပါနဲ့။ Expected result: range နဲ့ အကြောင်းပြချက် အသင့်ရှိတယ်။ Common failure: ပြင်မထားဘဲ နံပါတ်အနိမ့်ဆုံး ပြောမိတာ။",
-          "parts": [
-            {
-              "text": "Task: prepare a salary range",
-              "label": "လစာ range ပြင်ပါ"
-            },
-            {
-              "text": "answer",
-              "label": "အဖြေ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Technical မေးခွန်းဖြေတဲ့ ပုံစံက?",
-          "options": [
-            "အလွတ်ကျက်ထားတာ ရွတ်ပြ",
-            "အဓိပ္ပာယ် → ဘာကြောင့်လို → ဘယ်လိုအလုပ်လုပ် → ကိုယ့်အတွေ့အကြုံ",
-            "Command တွေ စာရင်းပြ",
-            "တိတ်တိတ်နေ"
-          ],
-          "answer": 1,
-          "explain": "'ဘာကြောင့်' ကို ပြောနိုင်တာက နားလည်တာကို ပြတယ်။"
-        },
-        {
-          "id": "m3q2",
-          "question": "မသိတဲ့မေးခွန်း တွေ့ရင် ဘာလုပ်မလဲ?",
-          "options": [
-            "လိမ်ပြီး ဖြေ",
-            "မသိဘူးပြောပြီး စဉ်းစားပုံကို ပြပါ",
-            "တိတ်တိတ်နေ",
-            "Interview က ထွက်သွား"
-          ],
-          "answer": 1,
-          "explain": "Interviewer က စဉ်းစားပုံကိုပါ ကြည့်နေတာ။ ရိုးသားမှုက အမှတ်ရတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-mock-interviews",
-      "title": "Module 4 — Mock Interviews: Practice With Feedback",
-      "theory": [
-        "**Mock interview ဆိုတာ** တကယ့် interview လို လေ့ကျင့်တာပဲ — မေးခွန်းတွေ မေးခံရပြီး အချိန်နဲ့ ဖြေရတယ်။ ရည်ရွယ်ချက်က တကယ့် interview မှာ panic မဖြစ်အောင် အသားကျဖို့နဲ့ အားနည်းချက် ရှာဖို့ပဲ။ Week 42 timed practice နဲ့ အတူတူပဲ — လေ့ကျင့်ထားရင် တကယ့်နေ့မှာ ပုံမှန်လို ဖြစ်သွားတယ်။",
-        "**Mock လုပ်နည်း သုံးမျိုး** — (၁) **သူငယ်ချင်းနဲ့**: မေးခွန်းစာရင်း ပေးပြီး မေးခိုင်းပါ၊ feedback ယူပါ။ (၂) **ကိုယ့်ကိုယ်ကို record လုပ်**: မေးခွန်းကို ဖတ်ပြီး အသံထွက် ဖြေပါ၊ record လုပ်ပြီး ပြန်နားထောင်ပါ — 'အင်း...' များတာ၊ အရမ်းမြန်တာ၊ အချက်လွတ်တာတွေ ကြားရမယ်။ (၃) **AI နဲ့**: AI ကို interviewer အဖြစ် မေးခိုင်းပါ။ ဘယ်နည်းပဲဖြစ်ဖြစ် အသံထွက် ဖြေတာက အရေးကြီးတယ် — စိတ်ထဲမှာ ဖြေတာနဲ့ မတူဘူး။",
-        "**မေးခွန်းစာရင်း** — အဖြစ်များတဲ့ မေးခွန်းတွေ ပြင်ထားပါ — 'ကိုယ့်အကြောင်း ပြောပြပါ'၊ 'အကောင်းဆုံး project ကို ရှင်းပြပါ' (Week 45)၊ 'Load balancing/Kubernetes ရှင်းပြပါ'၊ 'Server ကျရင် ဘာလုပ်မလဲ' (Week 43)၊ 'အားနည်းချက် ဘာလဲ'၊ 'ဘာကြောင့် ဒီအလုပ်ကို လိုချင်လဲ'၊ 'လစာ ဘယ်လောက် မျှော်လင့်လဲ'။ နောက်ဆုံးမေးခွန်းအတွက် ကိုယ့်မျှော်လင့်ချက်ကို ကြိုစဉ်းစားထားပါ — စျေးကွက်ကို လေ့လာပြီး range တစ်ခု ပြောပါ၊ နံပါတ်တစ်ခုတည်း မပြောပါနဲ့။",
-        "**Feedback ယူပြီး ပြင်ပါ** — Mock ပြီးရင် feedback ကို မှတ်ပါ — ဘယ်အဖြေ ရှည်လွန်းလဲ၊ ဘယ်မှာ ပိတ်သွားလဲ၊ နံပါတ် ပါရဲ့လား။ တစ်ခါတည်း အကုန် မပြင်ပါနဲ့ — အကြီးဆုံး ပြဿနာ ၁-၂ ခုကို ပြင်ပြီး နောက် mock မှာ စမ်းပါ။ Mock ကို အနည်းဆုံး ၂ ခါ လုပ်ပါ — ပထမအကြိမ်က အားနည်းချက် ရှာဖို့၊ ဒုတိယအကြိမ်က ပြင်ထားတာ အလုပ်ဖြစ်လား စစ်ဖို့။",
-        "**Interview day logistics** — Online interview ဆိုရင် camera/microphone/internet ကို ကြိုစစ်ပါ (Week 44 system check လိုပဲ)၊ တိတ်ဆိတ်တဲ့နေရာ ရွေးပါ၊ résumé နဲ့ portfolio link ကို အသင့်ထားပါ။ အချိန်ကို timezone နဲ့ တိုက်စစ်ပါ။ ၅ မိနစ် ကြိုဝင်ပါ။ အဝတ်အစားက သပ်ရပ်ရင် ရတယ် — company culture အလိုက် ကွာတတ်တယ်။"
-      ],
-      "realLife": "Real life case — Candidate တစ်ယောက်က ပထမ mock မှာ အဖြေတွေ ရှည်လွန်းပြီး အချက်လွတ်နေတာ တွေ့တယ်။ Feedback အတိုင်း STAR ပုံစံနဲ့ တိုတိုဖြေအောင် ပြင်ပြီး ဒုတိယ mock လုပ်တယ် — အများကြီး ကောင်းလာတယ်။ တကယ့် interview မှာ အေးအေးဆေးဆေး ဖြေနိုင်ပြီး အလုပ်ရတယ်။ Mock က အမှားလုပ်ဖို့ လုံခြုံတဲ့နေရာပဲ — တကယ့် interview မှာ အမှားလုပ်တာထက် mock မှာ လုပ်တာ သာတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: run a timed mock interview",
-          "explain": "Task card — မေးခွန်းစာရင်းနဲ့ အချိန်မှတ်ပြီး mock interview လုပ်ပါ (သူငယ်ချင်း၊ record၊ ဒါမှမဟုတ် AI နဲ့)။ အသံထွက် ဖြေပါ။ Expected result: mock တစ်ခု ပြီးတယ်။ Common failure: စိတ်ထဲမှာပဲ ဖြေတာ — အသံထွက် ဖြေမှ အကျိုးရှိတယ်။",
-          "parts": [
-            {
-              "text": "Task: run a mock interview",
-              "label": "mock interview လုပ်ပါ"
-            },
-            {
-              "text": "timed",
-              "label": "အချိန်မှတ်ပြီး"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: record and review your answers",
-          "explain": "Task card — Mock ကို record လုပ်ပြီး ပြန်နားထောင်ပါ။ ရှည်လွန်းတာ၊ ပိတ်သွားတာ၊ နံပါတ်မပါတာ မှတ်ပါ။ Expected result: ပြင်ရမယ့် အချက် ၁-၂ ခု။ Common failure: record ကို ပြန်မနားထောင်တာ — အဲဒါမှ အားနည်းချက် ကြားရတယ်။",
-          "parts": [
-            {
-              "text": "Task: record and review",
-              "label": "record လုပ်ပြီး ပြန်စစ်ပါ"
-            },
-            {
-              "text": "your answers",
-              "label": "ကိုယ့်အဖြေတွေ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: write feedback notes and fix one thing",
-          "explain": "Task card — Feedback ကို notes ထဲ ရေးပြီး အကြီးဆုံး ပြဿနာတစ်ခုကို ပြင်ပါ။ နောက် mock မှာ စမ်းပါ။ Expected result: တိုးတက်မှု မှတ်တမ်း။ Common failure: အကုန်လုံး တစ်ပြိုင်တည်း ပြင်ဖို့ ကြိုးစားတာ။",
-          "parts": [
-            {
-              "text": "Task: write feedback notes",
-              "label": "feedback မှတ်ပါ"
-            },
-            {
-              "text": "fix one thing",
-              "label": "တစ်ခုကို ပြင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: test camera and microphone",
-          "explain": "Task card — Online interview မတိုင်ခင် camera၊ microphone၊ internet ကို စစ်ပါ။ တိတ်ဆိတ်တဲ့နေရာ ရွေးပြီး résumé နဲ့ portfolio link အသင့်ထားပါ။ Expected result: interview day အဆင်သင့်။ Common failure: interview စခါနီးမှ စစ်တာ။",
-          "parts": [
-            {
-              "text": "Task: test camera",
-              "label": "camera စစ်ပါ"
-            },
-            {
-              "text": "and microphone",
-              "label": "microphone ပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "Mock interview ရဲ့ အဓိက ရည်ရွယ်ချက်က?",
-          "options": [
-            "အလုပ်ရဖို့",
-            "Panic မဖြစ်အောင် အသားကျဖို့နဲ့ အားနည်းချက် ရှာဖို့",
-            "အသံစမ်းဖို့",
-            "အချိန်ဖြုန်းဖို့"
-          ],
-          "answer": 1,
-          "explain": "အမှားလုပ်ဖို့ လုံခြုံတဲ့နေရာပဲ။ Feedback ယူပြီး ပြင်ရမယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "Mock ကို အနည်းဆုံး ဘယ်နှစ်ခါ လုပ်သင့်လဲ?",
-          "options": [
-            "တစ်ခါ",
-            "နှစ်ခါ — ပထမက အားနည်းချက်ရှာ၊ ဒုတိယက ပြင်ထားတာ စစ်",
-            "ဆယ်ခါ",
-            "မလုပ်လည်း ရတယ်"
-          ],
-          "answer": 1,
-          "explain": "ပြင်ထားတာ အလုပ်ဖြစ်လား စစ်ဖို့ ဒုတိယအကြိမ် လိုတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Mock Interview and Feedback Log",
-      "theory": [
-        "ဒီ lab မှာ **mock interview တစ်ခု အပြည့်အစုံ** လုပ်ပြီး feedback မှတ်ရမယ် — roadmap lab အတိုင်းပဲ။ အဆင့်တွေက — résumé ပြီးအောင်လုပ်၊ STAR story တွေ ပြင်၊ technical ရှင်းလင်းချက်တွေ လေ့ကျင့်၊ mock လုပ်၊ feedback မှတ်၊ တစ်ခုပြင်၊ ဒုတိယ mock လုပ်။",
-        "**Prerequisite တွေ** — ကိုယ့် computer/phone (record လုပ်ဖို့)၊ Week 45 portfolio link၊ résumé PDF၊ မေးခွန်းစာရင်း။ Mock partner က သူငယ်ချင်း ဖြစ်နိုင်သလို ကိုယ့်ကိုယ်ကို record လုပ်တာလည်း ရတယ်။ ပိုက်ဆံကုန်စရာ မရှိဘူး။",
-        "**Mock အစဉ်** — Timer ၃၀ မိနစ် သတ်မှတ်ပါ။ မေးခွန်းတွေ အစဉ်လိုက် ဖြေပါ — ကိုယ့်အကြောင်း၊ project၊ technical ရှင်းလင်းချက် နှစ်ခု၊ incident မေးခွန်း၊ အားနည်းချက်၊ ကိုယ်မေးမယ့် မေးခွန်း။ Record လုပ်ထားပါ။ ပြီးရင် ပြန်နားထောင်ပြီး feedback ရေးပါ။",
-        "**Feedback log** — ဘယ်အဖြေ ကောင်းလဲ၊ ဘယ်အဖြေ ရှည်လွန်း/တိုလွန်းလဲ၊ ဘယ်မှာ ပိတ်သွားလဲ၊ နံပါတ် ပါရဲ့လား မှတ်ပါ။ အကြီးဆုံး ပြဿနာတစ်ခုကို ရွေးပြီး ပြင်ပါ။ ဒုတိယ mock မှာ အဲဒါကို အာရုံစိုက်ပါ။",
-        "**Commit လုပ်ပါ** — Résumé၊ STAR story တွေ၊ feedback log ကို notes repo ထဲ commit လုပ်ပါ (résumé PDF ကိုယ်တိုင်ကိုတော့ public repo မှာ မထားပါနဲ့ — personal အချက်အလက် ပါတတ်တယ်၊ private ထားပါ)။"
-      ],
-      "realLife": "Real life case — Mock interview လုပ်ဖူးတဲ့လူက တကယ့် interview မှာ မေးခွန်းတွေ ရင်းနှီးနေပြီး အေးအေးဆေးဆေး ဖြေနိုင်တယ်။ မလုပ်ဖူးတဲ့လူက ပထမမေးခွန်းမှာတင် panic ဖြစ်တတ်တယ်။ လေ့ကျင့်ခန်းက ယုံကြည်မှုကို တည်ဆောက်ပေးတယ်။",
-      "commands": [
-        {
-          "cmd": "Task: finish the resume PDF",
-          "explain": "Task card — Résumé ကို တစ်မျက်နှာ PDF အဖြစ် အပြီးလုပ်ပါ၊ link တွေ စစ်ပါ။ Expected result: ပို့လို့ရတဲ့ PDF။ Common failure: link ပျက်နေတာ — ဖွင့်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "Task: finish the resume",
-              "label": "résumé အပြီးလုပ်ပါ"
-            },
-            {
-              "text": "PDF",
-              "label": "PDF format နဲ့"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: run mock interview number one",
-          "explain": "Task card — Timer ၃၀ မိနစ်နဲ့ mock လုပ်ပါ၊ record လုပ်ထားပါ။ Expected result: record နဲ့ အတွေ့အကြုံ။ Common failure: အသံထွက် မဖြေတာ။",
-          "parts": [
-            {
-              "text": "Task: run mock interview",
-              "label": "mock interview လုပ်ပါ"
-            },
-            {
-              "text": "number one",
-              "label": "ပထမအကြိမ်"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: write the feedback log",
-          "explain": "Task card — Record ကို ပြန်နားထောင်ပြီး feedback ရေးပါ။ အကြီးဆုံး ပြဿနာတစ်ခုကို ရွေးပါ။ Expected result: feedback log။ Common failure: 'ကောင်းတယ်' လို့ပဲ ရေးတာ — တိကျတဲ့ အချက် ရေးပါ။",
-          "parts": [
-            {
-              "text": "Task: write the feedback log",
-              "label": "feedback log ရေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "Task: fix one thing and run mock two",
-          "explain": "Task card — ရွေးထားတဲ့ ပြဿနာကို ပြင်ပြီး ဒုတိယ mock လုပ်ပါ။ Expected result: တိုးတက်မှု မြင်ရတယ်။ Common failure: ဒုတိယ mock မလုပ်တာ — ပြင်ထားတာ စစ်ဖို့ လိုတယ်။",
-          "parts": [
-            {
-              "text": "Task: fix one thing",
-              "label": "တစ်ခုပြင်ပါ"
-            },
-            {
-              "text": "run mock two",
-              "label": "ဒုတိယ mock လုပ်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "git add . && git commit -m \"week 46 resume and mock feedback\"",
-          "explain": "မှတ်တမ်းတွေကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ သတိ — résumé PDF ကို public repo မှာ မထည့်ပါနဲ့။ Common failure: personal အချက်အလက် ပါတဲ့ file ကို public တင်မိတာ။",
-          "parts": [
-            {
-              "text": "git add .",
-              "label": "stage လုပ်"
-            },
-            {
-              "text": "git commit -m \"...\"",
-              "label": "commit လုပ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Résumé PDF ကို ဘယ်မှာ ထားသင့်လဲ?",
-          "options": [
-            "Public repo",
-            "Private ထားပြီး လျှောက်တဲ့အခါမှ ပို့",
-            "Social media",
-            "ဖျက်လိုက်"
-          ],
-          "answer": 1,
-          "explain": "Personal အချက်အလက် ပါတတ်တယ်။ Private ထားပါ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Feedback log မှာ ဘာရေးရမလဲ?",
-          "options": [
-            "'ကောင်းတယ်'",
-            "တိကျတဲ့ အားနည်းချက်နဲ့ ပြင်ရမယ့် အချက်",
-            "အမှတ်ပဲ",
-            "ဘာမှ မရေးရ"
-          ],
-          "answer": 1,
-          "explain": "တိကျမှ ပြင်လို့ရမယ်။ အကြီးဆုံး ပြဿနာတစ်ခုကို အရင် ပြင်ပါ။"
-        },
-        {
-          "id": "m5q3",
-          "question": "Mock interview record ကို ပြန်နားထောင်တာ ဘာကြောင့် လိုလဲ?",
-          "options": [
-            "အသံကောင်းလား စစ်ဖို့",
-            "ရှည်လွန်းတာ၊ ပိတ်သွားတာ၊ နံပါတ်မပါတာတွေကို ကိုယ်တိုင် ကြားရဖို့",
-            "သူငယ်ချင်းကို ပြဖို့",
-            "မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "ကိုယ့်အားနည်းချက်ကို ကိုယ်တိုင် ကြားရမှ ပြင်လို့ရမယ်။"
-        }
-      ]
+     "cmd": "Task: export as PDF and test links",
+     "explain": "Task card — Résumé ကို PDF export လုပ်ပြီး link တိုင်း (GitHub၊ portfolio) ဖွင့်စစ်ပါ။ File နာမည်ကို ရှင်းရှင်းပေးပါ။ Expected result: ပို့လို့ရတဲ့ PDF။ Common failure: link ပျက်နေတာ ဒါမှမဟုတ် format ပျက်နေတာ — PDF ကို ဖွင့်ကြည့်ပြီး စစ်ပါ။",
+     "parts": [
+      {
+       "label": "PDF ထုတ်ပါ",
+       "text": "Task: export as PDF"
+      },
+      {
+       "label": "link တွေ စစ်ပါ",
+       "text": "test links"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-resume",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command",
-      "expected": "git add .",
-      "hint": "git add + dot"
+     "answer": 1,
+     "explain": "Résumé က တစ်မျက်နှာ — recruiter က စက္ကန့်ပိုင်းပဲ ကြည့်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "၃ မျက်နှာက junior အတွက် ရှည်လွန်းပြီး မဖတ်ဖြစ်ဘူး။ အတွေ့အကြုံ ဆယ်ချီရှိတဲ့ senior case မှာ ရှည်တာ ရတယ်။",
+      "ချုံ့တာက အရေးအကြီးဆုံးတွေ ထင်ရှားစေတယ်။",
+      "Font သေးလွန်းရင် ဖတ်ရခက်ပြီး အထင်ဆိုးတယ်။ Print အတွက် ညှိတဲ့ case မှာ font အရွယ် ပြင်တာ ရတယ်။",
+      "Junior အတွက် project က အရေးအကြီးဆုံး သက်သေပဲ။ အတွေ့အကြုံ များတဲ့ case မှာ project ချုံ့တာ ရတယ်။"
+     ],
+     "options": [
+      "အသေးစိတ် ပြည့်စုံအောင် ၃ မျက်နှာ အတိုင်းပဲ ပို့မယ်",
+      "အရေးအကြီးဆုံး project/skill ပဲ ထားပြီး တစ်မျက်နှာ ဖြစ်အောင် ချုံ့မယ်",
+      "Font အသေးဆုံး လုပ်ပြီး ၃ မျက်နှာ စာကို တစ်မျက်နှာ ထဲ ညှစ်ထည့်မယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်ပြီး မှတ်တမ်း ရေးထားမယ်",
+      "Project အပိုင်းကို ဖြုတ်ပြီး အလုပ်အတွေ့အကြုံပဲ ထားမယ်"
+     ],
+     "question": "Résumé ရေးနေတာ ၃ မျက်နှာ ဖြစ်သွားပြီ။ Junior role အတွက် လျှောက်မယ်။ ဘာလုပ်မလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Commit လုပ်တဲ့ command ပုံစံ (message နဲ့)",
-      "expected": "git commit -m",
-      "hint": "git commit -m + message"
+     "answer": 3,
+     "explain": "Skill စာရင်းမှာ ရိုးသားရတယ် — interview မှာ နက်နက်မေးရင် ပေါ်သွားမယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "Expert လို့ ရေးရင် မေးခွန်းနက်လာရင် ကျရှုံးမယ်။ တကယ် ကျွမ်းကျင်တဲ့ case မှာ expert ရေးတာ ရတယ်။",
+      "Topic လွှဲတာက interviewer ကို သံသယ ဖြစ်စေတယ်။ မသက်ဆိုင်တဲ့ မေးခွန်း case မှာ ပြန်လမ်းညွှန်တာ ရတယ်။",
+      "စာရင်းရှည်တာက နက်နဲမှု မပြဘူး။ Tool များများ တကယ်သုံးတဲ့ case မှာ စာရင်းရှည်တာ ရတယ်။",
+      "အဆင့်ကို မှန်မှန်ရေးတာက ယုံကြည်မှု တည်ဆောက်တယ်။"
+     ],
+     "options": [
+      "'Kubernetes expert' လို့ ရေးပြီး interview ရောက်မှ လေ့လာမယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားပြီး အစီအစဉ် ချမယ်",
+      "Skill စာရင်းထဲ ထည့်ပြီး မေးရင် topic လွှဲပြီး ဖြေမယ်",
+      "သိသမျှ tool အားလုံးကို စာရင်းထဲ ထည့်ပြီး ရှည်အောင် လုပ်မယ်",
+      "အခြေခံ သိတယ်လို့ပဲ ရေးပြီး interview မှာ မေးရင် ရိုးသားစွာ ဖြေမယ်"
+     ],
+     "question": "Skill စာရင်းမှာ Kubernetes ကို tutorial တစ်ခု ကြည့်ဖူးရုံပဲ ရှိတယ်။ Résumé မှာ ဘယ်လို ရေးမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "GitHub ကို push လုပ်တဲ့ command",
-      "expected": "git push",
-      "hint": "git push"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Website header စစ်တဲ့ command (site: example.com)",
-      "expected": "curl -I https://example.com",
-      "hint": "curl -I + URL"
-    },
-    {
-      "id": "tp5",
-      "prompt": "လက်ရှိအချိန် ကြည့်တဲ့ command",
-      "expected": "date",
-      "hint": "date"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Folder ထဲက file စာရင်း အသေးစိတ် ပြတဲ့ command",
-      "expected": "ls -la",
-      "hint": "ls + l a"
-    },
-    {
-      "id": "tp7",
-      "prompt": "လက်ရှိ folder ကြည့်တဲ့ command",
-      "expected": "pwd",
-      "hint": "pwd"
+     "answer": 0,
+     "explain": "Résumé ကို PDF ပို့ရတယ် — ဘယ် device မှာမဆို layout အတူတူပဲ ပေါ်တယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "PDF က format ပျက်တာကို ကာကွယ်တယ်။",
+      ".docx က computer အလိုက် layout ပျက်နိုင်တယ်။ သူတို့ form ဖြည့်ရတဲ့ case မှာ docx တောင်းတာ ရှိတယ်။",
+      "ပုံက စာရှာမရ၊ copy မရဘူး။ Design portfolio case မှာ ပုံ အသုံးဝင်တယ်။",
+      "Email body က format ပျက်ပြီး စနစ်တကျ မရှိဘူး။ Cover note case မှာ email body ရေးတာ မှန်တယ်။"
+     ],
+     "options": [
+      "PDF အဖြစ် ပို့ပြီး layout မပျက်အောင် ထိန်းထားမယ်",
+      "Word .docx အဖြစ် ပို့ပြီး သူတို့ ပြင်လို့ရအောင် လုပ်မယ်",
+      "Screenshot ပုံအဖြစ် ပို့ပြီး မြင်ရလွယ်အောင် လုပ်မယ်",
+      "Text ကို email body ထဲ ကူးထည့်ပြီး file မတွဲဘူး"
+     ],
+     "question": "Résumé ကို email နဲ့ ပို့မယ်။ File format ဘယ်ဟာ ရွေးမလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — Recruiter က résumé ၁၀၀ ကို ကြည့်ရတယ်။ တစ်မျက်နှာ၊ နံပါတ်ပါတဲ့ bullet တွေ၊ project link ပါတဲ့ résumé ကို အရင် ဖတ်တယ်။ သုံးမျက်နှာ၊ စာပိုဒ်အရှည်ကြီးတွေ၊ နံပါတ်မပါတဲ့ résumé ကို ကျော်သွားတယ်။ Résumé က ကိုယ့်ဘဝဇာတ်ကြောင်း မဟုတ်ဘူး — interview ရဖို့ ကြော်ငြာစာရွက်ပဲ။",
+   "theory": [
+    "**Résumé ရဲ့ ရည်ရွယ်ချက်**က interview ရဖို့ပဲ — အလုပ်ရဖို့ မဟုတ်ဘူး။ Recruiter က résumé တစ်ခုကို စက္ကန့်အနည်းငယ်ပဲ ကြည့်တယ်။ ဒါကြောင့် **တစ်မျက်နှာ** ပဲ ဖြစ်ရမယ် (အတွေ့အကြုံ နှစ်ရှည်တဲ့လူတောင် နှစ်မျက်နှာထက် မပိုဘူး)။ ရှင်းရှင်းလင်းလင်း၊ အရေးကြီးတာ အပေါ်မှာ၊ နံပါတ်နဲ့ ရလဒ်တွေ ပါရမယ်။",
+    "**ပါရမယ့် အပိုင်းတွေ** — (၁) **Header**: နာမည်၊ email၊ GitHub link၊ portfolio link၊ မြို့ (Yangon, Myanmar လိုမျိုး)၊ (၂) **Summary**: ကိုယ်ဘယ်သူလဲ နှစ်ကြောင်း (ဥပမာ 'Linux/Cloud/DevOps ကို production VPN service လည်ပတ်ရင်း သင်ယူထားသူ')၊ (၃) **Skills**: tech စာရင်း (Linux, Nginx, Docker, Kubernetes, AWS/GCP, Git, Bash စသဖြင့် တကယ်သိတာပဲ)၊ (၄) **Projects**: VPN project ကို နံပါတ်နဲ့ (user ဘယ်နှစ်ယောက်၊ uptime)၊ portfolio link နဲ့၊ (၅) **Certification**: ရှိရင် နာမည်နဲ့ ရက်စွဲ၊ (၆) **Experience/Education**: အလုပ်အတွေ့အကြုံ၊ ပညာရေး။ အစဉ်က အရေးကြီးတာ အပေါ်မှာ — project က education ထက် အပေါ်မှာ ထားပါ (William အတွက် project က ပိုအားကောင်းတယ်)။",
+    "**နံပါတ်နဲ့ ရလဒ် ပြပါ** — Roadmap bullet အတိုင်းပဲ — 'user ဘယ်နှစ်ယောက်၊ uptime ဘယ်လောက်'။ ဥပမာ bullet တွေ — 'Production VPN service ကို လည်ပတ်ပြီး active user ၂၀၀ ကျော်ကို ဝန်ဆောင်မှုပေးနေတယ်' (ကိုယ့်တကယ့်နံပါတ် ထည့်ပါ)၊ 'Server migration ကို user မပြတ်အောင် traffic ကြိုရွှေ့ပြီး လုပ်ခဲ့တယ်'၊ 'Incident runbook တွေ ရေးပြီး တုံ့ပြန်ချိန် လျှော့ချခဲ့တယ်'။ Verb နဲ့ စပါ (Built, Operated, Migrated, Automated)၊ နံပါတ်နဲ့ ပိတ်ပါ။ မဖောင်းပါနဲ့ — interview မှာ အသေးစိတ် မေးခံရမယ်။",
+    "**Skill စာရင်းမှာ ရိုးသားပါ** — မသုံးဖူးတဲ့ tech ကို မထည့်ပါနဲ့။ Interviewer က 'Kubernetes သုံးဖူးလား' လို့ မေးပြီး နက်နက်နဲနဲ မေးလာရင် လိမ်ထားတာ ပေါ်သွားမယ်။ အဆင့်ခွဲရေးလို့ရတယ် — 'Production experience: Linux, Nginx, Git' နဲ့ 'Lab experience: Docker, Kubernetes, Terraform' လိုမျိုး။ ဒါက ရိုးသားပြီး အားနည်းချက် မဟုတ်ဘူး — သင်ယူနေတာကို ပြတာ။",
+    "**Format နဲ့ file** — PDF အဖြစ် ပို့ပါ (Word file က format ပျက်တတ်တယ်)။ File နာမည်ကို ရှင်းရှင်းပေးပါ (ဥပမာ `William-Tun-Resume.pdf` — ကိုယ့်နာမည်နဲ့)။ Font က ရိုးရှင်းတာ သုံးပါ၊ အရောင်တွေ များများမသုံးပါနဲ့။ Link တွေ အလုပ်လုပ်လား စစ်ပါ။ အလုပ်တစ်ခုချင်းစီအတွက် résumé ကို နည်းနည်း ညှိပါ — job description ထဲက keyword တွေ ကိုယ့်မှာ တကယ်ရှိရင် ထည့်ပါ (ATS လို့ခေါ်တဲ့ software က keyword စစ်တတ်တယ်)။"
+   ],
+   "title": "Module 1 — Résumé: One Page, Numbers First"
+  },
+  {
+   "commands": [
     {
-      "id": "resume-done",
-      "label": "Résumé တစ်မျက်နှာ PDF အသင့်ရှိပြီ (နံပါတ်ပါတဲ့ bullet တွေနဲ့)"
+     "cmd": "Task: write four STAR stories",
+     "explain": "Task card — ကိုယ့်အတွေ့အကြုံက story ၄ ခုကို STAR ပုံစံနဲ့ ရေးပါ (incident၊ migration၊ သင်ယူမှု၊ အမှားပြင်ဆင်မှု)။ တစ်ခုချင်း ၂ မိနစ် စာလောက်။ Expected result: ရေးထားတဲ့ story တွေ။ Common failure: Result မှာ နံပါတ် မပါတာ — ရလဒ်ကို နံပါတ်နဲ့ ပိတ်ပါ။",
+     "parts": [
+      {
+       "label": "STAR story တွေ ရေးပါ",
+       "text": "Task: write STAR stories"
+      },
+      {
+       "label": "လေးခု",
+       "text": "four"
+      }
+     ]
     },
     {
-      "id": "skills-honest",
-      "label": "Skill စာရင်း ရိုးသားပြီး production/lab အဆင့်ခွဲထားပြီ"
+     "cmd": "Task: practice out loud with a timer",
+     "explain": "Task card — Story တစ်ခုချင်းကို အသံထွက် ပြောပြီး timer နဲ့ တိုင်းပါ။ ၂ မိနစ်ထက် ရှည်ရင် တိုအောင် ပြင်ပါ။ Expected result: ချောချောမွေ့မွေ့ ပြောနိုင်တဲ့ story တွေ။ Common failure: စိတ်ထဲမှာပဲ လေ့ကျင့်တာ — အသံထွက် ပြောမှ တကယ့်အခြေအနေနဲ့ တူတယ်။",
+     "parts": [
+      {
+       "label": "အသံထွက် လေ့ကျင့်ပါ",
+       "text": "Task: practice out loud"
+      },
+      {
+       "label": "timer နဲ့",
+       "text": "with a timer"
+      }
+     ]
     },
     {
-      "id": "star-stories",
-      "label": "STAR story ၄ ခု ရေးပြီး အသံထွက် လေ့ကျင့်ပြီးပြီ"
-    },
-    {
-      "id": "weakness-answer",
-      "label": "အားနည်းချက် အဖြေ ပြင်ထားပြီ"
-    },
-    {
-      "id": "technical-explain",
-      "label": "Load balancing နဲ့ Kubernetes ကို ပါးစပ်နဲ့ ရှင်းပြတတ်ပြီ"
-    },
-    {
-      "id": "mock-one",
-      "label": "Mock interview ပထမအကြိမ် လုပ်ပြီး record ပြန်နားထောင်ပြီးပြီ"
-    },
-    {
-      "id": "feedback-fixed",
-      "label": "Feedback log ရေးပြီး အကြီးဆုံး ပြဿနာတစ်ခု ပြင်ကာ ဒုတိယ mock လုပ်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "မှတ်တမ်းတွေကို commit လုပ်ပြီးပြီ (résumé PDF က private မှာ) "
+     "cmd": "Task: prepare the weakness answer",
+     "explain": "Task card — 'အားနည်းချက် ဘာလဲ' အတွက် တကယ့်အားနည်းချက်နဲ့ ပြင်နေပုံကို ပြင်ထားပါ။ Expected result: ရိုးသားတဲ့ အဖြေ။ Common failure: 'perfectionist ပါ' လို လိမ်တဲ့ အဖြေ — interviewer သိတယ်။",
+     "parts": [
+      {
+       "label": "အားနည်းချက် အဖြေ ပြင်ပါ",
+       "text": "Task: prepare the weakness answer"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-star-stories",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: 'Kubernetes ကို မသုံးဖူးတဲ့ သူကို ရှင်းပြပါ' ဆိုရင် ဘယ်လို ဖြေမလဲ။",
-      "guide": "ရိုးရိုးစကားနဲ့ စဉ်းစားပါ — container ပြဿနာက ဘာလဲ၊ container များလာရင် လက်နဲ့ စီမံလို့ ဘာကြောင့် မရလဲ၊ Kubernetes က ဘာကို အလိုအလျောက် လုပ်ပေးလဲ (ကျရင် ပြန်စ၊ load များရင် တိုး)။ Lab အတွေ့အကြုံကို ရိုးသားစွာ ပြောပုံ၊ jargon မသုံးဘဲ ဥပမာနဲ့ ရှင်းပြပုံ စဉ်းစားပါ။"
+     "answer": 2,
+     "explain": "Behavioral question ကို STAR နဲ့ ဖြေရတယ် — ကိုယ့် action နဲ့ result က အဓိကပဲ။",
+     "id": "m2q1",
+     "optionExplains": [
+      "ယေဘုယျ အပြောက သက်သေ မရှိဘူး။ အတိုချုံး မိတ်ဆက် case မှာ ယေဘုယျ ပြောတာ ရတယ်။",
+      "အခြေအနေချည်းပြောရင် ကိုယ့်စွမ်းရည် မပေါ်ဘူး။ Postmortem case မှာ အကြောင်းရင်း အသေးစိတ် လိုတယ်။",
+      "STAR က ဇာတ်လမ်းကို စနစ်တကျနဲ့ သက်သေပါအောင် ပြောစေတယ်။",
+      "ကိုယ့်အပိုင်း မပြောရင် interviewer က အကဲဖြတ်မရဘူး။ Teamwork မေးတဲ့ case မှာ အဖွဲ့ကို ဦးစားပေး ပြောရတယ်။"
+     ],
+     "options": [
+      "'ကျွန်တော် ပြဿနာ ဖြေရှင်းတာ ကောင်းတယ်' လို့ ယေဘုယျပဲ ပြောမယ်",
+      "Server ပိတ်ရတဲ့ အကြောင်းကို အသေးစိတ် ပြောပြီး ကိုယ့်လုပ်ဆောင်ချက် မပြောဘူး",
+      "STAR ပုံစံနဲ့ အခြေအနေ၊ ကိုယ့်တာဝန်၊ လုပ်ခဲ့တာ၊ ရလဒ်ကို နံပါတ်နဲ့ ပြောမယ်",
+      "အဖွဲ့က လုပ်တာလို့ ပြောပြီး ကိုယ့်အပိုင်းကို ဖော်မပြဘူး"
+     ],
+     "question": "'အခက်အခဲ ကြုံရင် ဘယ်လို ဖြေရှင်းလဲ' လို့ interviewer မေးတယ်။ Japan server ပိတ်ပြီး user တွေ Singapore ရွှေ့ခဲ့တဲ့ အတွေ့အကြုံ ရှိတယ်။ ဘယ်လို ဖြေမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: interview မှာ မသိတဲ့ tech တစ်ခုအကြောင်း မေးလာတယ်။ လိမ်ဖြေမလား၊ မသိဘူးပြောမလား?",
-      "guide": "ရိုးသားမှုရဲ့ တန်ဖိုးကို စဉ်းစားပါ — လိမ်ထားတာ ပေါ်သွားရင် ဘာဖြစ်မလဲ။ မသိဘူးပြောပြီး စဉ်းစားပုံ ပြပုံ၊ နီးစပ်တဲ့ သိတာနဲ့ ချိတ်ဆက်ပုံ စဉ်းစားပါ။ Interviewer က စဉ်းစားပုံကို ကြည့်နေတာ မှတ်ပါ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: résumé မှာ skill တွေ အများကြီး ထည့်ချင်တယ် ဒါပေမယ့် တချို့ကို lab မှာပဲ သုံးဖူးတယ်။ ဘယ်လို ရေးမလဲ?",
-      "guide": "Production experience နဲ့ lab experience ခွဲရေးပုံ စဉ်းစားပါ။ နံပါတ်နဲ့ ရလဒ် ပြပုံ၊ project ကို အပေါ်မှာ ထားပုံ၊ တစ်မျက်နှာ ထိန်းပုံ စဉ်းစားပါ။ Interview မှာ အသေးစိတ် မေးခံရမှာ မှတ်ပါ။"
+     "answer": 2,
+     "explain": "အားနည်းချက် မေးခွန်းမှာ ရိုးသားပြီး ပြင်နေပုံ ပြရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "အားနည်းချက် မရှိဘူးဆိုတာ မယုံကြည်ရဘူး။ ဟာသ အခြေအနေ case မှာ အဲဒီလို ပြောတာ ရတယ်။",
+      "အဖြေဟောင်းက interviewer ကြားဖူးပြီးသားမို့ အထင်မကြီးဘူး။ အဲဒါ တကယ့်ပြဿနာ ဖြစ်ပြီး ဥပမာပါတဲ့ case မှာ ပြောလို့ရတယ်။",
+      "ဝန်ခံပြီး ဖြည့်နေပုံ ပြောတာက ရင့်ကျက်မှု ပြတယ်။",
+      "အဓိက skill မရှိဘူးပြောရင် role မရနိုင်ဘူး။ Skill သင်ယူနေဆဲ case မှာ တိုးတက်မှု ပြပြီး ပြောရတယ်။"
+     ],
+     "options": [
+      "'အားနည်းချက် မရှိဘူး' လို့ ပြောပြီး ကိုယ့်ကိုယ်ယုံကြည်မှု ပြမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်ပြီး မှတ်တမ်း ရေးထားမယ်",
+      "'အလုပ်ကို အရမ်းကြိုးစားလွန်းတာပဲ' ဆိုတဲ့ အဖြေဟောင်းကို သုံးမယ်",
+      "အတွေ့အကြုံ နည်းတာကို ဝန်ခံပြီး project/lab နဲ့ ဘယ်လို ဖြည့်နေလဲ ပြောမယ်",
+      "Role နဲ့ တိုက်ရိုက် သက်ဆိုင်တဲ့ အဓိက skill မရှိဘူးလို့ ပြောမယ်"
+     ],
+     "question": "'ကိုယ့်အားနည်းချက် ဘာလဲ' လို့ မေးလာတယ်။ တကယ့် အားနည်းချက်က အတွေ့အကြုံ နည်းတာပဲ။ ဘယ်လို ဖြေမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — Interviewer က 'ခက်တဲ့ ပြဿနာ ဖြေရှင်းဖူးလား' လို့ မေးတယ်။ Candidate တစ်ယောက်က 'ဖြေရှင်းဖူးပါတယ်' လို့ပဲ ဖြေတယ်။ နောက်တစ်ယောက်က STAR ပုံစံနဲ့ server migration story ကို နံပါတ်နဲ့ ပြောပြတယ်။ ဒုတိယလူကို မှတ်မိပြီး အလုပ်ရတယ်။ Story က မှတ်မိစေတယ်၊ claim က မေ့သွားတယ်။",
+   "theory": [
+    "**Behavioral question ဆိုတာ** 'ပြဿနာတစ်ခု ကြုံဖူးလား၊ ဘယ်လို ဖြေရှင်းခဲ့လဲ' လို မေးခွန်းမျိုးပဲ။ အလုပ်ရှင်က အတိတ်အပြုအမူက အနာဂတ်အပြုအမူကို ခန့်မှန်းတယ်လို့ ယုံတယ်။ ဒီမေးခွန်းတွေကို ဖြေဖို့ ပုံစံက **STAR** — **S**ituation (အခြေအနေ)၊ **T**ask (ကိုယ့်တာဝန်)၊ **A**ction (ကိုယ်လုပ်ခဲ့တာ)၊ **R**esult (ရလဒ်၊ နံပါတ်နဲ့)။",
+    "**STAR ဥပမာ — server migration** — **S**: 'Japan server ကို ပိတ်ဖို့ လိုလာတယ်၊ user တွေ အဲဒီ server ကို သုံးနေတယ်'။ **T**: 'User တွေ မပြတ်အောင် Singapore ကို ရွှေ့ဖို့ ကျွန်တော့်တာဝန်'။ **A**: 'Subscription link တွေ auto-update ဖြစ်အောင် စီစဉ်ပြီး traffic ကို ကြိုရွှေ့တယ်၊ တစ်ပတ်လောက် နှစ်ခုလုံး parallel run ထားတယ်'။ **R**: 'User အများစုရဲ့ key တွေ Singapore ကို အလိုအလျောက် ပြောင်းသွားပြီး ပြတ်တောက်မှု မရှိသလောက် ဖြစ်ခဲ့တယ်'။ ဒါက William ရဲ့ တကယ့်အတွေ့အကြုံပဲ — ဒီလို story တွေ ၄-၅ ခု ပြင်ထားပါ။",
+    "**Story ပြင်ဆင်နည်း** — ကိုယ့်အတွေ့အကြုံကနေ story ၄-၅ ခု ရွေးပါ — incident ဖြေရှင်းခဲ့တာ၊ migration လုပ်ခဲ့တာ၊ အသစ်သင်ယူခဲ့တာ (Linux/DevOps ခရီး)၊ အမှားလုပ်ပြီး ပြင်ခဲ့တာ၊ user တစ်ယောက်ကို ကူညီခဲ့တာ။ တစ်ခုချင်းကို STAR ပုံစံနဲ့ ရေးပြီး အသံထွက် လေ့ကျင့်ပါ။ အလွတ်ကျက်စရာ မလိုဘူး — အချက်တွေ မှတ်မိရင် ရတယ်။ တစ်ခု ၂ မိနစ်ထက် မရှည်ပါနဲ့။",
+    "**'အားနည်းချက် ဘာလဲ' မေးခွန်း** — လူတိုင်း ကြောက်တဲ့ မေးခွန်း။ မှန်တဲ့နည်း — တကယ့် အားနည်းချက်တစ်ခုကို ပြောပြီး ပြင်နေပုံကို ပြောပါ။ ဥပမာ — 'အရင်က document မလုပ်ဘဲ command တွေ ရိုက်တတ်တယ်၊ အခု runbook နဲ့ notes ရေးတဲ့ အလေ့အကျင့် လုပ်ထားတယ်'။ 'ကျွန်တော်က perfectionist ပါ' လို လိမ်တဲ့ အဖြေကို interviewer တွေ သိတယ်။ ရိုးသားပြီး ပြင်နေတာကို ပြပါ။",
+    "**'ကိုယ့်အကြောင်း ပြောပြပါ' မေးခွန်း** — Interview အစမှာ မေးတတ်တယ်။ ၁-၂ မိနစ် အဖြေ ပြင်ထားပါ — အခု ဘာလုပ်နေလဲ (VPN service လည်ပတ် + DevOps သင်ယူ)၊ အရင်က ဘာလုပ်ခဲ့လဲ၊ ဘာကြောင့် ဒီအလုပ်ကို လိုချင်လဲ။ ဘဝဇာတ်ကြောင်း အကုန် မပြောပါနဲ့ — အလုပ်နဲ့ ဆိုင်တာပဲ။"
+   ],
+   "title": "Module 2 — STAR Stories: Answering Behavioral Questions"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-46-study.pdf",
-      "title": "Week 46 Study PDF — Résumé + Interview Practice (complete theory)"
+     "cmd": "Task: explain load balancing out loud",
+     "explain": "Task card — Load balancing ကို အသံထွက် ရှင်းပြပါ — အဓိပ္ပာယ်၊ ဘာကြောင့်လို၊ ဘယ်လိုအလုပ်လုပ်၊ ကိုယ့်အတွေ့အကြုံ။ Timer နဲ့ ၂ မိနစ်အတွင်း ဖြစ်အောင် လေ့ကျင့်ပါ။ Expected result: ချောချောမွေ့မွေ့ ရှင်းပြနိုင်တယ်။ Common failure: အလွတ်ကျက်ထားတာ ရွတ်တာ — 'ဘာကြောင့်' ကို ပြောနိုင်ရမယ်။",
+     "parts": [
+      {
+       "label": "load balancing ရှင်းပြပါ",
+       "text": "Task: explain load balancing"
+      },
+      {
+       "label": "အသံထွက်",
+       "text": "out loud"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 46 Notes (also readable in the Notes tab)"
+     "cmd": "Task: explain Kubernetes to a beginner",
+     "explain": "Task card — Kubernetes ကို မသုံးဖူးတဲ့လူ နားလည်အောင် ရှင်းပြပါ။ Container ပြဿနာကနေ စပါ။ Lab အတွေ့အကြုံကို ရိုးသားစွာ ပြောပါ။ Expected result: ရိုးရှင်းတဲ့ ရှင်းလင်းချက်။ Common failure: jargon တွေ အများကြီး သုံးတာ — ရိုးရိုးစကားနဲ့ ပြောပါ။",
+     "parts": [
+      {
+       "label": "Kubernetes ရှင်းပြပါ",
+       "text": "Task: explain Kubernetes"
+      },
+      {
+       "label": "အစပြုသူ နားလည်အောင်",
+       "text": "to a beginner"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: prepare questions to ask them",
+     "explain": "Task card — Interviewer ကို မေးမယ့် မေးခွန်း ၃ ခု ပြင်ထားပါ (အဖွဲ့၊ role မျှော်လင့်ချက်၊ on-call)။ Expected result: မေးစရာ အသင့်ရှိတယ်။ Common failure: 'မေးစရာ မရှိဘူး' လို့ ဖြေတာ။",
+     "parts": [
+      {
+       "label": "မေးခွန်းတွေ ပြင်ပါ",
+       "text": "Task: prepare questions"
+      },
+      {
+       "label": "သူတို့ကို မေးဖို့",
+       "text": "to ask them"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: prepare a salary range answer",
+     "explain": "Task card — လစာ မျှော်လင့်ချက် မေးခွန်းအတွက် စျေးကွက်ကို လေ့လာပြီး range တစ်ခု ပြင်ထားပါ။ နံပါတ်တစ်ခုတည်း မပြောပါနဲ့။ Expected result: range နဲ့ အကြောင်းပြချက် အသင့်ရှိတယ်။ Common failure: ပြင်မထားဘဲ နံပါတ်အနိမ့်ဆုံး ပြောမိတာ။",
+     "parts": [
+      {
+       "label": "လစာ range ပြင်ပါ",
+       "text": "Task: prepare a salary range"
+      },
+      {
+       "label": "အဖြေ",
+       "text": "answer"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-technical-explanations",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Technical interview မှာ ရိုးရှင်းစွာ ရှင်းပြနိုင်တာက နားလည်မှု သက်သေပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "ဥပမာ → အကြောင်းရင်း → အလုပ်လုပ်ပုံ အစဉ်က ရှင်းလင်းတယ်။",
+      "Term များတာက နားလည်မှု မပြဘဲ ရှုပ်စေတယ်။ Expert အချင်းချင်း case မှာ term သုံးတာ ရတယ်။",
+      "တစ်ကြောင်းတည်းက နက်နဲမှု မပြဘူး။ အချိန်အရမ်းတိုတဲ့ case မှာ အတိုချုံး ဖြေရတယ်။",
+      "Product နာမည်က concept နားလည်မှု မဟုတ်ဘူး။ Tool ရွေးချယ်မှု case မှာ product နှိုင်းတာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "ရိုးရှင်းတဲ့ ဥပမာနဲ့ စပြီး ဘာကြောင့်လိုလဲ၊ ဘယ်လို အလုပ်လုပ်လဲ အဆင့်ဆင့် ပြောမယ်",
+      "Technical term တွေ အများကြီး သုံးပြီး ကျွမ်းကျင်သလို ရှင်းပြမယ်၊ ပြီးမှ နောက်အဆင့်ကို ဆက်စဉ်းစားပြီး အစီအစဉ် ချမယ်",
+      "'Traffic ခွဲပေးတာပါ' လို့ တစ်ကြောင်းတည်း ပြောပြီး ရပ်မယ်",
+      "Load balancer product နာမည်တွေ စာရင်းပြုပြီး ပြောမယ်"
+     ],
+     "question": "'Load balancing ဆိုတာ ဘာလဲ' လို့ technical interview မှာ မေးတယ်။ ဘယ်လို ရှင်းပြမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "မသိရင် မသိဘူး ပြောပြီး သိတာနဲ့ ဆက်စပ်ပြတာက အကောင်းဆုံး နည်းပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "ဟန်ဆောင်ရင် ဆက်မေးရင် ပေါ်သွားပြီး ယုံကြည်မှု ပျက်တယ်။ ခန့်မှန်းဖြေဖို့ တိုက်တွန်းတဲ့ case မှာ စဉ်းစားပုံ ပြပြီး ဖြေရတယ်။",
+      "'မသိဘူး' ချည်းက ကြိုးစားမှု မပြဘူး။ လုံးဝ မသိတဲ့ case မှာ အဲဒီလို ပြောပြီး သင်ယူမယ်လို့ ထည့်ရတယ်။",
+      "အချိန်ဆွဲတာ interviewer သိတယ်။ မေးခွန်း မရှင်းတဲ့ case မှာ ပြန်မေးတာ မှန်တယ်။",
+      "ရိုးသားမှုနဲ့ ဆက်စပ်တွေးခေါ်မှု နှစ်ခုလုံး ပြတယ်။"
+     ],
+     "options": [
+      "သိသလို ဟန်ဆောင်ပြီး ခန့်မှန်း အဖြေ ပေးမယ်",
+      "'မသိဘူး' လို့ပဲ ပြောပြီး နောက်မေးခွန်း စောင့်မယ်",
+      "မေးခွန်းကို ပြန်မေးပြီး အချိန်ဆွဲကာ အဖြေ ရှောင်မယ်၊ ပြီးရင် ရလဒ်ကို မှတ်တမ်းတင်ပြီး အခြေအနေကို ပြန်စစ်ကြည့်မယ်",
+      "'အဲဒါကို တိုက်ရိုက် မသုံးဖူးပေမယ့် ဆင်တူတဲ့ X မှာတော့...' လို့ ရိုးသားစွာ ဆက်စပ်ဖြေမယ်"
+     ],
+     "question": "Interview မှာ မသိတဲ့ မေးခွန်း တစ်ခုတွေ့တယ်။ ဆင်တူတဲ့ concept တော့ သိတယ်။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Interviewer က 'Kubernetes ရှင်းပြပါ' လို့ မေးတယ်။ Candidate တစ်ယောက်က အလွတ်ကျက်ထားတဲ့ အဓိပ္ပာယ်ကို ရွတ်ပြတယ်၊ interviewer က 'ဘာကြောင့် လိုလဲ' လို့ ဆက်မေးတော့ မဖြေနိုင်ဘူး။ နောက်တစ်ယောက်က ပြဿနာကနေ စပြီး ရိုးရိုးရှင်းရှင်း ရှင်းပြတယ်၊ lab အတွေ့အကြုံကိုလည်း ရိုးသားစွာ ပြောတယ်။ ဒုတိယလူ အလုပ်ရတယ်။ နားလည်တာနဲ့ အလွတ်ကျက်တာ ကွာတယ်။",
+   "theory": [
+    "**Technical interview ရဲ့ အဓိက**က ပါးစပ်နဲ့ ရှင်းပြနိုင်တာပဲ။ Command ရိုက်တတ်ရုံ မလုံလောက်ဘူး — 'load balancing ဆိုတာ ဘာလဲ၊ ဘာကြောင့် လိုလဲ' လို မေးခွန်းကို ရှင်းပြနိုင်ရမယ်။ Roadmap bullet အတိုင်း — load balancing၊ Kubernetes ကို ပါးစပ်နဲ့ ရှင်းပြ လေ့ကျင့်ရမယ်။ ရှင်းပြနည်း ပုံစံ — (၁) တစ်ကြောင်းတည်း အဓိပ္ပာယ်၊ (၂) ဘာကြောင့် လိုလဲ (ပြဿနာ)၊ (၃) ဘယ်လို အလုပ်လုပ်လဲ (အခြေခံ)၊ (၄) ကိုယ့်အတွေ့အကြုံနဲ့ ချိတ်ဆက်ပါ။",
+    "**Load balancing ရှင်းပြနည်း ဥပမာ** — 'Load balancer ဆိုတာ request တွေကို server အများကြီးဆီ ခွဲဝေပေးတဲ့ အရာပဲ။ Server တစ်ခုတည်းဆိုရင် user များလာတဲ့အခါ အဲဒီ server က ပိတ်သွားမယ်၊ ကျသွားရင် အကုန်ကျမယ်။ Load balancer က request တွေကို server တွေဆီ အလှည့်ကျ ဒါမှမဟုတ် အားအနည်းဆုံး server ဆီ ပို့ပေးတယ်။ Server တစ်ခု ကျသွားရင် ကျန်တဲ့ဟာတွေဆီ ပို့ပေးလို့ service မပြတ်ဘူး။ ကျွန်တော့် VPN မှာလည်း server အများကြီး ထားပြီး user တွေကို ခွဲထားပါတယ်။' — ဒီလို ရိုးရိုးရှင်းရှင်း၊ ဥပမာနဲ့၊ ကိုယ့်အတွေ့အကြုံနဲ့ ချိတ်ပြီး ဖြေပါ။",
+    "**Kubernetes ရှင်းပြနည်း ဥပမာ** — 'Kubernetes ဆိုတာ container တွေကို စီမံပေးတဲ့ စနစ်ပဲ။ Container တစ်ခုတည်းကို လက်နဲ့ run လို့ရပေမယ့် container ရာနဲ့ချီ ရှိလာရင် ဘယ်ဟာ ဘယ် server မှာ run မလဲ၊ ကျသွားရင် ဘယ်လို ပြန်စမလဲ ဆိုတာကို လက်နဲ့ လုပ်လို့မရတော့ဘူး။ Kubernetes က အဲဒါကို အလိုအလျောက် လုပ်ပေးတယ် — container ကျသွားရင် ပြန်စတယ်၊ load များလာရင် အရေအတွက် တိုးပေးတယ်။ Lab မှာ လေ့ကျင့်ထားပြီး production အတွေ့အကြုံကိုတော့ ဆက်တည်ဆောက်နေပါတယ်။' — နောက်ဆုံးကြောင်းက ရိုးသားမှုပဲ၊ lab အတွေ့အကြုံကို production လို့ မလိမ်ပါနဲ့။",
+    "**မသိရင် မသိဘူး ပြောပါ** — Roadmap bullet အတိုင်းပဲ။ မသိတဲ့မေးခွန်း တွေ့ရင် လိမ်ပြီး မဖြေပါနဲ့။ မှန်တဲ့နည်း — 'အဲဒါကို တိုက်ရိုက် မသုံးဖူးသေးဘူး၊ ဒါပေမယ့် ဒီလို စဉ်းစားမယ်...' ဆိုပြီး စဉ်းစားပုံကို ပြပါ။ Interviewer က အဖြေအမှန်တင်မကဘူး၊ စဉ်းစားပုံကိုပါ ကြည့်နေတာ။ နီးစပ်တဲ့ သိတာကို ပြောပါ — 'X ကို မသိပေမယ့် Y နဲ့ ဆင်တူတယ်လို့ ထင်တယ်၊ ဘာကြောင့်လဲဆိုတော့...'။",
+    "**မေးခွန်းမေးပါ** — Interview အဆုံးမှာ 'မေးစရာ ရှိလား' လို့ မေးတတ်တယ်။ 'မရှိဘူး' လို့ မဖြေပါနဲ့ — စိတ်မဝင်စားသလို ဖြစ်တယ်။ ပြင်ထားတဲ့ မေးခွန်း ၂-၃ ခု မေးပါ — 'အဖွဲ့က ဘယ်လို အလုပ်လုပ်လဲ'၊ 'ဒီ role မှာ ပထမ ၃ လအတွင်း ဘာတွေ မျှော်လင့်လဲ'၊ 'On-call စနစ် ဘယ်လိုရှိလဲ'။ ဒါက စိတ်ဝင်စားမှုကို ပြတယ်။"
+   ],
+   "title": "Module 3 — Technical Interviews: Explain It Simply"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: run a timed mock interview",
+     "explain": "Task card — မေးခွန်းစာရင်းနဲ့ အချိန်မှတ်ပြီး mock interview လုပ်ပါ (သူငယ်ချင်း၊ record၊ ဒါမှမဟုတ် AI နဲ့)။ အသံထွက် ဖြေပါ။ Expected result: mock တစ်ခု ပြီးတယ်။ Common failure: စိတ်ထဲမှာပဲ ဖြေတာ — အသံထွက် ဖြေမှ အကျိုးရှိတယ်။",
+     "parts": [
+      {
+       "label": "mock interview လုပ်ပါ",
+       "text": "Task: run a mock interview"
+      },
+      {
+       "label": "အချိန်မှတ်ပြီး",
+       "text": "timed"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: record and review your answers",
+     "explain": "Task card — Mock ကို record လုပ်ပြီး ပြန်နားထောင်ပါ။ ရှည်လွန်းတာ၊ ပိတ်သွားတာ၊ နံပါတ်မပါတာ မှတ်ပါ။ Expected result: ပြင်ရမယ့် အချက် ၁-၂ ခု။ Common failure: record ကို ပြန်မနားထောင်တာ — အဲဒါမှ အားနည်းချက် ကြားရတယ်။",
+     "parts": [
+      {
+       "label": "record လုပ်ပြီး ပြန်စစ်ပါ",
+       "text": "Task: record and review"
+      },
+      {
+       "label": "ကိုယ့်အဖြေတွေ",
+       "text": "your answers"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: write feedback notes and fix one thing",
+     "explain": "Task card — Feedback ကို notes ထဲ ရေးပြီး အကြီးဆုံး ပြဿနာတစ်ခုကို ပြင်ပါ။ နောက် mock မှာ စမ်းပါ။ Expected result: တိုးတက်မှု မှတ်တမ်း။ Common failure: အကုန်လုံး တစ်ပြိုင်တည်း ပြင်ဖို့ ကြိုးစားတာ။",
+     "parts": [
+      {
+       "label": "feedback မှတ်ပါ",
+       "text": "Task: write feedback notes"
+      },
+      {
+       "label": "တစ်ခုကို ပြင်ပါ",
+       "text": "fix one thing"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: test camera and microphone",
+     "explain": "Task card — Online interview မတိုင်ခင် camera၊ microphone၊ internet ကို စစ်ပါ။ တိတ်ဆိတ်တဲ့နေရာ ရွေးပြီး résumé နဲ့ portfolio link အသင့်ထားပါ။ Expected result: interview day အဆင်သင့်။ Common failure: interview စခါနီးမှ စစ်တာ။",
+     "parts": [
+      {
+       "label": "camera စစ်ပါ",
+       "text": "Task: test camera"
+      },
+      {
+       "label": "microphone ပါ",
+       "text": "and microphone"
+      }
+     ]
+    }
+   ],
+   "id": "m4-mock-interviews",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Mock က သူငယ်ချင်း၊ record၊ AI သုံးမျိုးလုံး ရတယ် — တစ်ခုမရရင် တခြားဟာ သုံးရတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "စောင့်နေရင် လေ့ကျင့်ချိန် ဆုံးရှုံးတယ်။ သူငယ်ချင်းနဲ့မှ ရမယ့် feedback case မှာ စောင့်တာ ရတယ်။",
+      "Record + AI က အသံထွက် လေ့ကျင့်မှုကို ရစေတယ်။",
+      "Mock မလုပ်ရင် အားနည်းချက် interview အစစ်မှာ ပေါ်မယ်။ အတွေ့အကြုံ ရင့်ပြီးသား case မှာ mock နည်းလို့ ရတယ်။",
+      "စိတ်ထဲ ဖြေတာက အသံထွက် ပြောတာနဲ့ မတူဘူး။ စာဖတ် ပြင်ဆင်တဲ့ case မှာ မျက်စိနဲ့ ဖတ်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "သူငယ်ချင်း အချိန်ရတဲ့အထိ စောင့်ပြီး mock ကို ရွှေ့ထားမယ်၊ အချိန်သတ်မှတ်ပြီး အဆင့်ဆင့် လုပ်ကာ ရလဒ်ကို စောင့်ကြည့်မယ်",
+      "ကိုယ့်ကိုယ်ကို record လုပ်ပြီး ပြန်နားထောင်ကာ AI နဲ့လည်း လေ့ကျင့်မယ်",
+      "Mock မလုပ်ဘဲ interview အစစ်ကိုပဲ တန်းသွားမယ်",
+      "မေးခွန်းတွေကို မျက်စိနဲ့ ဖတ်ပြီး စိတ်ထဲက ဖြေကြည့်မယ်"
+     ],
+     "question": "Mock interview လုပ်မယ်။ သူငယ်ချင်းက အချိန်မပေးနိုင်ဘူး။ ဘယ်လို လုပ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Mock ရဲ့ တန်ဖိုးက feedback ယူပြီး ပြင်ကာ ထပ်စမ်းတာမှာပဲ ရှိတယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "ပြင်ပြီး ထပ်စမ်းမှ တိုးတက်မှု သေချာတယ်။",
+      "လျစ်လျူရှုရင် အားနည်းချက် ကျန်နေမယ်။ Feedback မှားနေတဲ့ case မှာ အကြောင်းပြပြီး မလိုက်တာ ရတယ်။",
+      "တစ်ခါတည်းနဲ့ မလုံလောက်ဘူး။ အချိန် လုံးဝမရှိတဲ့ case မှာ တစ်ခါက အကောင်းဆုံးပဲ။",
+      "အလွတ်ကျက်ရင် မေးခွန်း နည်းနည်းပြောင်းရင် ပျက်မယ်။ Presentation case မှာ script ကျက်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "အဖြေတွေကို တိုအောင် ပြင်ပြီး နောက် mock မှာ အဲဒါကို စမ်းကာ တိုးတက်မှု စစ်မယ်",
+      "Feedback ကို လျစ်လျူရှုပြီး ကိုယ့်ပုံစံအတိုင်း ဆက်ဖြေမယ်၊ လုပ်နေတုန်း အခြေအနေကို စောင့်ကြည့်ပြီး မှတ်တမ်း ရေးထားမယ်",
+      "Mock ထပ်မလုပ်တော့ဘဲ interview အစစ်အတွက် စောင့်မယ်",
+      "အဖြေအားလုံးကို အလွတ်ကျက်ပြီး စကားလုံးအတိအကျ ပြောမယ်"
+     ],
+     "question": "Mock interview တစ်ခါ လုပ်ပြီးပြီ။ Feedback မှာ 'အဖြေတွေ ရှည်လွန်းတယ်' လို့ ပါတယ်။ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — Candidate တစ်ယောက်က ပထမ mock မှာ အဖြေတွေ ရှည်လွန်းပြီး အချက်လွတ်နေတာ တွေ့တယ်။ Feedback အတိုင်း STAR ပုံစံနဲ့ တိုတိုဖြေအောင် ပြင်ပြီး ဒုတိယ mock လုပ်တယ် — အများကြီး ကောင်းလာတယ်။ တကယ့် interview မှာ အေးအေးဆေးဆေး ဖြေနိုင်ပြီး အလုပ်ရတယ်။ Mock က အမှားလုပ်ဖို့ လုံခြုံတဲ့နေရာပဲ — တကယ့် interview မှာ အမှားလုပ်တာထက် mock မှာ လုပ်တာ သာတယ်။",
+   "theory": [
+    "**Mock interview ဆိုတာ** တကယ့် interview လို လေ့ကျင့်တာပဲ — မေးခွန်းတွေ မေးခံရပြီး အချိန်နဲ့ ဖြေရတယ်။ ရည်ရွယ်ချက်က တကယ့် interview မှာ panic မဖြစ်အောင် အသားကျဖို့နဲ့ အားနည်းချက် ရှာဖို့ပဲ။ Week 42 timed practice နဲ့ အတူတူပဲ — လေ့ကျင့်ထားရင် တကယ့်နေ့မှာ ပုံမှန်လို ဖြစ်သွားတယ်။",
+    "**Mock လုပ်နည်း သုံးမျိုး** — (၁) **သူငယ်ချင်းနဲ့**: မေးခွန်းစာရင်း ပေးပြီး မေးခိုင်းပါ၊ feedback ယူပါ။ (၂) **ကိုယ့်ကိုယ်ကို record လုပ်**: မေးခွန်းကို ဖတ်ပြီး အသံထွက် ဖြေပါ၊ record လုပ်ပြီး ပြန်နားထောင်ပါ — 'အင်း...' များတာ၊ အရမ်းမြန်တာ၊ အချက်လွတ်တာတွေ ကြားရမယ်။ (၃) **AI နဲ့**: AI ကို interviewer အဖြစ် မေးခိုင်းပါ။ ဘယ်နည်းပဲဖြစ်ဖြစ် အသံထွက် ဖြေတာက အရေးကြီးတယ် — စိတ်ထဲမှာ ဖြေတာနဲ့ မတူဘူး။",
+    "**မေးခွန်းစာရင်း** — အဖြစ်များတဲ့ မေးခွန်းတွေ ပြင်ထားပါ — 'ကိုယ့်အကြောင်း ပြောပြပါ'၊ 'အကောင်းဆုံး project ကို ရှင်းပြပါ' (Week 45)၊ 'Load balancing/Kubernetes ရှင်းပြပါ'၊ 'Server ကျရင် ဘာလုပ်မလဲ' (Week 43)၊ 'အားနည်းချက် ဘာလဲ'၊ 'ဘာကြောင့် ဒီအလုပ်ကို လိုချင်လဲ'၊ 'လစာ ဘယ်လောက် မျှော်လင့်လဲ'။ နောက်ဆုံးမေးခွန်းအတွက် ကိုယ့်မျှော်လင့်ချက်ကို ကြိုစဉ်းစားထားပါ — စျေးကွက်ကို လေ့လာပြီး range တစ်ခု ပြောပါ၊ နံပါတ်တစ်ခုတည်း မပြောပါနဲ့။",
+    "**Feedback ယူပြီး ပြင်ပါ** — Mock ပြီးရင် feedback ကို မှတ်ပါ — ဘယ်အဖြေ ရှည်လွန်းလဲ၊ ဘယ်မှာ ပိတ်သွားလဲ၊ နံပါတ် ပါရဲ့လား။ တစ်ခါတည်း အကုန် မပြင်ပါနဲ့ — အကြီးဆုံး ပြဿနာ ၁-၂ ခုကို ပြင်ပြီး နောက် mock မှာ စမ်းပါ။ Mock ကို အနည်းဆုံး ၂ ခါ လုပ်ပါ — ပထမအကြိမ်က အားနည်းချက် ရှာဖို့၊ ဒုတိယအကြိမ်က ပြင်ထားတာ အလုပ်ဖြစ်လား စစ်ဖို့။",
+    "**Interview day logistics** — Online interview ဆိုရင် camera/microphone/internet ကို ကြိုစစ်ပါ (Week 44 system check လိုပဲ)၊ တိတ်ဆိတ်တဲ့နေရာ ရွေးပါ၊ résumé နဲ့ portfolio link ကို အသင့်ထားပါ။ အချိန်ကို timezone နဲ့ တိုက်စစ်ပါ။ ၅ မိနစ် ကြိုဝင်ပါ။ အဝတ်အစားက သပ်ရပ်ရင် ရတယ် — company culture အလိုက် ကွာတတ်တယ်။"
+   ],
+   "title": "Module 4 — Mock Interviews: Practice With Feedback"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "Task: finish the resume PDF",
+     "explain": "Task card — Résumé ကို တစ်မျက်နှာ PDF အဖြစ် အပြီးလုပ်ပါ၊ link တွေ စစ်ပါ။ Expected result: ပို့လို့ရတဲ့ PDF။ Common failure: link ပျက်နေတာ — ဖွင့်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "résumé အပြီးလုပ်ပါ",
+       "text": "Task: finish the resume"
+      },
+      {
+       "label": "PDF format နဲ့",
+       "text": "PDF"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: run mock interview number one",
+     "explain": "Task card — Timer ၃၀ မိနစ်နဲ့ mock လုပ်ပါ၊ record လုပ်ထားပါ။ Expected result: record နဲ့ အတွေ့အကြုံ။ Common failure: အသံထွက် မဖြေတာ။",
+     "parts": [
+      {
+       "label": "mock interview လုပ်ပါ",
+       "text": "Task: run mock interview"
+      },
+      {
+       "label": "ပထမအကြိမ်",
+       "text": "number one"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: write the feedback log",
+     "explain": "Task card — Record ကို ပြန်နားထောင်ပြီး feedback ရေးပါ။ အကြီးဆုံး ပြဿနာတစ်ခုကို ရွေးပါ။ Expected result: feedback log။ Common failure: 'ကောင်းတယ်' လို့ပဲ ရေးတာ — တိကျတဲ့ အချက် ရေးပါ။",
+     "parts": [
+      {
+       "label": "feedback log ရေးပါ",
+       "text": "Task: write the feedback log"
+      }
+     ]
+    },
+    {
+     "cmd": "Task: fix one thing and run mock two",
+     "explain": "Task card — ရွေးထားတဲ့ ပြဿနာကို ပြင်ပြီး ဒုတိယ mock လုပ်ပါ။ Expected result: တိုးတက်မှု မြင်ရတယ်။ Common failure: ဒုတိယ mock မလုပ်တာ — ပြင်ထားတာ စစ်ဖို့ လိုတယ်။",
+     "parts": [
+      {
+       "label": "တစ်ခုပြင်ပါ",
+       "text": "Task: fix one thing"
+      },
+      {
+       "label": "ဒုတိယ mock လုပ်ပါ",
+       "text": "run mock two"
+      }
+     ]
+    },
+    {
+     "cmd": "git add . && git commit -m \"week 46 resume and mock feedback\"",
+     "explain": "မှတ်တမ်းတွေကို commit လုပ်တယ်။ Expected output: commit အကျဉ်းချုပ်။ သတိ — résumé PDF ကို public repo မှာ မထည့်ပါနဲ့။ Common failure: personal အချက်အလက် ပါတဲ့ file ကို public တင်မိတာ။",
+     "parts": [
+      {
+       "label": "stage လုပ်",
+       "text": "git add ."
+      },
+      {
+       "label": "commit လုပ်",
+       "text": "git commit -m \"...\""
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Résumé PDF ကို link နဲ့ မျှဝေနိုင်တဲ့နေရာမှာ ထားမှ အလွယ် ပို့နိုင်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ပုံအဖြစ် သိမ်းရင် စာရှာမရ၊ quality ကျတယ်။ Print လုပ်ဖို့ case မှာ ပုံ အသုံးဝင်တယ်။",
+      "Desktop မှာပဲ ထားရင် အပြင်မှာ လိုရင် မရဘူး။ ကိုယ့် computer ကပဲ ပို့တဲ့ case မှာ ရတယ်။",
+      "Link ရှိရင် ဘယ်သူ့ကိုမဆို ချက်ချင်း ပို့နိုင်တယ်။",
+      "Draft ထဲ ထားတာက မျှဝေလို့ မရဘူး။ ပို့ခါနီး case မှာ draft ပြင်တာ ရတယ်။"
+     ],
+     "options": [
+      "Phone gallery ထဲမှာ ပုံအဖြစ် သိမ်းထားမယ်",
+      "Computer desktop မှာပဲ ထားပြီး လိုမှ ပို့မယ်",
+      "Portfolio/GitHub မှာ တင်ပြီး link ကို မျှဝေနိုင်အောင် ထားမယ်",
+      "Email draft ထဲမှာ တွဲထားပြီး မပို့ဘဲ ထားမယ်"
+     ],
+     "question": "Mock interview lab လုပ်မယ်။ Résumé PDF ကို ဘယ်မှာ ထားတာ အကောင်းဆုံးလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Feedback log က ပြင်ရမယ့်အချက်ကို နောက်တစ်ခါ စစ်နိုင်အောင် မှတ်ရတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "ရက်စွဲနဲ့ ကြာချိန်က ပြင်စရာ မပြဘူး။ အချိန် မှတ်တမ်း case မှာ အဲဒါတွေ အသုံးဝင်တယ်။",
+      "အားနည်းချက် + ပြင်နည်း မှတ်မှ တိုးတက်မှု မြင်ရတယ်။",
+      "ကောင်းတဲ့အချက်ချည်းက အားနည်းချက် ဖုံးတယ်။ ယုံကြည်မှု တည်ဆောက်တဲ့ case မှာ ကောင်းတာ မှတ်တာ ရတယ်။",
+      "အဖြေမှန် ကူးတာက ကိုယ့်အားနည်းချက် မပြဘူး။ စာမေးပွဲ ပြင်ဆင်တဲ့ case မှာ အဖြေမှန် မှတ်တာ အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Mock လုပ်တဲ့ ရက်စွဲနဲ့ ကြာချိန်ပဲ မှတ်ထားမယ်",
+      "မေးခွန်း၊ ကိုယ့်အဖြေ အားနည်းချက်၊ ပြင်ရမယ့်နည်းနဲ့ နောက်တစ်ခါ စစ်ရမယ့်အချက်",
+      "Interviewer က ကောင်းတယ်ပြောတဲ့ အချက်တွေပဲ မှတ်မယ်",
+      "မေးခွန်းအားလုံးရဲ့ အဖြေမှန်တွေကို ကူးရေးထားမယ်"
+     ],
+     "question": "Feedback log ရေးမယ်။ Mock မှာ ဘာတွေ မှတ်ထားတာ အသုံးအဝင်ဆုံးလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Record ပြန်နားထောင်မှ ကိုယ် မသိတဲ့ ပြောပုံအကျင့်တွေ တွေ့ရတယ်။",
+     "id": "m5q3",
+     "optionExplains": [
+      "အသံကောင်းတာက အဓိက မဟုတ်ဘူး၊ အကြောင်းအရာနဲ့ အကျင့်က အဓိကပဲ။ Voice acting case မှာ အသံ စစ်တာ အရေးကြီးတယ်။",
+      "ရယ်ဖို့ သုံးတာက လေ့ကျင့်မှု မဟုတ်ဘူး။ မျှဝေပြီး feedback ယူတဲ့ case မှာ ပြတာ အသုံးဝင်တယ်။",
+      "ဖျက်ပစ်ရင် သင်ယူစရာ ဆုံးရှုံးတယ်။ Privacy အရေးကြီးတဲ့ case မှာ ဖျက်တာ မှန်တယ်။",
+      "ကိုယ့်အသံ ကြားရမှ ပြင်စရာတွေ ရှင်းရှင်း သိရတယ်။"
+     ],
+     "options": [
+      "အသံကောင်းမကောင်း စစ်ဖို့ပဲ နားထောင်သင့်တယ်",
+      "Record ကို သူငယ်ချင်းတွေကို ပြပြီး ရယ်ဖို့ပဲ သုံးသင့်တယ်",
+      "နားမထောင်ဘဲ ဖျက်ပစ်တာ အကောင်းဆုံးပဲ",
+      "ကိုယ် မသတိထားမိတဲ့ 'အင်း...' များတာ၊ အဖြေရှည်တာလို အကျင့်တွေ ကြားရလို့ပဲ"
+     ],
+     "question": "Mock record ကို ပြန်နားထောင်ရမှာ ရှက်နေတယ်။ ဘာကြောင့် နားထောင်သင့်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — Mock interview လုပ်ဖူးတဲ့လူက တကယ့် interview မှာ မေးခွန်းတွေ ရင်းနှီးနေပြီး အေးအေးဆေးဆေး ဖြေနိုင်တယ်။ မလုပ်ဖူးတဲ့လူက ပထမမေးခွန်းမှာတင် panic ဖြစ်တတ်တယ်။ လေ့ကျင့်ခန်းက ယုံကြည်မှုကို တည်ဆောက်ပေးတယ်။",
+   "theory": [
+    "ဒီ lab မှာ **mock interview တစ်ခု အပြည့်အစုံ** လုပ်ပြီး feedback မှတ်ရမယ် — roadmap lab အတိုင်းပဲ။ အဆင့်တွေက — résumé ပြီးအောင်လုပ်၊ STAR story တွေ ပြင်၊ technical ရှင်းလင်းချက်တွေ လေ့ကျင့်၊ mock လုပ်၊ feedback မှတ်၊ တစ်ခုပြင်၊ ဒုတိယ mock လုပ်။",
+    "**Prerequisite တွေ** — ကိုယ့် computer/phone (record လုပ်ဖို့)၊ Week 45 portfolio link၊ résumé PDF၊ မေးခွန်းစာရင်း။ Mock partner က သူငယ်ချင်း ဖြစ်နိုင်သလို ကိုယ့်ကိုယ်ကို record လုပ်တာလည်း ရတယ်။ ပိုက်ဆံကုန်စရာ မရှိဘူး။",
+    "**Mock အစဉ်** — Timer ၃၀ မိနစ် သတ်မှတ်ပါ။ မေးခွန်းတွေ အစဉ်လိုက် ဖြေပါ — ကိုယ့်အကြောင်း၊ project၊ technical ရှင်းလင်းချက် နှစ်ခု၊ incident မေးခွန်း၊ အားနည်းချက်၊ ကိုယ်မေးမယ့် မေးခွန်း။ Record လုပ်ထားပါ။ ပြီးရင် ပြန်နားထောင်ပြီး feedback ရေးပါ။",
+    "**Feedback log** — ဘယ်အဖြေ ကောင်းလဲ၊ ဘယ်အဖြေ ရှည်လွန်း/တိုလွန်းလဲ၊ ဘယ်မှာ ပိတ်သွားလဲ၊ နံပါတ် ပါရဲ့လား မှတ်ပါ။ အကြီးဆုံး ပြဿနာတစ်ခုကို ရွေးပြီး ပြင်ပါ။ ဒုတိယ mock မှာ အဲဒါကို အာရုံစိုက်ပါ။",
+    "**Commit လုပ်ပါ** — Résumé၊ STAR story တွေ၊ feedback log ကို notes repo ထဲ commit လုပ်ပါ (résumé PDF ကိုယ်တိုင်ကိုတော့ public repo မှာ မထားပါနဲ့ — personal အချက်အလက် ပါတတ်တယ်၊ private ထားပါ)။"
+   ],
+   "title": "Module 5 — Guided Lab: Mock Interview and Feedback Log"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-46-study.pdf",
+   "title": "Week 46 Study PDF — Résumé + Interview Practice (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 46 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "git add .",
+   "hint": "git add + dot",
+   "id": "tp1",
+   "prompt": "အပြောင်းအလဲ အကုန် stage လုပ်တဲ့ command"
+  },
+  {
+   "expected": "git commit -m",
+   "hint": "git commit -m + message",
+   "id": "tp2",
+   "prompt": "Commit လုပ်တဲ့ command ပုံစံ (message နဲ့)"
+  },
+  {
+   "expected": "git push",
+   "hint": "git push",
+   "id": "tp3",
+   "prompt": "GitHub ကို push လုပ်တဲ့ command"
+  },
+  {
+   "expected": "curl -I https://example.com",
+   "hint": "curl -I + URL",
+   "id": "tp4",
+   "prompt": "Website header စစ်တဲ့ command (site: example.com)"
+  },
+  {
+   "expected": "date",
+   "hint": "date",
+   "id": "tp5",
+   "prompt": "လက်ရှိအချိန် ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "ls -la",
+   "hint": "ls + l a",
+   "id": "tp6",
+   "prompt": "Folder ထဲက file စာရင်း အသေးစိတ် ပြတဲ့ command"
+  },
+  {
+   "expected": "pwd",
+   "hint": "pwd",
+   "id": "tp7",
+   "prompt": "လက်ရှိ folder ကြည့်တဲ့ command"
+  }
+ ],
+ "title": "Résumé + Interview Practice",
+ "week": 46
 }

@@ -1,705 +1,778 @@
 {
-  "week": 19,
-  "title": "Caching, Redis and CDN — Answer Faster by Remembering",
-  "intro": "ဒီအပတ်မှာ အကြိမ်ကြိမ် တောင်းတဲ့ အဖြေကို သိမ်းထားပြီး မြန်အောင်လုပ်တဲ့ caching ကို သင်မယ်။ Cache hit/miss၊ TTL၊ cache invalidation ဆိုတဲ့ ခက်တဲ့ ပြဿနာ၊ Redis ကို session/cache store အဖြစ် သုံးပုံ၊ ကိုယ်သုံးနေတဲ့ Cloudflare CDN က အတွင်းမှာ ဘယ်လို အလုပ်လုပ်လဲ ဆိုတာတွေ ပါမယ်။ Lab က $1/month lab VPS ပေါ်မှာ nginx cache ဖွင့်ပြီး hit/miss ကို header မှာ စစ်တာပဲ — production site ရဲ့ cache setting ကို ဒီအပတ်မှာ မပြင်ပါနဲ့၊ အရင် lab မှာ နားလည်အောင် လုပ်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "hit-miss-ttl",
+   "label": "Cache hit/miss၊ TTL၊ hit ratio ကို ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "invalidation",
+   "label": "Cache invalidation နည်းလမ်း သုံးခု (TTL/purge/versioned URL) ခွဲတတ်ပြီ"
+  },
+  {
+   "id": "stale-debug",
+   "label": "အဟောင်း မြင်ရရင် အလွှာလိုက် စစ်တတ်ပြီ (header/incognito/origin)"
+  },
+  {
+   "id": "redis-basic",
+   "label": "Lab မှာ Redis တင်ပြီး SET/GET/EXPIRE/DEL သုံးတတ်ပြီ"
+  },
+  {
+   "id": "redis-security",
+   "label": "Redis ကို localhost/private network ပဲ ထားရတဲ့ အကြောင်း သိပြီ"
+  },
+  {
+   "id": "cdn-cloudflare",
+   "label": "CDN/Cloudflare အလုပ်လုပ်ပုံနဲ့ CF-Cache-Status ဖတ်တတ်ပြီ"
+  },
+  {
+   "id": "lab-nginx-cache",
+   "label": "Lab မှာ nginx cache ဖွင့်ပြီး MISS → HIT → TTL ကုန်တာ မြင်ပြီးပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: site update လုပ်ပြီးလည်း user တွေ အဟောင်းပဲ မြင်နေတယ်။ ဘာကြောင့်လဲ။",
+   "guide": "Cache အလွှာတွေ စဉ်းစားပါ — browser၊ Cloudflare CDN၊ nginx၊ Redis ဘယ်မှာ အဟောင်း ကျန်နေနိုင်လဲ။ Header စစ်ပုံ (Age၊ CF-Cache-Status)၊ ?v= ထည့်စမ်းပုံ၊ incognito စမ်းပုံ၊ origin တိုက်ရိုက် တောင်းပုံ စဉ်းစားပါ။ ဖြေရှင်းနည်း — TTL စောင့်တာ၊ URL purge လုပ်တာ၊ versioned URL သုံးတာ ဘယ်ဟာ သင့်တော်လဲ စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: Redis server ကျသွားတယ်။ Website က ဘာဖြစ်မလဲ — session နဲ့ cache နှစ်မျိုးလုံးအတွက် စဉ်းစားပါ။",
+   "guide": "Session က Redis ထဲမှာ ရှိရင် user အကုန် logout ဖြစ်နိုင်လား စဉ်းစားပါ။ Cache ပဲ ဆိုရင် app က database ကနေ ပြန်ဖတ်ပြီး နှေးသွားရုံလား စဉ်းစားပါ။ App code က Redis မရရင် error ပြမလား၊ fallback ရှိလား စဉ်းစားပါ။ HA အရန် ထားဖို့ လိုလား စဉ်းစားပါ (Week 20)။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: Logged-in user ရဲ့ account page ကို တခြား user က မြင်နေရတယ်လို့ report လာတယ်။ Cache နဲ့ ဆိုင်နိုင်လား၊ ဘာတွေ ချက်ချင်း စစ်မလဲ?",
+   "guide": "Private page ကို public/shared cache ထဲ ထည့်မိတဲ့ cache rule ရှိလား စဉ်းစားပါ။ Cache-Control header က public ဖြစ်နေလား၊ Cloudflare cache rule က HTML ကို cache လုပ်နေလား စစ်ပုံ စဉ်းစားပါ။ ချက်ချင်း purge လုပ်ပြီး rule ပြင်ဖို့၊ private/no-store ထားဖို့ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ အကြိမ်ကြိမ် တောင်းတဲ့ အဖြေကို သိမ်းထားပြီး မြန်အောင်လုပ်တဲ့ caching ကို သင်မယ်။ Cache hit/miss၊ TTL၊ cache invalidation ဆိုတဲ့ ခက်တဲ့ ပြဿနာ၊ Redis ကို session/cache store အဖြစ် သုံးပုံ၊ ကိုယ်သုံးနေတဲ့ Cloudflare CDN က အတွင်းမှာ ဘယ်လို အလုပ်လုပ်လဲ ဆိုတာတွေ ပါမယ်။ Lab က $1/month lab VPS ပေါ်မှာ nginx cache ဖွင့်ပြီး hit/miss ကို header မှာ စစ်တာပဲ — production site ရဲ့ cache setting ကို ဒီအပတ်မှာ မပြင်ပါနဲ့၊ အရင် lab မှာ နားလည်အောင် လုပ်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-caching-concepts",
-      "title": "Module 1 — Caching Concepts: Hit, Miss and TTL",
-      "theory": [
-        "**Cache** ဆိုတာ အဖြေကို မှတ်ထားပြီး နောက်တစ်ခါ တောင်းရင် အစကနေ ပြန်မတွက်ဘဲ မှတ်ထားတာ ပြန်ပေးတဲ့ နည်းပဲ။ ဥပမာ — website ရဲ့ home page ကို user ၁၀၀၀ က တောင်းရင် server က database ကို ၁၀၀၀ ခါ သွားမေးစရာ မလိုဘူး၊ ပထမတစ်ခါ တွက်ပြီး သိမ်းထားရင် ကျန်တဲ့ ၉၉၉ ခါက သိမ်းထားတာ ပြန်ပေးရုံပဲ။ ရလဒ်က — user အတွက် ပိုမြန်၊ server/database အတွက် ဝန်ပိုနည်း။ စာမေးပွဲ အဖြေကို ကျက်ထားသလိုပဲ — တစ်ခါ တွက်ပြီးရင် မှတ်ထားတာ ပြန်ဖြေတာ ပိုမြန်တယ်။",
-        "အခြေခံ စကားလုံးတွေ — **cache hit** ဆိုတာ တောင်းတဲ့အရာ cache ထဲမှာ ရှိလို့ တန်းပြန်ပေးနိုင်တာ (ကောင်းတယ်)။ **Cache miss** ဆိုတာ cache ထဲမှာ မရှိလို့ မူရင်းနေရာ (origin server/database) အထိ သွားယူရတာ (နှေးတယ်၊ ဒါပေမယ့် နောက်တစ်ခါအတွက် သိမ်းထားလိုက်တယ်)။ **Hit ratio** က hit ရာခိုင်နှုန်း — 90% ဆိုရင် request ၁၀ ခုမှာ ၉ ခုကို cache က ဖြေပေးနေတာ။ Cache ကောင်းမကောင်းကို ဒီနံပါတ်နဲ့ တိုင်းတယ်။",
-        "**TTL (Time To Live)** ဆိုတာ cache ထဲက အဖြေကို ဘယ်လောက်ကြာ ယုံမလဲ ဆိုတဲ့ သက်တမ်းပဲ။ TTL 60 စက္ကန့် ဆိုရင် အဖြေကို ၁ မိနစ် သိမ်းထားပြီး ကုန်သွားရင် အသစ် ပြန်ယူတယ်။ TTL တိုရင် data က အသစ်ဖြစ်နေပေမယ့် cache အကျိုး နည်းတယ်။ TTL ရှည်ရင် မြန်ပေမယ့် **stale** (အဟောင်း) data ပြန်ပေးမိနိုင်တယ်။ ဘယ် data က ဘယ်လောက် အဟောင်းခံလဲ ဆိုတာပေါ် မူတည်ပြီး ရွေးရတယ် — logo ပုံက လချီ ခံတယ်၊ ဈေးနှုန်းက မိနစ်ပိုင်းပဲ ခံတယ်၊ account balance က cache လုံးဝ မလုပ်သင့်ဘူး။",
-        "Cache က နေရာအမျိုးမျိုးမှာ ရှိနိုင်တယ် — **browser cache** (user ရဲ့ browser ထဲ)၊ **CDN cache** (Cloudflare လိုမျိုး၊ user နဲ့ နီးတဲ့နေရာ)၊ **reverse proxy cache** (nginx cache၊ ကိုယ့် server ပေါ်)၊ **application cache** (Redis၊ app က ကိုယ်တိုင် သိမ်းတာ)၊ database ကိုယ်တိုင်ရဲ့ cache။ Request တစ်ခုက ဒီအလွှာတွေကို အစဉ်လိုက် ဖြတ်သွားပြီး တစ်နေရာရာမှာ hit ရရင် အဲဒီကတင် ပြန်လှည့်တယ်။ အလွှာ များလေ မြန်လေ ဖြစ်ပေမယ့် \"အဟောင်း ဘယ်အလွှာမှာ ပိတ်မိနေလဲ\" ရှာရတာ ခက်လေပဲ။",
-        "ဘာ cache လုပ်သင့်လဲ ဆိုတဲ့ စည်းကမ်း — **ဖတ်တာ များပြီး ပြောင်းတာ နည်းတဲ့ data** က cache လုပ်ဖို့ အကောင်းဆုံးပဲ (product စာရင်း၊ blog post၊ ပုံတွေ၊ CSS/JS file)။ User တစ်ယောက်ချင်းစီအတွက် သီးသန့် data (account page) ကို shared cache မှာ မထားရ — တခြား user ကို ပြမိရင် အန္တရာယ် ကြီးတယ်။ ဒါကြောင့် HTTP header မှာ `Cache-Control: public` (အားလုံး မျှသုံးလို့ရ) နဲ့ `private` (browser ပဲ သိမ်းရ)၊ `no-store` (လုံးဝ မသိမ်းရ) ဆိုပြီး ခွဲထားတာ။"
-      ],
-      "realLife": "Real life case — VPN website ရဲ့ home page ကို user ထောင်ချီ ဝင်ကြည့်တယ်။ Page က database ကနေ plan ဈေးနှုန်းတွေ ဖတ်ပြီး ပြတာမို့ request တိုင်း database ကို ထိနေတယ်။ Cache TTL 5 မိနစ် ထားလိုက်တော့ database load က အများကြီး ကျသွားပြီး page က ပိုမြန်လာတယ်။ ဒါပေမယ့် ဈေးနှုန်း ပြောင်းလိုက်တဲ့အခါ ၅ မိနစ်အတွင်း user တွေက ဈေးအဟောင်း မြင်နေတယ် — ဒါက TTL ရဲ့ အပေးအယူပဲ။ ဈေးပြောင်းတာ ရှားပြီး ၅ မိနစ် နောက်ကျတာ လက်ခံနိုင်ရင် ဒီ cache က တန်တယ်။",
-      "commands": [
-        {
-          "cmd": "curl -I https://example.com/",
-          "explain": "Page ရဲ့ HTTP header တွေကို ကြည့်တယ် — Cache-Control၊ Age၊ CF-Cache-Status လို cache အချက်အလက် ပါတယ် (example.com က ဥပမာ domain)။ Expected output: HTTP/2 200 နဲ့ header ကြောင်းတွေ။ Common failure: -I က HEAD request ပို့တာမို့ တချို့ server က 405 ပြန်တတ်တယ် — အဲဒါဆိုရင် `curl -s -D - -o /dev/null <url>` သုံးပါ။",
-          "parts": [
-            {
-              "text": "curl",
-              "label": "HTTP request ပို့တဲ့ tool"
-            },
-            {
-              "text": "-I",
-              "label": "header ပဲ ပြပါ (HEAD request)"
-            },
-            {
-              "text": "https://example.com/",
-              "label": "စစ်မယ့် page (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -D - -o /dev/null http://127.0.0.1:8080/ | grep -i -E 'cache|age|expires'",
-          "explain": "Lab nginx က ပြန်တဲ့ header ထဲက cache နဲ့ ဆိုင်တာတွေပဲ စစ်ထုတ်ကြည့်တယ်။ Expected output: X-Cache-Status: MISS ဒါမှမဟုတ် HIT ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် nginx က cache header မထည့်ထားသေးတာ — Module 5 lab config ကို စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s -D -",
-              "label": "header ကို stdout မှာ ပြပါ"
-            },
-            {
-              "text": "-o /dev/null",
-              "label": "body ကို ပစ်လိုက်"
-            },
-            {
-              "text": "grep -i -E 'cache|age'",
-              "label": "cache/age ပါတဲ့ ကြောင်း ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "date && curl -s -I http://127.0.0.1:8080/ | grep -i -E 'date|age|expires'",
-          "explain": "Server အချိန်နဲ့ cache Age/Expires ကို နှိုင်းကြည့်တယ် — TTL ကုန်ခါနီးလား သိရတယ်။ Expected output: လက်ရှိအချိန်နဲ့ header ကြောင်းတွေ။ Common failure: Age header မပါရင် cache က Age မပို့တာ ဖြစ်နိုင်တယ်၊ X-Cache-Status ကို အဓိက ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "date",
-              "label": "လက်ရှိအချိန် ပြပါ"
-            },
-            {
-              "text": "&&",
-              "label": "ပြီးမှ နောက်ဟာ run"
-            },
-            {
-              "text": "grep -i -E 'date|age|expires'",
-              "label": "အချိန်နဲ့ ဆိုင်တဲ့ header ရွေးပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "Cache hit ဆိုတာ?",
-          "options": [
-            "Cache ပျက်သွားတာ",
-            "တောင်းတဲ့အရာ cache ထဲမှာ ရှိလို့ မူရင်းနေရာ မသွားဘဲ တန်းပြန်ပေးနိုင်တာ",
-            "Server ကျသွားတာ",
-            "TTL ကုန်သွားတာ"
-          ],
-          "answer": 1,
-          "explain": "Hit များလေ မြန်လေ၊ origin ဝန်နည်းလေ။ Hit ratio နဲ့ တိုင်းတယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "TTL ရှည်ရှည် ထားရင် အန္တရာယ်က?",
-          "options": [
-            "Server နှေးလာတယ်",
-            "Data အဟောင်း (stale) ကို ကြာကြာ ပြန်ပေးမိနိုင်တယ်",
-            "Cache ပြည့်သွားတယ်",
-            "Browser က မဖတ်တတ်ဘူး"
-          ],
-          "answer": 1,
-          "explain": "TTL က မြန်နှုန်းနဲ့ အသစ်ဖြစ်မှုကြား အပေးအယူပဲ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "ဘယ် data ကို shared cache မှာ လုံးဝ မထားသင့်ဘူးလဲ?",
-          "options": [
-            "Logo ပုံ",
-            "User တစ်ယောက်ချင်းစီရဲ့ account/balance page",
-            "CSS file",
-            "Blog post"
-          ],
-          "answer": 1,
-          "explain": "Private data ကို public cache မှာ ထားရင် တခြား user ကို ပြမိနိုင်တယ်။ no-store/private သုံးပါ။"
-        }
-      ]
+     "cmd": "curl -I https://example.com/",
+     "explain": "Page ရဲ့ HTTP header တွေကို ကြည့်တယ် — Cache-Control၊ Age၊ CF-Cache-Status လို cache အချက်အလက် ပါတယ် (example.com က ဥပမာ domain)။ Expected output: HTTP/2 200 နဲ့ header ကြောင်းတွေ။ Common failure: -I က HEAD request ပို့တာမို့ တချို့ server က 405 ပြန်တတ်တယ် — အဲဒါဆိုရင် `curl -s -D - -o /dev/null <url>` သုံးပါ။",
+     "parts": [
+      {
+       "label": "HTTP request ပို့တဲ့ tool",
+       "text": "curl"
+      },
+      {
+       "label": "header ပဲ ပြပါ (HEAD request)",
+       "text": "-I"
+      },
+      {
+       "label": "စစ်မယ့် page (ဥပမာ)",
+       "text": "https://example.com/"
+      }
+     ]
     },
     {
-      "id": "m2-cache-invalidation",
-      "title": "Module 2 — Cache Invalidation: The Hard Problem",
-      "theory": [
-        "Computer science မှာ နာမည်ကြီး စကားတစ်ခွန်း ရှိတယ် — \"ခက်တဲ့ ပြဿနာ နှစ်ခုပဲ ရှိတယ်၊ cache invalidation နဲ့ နာမည်ပေးတာ\"။ **Cache invalidation** ဆိုတာ မူရင်း data ပြောင်းသွားရင် cache ထဲက အဟောင်းကို ဖယ်ပစ်တာ/အသစ်နဲ့ လဲတာပဲ။ ဘာကြောင့် ခက်လဲဆိုတော့ data ပြောင်းတဲ့နေရာနဲ့ cache ရှိတဲ့နေရာက သီးခြားစီ ဖြစ်နေပြီး အလွှာတွေလည်း များလို့ပဲ — browser၊ CDN၊ nginx၊ Redis အကုန်လုံးမှာ အဟောင်း ကျန်နေနိုင်တယ်။",
-        "နည်းလမ်း ၁ — **TTL ကုန်တာ စောင့်တာ**။ အရိုးရှင်းဆုံးပဲ — ဘာမှ မလုပ်ဘဲ သက်တမ်းကုန်ရင် အသစ် ပြန်ယူတယ်။ အားနည်းချက်က TTL အတွင်း အဟောင်း မြင်နေရတာ။ ဈေးနှုန်း/အရေးကြီး data အတွက် TTL တိုတို ထားပြီး၊ ပုံ/CSS အတွက် TTL ရှည်ရှည် ထားတာ ဒီနည်းရဲ့ လက်တွေ့ပုံစံပဲ။ \"Update လုပ်ပြီးလည်း အဟောင်း မြင်နေတယ်\" ဆိုတဲ့ exam case ရဲ့ အဖြေအများစုက ဒါပဲ — TTL မကုန်သေးတာ။",
-        "နည်းလမ်း ၂ — **Purge / invalidate လုပ်တာ**။ Data ပြောင်းတာနဲ့ cache ကို တမင် ဖယ်ခိုင်းတာ — Cloudflare dashboard မှာ \"Purge Cache\" နှိပ်တာ၊ Redis မှာ key ဖျက်တာ၊ nginx cache file ဖျက်တာ။ မြန်ပေမယ့် ဘယ် cache အလွှာတွေကို purge လုပ်ရမလဲ အကုန် သိထားရတယ်၊ တစ်ခုခု လွတ်သွားရင် အဟောင်း ကျန်နေမယ်။ Purge အကုန် (purge everything) လုပ်ရင် cache အားလုံး လွတ်သွားပြီး origin server ကို request အကုန် ရောက်သွားလို့ server ဝန်ပိနိုင်တယ် — URL အလိုက် purge လုပ်တာ ပိုကောင်းတယ်။",
-        "နည်းလမ်း ၃ — **Versioned URL / cache busting**။ File နာမည်ထဲမှာ version ထည့်တာ — `style.css?v=2` ဒါမှမဟုတ် `app.a1b2c3.js` လိုမျိုး။ File ပြောင်းရင် URL အသစ် ဖြစ်သွားတော့ cache က အသစ်လို့ မြင်ပြီး ပြန်ယူတယ်၊ အဟောင်းက သူ့ဘာသာ သက်တမ်းကုန်သွားတယ်။ ဒါကြောင့် CSS/JS အတွက် TTL အရမ်းရှည်ရှည် (တစ်နှစ်) ထားလို့ရတာ — ပြောင်းရင် URL ပြောင်းသွားမှာမို့။ Website deploy လုပ်တိုင်း file နာမည် ပြောင်းပေးတဲ့ build tool တွေက ဒီနည်းကို သုံးတာ။",
-        "လက်တွေ့ စစ်ဆေးနည်း — user က အဟောင်း မြင်နေတယ်ဆိုရင် အလွှာလိုက် စစ်ပါ။ ၁) `curl -I` နဲ့ header ကြည့် — Age က ဘယ်လောက်လဲ၊ CF-Cache-Status က HIT လား။ ၂) URL နောက်မှာ `?test=123` ထည့်ပြီး တောင်းကြည့် — အသစ် မြင်ရရင် cache ပြဿနာ သေချာပြီ။ ၃) Browser private/incognito window နဲ့ ဖွင့်ကြည့် — browser cache ကို ဖယ်စစ်တာ။ ၄) Origin server ကို တိုက်ရိုက် တောင်းကြည့် — origin မှာ အသစ် ရှိလား။ ဒီအစဉ်နဲ့ စစ်ရင် အဟောင်း ပိတ်မိနေတဲ့ အလွှာကို တွေ့မယ်။"
-      ],
-      "realLife": "Real life case — website update လုပ်ပြီး logo အသစ် တင်လိုက်တယ်၊ ဒါပေမယ့် user တွေက logo အဟောင်းပဲ မြင်နေတယ်။ Server မှာ file အသစ် ရှိနေပြီ။ စစ်ကြည့်တော့ Cloudflare CDN cache မှာ logo အဟောင်းက TTL ကျန်နေသေးပြီး HIT ပြန်ပေးနေတာ။ ဖြေရှင်းနည်းက အဲဒီ URL ကို Cloudflare မှာ purge လုပ်တာ ဒါမှမဟုတ် logo file နာမည်ကို version ပြောင်းတာ (logo-v2.png)။ နောက်ပိုင်း deploy တိုင်းမှာ static file တွေကို versioned နာမည် သုံးတဲ့ အလေ့အကျင့် လုပ်လိုက်တော့ ဒီပြဿနာ မတက်တော့ဘူး။",
-      "commands": [
-        {
-          "cmd": "curl -s -I \"http://127.0.0.1:8080/style.css?v=2\" | head -5",
-          "explain": "Versioned URL နဲ့ တောင်းကြည့်တယ် — ?v=2 က cache အသစ်လို့ မြင်စေတယ်။ Expected output: HTTP status နဲ့ header အစပိုင်း။ Common failure: quote မထည့်ရင် shell က ? ကို wildcard လို့ ထင်နိုင်တယ် — URL ကို quote အမြဲ ထည့်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s -I",
-              "label": "header ပဲ တိတ်တိတ်လေး ပြပါ"
-            },
-            {
-              "text": "\"...style.css?v=2\"",
-              "label": "version ပါတဲ့ URL (quote ထည့်ပါ)"
-            },
-            {
-              "text": "| head -5",
-              "label": "အပေါ်ဆုံး ၅ ကြောင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -I http://127.0.0.1:8080/ | grep -i \"x-cache\"",
-          "explain": "Cache status header ကို စစ်တယ်။ Expected output: X-Cache-Status: HIT ဒါမှမဟုတ် MISS။ Common failure: header မရှိရင် nginx config မှာ add_header မထည့်ထားတာ — lab config စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s -I",
-              "label": "header ပဲ ပြပါ"
-            },
-            {
-              "text": "grep -i \"x-cache\"",
-              "label": "cache status ကြောင်း ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "ls /var/cache/nginx/ 2>/dev/null | head",
-          "explain": "nginx cache file တွေ သိမ်းတဲ့ folder ကို ကြည့်တယ် (lab မှာ)။ Expected output: hash နာမည်နဲ့ subfolder တွေ။ Common failure: folder မရှိရင် nginx cache မ run သေးတာ ဒါမှမဟုတ် path မတူတာ — config ထဲက proxy_cache_path ကို စစ်ပါ။ သတိ — production cache folder ကို လက်နဲ့ မဖျက်ပါနဲ့။",
-          "parts": [
-            {
-              "text": "ls",
-              "label": "folder အကြောင်းအရာ ပြပါ"
-            },
-            {
-              "text": "/var/cache/nginx/",
-              "label": "nginx cache folder (ပုံမှန် path)"
-            },
-            {
-              "text": "2>/dev/null | head",
-              "label": "error ဖုံးပြီး အပေါ်ပိုင်းပဲ ပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "Site update လုပ်ပြီးလည်း user တွေ အဟောင်း မြင်နေတယ်။ အရင်ဆုံး စစ်ရမှာက?",
-          "options": [
-            "Server restart လုပ်",
-            "Cache header (Age/CF-Cache-Status) နဲ့ TTL မကုန်သေးဘူးလား စစ်",
-            "Database ဖျက်",
-            "Domain ပြောင်း"
-          ],
-          "answer": 1,
-          "explain": "အလွှာလိုက် စစ်ပါ — browser/CDN/nginx/Redis ဘယ်မှာ အဟောင်း ပိတ်မိနေလဲ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "CSS file အတွက် TTL တစ်နှစ် ထားလို့ရတဲ့ အကြောင်းက?",
-          "options": [
-            "CSS က မပြောင်းဘူး",
-            "File ပြောင်းရင် versioned URL အသစ် ဖြစ်သွားလို့ cache က ပြန်ယူတယ်",
-            "Browser က CSS ကို cache မလုပ်ဘူး",
-            "TTL က အရေးမကြီးဘူး"
-          ],
-          "answer": 1,
-          "explain": "Cache busting — နာမည်ပြောင်းရင် URL အသစ်၊ အဟောင်းက သက်တမ်းကုန်သွားတယ်။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Purge everything လုပ်ရင် အန္တရာယ်က?",
-          "options": [
-            "ဘာမှ မဖြစ်ဘူး",
-            "Cache အကုန် လွတ်သွားပြီး request အားလုံး origin ကို ရောက်လို့ server ဝန်ပိနိုင်တယ်",
-            "Data ပျောက်သွားတယ်",
-            "TTL တိုသွားတယ်"
-          ],
-          "answer": 1,
-          "explain": "URL အလိုက် purge လုပ်တာ ပိုလုံခြုံတယ်။"
-        }
-      ]
+     "cmd": "curl -s -D - -o /dev/null http://127.0.0.1:8080/ | grep -i -E 'cache|age|expires'",
+     "explain": "Lab nginx က ပြန်တဲ့ header ထဲက cache နဲ့ ဆိုင်တာတွေပဲ စစ်ထုတ်ကြည့်တယ်။ Expected output: X-Cache-Status: MISS ဒါမှမဟုတ် HIT ကြောင်း။ Common failure: ဘာမှ မထွက်ရင် nginx က cache header မထည့်ထားသေးတာ — Module 5 lab config ကို စစ်ပါ။",
+     "parts": [
+      {
+       "label": "header ကို stdout မှာ ပြပါ",
+       "text": "curl -s -D -"
+      },
+      {
+       "label": "body ကို ပစ်လိုက်",
+       "text": "-o /dev/null"
+      },
+      {
+       "label": "cache/age ပါတဲ့ ကြောင်း ရွေးပြ",
+       "text": "grep -i -E 'cache|age'"
+      }
+     ]
     },
     {
-      "id": "m3-redis",
-      "title": "Module 3 — Redis: The Fast Shared Store",
-      "theory": [
-        "**Redis** ဆိုတာ memory (RAM) ထဲမှာ data သိမ်းတဲ့ key-value store ပဲ — disk ကို မသွားလို့ အရမ်းမြန်တယ် (microsecond အဆင့်)။ Data ကို **key → value** ပုံစံနဲ့ သိမ်းတယ် — ဥပမာ `session:abc123` → user အချက်အလက်၊ `cache:homepage` → page HTML။ Week 18 မှာ သင်ခဲ့တဲ့ shared session store အဖြစ် အသုံးအများဆုံးက Redis ပဲ။ ဒါ့အပြင် cache၊ rate limiting counter၊ queue အဖြစ်လည်း သုံးတယ်။",
-        "Prerequisite — lab server မှာ Redis တင်ပါ။ Ubuntu/Debian မှာ `apt update && apt install -y redis-server` (root မဟုတ်ရင် sudo ထည့်ပါ)၊ ပြီးရင် `systemctl status redis-server` နဲ့ run နေလား စစ်ပါ။ **အရေးကြီး သတိပေးချက်** — Redis ကို internet ပေါ် တိုက်ရိုက် မဖွင့်ရ။ Default အနေနဲ့ localhost (127.0.0.1) မှာပဲ နားထောင်တယ်၊ အဲဒီအတိုင်း ထားပါ။ Password မရှိဘဲ internet ဖွင့်ထားတဲ့ Redis ကို attacker တွေ အလွယ်တကူ ဝင်ပြီး data ဖျက်တာ/server သိမ်းတာ လုပ်တတ်တယ်။ App server တွေက Redis ကို private network အတွင်းကနေပဲ ချိတ်ရတယ်။",
-        "အခြေခံ command တွေ — `redis-cli ping` က PONG ပြန်ရင် Redis အသက်ရှင်နေတယ်။ `SET key value` က သိမ်းတယ်၊ `GET key` က ပြန်ဖတ်တယ်၊ `DEL key` က ဖျက်တယ်၊ `EXPIRE key 60` က ၆၀ စက္ကန့်အကြာမှာ အလိုလို ပျောက်အောင် TTL ထားတယ်၊ `TTL key` က ကျန်တဲ့ သက်တမ်း ပြတယ်။ Session သိမ်းတဲ့ပုံစံက — login ဝင်ရင် `SET session:<id> <user-data>` + `EXPIRE session:<id> 3600` (၁ နာရီ)၊ request တိုင်းမှာ `GET session:<id>` နဲ့ စစ်တယ်။ သက်တမ်းကုန်ရင် session အလိုလို ပျောက်သွားတယ် — ဒါက Redis က session အတွက် ကောင်းတဲ့ အကြောင်းပဲ။",
-        "Redis က memory ထဲမှာ ရှိတော့ server restart လုပ်ရင် data ပျောက်နိုင်တယ်။ Redis မှာ disk ကို snapshot ရေးတဲ့ persistence setting ရှိပေမယ့် session/cache အတွက်တော့ ပျောက်သွားရင် user တွေ ပြန် login ဝင်ရတာ/ cache ပြန်တည်ဆောက်ရတာပဲ ဖြစ်ပြီး အကြီးအကျယ် မပျက်ဘူး။ ဒါပေမယ့် **အရေးကြီး data ရဲ့ တစ်ခုတည်းသော မိတ္တူကို Redis ထဲမှာ မထားရ** — order/payment data က database ထဲမှာ ရှိရမယ်။ Redis က မြန်တဲ့ အရန်မှတ်ဉာဏ်၊ database က အမှန်တရား မှတ်တမ်းပဲ။",
-        "App နဲ့ ချိတ်ပုံ သဘောတရား — app code က Redis client library နဲ့ 127.0.0.1:6379 ကို ချိတ်ပြီး SET/GET လုပ်တယ်။ Cache ပုံစံက **cache-aside** လို့ ခေါ်တယ် — ၁) Redis မှာ အရင် ရှာ၊ တွေ့ရင် ပြန်ပေး (hit)၊ ၂) မတွေ့ရင် database က ဖတ် (miss)၊ ၃) Redis ထဲ TTL နဲ့ သိမ်းထား၊ ၄) ပြန်ပေး။ Data ပြောင်းရင် Redis key ကို ဖျက် (invalidate) လိုက်ရင် နောက် request က အသစ် ပြန်ယူမယ်။ ဒီပုံစံက app cache ရဲ့ စံပဲ။"
-      ],
-      "realLife": "Real life case — Week 18 ရဲ့ login ပြုတ်ကျတဲ့ ပြဿနာကို Redis နဲ့ ပြင်လိုက်တယ်။ App server နှစ်လုံးလုံးက session ကို Redis တစ်ခုတည်းမှာ သိမ်းပြီး ဖတ်တော့ request က ဘယ် server ရောက်ရောက် login မှတ်မိတယ်။ Server တစ်လုံး update လုပ်ဖို့ ရပ်လိုက်လည်း user တွေ logout မဖြစ်တော့ဘူး။ ဒါပေမယ့် Redis ကိုယ်တိုင် ကျသွားရင် login အကုန် ကျမယ် ဆိုတဲ့ SPOF အသစ် ပေါ်လာတယ် — Week 20 မှာ Redis ကို အရန် ထားတဲ့ HA ပုံစံ သင်မယ်။",
-      "commands": [
-        {
-          "cmd": "apt update && apt install -y redis-server",
-          "explain": "Lab server မှာ Redis တင်တယ် (root မဟုတ်ရင် sudo ထည့်ပါ)။ Expected output: package download/install ပြီးတဲ့ ကြောင်းတွေ။ Common failure: internet/DNS မရရင် apt error ပြမယ် — lab server network စစ်ပါ။ Production မှာ မတင်ပါနဲ့၊ lab ပဲ။",
-          "parts": [
-            {
-              "text": "apt update",
-              "label": "package စာရင်း အသစ်ယူ"
-            },
-            {
-              "text": "&&",
-              "label": "အောင်မြင်မှ နောက်ဟာ run"
-            },
-            {
-              "text": "apt install -y redis-server",
-              "label": "Redis တင်ပါ (-y = yes ကြိုဖြေ)"
-            }
-          ]
-        },
-        {
-          "cmd": "systemctl status redis-server --no-pager | head -5",
-          "explain": "Redis service run နေလား စစ်တယ်။ Expected output: Active: active (running) ကြောင်း။ Common failure: inactive ဆိုရင် `systemctl start redis-server` နဲ့ စပြီး `journalctl -u redis-server` နဲ့ log ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "systemctl status",
-              "label": "service အခြေအနေ ပြပါ"
-            },
-            {
-              "text": "redis-server",
-              "label": "service နာမည်"
-            },
-            {
-              "text": "--no-pager | head -5",
-              "label": "အပေါ်ဆုံး ၅ ကြောင်းပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "redis-cli ping",
-          "explain": "Redis အသက်ရှင်လား စစ်တဲ့ အရိုးရှင်းဆုံး command။ Expected output: PONG။ Common failure: Could not connect ဆိုရင် Redis မ run သေးတာ — systemctl status နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "redis-cli",
-              "label": "Redis command line tool"
-            },
-            {
-              "text": "ping",
-              "label": "အသက်ရှင်လား မေးတာ"
-            }
-          ]
-        },
-        {
-          "cmd": "redis-cli SET session:demo123 \"william\" EX 3600",
-          "explain": "Session တစ်ခု သိမ်းပြီး TTL 3600 စက္ကန့် (၁ နာရီ) ထားတယ်။ Expected output: OK။ Common failure: quote မထည့်ရင် space ပါတဲ့ value က ကွဲသွားမယ်။ ဒါက lab ဥပမာ session ပဲ — တကယ့် session ID က ရှည်ပြီး မှန်းရခက်တဲ့ random ဖြစ်ရမယ်။",
-          "parts": [
-            {
-              "text": "redis-cli SET",
-              "label": "key-value သိမ်းပါ"
-            },
-            {
-              "text": "session:demo123",
-              "label": "key (session: prefix ထုံးစံ)"
-            },
-            {
-              "text": "\"william\"",
-              "label": "value"
-            },
-            {
-              "text": "EX 3600",
-              "label": "TTL 3600 စက္ကန့်"
-            }
-          ]
-        },
-        {
-          "cmd": "redis-cli GET session:demo123 && redis-cli TTL session:demo123",
-          "explain": "Session ကို ပြန်ဖတ်ပြီး ကျန်တဲ့ သက်တမ်း ကြည့်တယ်။ Expected output: \"william\" နဲ့ 3600 နီးပါး နံပါတ်။ Common failure: (nil) ပြန်လာရင် key မရှိတော့တာ — TTL ကုန်သွားတာ ဒါမှမဟုတ် ဖျက်ပြီးသား။ TTL က -1 ဆိုရင် သက်တမ်း မထားထားဘူး၊ -2 ဆိုရင် key မရှိဘူး။",
-          "parts": [
-            {
-              "text": "redis-cli GET",
-              "label": "key ရဲ့ value ဖတ်ပါ"
-            },
-            {
-              "text": "&&",
-              "label": "ပြီးမှ နောက်ဟာ run"
-            },
-            {
-              "text": "redis-cli TTL",
-              "label": "ကျန်တဲ့ သက်တမ်း ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "redis-cli DEL session:demo123",
-          "explain": "Session ကို ဖျက်တယ် — logout/invalidate လုပ်တဲ့ ပုံစံ။ Expected output: (integer) 1 (key တစ်ခု ဖျက်ပြီး)။ Common failure: 0 ပြန်လာရင် key က မရှိပြီးသား။ Cache invalidation ကလည်း ဒီလိုပဲ — data ပြောင်းရင် key ဖျက်လိုက်တယ်။",
-          "parts": [
-            {
-              "text": "redis-cli DEL",
-              "label": "key ဖျက်ပါ"
-            },
-            {
-              "text": "session:demo123",
-              "label": "ဖျက်မယ့် key"
-            }
-          ]
-        },
-        {
-          "cmd": "ss -tlnp | grep 6379",
-          "explain": "Redis က ဘယ် address မှာ နားထောင်နေလဲ စစ်တယ်။ Expected output: 127.0.0.1:6379 (localhost ပဲ — လုံခြုံတယ်)။ Common failure/အန္တရာယ်: 0.0.0.0:6379 ဆိုရင် internet ဘက်ပါ ဖွင့်ထားတာ — firewall/config ချက်ချင်း စစ်ပါ၊ password မရှိဘဲ မဖွင့်ရ။",
-          "parts": [
-            {
-              "text": "ss -tlnp",
-              "label": "နားထောင်နေတဲ့ port တွေ ပြပါ"
-            },
-            {
-              "text": "grep 6379",
-              "label": "Redis port ကြောင်း ရွေးပြ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Redis က ဘာကြောင့် မြန်တာလဲ?",
-          "options": [
-            "Disk က မြန်လို့",
-            "Data ကို RAM ထဲမှာ သိမ်းလို့ disk ကို မသွားရဘူး",
-            "CPU အများကြီး သုံးလို့",
-            "Network မလိုလို့"
-          ],
-          "answer": 1,
-          "explain": "Memory ထဲမှာ ရှိလို့ microsecond အဆင့် မြန်တယ်။ ဒါကြောင့် session/cache အတွက် ကောင်းတာ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "Redis ကို internet ပေါ် password မရှိဘဲ ဖွင့်ထားရင်?",
-          "options": [
-            "ပိုမြန်လာမယ်",
-            "Attacker တွေ ဝင်ပြီး data ဖျက်တာ/server သိမ်းတာ လုပ်နိုင်တယ် — localhost/private network ပဲ ထားရမယ်",
-            "ဘာမှ မဖြစ်ဘူး",
-            "TTL တိုသွားမယ်"
-          ],
-          "answer": 1,
-          "explain": "Redis က default localhost ပဲ နားထောင်တယ်။ အဲဒီအတိုင်း ထားပါ။"
-        }
-      ]
-    },
-    {
-      "id": "m4-cdn-cloudflare",
-      "title": "Module 4 — CDN and Cloudflare: Answer From Nearby",
-      "theory": [
-        "**CDN (Content Delivery Network)** ဆိုတာ ကမ္ဘာအနှံ့ နေရာအများကြီးမှာ cache server (edge location) တွေ ထားပြီး user နဲ့ အနီးဆုံးနေရာကနေ အဖြေပေးတဲ့ စနစ်ပဲ။ Yangon က user က Singapore edge ကနေ page ရရင် Europe က origin server အထိ သွားစရာ မလိုတော့လို့ ပိုမြန်တယ်။ ပထမ user က တောင်းရင် edge က origin ကနေ ယူပြီး သိမ်းထားတယ် (miss)၊ နောက် user တွေက edge ကနေပဲ ရတယ် (hit)။ **Cloudflare** က ကိုယ်သုံးနေတဲ့ CDN ပဲ — domain ရဲ့ DNS ကို Cloudflare ဆီ ညွှန်းထားပြီး proxy (orange cloud) ဖွင့်ထားရင် traffic က Cloudflare edge ကို အရင် ဖြတ်သွားတယ်။",
-        "Cloudflare က cache တင်မကဘူး — DDoS protection (attack traffic ကို edge မှာ စစ်ထုတ်တာ)၊ TLS/HTTPS certificate၊ WAF (web application firewall)၊ DNS hosting တွေပါ ပေးတယ်။ ဒါကြောင့် VPN subscription frontend တွေကို Cloudflare/Vercel နောက်မှာ ထားတာက origin server ကို ဖုံးထားပြီး ကာကွယ်ပေးတာ ဖြစ်တယ်။ ဒါပေမယ့် သတိထားပါ — Cloudflare က **HTTP/HTTPS traffic** ကိုပဲ proxy လုပ်တယ်၊ VPN protocol traffic (WireGuard/Xray port တွေ) က Cloudflare CDN ကို ဖြတ်လို့မရဘူး၊ အဲဒါတွေက server ကို တိုက်ရိုက် သွားရတယ်။",
-        "Cloudflare cache အလုပ်လုပ်ပုံ အသေးစိတ် — default အနေနဲ့ Cloudflare က **static file** တွေကိုပဲ cache လုပ်တယ် (ပုံ၊ CSS၊ JS)။ HTML page တွေကို default cache မလုပ်ဘူး — page rule/cache rule နဲ့ ဖွင့်မှ လုပ်တယ်။ ဒါကြောင့် \"Cloudflare တင်ထားပေမယ့် page က origin ကိုပဲ သွားနေတယ်\" ဆိုတာ ဖြစ်တတ်တယ်။ Response header ထဲက **CF-Cache-Status** ကို ကြည့်ပါ — HIT (edge က ဖြေတာ)၊ MISS (origin က ယူတာ)၊ DYNAMIC (cache မလုပ်ဘဲ origin ကို ပို့တာ)၊ BYPASS/EXPIRED စသဖြင့် ပြတယ်။ ဒီ header က CDN ပြဿနာ ရှာတဲ့ ပထမဆုံး နေရာပဲ။",
-        "**Origin ကို ကာကွယ်ခြင်း** — CDN သုံးရင် origin server က Cloudflare က လာတဲ့ traffic ကိုပဲ လက်ခံသင့်တယ်။ မဟုတ်ရင် attacker က origin IP ကို တိုက်ရိုက် တိုက်ပြီး CDN ကို ကျော်သွားနိုင်တယ်။ နည်းလမ်းတွေက — firewall မှာ Cloudflare IP range တွေကိုပဲ ဖွင့်တာ၊ Cloudflare Tunnel သုံးတာ (origin က အပြင် ချိတ်ဆက်မှု လုပ်တာမို့ port ဖွင့်စရာ မလို)၊ Authenticated Origin Pulls သုံးတာ။ ကိုယ့် setup မှာ Tunnel/Access သုံးနေတာက ဒီသဘောတရားပဲ။ အရေးကြီးတာ — origin IP ကို public မှာ မပေါ်အောင် ထားပါ။",
-        "CDN ရဲ့ အပေးအယူတွေ — cache ကြောင့် အဟောင်း ပြဿနာ (Module 2)၊ dynamic/personalized page တွေကို cache လုပ်ရခက်တာ၊ Cloudflare ကျရင် site လည်း ကျသလို ဖြစ်တာ (ရှားပေမယ့် ဖြစ်တတ်တယ်)။ ပြီးတော့ **cache rule မှားရင် private page ကို public cache ထဲ ထည့်မိပြီး တခြား user ကို ပြမိနိုင်တဲ့** အန္တရာယ် ရှိတယ် — logged-in page တွေကို cache လုပ်တဲ့ rule ကို အထူး သတိထားပါ။ စည်းကမ်း — static file ကို ရဲရဲ cache လုပ်၊ HTML ကို သတိနဲ့၊ private data ကို လုံးဝ မ cache လုပ်နဲ့။"
-      ],
-      "realLife": "Real life case — learning website ကို Cloudflare Access နဲ့ ကာထားပြီး Workers ကနေ serve လုပ်တယ်။ User ဝင်ရင် အရင်ဆုံး Cloudflare edge က Access login စစ်တယ်၊ ပြီးမှ Worker က page ပေးတယ်။ Static asset တွေက edge cache ကနေ မြန်မြန် ရတယ်။ နောက်တစ်မျိုး — subscription frontend က Vercel/Cloudflare နောက်မှာ ရှိပြီး origin VPS ကို တိုက်ရိုက် မမြင်ရဘူး။ ဒါတွေအားလုံးက CDN/edge သဘောတရားရဲ့ လက်တွေ့ပဲ — user က edge ကို မြင်တယ်၊ origin က နောက်မှာ ဖုံးနေတယ်။",
-      "commands": [
-        {
-          "cmd": "dig +short example.com",
-          "explain": "Domain က ဘယ် IP ကို ညွှန်းနေလဲ စစ်တယ် (example.com က ဥပမာ)။ Expected output: IP address တစ်ခု ဒါမှမဟုတ် အများကြီး။ Cloudflare proxy ဖွင့်ထားရင် ပြန်လာတဲ့ IP က Cloudflare edge IP ဖြစ်ပြီး origin IP မဟုတ်ဘူး။ Common failure: dig မရှိရင် `nslookup example.com` သုံးပါ။",
-          "parts": [
-            {
-              "text": "dig",
-              "label": "DNS မေးတဲ့ tool"
-            },
-            {
-              "text": "+short",
-              "label": "အဖြေပဲ တိုတိုပြပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "စစ်မယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -I https://example.com/ | grep -i -E 'cf-cache|server|age'",
-          "explain": "Cloudflare cache status ကို header မှာ စစ်တယ်။ Expected output: cf-cache-status: HIT/MISS/DYNAMIC နဲ့ server: cloudflare ကြောင်း (Cloudflare နောက်က site ဆိုရင်)။ Common failure: cf header မရှိရင် site က Cloudflare proxy နောက်မှာ မရှိတာ (DNS only/grey cloud ဖြစ်နိုင်တယ်)။",
-          "parts": [
-            {
-              "text": "curl -s -I",
-              "label": "header ပဲ ပြပါ"
-            },
-            {
-              "text": "grep -i -E 'cf-cache|server|age'",
-              "label": "CDN နဲ့ ဆိုင်တဲ့ header ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -o /dev/null -w \"ttfb=%{time_starttransfer}s total=%{time_total}s\\n\" https://example.com/",
-          "explain": "Page ရဲ့ တုံ့ပြန်ချိန် (TTFB) နဲ့ စုစုပေါင်းချိန် တိုင်းတယ် — cache hit ဆိုရင် TTFB တိုတယ်။ Expected output: ttfb=0.123s total=0.234s လိုမျိုး။ Common failure: ပထမတစ်ခါ နှေးပြီး ဒုတိယတစ်ခါ မြန်ရင် အဲဒါ cache miss → hit ဖြစ်သွားတာ။",
-          "parts": [
-            {
-              "text": "curl -s -o /dev/null",
-              "label": "body ပစ်ပြီး တိတ်တိတ်လေး တောင်း"
-            },
-            {
-              "text": "-w \"ttfb=...\"",
-              "label": "အချိန် တိုင်းပြီး ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "CDN က page ကို ဘာကြောင့် မြန်စေတာလဲ?",
-          "options": [
-            "Server CPU တိုးပေးလို့",
-            "User နဲ့ နီးတဲ့ edge location က cache ကနေ ဖြေပေးလို့ origin အထိ မသွားရဘူး",
-            "Internet cable တိုသွားလို့",
-            "HTML ကို ချုံ့ပေးလို့ တစ်ခုတည်း"
-          ],
-          "answer": 1,
-          "explain": "အနီးဆုံးနေရာက ဖြေတာ + cache hit ကြောင့် origin ဝန်လည်း နည်းတယ်။"
-        },
-        {
-          "id": "m4q2",
-          "question": "CF-Cache-Status: DYNAMIC ဆိုတာ?",
-          "options": [
-            "Cache hit ဖြစ်နေတာ",
-            "Cloudflare က cache မလုပ်ဘဲ origin ကို တိုက်ရိုက် ပို့နေတာ (HTML default လိုမျိုး)",
-            "Server ကျသွားတာ",
-            "TTL ကုန်သွားတာ"
-          ],
-          "answer": 1,
-          "explain": "HTML page တွေကို default cache မလုပ်ဘူး။ Cache rule ဖွင့်မှ လုပ်တယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: nginx Cache Hit and Miss",
-      "theory": [
-        "ဒီ lab က **$1/month lab VPS ပေါ်မှာပဲ** လုပ်ပါ။ Prerequisite — nginx တင်ထားရမယ် (`nginx -v` နဲ့ စစ်၊ မရှိရင် lab မှာ `apt update && apt install -y nginx`)၊ curl ရှိရမယ်၊ Week 18 lab app လိုမျိုး backend app တစ်ခု port 8001 မှာ run နေရင် ပိုကောင်းတယ် (မရှိရင် notes ထဲက သေးသေး python app ကို သုံးပါ)။ ရည်ရွယ်ချက်က nginx ကို reverse proxy + cache အဖြစ် ထားပြီး ပထမ request MISS၊ ဒုတိယ request HIT ဖြစ်တာကို header မှာ ကိုယ်တိုင် မြင်ဖို့ပဲ။",
-        "Config သဘောတရား — `proxy_cache_path` က cache file တွေ သိမ်းမယ့် folder နဲ့ အရွယ်အစား သတ်မှတ်တယ်။ `proxy_cache` က ဒီ location အတွက် cache ဖွင့်တယ်။ `proxy_cache_valid 200 60s` က အောင်မြင်တဲ့ (200) အဖြေကို ၆၀ စက္ကန့် cache လုပ်ခိုင်းတယ်။ `add_header X-Cache-Status $upstream_cache_status` က hit/miss ကို header မှာ ပြခိုင်းတယ် — ဒါ မပါရင် cache အလုပ်လုပ်လား မမြင်ရဘူး။ Config အပြည့်အစုံကို notes ထဲမှာ ပေးထားတယ်၊ lab server ရဲ့ /etc/nginx/conf.d/cache-lab.conf အဖြစ် သိမ်းပါ။",
-        "အဆင့်တွေ — ၁) backend app ကို port 8001 မှာ စ (အချိန်ပြတဲ့ page ဆိုရင် cache ကို မြင်ရလွယ်တယ်)၊ ၂) nginx cache config ထည့်ပြီး `nginx -t` နဲ့ စစ်၊ reload လုပ်၊ ၃) `curl -I http://127.0.0.1:8080/` ပထမတစ်ခါ — MISS မြင်ရမယ်၊ ၄) ချက်ချင်း ဒုတိယတစ်ခါ — HIT မြင်ရမယ်၊ page ထဲက အချိန်က မပြောင်းဘူး (cache က ပြန်ပေးနေတာ)၊ ၅) ၆၁ စက္ကန့် စောင့်ပြီး ထပ်တောင်း — TTL ကုန်လို့ MISS ပြန်ဖြစ်ပြီး အချိန်အသစ် မြင်ရမယ်။",
-        "ပြဿနာ ရှာနည်း — HIT လုံးဝ မဖြစ်ရင် စစ်ရမှာတွေက — backend က `Cache-Control: no-store` header ပို့နေလား (ပို့ရင် nginx က cache မလုပ်ဘူး)၊ Set-Cookie header ပါနေလား (cookie ပါတဲ့ အဖြေကို nginx က default cache မလုပ်ဘူး — private data ကာကွယ်ဖို့)၊ config က reload ဖြစ်ပြီလား။ ဒီအချက်တွေက production မှာလည်း cache မလုပ်မိတဲ့ အကြောင်းရင်း အများဆုံးပဲ။ Lab ပြီးရင် config ကို ဖယ်ပြီး nginx reload ပြန်လုပ်ပါ၊ ရလဒ်ကို linux-notes ထဲ commit လုပ်ပါ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က Cloudflare နောက်ကွယ်မှာ ဖြစ်နေတာရဲ့ အသေးစား ပုံစံပဲ။ nginx cache မှာ MISS → HIT → TTL ကုန်ပြီး MISS ပြန်ဖြစ်တာ မြင်ဖူးရင် Cloudflare ရဲ့ CF-Cache-Status ကိုလည်း အဓိပ္ပာယ် ဖတ်တတ်သွားမယ်။ Production မှာ \"page က အဟောင်း ပြနေတယ်\" ဆိုရင် header ကြည့်ပြီး ဘယ်အလွှာက cache က ပြန်ပေးနေလဲ ရှာတဲ့ အလေ့အကျင့် ရသွားမယ်။",
-      "commands": [
-        {
-          "cmd": "nginx -v",
-          "explain": "nginx တင်ထားလား၊ version ဘယ်လောက်လဲ စစ်တယ်။ Expected output: nginx version: nginx/1.x.x။ Common failure: command not found ဆိုရင် lab မှာ `apt update && apt install -y nginx` နဲ့ တင်ပါ (root မဟုတ်ရင် sudo)။",
-          "parts": [
-            {
-              "text": "nginx",
-              "label": "nginx web server"
-            },
-            {
-              "text": "-v",
-              "label": "version ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "nano /etc/nginx/conf.d/cache-lab.conf",
-          "explain": "Lab cache config file ကို ဖန်တီး/ပြင်တယ် — notes ထဲက config ကို ကူးထည့်ပါ။ Expected output: nano editor ပွင့်လာမယ် (Ctrl+O save၊ Ctrl+X ထွက်)။ Common failure: permission denied ဆိုရင် sudo နဲ့ ဖွင့်ပါ။ ဒီ file က lab အတွက်ပဲ၊ production config ကို မထိပါနဲ့။",
-          "parts": [
-            {
-              "text": "nano",
-              "label": "terminal editor"
-            },
-            {
-              "text": "/etc/nginx/conf.d/cache-lab.conf",
-              "label": "lab config file path"
-            }
-          ]
-        },
-        {
-          "cmd": "nginx -t && systemctl reload nginx",
-          "explain": "Config မှန်လား စစ်ပြီးမှ reload လုပ်တယ်။ Expected output: syntax is ok / test is successful ကြောင်းတွေ။ Common failure: nginx -t က error ပြရင် reload မလုပ်ပါနဲ့ — error ကြောင်းနံပါတ်ကို ကြည့်ပြီး config ပြင်ပါ။ ဒီအစဉ်က production မှာလည်း အမြဲ သုံးရမယ့် အလေ့အကျင့်ပဲ။",
-          "parts": [
-            {
-              "text": "nginx -t",
-              "label": "config စစ်ပါ"
-            },
-            {
-              "text": "&&",
-              "label": "မှန်မှ reload လုပ်"
-            },
-            {
-              "text": "systemctl reload nginx",
-              "label": "nginx ကို မရပ်ဘဲ config အသစ် ဖတ်ခိုင်း"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s -I http://127.0.0.1:8080/ | grep -i x-cache",
-          "explain": "Cache status စစ်တယ် — ပထမတစ်ခါ MISS၊ ဒုတိယတစ်ခါ HIT မြင်ရမယ်။ Expected output: X-Cache-Status: MISS/HIT။ Common failure: အမြဲ MISS ဖြစ်နေရင် backend header (no-store/Set-Cookie) ကို စစ်ပါ၊ config reload ဖြစ်လား စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s -I",
-              "label": "header ပဲ ပြပါ"
-            },
-            {
-              "text": "http://127.0.0.1:8080/",
-              "label": "lab nginx cache port"
-            },
-            {
-              "text": "grep -i x-cache",
-              "label": "cache status ကြောင်း ရွေးပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -s http://127.0.0.1:8080/ && sleep 2 && curl -s http://127.0.0.1:8080/",
-          "explain": "Page ကို နှစ်ခါ တောင်းပြီး အကြောင်းအရာ တူလား ကြည့်တယ် — backend က အချိန်ပြရင် cache hit မှာ အချိန် မပြောင်းဘူး။ Expected output: အချိန်တူတဲ့ စာသား နှစ်ကြောင်း။ Common failure: အချိန် ပြောင်းနေရင် cache မလုပ်မိတာ — X-Cache-Status header နဲ့ အတူ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -s ...:8080/",
-              "label": "ပထမ request"
-            },
-            {
-              "text": "sleep 2",
-              "label": "၂ စက္ကန့် စောင့်"
-            },
-            {
-              "text": "curl -s ...:8080/",
-              "label": "ဒုတိယ request (HIT ဖြစ်သင့်တယ်)"
-            }
-          ]
-        },
-        {
-          "cmd": "rm /etc/nginx/conf.d/cache-lab.conf && nginx -t && systemctl reload nginx",
-          "explain": "Lab ပြီးရင် cache config ကို ဖယ်ပြီး nginx ကို မူလအတိုင်း ပြန်ထားတယ်။ Expected output: config test successful။ Common failure: file မရှိရင် rm error ပြမယ် — path မှန်လား စစ်ပါ။ Lab အကြွင်းအကျန် မထားခဲ့ပါနဲ့။",
-          "parts": [
-            {
-              "text": "rm ...cache-lab.conf",
-              "label": "lab config ဖျက်"
-            },
-            {
-              "text": "nginx -t",
-              "label": "config ပြန်စစ်"
-            },
-            {
-              "text": "systemctl reload nginx",
-              "label": "reload လုပ်"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "ပထမ request MISS၊ ဒုတိယ request HIT ဖြစ်တာ ဘာကြောင့်လဲ?",
-          "options": [
-            "Server မြန်လာလို့",
-            "ပထမတစ်ခါ origin က ယူပြီး cache ထဲ သိမ်းထားလို့ ဒုတိယတစ်ခါ cache က ပြန်ပေးတာ",
-            "Browser က သိမ်းထားလို့",
-            "TTL ရှည်သွားလို့"
-          ],
-          "answer": 1,
-          "explain": "Miss မှာ သိမ်းထားတယ်၊ hit မှာ ပြန်ပေးတယ်။ TTL ကုန်ရင် miss ပြန်ဖြစ်တယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Backend က Set-Cookie header ပို့ရင် nginx က default ဘာလုပ်လဲ?",
-          "options": [
-            "Cache လုပ်တယ်",
-            "Cache မလုပ်ဘူး — private data ကို တခြားသူကို ပြမိမှာ စိုးလို့",
-            "Error ပြတယ်",
-            "Cookie ကို ဖျက်ပစ်တယ်"
-          ],
-          "answer": 1,
-          "explain": "Cookie ပါတဲ့ အဖြေက personal ဖြစ်နိုင်လို့ default cache မလုပ်ဘူး။"
-        }
-      ]
+     "cmd": "date && curl -s -I http://127.0.0.1:8080/ | grep -i -E 'date|age|expires'",
+     "explain": "Server အချိန်နဲ့ cache Age/Expires ကို နှိုင်းကြည့်တယ် — TTL ကုန်ခါနီးလား သိရတယ်။ Expected output: လက်ရှိအချိန်နဲ့ header ကြောင်းတွေ။ Common failure: Age header မပါရင် cache က Age မပို့တာ ဖြစ်နိုင်တယ်၊ X-Cache-Status ကို အဓိက ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "လက်ရှိအချိန် ပြပါ",
+       "text": "date"
+      },
+      {
+       "label": "ပြီးမှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "အချိန်နဲ့ ဆိုင်တဲ့ header ရွေးပြ",
+       "text": "grep -i -E 'date|age|expires'"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-caching-concepts",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Page header တွေ ကြည့်တဲ့ curl command (example.com)",
-      "expected": "curl -I https://example.com/",
-      "hint": "curl -I + URL"
+     "answer": 0,
+     "explain": "Cache ဆုံးဖြတ်ချက်က data ဘယ်လောက် ပြောင်းလဲနဲ့ stale ဘယ်လောက် လက်ခံနိုင်လဲပေါ် မူတည်တယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "ဖတ်တာများပြီး ပြောင်းတာ နည်းတဲ့ data က cache အတွက် အကိုက်ဆုံးပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "မလိုအပ်ဘဲ database ဝန် များနေပြီး နှေးမယ်။ data က စက္ကန့်တိုင်း ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ဈေးပြောင်းရင် တစ်ရက်လုံး အဟောင်း မြင်နေရမယ်။ data က လုံးဝ မပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "တခြား user ရဲ့ data မြင်ရနိုင်လို့ လုံခြုံရေး ပြဿနာ ရှိတယ်။ public page ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Page ကို TTL ၅ မိနစ်နဲ့ cache လုပ်ပြီး database ဝန် လျှော့မယ်",
+      "Cache မလုပ်ဘဲ database ကို request တိုင်း မေးနေမယ်",
+      "TTL ကို တစ်ရက် ထားပြီး အကြာကြီး cache လုပ်မယ်",
+      "User တစ်ယောက်ချင်းစီရဲ့ private page ကို shared cache လုပ်မယ်"
+     ],
+     "question": "VPN website home page ကို မိနစ်တိုင်း request ၁၀၀၀ လာတယ်။ Page က database ကနေ plan ဈေးနှုန်း ဖတ်ပြပြီး ဈေးက တစ်ပတ်တစ်ခါပဲ ပြောင်းတယ်။ ၅ မိနစ် နောက်ကျတာ လက်ခံနိုင်တယ်။ ဘယ်လို လုပ်သင့်လဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Redis အသက်ရှင်လား စစ်တဲ့ command",
-      "expected": "redis-cli ping",
-      "hint": "PONG ပြန်ရမယ်"
+     "answer": 1,
+     "explain": "Hit ratio တစ်ခုတည်း မကြည့်ရဘူး။ Miss ရဲ့ ကုန်ကျစရိတ်ကလည်း အရေးကြီးတယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "95% hit က cache အလုပ်လုပ်နေကြောင်း ပြတယ်။ hit ratio 0% ဖြစ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Miss နည်းပေမယ့် တစ်ခုချင်းက လေးရင် origin က ဝန်ပိနိုင်တယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Cache ပိတ်ရင် request အကုန် database ဆီ သွားပြီး ပိုဆိုးမယ်။ data က အမြဲ အသစ် ဖြစ်ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "CDN က miss ကို origin ဆီ ပို့ရမှာပဲမို့ query ကြာတာ ကျန်နေမယ်။ static file များတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Cache လုံးဝ ပျက်နေလို့ ပြန်တင်ရမယ်",
+      "Miss တစ်ခုချင်းရဲ့ ကုန်ကျစရိတ်ကို စစ်ရမယ်",
+      "TTL ကို 0 ထားပြီး cache ပိတ်ရမယ်",
+      "CDN ထပ်ထည့်ရင် miss ပြဿနာ ပျောက်မယ်"
+     ],
+     "question": "Cache hit ratio က 95% ရှိပေမယ့် origin server က တစ်ခါတလေ အရမ်း နှေးနေတယ်။ Request ၁၀၀၀၀ မှာ miss ၅၀၀ က database query ၂ စက္ကန့်စီ ကြာတယ်။ ဘာကို စစ်ရမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "Redis မှာ session သိမ်းပြီး TTL 3600 ထားတဲ့ command",
-      "expected": "redis-cli SET session:demo123 \"william\" EX 3600",
-      "hint": "SET key value EX seconds"
-    },
-    {
-      "id": "tp4",
-      "prompt": "Redis session ကို ပြန်ဖတ်တဲ့ command",
-      "expected": "redis-cli GET session:demo123",
-      "hint": "GET + key"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Redis key ရဲ့ ကျန်တဲ့ သက်တမ်း ကြည့်တဲ့ command",
-      "expected": "redis-cli TTL session:demo123",
-      "hint": "TTL + key"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Domain က ဘယ် IP ညွှန်းလဲ တိုတိုစစ်တဲ့ command",
-      "expected": "dig +short example.com",
-      "hint": "dig +short + domain"
-    },
-    {
-      "id": "tp7",
-      "prompt": "nginx config စစ်ပြီး reload လုပ်တဲ့ command",
-      "expected": "nginx -t && systemctl reload nginx",
-      "hint": "အရင် -t စစ်၊ ပြီးမှ reload"
+     "answer": 2,
+     "explain": "Private data ကို shared cache မှာ ဘယ်တော့မှ မထားရဘူး။ ဒါက လုံခြုံရေး စည်းကမ်းပဲ။",
+     "id": "m1q3",
+     "optionExplains": [
+      "ခဏဖြစ်ဖြစ် တခြားသူ data မြင်ရတာ လက်မခံနိုင်ဘူး။ public data stale ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Purge လုပ်လည်း နောက် request မှာ ပြန် cache ဖြစ်ပြီး ပြန်ဖြစ်မယ်။ static file အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ကိုယ်ပိုင် data ကို မျှဝေတဲ့ cache မှာ ထားတာက လုံခြုံရေး အမှားပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "အကြောင်းရင်းက cache စည်းကမ်း မှားတာမို့ restart က မဖြေရှင်းဘူး။ cache data ပျက်စီးနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "TTL ကို တိုအောင် လုပ်ပြီး ခဏပဲ မြင်ရစေမယ်",
+      "CDN purge လုပ်ပြီး cache ရှင်းမယ်",
+      "Private page ကို shared cache မလုပ်ရဘူး",
+      "Redis ကို restart လုပ်ပြီး data ရှင်းမယ်"
+     ],
+     "question": "User account page ကို shared cache ထဲ ထည့်မိလိုက်တော့ user တစ်ယောက်က တခြားတစ်ယောက်ရဲ့ balance ကို မြင်နေရတယ်။ ဘယ်လို ပြင်ရမလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — VPN website ရဲ့ home page ကို user ထောင်ချီ ဝင်ကြည့်တယ်။ Page က database ကနေ plan ဈေးနှုန်းတွေ ဖတ်ပြီး ပြတာမို့ request တိုင်း database ကို ထိနေတယ်။ Cache TTL 5 မိနစ် ထားလိုက်တော့ database load က အများကြီး ကျသွားပြီး page က ပိုမြန်လာတယ်။ ဒါပေမယ့် ဈေးနှုန်း ပြောင်းလိုက်တဲ့အခါ ၅ မိနစ်အတွင်း user တွေက ဈေးအဟောင်း မြင်နေတယ် — ဒါက TTL ရဲ့ အပေးအယူပဲ။ ဈေးပြောင်းတာ ရှားပြီး ၅ မိနစ် နောက်ကျတာ လက်ခံနိုင်ရင် ဒီ cache က တန်တယ်။",
+   "theory": [
+    "**Cache** ဆိုတာ အဖြေကို မှတ်ထားပြီး နောက်တစ်ခါ တောင်းရင် အစကနေ ပြန်မတွက်ဘဲ မှတ်ထားတာ ပြန်ပေးတဲ့ နည်းပဲ။ ဥပမာ — website ရဲ့ home page ကို user ၁၀၀၀ က တောင်းရင် server က database ကို ၁၀၀၀ ခါ သွားမေးစရာ မလိုဘူး၊ ပထမတစ်ခါ တွက်ပြီး သိမ်းထားရင် ကျန်တဲ့ ၉၉၉ ခါက သိမ်းထားတာ ပြန်ပေးရုံပဲ။ ရလဒ်က — user အတွက် ပိုမြန်၊ server/database အတွက် ဝန်ပိုနည်း။ စာမေးပွဲ အဖြေကို ကျက်ထားသလိုပဲ — တစ်ခါ တွက်ပြီးရင် မှတ်ထားတာ ပြန်ဖြေတာ ပိုမြန်တယ်။",
+    "အခြေခံ စကားလုံးတွေ — **cache hit** ဆိုတာ တောင်းတဲ့အရာ cache ထဲမှာ ရှိလို့ တန်းပြန်ပေးနိုင်တာ (ကောင်းတယ်)။ **Cache miss** ဆိုတာ cache ထဲမှာ မရှိလို့ မူရင်းနေရာ (origin server/database) အထိ သွားယူရတာ (နှေးတယ်၊ ဒါပေမယ့် နောက်တစ်ခါအတွက် သိမ်းထားလိုက်တယ်)။ **Hit ratio** က hit ရာခိုင်နှုန်း — 90% ဆိုရင် request ၁၀ ခုမှာ ၉ ခုကို cache က ဖြေပေးနေတာ။ Cache ကောင်းမကောင်းကို ဒီနံပါတ်နဲ့ တိုင်းတယ်။",
+    "**TTL (Time To Live)** ဆိုတာ cache ထဲက အဖြေကို ဘယ်လောက်ကြာ ယုံမလဲ ဆိုတဲ့ သက်တမ်းပဲ။ TTL 60 စက္ကန့် ဆိုရင် အဖြေကို ၁ မိနစ် သိမ်းထားပြီး ကုန်သွားရင် အသစ် ပြန်ယူတယ်။ TTL တိုရင် data က အသစ်ဖြစ်နေပေမယ့် cache အကျိုး နည်းတယ်။ TTL ရှည်ရင် မြန်ပေမယ့် **stale** (အဟောင်း) data ပြန်ပေးမိနိုင်တယ်။ ဘယ် data က ဘယ်လောက် အဟောင်းခံလဲ ဆိုတာပေါ် မူတည်ပြီး ရွေးရတယ် — logo ပုံက လချီ ခံတယ်၊ ဈေးနှုန်းက မိနစ်ပိုင်းပဲ ခံတယ်၊ account balance က cache လုံးဝ မလုပ်သင့်ဘူး။",
+    "Cache က နေရာအမျိုးမျိုးမှာ ရှိနိုင်တယ် — **browser cache** (user ရဲ့ browser ထဲ)၊ **CDN cache** (Cloudflare လိုမျိုး၊ user နဲ့ နီးတဲ့နေရာ)၊ **reverse proxy cache** (nginx cache၊ ကိုယ့် server ပေါ်)၊ **application cache** (Redis၊ app က ကိုယ်တိုင် သိမ်းတာ)၊ database ကိုယ်တိုင်ရဲ့ cache။ Request တစ်ခုက ဒီအလွှာတွေကို အစဉ်လိုက် ဖြတ်သွားပြီး တစ်နေရာရာမှာ hit ရရင် အဲဒီကတင် ပြန်လှည့်တယ်။ အလွှာ များလေ မြန်လေ ဖြစ်ပေမယ့် \"အဟောင်း ဘယ်အလွှာမှာ ပိတ်မိနေလဲ\" ရှာရတာ ခက်လေပဲ။",
+    "ဘာ cache လုပ်သင့်လဲ ဆိုတဲ့ စည်းကမ်း — **ဖတ်တာ များပြီး ပြောင်းတာ နည်းတဲ့ data** က cache လုပ်ဖို့ အကောင်းဆုံးပဲ (product စာရင်း၊ blog post၊ ပုံတွေ၊ CSS/JS file)။ User တစ်ယောက်ချင်းစီအတွက် သီးသန့် data (account page) ကို shared cache မှာ မထားရ — တခြား user ကို ပြမိရင် အန္တရာယ် ကြီးတယ်။ ဒါကြောင့် HTTP header မှာ `Cache-Control: public` (အားလုံး မျှသုံးလို့ရ) နဲ့ `private` (browser ပဲ သိမ်းရ)၊ `no-store` (လုံးဝ မသိမ်းရ) ဆိုပြီး ခွဲထားတာ။"
+   ],
+   "title": "Module 1 — Caching Concepts: Hit, Miss and TTL"
+  },
+  {
+   "commands": [
     {
-      "id": "hit-miss-ttl",
-      "label": "Cache hit/miss၊ TTL၊ hit ratio ကို ရှင်းပြတတ်ပြီ"
+     "cmd": "curl -s -I \"http://127.0.0.1:8080/style.css?v=2\" | head -5",
+     "explain": "Versioned URL နဲ့ တောင်းကြည့်တယ် — ?v=2 က cache အသစ်လို့ မြင်စေတယ်။ Expected output: HTTP status နဲ့ header အစပိုင်း။ Common failure: quote မထည့်ရင် shell က ? ကို wildcard လို့ ထင်နိုင်တယ် — URL ကို quote အမြဲ ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ တိတ်တိတ်လေး ပြပါ",
+       "text": "curl -s -I"
+      },
+      {
+       "label": "version ပါတဲ့ URL (quote ထည့်ပါ)",
+       "text": "\"...style.css?v=2\""
+      },
+      {
+       "label": "အပေါ်ဆုံး ၅ ကြောင်း",
+       "text": "| head -5"
+      }
+     ]
     },
     {
-      "id": "invalidation",
-      "label": "Cache invalidation နည်းလမ်း သုံးခု (TTL/purge/versioned URL) ခွဲတတ်ပြီ"
+     "cmd": "curl -s -I http://127.0.0.1:8080/ | grep -i \"x-cache\"",
+     "explain": "Cache status header ကို စစ်တယ်။ Expected output: X-Cache-Status: HIT ဒါမှမဟုတ် MISS။ Common failure: header မရှိရင် nginx config မှာ add_header မထည့်ထားတာ — lab config စစ်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ ပြပါ",
+       "text": "curl -s -I"
+      },
+      {
+       "label": "cache status ကြောင်း ရွေးပြ",
+       "text": "grep -i \"x-cache\""
+      }
+     ]
     },
     {
-      "id": "stale-debug",
-      "label": "အဟောင်း မြင်ရရင် အလွှာလိုက် စစ်တတ်ပြီ (header/incognito/origin)"
-    },
-    {
-      "id": "redis-basic",
-      "label": "Lab မှာ Redis တင်ပြီး SET/GET/EXPIRE/DEL သုံးတတ်ပြီ"
-    },
-    {
-      "id": "redis-security",
-      "label": "Redis ကို localhost/private network ပဲ ထားရတဲ့ အကြောင်း သိပြီ"
-    },
-    {
-      "id": "cdn-cloudflare",
-      "label": "CDN/Cloudflare အလုပ်လုပ်ပုံနဲ့ CF-Cache-Status ဖတ်တတ်ပြီ"
-    },
-    {
-      "id": "lab-nginx-cache",
-      "label": "Lab မှာ nginx cache ဖွင့်ပြီး MISS → HIT → TTL ကုန်တာ မြင်ပြီးပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab ရလဒ်နဲ့ cheat-sheet ကို linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "ls /var/cache/nginx/ 2>/dev/null | head",
+     "explain": "nginx cache file တွေ သိမ်းတဲ့ folder ကို ကြည့်တယ် (lab မှာ)။ Expected output: hash နာမည်နဲ့ subfolder တွေ။ Common failure: folder မရှိရင် nginx cache မ run သေးတာ ဒါမှမဟုတ် path မတူတာ — config ထဲက proxy_cache_path ကို စစ်ပါ။ သတိ — production cache folder ကို လက်နဲ့ မဖျက်ပါနဲ့။",
+     "parts": [
+      {
+       "label": "folder အကြောင်းအရာ ပြပါ",
+       "text": "ls"
+      },
+      {
+       "label": "nginx cache folder (ပုံမှန် path)",
+       "text": "/var/cache/nginx/"
+      },
+      {
+       "label": "error ဖုံးပြီး အပေါ်ပိုင်းပဲ ပြ",
+       "text": "2>/dev/null | head"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-cache-invalidation",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: site update လုပ်ပြီးလည်း user တွေ အဟောင်းပဲ မြင်နေတယ်။ ဘာကြောင့်လဲ။",
-      "guide": "Cache အလွှာတွေ စဉ်းစားပါ — browser၊ Cloudflare CDN၊ nginx၊ Redis ဘယ်မှာ အဟောင်း ကျန်နေနိုင်လဲ။ Header စစ်ပုံ (Age၊ CF-Cache-Status)၊ ?v= ထည့်စမ်းပုံ၊ incognito စမ်းပုံ၊ origin တိုက်ရိုက် တောင်းပုံ စဉ်းစားပါ။ ဖြေရှင်းနည်း — TTL စောင့်တာ၊ URL purge လုပ်တာ၊ versioned URL သုံးတာ ဘယ်ဟာ သင့်တော်လဲ စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Origin မှာ အသစ် ရှိပြီး user က အဟောင်း မြင်ရင် ကြားက cache အဆင့်ကို စစ်ရတယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Origin မှာ အသစ် ရှိနေပြီမို့ restart က CDN cache ကို မရှင်းဘူး။ origin app ရပ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Domain ညွှန်းတဲ့ နေရာ ပြဿနာ မဟုတ်ဘဲ cache ပြဿနာပဲ။ server IP ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "CDN က အဟောင်း ပေးနေတာမို့ browser ရှင်းလည်း မရဘူး။ browser မှာပဲ အဟောင်း ရှိနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "HIT ဆိုတာ CDN က အဟောင်းကို ပြန်ပေးနေကြောင်း ပြတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Origin server ကို restart လုပ်မယ်",
+      "DNS record ကို ပြောင်းပြီး IP အသစ် ညွှန်းမယ်",
+      "User တွေကို browser cache ရှင်းခိုင်းမယ်",
+      "CDN purge လုပ်မယ် / versioned URL သုံးမယ်"
+     ],
+     "question": "Logo အသစ် တင်လိုက်ပေမယ့် user တွေက logo အဟောင်းပဲ မြင်နေတယ်။ Origin မှာ file အသစ် ရှိနေပြီး Cloudflare က CF-Cache-Status: HIT ပြန်ပေးနေတယ်။ TTL က တစ်ရက် ကျန်သေးတယ်။ ဘယ်လို လုပ်ရမလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: Redis server ကျသွားတယ်။ Website က ဘာဖြစ်မလဲ — session နဲ့ cache နှစ်မျိုးလုံးအတွက် စဉ်းစားပါ။",
-      "guide": "Session က Redis ထဲမှာ ရှိရင် user အကုန် logout ဖြစ်နိုင်လား စဉ်းစားပါ။ Cache ပဲ ဆိုရင် app က database ကနေ ပြန်ဖတ်ပြီး နှေးသွားရုံလား စဉ်းစားပါ။ App code က Redis မရရင် error ပြမလား၊ fallback ရှိလား စဉ်းစားပါ။ HA အရန် ထားဖို့ လိုလား စဉ်းစားပါ (Week 20)။"
+     "answer": 2,
+     "explain": "Cache invalidation က ခက်တဲ့ ပြဿနာဖြစ်ပြီး data ပြောင်းတဲ့ အချိန်မှာ တက်ကြွစွာ ရှင်းရတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "ချက်ချင်း မြင်ရမယ်ဆိုတဲ့ လိုအပ်ချက်နဲ့ မကိုက်ဘူး။ stale လက်ခံနိုင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "မလိုအပ်တဲ့ purge က origin ဝန် တိုးစေပြီး အချိန်လည်း မတိကျဘူး။ အကုန် အသစ် ဖြစ်ရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "TTL စောင့်ရင် ၆၀ မိနစ်အထိ ဈေးအဟောင်း မြင်နေရမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "URL ပြောင်းတာက link အဟောင်းတွေ ပျက်စေမယ်။ static asset version ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "TTL ကုန်တဲ့အထိ စောင့်ပြီး သူ့ဘာသာ ပြောင်းစေမယ်",
+      "Site တစ်ခုလုံး cache ကို နာရီတိုင်း purge လုပ်မယ်",
+      "ဈေးပြောင်းတိုင်း cache invalidate လုပ်မယ်",
+      "Page URL ကို ပြောင်းပြီး user တွေကို အသစ် ပေးမယ်"
+     ],
+     "question": "Plan ဈေးနှုန်း ပြောင်းလိုက်ရင် user တွေက ချက်ချင်း ဈေးအသစ် မြင်ရမယ်။ လက်ရှိ cache TTL က ၆၀ မိနစ် ရှိတယ်။ ဘယ်လို စီမံသင့်လဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: Logged-in user ရဲ့ account page ကို တခြား user က မြင်နေရတယ်လို့ report လာတယ်။ Cache နဲ့ ဆိုင်နိုင်လား၊ ဘာတွေ ချက်ချင်း စစ်မလဲ?",
-      "guide": "Private page ကို public/shared cache ထဲ ထည့်မိတဲ့ cache rule ရှိလား စဉ်းစားပါ။ Cache-Control header က public ဖြစ်နေလား၊ Cloudflare cache rule က HTML ကို cache လုပ်နေလား စစ်ပုံ စဉ်းစားပါ။ ချက်ချင်း purge လုပ်ပြီး rule ပြင်ဖို့၊ private/no-store ထားဖို့ စဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "Versioned URL က asset အတွက် အလုပ်လုပ်ပေမယ့် ညွှန်းတဲ့ HTML ကိုယ်တိုင် cache ဖြစ်နေရင် မရဘူး။",
+     "id": "m2q3",
+     "optionExplains": [
+      "HTML အဟောင်းက CSS အဟောင်းကိုပဲ ခေါ်နေလို့ version အသစ် မရောက်ဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "CSS အသစ်က ရှိနေပြီမို့ HTML က မခေါ်တာက ပြဿနာပဲ။ CSS ကိုယ်တိုင် အဟောင်း ဖြစ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Domain ပြောင်းတာက ပြဿနာကို ရှောင်တာပဲ ဖြစ်ပြီး link တွေ ပျက်မယ်။ domain ပြောင်းရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "ပြဿနာက HTML cache မှာမို့ Redis ရှင်းတာက မထိရောက်ဘူး။ app cache မှာ အဟောင်း ရှိနေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "HTML cache purge / TTL တိုအောင် ထားမယ်",
+      "CSS file ကို ထပ် purge လုပ်မယ်",
+      "Server နာမည်ကို ပြောင်းပြီး domain အသစ် သုံးမယ်",
+      "Redis cache အကုန် flush လုပ်မယ်"
+     ],
+     "question": "style.css?v=2 လို့ version တပ်ပြီး တင်လိုက်ပေမယ့် user တွေက ပုံစံအဟောင်းပဲ မြင်နေတယ်။ HTML က cache ဖြစ်နေပြီး v1 ကိုပဲ ညွှန်းနေတယ်။ ဘာပြင်ရမလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — website update လုပ်ပြီး logo အသစ် တင်လိုက်တယ်၊ ဒါပေမယ့် user တွေက logo အဟောင်းပဲ မြင်နေတယ်။ Server မှာ file အသစ် ရှိနေပြီ။ စစ်ကြည့်တော့ Cloudflare CDN cache မှာ logo အဟောင်းက TTL ကျန်နေသေးပြီး HIT ပြန်ပေးနေတာ။ ဖြေရှင်းနည်းက အဲဒီ URL ကို Cloudflare မှာ purge လုပ်တာ ဒါမှမဟုတ် logo file နာမည်ကို version ပြောင်းတာ (logo-v2.png)။ နောက်ပိုင်း deploy တိုင်းမှာ static file တွေကို versioned နာမည် သုံးတဲ့ အလေ့အကျင့် လုပ်လိုက်တော့ ဒီပြဿနာ မတက်တော့ဘူး။",
+   "theory": [
+    "Computer science မှာ နာမည်ကြီး စကားတစ်ခွန်း ရှိတယ် — \"ခက်တဲ့ ပြဿနာ နှစ်ခုပဲ ရှိတယ်၊ cache invalidation နဲ့ နာမည်ပေးတာ\"။ **Cache invalidation** ဆိုတာ မူရင်း data ပြောင်းသွားရင် cache ထဲက အဟောင်းကို ဖယ်ပစ်တာ/အသစ်နဲ့ လဲတာပဲ။ ဘာကြောင့် ခက်လဲဆိုတော့ data ပြောင်းတဲ့နေရာနဲ့ cache ရှိတဲ့နေရာက သီးခြားစီ ဖြစ်နေပြီး အလွှာတွေလည်း များလို့ပဲ — browser၊ CDN၊ nginx၊ Redis အကုန်လုံးမှာ အဟောင်း ကျန်နေနိုင်တယ်။",
+    "နည်းလမ်း ၁ — **TTL ကုန်တာ စောင့်တာ**။ အရိုးရှင်းဆုံးပဲ — ဘာမှ မလုပ်ဘဲ သက်တမ်းကုန်ရင် အသစ် ပြန်ယူတယ်။ အားနည်းချက်က TTL အတွင်း အဟောင်း မြင်နေရတာ။ ဈေးနှုန်း/အရေးကြီး data အတွက် TTL တိုတို ထားပြီး၊ ပုံ/CSS အတွက် TTL ရှည်ရှည် ထားတာ ဒီနည်းရဲ့ လက်တွေ့ပုံစံပဲ။ \"Update လုပ်ပြီးလည်း အဟောင်း မြင်နေတယ်\" ဆိုတဲ့ exam case ရဲ့ အဖြေအများစုက ဒါပဲ — TTL မကုန်သေးတာ။",
+    "နည်းလမ်း ၂ — **Purge / invalidate လုပ်တာ**။ Data ပြောင်းတာနဲ့ cache ကို တမင် ဖယ်ခိုင်းတာ — Cloudflare dashboard မှာ \"Purge Cache\" နှိပ်တာ၊ Redis မှာ key ဖျက်တာ၊ nginx cache file ဖျက်တာ။ မြန်ပေမယ့် ဘယ် cache အလွှာတွေကို purge လုပ်ရမလဲ အကုန် သိထားရတယ်၊ တစ်ခုခု လွတ်သွားရင် အဟောင်း ကျန်နေမယ်။ Purge အကုန် (purge everything) လုပ်ရင် cache အားလုံး လွတ်သွားပြီး origin server ကို request အကုန် ရောက်သွားလို့ server ဝန်ပိနိုင်တယ် — URL အလိုက် purge လုပ်တာ ပိုကောင်းတယ်။",
+    "နည်းလမ်း ၃ — **Versioned URL / cache busting**။ File နာမည်ထဲမှာ version ထည့်တာ — `style.css?v=2` ဒါမှမဟုတ် `app.a1b2c3.js` လိုမျိုး။ File ပြောင်းရင် URL အသစ် ဖြစ်သွားတော့ cache က အသစ်လို့ မြင်ပြီး ပြန်ယူတယ်၊ အဟောင်းက သူ့ဘာသာ သက်တမ်းကုန်သွားတယ်။ ဒါကြောင့် CSS/JS အတွက် TTL အရမ်းရှည်ရှည် (တစ်နှစ်) ထားလို့ရတာ — ပြောင်းရင် URL ပြောင်းသွားမှာမို့။ Website deploy လုပ်တိုင်း file နာမည် ပြောင်းပေးတဲ့ build tool တွေက ဒီနည်းကို သုံးတာ။",
+    "လက်တွေ့ စစ်ဆေးနည်း — user က အဟောင်း မြင်နေတယ်ဆိုရင် အလွှာလိုက် စစ်ပါ။ ၁) `curl -I` နဲ့ header ကြည့် — Age က ဘယ်လောက်လဲ၊ CF-Cache-Status က HIT လား။ ၂) URL နောက်မှာ `?test=123` ထည့်ပြီး တောင်းကြည့် — အသစ် မြင်ရရင် cache ပြဿနာ သေချာပြီ။ ၃) Browser private/incognito window နဲ့ ဖွင့်ကြည့် — browser cache ကို ဖယ်စစ်တာ။ ၄) Origin server ကို တိုက်ရိုက် တောင်းကြည့် — origin မှာ အသစ် ရှိလား။ ဒီအစဉ်နဲ့ စစ်ရင် အဟောင်း ပိတ်မိနေတဲ့ အလွှာကို တွေ့မယ်။"
+   ],
+   "title": "Module 2 — Cache Invalidation: The Hard Problem"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-19-study.pdf",
-      "title": "Week 19 Study PDF — Caching, Redis and CDN (complete theory)"
+     "cmd": "apt update && apt install -y redis-server",
+     "explain": "Lab server မှာ Redis တင်တယ် (root မဟုတ်ရင် sudo ထည့်ပါ)။ Expected output: package download/install ပြီးတဲ့ ကြောင်းတွေ။ Common failure: internet/DNS မရရင် apt error ပြမယ် — lab server network စစ်ပါ။ Production မှာ မတင်ပါနဲ့၊ lab ပဲ။",
+     "parts": [
+      {
+       "label": "package စာရင်း အသစ်ယူ",
+       "text": "apt update"
+      },
+      {
+       "label": "အောင်မြင်မှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "Redis တင်ပါ (-y = yes ကြိုဖြေ)",
+       "text": "apt install -y redis-server"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 19 Notes (also readable in the Notes tab)"
+     "cmd": "systemctl status redis-server --no-pager | head -5",
+     "explain": "Redis service run နေလား စစ်တယ်။ Expected output: Active: active (running) ကြောင်း။ Common failure: inactive ဆိုရင် `systemctl start redis-server` နဲ့ စပြီး `journalctl -u redis-server` နဲ့ log ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "service အခြေအနေ ပြပါ",
+       "text": "systemctl status"
+      },
+      {
+       "label": "service နာမည်",
+       "text": "redis-server"
+      },
+      {
+       "label": "အပေါ်ဆုံး ၅ ကြောင်းပဲ",
+       "text": "--no-pager | head -5"
+      }
+     ]
+    },
+    {
+     "cmd": "redis-cli ping",
+     "explain": "Redis အသက်ရှင်လား စစ်တဲ့ အရိုးရှင်းဆုံး command။ Expected output: PONG။ Common failure: Could not connect ဆိုရင် Redis မ run သေးတာ — systemctl status နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "Redis command line tool",
+       "text": "redis-cli"
+      },
+      {
+       "label": "အသက်ရှင်လား မေးတာ",
+       "text": "ping"
+      }
+     ]
+    },
+    {
+     "cmd": "redis-cli SET session:demo123 \"william\" EX 3600",
+     "explain": "Session တစ်ခု သိမ်းပြီး TTL 3600 စက္ကန့် (၁ နာရီ) ထားတယ်။ Expected output: OK။ Common failure: quote မထည့်ရင် space ပါတဲ့ value က ကွဲသွားမယ်။ ဒါက lab ဥပမာ session ပဲ — တကယ့် session ID က ရှည်ပြီး မှန်းရခက်တဲ့ random ဖြစ်ရမယ်။",
+     "parts": [
+      {
+       "label": "key-value သိမ်းပါ",
+       "text": "redis-cli SET"
+      },
+      {
+       "label": "key (session: prefix ထုံးစံ)",
+       "text": "session:demo123"
+      },
+      {
+       "label": "value",
+       "text": "\"william\""
+      },
+      {
+       "label": "TTL 3600 စက္ကန့်",
+       "text": "EX 3600"
+      }
+     ]
+    },
+    {
+     "cmd": "redis-cli GET session:demo123 && redis-cli TTL session:demo123",
+     "explain": "Session ကို ပြန်ဖတ်ပြီး ကျန်တဲ့ သက်တမ်း ကြည့်တယ်။ Expected output: \"william\" နဲ့ 3600 နီးပါး နံပါတ်။ Common failure: (nil) ပြန်လာရင် key မရှိတော့တာ — TTL ကုန်သွားတာ ဒါမှမဟုတ် ဖျက်ပြီးသား။ TTL က -1 ဆိုရင် သက်တမ်း မထားထားဘူး၊ -2 ဆိုရင် key မရှိဘူး။",
+     "parts": [
+      {
+       "label": "key ရဲ့ value ဖတ်ပါ",
+       "text": "redis-cli GET"
+      },
+      {
+       "label": "ပြီးမှ နောက်ဟာ run",
+       "text": "&&"
+      },
+      {
+       "label": "ကျန်တဲ့ သက်တမ်း ပြပါ",
+       "text": "redis-cli TTL"
+      }
+     ]
+    },
+    {
+     "cmd": "redis-cli DEL session:demo123",
+     "explain": "Session ကို ဖျက်တယ် — logout/invalidate လုပ်တဲ့ ပုံစံ။ Expected output: (integer) 1 (key တစ်ခု ဖျက်ပြီး)။ Common failure: 0 ပြန်လာရင် key က မရှိပြီးသား။ Cache invalidation ကလည်း ဒီလိုပဲ — data ပြောင်းရင် key ဖျက်လိုက်တယ်။",
+     "parts": [
+      {
+       "label": "key ဖျက်ပါ",
+       "text": "redis-cli DEL"
+      },
+      {
+       "label": "ဖျက်မယ့် key",
+       "text": "session:demo123"
+      }
+     ]
+    },
+    {
+     "cmd": "ss -tlnp | grep 6379",
+     "explain": "Redis က ဘယ် address မှာ နားထောင်နေလဲ စစ်တယ်။ Expected output: 127.0.0.1:6379 (localhost ပဲ — လုံခြုံတယ်)။ Common failure/အန္တရာယ်: 0.0.0.0:6379 ဆိုရင် internet ဘက်ပါ ဖွင့်ထားတာ — firewall/config ချက်ချင်း စစ်ပါ၊ password မရှိဘဲ မဖွင့်ရ။",
+     "parts": [
+      {
+       "label": "နားထောင်နေတဲ့ port တွေ ပြပါ",
+       "text": "ss -tlnp"
+      },
+      {
+       "label": "Redis port ကြောင်း ရွေးပြ",
+       "text": "grep 6379"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-redis",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "Redis က မြန်ပေမယ့် memory ထဲမှာ ရှိတယ်။ ဘာပျောက်ရင် ဘာဖြစ်မလဲ ကြိုစဉ်းစားရတယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Memory store ဖြစ်လို့ data ဆုံးရှုံးနိုင်ခြေ ရှိတယ်။ cache သက်သက် သုံးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "TTL ရှည်တာက restart မှာ ပျောက်တာကို မတားဘူး။ session ကြာကြာ ထားချင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Server တိုးရင် login ပြုတ်တဲ့ ပြဿနာ ပြန်ပေါ်မယ်။ server တစ်လုံးတည်း ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Restart လုပ်ရင် memory data ပျောက်နိုင်လို့ အရေးကြီး data ရဲ့ တစ်ခုတည်းသော မိတ္တူ မထားရဘူး။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Redis က database အစား အပြည့်အဝ သုံးလို့ရတယ်",
+      "Session TTL ကို အကန့်အသတ် မရှိ ထားရမယ်",
+      "Session ကို server local memory ထဲ ပြန်ထားရမယ်",
+      "Persistence/replica စဉ်းစားရမယ်"
+     ],
+     "question": "Session တွေကို Redis မှာ ထားပြီး server နှစ်လုံးလုံး ဖတ်တယ်။ Redis ကို restart လုပ်လိုက်တော့ user အကုန် logout ဖြစ်သွားတယ်။ Persistence မဖွင့်ထားဘူး။ ဘာသင်ခန်းစာ ရလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Cache-aside က miss → database → cache ထည့် → ပြန်ပေး ဆိုတဲ့ အစဉ်ပဲ။ Update လုပ်ရင် cache ကို ဖျက်ရတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Database က အမှန်တရား ဖြစ်လို့ ကျော်လို့ မရဘူး။ data က cache မှာပဲ ရှိတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Miss ဖြစ်ရင် မူရင်းနေရာက ယူပြီး နောက်တစ်ခါအတွက် cache ထည့်ရတယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Data ပြောင်းရင် အဟောင်း အမြဲ ပြန်ပေးနေမယ်။ data လုံးဝ မပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Miss က ပုံမှန် ဖြစ်စဉ်မို့ error မဟုတ်ဘူး။ database ကျသွားတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Cache ထဲပဲ ရေးပြီး database ကို ကျော်သွားမယ်",
+      "DB က ဖတ်ပြီး Redis မှာ TTL နဲ့ သိမ်းမယ်",
+      "TTL မပါဘဲ အမြဲတမ်း သိမ်းထားမယ်",
+      "Error ပြန်ပေးပြီး user ကို ပြန်စမ်းခိုင်းမယ်"
+     ],
+     "question": "Cache-aside ပုံစံမှာ product page request လာတယ်၊ Redis မှာ မရှိဘူး (miss)။ နောက်တစ်ဆင့် မှန်တဲ့ အစဉ်က?"
+    }
+   ],
+   "realLife": "Real life case — Week 18 ရဲ့ login ပြုတ်ကျတဲ့ ပြဿနာကို Redis နဲ့ ပြင်လိုက်တယ်။ App server နှစ်လုံးလုံးက session ကို Redis တစ်ခုတည်းမှာ သိမ်းပြီး ဖတ်တော့ request က ဘယ် server ရောက်ရောက် login မှတ်မိတယ်။ Server တစ်လုံး update လုပ်ဖို့ ရပ်လိုက်လည်း user တွေ logout မဖြစ်တော့ဘူး။ ဒါပေမယ့် Redis ကိုယ်တိုင် ကျသွားရင် login အကုန် ကျမယ် ဆိုတဲ့ SPOF အသစ် ပေါ်လာတယ် — Week 20 မှာ Redis ကို အရန် ထားတဲ့ HA ပုံစံ သင်မယ်။",
+   "theory": [
+    "**Redis** ဆိုတာ memory (RAM) ထဲမှာ data သိမ်းတဲ့ key-value store ပဲ — disk ကို မသွားလို့ အရမ်းမြန်တယ် (microsecond အဆင့်)။ Data ကို **key → value** ပုံစံနဲ့ သိမ်းတယ် — ဥပမာ `session:abc123` → user အချက်အလက်၊ `cache:homepage` → page HTML။ Week 18 မှာ သင်ခဲ့တဲ့ shared session store အဖြစ် အသုံးအများဆုံးက Redis ပဲ။ ဒါ့အပြင် cache၊ rate limiting counter၊ queue အဖြစ်လည်း သုံးတယ်။",
+    "Prerequisite — lab server မှာ Redis တင်ပါ။ Ubuntu/Debian မှာ `apt update && apt install -y redis-server` (root မဟုတ်ရင် sudo ထည့်ပါ)၊ ပြီးရင် `systemctl status redis-server` နဲ့ run နေလား စစ်ပါ။ **အရေးကြီး သတိပေးချက်** — Redis ကို internet ပေါ် တိုက်ရိုက် မဖွင့်ရ။ Default အနေနဲ့ localhost (127.0.0.1) မှာပဲ နားထောင်တယ်၊ အဲဒီအတိုင်း ထားပါ။ Password မရှိဘဲ internet ဖွင့်ထားတဲ့ Redis ကို attacker တွေ အလွယ်တကူ ဝင်ပြီး data ဖျက်တာ/server သိမ်းတာ လုပ်တတ်တယ်။ App server တွေက Redis ကို private network အတွင်းကနေပဲ ချိတ်ရတယ်။",
+    "အခြေခံ command တွေ — `redis-cli ping` က PONG ပြန်ရင် Redis အသက်ရှင်နေတယ်။ `SET key value` က သိမ်းတယ်၊ `GET key` က ပြန်ဖတ်တယ်၊ `DEL key` က ဖျက်တယ်၊ `EXPIRE key 60` က ၆၀ စက္ကန့်အကြာမှာ အလိုလို ပျောက်အောင် TTL ထားတယ်၊ `TTL key` က ကျန်တဲ့ သက်တမ်း ပြတယ်။ Session သိမ်းတဲ့ပုံစံက — login ဝင်ရင် `SET session:<id> <user-data>` + `EXPIRE session:<id> 3600` (၁ နာရီ)၊ request တိုင်းမှာ `GET session:<id>` နဲ့ စစ်တယ်။ သက်တမ်းကုန်ရင် session အလိုလို ပျောက်သွားတယ် — ဒါက Redis က session အတွက် ကောင်းတဲ့ အကြောင်းပဲ။",
+    "Redis က memory ထဲမှာ ရှိတော့ server restart လုပ်ရင် data ပျောက်နိုင်တယ်။ Redis မှာ disk ကို snapshot ရေးတဲ့ persistence setting ရှိပေမယ့် session/cache အတွက်တော့ ပျောက်သွားရင် user တွေ ပြန် login ဝင်ရတာ/ cache ပြန်တည်ဆောက်ရတာပဲ ဖြစ်ပြီး အကြီးအကျယ် မပျက်ဘူး။ ဒါပေမယ့် **အရေးကြီး data ရဲ့ တစ်ခုတည်းသော မိတ္တူကို Redis ထဲမှာ မထားရ** — order/payment data က database ထဲမှာ ရှိရမယ်။ Redis က မြန်တဲ့ အရန်မှတ်ဉာဏ်၊ database က အမှန်တရား မှတ်တမ်းပဲ။",
+    "App နဲ့ ချိတ်ပုံ သဘောတရား — app code က Redis client library နဲ့ 127.0.0.1:6379 ကို ချိတ်ပြီး SET/GET လုပ်တယ်။ Cache ပုံစံက **cache-aside** လို့ ခေါ်တယ် — ၁) Redis မှာ အရင် ရှာ၊ တွေ့ရင် ပြန်ပေး (hit)၊ ၂) မတွေ့ရင် database က ဖတ် (miss)၊ ၃) Redis ထဲ TTL နဲ့ သိမ်းထား၊ ၄) ပြန်ပေး။ Data ပြောင်းရင် Redis key ကို ဖျက် (invalidate) လိုက်ရင် နောက် request က အသစ် ပြန်ယူမယ်။ ဒီပုံစံက app cache ရဲ့ စံပဲ။"
+   ],
+   "title": "Module 3 — Redis: The Fast Shared Store"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "dig +short example.com",
+     "explain": "Domain က ဘယ် IP ကို ညွှန်းနေလဲ စစ်တယ် (example.com က ဥပမာ)။ Expected output: IP address တစ်ခု ဒါမှမဟုတ် အများကြီး။ Cloudflare proxy ဖွင့်ထားရင် ပြန်လာတဲ့ IP က Cloudflare edge IP ဖြစ်ပြီး origin IP မဟုတ်ဘူး။ Common failure: dig မရှိရင် `nslookup example.com` သုံးပါ။",
+     "parts": [
+      {
+       "label": "DNS မေးတဲ့ tool",
+       "text": "dig"
+      },
+      {
+       "label": "အဖြေပဲ တိုတိုပြပါ",
+       "text": "+short"
+      },
+      {
+       "label": "စစ်မယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -I https://example.com/ | grep -i -E 'cf-cache|server|age'",
+     "explain": "Cloudflare cache status ကို header မှာ စစ်တယ်။ Expected output: cf-cache-status: HIT/MISS/DYNAMIC နဲ့ server: cloudflare ကြောင်း (Cloudflare နောက်က site ဆိုရင်)။ Common failure: cf header မရှိရင် site က Cloudflare proxy နောက်မှာ မရှိတာ (DNS only/grey cloud ဖြစ်နိုင်တယ်)။",
+     "parts": [
+      {
+       "label": "header ပဲ ပြပါ",
+       "text": "curl -s -I"
+      },
+      {
+       "label": "CDN နဲ့ ဆိုင်တဲ့ header ရွေးပြ",
+       "text": "grep -i -E 'cf-cache|server|age'"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -o /dev/null -w \"ttfb=%{time_starttransfer}s total=%{time_total}s\\n\" https://example.com/",
+     "explain": "Page ရဲ့ တုံ့ပြန်ချိန် (TTFB) နဲ့ စုစုပေါင်းချိန် တိုင်းတယ် — cache hit ဆိုရင် TTFB တိုတယ်။ Expected output: ttfb=0.123s total=0.234s လိုမျိုး။ Common failure: ပထမတစ်ခါ နှေးပြီး ဒုတိယတစ်ခါ မြန်ရင် အဲဒါ cache miss → hit ဖြစ်သွားတာ။",
+     "parts": [
+      {
+       "label": "body ပစ်ပြီး တိတ်တိတ်လေး တောင်း",
+       "text": "curl -s -o /dev/null"
+      },
+      {
+       "label": "အချိန် တိုင်းပြီး ပြပါ",
+       "text": "-w \"ttfb=...\""
+      }
+     ]
+    }
+   ],
+   "id": "m4-cdn-cloudflare",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "CDN က static content ကို user အနီးဆုံးက ပေးတယ်။ Origin ဝန်ရော latency ပါ ကျတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "အကွာအဝေး latency က server အရွယ်နဲ့ မပြေလည်ဘူး။ origin CPU ပြည့်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Static file က CDN cache အတွက် အကိုက်ဆုံးဖြစ်ပြီး origin ဝန်လည်း ကျမယ်။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "TTL က DNS အဖြေ သက်တမ်းမို့ file ပို့တဲ့ အမြန်နှုန်းနဲ့ မဆိုင်ဘူး။ IP ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Session store က static file ပို့တာနဲ့ မဆိုင်ဘူး။ login ပြုတ်ကျတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "Origin server ကို ပိုကြီးအောင် လုပ်ရမယ်",
+      "Edge cache ကနေ အနီးဆုံးနေရာက ပြန်ပေးလို့ မြန်လာမယ်",
+      "DNS TTL ကို တိုအောင် လုပ်ရမယ်",
+      "Redis session store ထည့်ရမယ်"
+     ],
+     "question": "Yangon user တွေက Singapore origin ကနေ ပုံတွေ ဆွဲရတာ နှေးနေတယ်။ ပုံတွေက မပြောင်းတဲ့ static file တွေ ဖြစ်တယ်။ Cloudflare CDN ထားလိုက်ရင် ဘာဖြစ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "DYNAMIC ဆိုတာ cache မလုပ်ဘဲ origin က ဖြေတာကို ဆိုလိုတယ်။ Private API အတွက် ဒါက မှန်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Static HIT ပေါ်နေတာက Cloudflare အလုပ်လုပ်ကြောင်း ပြတယ်။ site တစ်ခုလုံး မရတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "API response ရနေတာက origin အလုပ်လုပ်ကြောင်း ပြတယ်။ 502 error တက်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Private data ကို HIT ဖြစ်စေတာက လုံခြုံရေး အမှား ဖြစ်မယ်။ public asset အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Private/dynamic data ကို cache မလုပ်တာက လုံခြုံတဲ့ အပြုအမူပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။"
+     ],
+     "options": [
+      "Cloudflare ကျသွားလို့ API ကို မရောက်တာ",
+      "Origin server ကျသွားလို့ DYNAMIC ဖြစ်တာ",
+      "Cache ကို purge လုပ်ရင် API က HIT ဖြစ်လာမယ်",
+      "API က origin က တိုက်ရိုက် ဖြေနေတာ မှန်တယ်"
+     ],
+     "question": "Static asset တွေမှာ CF-Cache-Status: HIT ပေါ်ပြီး /api/user မှာတော့ DYNAMIC ပေါ်နေတယ်။ API က user တစ်ယောက်ချင်းရဲ့ data ပြန်ပေးတယ်။ ဒါက ဘာကို ဆိုလိုလဲ?"
+    }
+   ],
+   "realLife": "Real life case — learning website ကို Cloudflare Access နဲ့ ကာထားပြီး Workers ကနေ serve လုပ်တယ်။ User ဝင်ရင် အရင်ဆုံး Cloudflare edge က Access login စစ်တယ်၊ ပြီးမှ Worker က page ပေးတယ်။ Static asset တွေက edge cache ကနေ မြန်မြန် ရတယ်။ နောက်တစ်မျိုး — subscription frontend က Vercel/Cloudflare နောက်မှာ ရှိပြီး origin VPS ကို တိုက်ရိုက် မမြင်ရဘူး။ ဒါတွေအားလုံးက CDN/edge သဘောတရားရဲ့ လက်တွေ့ပဲ — user က edge ကို မြင်တယ်၊ origin က နောက်မှာ ဖုံးနေတယ်။",
+   "theory": [
+    "**CDN (Content Delivery Network)** ဆိုတာ ကမ္ဘာအနှံ့ နေရာအများကြီးမှာ cache server (edge location) တွေ ထားပြီး user နဲ့ အနီးဆုံးနေရာကနေ အဖြေပေးတဲ့ စနစ်ပဲ။ Yangon က user က Singapore edge ကနေ page ရရင် Europe က origin server အထိ သွားစရာ မလိုတော့လို့ ပိုမြန်တယ်။ ပထမ user က တောင်းရင် edge က origin ကနေ ယူပြီး သိမ်းထားတယ် (miss)၊ နောက် user တွေက edge ကနေပဲ ရတယ် (hit)။ **Cloudflare** က ကိုယ်သုံးနေတဲ့ CDN ပဲ — domain ရဲ့ DNS ကို Cloudflare ဆီ ညွှန်းထားပြီး proxy (orange cloud) ဖွင့်ထားရင် traffic က Cloudflare edge ကို အရင် ဖြတ်သွားတယ်။",
+    "Cloudflare က cache တင်မကဘူး — DDoS protection (attack traffic ကို edge မှာ စစ်ထုတ်တာ)၊ TLS/HTTPS certificate၊ WAF (web application firewall)၊ DNS hosting တွေပါ ပေးတယ်။ ဒါကြောင့် VPN subscription frontend တွေကို Cloudflare/Vercel နောက်မှာ ထားတာက origin server ကို ဖုံးထားပြီး ကာကွယ်ပေးတာ ဖြစ်တယ်။ ဒါပေမယ့် သတိထားပါ — Cloudflare က **HTTP/HTTPS traffic** ကိုပဲ proxy လုပ်တယ်၊ VPN protocol traffic (WireGuard/Xray port တွေ) က Cloudflare CDN ကို ဖြတ်လို့မရဘူး၊ အဲဒါတွေက server ကို တိုက်ရိုက် သွားရတယ်။",
+    "Cloudflare cache အလုပ်လုပ်ပုံ အသေးစိတ် — default အနေနဲ့ Cloudflare က **static file** တွေကိုပဲ cache လုပ်တယ် (ပုံ၊ CSS၊ JS)။ HTML page တွေကို default cache မလုပ်ဘူး — page rule/cache rule နဲ့ ဖွင့်မှ လုပ်တယ်။ ဒါကြောင့် \"Cloudflare တင်ထားပေမယ့် page က origin ကိုပဲ သွားနေတယ်\" ဆိုတာ ဖြစ်တတ်တယ်။ Response header ထဲက **CF-Cache-Status** ကို ကြည့်ပါ — HIT (edge က ဖြေတာ)၊ MISS (origin က ယူတာ)၊ DYNAMIC (cache မလုပ်ဘဲ origin ကို ပို့တာ)၊ BYPASS/EXPIRED စသဖြင့် ပြတယ်။ ဒီ header က CDN ပြဿနာ ရှာတဲ့ ပထမဆုံး နေရာပဲ။",
+    "**Origin ကို ကာကွယ်ခြင်း** — CDN သုံးရင် origin server က Cloudflare က လာတဲ့ traffic ကိုပဲ လက်ခံသင့်တယ်။ မဟုတ်ရင် attacker က origin IP ကို တိုက်ရိုက် တိုက်ပြီး CDN ကို ကျော်သွားနိုင်တယ်။ နည်းလမ်းတွေက — firewall မှာ Cloudflare IP range တွေကိုပဲ ဖွင့်တာ၊ Cloudflare Tunnel သုံးတာ (origin က အပြင် ချိတ်ဆက်မှု လုပ်တာမို့ port ဖွင့်စရာ မလို)၊ Authenticated Origin Pulls သုံးတာ။ ကိုယ့် setup မှာ Tunnel/Access သုံးနေတာက ဒီသဘောတရားပဲ။ အရေးကြီးတာ — origin IP ကို public မှာ မပေါ်အောင် ထားပါ။",
+    "CDN ရဲ့ အပေးအယူတွေ — cache ကြောင့် အဟောင်း ပြဿနာ (Module 2)၊ dynamic/personalized page တွေကို cache လုပ်ရခက်တာ၊ Cloudflare ကျရင် site လည်း ကျသလို ဖြစ်တာ (ရှားပေမယ့် ဖြစ်တတ်တယ်)။ ပြီးတော့ **cache rule မှားရင် private page ကို public cache ထဲ ထည့်မိပြီး တခြား user ကို ပြမိနိုင်တဲ့** အန္တရာယ် ရှိတယ် — logged-in page တွေကို cache လုပ်တဲ့ rule ကို အထူး သတိထားပါ။ စည်းကမ်း — static file ကို ရဲရဲ cache လုပ်၊ HTML ကို သတိနဲ့၊ private data ကို လုံးဝ မ cache လုပ်နဲ့။"
+   ],
+   "title": "Module 4 — CDN and Cloudflare: Answer From Nearby"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "nginx -v",
+     "explain": "nginx တင်ထားလား၊ version ဘယ်လောက်လဲ စစ်တယ်။ Expected output: nginx version: nginx/1.x.x။ Common failure: command not found ဆိုရင် lab မှာ `apt update && apt install -y nginx` နဲ့ တင်ပါ (root မဟုတ်ရင် sudo)။",
+     "parts": [
+      {
+       "label": "nginx web server",
+       "text": "nginx"
+      },
+      {
+       "label": "version ပြပါ",
+       "text": "-v"
+      }
+     ]
+    },
+    {
+     "cmd": "nano /etc/nginx/conf.d/cache-lab.conf",
+     "explain": "Lab cache config file ကို ဖန်တီး/ပြင်တယ် — notes ထဲက config ကို ကူးထည့်ပါ။ Expected output: nano editor ပွင့်လာမယ် (Ctrl+O save၊ Ctrl+X ထွက်)။ Common failure: permission denied ဆိုရင် sudo နဲ့ ဖွင့်ပါ။ ဒီ file က lab အတွက်ပဲ၊ production config ကို မထိပါနဲ့။",
+     "parts": [
+      {
+       "label": "terminal editor",
+       "text": "nano"
+      },
+      {
+       "label": "lab config file path",
+       "text": "/etc/nginx/conf.d/cache-lab.conf"
+      }
+     ]
+    },
+    {
+     "cmd": "nginx -t && systemctl reload nginx",
+     "explain": "Config မှန်လား စစ်ပြီးမှ reload လုပ်တယ်။ Expected output: syntax is ok / test is successful ကြောင်းတွေ။ Common failure: nginx -t က error ပြရင် reload မလုပ်ပါနဲ့ — error ကြောင်းနံပါတ်ကို ကြည့်ပြီး config ပြင်ပါ။ ဒီအစဉ်က production မှာလည်း အမြဲ သုံးရမယ့် အလေ့အကျင့်ပဲ။",
+     "parts": [
+      {
+       "label": "config စစ်ပါ",
+       "text": "nginx -t"
+      },
+      {
+       "label": "မှန်မှ reload လုပ်",
+       "text": "&&"
+      },
+      {
+       "label": "nginx ကို မရပ်ဘဲ config အသစ် ဖတ်ခိုင်း",
+       "text": "systemctl reload nginx"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s -I http://127.0.0.1:8080/ | grep -i x-cache",
+     "explain": "Cache status စစ်တယ် — ပထမတစ်ခါ MISS၊ ဒုတိယတစ်ခါ HIT မြင်ရမယ်။ Expected output: X-Cache-Status: MISS/HIT။ Common failure: အမြဲ MISS ဖြစ်နေရင် backend header (no-store/Set-Cookie) ကို စစ်ပါ၊ config reload ဖြစ်လား စစ်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ ပြပါ",
+       "text": "curl -s -I"
+      },
+      {
+       "label": "lab nginx cache port",
+       "text": "http://127.0.0.1:8080/"
+      },
+      {
+       "label": "cache status ကြောင်း ရွေးပြ",
+       "text": "grep -i x-cache"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -s http://127.0.0.1:8080/ && sleep 2 && curl -s http://127.0.0.1:8080/",
+     "explain": "Page ကို နှစ်ခါ တောင်းပြီး အကြောင်းအရာ တူလား ကြည့်တယ် — backend က အချိန်ပြရင် cache hit မှာ အချိန် မပြောင်းဘူး။ Expected output: အချိန်တူတဲ့ စာသား နှစ်ကြောင်း။ Common failure: အချိန် ပြောင်းနေရင် cache မလုပ်မိတာ — X-Cache-Status header နဲ့ အတူ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "ပထမ request",
+       "text": "curl -s ...:8080/"
+      },
+      {
+       "label": "၂ စက္ကန့် စောင့်",
+       "text": "sleep 2"
+      },
+      {
+       "label": "ဒုတိယ request (HIT ဖြစ်သင့်တယ်)",
+       "text": "curl -s ...:8080/"
+      }
+     ]
+    },
+    {
+     "cmd": "rm /etc/nginx/conf.d/cache-lab.conf && nginx -t && systemctl reload nginx",
+     "explain": "Lab ပြီးရင် cache config ကို ဖယ်ပြီး nginx ကို မူလအတိုင်း ပြန်ထားတယ်။ Expected output: config test successful။ Common failure: file မရှိရင် rm error ပြမယ် — path မှန်လား စစ်ပါ။ Lab အကြွင်းအကျန် မထားခဲ့ပါနဲ့။",
+     "parts": [
+      {
+       "label": "lab config ဖျက်",
+       "text": "rm ...cache-lab.conf"
+      },
+      {
+       "label": "config ပြန်စစ်",
+       "text": "nginx -t"
+      },
+      {
+       "label": "reload လုပ်",
+       "text": "systemctl reload nginx"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Cache က TTL အတွင်း stale ပေးနိုင်တယ်။ ဒါကို လက်ခံနိုင်လား ဆိုတာ design ဆုံးဖြတ်ချက်ပဲ။",
+     "id": "m5q1",
+     "optionExplains": [
+      "MISS နောက် HIT ဖြစ်တာနဲ့ TTL အတွင်း အဟောင်း ပေးတာက cache ရဲ့ သဘာဝပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Response ရနေပြီး HIT ပြတာက nginx အလုပ်လုပ်ကြောင်း ပြတယ်။ connection refused ဖြစ်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "HIT ဆိုတာ backend မသွားဘဲ cache က ဖြေတာပဲ။ MISS ပဲ ဖြစ်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Lab က localhost မို့ DNS နဲ့ မဆိုင်ဘူး။ domain IP ပြောင်းတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "TTL အတွင်း stale ပြန်ပေးနေတယ်",
+      "nginx ကျသွားလို့ အဟောင်း ပြန်လာတာ",
+      "Backend က cache ကို ကျော်ပြီး ဖြေနေတာ",
+      "DNS ကြောင့် server အဟောင်း သွားနေတာ"
+     ],
+     "question": "Lab မှာ ပထမ curl က X-Cache: MISS၊ ဒုတိယက HIT ဖြစ်တယ်။ Content ပြင်လိုက်ပေမယ့် TTL မကုန်ခင် အဟောင်းပဲ ပြန်လာတယ်။ ဒါက ဘာလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Cache key က request ကို ခွဲခြားတဲ့ အရာပဲ။ Key မှာ မပါရင် မတူတဲ့ request တွေ တူသလို ဖြစ်သွားမယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "TTL တိုလည်း ကြားချိန်မှာ data လွဲနေမယ်။ stale လက်ခံနိုင်တဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Purge လုပ်လည်း key ပြဿနာက ပြန်ဖြစ်မယ်။ static file အဟောင်း မြင်နေတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။",
+      "Key တူနေလို့ student မတူပေမယ့် cache တစ်ခုတည်းက ပြန်ပေးနေတာပဲ။ ဒီ case မှာ ဒါက အကိုက်ဆုံးပဲ။",
+      "Compression က content လွဲတာနဲ့ မဆိုင်ဘူး။ page အရွယ်ကြီးလို့ နှေးတဲ့ case မှာတော့ ဒီနည်းက အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "TTL ကို တိုအောင် လုပ်ပြီး မြန်မြန် expire စေမယ်",
+      "Cache ကို purge လုပ်ပြီး ပြန်စ စေမယ်",
+      "Cache key မှာ query string ပါအောင် လုပ်မယ်",
+      "Gzip ဖွင့်ပြီး page ကို ချုံ့ပို့မယ်"
+     ],
+     "question": "student?id=1 နဲ့ student?id=2 က page တူတူပဲ ပြန်လာနေတယ်။ nginx cache key မှာ query string မပါဘူး။ ဘယ်လို ပြင်ရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က Cloudflare နောက်ကွယ်မှာ ဖြစ်နေတာရဲ့ အသေးစား ပုံစံပဲ။ nginx cache မှာ MISS → HIT → TTL ကုန်ပြီး MISS ပြန်ဖြစ်တာ မြင်ဖူးရင် Cloudflare ရဲ့ CF-Cache-Status ကိုလည်း အဓိပ္ပာယ် ဖတ်တတ်သွားမယ်။ Production မှာ \"page က အဟောင်း ပြနေတယ်\" ဆိုရင် header ကြည့်ပြီး ဘယ်အလွှာက cache က ပြန်ပေးနေလဲ ရှာတဲ့ အလေ့အကျင့် ရသွားမယ်။",
+   "theory": [
+    "ဒီ lab က **$1/month lab VPS ပေါ်မှာပဲ** လုပ်ပါ။ Prerequisite — nginx တင်ထားရမယ် (`nginx -v` နဲ့ စစ်၊ မရှိရင် lab မှာ `apt update && apt install -y nginx`)၊ curl ရှိရမယ်၊ Week 18 lab app လိုမျိုး backend app တစ်ခု port 8001 မှာ run နေရင် ပိုကောင်းတယ် (မရှိရင် notes ထဲက သေးသေး python app ကို သုံးပါ)။ ရည်ရွယ်ချက်က nginx ကို reverse proxy + cache အဖြစ် ထားပြီး ပထမ request MISS၊ ဒုတိယ request HIT ဖြစ်တာကို header မှာ ကိုယ်တိုင် မြင်ဖို့ပဲ။",
+    "Config သဘောတရား — `proxy_cache_path` က cache file တွေ သိမ်းမယ့် folder နဲ့ အရွယ်အစား သတ်မှတ်တယ်။ `proxy_cache` က ဒီ location အတွက် cache ဖွင့်တယ်။ `proxy_cache_valid 200 60s` က အောင်မြင်တဲ့ (200) အဖြေကို ၆၀ စက္ကန့် cache လုပ်ခိုင်းတယ်။ `add_header X-Cache-Status $upstream_cache_status` က hit/miss ကို header မှာ ပြခိုင်းတယ် — ဒါ မပါရင် cache အလုပ်လုပ်လား မမြင်ရဘူး။ Config အပြည့်အစုံကို notes ထဲမှာ ပေးထားတယ်၊ lab server ရဲ့ /etc/nginx/conf.d/cache-lab.conf အဖြစ် သိမ်းပါ။",
+    "အဆင့်တွေ — ၁) backend app ကို port 8001 မှာ စ (အချိန်ပြတဲ့ page ဆိုရင် cache ကို မြင်ရလွယ်တယ်)၊ ၂) nginx cache config ထည့်ပြီး `nginx -t` နဲ့ စစ်၊ reload လုပ်၊ ၃) `curl -I http://127.0.0.1:8080/` ပထမတစ်ခါ — MISS မြင်ရမယ်၊ ၄) ချက်ချင်း ဒုတိယတစ်ခါ — HIT မြင်ရမယ်၊ page ထဲက အချိန်က မပြောင်းဘူး (cache က ပြန်ပေးနေတာ)၊ ၅) ၆၁ စက္ကန့် စောင့်ပြီး ထပ်တောင်း — TTL ကုန်လို့ MISS ပြန်ဖြစ်ပြီး အချိန်အသစ် မြင်ရမယ်။",
+    "ပြဿနာ ရှာနည်း — HIT လုံးဝ မဖြစ်ရင် စစ်ရမှာတွေက — backend က `Cache-Control: no-store` header ပို့နေလား (ပို့ရင် nginx က cache မလုပ်ဘူး)၊ Set-Cookie header ပါနေလား (cookie ပါတဲ့ အဖြေကို nginx က default cache မလုပ်ဘူး — private data ကာကွယ်ဖို့)၊ config က reload ဖြစ်ပြီလား။ ဒီအချက်တွေက production မှာလည်း cache မလုပ်မိတဲ့ အကြောင်းရင်း အများဆုံးပဲ။ Lab ပြီးရင် config ကို ဖယ်ပြီး nginx reload ပြန်လုပ်ပါ၊ ရလဒ်ကို linux-notes ထဲ commit လုပ်ပါ။"
+   ],
+   "title": "Module 5 — Guided Lab: nginx Cache Hit and Miss"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-19-study.pdf",
+   "title": "Week 19 Study PDF — Caching, Redis and CDN (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 19 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "curl -I https://example.com/",
+   "hint": "curl -I + URL",
+   "id": "tp1",
+   "prompt": "Page header တွေ ကြည့်တဲ့ curl command (example.com)"
+  },
+  {
+   "expected": "redis-cli ping",
+   "hint": "PONG ပြန်ရမယ်",
+   "id": "tp2",
+   "prompt": "Redis အသက်ရှင်လား စစ်တဲ့ command"
+  },
+  {
+   "expected": "redis-cli SET session:demo123 \"william\" EX 3600",
+   "hint": "SET key value EX seconds",
+   "id": "tp3",
+   "prompt": "Redis မှာ session သိမ်းပြီး TTL 3600 ထားတဲ့ command"
+  },
+  {
+   "expected": "redis-cli GET session:demo123",
+   "hint": "GET + key",
+   "id": "tp4",
+   "prompt": "Redis session ကို ပြန်ဖတ်တဲ့ command"
+  },
+  {
+   "expected": "redis-cli TTL session:demo123",
+   "hint": "TTL + key",
+   "id": "tp5",
+   "prompt": "Redis key ရဲ့ ကျန်တဲ့ သက်တမ်း ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "dig +short example.com",
+   "hint": "dig +short + domain",
+   "id": "tp6",
+   "prompt": "Domain က ဘယ် IP ညွှန်းလဲ တိုတိုစစ်တဲ့ command"
+  },
+  {
+   "expected": "nginx -t && systemctl reload nginx",
+   "hint": "အရင် -t စစ်၊ ပြီးမှ reload",
+   "id": "tp7",
+   "prompt": "nginx config စစ်ပြီး reload လုပ်တဲ့ command"
+  }
+ ],
+ "title": "Caching, Redis and CDN — Answer Faster by Remembering",
+ "week": 19
 }

@@ -1,594 +1,667 @@
 {
-  "week": 8,
-  "title": "Networking 1 — IP, DNS, Ports",
-  "intro": "ဒီအပတ်မှာ request တစ်ခု domain ကနေ process ထိ ဘယ်လို ရောက်လာလဲ သင်မယ်။ အပတ်ကုန်ရင် public/private IP နဲ့ NAT ရှင်းပြတတ်၊ CIDR ဖတ်တတ်၊ dig နဲ့ DNS စစ်တတ်၊ ss -tlnp နဲ့ listening port ရှာတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "ip-nat-explained",
+   "label": "Public/private IP နဲ့ NAT ရှင်းပြတတ်ပြီ"
+  },
+  {
+   "id": "cidr-read",
+   "label": "CIDR (/24, /32, 0.0.0.0/0) ဖတ်တတ်ပြီ"
+  },
+  {
+   "id": "dns-records",
+   "label": "A/CNAME/MX/TXT record ကွာခြားချက် သိပြီ"
+  },
+  {
+   "id": "dig-fluent",
+   "label": "dig နဲ့ DNS အဖြေ + TTL စစ်တတ်ပြီ"
+  },
+  {
+   "id": "ports-list",
+   "label": "ss -tlnp နဲ့ listening port စာရင်းချတတ်ပြီ"
+  },
+  {
+   "id": "troubleshoot-order",
+   "label": "DNS → ping → port → service အစဉ် သိပြီ"
+  },
+  {
+   "id": "network-map",
+   "label": "Lab server network မြေပုံ ဆွဲပြီးပြီ"
+  },
+  {
+   "id": "notes-commit",
+   "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: domain ဖွင့်ရင် site မတက်ဘူး။ DNS လား၊ port လား၊ service လား — အစဉ်လိုက် စစ်ပြ။",
+   "guide": "dig နဲ့ DNS အဖြေ စစ်ပုံ၊ ping နဲ့ ရောက်လား၊ curl/ss နဲ့ port၊ systemctl status + log နဲ့ service စစ်ပုံ အစဉ်လိုက် စဉ်းစားပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: app က curl http://127.0.0.1:8000/ နဲ့ ရတယ် ဒါပေမယ့် အပြင်က ဖွင့်ရင် မရဘူး။ ဘာဖြစ်နိုင်လဲ။",
+   "guide": "127.0.0.1 မှာပဲ နားထောင်နေတာ ဖြစ်နိုင်ပုံ ss -tlnp မှာ ဘယ်လို ပေါ်မလဲ၊ firewall ပိတ်ထားတာ ဖြစ်နိုင်ပုံ ခွဲခြားစဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: DNS record ပြောင်းပြီးတာ နာရီဝက် ရှိပြီ တချို့ user က အဟောင်းပဲ မြင်နေတယ်။ ဘာကြောင့်လဲ။",
+   "guide": "TTL cache ကို စဉ်းစားပါ။ dig @1.1.1.1 နဲ့ နှိုင်းစစ်ပုံ၊ နောက်တစ်ခါ TTL ကြိုလျှော့ထားပုံ စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ request တစ်ခု domain ကနေ process ထိ ဘယ်လို ရောက်လာလဲ သင်မယ်။ အပတ်ကုန်ရင် public/private IP နဲ့ NAT ရှင်းပြတတ်၊ CIDR ဖတ်တတ်၊ dig နဲ့ DNS စစ်တတ်၊ ss -tlnp နဲ့ listening port ရှာတတ်ရမယ်။ Lab server ($1/month lab VPS) မှာပဲ လေ့ကျင့်ပါ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-ip-and-nat",
-      "title": "Module 1 — IP Addresses: Public, Private and NAT",
-      "theory": [
-        "**IP address** ဆိုတာ network ပေါ်က လိပ်စာပဲ — စာပို့ဖို့ အိမ်လိပ်စာ လိုသလို data ပို့ဖို့ IP လိုတယ်။ IPv4 လိပ်စာက နံပါတ် လေးစု (ဥပမာ `203.0.113.10` — ဒါက စာရွက်စာတမ်းတွေမှာ ဥပမာအဖြစ် သုံးဖို့ သီးသန့် ထားတဲ့ လိပ်စာ၊ တကယ့် server မဟုတ်ဘူး)။ တစ်စုစီက 0–255 အတွင်း ရှိတယ်။",
-        "IP နှစ်မျိုး ခွဲရမယ် — **public IP** က internet ပေါ်မှာ တစ်ခုတည်းရှိတဲ့ လိပ်စာ၊ ကမ္ဘာပေါ်က ဘယ်သူ့ကိုမဆို အဲဒီ လိပ်စာနဲ့ ရောက်နိုင်တယ်။ ကိုယ့် VPS ရဲ့ IP က public IP ပဲ။ **Private IP** က ကိုယ့် network အတွင်းမှာပဲ သုံးတဲ့ လိပ်စာ — `192.168.x.x` (အိမ် Wi-Fi)၊ `10.x.x.x` (ကုမ္ပဏီ/cloud network)၊ `172.16.x.x`–`172.31.x.x`။ Private IP က internet ကနေ တိုက်ရိုက် ရောက်လို့မရဘူး။",
-        "အိမ်မှာ phone, laptop, TV အကုန်လုံးက private IP တစ်ခုစီ ရှိတယ် ဒါပေမယ့် internet ကိုတော့ router ရဲ့ public IP တစ်ခုတည်းနဲ့ ထွက်တယ်။ ဒီလို ဘာသာပြန်ပေးတာကို **NAT (Network Address Translation)** လို့ ခေါ်တယ်။ Router က \"ဒီ request က phone ကလား laptop ကလား\" ဆိုတာ မှတ်ထားပြီး အဖြေပြန်လာရင် မှန်တဲ့ device ဆီ ပို့ပေးတယ်။ Cloud မှာလည်း အတူတူပဲ — private subnet ထဲက server တွေက NAT ကနေတစ်ဆင့် internet ထွက်တယ် (Week 22 VPC မှာ အသေးစိတ် လာမယ်)။",
-        "ကိုယ့် server ရဲ့ IP တွေ ကြည့်ဖို့ `ip addr` (အတိုကောက် `ip a`)။ Output မှာ interface တွေ ပါတယ် — `lo` က loopback (`127.0.0.1`၊ ကိုယ့်ကိုယ်ကို ညွှန်းတာ၊ localhost လို့လည်း ခေါ်တယ်)၊ `eth0`/`ens3` လို နာမည်က တကယ့် network card။ `inet` ကြောင်းမှာ IP လိပ်စာ ပါတယ်။ **127.0.0.1 က အရေးကြီးတယ်** — service က 127.0.0.1 မှာပဲ နားထောင်ရင် အပြင်က ဝင်လို့မရဘူး၊ server အတွင်းကပဲ ရတယ် (Week 9 reverse proxy ရဲ့ အခြေခံ)။",
-        "**Prerequisite** — ဒီအပတ် command တွေကို lab server မှာ ရိုက်ရမယ်။ `dig` command က default မပါတတ်ဘူး — Module 3 မတိုင်ခင် `sudo apt update && sudo apt install dnsutils -y` နဲ့ တင်ပါ။ `traceroute` လည်း မပါတတ်ဘူး — `sudo apt install traceroute -y`။ Root ဆိုရင် sudo ဖြုတ်ပါ။"
-      ],
-      "realLife": "Real life case — app တစ်ခုက server ပေါ်မှာ run နေပြီး `curl http://127.0.0.1:8000/` နဲ့ ရတယ် ဒါပေမယ့် အပြင်က browser နဲ့ ဖွင့်ရင် မရဘူး။ အကြောင်းရင်း နှစ်ခု ဖြစ်နိုင်တယ် — app က 127.0.0.1 မှာပဲ နားထောင်နေတာ (အပြင်က ဝင်မရ)၊ ဒါမှမဟုတ် firewall က port ပိတ်ထားတာ (Week 10)။ Public/private/loopback ကွာခြားချက် သိရင် ဒီပြဿနာကို မိနစ်ပိုင်းအတွင်း ခွဲခြားနိုင်တယ်။",
-      "commands": [
-        {
-          "cmd": "ip addr",
-          "explain": "Server ရဲ့ network interface တွေနဲ့ IP လိပ်စာတွေ ပြတယ်။ Expected output: `lo` (127.0.0.1) နဲ့ `eth0`/`ens3` လို interface မှာ `inet x.x.x.x/xx` ကြောင်း။ Common failure: output ရှည်ပြီး ဖတ်ရခက်ရင် `ip -brief addr` နဲ့ အတိုကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "ip",
-              "label": "network setting ကြည့်/ပြင် command"
-            },
-            {
-              "text": "addr",
-              "label": "IP လိပ်စာတွေ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ip route",
-          "explain": "Traffic ဘယ်လမ်းသွားမလဲ ဆိုတဲ့ route စာရင်း ပြတယ်။ Expected output: `default via 203.0.113.1 dev eth0` လို ကြောင်း — default gateway က router လိပ်စာ။ Common failure: default route မရှိရင် internet ထွက်လို့မရဘူး။",
-          "parts": [
-            {
-              "text": "ip route",
-              "label": "route စာရင်း ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ping -c 4 127.0.0.1",
-          "explain": "ကိုယ့်ကိုယ်ကို ping ပို့ပြီး network အခြေခံ အလုပ်လုပ်လား စစ်တယ်။ Expected output: `64 bytes from 127.0.0.1: time=0.0xx ms` ကြောင်း ၄ ကြောင်းနဲ့ packet loss 0%။ Common failure: ဒါတောင် မရရင် server network အခြေခံ ပြဿနာ ရှိတယ်။",
-          "parts": [
-            {
-              "text": "ping",
-              "label": "ရောက်လား စစ်တဲ့ command"
-            },
-            {
-              "text": "-c 4",
-              "label": "၄ ခါပဲ ပို့ပါ"
-            },
-            {
-              "text": "127.0.0.1",
-              "label": "localhost — ကိုယ့်ကိုယ်ကို"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "192.168.1.50 က ဘာ IP အမျိုးအစားလဲ?",
-          "options": [
-            "Public IP",
-            "Private IP — ကိုယ့် network အတွင်းမှာပဲ သုံးလို့ရတယ်",
-            "Loopback",
-            "Broadcast"
-          ],
-          "answer": 1,
-          "explain": "192.168.x.x, 10.x.x.x, 172.16-31.x.x က private range တွေ။"
-        },
-        {
-          "id": "m1q2",
-          "question": "NAT က ဘာလုပ်ပေးလဲ?",
-          "options": [
-            "Password စစ်တယ်",
-            "Private IP device အများကြီးကို public IP တစ်ခုတည်းနဲ့ internet ထွက်နိုင်အောင် ဘာသာပြန်ပေးတယ်",
-            "DNS ဖြေပေးတယ်",
-            "File သိမ်းတယ်"
-          ],
-          "answer": 1,
-          "explain": "အိမ် router က NAT လုပ်ပေးနေတာ။"
-        },
-        {
-          "id": "m1q3",
-          "question": "Service က 127.0.0.1 မှာပဲ နားထောင်နေရင်?",
-          "options": [
-            "အပြင်က ဝင်လို့ရတယ်",
-            "Server အတွင်းကပဲ ဝင်လို့ရတယ်၊ internet က ဝင်လို့မရဘူး",
-            "ပိုမြန်တယ်",
-            "လုံးဝ မရဘူး"
-          ],
-          "answer": 1,
-          "explain": "Loopback က ကိုယ့်ကိုယ်ကိုပဲ ညွှန်းတာ။ Reverse proxy ရဲ့ အခြေခံ။"
-        }
-      ]
+     "cmd": "ip addr",
+     "explain": "Server ရဲ့ network interface တွေနဲ့ IP လိပ်စာတွေ ပြတယ်။ Expected output: `lo` (127.0.0.1) နဲ့ `eth0`/`ens3` လို interface မှာ `inet x.x.x.x/xx` ကြောင်း။ Common failure: output ရှည်ပြီး ဖတ်ရခက်ရင် `ip -brief addr` နဲ့ အတိုကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "network setting ကြည့်/ပြင် command",
+       "text": "ip"
+      },
+      {
+       "label": "IP လိပ်စာတွေ ပြပါ",
+       "text": "addr"
+      }
+     ]
     },
     {
-      "id": "m2-cidr-subnets",
-      "title": "Module 2 — CIDR and Subnets: Reading 10.0.0.0/24",
-      "theory": [
-        "IP လိပ်စာ တစ်ခုတည်းတင် မဟုတ်ဘူး — လိပ်စာ **အစုလိုက်** ကို ဖော်ပြဖို့ လိုတယ်။ ဥပမာ \"10.0.0.0 ကနေ 10.0.0.255 အထိ\" ဆိုတာကို တိုတိုရေးရင် **`10.0.0.0/24`**။ ဒီပုံစံကို **CIDR notation** လို့ ခေါ်တယ်။ Slash နောက်က နံပါတ်က \"ရှေ့ပိုင်း bit ဘယ်နှစ်ခု က ပုံသေလဲ\" ဆိုတာ ပြောတယ်။",
-        "တွက်နည်းက လွယ်တယ် — IPv4 က bit ၃၂ ခု ရှိတယ်။ `/24` ဆိုရင် ရှေ့ ၂၄ bit က network အပိုင်း (ပုံသေ)၊ ကျန် ၈ bit က device အပိုင်း — 2^8 = လိပ်စာ ၂၅၆ ခု ရတယ် (တကယ်သုံးလို့ရတာ ၂၅၄ ခု၊ ပထမဆုံးက network လိပ်စာ၊ နောက်ဆုံးက broadcast)။ `/16` ဆိုရင် 2^16 = ၆၅၅၃၆ ခု။ **နံပါတ် ကြီးလေ network သေးလေ** — /32 ဆိုရင် လိပ်စာ တစ်ခုတည်း၊ /0 ဆိုရင် လိပ်စာ အကုန်လုံး (internet တစ်ခုလုံး)။",
-        "အဖြစ်အများဆုံး CIDR တွေ မှတ်ထားပါ — **/24** = ၂၅၆ ခု (အိမ် Wi-Fi၊ cloud subnet ပုံမှန်)၊ **/16** = ၆၅၅၃၆ ခု (VPC တစ်ခုလုံး)၊ **/32** = တစ်ခုတည်း (firewall မှာ IP တစ်ခုတည်းကို ခွင့်ပြုဖို့)၊ **0.0.0.0/0** = အကုန်လုံး (\"ဘယ်သူ့ကိုမဆို ခွင့်ပြု\" ဆိုတဲ့ firewall rule — သတိထားသုံး)။",
-        "**Subnet** ဆိုတာ network ကြီးတစ်ခုကို အပိုင်းသေးတွေ ခွဲတာ။ ဥပမာ VPC က 10.0.0.0/16 ဆိုရင် အထဲမှာ public subnet 10.0.1.0/24 နဲ့ private subnet 10.0.2.0/24 ခွဲထားတယ်။ ဘာကြောင့် ခွဲလဲ — public ပိုင်းက internet နဲ့ ချိတ်ပြီး private ပိုင်းက မချိတ်ဘူး၊ database ကို private ထဲမှာ ထားရင် အပြင်က တိုက်ရိုက် ဝင်လို့မရဘူး။ Week 22 မှာ လက်တွေ့ ဆောက်မယ်၊ ဒီအပတ်မှာ ဖတ်တတ်ရင် လုံလောက်တယ်။",
-        "Firewall rule တွေမှာ CIDR က အမြဲ ပါတယ် — \"SSH ကို ကိုယ့် IP တစ်ခုတည်းကပဲ ခွင့်ပြု\" ဆိုရင် `203.0.113.10/32`၊ \"web ကို လူတိုင်း ခွင့်ပြု\" ဆိုရင် `0.0.0.0/0`။ Week 10 UFW မှာ ဒါတွေကို လက်တွေ့ သုံးမယ်။ CIDR ဖတ်မှားရင် ကိုယ့်ကိုယ်ကို lock ချမိတာ ဒါမှမဟုတ် လူတိုင်းကို ဖွင့်ပေးမိတာ ဖြစ်နိုင်တယ်။"
-      ],
-      "realLife": "Real life case — cloud မှာ database server ကို private subnet 10.0.2.0/24 ထဲ ထားပြီး app server က public subnet 10.0.1.0/24 ထဲ ထားတယ်။ App က DB ကို private IP နဲ့ ချိတ်တယ် (အမြန်၊ လုံခြုံ)၊ internet က DB ကို တိုက်ရိုက် ဝင်လို့မရဘူး။ CIDR ဖတ်တတ်မှ ဒီ design ကို နားလည်ပြီး ကိုယ်တိုင် ဆောက်နိုင်မယ်။",
-      "commands": [
-        {
-          "cmd": "ip -brief addr",
-          "explain": "IP လိပ်စာတွေကို အတိုချုံး ပြတယ် — CIDR ပုံစံ (ဥပမာ `203.0.113.10/24`) ပါတာ သတိထားကြည့်ပါ။ Expected output: interface နာမည်နဲ့ IP/CIDR ကြောင်းတွေ။ Common failure: မရှိဘူး။",
-          "parts": [
-            {
-              "text": "ip -brief addr",
-              "label": "IP စာရင်း အတိုပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "ping -c 4 203.0.113.1",
-          "explain": "Default gateway (router) ကို ping ပို့တယ် (ဥပမာ IP — `ip route` မှာ မြင်ရတဲ့ gateway IP နဲ့ အစားထိုးပါ)။ Expected output: အဖြေကြောင်း ၄ ကြောင်း၊ time က 1ms ဝန်းကျင် (နီးလို့ မြန်တယ်)။ Common failure: အဖြေမရရင် gateway ပြဿနာ ဒါမှမဟုတ် ping ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "ping -c 4",
-              "label": "၄ ခါ ပို့ပါ"
-            },
-            {
-              "text": "203.0.113.1",
-              "label": "gateway IP (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "hostname -I",
-          "explain": "Server ရဲ့ IP လိပ်စာတွေ အတိုပြတယ်။ Expected output: IP တစ်ခု ဒါမှမဟုတ် အများကြီး space ခြားပြီး။ Common failure: မရှိဘူး — ဒါပေမယ့် ဒါက interface IP ပဲ၊ public IP က NAT နောက်မှာ ရှိနေရင် မတူနိုင်ဘူး။",
-          "parts": [
-            {
-              "text": "hostname -I",
-              "label": "IP လိပ်စာတွေ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "10.0.0.0/24 မှာ လိပ်စာ ဘယ်နှစ်ခု ပါလဲ?",
-          "options": [
-            "24 ခု",
-            "256 ခု (သုံးလို့ရတာ 254)",
-            "16 ခု",
-            "1000 ခု"
-          ],
-          "answer": 1,
-          "explain": "ကျန် 8 bit → 2^8 = 256။"
-        },
-        {
-          "id": "m2q2",
-          "question": "Firewall မှာ IP တစ်ခုတည်းကို ခွင့်ပြုချင်ရင်?",
-          "options": [
-            "0.0.0.0/0",
-            "/32 ပုံစံ (ဥပမာ 203.0.113.10/32)",
-            "/24",
-            "/16"
-          ],
-          "answer": 1,
-          "explain": "/32 = လိပ်စာ တစ်ခုတည်း။ 0.0.0.0/0 က အကုန်လုံး။"
-        },
-        {
-          "id": "m2q3",
-          "question": "Slash နောက်က နံပါတ် ကြီးလာရင် network က?",
-          "options": [
-            "ကြီးလာတယ်",
-            "သေးလာတယ် — /32 က တစ်ခုတည်း",
-            "အတူတူပဲ",
-            "မြန်လာတယ်"
-          ],
-          "answer": 1,
-          "explain": "နံပါတ် ကြီးလေ ပုံသေ bit များလေ လိပ်စာ နည်းလေ။"
-        }
-      ]
+     "cmd": "ip route",
+     "explain": "Traffic ဘယ်လမ်းသွားမလဲ ဆိုတဲ့ route စာရင်း ပြတယ်။ Expected output: `default via 203.0.113.1 dev eth0` လို ကြောင်း — default gateway က router လိပ်စာ။ Common failure: default route မရှိရင် internet ထွက်လို့မရဘူး။",
+     "parts": [
+      {
+       "label": "route စာရင်း ပြပါ",
+       "text": "ip route"
+      }
+     ]
     },
     {
-      "id": "m3-dns",
-      "title": "Module 3 — DNS: Turning Names into Addresses",
-      "theory": [
-        "လူတွေက နာမည် မှတ်တယ် (`example.com`)၊ computer တွေက IP လိုတယ်။ **DNS (Domain Name System)** က နာမည်ကို IP အဖြစ် ဘာသာပြန်ပေးတဲ့ စနစ်ပဲ — internet ရဲ့ ဖုန်းစာအုပ်။ Browser မှာ domain ရိုက်လိုက်ရင် ပထမဆုံး အလုပ်က DNS ကို မေးတာပဲ — \"example.com ရဲ့ IP က ဘာလဲ\"၊ အဖြေရမှ အဲဒီ IP ဆီ ချိတ်တယ်။",
-        "DNS record အမျိုးအစားတွေ — **A record** က domain → IPv4 လိပ်စာ (အဖြစ်အများဆုံး)၊ **AAAA** က domain → IPv6၊ **CNAME** က domain → တခြား domain နာမည် (\"ဟိုနာမည်ကို လိုက်မေး\")၊ **MX** က email ဘယ်ကို ပို့ရမလဲ၊ **TXT** က စာသား မှတ်ချက် (domain ပိုင်ဆိုင်မှု သက်သေပြဖို့ သုံးတယ်)။ Cloudflare dashboard မှာ ဒီ record တွေကို ကိုယ်တိုင် ထည့်ဖူးလိမ့်မယ် — အခု အဓိပ္ပာယ် သိသွားပြီ။",
-        "DNS အဖြေ စစ်ဖို့ **`dig`** command သုံးတယ်။ `dig example.com` ဆိုရင် အဖြေ အသေးစိတ် ပြတယ် — ANSWER SECTION မှာ A record IP ကို ကြည့်ပါ။ အတိုပဲ လိုချင်ရင် `dig +short example.com`။ Record အမျိုးအစား သတ်မှတ်ချင်ရင် `dig example.com MX`၊ `dig example.com TXT`။ **Prerequisite** — dig မရှိရင် `sudo apt update && sudo apt install dnsutils -y` နဲ့ lab မှာ တင်ပါ။",
-        "**TTL (Time To Live)** — DNS အဖြေကို ဘယ်လောက်ကြာ cache သိမ်းထားမလဲ ဆိုတဲ့ စက္ကန့်။ TTL 3600 ဆိုရင် တစ်နာရီကြာ cache သုံးပြီး ပြန်မမေးဘူး။ ဒါကြောင့် DNS record ပြောင်းပြီးရင် တချို့နေရာမှာ အဟောင်းပဲ မြင်နေတာ — cache မကုန်သေးလို့။ Server ရွှေ့ခါနီး TTL ကို ကြိုလျှော့ထားတာ admin နည်း တစ်ခုပဲ။",
-        "DNS ပြဿနာ လက္ခဏာတွေ — domain ဖွင့်ရင် မတက်ဘူး ဒါပေမယ့် IP တိုက်ရိုက် ဖွင့်ရင် ရတယ် ဆိုရင် DNS ပြဿနာ။ `dig` နဲ့ အဖြေ စစ်ပြီး IP မှန်လား ကြည့်ပါ။ Cloudflare သုံးရင် သတိထားရမှာက — proxy (orange cloud) ဖွင့်ထားရင် dig အဖြေမှာ ကိုယ့် server IP မဟုတ်ဘဲ Cloudflare IP တွေ ပေါ်လာတယ်၊ ဒါက ပုံမှန်ပဲ (Cloudflare က ရှေ့က ခံနေတာ)။"
-      ],
-      "realLife": "Real life case — server အသစ်ကို ရွှေ့ပြီး DNS record ကို IP အသစ် ပြောင်းလိုက်တယ်။ တချို့ user တွေ site အသစ် မြင်တယ်၊ တချို့က အဟောင်းပဲ မြင်တယ်။ အကြောင်းရင်းက TTL cache — user တွေရဲ့ DNS resolver က အဖြေဟောင်းကို cache သိမ်းထားတုန်း။ TTL ကုန်ရင် အကုန် အသစ် မြင်လာမယ်။ ဒါကို မသိရင် \"DNS ပျက်နေတယ်\" လို့ မှားထင်တတ်တယ်။",
-      "commands": [
-        {
-          "cmd": "dig +short example.com",
-          "explain": "example.com ရဲ့ IP ကို အတိုပြတယ်။ Expected output: IP လိပ်စာ တစ်ကြောင်း (ဒါမှမဟုတ် အများကြီး)။ Common failure: `dig: command not found` ဆိုရင် `sudo apt install dnsutils -y` နဲ့ အရင်တင်ပါ။ ဘာမှ မထွက်ရင် DNS အဖြေ မရှိတာ။",
-          "parts": [
-            {
-              "text": "dig",
-              "label": "DNS မေးတဲ့ command"
-            },
-            {
-              "text": "+short",
-              "label": "အဖြေတိုတိုပဲ ပြပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "မေးမယ့် domain (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "dig example.com",
-          "explain": "DNS အဖြေ အသေးစိတ် ပြတယ်။ Expected output: QUESTION/ANSWER SECTION တွေနဲ့ A record + TTL နံပါတ်။ ANSWER SECTION ကို အဓိက ကြည့်ပါ။ Common failure: `SERVFAIL` ပြရင် DNS server ပြဿနာ၊ `NXDOMAIN` ဆိုရင် domain မရှိဘူး။",
-          "parts": [
-            {
-              "text": "dig example.com",
-              "label": "အသေးစိတ် DNS အဖြေ ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "dig +short example.com MX",
-          "explain": "example.com ရဲ့ email record (MX) ကို ပြတယ်။ Expected output: ဦးစားပေး နံပါတ်နဲ့ mail server နာမည်တွေ (ဒါမှမဟုတ် ဘာမှ မရှိ)။ Common failure: MX မရှိရင် အဲဒီ domain က email လက်မခံဘူး — error မဟုတ်ဘူး။",
-          "parts": [
-            {
-              "text": "dig +short",
-              "label": "အဖြေတို"
-            },
-            {
-              "text": "example.com MX",
-              "label": "MX record မေးပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "dig @1.1.1.1 +short example.com",
-          "explain": "Cloudflare DNS server (1.1.1.1) ကို တိုက်ရိုက် မေးတယ်။ Expected output: IP လိပ်စာ။ ကိုယ့် ပုံမှန် DNS အဖြေနဲ့ နှိုင်းကြည့်ဖို့ အသုံးဝင်တယ် — မတူရင် cache ပြဿနာ ဖြစ်နိုင်တယ်။ Common failure: network က DNS ပိတ်ထားရင် timeout ပြမယ်။",
-          "parts": [
-            {
-              "text": "dig @1.1.1.1",
-              "label": "ဒီ DNS server ကို မေးပါ"
-            },
-            {
-              "text": "+short example.com",
-              "label": "အဖြေတို"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "A record က ဘာကို ချိတ်ပေးလဲ?",
-          "options": [
-            "Domain → email server",
-            "Domain → IPv4 လိပ်စာ",
-            "Domain → တခြား domain",
-            "Domain → စာသား"
-          ],
-          "answer": 1,
-          "explain": "A = IPv4၊ AAAA = IPv6၊ CNAME = နာမည်၊ MX = email၊ TXT = စာသား။"
-        },
-        {
-          "id": "m3q2",
-          "question": "DNS ပြောင်းပြီးလည်း တချို့က အဟောင်း မြင်နေတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "Server ပျက်နေတာ",
-            "TTL cache မကုန်သေးလို့",
-            "Browser အဟောင်း",
-            "IP မှားနေတာ"
-          ],
-          "answer": 1,
-          "explain": "Resolver တွေက အဖြေဟောင်းကို TTL ကြာအောင် cache သိမ်းထားတယ်။"
-        }
-      ]
-    },
-    {
-      "id": "m4-ports-and-checking",
-      "title": "Module 4 — Ports and Checking Connections",
-      "theory": [
-        "IP လိပ်စာက အဆောက်အအုံ လိပ်စာ ဆိုရင် **port** က အခန်းနံပါတ်ပဲ။ Server တစ်လုံးမှာ service အများကြီး run နေတယ် — ဘယ် service ဆီ သွားရမလဲ ဆိုတာ port နံပါတ်က ခွဲပေးတယ်။ Port နံပါတ်က 0–65535 အတွင်း ရှိတယ်။ မှတ်ထားရမယ့် port တွေ — **22** SSH၊ **80** HTTP (web)၊ **443** HTTPS (လုံခြုံတဲ့ web)၊ **53** DNS။ ကိုယ်ပိုင် app တွေက များသောအားဖြင့် 8000, 3000, 8080 လို port တွေ သုံးတယ်။",
-        "Service တစ်ခုက port တစ်ခုမှာ **နားထောင် (listen)** နေတယ် — \"ဒီ port ကို လာတဲ့ connection ကို ငါ လက်ခံမယ်\" လို့ ကြေညာထားတာ။ ဘယ် port မှာ ဘာနားထောင်နေလဲ စစ်ဖို့ **`ss -tlnp`** — t=TCP, l=listening, n=နံပါတ်နဲ့ပြ, p=process နာမည် (p အတွက် sudo လိုတတ်တယ်)။ Output ရဲ့ Local Address column မှာ `0.0.0.0:80` ဆိုရင် interface အကုန်က ဝင်လို့ရတယ်၊ `127.0.0.1:8000` ဆိုရင် အတွင်းကပဲ ရတယ်။",
-        "ချိတ်ဆက်မှု စစ်တဲ့ tool တွေ — **`ping`** က ရောက်လား စစ်တယ် (ဒါပေမယ့် တချို့ server က ping ကို ပိတ်ထားတယ်၊ ping မရတိုင်း server ကျတာ မဟုတ်ဘူး)။ **`curl -I http://example.com/`** က web server အဖြေ header ပဲ တောင်းတယ် — status code (200/404/502) ကို မြင်ရတယ်။ **`traceroute`** က လမ်းကြောင်းမှာ ဘယ် router တွေ ဖြတ်လဲ ပြတယ် — ဘယ်နေရာမှာ ပိတ်နေလဲ ရှာဖို့။",
-        "**TCP vs UDP** အခြေခံ — TCP က သေချာအောင် ပို့တယ် (ရောက်မရောက် အတည်ပြု၊ ပျောက်ရင် ပြန်ပို့) — web, SSH က TCP။ UDP က မြန်တယ် ဒါပေမယ့် အာမမခံဘူး — DNS, video call, တချို့ VPN protocol က UDP။ `ss -tlnp` က TCP၊ `ss -ulnp` က UDP နားထောင်နေတာတွေ ပြတယ်။",
-        "Troubleshooting အစဉ် မှတ်ထားပါ — site မတက်ရင် ၁) DNS မှန်လား (`dig`)၊ ၂) Server ရောက်လား (`ping`)၊ ၃) Port ဖွင့်ထားလား/service နားထောင်နေလား (`ss -tlnp` server ပေါ်မှာ၊ `curl` အပြင်က)၊ ၄) Service ကိုယ်တိုင် ကောင်းလား (`systemctl status` + log)။ ဒီအစဉ်က exam case ပဲ။"
-      ],
-      "realLife": "Real life case — domain ဖွင့်ရင် site မတက်ဘူး။ `dig` ကြည့်တော့ IP မှန်တယ်။ `ping` ရတယ် — server အသက်ရှင်တယ်။ `curl -I` က connection refused ပြတယ်။ Server ထဲဝင်ပြီး `ss -tlnp` ကြည့်တော့ port 80 မှာ ဘာမှ နားမထောင်ဘူး — nginx ကျသွားတာ။ `systemctl status nginx` + log ကြည့်ပြီး ပြင်လိုက်တော့ ပြန်တက်လာတယ်။ အစဉ်လိုက် စစ်ရင် မိနစ်ပိုင်းပဲ ကြာတယ်။",
-      "commands": [
-        {
-          "cmd": "ss -tlnp",
-          "explain": "TCP port နားထောင်နေတဲ့ service တွေ စာရင်းပြတယ်။ Expected output: Local Address column မှာ `0.0.0.0:22`, `0.0.0.0:80` လို ကြောင်းတွေနဲ့ process နာမည်တွေ။ Common failure: process နာမည် မပေါ်ရင် sudo ထည့်ပါ — `sudo ss -tlnp`။",
-          "parts": [
-            {
-              "text": "ss",
-              "label": "socket/port စစ်တဲ့ command"
-            },
-            {
-              "text": "-t",
-              "label": "TCP"
-            },
-            {
-              "text": "-l",
-              "label": "listening ပဲ"
-            },
-            {
-              "text": "-n",
-              "label": "နံပါတ်နဲ့ ပြပါ"
-            },
-            {
-              "text": "-p",
-              "label": "process နာမည် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -I http://example.com/",
-          "explain": "Web server ကို header ပဲ တောင်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ header ကြောင်းတွေ။ Common failure: `Connection refused` ဆိုရင် port မှာ ဘာမှ နားမထောင်ဘူး၊ `timed out` ဆိုရင် firewall ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
-          "parts": [
-            {
-              "text": "curl",
-              "label": "URL တောင်းတဲ့ command"
-            },
-            {
-              "text": "-I",
-              "label": "header ပဲ တောင်းပါ"
-            },
-            {
-              "text": "http://example.com/",
-              "label": "တောင်းမယ့် လိပ်စာ (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "ping -c 4 example.com",
-          "explain": "example.com ကို ping ပို့တယ် — DNS + ရောက်လား နှစ်ခုလုံး စစ်ပြီးသား ဖြစ်တယ်။ Expected output: IP လိပ်စာနဲ့ အဖြေကြောင်းတွေ၊ time ms နဲ့။ Common failure: `Name or service not known` ဆိုရင် DNS ပြဿနာ၊ အဖြေမရရင် ping ပိတ်ထားတာ ဖြစ်နိုင်တယ် (server ကျတာ မဟုတ်နိုင်)။",
-          "parts": [
-            {
-              "text": "ping -c 4",
-              "label": "၄ ခါ ပို့ပါ"
-            },
-            {
-              "text": "example.com",
-              "label": "domain နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "traceroute example.com",
-          "explain": "example.com ဆီ လမ်းကြောင်းက router တွေ ပြတယ်။ Expected output: အဆင့်ဆင့် IP တွေနဲ့ time တွေ၊ နောက်ဆုံးမှာ destination။ Common failure: `command not found` ဆိုရင် `sudo apt install traceroute -y` နဲ့ တင်ပါ။ `* * *` ကြောင်းတွေက အဲဒီ router က အဖြေမပေးတာ — ပုံမှန် ဖြစ်တတ်တယ်။",
-          "parts": [
-            {
-              "text": "traceroute",
-              "label": "လမ်းကြောင်း ပြတဲ့ command"
-            },
-            {
-              "text": "example.com",
-              "label": "destination"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "ss -tlnp က ဘာပြလဲ?",
-          "options": [
-            "File စာရင်း",
-            "TCP port နားထောင်နေတဲ့ service တွေနဲ့ process နာမည်",
-            "CPU အသုံးပြုမှု",
-            "User စာရင်း"
-          ],
-          "answer": 1,
-          "explain": "ဘယ် port မှာ ဘာနားထောင်နေလဲ စစ်တဲ့ အဓိက command။"
-        },
-        {
-          "id": "m4q2",
-          "question": "curl က Connection refused ပြတယ်။ အဓိပ္ပာယ်က?",
-          "options": [
-            "DNS မှားတယ်",
-            "အဲဒီ port မှာ ဘာမှ နားမထောင်ဘူး (service ကျနေတာ)",
-            "Internet မရ",
-            "Password မှား"
-          ],
-          "answer": 1,
-          "explain": "Refused = ရောက်တယ် ဒါပေမယ့် လက်ခံမယ့်သူ မရှိဘူး။ Timeout က firewall ပိတ်တာ ဖြစ်တတ်။"
-        }
-      ]
-    },
-    {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Map Your Server's Network",
-      "theory": [
-        "ဒီ lab က lab server မှာပဲ လုပ်ပါ။ ရည်ရွယ်ချက် — ကိုယ့် server ရဲ့ network ပုံစံကို ကိုယ်တိုင် မြေပုံဆွဲဖို့ — IP ဘာလဲ၊ gateway ဘာလဲ၊ DNS အဖြေ ဘာလဲ၊ ဘယ် port တွေ ဖွင့်ထားလဲ။ ဒီမြေပုံက နောက်ပိုင်း ပြဿနာ ဖြစ်ရင် နှိုင်းယှဉ်ဖို့ baseline ဖြစ်လာမယ်။",
-        "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ်၊ ၂) `ip -brief addr` နဲ့ IP/CIDR မှတ်၊ ၃) `ip route` နဲ့ gateway မှတ်၊ ၄) `dig +short example.com` နဲ့ DNS စမ်းပြီး TTL ကို `dig example.com` မှာ ကြည့်၊ ၅) `sudo ss -tlnp` နဲ့ listening port စာရင်းချ — port တိုင်းအတွက် ဘာ service လဲ၊ 0.0.0.0 လား 127.0.0.1 လား မှတ်၊ ၆) `curl -I http://127.0.0.1/` နဲ့ ကိုယ့် nginx ကို စမ်းပြီး အပြင် IP နဲ့လည်း စမ်း။",
-        "Prerequisite စစ်ပါ — dig/traceroute မရှိရင် `sudo apt update && sudo apt install dnsutils traceroute -y` နဲ့ အရင်တင်ပါ (root ဆိုရင် sudo မလို)။ nginx မရှိရင် port 80 မပေါ်ဘူး — `sudo apt install nginx -y` နဲ့ တင်ပါ။ Install လုပ်တာ lab မှာပဲ လုပ်ပါ။",
-        "Port စာရင်းကို ဖတ်တဲ့အခါ မေးခွန်းသုံးခု မေးပါ — ဒီ port က ဘာအတွက်လဲ၊ အပြင်က ဝင်လို့ရအောင် ဖွင့်ထားတာ လိုအပ်လား၊ မလိုရင် Week 10 firewall နဲ့ ပိတ်ရမလား။ မသိတဲ့ port တွေ့ရင် process နာမည်ကို ကြည့်ပြီး ရှာပါ — မသိတဲ့ listening port က လုံခြုံရေး သတိပေးချက်ပဲ။",
-        "Lab ပြီးရင် မြေပုံကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — IP/CIDR၊ gateway၊ listening port စာရင်း (service နာမည်နဲ့တကွ)၊ dig အဖြေ ဥပမာ၊ ဒီအပတ် cheat-sheet။"
-      ],
-      "realLife": "Real life case — server တစ်ခုကို လက်ခံရရှိပြီး ဘာတွေ run နေလဲ မသိဘူး။ `ss -tlnp` တစ်ချက်ရိုက်လိုက်တော့ port တွေ အကုန် ပေါ်လာတယ် — SSH, web, ပြီးတော့ မသိတဲ့ port တစ်ခု အပြင်ကို ဖွင့်ထားတာ တွေ့တယ်။ စစ်ကြည့်တော့ test app တစ်ခု မေ့ပြီး ထားခဲ့တာ။ Network မြေပုံ ဆွဲတတ်တာက လုံခြုံရေး စစ်ဆေးမှုရဲ့ ပထမအဆင့်ပဲ။",
-      "commands": [
-        {
-          "cmd": "sudo apt update && sudo apt install dnsutils traceroute nginx -y",
-          "explain": "Lab အတွက် လိုတဲ့ tool တွေ တင်တယ် (ရှိပြီးသားဆိုရင် ကျော်သွားမယ်)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေ။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: internet/DNS မရရင် apt error ပြမယ် — `ping -c 2 1.1.1.1` နဲ့ အခြေခံ ချိတ်ဆက်မှု စစ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo apt update",
-              "label": "package စာရင်း အသစ်ယူပါ"
-            },
-            {
-              "text": "apt install dnsutils traceroute nginx -y",
-              "label": "dig + traceroute + nginx တင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ip -brief addr && ip route",
-          "explain": "IP/CIDR နဲ့ gateway ကို တစ်ခါတည်း ပြတယ်။ Expected output: interface IP ကြောင်းတွေနဲ့ `default via ...` ကြောင်း။ ဒါတွေကို notes ထဲ မှတ်ပါ။ Common failure: မရှိဘူး။",
-          "parts": [
-            {
-              "text": "ip -brief addr",
-              "label": "IP အတိုပြ"
-            },
-            {
-              "text": "&& ip route",
-              "label": "route စာရင်း ပြ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo ss -tlnp",
-          "explain": "Listening port အကုန် process နာမည်နဲ့တကွ ပြတယ်။ Expected output: 22 (sshd), 80 (nginx) အနည်းဆုံး ပါရမယ်။ Port တိုင်းကို notes ထဲ မှတ်ပြီး ဘာအတွက်လဲ ရေးပါ။ Common failure: sudo မပါရင် process နာမည် မပေါ်တတ်ဘူး။",
-          "parts": [
-            {
-              "text": "sudo ss -tlnp",
-              "label": "listening TCP port + process"
-            }
-          ]
-        },
-        {
-          "cmd": "curl -I http://127.0.0.1/",
-          "explain": "ကိုယ့် server ပေါ်က nginx ကို localhost ကနေ စမ်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ Server: nginx header။ Common failure: Connection refused ဆိုရင် nginx မတင်ထား/run မနေတာ — `systemctl status nginx` စစ်ပါ။",
-          "parts": [
-            {
-              "text": "curl -I",
-              "label": "header ပဲ တောင်းပါ"
-            },
-            {
-              "text": "http://127.0.0.1/",
-              "label": "localhost web"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "မသိတဲ့ listening port တွေ့ရင် ဘာလုပ်မလဲ?",
-          "options": [
-            "လျစ်လျူရှု",
-            "Process နာမည်ကြည့်ပြီး ဘာအတွက်လဲ ရှာ — မလိုရင် firewall နဲ့ ပိတ်ဖို့ မှတ်ထား",
-            "Server ဖျက်",
-            "kill -9 တန်း"
-          ],
-          "answer": 1,
-          "explain": "မသိတဲ့ ဖွင့်ထားတဲ့ port က လုံခြုံရေး သတိပေးချက်ပဲ။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Site မတက်ရင် စစ်တဲ့အစဉ် မှန်တာက?",
-          "options": [
-            "Service → DNS → ping",
-            "DNS (dig) → ရောက်လား (ping) → port (ss/curl) → service (status/log)",
-            "Reboot အရင်",
-            "Firewall အရင်"
-          ],
-          "answer": 1,
-          "explain": "အပြင်ကနေ အတွင်းကို အစဉ်လိုက် စစ်တာ အမြန်ဆုံးပဲ။"
-        }
-      ]
+     "cmd": "ping -c 4 127.0.0.1",
+     "explain": "ကိုယ့်ကိုယ်ကို ping ပို့ပြီး network အခြေခံ အလုပ်လုပ်လား စစ်တယ်။ Expected output: `64 bytes from 127.0.0.1: time=0.0xx ms` ကြောင်း ၄ ကြောင်းနဲ့ packet loss 0%။ Common failure: ဒါတောင် မရရင် server network အခြေခံ ပြဿနာ ရှိတယ်။",
+     "parts": [
+      {
+       "label": "ရောက်လား စစ်တဲ့ command",
+       "text": "ping"
+      },
+      {
+       "label": "၄ ခါပဲ ပို့ပါ",
+       "text": "-c 4"
+      },
+      {
+       "label": "localhost — ကိုယ့်ကိုယ်ကို",
+       "text": "127.0.0.1"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-ip-and-nat",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Server IP လိပ်စာတွေ အတိုပြတဲ့ command",
-      "expected": "ip -brief addr",
-      "hint": "ip + addr"
+     "answer": 0,
+     "explain": "192.168.x.x က private IP မို့ internet က တိုက်ရိုက် မရောက်ဘူး၊ NAT router ရဲ့ public IP ကနေတစ်ဆင့် ဝင်ရတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Private လိပ်စာကို အပြင်က မမြင်ရလို့ public IP + port forwarding ကသာ packet ကို laptop ဆီ ပို့ပေးနိုင်တယ်။",
+      "A record က နာမည်ကို IP ပြောင်းပေးရုံပဲ၊ private IP ကို internet ကနေ ရောက်အောင် မလုပ်ပေးဘူး။ Public IP ရှိတဲ့ server ကို domain ညွှန်းတဲ့ case မှာ A record က မှန်တယ်။",
+      "127.0.0.1 က စက်ကိုယ်တိုင်ကိုပဲ ညွှန်းတာမို့ သူငယ်ချင်းစက်မှာ သူ့ကိုယ်ပိုင် စက်ကိုပဲ ညွှန်းသွားမယ်။ Localhost မှာ app စမ်းတဲ့ case မှာတော့ 127.0.0.1 က မှန်တယ်။",
+      "UFW allow က laptop တံခါးဖွင့်ပေးရုံပဲ၊ packet က အိမ်အပြင်ကနေ laptop ဆီ ရောက်မယ့် လမ်းကြောင်းကို မဖန်တီးဘူး။ Public IP ရှိပြီး firewall ပိတ်ထားတဲ့ case မှာ UFW allow က မှန်တယ်။"
+     ],
+     "options": [
+      "Router ရဲ့ public IP ကို ပေးပြီး လိုတဲ့ port ကို laptop ဆီ forward လုပ်ရမယ်",
+      "DNS A record ကို 192.168.1.50 ဆီ ညွှန်းပြီး domain နာမည်နဲ့ ဝင်ခိုင်းရမယ်",
+      "Laptop IP ကို 127.0.0.1 ပြောင်းပြီး အဲဒီ လိပ်စာကို သူငယ်ချင်းဆီ ပို့ရမယ်",
+      "Laptop မှာ UFW နဲ့ port ကို allow လုပ်ပြီး private IP ကိုပဲ ဆက်ပေးရမယ်"
+     ],
+     "question": "အိမ်မှာ game server run နေတဲ့ laptop က 192.168.1.50 ရတယ်၊ Wi-Fi တူတဲ့ phone က ဝင်ရပေမယ့် သူငယ်ချင်းက အဲဒီ IP ကို သူ့အိမ်က ရိုက်တော့ timeout ဖြစ်တယ်။ အပြင်က ဝင်စေချင်ရင် ဘာလုပ်ရမလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "Default gateway ကြည့်တဲ့ command",
-      "expected": "ip route",
-      "hint": "ip route"
+     "answer": 1,
+     "explain": "NAT က private device အများကြီးကို public IP တစ်ခုနဲ့ ထွက်စေပြီး mapping table နဲ့ အဖြေကို မှန်တဲ့ device ဆီ ပြန်ပို့တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "DNS က နာမည်ကို IP ပြောင်းပေးတာပဲ၊ packet အဖြေကို device ခွဲပို့တဲ့ အလုပ်ကို မလုပ်ဘူး။ Domain resolve မရတဲ့ case မှာ DNS ကို စစ်ရတယ်။",
+      "Router က ထွက်သွားတဲ့ connection တိုင်းရဲ့ private IP နဲ့ port ကို မှတ်ထားလို့ အဖြေပြန်လာရင် ဘယ် device ကလဲ သိတယ်။",
+      "အိမ်တွင်း device တွေက private IP ပဲ ရတယ်၊ public IP က router တစ်ခုတည်းမှာပဲ ရှိတယ်။ VPS တိုက်ရိုက် public IP ရတဲ့ case မှာတော့ device တိုင်းမှာ public IP ရှိနိုင်တယ်။",
+      "Cookie က browser session ခွဲဖို့ပဲ၊ network packet ကို ဘယ် device ဆီ ပို့ရမလဲ မဆုံးဖြတ်ဘူး။ Login session မှတ်တဲ့ case မှာ cookie က အသုံးဝင်တယ်။"
+     ],
+     "options": [
+      "DNS resolver က device သုံးလုံးကို IP တစ်ခုတည်းအဖြစ် ပေါင်းဖြေပေးထားတာ",
+      "Router NAT က private IP + port တွဲဖက်မှုကို မှတ်ထားပြီး အဖြေကို ပြန်ခွဲပေးတာ",
+      "DHCP က device တိုင်းကို public IP တစ်ခုစီ ပေးထားပြီး log က ချုံ့ပြထားတာ",
+      "VPS က cookie သုံးပြီး device တွေကို ခွဲခြားကာ အဖြေကို လမ်းကြောင်းပြန်ပို့တာ"
+     ],
+     "question": "Singapore VPS ရဲ့ log မှာ အိမ်က phone, laptop, TV သုံးလုံးစလုံးရဲ့ request တွေက public IP တစ်ခုတည်းက လာသလို ပေါ်နေပေမယ့် အဖြေတွေက device မှန်ဆီ ပြန်ရောက်တယ်။ ဒါကို ဘယ်လို ရှင်းပြမလဲ?"
     },
     {
-      "id": "tp3",
-      "prompt": "example.com ရဲ့ IP အတိုမေးတဲ့ command",
-      "expected": "dig +short example.com",
-      "hint": "dig +short"
-    },
-    {
-      "id": "tp4",
-      "prompt": "MX record မေးတဲ့ command",
-      "expected": "dig +short example.com MX",
-      "hint": "MX ထည့်ပါ"
-    },
-    {
-      "id": "tp5",
-      "prompt": "Listening TCP port တွေ process နဲ့တကွ ပြတဲ့ command",
-      "expected": "sudo ss -tlnp",
-      "hint": "ss -tlnp"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Web header ပဲ တောင်းတဲ့ command",
-      "expected": "curl -I http://example.com/",
-      "hint": "curl -I"
-    },
-    {
-      "id": "tp7",
-      "prompt": "လမ်းကြောင်းက router တွေ ပြတဲ့ command",
-      "expected": "traceroute example.com",
-      "hint": "traceroute"
+     "answer": 2,
+     "explain": "127.0.0.1 bind က app ကို server အတွင်းကပဲ ရစေပြီး nginx reverse proxy က အပြင်တံခါး ဖြစ်လာတယ်။",
+     "id": "m1q3",
+     "optionExplains": [
+      "ဒါက app ကို တိုက်ရိုက် ဖွင့်ပေးလို့ nginx ကျော်ပြီး ဝင်လို့ရသွားမယ်၊ လိုချင်တဲ့ ပုံစံနဲ့ ဆန့်ကျင်တယ်။ Proxy မပါဘဲ app ကို တိုက်ရိုက် ပြရတဲ့ case မှာတော့ 0.0.0.0 bind က မှန်တယ်။",
+      "Firewall allow လုပ်လည်း app က loopback မှာပဲ နားထောင်နေလို့ အပြင် packet ကို လက်မခံဘူး။ App က 0.0.0.0 မှာ နားထောင်ပြီး firewall ပိတ်ထားတဲ့ case မှာ UFW allow က မှန်တယ်။",
+      "App က အတွင်းမှာပဲ လုံခြုံစွာ ရှိပြီး nginx ကသာ အပြင် request ကို လက်ခံပြီး လွှဲပေးတဲ့ ပုံစံ ဖြစ်တယ်။",
+      "A record က 127.0.0.1 ဆိုရင် user စက်က သူ့ကိုယ်ပိုင် စက်ကိုပဲ ချိတ်မိသွားမယ်။ Domain ကို public IP ညွှန်းတဲ့ case မှာ A record က မှန်တယ်။"
+     ],
+     "options": [
+      "App ကို 0.0.0.0:8000 ပြောင်းပြီး port 8000 ကို internet ဘက် တိုက်ရိုက် ဖွင့်ထားမယ်",
+      "UFW မှာ 8000 ကို allow လုပ်ပြီး app ကို 127.0.0.1 မှာပဲ ဆက်နားထောင်ခိုင်းထားမယ်",
+      "App ကို 127.0.0.1 မှာပဲ ထားပြီး nginx ကို 80 ကနေ 8000 ဆီ proxy လုပ်ခိုင်းမယ်",
+      "DNS A record ကို 127.0.0.1 ဆီ ညွှန်းပြီး user တွေကို domain ကနေ ဝင်ခိုင်းထားမယ်"
+     ],
+     "question": "Lab မှာ app က 127.0.0.1:8000 မှာ နားထောင်နေပြီး server အတွင်း curl ရတယ်၊ ဒါပေမယ့် နောက်ပိုင်း nginx ကနေပဲ အပြင်ကို ပြချင်တယ်။ အခုအခြေအနေကို ဘယ်လို ထားသင့်လဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — app တစ်ခုက server ပေါ်မှာ run နေပြီး `curl http://127.0.0.1:8000/` နဲ့ ရတယ် ဒါပေမယ့် အပြင်က browser နဲ့ ဖွင့်ရင် မရဘူး။ အကြောင်းရင်း နှစ်ခု ဖြစ်နိုင်တယ် — app က 127.0.0.1 မှာပဲ နားထောင်နေတာ (အပြင်က ဝင်မရ)၊ ဒါမှမဟုတ် firewall က port ပိတ်ထားတာ (Week 10)။ Public/private/loopback ကွာခြားချက် သိရင် ဒီပြဿနာကို မိနစ်ပိုင်းအတွင်း ခွဲခြားနိုင်တယ်။",
+   "theory": [
+    "**IP address** ဆိုတာ network ပေါ်က လိပ်စာပဲ — စာပို့ဖို့ အိမ်လိပ်စာ လိုသလို data ပို့ဖို့ IP လိုတယ်။ IPv4 လိပ်စာက နံပါတ် လေးစု (ဥပမာ `203.0.113.10` — ဒါက စာရွက်စာတမ်းတွေမှာ ဥပမာအဖြစ် သုံးဖို့ သီးသန့် ထားတဲ့ လိပ်စာ၊ တကယ့် server မဟုတ်ဘူး)။ တစ်စုစီက 0–255 အတွင်း ရှိတယ်။",
+    "IP နှစ်မျိုး ခွဲရမယ် — **public IP** က internet ပေါ်မှာ တစ်ခုတည်းရှိတဲ့ လိပ်စာ၊ ကမ္ဘာပေါ်က ဘယ်သူ့ကိုမဆို အဲဒီ လိပ်စာနဲ့ ရောက်နိုင်တယ်။ ကိုယ့် VPS ရဲ့ IP က public IP ပဲ။ **Private IP** က ကိုယ့် network အတွင်းမှာပဲ သုံးတဲ့ လိပ်စာ — `192.168.x.x` (အိမ် Wi-Fi)၊ `10.x.x.x` (ကုမ္ပဏီ/cloud network)၊ `172.16.x.x`–`172.31.x.x`။ Private IP က internet ကနေ တိုက်ရိုက် ရောက်လို့မရဘူး။",
+    "အိမ်မှာ phone, laptop, TV အကုန်လုံးက private IP တစ်ခုစီ ရှိတယ် ဒါပေမယ့် internet ကိုတော့ router ရဲ့ public IP တစ်ခုတည်းနဲ့ ထွက်တယ်။ ဒီလို ဘာသာပြန်ပေးတာကို **NAT (Network Address Translation)** လို့ ခေါ်တယ်။ Router က \"ဒီ request က phone ကလား laptop ကလား\" ဆိုတာ မှတ်ထားပြီး အဖြေပြန်လာရင် မှန်တဲ့ device ဆီ ပို့ပေးတယ်။ Cloud မှာလည်း အတူတူပဲ — private subnet ထဲက server တွေက NAT ကနေတစ်ဆင့် internet ထွက်တယ် (Week 22 VPC မှာ အသေးစိတ် လာမယ်)။",
+    "ကိုယ့် server ရဲ့ IP တွေ ကြည့်ဖို့ `ip addr` (အတိုကောက် `ip a`)။ Output မှာ interface တွေ ပါတယ် — `lo` က loopback (`127.0.0.1`၊ ကိုယ့်ကိုယ်ကို ညွှန်းတာ၊ localhost လို့လည်း ခေါ်တယ်)၊ `eth0`/`ens3` လို နာမည်က တကယ့် network card။ `inet` ကြောင်းမှာ IP လိပ်စာ ပါတယ်။ **127.0.0.1 က အရေးကြီးတယ်** — service က 127.0.0.1 မှာပဲ နားထောင်ရင် အပြင်က ဝင်လို့မရဘူး၊ server အတွင်းကပဲ ရတယ် (Week 9 reverse proxy ရဲ့ အခြေခံ)။",
+    "**Prerequisite** — ဒီအပတ် command တွေကို lab server မှာ ရိုက်ရမယ်။ `dig` command က default မပါတတ်ဘူး — Module 3 မတိုင်ခင် `sudo apt update && sudo apt install dnsutils -y` နဲ့ တင်ပါ။ `traceroute` လည်း မပါတတ်ဘူး — `sudo apt install traceroute -y`။ Root ဆိုရင် sudo ဖြုတ်ပါ။"
+   ],
+   "title": "Module 1 — IP Addresses: Public, Private and NAT"
+  },
+  {
+   "commands": [
     {
-      "id": "ip-nat-explained",
-      "label": "Public/private IP နဲ့ NAT ရှင်းပြတတ်ပြီ"
+     "cmd": "ip -brief addr",
+     "explain": "IP လိပ်စာတွေကို အတိုချုံး ပြတယ် — CIDR ပုံစံ (ဥပမာ `203.0.113.10/24`) ပါတာ သတိထားကြည့်ပါ။ Expected output: interface နာမည်နဲ့ IP/CIDR ကြောင်းတွေ။ Common failure: မရှိဘူး။",
+     "parts": [
+      {
+       "label": "IP စာရင်း အတိုပြ",
+       "text": "ip -brief addr"
+      }
+     ]
     },
     {
-      "id": "cidr-read",
-      "label": "CIDR (/24, /32, 0.0.0.0/0) ဖတ်တတ်ပြီ"
+     "cmd": "ping -c 4 203.0.113.1",
+     "explain": "Default gateway (router) ကို ping ပို့တယ် (ဥပမာ IP — `ip route` မှာ မြင်ရတဲ့ gateway IP နဲ့ အစားထိုးပါ)။ Expected output: အဖြေကြောင်း ၄ ကြောင်း၊ time က 1ms ဝန်းကျင် (နီးလို့ မြန်တယ်)။ Common failure: အဖြေမရရင် gateway ပြဿနာ ဒါမှမဟုတ် ping ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "၄ ခါ ပို့ပါ",
+       "text": "ping -c 4"
+      },
+      {
+       "label": "gateway IP (ဥပမာ)",
+       "text": "203.0.113.1"
+      }
+     ]
     },
     {
-      "id": "dns-records",
-      "label": "A/CNAME/MX/TXT record ကွာခြားချက် သိပြီ"
-    },
-    {
-      "id": "dig-fluent",
-      "label": "dig နဲ့ DNS အဖြေ + TTL စစ်တတ်ပြီ"
-    },
-    {
-      "id": "ports-list",
-      "label": "ss -tlnp နဲ့ listening port စာရင်းချတတ်ပြီ"
-    },
-    {
-      "id": "troubleshoot-order",
-      "label": "DNS → ping → port → service အစဉ် သိပြီ"
-    },
-    {
-      "id": "network-map",
-      "label": "Lab server network မြေပုံ ဆွဲပြီးပြီ"
-    },
-    {
-      "id": "notes-commit",
-      "label": "ရလဒ်ကို linux-notes repo ထဲ commit + push လုပ်ပြီးပြီ"
+     "cmd": "hostname -I",
+     "explain": "Server ရဲ့ IP လိပ်စာတွေ အတိုပြတယ်။ Expected output: IP တစ်ခု ဒါမှမဟုတ် အများကြီး space ခြားပြီး။ Common failure: မရှိဘူး — ဒါပေမယ့် ဒါက interface IP ပဲ၊ public IP က NAT နောက်မှာ ရှိနေရင် မတူနိုင်ဘူး။",
+     "parts": [
+      {
+       "label": "IP လိပ်စာတွေ ပြပါ",
+       "text": "hostname -I"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-cidr-subnets",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: domain ဖွင့်ရင် site မတက်ဘူး။ DNS လား၊ port လား၊ service လား — အစဉ်လိုက် စစ်ပြ။",
-      "guide": "dig နဲ့ DNS အဖြေ စစ်ပုံ၊ ping နဲ့ ရောက်လား၊ curl/ss နဲ့ port၊ systemctl status + log နဲ့ service စစ်ပုံ အစဉ်လိုက် စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "/26 က လိပ်စာ ၆၄ ခု (သုံးလို့ရတာ ၆၂) ပေးလို့ ခွဲပေးထားတဲ့ block အတွင်း PC ၅၀ ဆန့်တယ်။",
+     "id": "m2q1",
+     "optionExplains": [
+      "/27 က သုံးလို့ရတာ ၃၀ ပဲမို့ PC ၄၀ လုံးတောင် မဆန့်ဘူး။ Device ၂၅ လုံးလောက်ပဲ ရှိတဲ့ case မှာတော့ /27 က ကျစ်လျစ်ပြီး မှန်တယ်။",
+      "/24 က ခွဲပေးထားတဲ့ ၆၄ ခုပါ block ထက် ကြီးပြီး တခြား အပိုင်းတွေနဲ့ ထပ်သွားနိုင်တယ်။ လိပ်စာ နေရာ အများကြီး လွတ်တဲ့ case မှာတော့ /24 က ရိုးရှင်းပြီး မှန်တယ်။",
+      "/32 က လိပ်စာ တစ်ခုတည်းမို့ PC ၄၀ လုံးကို တစ်ခုချင်း လိပ်စာ ပေးလို့မရဘူး။ Firewall မှာ IP တစ်ခုတည်းကို ခွင့်ပြုတဲ့ case မှာ /32 က မှန်တယ်။",
+      "Block အရွယ်နဲ့ အတိအကျ ကိုက်ပြီး လိုတဲ့ PC အရေအတွက်ကိုလည်း ဆန့်လို့ ဒါက အကိုက်ဆုံး ဖြစ်တယ်။"
+     ],
+     "options": [
+      "10.0.5.0/27 — လိပ်စာ ၃၂ ခု ရပြီး PC ၄၀ လုံးအတွက် ကျစ်လျစ်စွာ လုံလောက်တယ်",
+      "10.0.5.0/24 — လိပ်စာ ၂၅၆ ခု ရပြီး တိုးချဲ့ဖို့ နေရာ အများကြီး ကျန်နေသေးတယ်",
+      "10.0.5.0/32 — လိပ်စာ တစ်ခုတည်း ရပြီး PC တိုင်းကို အဲဒီ လိပ်စာ မျှသုံးခိုင်းရမယ်",
+      "10.0.5.0/26 — လိပ်စာ ၆၄ ခု ရပြီး သုံးလို့ရတာ ၆၂ ခုမို့ PC ၅၀ အထိ ဆန့်တယ်"
+     ],
+     "question": "ကျောင်း lab အတွက် 10.0.5.0 ကနေ စတဲ့ လိပ်စာ ၆၄ ခုပါ block တစ်ခုပဲ ခွဲပေးထားတယ်၊ PC ၄၀ လုံးနဲ့ နောက် ၁၀ လုံး တိုးဖို့ နေရာ လိုတယ်။ ဘယ် CIDR က အကိုက်ဆုံးလဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: app က curl http://127.0.0.1:8000/ နဲ့ ရတယ် ဒါပေမယ့် အပြင်က ဖွင့်ရင် မရဘူး။ ဘာဖြစ်နိုင်လဲ။",
-      "guide": "127.0.0.1 မှာပဲ နားထောင်နေတာ ဖြစ်နိုင်ပုံ ss -tlnp မှာ ဘယ်လို ပေါ်မလဲ၊ firewall ပိတ်ထားတာ ဖြစ်နိုင်ပုံ ခွဲခြားစဉ်းစားပါ။"
+     "answer": 0,
+     "explain": "/32 က လိပ်စာ တစ်ခုတည်းကိုပဲ ဆိုလိုလို့ SSH ကို ကိုယ့် IP တစ်ခုတည်းကပဲ ဖွင့်ပေးနိုင်တယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "/32 က တစ်ခုတည်းသော လိပ်စာကို သတ်မှတ်လို့ လိုချင်တဲ့ ကန့်သတ်ချက်နဲ့ အတိအကျ ကိုက်တယ်။",
+      "/24 က လိပ်စာ ၂၅၆ ခုလုံးကို ဖွင့်ပေးလို့ အိမ်နီးချင်း လိပ်စာတွေပါ ဝင်ကြိုးစားလို့ရသွားမယ်။ ရုံး network တစ်ခုလုံးကို ခွင့်ပြုတဲ့ case မှာတော့ /24 က မှန်တယ်။",
+      "0.0.0.0/0 က internet တစ်ခုလုံးကို ဖွင့်ပေးတာမို့ bot တွေ SSH ကို အဆက်မပြတ် စမ်းနိုင်တယ်။ Web port 80/443 ကို လူတိုင်းဖွင့်တဲ့ case မှာ 0.0.0.0/0 က မှန်တယ်။",
+      "VPS က မြင်ရတဲ့ source က router ရဲ့ public IP ဖြစ်ပြီး အိမ်တွင်း private IP မဟုတ်လို့ ဒီ rule က ဘယ်တော့မှ မကိုက်ဘူး။ တစ် network တည်းအတွင်း server အချင်းချင်း ခွင့်ပြုတဲ့ case မှာ private CIDR က မှန်တယ်။"
+     ],
+     "options": [
+      "203.0.113.10/32 လို့ ရေးပြီး အဲဒီ လိပ်စာ တစ်ခုတည်းကိုပဲ ခွင့်ပြုထားမယ်",
+      "203.0.113.0/24 လို့ ရေးပြီး အဲဒီ အပိုင်းထဲက လိပ်စာအားလုံး ခွင့်ပြုထားမယ်",
+      "0.0.0.0/0 လို့ ရေးပြီး SSH key ရှိသူတိုင်း ဘယ်ကမဆို ဝင်ခွင့်ပြုထားမယ်",
+      "192.168.1.0/24 လို့ ရေးပြီး အိမ်တွင်း private လိပ်စာတွေကို ခွင့်ပြုထားမယ်"
+     ],
+     "question": "Lab VPS ရဲ့ SSH ကို အိမ်က public IP 203.0.113.10 တစ်ခုတည်းကပဲ ဝင်ခွင့်ပြုချင်တယ်၊ အိမ်နီးချင်း network က လူတွေတောင် မဝင်စေချင်ဘူး။ Firewall source ကို ဘယ်လို ရေးမလဲ?"
     },
     {
-      "id": "exam3",
-      "case": "Case: DNS record ပြောင်းပြီးတာ နာရီဝက် ရှိပြီ တချို့ user က အဟောင်းပဲ မြင်နေတယ်။ ဘာကြောင့်လဲ။",
-      "guide": "TTL cache ကို စဉ်းစားပါ။ dig @1.1.1.1 နဲ့ နှိုင်းစစ်ပုံ၊ နောက်တစ်ခါ TTL ကြိုလျှော့ထားပုံ စဉ်းစားပါ။"
+     "answer": 1,
+     "explain": "/24 subnet တစ်ခုစီက သုံးလို့ရတဲ့ လိပ်စာ ၂၅၄ ခုစီ ပေးပြီး /16 အတွင်း မထပ်ဘဲ ခွဲနိုင်တယ်။",
+     "id": "m2q3",
+     "optionExplains": [
+      "CIDR တူရင် လိပ်စာ အပိုင်းချင်း ထပ်နေလို့ ဘယ် server က ဘယ်အပိုင်းမှာလဲ ခွဲမရဘူး။ VPC တစ်ခုလုံးကို ဖော်ပြတဲ့ case မှာတော့ /16 က မှန်တယ်။",
+      "နှစ်ပိုင်းလုံး လိုတဲ့ ၂၀၀ ဆန့်ပြီး လိပ်စာ မထပ်လို့ routing နဲ့ လုံခြုံရေး ခွဲခြားမှု ရတယ်။",
+      "/28 က သုံးလို့ရတာ ၁၄ ခုပဲမို့ server ၂၀၀ အတွက် လုံးဝ မလုံလောက်ဘူး။ Device ဆယ်ဂဏန်းပဲ ရှိတဲ့ case မှာတော့ /28 က ကျစ်လျစ်ပြီး မှန်တယ်။",
+      "/32 က လိပ်စာ တစ်ခုတည်းမို့ server တစ်လုံးထက် ပိုထားလို့မရဘူး။ IP တစ်ခုတည်းကို သတ်မှတ်တဲ့ case မှာ /32 က မှန်တယ်။"
+     ],
+     "options": [
+      "နှစ်ပိုင်းလုံးကို 10.0.0.0/16 ထားပြီး နာမည်နဲ့ပဲ public/private ခွဲခြားထားမယ်",
+      "Public 10.0.1.0/24၊ private 10.0.2.0/24 ခွဲထားမယ်",
+      "Public ကို 10.0.1.0/28၊ private ကို 10.0.2.0/28 ထားပြီး လိပ်စာ ချွေတာအောင် လုပ်မယ်",
+      "Public ကို 10.0.1.0/32၊ private ကို 10.0.2.0/32 ထားပြီး လိပ်စာ တစ်ခုစီပဲ ပေးထားမယ်"
+     ],
+     "question": "VPC က 10.0.0.0/16 ရှိပြီး public ပိုင်းမှာ web server ၂၀၀ လောက်၊ private ပိုင်းမှာ database ၂၀၀ လောက် ထားဖို့ subnet နှစ်ခု ခွဲရမယ်။ ဘယ် ခွဲနည်းက မှန်လဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — cloud မှာ database server ကို private subnet 10.0.2.0/24 ထဲ ထားပြီး app server က public subnet 10.0.1.0/24 ထဲ ထားတယ်။ App က DB ကို private IP နဲ့ ချိတ်တယ် (အမြန်၊ လုံခြုံ)၊ internet က DB ကို တိုက်ရိုက် ဝင်လို့မရဘူး။ CIDR ဖတ်တတ်မှ ဒီ design ကို နားလည်ပြီး ကိုယ်တိုင် ဆောက်နိုင်မယ်။",
+   "theory": [
+    "IP လိပ်စာ တစ်ခုတည်းတင် မဟုတ်ဘူး — လိပ်စာ **အစုလိုက်** ကို ဖော်ပြဖို့ လိုတယ်။ ဥပမာ \"10.0.0.0 ကနေ 10.0.0.255 အထိ\" ဆိုတာကို တိုတိုရေးရင် **`10.0.0.0/24`**။ ဒီပုံစံကို **CIDR notation** လို့ ခေါ်တယ်။ Slash နောက်က နံပါတ်က \"ရှေ့ပိုင်း bit ဘယ်နှစ်ခု က ပုံသေလဲ\" ဆိုတာ ပြောတယ်။",
+    "တွက်နည်းက လွယ်တယ် — IPv4 က bit ၃၂ ခု ရှိတယ်။ `/24` ဆိုရင် ရှေ့ ၂၄ bit က network အပိုင်း (ပုံသေ)၊ ကျန် ၈ bit က device အပိုင်း — 2^8 = လိပ်စာ ၂၅၆ ခု ရတယ် (တကယ်သုံးလို့ရတာ ၂၅၄ ခု၊ ပထမဆုံးက network လိပ်စာ၊ နောက်ဆုံးက broadcast)။ `/16` ဆိုရင် 2^16 = ၆၅၅၃၆ ခု။ **နံပါတ် ကြီးလေ network သေးလေ** — /32 ဆိုရင် လိပ်စာ တစ်ခုတည်း၊ /0 ဆိုရင် လိပ်စာ အကုန်လုံး (internet တစ်ခုလုံး)။",
+    "အဖြစ်အများဆုံး CIDR တွေ မှတ်ထားပါ — **/24** = ၂၅၆ ခု (အိမ် Wi-Fi၊ cloud subnet ပုံမှန်)၊ **/16** = ၆၅၅၃၆ ခု (VPC တစ်ခုလုံး)၊ **/32** = တစ်ခုတည်း (firewall မှာ IP တစ်ခုတည်းကို ခွင့်ပြုဖို့)၊ **0.0.0.0/0** = အကုန်လုံး (\"ဘယ်သူ့ကိုမဆို ခွင့်ပြု\" ဆိုတဲ့ firewall rule — သတိထားသုံး)။",
+    "**Subnet** ဆိုတာ network ကြီးတစ်ခုကို အပိုင်းသေးတွေ ခွဲတာ။ ဥပမာ VPC က 10.0.0.0/16 ဆိုရင် အထဲမှာ public subnet 10.0.1.0/24 နဲ့ private subnet 10.0.2.0/24 ခွဲထားတယ်။ ဘာကြောင့် ခွဲလဲ — public ပိုင်းက internet နဲ့ ချိတ်ပြီး private ပိုင်းက မချိတ်ဘူး၊ database ကို private ထဲမှာ ထားရင် အပြင်က တိုက်ရိုက် ဝင်လို့မရဘူး။ Week 22 မှာ လက်တွေ့ ဆောက်မယ်၊ ဒီအပတ်မှာ ဖတ်တတ်ရင် လုံလောက်တယ်။",
+    "Firewall rule တွေမှာ CIDR က အမြဲ ပါတယ် — \"SSH ကို ကိုယ့် IP တစ်ခုတည်းကပဲ ခွင့်ပြု\" ဆိုရင် `203.0.113.10/32`၊ \"web ကို လူတိုင်း ခွင့်ပြု\" ဆိုရင် `0.0.0.0/0`။ Week 10 UFW မှာ ဒါတွေကို လက်တွေ့ သုံးမယ်။ CIDR ဖတ်မှားရင် ကိုယ့်ကိုယ်ကို lock ချမိတာ ဒါမှမဟုတ် လူတိုင်းကို ဖွင့်ပေးမိတာ ဖြစ်နိုင်တယ်။"
+   ],
+   "title": "Module 2 — CIDR and Subnets: Reading 10.0.0.0/24"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-08-study.pdf",
-      "title": "Week 8 Study PDF — Networking 1 (complete theory)"
+     "cmd": "dig +short example.com",
+     "explain": "example.com ရဲ့ IP ကို အတိုပြတယ်။ Expected output: IP လိပ်စာ တစ်ကြောင်း (ဒါမှမဟုတ် အများကြီး)။ Common failure: `dig: command not found` ဆိုရင် `sudo apt install dnsutils -y` နဲ့ အရင်တင်ပါ။ ဘာမှ မထွက်ရင် DNS အဖြေ မရှိတာ။",
+     "parts": [
+      {
+       "label": "DNS မေးတဲ့ command",
+       "text": "dig"
+      },
+      {
+       "label": "အဖြေတိုတိုပဲ ပြပါ",
+       "text": "+short"
+      },
+      {
+       "label": "မေးမယ့် domain (ဥပမာ)",
+       "text": "example.com"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 8 Notes (also readable in the Notes tab)"
+     "cmd": "dig example.com",
+     "explain": "DNS အဖြေ အသေးစိတ် ပြတယ်။ Expected output: QUESTION/ANSWER SECTION တွေနဲ့ A record + TTL နံပါတ်။ ANSWER SECTION ကို အဓိက ကြည့်ပါ။ Common failure: `SERVFAIL` ပြရင် DNS server ပြဿနာ၊ `NXDOMAIN` ဆိုရင် domain မရှိဘူး။",
+     "parts": [
+      {
+       "label": "အသေးစိတ် DNS အဖြေ ပြပါ",
+       "text": "dig example.com"
+      }
+     ]
+    },
+    {
+     "cmd": "dig +short example.com MX",
+     "explain": "example.com ရဲ့ email record (MX) ကို ပြတယ်။ Expected output: ဦးစားပေး နံပါတ်နဲ့ mail server နာမည်တွေ (ဒါမှမဟုတ် ဘာမှ မရှိ)။ Common failure: MX မရှိရင် အဲဒီ domain က email လက်မခံဘူး — error မဟုတ်ဘူး။",
+     "parts": [
+      {
+       "label": "အဖြေတို",
+       "text": "dig +short"
+      },
+      {
+       "label": "MX record မေးပါ",
+       "text": "example.com MX"
+      }
+     ]
+    },
+    {
+     "cmd": "dig @1.1.1.1 +short example.com",
+     "explain": "Cloudflare DNS server (1.1.1.1) ကို တိုက်ရိုက် မေးတယ်။ Expected output: IP လိပ်စာ။ ကိုယ့် ပုံမှန် DNS အဖြေနဲ့ နှိုင်းကြည့်ဖို့ အသုံးဝင်တယ် — မတူရင် cache ပြဿနာ ဖြစ်နိုင်တယ်။ Common failure: network က DNS ပိတ်ထားရင် timeout ပြမယ်။",
+     "parts": [
+      {
+       "label": "ဒီ DNS server ကို မေးပါ",
+       "text": "dig @1.1.1.1"
+      },
+      {
+       "label": "အဖြေတို",
+       "text": "+short example.com"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-dns",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "A record က subdomain ကို IPv4 ဆီ ညွှန်းပြီး MX မထိလို့ email လမ်းကြောင်း မပျက်ဘူး။",
+     "id": "m3q1",
+     "optionExplains": [
+      "MX က email ဘယ်ကို ပို့ရမလဲ သတ်မှတ်တာမို့ web/lab traffic ကို VPS ဆီ မပို့ဘူး။ Mail provider ပြောင်းတဲ့ case မှာတော့ MX ကို ပြင်ရတယ်။",
+      "TXT က verification စာသားအတွက်ပဲ၊ resolver က အဲဒီ IP ဆီ traffic မပို့ဘူး။ Domain ပိုင်ဆိုင်မှု သက်သေပြတဲ့ case မှာ TXT က မှန်တယ်။",
+      "A record က lab subdomain ကို VPS ဆီ တိုက်ရိုက် ညွှန်းပြီး email record တွေ မထိခိုက်လို့ လိုချင်တာ အတိအကျ ရတယ်။",
+      "CNAME တန်ဖိုးက တခြား hostname ဖြစ်ရပြီး IP တိုက်ရိုက် ထည့်လို့မရဘူး။ Subdomain ကို main domain နောက် လိုက်စေချင်တဲ့ case မှာ CNAME က မှန်တယ်။"
+     ],
+     "options": [
+      "lab အတွက် MX record ထည့်ပြီး mail server နာမည်ကို VPS IP နဲ့ အစားထိုးထားမယ်",
+      "lab အတွက် TXT record ထည့်ပြီး IP လိပ်စာကို စာသားအဖြစ် ရေးထည့်ထားမယ်",
+      "lab အတွက် A record ထည့်ပြီး 203.0.113.20 ကို ညွှန်းကာ MX ကို မထိဘဲ ထားမယ်",
+      "lab အတွက် CNAME record ထည့်ပြီး တန်ဖိုးနေရာမှာ IP လိပ်စာကို တိုက်ရိုက် ထည့်မယ်"
+     ],
+     "question": "lab ဆိုတဲ့ subdomain ကို lab VPS ရဲ့ public IP 203.0.113.20 ဆီ ညွှန်းချင်တယ်၊ root domain ရဲ့ email ကတော့ တခြား provider မှာ ဆက်ရှိနေရမယ်။ ဘယ် record ထည့်ရမလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "TTL 3600 ဆိုရင် resolver cache က တစ်နာရီအထိ အဟောင်း ဖြေနိုင်လို့ ဒါက ပုံမှန် propagation ပဲ။",
+     "id": "m3q2",
+     "optionExplains": [
+      "Nginx restart က DNS resolver cache တွေကို မရှင်းနိုင်ဘူး၊ ပြဿနာက server မှာ မဟုတ်ဘူး။ Config အသစ် အသက်သွင်းတဲ့ case မှာတော့ nginx reload က မှန်တယ်။",
+      "MX က email အတွက်ပဲမို့ web user တွေ ဘယ် server မြင်လဲ မပြောင်းဘူး။ Email လမ်းကြောင်း ပြောင်းတဲ့ case မှာ MX ပြင်တာ မှန်တယ်။",
+      "အဟောင်းဆီ ပြန်ပြောင်းရင် cache နှစ်မျိုး ထပ်ရောပြီး အခြေအနေ ပိုရှုပ်သွားမယ်။ Server အသစ် ပျက်နေလို့ rollback လုပ်ရတဲ့ case မှာတော့ ပြန်ပြောင်းတာ မှန်တယ်။",
+      "အဖြေအသစ် မှန်ကြောင်း စစ်ပြီး cache ကုန်ချိန် စောင့်တာက အမှန်ဆုံး၊ နောက် ရွှေ့ပြောင်းမှုမှာ TTL ကြိုလျှော့ရင် ဒီကြာချိန် တိုသွားမယ်။"
+     ],
+     "options": [
+      "Nginx ကို restart လုပ်ပြီး DNS cache အားလုံးကို အတင်းအကျပ် ရှင်းပစ်ခိုင်းမယ်",
+      "MX record ကို ပြင်ပြီး mail လမ်းကြောင်းကနေ user တွေကို အသစ်ဆီ ပို့ခိုင်းမယ်",
+      "A record ကို အဟောင်းဆီ ပြန်ပြောင်းပြီး နောက်တစ်နာရီကြာမှ ထပ်ပြောင်းကြည့်မယ်",
+      "dig @1.1.1.1 နဲ့ အသစ် စစ်ပြီး TTL ကုန်တဲ့အထိ စောင့်မယ်"
+     ],
+     "question": "Subscription domain ရဲ့ A record ကို VPS အသစ်ဆီ ပြောင်းပြီး ၁၀ မိနစ်အကြာမှာ user တချို့က server အသစ်၊ တချို့က အဟောင်း မြင်နေတယ်၊ TTL က 3600 ဖြစ်ခဲ့တယ်။ အကောင်းဆုံး လုပ်ဆောင်ချက်က?"
+    }
+   ],
+   "realLife": "Real life case — server အသစ်ကို ရွှေ့ပြီး DNS record ကို IP အသစ် ပြောင်းလိုက်တယ်။ တချို့ user တွေ site အသစ် မြင်တယ်၊ တချို့က အဟောင်းပဲ မြင်တယ်။ အကြောင်းရင်းက TTL cache — user တွေရဲ့ DNS resolver က အဖြေဟောင်းကို cache သိမ်းထားတုန်း။ TTL ကုန်ရင် အကုန် အသစ် မြင်လာမယ်။ ဒါကို မသိရင် \"DNS ပျက်နေတယ်\" လို့ မှားထင်တတ်တယ်။",
+   "theory": [
+    "လူတွေက နာမည် မှတ်တယ် (`example.com`)၊ computer တွေက IP လိုတယ်။ **DNS (Domain Name System)** က နာမည်ကို IP အဖြစ် ဘာသာပြန်ပေးတဲ့ စနစ်ပဲ — internet ရဲ့ ဖုန်းစာအုပ်။ Browser မှာ domain ရိုက်လိုက်ရင် ပထမဆုံး အလုပ်က DNS ကို မေးတာပဲ — \"example.com ရဲ့ IP က ဘာလဲ\"၊ အဖြေရမှ အဲဒီ IP ဆီ ချိတ်တယ်။",
+    "DNS record အမျိုးအစားတွေ — **A record** က domain → IPv4 လိပ်စာ (အဖြစ်အများဆုံး)၊ **AAAA** က domain → IPv6၊ **CNAME** က domain → တခြား domain နာမည် (\"ဟိုနာမည်ကို လိုက်မေး\")၊ **MX** က email ဘယ်ကို ပို့ရမလဲ၊ **TXT** က စာသား မှတ်ချက် (domain ပိုင်ဆိုင်မှု သက်သေပြဖို့ သုံးတယ်)။ Cloudflare dashboard မှာ ဒီ record တွေကို ကိုယ်တိုင် ထည့်ဖူးလိမ့်မယ် — အခု အဓိပ္ပာယ် သိသွားပြီ။",
+    "DNS အဖြေ စစ်ဖို့ **`dig`** command သုံးတယ်။ `dig example.com` ဆိုရင် အဖြေ အသေးစိတ် ပြတယ် — ANSWER SECTION မှာ A record IP ကို ကြည့်ပါ။ အတိုပဲ လိုချင်ရင် `dig +short example.com`။ Record အမျိုးအစား သတ်မှတ်ချင်ရင် `dig example.com MX`၊ `dig example.com TXT`။ **Prerequisite** — dig မရှိရင် `sudo apt update && sudo apt install dnsutils -y` နဲ့ lab မှာ တင်ပါ။",
+    "**TTL (Time To Live)** — DNS အဖြေကို ဘယ်လောက်ကြာ cache သိမ်းထားမလဲ ဆိုတဲ့ စက္ကန့်။ TTL 3600 ဆိုရင် တစ်နာရီကြာ cache သုံးပြီး ပြန်မမေးဘူး။ ဒါကြောင့် DNS record ပြောင်းပြီးရင် တချို့နေရာမှာ အဟောင်းပဲ မြင်နေတာ — cache မကုန်သေးလို့။ Server ရွှေ့ခါနီး TTL ကို ကြိုလျှော့ထားတာ admin နည်း တစ်ခုပဲ။",
+    "DNS ပြဿနာ လက္ခဏာတွေ — domain ဖွင့်ရင် မတက်ဘူး ဒါပေမယ့် IP တိုက်ရိုက် ဖွင့်ရင် ရတယ် ဆိုရင် DNS ပြဿနာ။ `dig` နဲ့ အဖြေ စစ်ပြီး IP မှန်လား ကြည့်ပါ။ Cloudflare သုံးရင် သတိထားရမှာက — proxy (orange cloud) ဖွင့်ထားရင် dig အဖြေမှာ ကိုယ့် server IP မဟုတ်ဘဲ Cloudflare IP တွေ ပေါ်လာတယ်၊ ဒါက ပုံမှန်ပဲ (Cloudflare က ရှေ့က ခံနေတာ)။"
+   ],
+   "title": "Module 3 — DNS: Turning Names into Addresses"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "ss -tlnp",
+     "explain": "TCP port နားထောင်နေတဲ့ service တွေ စာရင်းပြတယ်။ Expected output: Local Address column မှာ `0.0.0.0:22`, `0.0.0.0:80` လို ကြောင်းတွေနဲ့ process နာမည်တွေ။ Common failure: process နာမည် မပေါ်ရင် sudo ထည့်ပါ — `sudo ss -tlnp`။",
+     "parts": [
+      {
+       "label": "socket/port စစ်တဲ့ command",
+       "text": "ss"
+      },
+      {
+       "label": "TCP",
+       "text": "-t"
+      },
+      {
+       "label": "listening ပဲ",
+       "text": "-l"
+      },
+      {
+       "label": "နံပါတ်နဲ့ ပြပါ",
+       "text": "-n"
+      },
+      {
+       "label": "process နာမည် ပြပါ",
+       "text": "-p"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -I http://example.com/",
+     "explain": "Web server ကို header ပဲ တောင်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ header ကြောင်းတွေ။ Common failure: `Connection refused` ဆိုရင် port မှာ ဘာမှ နားမထောင်ဘူး၊ `timed out` ဆိုရင် firewall ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "URL တောင်းတဲ့ command",
+       "text": "curl"
+      },
+      {
+       "label": "header ပဲ တောင်းပါ",
+       "text": "-I"
+      },
+      {
+       "label": "တောင်းမယ့် လိပ်စာ (ဥပမာ)",
+       "text": "http://example.com/"
+      }
+     ]
+    },
+    {
+     "cmd": "ping -c 4 example.com",
+     "explain": "example.com ကို ping ပို့တယ် — DNS + ရောက်လား နှစ်ခုလုံး စစ်ပြီးသား ဖြစ်တယ်။ Expected output: IP လိပ်စာနဲ့ အဖြေကြောင်းတွေ၊ time ms နဲ့။ Common failure: `Name or service not known` ဆိုရင် DNS ပြဿနာ၊ အဖြေမရရင် ping ပိတ်ထားတာ ဖြစ်နိုင်တယ် (server ကျတာ မဟုတ်နိုင်)။",
+     "parts": [
+      {
+       "label": "၄ ခါ ပို့ပါ",
+       "text": "ping -c 4"
+      },
+      {
+       "label": "domain နာမည်",
+       "text": "example.com"
+      }
+     ]
+    },
+    {
+     "cmd": "traceroute example.com",
+     "explain": "example.com ဆီ လမ်းကြောင်းက router တွေ ပြတယ်။ Expected output: အဆင့်ဆင့် IP တွေနဲ့ time တွေ၊ နောက်ဆုံးမှာ destination။ Common failure: `command not found` ဆိုရင် `sudo apt install traceroute -y` နဲ့ တင်ပါ။ `* * *` ကြောင်းတွေက အဲဒီ router က အဖြေမပေးတာ — ပုံမှန် ဖြစ်တတ်တယ်။",
+     "parts": [
+      {
+       "label": "လမ်းကြောင်း ပြတဲ့ command",
+       "text": "traceroute"
+      },
+      {
+       "label": "destination",
+       "text": "example.com"
+      }
+     ]
+    }
+   ],
+   "id": "m4-ports-and-checking",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Connection refused + ss မှာ 80 မရှိတာက service ကိုယ်တိုင် နားမထောင်နေတာ သေချာစေတယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ss မှာ 80 မရှိတာကိုက nginx မတက်နေတဲ့ သက်သေမို့ systemctl status နဲ့ log ကို ဆက်စစ်ရမယ်။",
+      "dig အဖြေ မှန်ပြီး ping ရနေလို့ DNS က ဒီ symptom ရဲ့ အကြောင်းရင်း မဟုတ်ဘူး။ Domain resolve မရတဲ့ case မှာတော့ DNS ကို အရင် စစ်ရတယ်။",
+      "Firewall ပိတ်ရင် ပုံမှန်အားဖြင့် timeout ဖြစ်တတ်ပြီး refused က ရောက်သွားပေမယ့် နားထောင်သူ မရှိတဲ့ လက္ခဏာပါ။ Curl timeout ဖြစ်တဲ့ case မှာတော့ firewall ကို သံသယဝင်ရတယ်။",
+      "ဒါက HTTP port 80 စမ်းတာမို့ TLS handshake အဆင့်ကိုတောင် မရောက်သေးဘူး။ HTTPS warning ပြတဲ့ case မှာ certificate ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "Nginx မတက်လို့ port 80 မှာ နားထောင်သူ မရှိတာ",
+      "DNS က IP မှားဖြေနေလို့ curl က တခြား server ဆီ သွားပြီး ငြင်းခံရတာ",
+      "Firewall က port 80 ကို ပိတ်ထားလို့ packet တွေ တိတ်တဆိတ် ပျောက်သွားတာ",
+      "TLS certificate သက်တမ်းကုန်နေလို့ browser က handshake ကို ရပ်ပစ်လိုက်တာ"
+     ],
+     "question": "Domain က dig မှာ IP မှန်တယ်၊ ping လည်း ရတယ်၊ ဒါပေမယ့် curl က port 80 မှာ Connection refused ပြတယ်။ Server ပေါ် ss -tlnp မှာ 22 ပဲ ရှိပြီး 80 မရှိဘူး။ အကြောင်းရင်းက?"
+    },
+    {
+     "answer": 1,
+     "explain": "အတွင်း ရပြီး အပြင် timeout ဖြစ်တာက လမ်းမှာ firewall က packet ကို တိတ်တဆိတ် ပစ်ချတာ ဖြစ်တတ်တယ်။",
+     "id": "m4q2",
+     "optionExplains": [
+      "App ကျနေရင် အတွင်း curl လည်း refused ဖြစ်ရမှာမို့ ဒီ symptom နဲ့ မကိုက်ဘူး။ အတွင်းပါ refused ဖြစ်တဲ့ case မှာတော့ app ကျတာကို စစ်ရတယ်။",
+      "App က အကုန်လုံးမှာ နားထောင်ပြီး အတွင်း ရနေလို့ ကျန်တဲ့ အတားအဆီးက firewall အလွှာပဲ ဖြစ်တယ်။",
+      "ss က 0.0.0.0 ပြနေလို့ loopback ပဲ နားထောင်တာ မဟုတ်ကြောင်း သက်သေ ရှိနေတယ်။ ss မှာ 127.0.0.1 ပြတဲ့ case မှာတော့ bind address က အကြောင်းရင်း ဖြစ်တယ်။",
+      "Public IP ကို တိုက်ရိုက် curl တာမို့ DNS အဆင့်ကို လုံးဝ မသုံးဘူး။ Domain နာမည်နဲ့ ဝင်မရတဲ့ case မှာတော့ DNS ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "App က ကျသွားလို့ port 8000 မှာ နားထောင်သူ မရှိတော့ဘဲ ငြင်းနေတာ",
+      "UFW ဒါမှမဟုတ် provider firewall က port 8000 အဝင်ကို ပိတ်ထားနေတာ",
+      "App က 127.0.0.1 မှာပဲ နားထောင်နေလို့ အပြင် connection ကို လက်မခံတာ",
+      "DNS record က IP မှားနေလို့ curl က တခြား လိပ်စာဆီ သွားနေရတာ"
+     ],
+     "question": "App က ss မှာ 0.0.0.0:8000 နားထောင်နေပြီး server အတွင်း curl ရတယ်၊ ဒါပေမယ့် အိမ်က public IP:8000 ကို curl တော့ timeout ဖြစ်တယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းရင်းက?"
+    }
+   ],
+   "realLife": "Real life case — domain ဖွင့်ရင် site မတက်ဘူး။ `dig` ကြည့်တော့ IP မှန်တယ်။ `ping` ရတယ် — server အသက်ရှင်တယ်။ `curl -I` က connection refused ပြတယ်။ Server ထဲဝင်ပြီး `ss -tlnp` ကြည့်တော့ port 80 မှာ ဘာမှ နားမထောင်ဘူး — nginx ကျသွားတာ။ `systemctl status nginx` + log ကြည့်ပြီး ပြင်လိုက်တော့ ပြန်တက်လာတယ်။ အစဉ်လိုက် စစ်ရင် မိနစ်ပိုင်းပဲ ကြာတယ်။",
+   "theory": [
+    "IP လိပ်စာက အဆောက်အအုံ လိပ်စာ ဆိုရင် **port** က အခန်းနံပါတ်ပဲ။ Server တစ်လုံးမှာ service အများကြီး run နေတယ် — ဘယ် service ဆီ သွားရမလဲ ဆိုတာ port နံပါတ်က ခွဲပေးတယ်။ Port နံပါတ်က 0–65535 အတွင်း ရှိတယ်။ မှတ်ထားရမယ့် port တွေ — **22** SSH၊ **80** HTTP (web)၊ **443** HTTPS (လုံခြုံတဲ့ web)၊ **53** DNS။ ကိုယ်ပိုင် app တွေက များသောအားဖြင့် 8000, 3000, 8080 လို port တွေ သုံးတယ်။",
+    "Service တစ်ခုက port တစ်ခုမှာ **နားထောင် (listen)** နေတယ် — \"ဒီ port ကို လာတဲ့ connection ကို ငါ လက်ခံမယ်\" လို့ ကြေညာထားတာ။ ဘယ် port မှာ ဘာနားထောင်နေလဲ စစ်ဖို့ **`ss -tlnp`** — t=TCP, l=listening, n=နံပါတ်နဲ့ပြ, p=process နာမည် (p အတွက် sudo လိုတတ်တယ်)။ Output ရဲ့ Local Address column မှာ `0.0.0.0:80` ဆိုရင် interface အကုန်က ဝင်လို့ရတယ်၊ `127.0.0.1:8000` ဆိုရင် အတွင်းကပဲ ရတယ်။",
+    "ချိတ်ဆက်မှု စစ်တဲ့ tool တွေ — **`ping`** က ရောက်လား စစ်တယ် (ဒါပေမယ့် တချို့ server က ping ကို ပိတ်ထားတယ်၊ ping မရတိုင်း server ကျတာ မဟုတ်ဘူး)။ **`curl -I http://example.com/`** က web server အဖြေ header ပဲ တောင်းတယ် — status code (200/404/502) ကို မြင်ရတယ်။ **`traceroute`** က လမ်းကြောင်းမှာ ဘယ် router တွေ ဖြတ်လဲ ပြတယ် — ဘယ်နေရာမှာ ပိတ်နေလဲ ရှာဖို့။",
+    "**TCP vs UDP** အခြေခံ — TCP က သေချာအောင် ပို့တယ် (ရောက်မရောက် အတည်ပြု၊ ပျောက်ရင် ပြန်ပို့) — web, SSH က TCP။ UDP က မြန်တယ် ဒါပေမယ့် အာမမခံဘူး — DNS, video call, တချို့ VPN protocol က UDP။ `ss -tlnp` က TCP၊ `ss -ulnp` က UDP နားထောင်နေတာတွေ ပြတယ်။",
+    "Troubleshooting အစဉ် မှတ်ထားပါ — site မတက်ရင် ၁) DNS မှန်လား (`dig`)၊ ၂) Server ရောက်လား (`ping`)၊ ၃) Port ဖွင့်ထားလား/service နားထောင်နေလား (`ss -tlnp` server ပေါ်မှာ၊ `curl` အပြင်က)၊ ၄) Service ကိုယ်တိုင် ကောင်းလား (`systemctl status` + log)။ ဒီအစဉ်က exam case ပဲ။"
+   ],
+   "title": "Module 4 — Ports and Checking Connections"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sudo apt update && sudo apt install dnsutils traceroute nginx -y",
+     "explain": "Lab အတွက် လိုတဲ့ tool တွေ တင်တယ် (ရှိပြီးသားဆိုရင် ကျော်သွားမယ်)။ Expected output: install ပြီးတဲ့ ကြောင်းတွေ။ Root ဆိုရင် sudo ဖြုတ်ပါ။ Common failure: internet/DNS မရရင် apt error ပြမယ် — `ping -c 2 1.1.1.1` နဲ့ အခြေခံ ချိတ်ဆက်မှု စစ်ပါ။",
+     "parts": [
+      {
+       "label": "package စာရင်း အသစ်ယူပါ",
+       "text": "sudo apt update"
+      },
+      {
+       "label": "dig + traceroute + nginx တင်ပါ",
+       "text": "apt install dnsutils traceroute nginx -y"
+      }
+     ]
+    },
+    {
+     "cmd": "ip -brief addr && ip route",
+     "explain": "IP/CIDR နဲ့ gateway ကို တစ်ခါတည်း ပြတယ်။ Expected output: interface IP ကြောင်းတွေနဲ့ `default via ...` ကြောင်း။ ဒါတွေကို notes ထဲ မှတ်ပါ။ Common failure: မရှိဘူး။",
+     "parts": [
+      {
+       "label": "IP အတိုပြ",
+       "text": "ip -brief addr"
+      },
+      {
+       "label": "route စာရင်း ပြ",
+       "text": "&& ip route"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo ss -tlnp",
+     "explain": "Listening port အကုန် process နာမည်နဲ့တကွ ပြတယ်။ Expected output: 22 (sshd), 80 (nginx) အနည်းဆုံး ပါရမယ်။ Port တိုင်းကို notes ထဲ မှတ်ပြီး ဘာအတွက်လဲ ရေးပါ။ Common failure: sudo မပါရင် process နာမည် မပေါ်တတ်ဘူး။",
+     "parts": [
+      {
+       "label": "listening TCP port + process",
+       "text": "sudo ss -tlnp"
+      }
+     ]
+    },
+    {
+     "cmd": "curl -I http://127.0.0.1/",
+     "explain": "ကိုယ့် server ပေါ်က nginx ကို localhost ကနေ စမ်းတယ်။ Expected output: `HTTP/1.1 200 OK` နဲ့ Server: nginx header။ Common failure: Connection refused ဆိုရင် nginx မတင်ထား/run မနေတာ — `systemctl status nginx` စစ်ပါ။",
+     "parts": [
+      {
+       "label": "header ပဲ တောင်းပါ",
+       "text": "curl -I"
+      },
+      {
+       "label": "localhost web",
+       "text": "http://127.0.0.1/"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "မသိတဲ့ listening port က လုံခြုံရေး သတိပေးချက်မို့ ဘာလဲ အရင် သိပြီး မလိုရင် ပိတ်ရမယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ဘာအတွက်မှန်း မသိဘဲ kill ရင် လိုအပ်တဲ့ service တစ်ခု ပျက်သွားနိုင်ပြီး ပြန်စတဲ့ စနစ်ရှိရင် ပြန်ပေါ်လာမယ်။ သေချာ သိပြီး ရပ်မရတဲ့ process ကို နောက်ဆုံး အဆင့် သတ်တဲ့ case မှာတော့ kill -9 က မှန်နိုင်တယ်။",
+      "မသိတဲ့ service ကို အပြင် ဖွင့်ပေးတာက အန္တရာယ်ကို ပိုကြီးစေတယ်။ သိပြီး လိုအပ်တဲ့ service ကို ပြရတဲ့ case မှာတော့ UFW allow က မှန်တယ်။",
+      "အရင် ခွဲခြားသိပြီး မလိုတာ သေချာမှ ရပ်/ပိတ်တာက service မပျက်ဘဲ လုံခြုံရေး ပြဿနာကို ရှင်းတယ်။",
+      "Reboot က အကြောင်းရင်းကို မရှင်းဘဲ service က ပြန်တက်လာနိုင်ပြီး user တွေကိုပါ ထိခိုက်တယ်။ Kernel update ပြီးတဲ့ case မှာတော့ reboot က လိုအပ်တယ်။"
+     ],
+     "options": [
+      "Process ကို kill -9 တန်းလုပ်ပြီး ဘာအတွက်လဲ မစစ်ဘဲ port ကို ပိတ်ပစ်မယ်",
+      "Port 9000 ကို UFW မှာ allow လုပ်ပြီး အပြင်က ဝင်လို့ရအောင် ဖွင့်ပေးထားမယ်",
+      "Process အသေးစိတ် စစ်ပြီး test app ဟောင်း ဆိုရင် ရပ်ကာ firewall မှာ ပိတ်ထားမယ်",
+      "Server တစ်ခုလုံးကို reboot လုပ်ပြီး port ပြန်ပေါ်လာလား စောင့်ကြည့်နေမယ်"
+     ],
+     "question": "Lab ရဲ့ ss -tlnp မှာ မသိတဲ့ python process က 0.0.0.0:9000 မှာ နားထောင်နေတာ တွေ့တယ်၊ ဘယ် user မှ ဒီ port ကို မသုံးဘူး။ အကောင်းဆုံး လုပ်ဆောင်ချက်က?"
+    },
+    {
+     "answer": 3,
+     "explain": "IP နဲ့ ရပြီး နာမည်နဲ့ မရတာက ပြဿနာကို DNS အလွှာမှာ သီးသန့် ခွဲထုတ်ပေးတယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "IP နဲ့ page တက်နေလို့ port 80 မှာ နားထောင်နေတာ သေချာပြီးသားမို့ ဒါက ထပ်စစ်စရာ မလိုဘူး။ Connection refused ပြတဲ့ case မှာတော့ ss က ပထမ tool ဖြစ်တယ်။",
+      "Nginx က IP request ကို ဖြေနေလို့ service က ကျန်းမာနေတယ်။ 502/500 ပြတဲ့ case မှာတော့ log စစ်တာ မှန်တဲ့ အဆင့် ဖြစ်တယ်။",
+      "IP နဲ့ ဝင်ရနေလို့ firewall က web port ကို ဖြတ်ခွင့်ပေးထားတာ သေချာတယ်။ Timeout ဖြစ်တဲ့ case မှာတော့ UFW ကို စစ်ရတယ်။",
+      "နာမည်နဲ့ IP ကွာခြားချက်က DNS ကိုပဲ ညွှန်းလို့ dig အဖြေကို server IP နဲ့ တိုက်စစ်ရမယ်။"
+     ],
+     "options": [
+      "ss -tlnp နဲ့ port 80 နားထောင်နေလား စစ်ပြီး nginx ကို restart လုပ်ကြည့်မယ်",
+      "systemctl status နဲ့ nginx log ကို စစ်ပြီး app error ရှိမရှိ ရှာကြည့်နေမယ်",
+      "UFW status ကို စစ်ပြီး port 80/443 rule တွေ မှန်မမှန် အတည်ပြုကြည့်မယ်",
+      "dig နဲ့ domain အဖြေကို စစ်ပြီး A record က server IP မှန်မမှန် ကြည့်မယ်"
+     ],
+     "question": "Site က domain နာမည်နဲ့ ဖွင့်မရပေမယ့် server IP တိုက်ရိုက် ဖွင့်ရင် page တက်လာတယ်၊ nginx လည်း run နေတယ်။ နောက်တစ်ဆင့် စစ်ရမှာက?"
+    }
+   ],
+   "realLife": "Real life case — server တစ်ခုကို လက်ခံရရှိပြီး ဘာတွေ run နေလဲ မသိဘူး။ `ss -tlnp` တစ်ချက်ရိုက်လိုက်တော့ port တွေ အကုန် ပေါ်လာတယ် — SSH, web, ပြီးတော့ မသိတဲ့ port တစ်ခု အပြင်ကို ဖွင့်ထားတာ တွေ့တယ်။ စစ်ကြည့်တော့ test app တစ်ခု မေ့ပြီး ထားခဲ့တာ။ Network မြေပုံ ဆွဲတတ်တာက လုံခြုံရေး စစ်ဆေးမှုရဲ့ ပထမအဆင့်ပဲ။",
+   "theory": [
+    "ဒီ lab က lab server မှာပဲ လုပ်ပါ။ ရည်ရွယ်ချက် — ကိုယ့် server ရဲ့ network ပုံစံကို ကိုယ်တိုင် မြေပုံဆွဲဖို့ — IP ဘာလဲ၊ gateway ဘာလဲ၊ DNS အဖြေ ဘာလဲ၊ ဘယ် port တွေ ဖွင့်ထားလဲ။ ဒီမြေပုံက နောက်ပိုင်း ပြဿနာ ဖြစ်ရင် နှိုင်းယှဉ်ဖို့ baseline ဖြစ်လာမယ်။",
+    "Lab အဆင့်တွေ — ၁) SSH ဝင်ပြီး hostname စစ်၊ ၂) `ip -brief addr` နဲ့ IP/CIDR မှတ်၊ ၃) `ip route` နဲ့ gateway မှတ်၊ ၄) `dig +short example.com` နဲ့ DNS စမ်းပြီး TTL ကို `dig example.com` မှာ ကြည့်၊ ၅) `sudo ss -tlnp` နဲ့ listening port စာရင်းချ — port တိုင်းအတွက် ဘာ service လဲ၊ 0.0.0.0 လား 127.0.0.1 လား မှတ်၊ ၆) `curl -I http://127.0.0.1/` နဲ့ ကိုယ့် nginx ကို စမ်းပြီး အပြင် IP နဲ့လည်း စမ်း။",
+    "Prerequisite စစ်ပါ — dig/traceroute မရှိရင် `sudo apt update && sudo apt install dnsutils traceroute -y` နဲ့ အရင်တင်ပါ (root ဆိုရင် sudo မလို)။ nginx မရှိရင် port 80 မပေါ်ဘူး — `sudo apt install nginx -y` နဲ့ တင်ပါ။ Install လုပ်တာ lab မှာပဲ လုပ်ပါ။",
+    "Port စာရင်းကို ဖတ်တဲ့အခါ မေးခွန်းသုံးခု မေးပါ — ဒီ port က ဘာအတွက်လဲ၊ အပြင်က ဝင်လို့ရအောင် ဖွင့်ထားတာ လိုအပ်လား၊ မလိုရင် Week 10 firewall နဲ့ ပိတ်ရမလား။ မသိတဲ့ port တွေ့ရင် process နာမည်ကို ကြည့်ပြီး ရှာပါ — မသိတဲ့ listening port က လုံခြုံရေး သတိပေးချက်ပဲ။",
+    "Lab ပြီးရင် မြေပုံကို linux-notes repo ထဲ ရေးပြီး commit + push လုပ်ပါ — IP/CIDR၊ gateway၊ listening port စာရင်း (service နာမည်နဲ့တကွ)၊ dig အဖြေ ဥပမာ၊ ဒီအပတ် cheat-sheet။"
+   ],
+   "title": "Module 5 — Guided Lab: Map Your Server's Network"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-08-study.pdf",
+   "title": "Week 8 Study PDF — Networking 1 (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 8 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "ip -brief addr",
+   "hint": "ip + addr",
+   "id": "tp1",
+   "prompt": "Server IP လိပ်စာတွေ အတိုပြတဲ့ command"
+  },
+  {
+   "expected": "ip route",
+   "hint": "ip route",
+   "id": "tp2",
+   "prompt": "Default gateway ကြည့်တဲ့ command"
+  },
+  {
+   "expected": "dig +short example.com",
+   "hint": "dig +short",
+   "id": "tp3",
+   "prompt": "example.com ရဲ့ IP အတိုမေးတဲ့ command"
+  },
+  {
+   "expected": "dig +short example.com MX",
+   "hint": "MX ထည့်ပါ",
+   "id": "tp4",
+   "prompt": "MX record မေးတဲ့ command"
+  },
+  {
+   "expected": "sudo ss -tlnp",
+   "hint": "ss -tlnp",
+   "id": "tp5",
+   "prompt": "Listening TCP port တွေ process နဲ့တကွ ပြတဲ့ command"
+  },
+  {
+   "expected": "curl -I http://example.com/",
+   "hint": "curl -I",
+   "id": "tp6",
+   "prompt": "Web header ပဲ တောင်းတဲ့ command"
+  },
+  {
+   "expected": "traceroute example.com",
+   "hint": "traceroute",
+   "id": "tp7",
+   "prompt": "လမ်းကြောင်းက router တွေ ပြတဲ့ command"
+  }
+ ],
+ "title": "Networking 1 — IP, DNS, Ports",
+ "week": 8
 }

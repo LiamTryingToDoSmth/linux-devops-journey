@@ -1,671 +1,744 @@
 {
-  "week": 14,
-  "title": "Database Basics + Secrets",
-  "intro": "ဒီအပတ်မှာ app တိုင်းရဲ့ နောက်မှာရှိတဲ့ database ကို သင်မယ်။ PostgreSQL တင်ပြီး database/user ဆောက်နည်း၊ SELECT/INSERT အခြေခံ SQL၊ app user ကို least privilege ခွဲပေးနည်း၊ database ကို internet ဘက် မဖွင့်ရတဲ့ စည်းကမ်း၊ password/secret ကို env variable ထဲ လုံခြုံအောင် ထားပြီး Git ထဲ လုံးဝ မထည့်ရတဲ့ စည်းကမ်းကို လေ့ကျင့်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — lab password က သီးသန့် ဖြစ်ရမယ်၊ production secret ကို lab မှာ လုံးဝ မသုံးရ။",
-  "modules": [
+ "checklist": [
+  {
+   "id": "db-created",
+   "label": "PostgreSQL တင်ပြီး database + app user ဆောက်တတ်ပြီ"
+  },
+  {
+   "id": "sql-basic",
+   "label": "CREATE TABLE / INSERT / SELECT / UPDATE / DELETE အခြေခံ ရေးတတ်ပြီ"
+  },
+  {
+   "id": "where-rule",
+   "label": "UPDATE/DELETE မလုပ်ခင် SELECT နဲ့ အရင် စမ်းတဲ့ စည်းကမ်း သိပြီ"
+  },
+  {
+   "id": "least-privilege",
+   "label": "App user ကို သူ့ database တစ်ခုတည်းပဲ GRANT ပေးတတ်ပြီ"
+  },
+  {
+   "id": "db-not-public",
+   "label": "DB port က localhost ပဲ ဖြစ်တာ ss နဲ့ စစ်တတ်ပြီ"
+  },
+  {
+   "id": "env-safe",
+   "label": ".env ကို chmod 600 + .gitignore နဲ့ လုံခြုံအောင် ထားတတ်ပြီ"
+  },
+  {
+   "id": "leak-response",
+   "label": "Secret ပေါက်ရင် rotate အရင် လုပ်ရတာ သိပြီ"
+  },
+  {
+   "id": "notes-committed",
+   "label": "Lab မှတ်တမ်း (password mask လုပ်ပြီး) linux-notes repo ထဲ commit + push ပြီးပြီ"
+  }
+ ],
+ "exam": [
+  {
+   "case": "Case: DB password ကို GitHub public repo ထဲ တင်မိသွားတယ်။ အခု ဘာလုပ်ရမလဲ။",
+   "guide": "File ဖျက်ရုံ လုံလောက်လား၊ Git history မှာ ဘာကျန်နေလဲ စဉ်းစားပါ။ Bot တွေ ဘယ်လောက် မြန်မြန် scan လုပ်လဲ စဉ်းစားပါ။ Rotate → config အသစ် → repo ရှင်း → log စစ် ဆိုတဲ့ အစဉ်ကို ရှင်းပြပါ။",
+   "id": "exam1"
+  },
+  {
+   "case": "Case: app က database ချိတ်မရဘူး၊ error က permission denied ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
+   "guide": "Service run နေလား၊ port နားထောင်နေလား၊ user/password မှန်လား၊ GRANT ပေးထားလား ဆိုတဲ့ အစဉ်ကို စဉ်းစားပါ။ Error အမျိုးအစားအလိုက် အကြောင်းရင်း ကွာခြားပုံ စဉ်းစားပါ။",
+   "id": "exam2"
+  },
+  {
+   "case": "Case: WHERE မေ့ပြီး DELETE run မိလို့ user data အကုန် ပျောက်သွားတယ်။ ပြန်ဆယ်နည်း နဲ့ နောက်မဖြစ်အောင် ကာကွယ်နည်း ပြောပါ။",
+   "guide": "pg_dump backup ရှိလား၊ restore ဘယ်လို လုပ်မလဲ စဉ်းစားပါ။ SELECT အရင် စမ်းတဲ့ စည်းကမ်း၊ backup အကြိမ်ရေ၊ app user အခွင့် ကန့်သတ်တာတို့ကို စဉ်းစားပါ။",
+   "id": "exam3"
+  }
+ ],
+ "intro": "ဒီအပတ်မှာ app တိုင်းရဲ့ နောက်မှာရှိတဲ့ database ကို သင်မယ်။ PostgreSQL တင်ပြီး database/user ဆောက်နည်း၊ SELECT/INSERT အခြေခံ SQL၊ app user ကို least privilege ခွဲပေးနည်း၊ database ကို internet ဘက် မဖွင့်ရတဲ့ စည်းကမ်း၊ password/secret ကို env variable ထဲ လုံခြုံအောင် ထားပြီး Git ထဲ လုံးဝ မထည့်ရတဲ့ စည်းကမ်းကို လေ့ကျင့်မယ်။ Lab server ($1/month lab VPS) မှာပဲ လုပ်ပါ — lab password က သီးသန့် ဖြစ်ရမယ်၊ production secret ကို lab မှာ လုံးဝ မသုံးရ။",
+ "modules": [
+  {
+   "commands": [
     {
-      "id": "m1-postgresql-install",
-      "title": "Module 1 — PostgreSQL: Install, First Database, First User",
-      "theory": [
-        "**Database ဆိုတာ ဘာလဲ** — data ကို စနစ်တကျ သိမ်းပြီး မြန်မြန် ရှာ/ပြင်/ဖျက်နိုင်အောင် လုပ်ပေးတဲ့ program။ App တိုင်းရဲ့ နောက်မှာ database ရှိတယ် — user စာရင်း၊ order တွေ၊ message တွေက database ထဲမှာ။ **PostgreSQL** (Postgres လို့ အတိုခေါ်တယ်) နဲ့ **MariaDB/MySQL** က အသုံးအများဆုံး နှစ်ခု။ ဒီအပတ်မှာ PostgreSQL ကို သင်မယ် — အယူအဆတွေက MariaDB မှာလည်း အတူတူပဲ။ Table = စာရင်းဇယား၊ row = မှတ်တမ်းတစ်ခု၊ column = အချက်အလက် အမျိုးအစား တစ်ခုလို့ မှတ်ပါ။",
-        "**တင်နည်း (lab server မှာ)** — `sudo apt update && sudo apt install postgresql -y`။ တင်ပြီးရင် service က အလိုအလျောက် စတယ်။ PostgreSQL က `postgres` ဆိုတဲ့ system user နဲ့ run ပြီး အဲဒီ user က database ရဲ့ admin (superuser) ပဲ။ Admin အဖြစ် ဝင်ဖို့က `sudo -u postgres psql` — `psql` က PostgreSQL ရဲ့ command-line tool။ ပထမဆုံးအကြိမ် password မေးစရာ မလိုဘူး — local socket ကနေ peer authentication နဲ့ ဝင်တာမို့လို့။",
-        "**Database နဲ့ user ဆောက်ခြင်း** — psql ထဲမှာ `CREATE DATABASE myapp;` နဲ့ database ဆောက်၊ `CREATE USER myapp_user WITH PASSWORD 'change-me-example';` နဲ့ user ဆောက် (ဒီ password က ဥပမာပဲ — တကယ့်ဟာကို လုံခြုံအောင် ထားရမယ်၊ Module 4)။ SQL command တိုင်းက **semicolon (;) နဲ့ ဆုံးရမယ်** — မေ့ရင် psql က ဆက်စောင့်နေမယ်။ `\\l` က database စာရင်း၊ `\\du` က user စာရင်း၊ `\\q` က ထွက်တာ။ Backslash command တွေက psql ရဲ့ ကိုယ်ပိုင် command တွေ၊ SQL မဟုတ်ဘူး။",
-        "**Admin နဲ့ app user ခွဲခြင်း** — app ကို `postgres` superuser နဲ့ လုံးဝ မချိတ်ရ။ App အတွက် သီးသန့် user ဆောက်ပြီး သူ့ database တစ်ခုတည်းကိုပဲ အခွင့်ပေးရမယ် (least privilege)။ App မှာ အားနည်းချက် ရှိပြီး attacker ဝင်လာရင်တောင် သူ့ database တစ်ခုတည်းပဲ ထိမယ်၊ server တစ်ခုလုံး မထိဘူး။ ဒါက Week 4 permissions အယူအဆကို database မှာ အသုံးချတာပဲ။",
-        "**RAM သတိပေးချက်** — PostgreSQL က RAM စားတယ်။ $1 lab VPS (RAM နည်းတယ်) မှာ lab အတွက် အဆင်ပြေပေမယ့် production app အတွက်ဆိုရင် RAM ပိုလိုမယ်။ Lab ပြီးရင် service ကို ရပ်ထားလို့ရတယ် (`sudo systemctl stop postgresql`) — RAM ပြန်လွတ်သွားမယ်။"
-      ],
-      "realLife": "Real life case — app တစ်ခုက database ကို superuser (postgres) နဲ့ ချိတ်ထားတယ်။ App မှာ SQL injection အားနည်းချက် ရှိတော့ attacker က database အကုန်လုံး ဖျက်ပစ်နိုင်တယ်၊ တခြား app တွေရဲ့ data ပါ ပါတယ်။ App user သီးသန့် ခွဲထားခဲ့ရင် ထိခိုက်မှုက app တစ်ခုတည်းမှာပဲ ကန့်သတ်နေမှာ။ Least privilege က အပိုအလုပ် မဟုတ်ဘူး — ထိခိုက်မှု ကန့်သတ်တဲ့ နံရံပဲ။",
-      "commands": [
-        {
-          "cmd": "sudo apt update && sudo apt install postgresql -y",
-          "explain": "Lab server မှာ PostgreSQL တင်တယ်။ Expected output: `Setting up postgresql ...` ကြောင်းတွေ၊ မိနစ်အနည်းငယ် ကြာနိုင်တယ်။ Common failure: disk ပြည့်နေရင် error ပြမယ် — `df -h` စစ်ပါ။ RAM နည်းတဲ့ lab မှာ တင်တာ နှေးနိုင်တယ်၊ စောင့်ပါ။",
-          "parts": [
-            {
-              "text": "apt update",
-              "label": "စာရင်းအသစ်ယူ"
-            },
-            {
-              "text": "apt install postgresql -y",
-              "label": "PostgreSQL တင်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "systemctl status postgresql",
-          "explain": "Database service run နေလား စစ်တယ်။ Expected output: `Active: active (exited)` ဒါမှမဟုတ် `active (running)`။ Common failure: မစရင် `sudo systemctl start postgresql` နဲ့ စပြီး log ကြည့်ပါ။",
-          "parts": [
-            {
-              "text": "systemctl status",
-              "label": "service အခြေအနေ"
-            },
-            {
-              "text": "postgresql",
-              "label": "database service"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo -u postgres psql",
-          "explain": "Database admin (postgres user) အဖြစ် psql ထဲ ဝင်တယ်။ Expected output: `postgres=#` prompt ပေါ်လာမယ်။ `\\q` နဲ့ ထွက်ပါ။ Common failure: `could not connect` ဆိုရင် service မစသေးတာ — status အရင် စစ်ပါ။ ဒီ command ကို **lab server ပေါ်မှာ** run ရမှာ။",
-          "parts": [
-            {
-              "text": "sudo -u postgres",
-              "label": "postgres user အဖြစ် run ပါ"
-            },
-            {
-              "text": "psql",
-              "label": "PostgreSQL command-line tool"
-            }
-          ]
-        },
-        {
-          "cmd": "CREATE DATABASE myapp;",
-          "explain": "psql ထဲမှာ myapp ဆိုတဲ့ database ဆောက်တယ်။ Expected output: `CREATE DATABASE` လို့ ပြန်ဖြေမယ်။ Common failure: semicolon (;) မေ့ရင် psql က ဆက်စောင့်နေမယ် — `;` ရိုက်ပြီး Enter နှိပ်ပါ။ နာမည်တူ ရှိပြီးသားဆိုရင် error ပြမယ် (ပုံမှန်ပဲ)။",
-          "parts": [
-            {
-              "text": "CREATE DATABASE",
-              "label": "database ဆောက်ပါ"
-            },
-            {
-              "text": "myapp",
-              "label": "database နာမည် (ဥပမာ)"
-            },
-            {
-              "text": ";",
-              "label": "SQL command အဆုံး"
-            }
-          ]
-        },
-        {
-          "cmd": "CREATE USER myapp_user WITH PASSWORD 'change-me-example';",
-          "explain": "App အတွက် သီးသန့် database user ဆောက်တယ်။ **'change-me-example' က ဥပမာပဲ** — တကယ့် password ကို ခန့်မှန်းရခက်အောင် လုပ်ပြီး secret အဖြစ် လုံခြုံအောင် ထားပါ (Module 4)၊ Git ထဲ လုံးဝ မထည့်ရ။ Expected output: `CREATE ROLE`။ Common failure: quote (') မေ့ရင် syntax error ပြမယ်။",
-          "parts": [
-            {
-              "text": "CREATE USER myapp_user",
-              "label": "app user ဆောက်ပါ"
-            },
-            {
-              "text": "WITH PASSWORD '...'",
-              "label": "password သတ်မှတ်ပါ (ဥပမာ)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m1q1",
-          "question": "App ကို ဘာ database user နဲ့ ချိတ်ရမလဲ?",
-          "options": [
-            "postgres superuser",
-            "App အတွက် သီးသန့် user — သူ့ database တစ်ခုတည်းပဲ အခွင့်ရှိတာ",
-            "root",
-            "User မလိုဘူး"
-          ],
-          "answer": 1,
-          "explain": "Least privilege — app ထိခိုက်ရင်တောင် သူ့ database တစ်ခုတည်းပဲ ထိမယ်။"
-        },
-        {
-          "id": "m1q2",
-          "question": "psql ထဲမှာ command ရိုက်ပြီးပေမယ့် ဘာမှ မဖြစ်ဘူး၊ ဆက်စောင့်နေတယ်။ ဘာကြောင့်လဲ?",
-          "options": [
-            "Database ပျက်နေတာ",
-            "Semicolon (;) မေ့ထားတာ — psql က command မဆုံးသေးဘူး ထင်နေတာ",
-            "Password မှားတာ",
-            "RAM မလောက်တာ"
-          ],
-          "answer": 1,
-          "explain": "SQL command တိုင်း ; နဲ့ ဆုံးရမယ်။ ; ရိုက်ပြီး Enter နှိပ်ပါ။"
-        }
-      ]
+     "cmd": "sudo apt update && sudo apt install postgresql -y",
+     "explain": "Lab server မှာ PostgreSQL တင်တယ်။ Expected output: `Setting up postgresql ...` ကြောင်းတွေ၊ မိနစ်အနည်းငယ် ကြာနိုင်တယ်။ Common failure: disk ပြည့်နေရင် error ပြမယ် — `df -h` စစ်ပါ။ RAM နည်းတဲ့ lab မှာ တင်တာ နှေးနိုင်တယ်၊ စောင့်ပါ။",
+     "parts": [
+      {
+       "label": "စာရင်းအသစ်ယူ",
+       "text": "apt update"
+      },
+      {
+       "label": "PostgreSQL တင်ပါ",
+       "text": "apt install postgresql -y"
+      }
+     ]
     },
     {
-      "id": "m2-basic-sql",
-      "title": "Module 2 — Basic SQL: Tables, INSERT, SELECT",
-      "theory": [
-        "**Table ဆောက်ခြင်း** — `CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT);` — column တွေနဲ့ အမျိုးအစား (type) သတ်မှတ်တာ။ `id SERIAL PRIMARY KEY` က အလိုအလျောက် တိုးတဲ့ မှတ်ပုံတင်နံပါတ် — row တိုင်းမှာ ထူးခြားတဲ့ id ရှိရမယ်။ TEXT က စာသား၊ INTEGER က ကိန်းပြည့်၊ BOOLEAN က true/false၊ TIMESTAMP က အချိန်။ Type မှန်အောင် ရွေးတာက data အမှားတွေ ကာကွယ်တယ် (ဥပမာ အသက် column ထဲ စာသား ထည့်လို့မရဘူး)။",
-        "**INSERT — data ထည့်ခြင်း** — `INSERT INTO users (name, email) VALUES ('Aung Aung', 'aung@example.com');` (example.com က ဥပမာ domain)။ id ကို မထည့်ဘူး — SERIAL က အလိုအလျောက် ပေးတယ်။ စာသားကို single quote (') နဲ့ ဝိုင်းရတယ်။",
-        "**SELECT — data ဖတ်ခြင်း** — `SELECT * FROM users;` က အကုန်လုံး ပြတယ် (* = column အကုန်)။ `SELECT name, email FROM users WHERE id = 1;` က id=1 ဖြစ်တဲ့ row ရဲ့ name/email ပဲ ပြတယ်။ **WHERE က စစ်ထုတ်တဲ့ အပိုင်း** — ဒါ မပါရင် row အကုန် ပြန်လာမယ်။ `ORDER BY id DESC LIMIT 10` ဆိုရင် နောက်ဆုံးထည့်တဲ့ ၁၀ ခု ပြတယ်။ App တွေ database ကို မေးတဲ့ မေးခွန်းအများစုက SELECT ပဲ။",
-        "**UPDATE နဲ့ DELETE — သတိ** — `UPDATE users SET email = 'new@example.com' WHERE id = 1;` နဲ့ `DELETE FROM users WHERE id = 1;`။ **WHERE မေ့ရင် row အကုန်လုံး ပြောင်း/ပျောက်သွားမယ်** — ဒါက database မှာ အဖြစ်အများဆုံး ကိုယ်တိုင်လုပ်တဲ့ ဒုက္ခ။ စည်းကမ်း — UPDATE/DELETE မလုပ်ခင် တူညီတဲ့ WHERE နဲ့ SELECT အရင် run ပြီး ဘယ် row တွေ ထိမလဲ ကြည့်ပါ။ ပြီးတော့ backup ရှိလား စစ်ပါ (Week 13)။",
-        "**SQL က app နဲ့ ဘယ်လို ဆက်စပ်လဲ** — app code က database ကို SQL မေးခွန်းတွေ ပို့နေတာ။ User input ကို SQL ထဲ တိုက်ရိုက် ဆက်ထည့်ရင် **SQL injection** ဖြစ်တယ် — attacker က input ထဲမှာ SQL code ထည့်ပြီး data ခိုးတာ/ဖျက်တာ လုပ်နိုင်တယ်။ မှန်တဲ့နည်းက parameterized query သုံးတာ (app framework တွေက လုပ်ပေးတယ်) — အခုအဆင့်မှာ အယူအဆကို သိထားရင် လုံလောက်ပြီ။"
-      ],
-      "realLife": "Real life case — admin က `DELETE FROM users;` လို့ WHERE မပါဘဲ run မိတယ် (id=1 တစ်ယောက်တည်း ဖျက်ချင်တာ)။ User အကုန် ပျောက်သွားတယ်။ Backup ရှိလို့ ပြန်ဆယ်နိုင်ခဲ့ပေမယ့် နာရီများစွာ ကြာတယ်။ SELECT နဲ့ အရင် စမ်းခဲ့ရင် ဒါ မဖြစ်ဘူး။ WHERE က အသက်ပဲ။",
-      "commands": [
-        {
-          "cmd": "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT);",
-          "explain": "psql ထဲမှာ (myapp database ထဲ ဝင်ပြီးမှ — `\\c myapp`) users table ဆောက်တယ်။ Expected output: `CREATE TABLE`။ Common failure: table ရှိပြီးသားဆိုရင် error ပြမယ်။ Database မှားထဲ ဆောက်မိရင် `\\c myapp` နဲ့ အရင် ပြောင်းပါ။",
-          "parts": [
-            {
-              "text": "CREATE TABLE users",
-              "label": "users table ဆောက်ပါ"
-            },
-            {
-              "text": "id SERIAL PRIMARY KEY",
-              "label": "အလိုအလျောက် တိုးတဲ့ id"
-            },
-            {
-              "text": "name TEXT, email TEXT",
-              "label": "စာသား column နှစ်ခု"
-            }
-          ]
-        },
-        {
-          "cmd": "INSERT INTO users (name, email) VALUES ('Aung Aung', 'aung@example.com');",
-          "explain": "User တစ်ယောက် ထည့်တယ် (example.com က ဥပမာ)။ Expected output: `INSERT 0 1` (row ၁ ခု ထည့်ပြီးပြီ)။ Common failure: စာသားမှာ single quote မေ့ရင် syntax error။ နာမည်ထဲမှာ apostrophe ပါရင် နှစ်ထပ် ရေးရတယ်။",
-          "parts": [
-            {
-              "text": "INSERT INTO users (name, email)",
-              "label": "users table ရဲ့ column တွေထဲ ထည့်ပါ"
-            },
-            {
-              "text": "VALUES ('Aung Aung', 'aung@example.com')",
-              "label": "ထည့်မယ့် တန်ဖိုးတွေ (ဥပမာ)"
-            }
-          ]
-        },
-        {
-          "cmd": "SELECT * FROM users;",
-          "explain": "users table ထဲက row အကုန် ပြတယ်။ Expected output: id/name/email column တွေနဲ့ ဇယား။ Common failure: table နာမည် မှားရင် `relation does not exist` ပြမယ် — `\\dt` နဲ့ table စာရင်း စစ်ပါ။",
-          "parts": [
-            {
-              "text": "SELECT *",
-              "label": "column အကုန် ရွေးပါ"
-            },
-            {
-              "text": "FROM users",
-              "label": "users table ကနေ"
-            }
-          ]
-        },
-        {
-          "cmd": "SELECT name, email FROM users WHERE id = 1;",
-          "explain": "id=1 ဖြစ်တဲ့ user ရဲ့ name/email ပဲ ပြတယ်။ Expected output: row တစ်ကြောင်း။ Common failure: row မရှိရင် ဇယားအလွတ် ပြမယ် — error မဟုတ်ဘူး။",
-          "parts": [
-            {
-              "text": "SELECT name, email",
-              "label": "ဒီ column တွေပဲ"
-            },
-            {
-              "text": "FROM users",
-              "label": "users table ကနေ"
-            },
-            {
-              "text": "WHERE id = 1",
-              "label": "id က 1 ဖြစ်တဲ့ row ပဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "UPDATE users SET email = 'new@example.com' WHERE id = 1;",
-          "explain": "id=1 user ရဲ့ email ပြောင်းတယ်။ Expected output: `UPDATE 1` (row ၁ ခု ပြောင်းပြီ)။ **WHERE မပါရင် user အကုန်လုံး ပြောင်းသွားမယ်** — မလုပ်ခင် SELECT နဲ့ အရင် စမ်းပါ။ Common failure: `UPDATE 0` ဆိုရင် WHERE နဲ့ ကိုက်တဲ့ row မရှိဘူး။",
-          "parts": [
-            {
-              "text": "UPDATE users SET email = 'new@example.com'",
-              "label": "email အသစ် သတ်မှတ်ပါ"
-            },
-            {
-              "text": "WHERE id = 1",
-              "label": "ဒီ row ပဲ (မေ့ရင် အကုန် ပြောင်းမယ်!)"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m2q1",
-          "question": "DELETE FROM users; (WHERE မပါ) run ရင် ဘာဖြစ်မလဲ?",
-          "options": [
-            "User တစ်ယောက် ပျောက်မယ်",
-            "User အကုန်လုံး ပျောက်သွားမယ်",
-            "Error ပြမယ်",
-            "ဘာမှ မဖြစ်"
-          ],
-          "answer": 1,
-          "explain": "WHERE မပါရင် row အကုန် ထိတယ်။ UPDATE/DELETE မလုပ်ခင် SELECT နဲ့ အရင် စမ်းပါ။"
-        },
-        {
-          "id": "m2q2",
-          "question": "PRIMARY KEY ရဲ့ အလုပ်က?",
-          "options": [
-            "Password",
-            "Row တိုင်းမှာ ထူးခြားတဲ့ မှတ်ပုံတင်နံပါတ် ဖြစ်စေတာ",
-            "အမြန်နှုန်း",
-            "Backup"
-          ],
-          "answer": 1,
-          "explain": "id SERIAL PRIMARY KEY က အလိုအလျောက် တိုးတဲ့ ထူးခြားတဲ့ id ပေးတယ်။"
-        }
-      ]
+     "cmd": "systemctl status postgresql",
+     "explain": "Database service run နေလား စစ်တယ်။ Expected output: `Active: active (exited)` ဒါမှမဟုတ် `active (running)`။ Common failure: မစရင် `sudo systemctl start postgresql` နဲ့ စပြီး log ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "service အခြေအနေ",
+       "text": "systemctl status"
+      },
+      {
+       "label": "database service",
+       "text": "postgresql"
+      }
+     ]
     },
     {
-      "id": "m3-permissions-connecting",
-      "title": "Module 3 — Permissions and Connecting an App Safely",
-      "theory": [
-        "**GRANT — အခွင့်ပေးခြင်း** — user ဆောက်ပြီးရုံနဲ့ သူက database ကို သုံးလို့ မရသေးဘူး။ `GRANT ALL PRIVILEGES ON DATABASE myapp TO myapp_user;` နဲ့ myapp database ကိုပဲ အခွင့်ပေးရတယ်။ Table တွေအတွက်လည်း အခွင့် လိုတတ်တယ် — `GRANT ALL ON ALL TABLES IN SCHEMA public TO myapp_user;`။ အခွင့် မပေးထားရင် app က `permission denied` error ပြမယ် — ဒါက bug မဟုတ်ဘူး၊ လုံခြုံရေး အလုပ်လုပ်နေတာ။",
-        "**App က DB ကို ဘယ်လို ချိတ်လဲ** — connection string ပုံစံနဲ့ — `postgresql://myapp_user:PASSWORD@localhost:5432/myapp` (host, port 5432, database နာမည်, user, password)။ ဒီ string ထဲမှာ password ပါလို့ **secret** ပဲ — code ထဲ တိုက်ရိုက် မရေးရ၊ env variable ကနေ ဖတ်ရမယ် (Module 4)။ App နဲ့ database က server တစ်လုံးတည်းမှာ ဆိုရင် host က `localhost` ပဲ — အပြင်ကို ထွက်စရာ မလိုဘူး။",
-        "**⚠️ Database ကို internet ဘက် လုံးဝ မဖွင့်ရ** — PostgreSQL port 5432 ကို public ဖွင့်ထားရင် bot တွေက password ခန့်မှန်းပြီး ဝင်ဖို့ ကြိုးစားမယ်၊ အားနည်းချက် ရှိရင် data အကုန် ပါသွားမယ်။ Default အနေနဲ့ PostgreSQL က localhost မှာပဲ နားထောင်တယ် — ဒါကို မပြောင်းပါနဲ့။ `ss -tlnp | grep 5432` နဲ့ စစ်ပါ — `127.0.0.1:5432` ဆိုရင် လုံခြုံတယ်၊ `0.0.0.0:5432` ဆိုရင် အန္တရာယ်။ အဝေးကနေ ဝင်ကြည့်ချင်ရင် SSH tunnel သုံးပါ (Week 13 Netdata လိုပဲ)။",
-        "**pg_hba.conf အခြေခံ** — ဘယ်သူ ဘယ်ကနေ ဘယ်လို ဝင်လို့ရလဲ သတ်မှတ်တဲ့ file။ `local` ကြောင်းက server ပေါ်က socket ကနေ၊ `host` ကြောင်းက network ကနေ။ `peer` က system user နာမည်နဲ့ တိုက်စစ်တာ၊ `scram-sha-256` က password စစ်တာ။ ဒီ file ကို ပြင်ရင် `trust` (password မစစ်ဘဲ ဝင်ခွင့်ပေး) ကို **လုံးဝ မထားရ** — တံခါး ဖွင့်ထားသလို ဖြစ်သွားမယ်။ ပြင်ပြီးရင် `sudo systemctl reload postgresql` လုပ်ရတယ်။",
-        "**Connection ပြဿနာ စစ်နည်း** — app က DB ချိတ်မရရင် အစဉ်လိုက် စစ်ပါ — ၁) service run နေလား (`systemctl status postgresql`)၊ ၂) port နားထောင်နေလား (`ss -tlnp | grep 5432`)၊ ၃) user/password မှန်လား (psql နဲ့ ကိုယ်တိုင် ဝင်စမ်း — `psql -h localhost -U myapp_user -d myapp`)၊ ၄) GRANT ပေးထားလား။ Error message ကို သေချာ ဖတ်ပါ — `password authentication failed` နဲ့ `permission denied` နဲ့ `connection refused` က အကြောင်းရင်း မတူဘူး။"
-      ],
-      "realLife": "Real life case — developer က လွယ်အောင် database port 5432 ကို internet ဘက် ဖွင့်ပြီး password ကို အားနည်းတဲ့ စကားလုံး ထားတယ်။ ရက်ပိုင်းအတွင်း bot က ဝင်ပြီး data အကုန် ဖျက်ပြီး ransom note ထားခဲ့တယ်။ Database က localhost မှာပဲ ရှိရမယ် — ဒါက ညှိနှိုင်းလို့မရတဲ့ စည်းကမ်းပဲ။",
-      "commands": [
-        {
-          "cmd": "GRANT ALL PRIVILEGES ON DATABASE myapp TO myapp_user;",
-          "explain": "psql admin အနေနဲ့ myapp_user ကို myapp database အခွင့်ပေးတယ်။ Expected output: `GRANT`။ Common failure: database/user နာမည် မှားရင် error ပြမယ် — `\\l` နဲ့ `\\du` နဲ့ စစ်ပါ။",
-          "parts": [
-            {
-              "text": "GRANT ALL PRIVILEGES",
-              "label": "အခွင့်အကုန် ပေးပါ"
-            },
-            {
-              "text": "ON DATABASE myapp",
-              "label": "myapp database အတွက်"
-            },
-            {
-              "text": "TO myapp_user",
-              "label": "myapp_user ကို"
-            }
-          ]
-        },
-        {
-          "cmd": "ss -tlnp | grep 5432",
-          "explain": "PostgreSQL က ဘယ် address မှာ နားထောင်နေလဲ စစ်တယ်။ Expected output: `127.0.0.1:5432` (localhost ပဲ — လုံခြုံတယ်)။ `0.0.0.0:5432` မြင်ရင် internet ဘက် ဖွင့်ထားတာ — config ပြင်ရမယ်။ Common failure: ဘာမှ မထွက်ရင် service မစသေးတာ။",
-          "parts": [
-            {
-              "text": "ss -tlnp",
-              "label": "နားထောင်နေတဲ့ port တွေ"
-            },
-            {
-              "text": "| grep 5432",
-              "label": "PostgreSQL port ပဲ စစ်ထုတ်"
-            }
-          ]
-        },
-        {
-          "cmd": "psql -h localhost -U myapp_user -d myapp",
-          "explain": "App user အဖြစ် password နဲ့ ဝင်စမ်းတယ် — app ချိတ်သလို ဝင်ကြည့်တာ။ Expected output: password မေးပြီး `myapp=>` prompt။ Common failure: `password authentication failed` ဆိုရင် password မှားတာ၊ `permission denied` ဆိုရင် GRANT မပေးရသေးတာ။ `\\q` နဲ့ ထွက်ပါ။",
-          "parts": [
-            {
-              "text": "psql -h localhost",
-              "label": "localhost ကနေ ချိတ်ပါ"
-            },
-            {
-              "text": "-U myapp_user",
-              "label": "app user အဖြစ်"
-            },
-            {
-              "text": "-d myapp",
-              "label": "myapp database ထဲ"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo -u postgres pg_dump myapp > ~/myapp-backup-2027-03-29.sql",
-          "explain": "Database ကို SQL file အဖြစ် backup ထုတ်တယ် (Week 13 backup အသိနဲ့ ဆက်စပ်)။ Expected output: ဘာမှ မပြဘူး — `ls -lh ~/myapp-backup*` နဲ့ အရွယ်အစား စစ်ပါ။ Restore က `psql myapp < file.sql` ပုံစံ။ Common failure: file အရွယ်အစား 0 ဆိုရင် backup ပျက်နေတာ။",
-          "parts": [
-            {
-              "text": "sudo -u postgres pg_dump myapp",
-              "label": "myapp database ကို dump ထုတ်ပါ"
-            },
-            {
-              "text": "> ~/myapp-backup-2027-03-29.sql",
-              "label": "ရက်စွဲပါ file ထဲ သိမ်းပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m3q1",
-          "question": "Database port 5432 ကို internet ဘက် ဖွင့်ထားရင်?",
-          "options": [
-            "ပိုမြန်တယ်",
-            "Bot တွေက password ခန့်မှန်းပြီး ဝင်ဖို့ ကြိုးစားမယ် — data ဆုံးနိုင်တယ်",
-            "ဘာမှ မဖြစ်",
-            "Backup မြန်တယ်"
-          ],
-          "answer": 1,
-          "explain": "DB က localhost မှာပဲ ရှိရမယ်။ အဝေးက ကြည့်ချင်ရင် SSH tunnel သုံးပါ။"
-        },
-        {
-          "id": "m3q2",
-          "question": "App က permission denied error ပြတယ်။ ဖြစ်နိုင်တာက?",
-          "options": [
-            "Database ပျက်နေတာ",
-            "GRANT နဲ့ အခွင့် မပေးရသေးတာ",
-            "Password မှားတာ",
-            "Port ပိတ်နေတာ"
-          ],
-          "answer": 1,
-          "explain": "User ဆောက်ရုံနဲ့ မရဘူး — GRANT နဲ့ database/table အခွင့် ပေးရတယ်။"
-        },
-        {
-          "id": "m3q3",
-          "question": "Connection string ထဲမှာ password ပါလို့ ဘယ်လို ထားရမလဲ?",
-          "options": [
-            "Code ထဲ တိုက်ရိုက် ရေး",
-            "Secret အဖြစ် env variable ကနေ ဖတ်၊ Git ထဲ မထည့်ရ",
-            "README ထဲ ရေး",
-            "Comment ထဲ ရေး"
-          ],
-          "answer": 1,
-          "explain": "Password ပါတဲ့ အရာတိုင်း secret ပဲ။ Module 4 မှာ အသေးစိတ် လာမယ်။"
-        }
-      ]
+     "cmd": "sudo -u postgres psql",
+     "explain": "Database admin (postgres user) အဖြစ် psql ထဲ ဝင်တယ်။ Expected output: `postgres=#` prompt ပေါ်လာမယ်။ `\\q` နဲ့ ထွက်ပါ။ Common failure: `could not connect` ဆိုရင် service မစသေးတာ — status အရင် စစ်ပါ။ ဒီ command ကို **lab server ပေါ်မှာ** run ရမှာ။",
+     "parts": [
+      {
+       "label": "postgres user အဖြစ် run ပါ",
+       "text": "sudo -u postgres"
+      },
+      {
+       "label": "PostgreSQL command-line tool",
+       "text": "psql"
+      }
+     ]
     },
     {
-      "id": "m4-secrets",
-      "title": "Module 4 — Secrets: Passwords, Env Variables and Git",
-      "theory": [
-        "**Secret ဆိုတာ** — password၊ API key၊ token၊ private key စတဲ့ သိသွားရင် အန္တရာယ်ရှိတဲ့ အချက်အလက်။ စည်းကမ်း သုံးခု — ၁) code ထဲ တိုက်ရိုက် မရေးရ၊ ၂) **Git ထဲ လုံးဝ မထည့်ရ** (public repo ဆိုရင် ကမ္ဘာတစ်ခုလုံး မြင်ရတယ်၊ private repo ဆိုရင်တောင် history ထဲမှာ ထာဝရ ကျန်နေတယ်)၊ ၃) လိုတဲ့သူပဲ သိရမယ်၊ chat/email နဲ့ မပို့ရ။ William ရဲ့ ကိုယ်ပိုင် စည်းကမ်းအတိုင်း — secret ကို AI ကိုတောင် မပြရ၊ `xxx` လို့ mask လုပ်ထားရမယ်။",
-        "**Env variable နဲ့ ထားနည်း** — server ပေါ်မှာ `.env` file တစ်ခု ဆောက်ပြီး `DATABASE_URL=postgresql://myapp_user:xxx@localhost:5432/myapp` လို ရေးထားတယ် (xxx က mask — တကယ့် password ကို ကိုယ်ပဲ သိရမယ်)။ App က ဒီ file ကနေ ဒါမှမဟုတ် environment ကနေ ဖတ်တယ်။ `.env` file ကို `chmod 600` လုပ်ပြီး ပိုင်ရှင်ပဲ ဖတ်လို့ရအောင် ထားပါ (Week 4 permissions)။ Code repo ထဲမှာ `.env.example` (password မပါတဲ့ ပုံစံ) ပဲ ထည့်ပြီး `.env` ကို `.gitignore` ထဲ ထည့်ထားပါ။",
-        "**`.gitignore` က အသက်ကယ်** — repo root မှာ `.gitignore` file ဆောက်ပြီး `.env` လို့ တစ်ကြောင်း ရေးထားရင် Git က အဲဒီ file ကို လုံးဝ မတင်ဘူး။ ဒါပေမယ့် သတိ — file ကို **commit လုပ်ပြီးမှ** gitignore ထည့်ရင် အလုပ်မလုပ်ဘူး (history ထဲ ရောက်သွားပြီ)။ Project စစချင်း ပထမဆုံး လုပ်ရမယ့် အရာထဲမှာ `.gitignore` ပါတယ်။ `git status` မှာ `.env` ပေါ်နေရင် တန်းရပ်ပြီး gitignore အရင် ပြင်ပါ။",
-        "**Secret ပေါက်သွားရင် (leak)** — GitHub public repo ထဲ password တင်မိသွားရင် **ချက်ချင်း password ပြောင်းပါ (rotate)**။ File ကို ဖျက်လိုက်ရုံနဲ့ မလုံလောက်ဘူး — Git history ထဲမှာ ကျန်နေတယ်၊ bot တွေက public repo တွေကို စက္ကန့်ပိုင်းအတွင်း scan လုပ်ပြီး secret ရှာနေတယ်။ အစဉ်က — ၁) password/key အသစ် ပြောင်း (အဟောင်းကို အသုံးမဝင်အောင် လုပ်)၊ ၂) app config မှာ အသစ် ထည့်၊ ၃) ပြီးမှ repo ကနေ ရှင်း၊ ၄) log တွေမှာ အလွဲသုံးထားတာ ရှိလား စစ်။ **Rotate က အရင်၊ ရှင်းတာက နောက်** — Exam case 1 က ဒါပဲ။",
-        "**Password ကောင်းကောင်း ဆောက်နည်း** — လူ ခန့်မှန်းတဲ့ စကားလုံး မသုံးဘဲ random string သုံးပါ။ Server ပေါ်မှာ `openssl rand -base64 24` နဲ့ random password ထုတ်လို့ရတယ်။ Password manager ထဲမှာ သိမ်းပါ — မှတ်စုစာအုပ်/chat ထဲ မသိမ်းရ။ Service တစ်ခုချင်းစီအတွက် password သီးသန့် သုံးပါ — တစ်ခု ပေါက်ရင် ကျန်တာ မထိအောင်။"
-      ],
-      "realLife": "Real life case — developer က DB password ပါတဲ့ config file ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး database ထဲ ဝင်သွားတယ်။ File ကို ချက်ချင်း ဖျက်လိုက်ပေမယ့် history ထဲမှာ ကျန်နေပြီး bot က ကူးယူပြီးသား ဖြစ်နေတယ်။ Password ကို ချက်ချင်း rotate လုပ်ခဲ့ရင် ထိခိုက်မှု နည်းမှာ။ ဒါကြောင့် leak ဖြစ်ရင် ပထမဆုံး လုပ်ရမှာက rotate ပဲ။",
-      "commands": [
-        {
-          "cmd": "openssl rand -base64 24",
-          "explain": "Random password တစ်ခု ထုတ်ပေးတယ်။ Expected output: `aB3x...` လို စာသား ၃၂ လုံးလောက်။ ဒါကို password manager ထဲ သိမ်းပါ — chat/log ထဲ မကူးထည့်ရ။ Common failure: မရှိသလောက်ပဲ။ Lab အတွက် စမ်းထုတ်ကြည့်ရုံပဲ — တကယ့် secret ကို ဒီ lab မှာ မသုံးပါနဲ့။",
-          "parts": [
-            {
-              "text": "openssl rand",
-              "label": "random ထုတ်ပါ"
-            },
-            {
-              "text": "-base64 24",
-              "label": "base64 ပုံစံ၊ 24 byte"
-            }
-          ]
-        },
-        {
-          "cmd": "echo '.env' >> .gitignore",
-          "explain": "ကိုယ့်စက် (own computer) ရဲ့ project folder မှာ .env ကို Git မတင်အောင် gitignore ထဲ ထည့်တယ်။ Expected output: ဘာမှ မပြဘူး — `cat .gitignore` နဲ့ စစ်ပါ။ Common failure: project folder မဟုတ်တဲ့နေရာမှာ run မိရင် gitignore က နေရာမှားမှာ ဖြစ်သွားမယ် — `pwd` အရင်စစ်ပါ။",
-          "parts": [
-            {
-              "text": "echo '.env'",
-              "label": ".env ဆိုတဲ့ စာသား"
-            },
-            {
-              "text": ">> .gitignore",
-              "label": ".gitignore file နောက်မှာ ထပ်ထည့်ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "chmod 600 .env",
-          "explain": ".env file ကို ပိုင်ရှင်ပဲ ဖတ်/ရေးလို့ရအောင် လုပ်တယ် (server ပေါ်မှာ)။ Expected output: ဘာမှ မပြဘူး — `ls -l .env` မှာ `-rw-------` ဖြစ်ရမယ်။ Common failure: file မရှိရင် error ပြမယ် — .env ဆောက်ပြီးမှ run ပါ။",
-          "parts": [
-            {
-              "text": "chmod 600",
-              "label": "ပိုင်ရှင်ပဲ ဖတ်/ရေး (rw-------)"
-            },
-            {
-              "text": ".env",
-              "label": "secret ပါတဲ့ file"
-            }
-          ]
-        },
-        {
-          "cmd": "git status",
-          "explain": "Commit မလုပ်ခင် ဘာတွေ တင်မလဲ စစ်တယ် — `.env` ပေါ်နေရင် တန်းရပ်ပါ။ Expected output: ပြောင်းထားတဲ့ file စာရင်း၊ .env မပါရဘူး။ Common failure: .env ပေါ်နေရင် .gitignore မရှိတာ ဒါမှမဟုတ် အရင်က commit လုပ်မိထားတာ — gitignore ပြင်ပြီး `git rm --cached .env` လိုနိုင်တယ်၊ password rotate ကိုလည်း စဉ်းစားပါ။",
-          "parts": [
-            {
-              "text": "git status",
-              "label": "ဘာတွေ ပြောင်းထားလဲ ပြပါ"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m4q1",
-          "question": "DB password ကို GitHub public repo ထဲ တင်မိသွားတယ်။ ပထမဆုံး လုပ်ရမှာက?",
-          "options": [
-            "File ကို ဖျက်လိုက်",
-            "Password ကို ချက်ချင်း rotate (အသစ် ပြောင်း) — file ဖျက်ရုံနဲ့ history ထဲ ကျန်နေတယ်",
-            "Repo ကို private လုပ်",
-            "ဘာမှ မလုပ်ဘဲ စောင့်ကြည့်"
-          ],
-          "answer": 1,
-          "explain": "Bot တွေက စက္ကန့်ပိုင်းအတွင်း scan လုပ်တယ်။ Rotate အရင်၊ ရှင်းတာ နောက်။"
-        },
-        {
-          "id": "m4q2",
-          "question": ".env file ကို ဘယ်လို ထားရမလဲ?",
-          "options": [
-            "Git ထဲ တင်",
-            "chmod 600 လုပ်ပြီး .gitignore ထဲ ထည့်ထား၊ Git ထဲ လုံးဝ မတင်ရ",
-            "README ထဲ ကူးထား",
-            "Public folder ထဲ ထား"
-          ],
-          "answer": 1,
-          "explain": ".env.example (password မပါ) ပဲ repo ထဲ ထည့်ပါ။ တကယ့် .env က server ပေါ်မှာပဲ။"
-        },
-        {
-          "id": "m4q3",
-          "question": ".gitignore ထည့်ပြီးပေမယ့် .env က git status မှာ ပေါ်နေတုန်းပဲ။ ဖြစ်နိုင်တာက?",
-          "options": [
-            "Git ပျက်နေတာ",
-            "အရင်က commit လုပ်မိထားလို့ history ထဲ ရောက်နေတာ",
-            "File ကြီးလွန်းတာ",
-            "Permission မရှိတာ"
-          ],
-          "answer": 1,
-          "explain": "Commit လုပ်ပြီးသား file ကို gitignore က မကာကွယ်ဘူး။ Password rotate ကိုပါ စဉ်းစားပါ။"
-        }
-      ]
+     "cmd": "CREATE DATABASE myapp;",
+     "explain": "psql ထဲမှာ myapp ဆိုတဲ့ database ဆောက်တယ်။ Expected output: `CREATE DATABASE` လို့ ပြန်ဖြေမယ်။ Common failure: semicolon (;) မေ့ရင် psql က ဆက်စောင့်နေမယ် — `;` ရိုက်ပြီး Enter နှိပ်ပါ။ နာမည်တူ ရှိပြီးသားဆိုရင် error ပြမယ် (ပုံမှန်ပဲ)။",
+     "parts": [
+      {
+       "label": "database ဆောက်ပါ",
+       "text": "CREATE DATABASE"
+      },
+      {
+       "label": "database နာမည် (ဥပမာ)",
+       "text": "myapp"
+      },
+      {
+       "label": "SQL command အဆုံး",
+       "text": ";"
+      }
+     ]
     },
     {
-      "id": "m5-guided-lab",
-      "title": "Module 5 — Guided Lab: Database, App User and a Safe .env",
-      "theory": [
-        "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ အစဉ် — ၁) PostgreSQL တင်၊ ၂) myapp database + myapp_user ဆောက် (password က lab အတွက် သီးသန့်၊ production password လုံးဝ မသုံးရ)၊ ၃) GRANT ပေး၊ ၄) users table ဆောက်ပြီး row ထည့်/ဖတ်၊ ၅) app user အဖြစ် ဝင်စမ်း၊ ၆) `.env` file ဆောက်ပြီး chmod 600၊ ၇) pg_dump နဲ့ backup ထုတ်။",
-        "Lab password အတွက် `openssl rand -base64 24` နဲ့ ထုတ်ပြီး password manager ထဲ သိမ်းပါ — ဒီ lab အတွက်ပဲ သုံးပြီး နောက်ပိုင်း မသုံးတော့ရင် database ကို ဖျက်ပစ်လို့ရတယ်။ `.env` ထဲမှာ connection string ရေးပြီး `ls -l .env` နဲ့ permission စစ်ပါ။ ကိုယ့်စက်က project တစ်ခုမှာ `.gitignore` ထဲ `.env` ထည့်ပြီး `git status` မှာ မပေါ်တာ အတည်ပြုပါ။",
-        "အရေးကြီးတဲ့ စစ်ဆေးမှုနှစ်ခု — ၁) `ss -tlnp | grep 5432` မှာ `127.0.0.1` ပဲ ဖြစ်ရမယ် (internet ဘက် မဖွင့်ထားဘူး)၊ ၂) app user က တခြား database ကို ဝင်လို့မရတာ စမ်းကြည့်ပါ (least privilege အလုပ်လုပ်လား)။ Lab ပြီးရင် RAM ပြန်လွတ်အောင် `sudo systemctl stop postgresql` လုပ်ထားလို့ရတယ် — နောက်အပတ် Docker အတွက် RAM လိုမယ်။",
-        "ရလဒ်တွေကို linux-notes repo ထဲ ရေးပြီး commit လုပ်ပါ — **password ကို လုံးဝ မရေးရ**၊ `xxx` လို့ mask လုပ်ပါ။ ရေးရမှာက အဆင့်တွေ၊ command တွေ၊ ကြုံခဲ့တဲ့ error တွေပဲ။"
-      ],
-      "realLife": "Real life case — ဒီ lab က production app တစ်ခု စတင်တဲ့ ပုံစံ အတိအကျပဲ — database ဆောက်၊ app user ခွဲ၊ secret ကို env ထဲထား၊ backup ထုတ်။ Lab မှာ လက်တွေ့ လုပ်ဖူးရင် production မှာ အစဉ်လိုက် လုပ်နိုင်တယ်၊ secret ကိုလည်း ဘယ်တော့မှ Git ထဲ မထည့်မိတော့ဘူး။",
-      "commands": [
-        {
-          "cmd": "sudo -u postgres psql -c \"CREATE DATABASE myapp;\"",
-          "explain": "Admin အနေနဲ့ myapp database ဆောက်တယ် (psql ထဲ ဝင်စရာမလိုဘဲ တစ်ကြောင်းတည်း)။ Expected output: `CREATE DATABASE`။ Common failure: ရှိပြီးသားဆိုရင် error — ပုံမှန်ပဲ၊ ဆက်လုပ်ပါ။",
-          "parts": [
-            {
-              "text": "sudo -u postgres psql",
-              "label": "admin အဖြစ် psql"
-            },
-            {
-              "text": "-c \"CREATE DATABASE myapp;\"",
-              "label": "ဒီ SQL ကို run ပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "\\c myapp",
-          "explain": "psql ထဲမှာ myapp database ထဲ ပြောင်းဝင်တယ်။ Expected output: `You are now connected to database \"myapp\"` နဲ့ prompt က `myapp=#` ဖြစ်သွားမယ်။ Common failure: database မရှိရင် error — အရင် ဆောက်ပါ။",
-          "parts": [
-            {
-              "text": "\\c",
-              "label": "database ပြောင်းဝင်ပါ (psql command)"
-            },
-            {
-              "text": "myapp",
-              "label": "database နာမည်"
-            }
-          ]
-        },
-        {
-          "cmd": "SELECT * FROM users;",
-          "explain": "Table ထဲက data ဖတ်ပြီး lab အောင်မြင်လား အတည်ပြုတယ်။ Expected output: ကိုယ်ထည့်ထားတဲ့ row တွေ ဇယားနဲ့။ Common failure: table မရှိရင် Module 2 အတိုင်း အရင် ဆောက်ပါ။",
-          "parts": [
-            {
-              "text": "SELECT * FROM users",
-              "label": "users အကုန် ပြပါ"
-            }
-          ]
-        },
-        {
-          "cmd": "ls -l .env",
-          "explain": ".env file permission စစ်တယ်။ Expected output: `-rw-------` (600) ဖြစ်ရမယ်။ `-rw-r--r--` ဖြစ်နေရင် တခြား user တွေ ဖတ်လို့ရနေတယ် — `chmod 600 .env` လုပ်ပါ။ Common failure: file မရှိရင် အရင် ဆောက်ပါ (secret ကို ကိုယ်ပဲ ထည့်ပါ၊ chat ထဲ မပြရ)။",
-          "parts": [
-            {
-              "text": "ls -l",
-              "label": "permission အသေးစိတ် ပြပါ"
-            },
-            {
-              "text": ".env",
-              "label": "secret file"
-            }
-          ]
-        },
-        {
-          "cmd": "sudo systemctl stop postgresql",
-          "explain": "Lab ပြီးရင် PostgreSQL ကို ရပ်ပြီး RAM ပြန်လွှတ်တယ် (နောက်အပတ် Docker အတွက်)။ Expected output: ဘာမှ မပြဘူး။ ပြန်လိုရင် `sudo systemctl start postgresql`။ Common failure: ရပ်ထားတာ မေ့ပြီး နောက်တစ်ခါ ချိတ်မရရင် status အရင် စစ်ပါ။",
-          "parts": [
-            {
-              "text": "systemctl stop",
-              "label": "service ရပ်ပါ"
-            },
-            {
-              "text": "postgresql",
-              "label": "database service"
-            }
-          ]
-        }
-      ],
-      "quiz": [
-        {
-          "id": "m5q1",
-          "question": "Lab ပြီးရင် PostgreSQL ကို ရပ်ထားတာ ဘာကြောင့်လဲ?",
-          "options": [
-            "Database ပျက်အောင်",
-            "RAM နည်းတဲ့ lab မှာ RAM ပြန်လွတ်အောင် — နောက်အပတ် Docker အတွက်",
-            "လုံခြုံရေးအတွက် မဖြစ်မနေ",
-            "Update လုပ်ဖို့"
-          ],
-          "answer": 1,
-          "explain": "Lab VPS က RAM နည်းတယ်။ မသုံးတဲ့အချိန် ရပ်ထားရင် RAM သက်သာတယ်။"
-        },
-        {
-          "id": "m5q2",
-          "question": "Lab မှတ်တမ်းကို linux-notes repo ထဲ ရေးတဲ့အခါ password ကို ဘယ်လို ရေးရမလဲ?",
-          "options": [
-            "အတိအကျ ရေး",
-            "xxx လို့ mask လုပ်ပြီး လုံးဝ မရေးရ",
-            "နောက်ပြန်ရေး",
-            "Screenshot ထည့်"
-          ],
-          "answer": 1,
-          "explain": "Secret ကို ဘယ်နေရာမှာမှ မရေးရ — repo က private ဖြစ်နေရင်တောင်။"
-        }
-      ]
+     "cmd": "CREATE USER myapp_user WITH PASSWORD 'change-me-example';",
+     "explain": "App အတွက် သီးသန့် database user ဆောက်တယ်။ **'change-me-example' က ဥပမာပဲ** — တကယ့် password ကို ခန့်မှန်းရခက်အောင် လုပ်ပြီး secret အဖြစ် လုံခြုံအောင် ထားပါ (Module 4)၊ Git ထဲ လုံးဝ မထည့်ရ။ Expected output: `CREATE ROLE`။ Common failure: quote (') မေ့ရင် syntax error ပြမယ်။",
+     "parts": [
+      {
+       "label": "app user ဆောက်ပါ",
+       "text": "CREATE USER myapp_user"
+      },
+      {
+       "label": "password သတ်မှတ်ပါ (ဥပမာ)",
+       "text": "WITH PASSWORD '...'"
+      }
+     ]
     }
-  ],
-  "terminalPractice": [
+   ],
+   "id": "m1-postgresql-install",
+   "quiz": [
     {
-      "id": "tp1",
-      "prompt": "Database admin အဖြစ် psql ဝင်တဲ့ command",
-      "expected": "sudo -u postgres psql",
-      "hint": "sudo -u postgres + psql"
+     "answer": 0,
+     "explain": "Least privilege မရှိရင် app အားနည်းချက်တစ်ခုက server တစ်ခုလုံးကို ထိခိုက်စေတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "App user သီးသန့် ခွဲထားရင် ထိခိုက်မှုက သူ့ database တစ်ခုတည်းမှာ ကန့်သတ်နေမယ်။",
+      "RAM စားတာက PostgreSQL service ကြောင့်ဖြစ်ပြီး user ရွေးတာနဲ့ မဆိုင်ဘူး။ Lab ပြီးတဲ့ case မှာတော့ service ရပ်ပြီး RAM လွှတ်နိုင်တယ်။",
+      "Superuser က query ကို နှေးစေတာ မဟုတ်ဘူး၊ အခွင့်အာဏာ ကျယ်တာက ပြဿနာ ဖြစ်တယ်။ RAM နည်းတဲ့ lab case မှာတော့ performance ကို စဉ်းစားရတယ်။",
+      "Password စီမံတာက သီးသန့် ကိစ္စဖြစ်ပြီး blast radius ကို မရှင်းပြဘူး။ Secret သိမ်းတဲ့ case မှာတော့ password manager က မှန်တယ်။"
+     ],
+     "options": [
+      "Attacker က database အားလုံး ဖျက်နိုင်သွားမယ်",
+      "Database က RAM ပိုစားပြီး lab VPS မှာ memory မလောက်တာ ဖြစ်နိုင်တယ်",
+      "App က နှေးသွားပြီး query တွေက superuser ကြောင့် ပိုကြာလာနိုင်တယ်",
+      "Password ကို မှတ်ရခက်ပြီး admin က login ဝင်ဖို့ အချိန်ပိုကြာလာနိုင်တယ်"
+     ],
+     "question": "School app က database ကို postgres superuser နဲ့ ချိတ်ထားတယ်၊ app မှာ SQL injection အားနည်းချက် ရှိပြီး တခြား app database တွေလည်း တစ် server တည်းမှာ ရှိတယ်။ အန္တရာယ်က ဘာလဲ?"
     },
     {
-      "id": "tp2",
-      "prompt": "myapp database ဆောက်တဲ့ SQL",
-      "expected": "CREATE DATABASE myapp;",
-      "hint": "CREATE DATABASE + နာမည် + ;"
-    },
-    {
-      "id": "tp3",
-      "prompt": "users table ထဲက row အကုန် ပြတဲ့ SQL",
-      "expected": "SELECT * FROM users;",
-      "hint": "SELECT * FROM + table"
-    },
-    {
-      "id": "tp4",
-      "prompt": "id=1 user ကို ဖျက်တဲ့ SQL (WHERE ပါရမယ်)",
-      "expected": "DELETE FROM users WHERE id = 1;",
-      "hint": "DELETE FROM + WHERE"
-    },
-    {
-      "id": "tp5",
-      "prompt": "PostgreSQL port နားထောင်နေတဲ့ address စစ်တဲ့ command",
-      "expected": "ss -tlnp | grep 5432",
-      "hint": "ss -tlnp + grep 5432"
-    },
-    {
-      "id": "tp6",
-      "prompt": "Random password ထုတ်တဲ့ command",
-      "expected": "openssl rand -base64 24",
-      "hint": "openssl rand + base64"
-    },
-    {
-      "id": "tp7",
-      "prompt": ".env ကို ပိုင်ရှင်ပဲ ဖတ်လို့ရအောင် လုပ်တဲ့ command",
-      "expected": "chmod 600 .env",
-      "hint": "chmod 600 + file"
+     "answer": 0,
+     "explain": "SQL command က semicolon နဲ့ ဆုံးမှ psql က execute လုပ်တယ်။",
+     "id": "m1q2",
+     "optionExplains": [
+      "; ရိုက်ပြီး Enter နှိပ်လိုက်ရင် CREATE DATABASE လို့ ပြန်ဖြေလာမယ်။",
+      "myapp က ပုံမှန် နာမည်ဖြစ်ပြီး အရှည်က ပြဿနာ မဟုတ်ဘူး။ နာမည်တူ ရှိပြီးသား case မှာတော့ error သီးသန့် ပြတယ်။",
+      "Database ဆောက်တာမှာ password မလိုဘူး၊ user ဆောက်မှ လိုတယ်။ CREATE USER case မှာတော့ password က လိုအပ်တယ်။",
+      "RAM ပြဿနာဆိုရင် error/slow ပြမှာဖြစ်ပြီး prompt စောင့်နေတာ မဟုတ်ဘူး။ Service မစတဲ့ case မှာတော့ status ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "Semicolon (;) မေ့ထားလို့ psql က command မဆုံးသေးဘူး ထင်နေတာ ဖြစ်တယ်",
+      "Database နာမည် myapp က တိုလွန်းလို့ PostgreSQL က လက်မခံတာ ဖြစ်တယ်",
+      "Password မထည့်ထားလို့ CREATE DATABASE က အလိုအလျောက် ရပ်နေတာ ဖြစ်တယ်",
+      "RAM မလောက်လို့ database ဆောက်တာက အချိန်အကြာကြီး ကြာနေတာ ဖြစ်တယ်"
+     ],
+     "question": "psql ထဲမှာ CREATE DATABASE myapp လို့ ရိုက်ပြီး Enter နှိပ်တယ်၊ prompt က ဆက်စောင့်နေသလို ဖြစ်ပြီး ဘာမှ မဖြစ်လာဘူး။ ဘာလွဲနေတာလဲ?"
     }
-  ],
-  "checklist": [
+   ],
+   "realLife": "Real life case — app တစ်ခုက database ကို superuser (postgres) နဲ့ ချိတ်ထားတယ်။ App မှာ SQL injection အားနည်းချက် ရှိတော့ attacker က database အကုန်လုံး ဖျက်ပစ်နိုင်တယ်၊ တခြား app တွေရဲ့ data ပါ ပါတယ်။ App user သီးသန့် ခွဲထားခဲ့ရင် ထိခိုက်မှုက app တစ်ခုတည်းမှာပဲ ကန့်သတ်နေမှာ။ Least privilege က အပိုအလုပ် မဟုတ်ဘူး — ထိခိုက်မှု ကန့်သတ်တဲ့ နံရံပဲ။",
+   "theory": [
+    "**Database ဆိုတာ ဘာလဲ** — data ကို စနစ်တကျ သိမ်းပြီး မြန်မြန် ရှာ/ပြင်/ဖျက်နိုင်အောင် လုပ်ပေးတဲ့ program။ App တိုင်းရဲ့ နောက်မှာ database ရှိတယ် — user စာရင်း၊ order တွေ၊ message တွေက database ထဲမှာ။ **PostgreSQL** (Postgres လို့ အတိုခေါ်တယ်) နဲ့ **MariaDB/MySQL** က အသုံးအများဆုံး နှစ်ခု။ ဒီအပတ်မှာ PostgreSQL ကို သင်မယ် — အယူအဆတွေက MariaDB မှာလည်း အတူတူပဲ။ Table = စာရင်းဇယား၊ row = မှတ်တမ်းတစ်ခု၊ column = အချက်အလက် အမျိုးအစား တစ်ခုလို့ မှတ်ပါ။",
+    "**တင်နည်း (lab server မှာ)** — `sudo apt update && sudo apt install postgresql -y`။ တင်ပြီးရင် service က အလိုအလျောက် စတယ်။ PostgreSQL က `postgres` ဆိုတဲ့ system user နဲ့ run ပြီး အဲဒီ user က database ရဲ့ admin (superuser) ပဲ။ Admin အဖြစ် ဝင်ဖို့က `sudo -u postgres psql` — `psql` က PostgreSQL ရဲ့ command-line tool။ ပထမဆုံးအကြိမ် password မေးစရာ မလိုဘူး — local socket ကနေ peer authentication နဲ့ ဝင်တာမို့လို့။",
+    "**Database နဲ့ user ဆောက်ခြင်း** — psql ထဲမှာ `CREATE DATABASE myapp;` နဲ့ database ဆောက်၊ `CREATE USER myapp_user WITH PASSWORD 'change-me-example';` နဲ့ user ဆောက် (ဒီ password က ဥပမာပဲ — တကယ့်ဟာကို လုံခြုံအောင် ထားရမယ်၊ Module 4)။ SQL command တိုင်းက **semicolon (;) နဲ့ ဆုံးရမယ်** — မေ့ရင် psql က ဆက်စောင့်နေမယ်။ `\\l` က database စာရင်း၊ `\\du` က user စာရင်း၊ `\\q` က ထွက်တာ။ Backslash command တွေက psql ရဲ့ ကိုယ်ပိုင် command တွေ၊ SQL မဟုတ်ဘူး။",
+    "**Admin နဲ့ app user ခွဲခြင်း** — app ကို `postgres` superuser နဲ့ လုံးဝ မချိတ်ရ။ App အတွက် သီးသန့် user ဆောက်ပြီး သူ့ database တစ်ခုတည်းကိုပဲ အခွင့်ပေးရမယ် (least privilege)။ App မှာ အားနည်းချက် ရှိပြီး attacker ဝင်လာရင်တောင် သူ့ database တစ်ခုတည်းပဲ ထိမယ်၊ server တစ်ခုလုံး မထိဘူး။ ဒါက Week 4 permissions အယူအဆကို database မှာ အသုံးချတာပဲ။",
+    "**RAM သတိပေးချက်** — PostgreSQL က RAM စားတယ်။ $1 lab VPS (RAM နည်းတယ်) မှာ lab အတွက် အဆင်ပြေပေမယ့် production app အတွက်ဆိုရင် RAM ပိုလိုမယ်။ Lab ပြီးရင် service ကို ရပ်ထားလို့ရတယ် (`sudo systemctl stop postgresql`) — RAM ပြန်လွတ်သွားမယ်။"
+   ],
+   "title": "Module 1 — PostgreSQL: Install, First Database, First User"
+  },
+  {
+   "commands": [
     {
-      "id": "db-created",
-      "label": "PostgreSQL တင်ပြီး database + app user ဆောက်တတ်ပြီ"
+     "cmd": "CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT);",
+     "explain": "psql ထဲမှာ (myapp database ထဲ ဝင်ပြီးမှ — `\\c myapp`) users table ဆောက်တယ်။ Expected output: `CREATE TABLE`။ Common failure: table ရှိပြီးသားဆိုရင် error ပြမယ်။ Database မှားထဲ ဆောက်မိရင် `\\c myapp` နဲ့ အရင် ပြောင်းပါ။",
+     "parts": [
+      {
+       "label": "users table ဆောက်ပါ",
+       "text": "CREATE TABLE users"
+      },
+      {
+       "label": "အလိုအလျောက် တိုးတဲ့ id",
+       "text": "id SERIAL PRIMARY KEY"
+      },
+      {
+       "label": "စာသား column နှစ်ခု",
+       "text": "name TEXT, email TEXT"
+      }
+     ]
     },
     {
-      "id": "sql-basic",
-      "label": "CREATE TABLE / INSERT / SELECT / UPDATE / DELETE အခြေခံ ရေးတတ်ပြီ"
+     "cmd": "INSERT INTO users (name, email) VALUES ('Aung Aung', 'aung@example.com');",
+     "explain": "User တစ်ယောက် ထည့်တယ် (example.com က ဥပမာ)။ Expected output: `INSERT 0 1` (row ၁ ခု ထည့်ပြီးပြီ)။ Common failure: စာသားမှာ single quote မေ့ရင် syntax error။ နာမည်ထဲမှာ apostrophe ပါရင် နှစ်ထပ် ရေးရတယ်။",
+     "parts": [
+      {
+       "label": "users table ရဲ့ column တွေထဲ ထည့်ပါ",
+       "text": "INSERT INTO users (name, email)"
+      },
+      {
+       "label": "ထည့်မယ့် တန်ဖိုးတွေ (ဥပမာ)",
+       "text": "VALUES ('Aung Aung', 'aung@example.com')"
+      }
+     ]
     },
     {
-      "id": "where-rule",
-      "label": "UPDATE/DELETE မလုပ်ခင် SELECT နဲ့ အရင် စမ်းတဲ့ စည်းကမ်း သိပြီ"
+     "cmd": "SELECT * FROM users;",
+     "explain": "users table ထဲက row အကုန် ပြတယ်။ Expected output: id/name/email column တွေနဲ့ ဇယား။ Common failure: table နာမည် မှားရင် `relation does not exist` ပြမယ် — `\\dt` နဲ့ table စာရင်း စစ်ပါ။",
+     "parts": [
+      {
+       "label": "column အကုန် ရွေးပါ",
+       "text": "SELECT *"
+      },
+      {
+       "label": "users table ကနေ",
+       "text": "FROM users"
+      }
+     ]
     },
     {
-      "id": "least-privilege",
-      "label": "App user ကို သူ့ database တစ်ခုတည်းပဲ GRANT ပေးတတ်ပြီ"
+     "cmd": "SELECT name, email FROM users WHERE id = 1;",
+     "explain": "id=1 ဖြစ်တဲ့ user ရဲ့ name/email ပဲ ပြတယ်။ Expected output: row တစ်ကြောင်း။ Common failure: row မရှိရင် ဇယားအလွတ် ပြမယ် — error မဟုတ်ဘူး။",
+     "parts": [
+      {
+       "label": "ဒီ column တွေပဲ",
+       "text": "SELECT name, email"
+      },
+      {
+       "label": "users table ကနေ",
+       "text": "FROM users"
+      },
+      {
+       "label": "id က 1 ဖြစ်တဲ့ row ပဲ",
+       "text": "WHERE id = 1"
+      }
+     ]
     },
     {
-      "id": "db-not-public",
-      "label": "DB port က localhost ပဲ ဖြစ်တာ ss နဲ့ စစ်တတ်ပြီ"
-    },
-    {
-      "id": "env-safe",
-      "label": ".env ကို chmod 600 + .gitignore နဲ့ လုံခြုံအောင် ထားတတ်ပြီ"
-    },
-    {
-      "id": "leak-response",
-      "label": "Secret ပေါက်ရင် rotate အရင် လုပ်ရတာ သိပြီ"
-    },
-    {
-      "id": "notes-committed",
-      "label": "Lab မှတ်တမ်း (password mask လုပ်ပြီး) linux-notes repo ထဲ commit + push ပြီးပြီ"
+     "cmd": "UPDATE users SET email = 'new@example.com' WHERE id = 1;",
+     "explain": "id=1 user ရဲ့ email ပြောင်းတယ်။ Expected output: `UPDATE 1` (row ၁ ခု ပြောင်းပြီ)။ **WHERE မပါရင် user အကုန်လုံး ပြောင်းသွားမယ်** — မလုပ်ခင် SELECT နဲ့ အရင် စမ်းပါ။ Common failure: `UPDATE 0` ဆိုရင် WHERE နဲ့ ကိုက်တဲ့ row မရှိဘူး။",
+     "parts": [
+      {
+       "label": "email အသစ် သတ်မှတ်ပါ",
+       "text": "UPDATE users SET email = 'new@example.com'"
+      },
+      {
+       "label": "ဒီ row ပဲ (မေ့ရင် အကုန် ပြောင်းမယ်!)",
+       "text": "WHERE id = 1"
+      }
+     ]
     }
-  ],
-  "exam": [
+   ],
+   "id": "m2-basic-sql",
+   "quiz": [
     {
-      "id": "exam1",
-      "case": "Case: DB password ကို GitHub public repo ထဲ တင်မိသွားတယ်။ အခု ဘာလုပ်ရမလဲ။",
-      "guide": "File ဖျက်ရုံ လုံလောက်လား၊ Git history မှာ ဘာကျန်နေလဲ စဉ်းစားပါ။ Bot တွေ ဘယ်လောက် မြန်မြန် scan လုပ်လဲ စဉ်းစားပါ။ Rotate → config အသစ် → repo ရှင်း → log စစ် ဆိုတဲ့ အစဉ်ကို ရှင်းပြပါ။"
+     "answer": 1,
+     "explain": "WHERE မပါတဲ့ DELETE က row အားလုံး ဖျက်လို့ SELECT နဲ့ အရင် စမ်းတာ စည်းကမ်းပဲ။",
+     "id": "m2q1",
+     "optionExplains": [
+      "Backup ရှိပေမယ့် ပြန်ဆယ်တာ နာရီချီ ကြာပြီး မနေ့ကနောက် data ပျောက်မယ်။ တကယ် ပျက်ပြီးသား case မှာတော့ backup က ပြန်ဆယ်ရတယ်။",
+      "တူညီတဲ့ WHERE နဲ့ SELECT က ထိမယ့် row ကို ကြိုပြပြီး အမှားကို တားပေးတယ်။",
+      "DROP က table တစ်ခုလုံး ပျက်စေပြီး ပိုဆိုးတယ်။ Table မလိုတော့တဲ့ case မှာတော့ DROP က မှန်တယ်။",
+      "Email အလွတ် ပြောင်းတာက record ကို မဖျက်ဘဲ data ကို ရှုပ်စေတယ်။ Email ပြင်တဲ့ case မှာတော့ UPDATE က မှန်တယ်။"
+     ],
+     "options": [
+      "Run လိုက်ပြီး backup ကနေ id=1 ကလွဲလို့ အားလုံး ပြန်ဆယ်လိုက်မယ်",
+      "WHERE id=1 SELECT အရင် run ပြီးမှ DELETE လုပ်မယ်",
+      "Table ကို DROP လုပ်ပြီး users အသစ် ပြန်ဆောက်ကာ data ပြန်ထည့်မယ်",
+      "UPDATE နဲ့ email ကို အလွတ် ပြောင်းပြီး record ကို ဖျက်သလို လုပ်ထားမယ်"
+     ],
+     "question": "Admin က student id=1 တစ်ယောက်တည်း ဖျက်ချင်ပေမယ့် DELETE FROM users; လို့ WHERE မပါဘဲ run မိတော့မယ်၊ backup က မနေ့ကဟာ ရှိတယ်။ မလုပ်ခင် ဘာလုပ်သင့်လဲ?"
     },
     {
-      "id": "exam2",
-      "case": "Case: app က database ချိတ်မရဘူး၊ error က permission denied ပြတယ်။ ဘာတွေ အစဉ်လိုက် စစ်မလဲ။",
-      "guide": "Service run နေလား၊ port နားထောင်နေလား၊ user/password မှန်လား၊ GRANT ပေးထားလား ဆိုတဲ့ အစဉ်ကို စဉ်းစားပါ။ Error အမျိုးအစားအလိုက် အကြောင်းရင်း ကွာခြားပုံ စဉ်းစားပါ။"
-    },
-    {
-      "id": "exam3",
-      "case": "Case: WHERE မေ့ပြီး DELETE run မိလို့ user data အကုန် ပျောက်သွားတယ်။ ပြန်ဆယ်နည်း နဲ့ နောက်မဖြစ်အောင် ကာကွယ်နည်း ပြောပါ။",
-      "guide": "pg_dump backup ရှိလား၊ restore ဘယ်လို လုပ်မလဲ စဉ်းစားပါ။ SELECT အရင် စမ်းတဲ့ စည်းကမ်း၊ backup အကြိမ်ရေ၊ app user အခွင့် ကန့်သတ်တာတို့ကို စဉ်းစားပါ။"
+     "answer": 3,
+     "explain": "Primary key က ပြောင်းလဲမသွားတဲ့ ထူးခြားတဲ့ မှတ်ပုံတင်နံပါတ် ပေးတယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "နာမည်တူ ရှိနိုင်လို့ name ကို key လုပ်ရင် တကယ့် student ကို ထည့်မရဖြစ်မယ်။ Username ထူးခြားရမယ့် case မှာတော့ unique constraint က မှန်တယ်။",
+      "Email က ဆက်သွယ်ရန် အချက်ဖြစ်ပြီး password အဖြစ် သုံးတာ လုံခြုံရေး အမှား ဖြစ်တယ်။ Login identity case မှာတော့ email က username ဖြစ်နိုင်တယ်။",
+      "Backup က data ကာကွယ်ပေမယ့် row ခွဲခြားမှုကို မပေးဘူး။ Data ဆုံးရှုံး case မှာတော့ backup က လိုအပ်တယ်။",
+      "နာမည်/email ပြောင်းသွားလည်း id က တည်ငြိမ်ပြီး WHERE id=... နဲ့ တိတိကျကျ ကိုင်တွယ်နိုင်တယ်။"
+     ],
+     "options": [
+      "Name column ကို PRIMARY KEY လုပ်ပြီး နာမည်တူ ထပ်ထည့်မရအောင် တားထားမယ်",
+      "Email column ကို password အဖြစ် သုံးပြီး student တိုင်းကို login ဝင်ခိုင်းထားမယ်",
+      "Table ကို backup လုပ်ပြီး row တွေ ရောသွားရင် ပြန်ဆယ်လို့ရအောင် ထားမယ်",
+      "id SERIAL PRIMARY KEY ထားပြီး row တိုင်းမှာ ထူးခြားတဲ့ နံပါတ် ပေးထားမယ်"
+     ],
+     "question": "Students table မှာ နာမည်တူ student နှစ်ယောက် ရှိတယ်၊ email ကလည်း နောက်ပိုင်း ပြောင်းနိုင်တယ်။ Row တစ်ခုချင်းကို သေချာ ခွဲခြားဖို့ ဘာလိုလဲ?"
     }
-  ],
-  "resources": [
+   ],
+   "realLife": "Real life case — admin က `DELETE FROM users;` လို့ WHERE မပါဘဲ run မိတယ် (id=1 တစ်ယောက်တည်း ဖျက်ချင်တာ)။ User အကုန် ပျောက်သွားတယ်။ Backup ရှိလို့ ပြန်ဆယ်နိုင်ခဲ့ပေမယ့် နာရီများစွာ ကြာတယ်။ SELECT နဲ့ အရင် စမ်းခဲ့ရင် ဒါ မဖြစ်ဘူး။ WHERE က အသက်ပဲ။",
+   "theory": [
+    "**Table ဆောက်ခြင်း** — `CREATE TABLE users (id SERIAL PRIMARY KEY, name TEXT, email TEXT);` — column တွေနဲ့ အမျိုးအစား (type) သတ်မှတ်တာ။ `id SERIAL PRIMARY KEY` က အလိုအလျောက် တိုးတဲ့ မှတ်ပုံတင်နံပါတ် — row တိုင်းမှာ ထူးခြားတဲ့ id ရှိရမယ်။ TEXT က စာသား၊ INTEGER က ကိန်းပြည့်၊ BOOLEAN က true/false၊ TIMESTAMP က အချိန်။ Type မှန်အောင် ရွေးတာက data အမှားတွေ ကာကွယ်တယ် (ဥပမာ အသက် column ထဲ စာသား ထည့်လို့မရဘူး)။",
+    "**INSERT — data ထည့်ခြင်း** — `INSERT INTO users (name, email) VALUES ('Aung Aung', 'aung@example.com');` (example.com က ဥပမာ domain)။ id ကို မထည့်ဘူး — SERIAL က အလိုအလျောက် ပေးတယ်။ စာသားကို single quote (') နဲ့ ဝိုင်းရတယ်။",
+    "**SELECT — data ဖတ်ခြင်း** — `SELECT * FROM users;` က အကုန်လုံး ပြတယ် (* = column အကုန်)။ `SELECT name, email FROM users WHERE id = 1;` က id=1 ဖြစ်တဲ့ row ရဲ့ name/email ပဲ ပြတယ်။ **WHERE က စစ်ထုတ်တဲ့ အပိုင်း** — ဒါ မပါရင် row အကုန် ပြန်လာမယ်။ `ORDER BY id DESC LIMIT 10` ဆိုရင် နောက်ဆုံးထည့်တဲ့ ၁၀ ခု ပြတယ်။ App တွေ database ကို မေးတဲ့ မေးခွန်းအများစုက SELECT ပဲ။",
+    "**UPDATE နဲ့ DELETE — သတိ** — `UPDATE users SET email = 'new@example.com' WHERE id = 1;` နဲ့ `DELETE FROM users WHERE id = 1;`။ **WHERE မေ့ရင် row အကုန်လုံး ပြောင်း/ပျောက်သွားမယ်** — ဒါက database မှာ အဖြစ်အများဆုံး ကိုယ်တိုင်လုပ်တဲ့ ဒုက္ခ။ စည်းကမ်း — UPDATE/DELETE မလုပ်ခင် တူညီတဲ့ WHERE နဲ့ SELECT အရင် run ပြီး ဘယ် row တွေ ထိမလဲ ကြည့်ပါ။ ပြီးတော့ backup ရှိလား စစ်ပါ (Week 13)။",
+    "**SQL က app နဲ့ ဘယ်လို ဆက်စပ်လဲ** — app code က database ကို SQL မေးခွန်းတွေ ပို့နေတာ။ User input ကို SQL ထဲ တိုက်ရိုက် ဆက်ထည့်ရင် **SQL injection** ဖြစ်တယ် — attacker က input ထဲမှာ SQL code ထည့်ပြီး data ခိုးတာ/ဖျက်တာ လုပ်နိုင်တယ်။ မှန်တဲ့နည်းက parameterized query သုံးတာ (app framework တွေက လုပ်ပေးတယ်) — အခုအဆင့်မှာ အယူအဆကို သိထားရင် လုံလောက်ပြီ။"
+   ],
+   "title": "Module 2 — Basic SQL: Tables, INSERT, SELECT"
+  },
+  {
+   "commands": [
     {
-      "type": "pdf",
-      "file": "week-14-study.pdf",
-      "title": "Week 14 Study PDF — Database Basics + Secrets (complete theory)"
+     "cmd": "GRANT ALL PRIVILEGES ON DATABASE myapp TO myapp_user;",
+     "explain": "psql admin အနေနဲ့ myapp_user ကို myapp database အခွင့်ပေးတယ်။ Expected output: `GRANT`။ Common failure: database/user နာမည် မှားရင် error ပြမယ် — `\\l` နဲ့ `\\du` နဲ့ စစ်ပါ။",
+     "parts": [
+      {
+       "label": "အခွင့်အကုန် ပေးပါ",
+       "text": "GRANT ALL PRIVILEGES"
+      },
+      {
+       "label": "myapp database အတွက်",
+       "text": "ON DATABASE myapp"
+      },
+      {
+       "label": "myapp_user ကို",
+       "text": "TO myapp_user"
+      }
+     ]
     },
     {
-      "type": "notes",
-      "tab": "notes",
-      "title": "Week 14 Notes (also readable in the Notes tab)"
+     "cmd": "ss -tlnp | grep 5432",
+     "explain": "PostgreSQL က ဘယ် address မှာ နားထောင်နေလဲ စစ်တယ်။ Expected output: `127.0.0.1:5432` (localhost ပဲ — လုံခြုံတယ်)။ `0.0.0.0:5432` မြင်ရင် internet ဘက် ဖွင့်ထားတာ — config ပြင်ရမယ်။ Common failure: ဘာမှ မထွက်ရင် service မစသေးတာ။",
+     "parts": [
+      {
+       "label": "နားထောင်နေတဲ့ port တွေ",
+       "text": "ss -tlnp"
+      },
+      {
+       "label": "PostgreSQL port ပဲ စစ်ထုတ်",
+       "text": "| grep 5432"
+      }
+     ]
+    },
+    {
+     "cmd": "psql -h localhost -U myapp_user -d myapp",
+     "explain": "App user အဖြစ် password နဲ့ ဝင်စမ်းတယ် — app ချိတ်သလို ဝင်ကြည့်တာ။ Expected output: password မေးပြီး `myapp=>` prompt။ Common failure: `password authentication failed` ဆိုရင် password မှားတာ၊ `permission denied` ဆိုရင် GRANT မပေးရသေးတာ။ `\\q` နဲ့ ထွက်ပါ။",
+     "parts": [
+      {
+       "label": "localhost ကနေ ချိတ်ပါ",
+       "text": "psql -h localhost"
+      },
+      {
+       "label": "app user အဖြစ်",
+       "text": "-U myapp_user"
+      },
+      {
+       "label": "myapp database ထဲ",
+       "text": "-d myapp"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo -u postgres pg_dump myapp > ~/myapp-backup-2027-03-29.sql",
+     "explain": "Database ကို SQL file အဖြစ် backup ထုတ်တယ် (Week 13 backup အသိနဲ့ ဆက်စပ်)။ Expected output: ဘာမှ မပြဘူး — `ls -lh ~/myapp-backup*` နဲ့ အရွယ်အစား စစ်ပါ။ Restore က `psql myapp < file.sql` ပုံစံ။ Common failure: file အရွယ်အစား 0 ဆိုရင် backup ပျက်နေတာ။",
+     "parts": [
+      {
+       "label": "myapp database ကို dump ထုတ်ပါ",
+       "text": "sudo -u postgres pg_dump myapp"
+      },
+      {
+       "label": "ရက်စွဲပါ file ထဲ သိမ်းပါ",
+       "text": "> ~/myapp-backup-2027-03-29.sql"
+      }
+     ]
     }
-  ]
+   ],
+   "id": "m3-permissions-connecting",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Database ကို internet ဘက် မဖွင့်ရတာ ညှိနှိုင်းမရတဲ့ စည်းကမ်းပဲ။",
+     "id": "m3q1",
+     "optionExplains": [
+      "Password ရှည်တာက ကူညီပေမယ့် public DB က bot စမ်းသပ်မှုနဲ့ အားနည်းချက် အန္တရာယ် ဆက်ရှိတယ်။ အဝေး DB လိုတဲ့ case မှာတော့ private network/VPN က မှန်တယ်။",
+      "Allow လုပ်တာက အန္တရာယ်ကို ပိုဖွင့်ပေးတာ ဖြစ်တယ်။ Web port case မှာတော့ allow က လိုအပ်တယ်။",
+      "App နဲ့ DB က တစ် server တည်းမို့ localhost က လုံခြုံပြီး မြန်တယ်။",
+      "Domain ညွှန်းတာက ရှာရပိုလွယ်စေပြီး လုံခြုံရေး မတိုးဘူး။ Website domain case မှာတော့ A record က လိုအပ်တယ်။"
+     ],
+     "options": [
+      "Password ကို ပိုရှည်အောင် လုပ်ပြီး 5432 ကို public ဆက်ဖွင့်ထားလိုက်မယ်",
+      "UFW မှာ 5432 ကို allow လုပ်ပြီး bot တွေ ဝင်ကြိုးစားတာ စောင့်ကြည့်နေမယ်",
+      "DB ကို localhost ထားပြီး အဝေးဆို SSH tunnel သုံးမယ်",
+      "DNS record ကို database IP ဆီ ညွှန်းပြီး domain နာမည်နဲ့ ဝင်လို့ရအောင် လုပ်မယ်"
+     ],
+     "question": "Developer က လွယ်အောင် PostgreSQL port 5432 ကို internet ဘက် ဖွင့်ပြီး password ကို အားနည်းတဲ့ စကားလုံး ထားတယ်၊ app က server တစ်လုံးတည်းမှာ ရှိတယ်။ ဘာလုပ်သင့်လဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Login ရပြီး table မှာ denied ဖြစ်တာက GRANT အခွင့် လိုနေတာ ညွှန်းတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "GRANT ALL ON ALL TABLES IN SCHEMA public လို အခွင့်ပေးမှ app user က အလုပ်လုပ်နိုင်မယ်။",
+      "Password မှားရင် password authentication failed ပြမှာဖြစ်ပြီး login ကိုယ်တိုင် မရဘူး။ Login fail case မှာတော့ password ကို စစ်ရတယ်။",
+      "Port ပိတ်ရင် connection refused ပြမှာဖြစ်ပြီး query အဆင့်ကို မရောက်ဘူး။ Timeout/refused case မှာတော့ ss/firewall ကို စစ်ရတယ်။",
+      "Service ကျနေရင် ချိတ်ကိုမရဘဲ permission error မပြဘူး။ Service down case မှာတော့ systemctl status ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "Table အတွက် GRANT မပေးရသေးလို့ user က data ကို ဖတ်ခွင့် မရှိတာ",
+      "Password မှားနေလို့ authentication က ကျပြီး table ကို မရောက်တာ",
+      "Port 5432 ပိတ်နေလို့ connection က database ဆီ မရောက်တာ ဖြစ်တယ်",
+      "Database service ကျနေလို့ query တွေကို လက်မခံနိုင်တော့တာ ဖြစ်တယ်"
+     ],
+     "question": "App user နဲ့ psql -h localhost ဝင်လို့ရတယ်၊ password လည်း မှန်တယ်၊ ဒါပေမယ့် SELECT လုပ်တော့ permission denied for table users ပြတယ်။ ပြဿနာက?"
+    },
+    {
+     "answer": 1,
+     "explain": "Connection string ထဲ password ပါလို့ secret ဖြစ်ပြီး code/Git ထဲ လုံးဝ မထည့်ရဘူး။",
+     "id": "m3q3",
+     "optionExplains": [
+      "Comment ကိုလည်း Git က သိမ်းပြီး လူတိုင်း ဖတ်လို့ရတယ်။ ရှင်းလင်းချက် ရေးတဲ့ case မှာတော့ secret မပါတဲ့ comment က မှန်တယ်။",
+      ".env.example မှာ ပုံစံပဲ ပြပြီး တကယ့် တန်ဖိုးက server ပေါ်မှာပဲ ရှိရမယ်။",
+      "README က public ဖြစ်နိုင်ပြီး secret ဖြန့်ဝေတာ ဖြစ်သွားမယ်။ Setup လမ်းညွှန် case မှာတော့ mask လုပ်ထားတဲ့ ဥပမာပဲ ရေးရတယ်။",
+      "နောက်ပြန် ရေးတာက ဖျောက်တာမဟုတ်ဘဲ bot/လူက ပြန်ဖော်နိုင်တယ်။ Encoding လိုတဲ့ case မှာတော့ base64 က လုံခြုံရေး မဟုတ်ဘူး။"
+     ],
+     "options": [
+      "Code ထဲမှာ comment အဖြစ် ရေးပြီး Git က မဖတ်အောင် ဖျောက်ထားလိုက်မယ်",
+      "Env variable/.env ကနေ ဖတ်ပြီး .env ကို gitignore ထဲ ထည့်ကာ code မှာ မရေးဘူး",
+      "README ထဲမှာ ရေးပြီး team က အလွယ်တကူ ကူးသုံးလို့ရအောင် ထားလိုက်မယ်",
+      "Password ကို နောက်ပြန် ရေးပြီး code ထဲမှာ ဖျောက်ထားသလို လုပ်ထားလိုက်မယ်"
+     ],
+     "question": "Connection string postgresql://myapp_user:PASSWORD@localhost:5432/myapp ကို app code ထဲ တိုက်ရိုက် ရေးပြီး GitHub ကို push လုပ်တော့မယ်။ ဘယ်လို ပြင်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — developer က လွယ်အောင် database port 5432 ကို internet ဘက် ဖွင့်ပြီး password ကို အားနည်းတဲ့ စကားလုံး ထားတယ်။ ရက်ပိုင်းအတွင်း bot က ဝင်ပြီး data အကုန် ဖျက်ပြီး ransom note ထားခဲ့တယ်။ Database က localhost မှာပဲ ရှိရမယ် — ဒါက ညှိနှိုင်းလို့မရတဲ့ စည်းကမ်းပဲ။",
+   "theory": [
+    "**GRANT — အခွင့်ပေးခြင်း** — user ဆောက်ပြီးရုံနဲ့ သူက database ကို သုံးလို့ မရသေးဘူး။ `GRANT ALL PRIVILEGES ON DATABASE myapp TO myapp_user;` နဲ့ myapp database ကိုပဲ အခွင့်ပေးရတယ်။ Table တွေအတွက်လည်း အခွင့် လိုတတ်တယ် — `GRANT ALL ON ALL TABLES IN SCHEMA public TO myapp_user;`။ အခွင့် မပေးထားရင် app က `permission denied` error ပြမယ် — ဒါက bug မဟုတ်ဘူး၊ လုံခြုံရေး အလုပ်လုပ်နေတာ။",
+    "**App က DB ကို ဘယ်လို ချိတ်လဲ** — connection string ပုံစံနဲ့ — `postgresql://myapp_user:PASSWORD@localhost:5432/myapp` (host, port 5432, database နာမည်, user, password)။ ဒီ string ထဲမှာ password ပါလို့ **secret** ပဲ — code ထဲ တိုက်ရိုက် မရေးရ၊ env variable ကနေ ဖတ်ရမယ် (Module 4)။ App နဲ့ database က server တစ်လုံးတည်းမှာ ဆိုရင် host က `localhost` ပဲ — အပြင်ကို ထွက်စရာ မလိုဘူး။",
+    "**⚠️ Database ကို internet ဘက် လုံးဝ မဖွင့်ရ** — PostgreSQL port 5432 ကို public ဖွင့်ထားရင် bot တွေက password ခန့်မှန်းပြီး ဝင်ဖို့ ကြိုးစားမယ်၊ အားနည်းချက် ရှိရင် data အကုန် ပါသွားမယ်။ Default အနေနဲ့ PostgreSQL က localhost မှာပဲ နားထောင်တယ် — ဒါကို မပြောင်းပါနဲ့။ `ss -tlnp | grep 5432` နဲ့ စစ်ပါ — `127.0.0.1:5432` ဆိုရင် လုံခြုံတယ်၊ `0.0.0.0:5432` ဆိုရင် အန္တရာယ်။ အဝေးကနေ ဝင်ကြည့်ချင်ရင် SSH tunnel သုံးပါ (Week 13 Netdata လိုပဲ)။",
+    "**pg_hba.conf အခြေခံ** — ဘယ်သူ ဘယ်ကနေ ဘယ်လို ဝင်လို့ရလဲ သတ်မှတ်တဲ့ file။ `local` ကြောင်းက server ပေါ်က socket ကနေ၊ `host` ကြောင်းက network ကနေ။ `peer` က system user နာမည်နဲ့ တိုက်စစ်တာ၊ `scram-sha-256` က password စစ်တာ။ ဒီ file ကို ပြင်ရင် `trust` (password မစစ်ဘဲ ဝင်ခွင့်ပေး) ကို **လုံးဝ မထားရ** — တံခါး ဖွင့်ထားသလို ဖြစ်သွားမယ်။ ပြင်ပြီးရင် `sudo systemctl reload postgresql` လုပ်ရတယ်။",
+    "**Connection ပြဿနာ စစ်နည်း** — app က DB ချိတ်မရရင် အစဉ်လိုက် စစ်ပါ — ၁) service run နေလား (`systemctl status postgresql`)၊ ၂) port နားထောင်နေလား (`ss -tlnp | grep 5432`)၊ ၃) user/password မှန်လား (psql နဲ့ ကိုယ်တိုင် ဝင်စမ်း — `psql -h localhost -U myapp_user -d myapp`)၊ ၄) GRANT ပေးထားလား။ Error message ကို သေချာ ဖတ်ပါ — `password authentication failed` နဲ့ `permission denied` နဲ့ `connection refused` က အကြောင်းရင်း မတူဘူး။"
+   ],
+   "title": "Module 3 — Permissions and Connecting an App Safely"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "openssl rand -base64 24",
+     "explain": "Random password တစ်ခု ထုတ်ပေးတယ်။ Expected output: `aB3x...` လို စာသား ၃၂ လုံးလောက်။ ဒါကို password manager ထဲ သိမ်းပါ — chat/log ထဲ မကူးထည့်ရ။ Common failure: မရှိသလောက်ပဲ။ Lab အတွက် စမ်းထုတ်ကြည့်ရုံပဲ — တကယ့် secret ကို ဒီ lab မှာ မသုံးပါနဲ့။",
+     "parts": [
+      {
+       "label": "random ထုတ်ပါ",
+       "text": "openssl rand"
+      },
+      {
+       "label": "base64 ပုံစံ၊ 24 byte",
+       "text": "-base64 24"
+      }
+     ]
+    },
+    {
+     "cmd": "echo '.env' >> .gitignore",
+     "explain": "ကိုယ့်စက် (own computer) ရဲ့ project folder မှာ .env ကို Git မတင်အောင် gitignore ထဲ ထည့်တယ်။ Expected output: ဘာမှ မပြဘူး — `cat .gitignore` နဲ့ စစ်ပါ။ Common failure: project folder မဟုတ်တဲ့နေရာမှာ run မိရင် gitignore က နေရာမှားမှာ ဖြစ်သွားမယ် — `pwd` အရင်စစ်ပါ။",
+     "parts": [
+      {
+       "label": ".env ဆိုတဲ့ စာသား",
+       "text": "echo '.env'"
+      },
+      {
+       "label": ".gitignore file နောက်မှာ ထပ်ထည့်ပါ",
+       "text": ">> .gitignore"
+      }
+     ]
+    },
+    {
+     "cmd": "chmod 600 .env",
+     "explain": ".env file ကို ပိုင်ရှင်ပဲ ဖတ်/ရေးလို့ရအောင် လုပ်တယ် (server ပေါ်မှာ)။ Expected output: ဘာမှ မပြဘူး — `ls -l .env` မှာ `-rw-------` ဖြစ်ရမယ်။ Common failure: file မရှိရင် error ပြမယ် — .env ဆောက်ပြီးမှ run ပါ။",
+     "parts": [
+      {
+       "label": "ပိုင်ရှင်ပဲ ဖတ်/ရေး (rw-------)",
+       "text": "chmod 600"
+      },
+      {
+       "label": "secret ပါတဲ့ file",
+       "text": ".env"
+      }
+     ]
+    },
+    {
+     "cmd": "git status",
+     "explain": "Commit မလုပ်ခင် ဘာတွေ တင်မလဲ စစ်တယ် — `.env` ပေါ်နေရင် တန်းရပ်ပါ။ Expected output: ပြောင်းထားတဲ့ file စာရင်း၊ .env မပါရဘူး။ Common failure: .env ပေါ်နေရင် .gitignore မရှိတာ ဒါမှမဟုတ် အရင်က commit လုပ်မိထားတာ — gitignore ပြင်ပြီး `git rm --cached .env` လိုနိုင်တယ်၊ password rotate ကိုလည်း စဉ်းစားပါ။",
+     "parts": [
+      {
+       "label": "ဘာတွေ ပြောင်းထားလဲ ပြပါ",
+       "text": "git status"
+      }
+     ]
+    }
+   ],
+   "id": "m4-secrets",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "Leak ဖြစ်ရင် rotate က အရင်၊ ရှင်းတာက နောက် ဆိုတာ အဓိက စည်းကမ်းပဲ။",
+     "id": "m4q1",
+     "optionExplains": [
+      "ဖျက်ရုံနဲ့ history နဲ့ bot ကူးယူထားတာတွေ မပျောက်ဘူး။ မပေါက်သေးတဲ့ file case မှာတော့ ဖျက်တာက လုံလောက်တယ်။",
+      "Private ပြောင်းတာက နောက်ထပ် မြင်တာကို တားပေမယ့် ပေါက်ပြီးသား password က ဆက် အလုပ်လုပ်နေမယ်။ Repo visibility case မှာတော့ private က အပို အလွှာ ဖြစ်တယ်။",
+      "Password အသစ် ပြောင်းလိုက်မှ ပေါက်ထားတဲ့ အဟောင်းက အသုံးမဝင်တော့ဘူး။",
+      "Support စောင့်နေချိန်မှာ bot က password ကို သုံးပြီးသား ဖြစ်နိုင်တယ်။ Platform abuse report case မှာတော့ email က အပို အဆင့် ဖြစ်တယ်။"
+     ],
+     "options": [
+      "File ကို repo က ဖျက်ပြီး history ထဲ ကျန်တာကို နောက်မှ ရှင်းကြည့်မယ်",
+      "Repo ကို private ပြောင်းပြီး password ကို ဆက်သုံးကာ စောင့်ကြည့်နေမယ်",
+      "Password rotate အရင် လုပ်ပြီး ပြီးမှ repo ရှင်းမယ်",
+      "GitHub ကို email ပို့ပြီး file ကို ဖျက်ခိုင်းကာ အဖြေ စောင့်နေလိုက်မယ်"
+     ],
+     "question": "DB password ပါတဲ့ config ကို GitHub public repo ထဲ push မိသွားတယ်၊ မိနစ်ပိုင်းအတွင်း သတိထားမိပြီး bot တွေ scan လုပ်နေတာ သိထားတယ်။ ပထမဆုံး လုပ်ရမှာက?"
+    },
+    {
+     "answer": 3,
+     "explain": ".env က ပိုင်ရှင်ပဲ ဖတ်ရပြီး Git ထဲ လုံးဝ မရောက်ရမယ့် secret file ပဲ။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Git ထဲ တင်ရင် password က history ထဲ ထာဝရ ကျန်သွားမယ်။ Code မျှဝေတဲ့ case မှာတော့ secret မပါတဲ့ file ပဲ တင်ရတယ်။",
+      "README က ဖတ်သူများလို့ secret သိမ်းဖို့ နေရာ မဟုတ်ဘူး။ Setup မှတ်တမ်း case မှာတော့ xxx mask နဲ့ ရေးရတယ်။",
+      "Public folder က web ကနေ ဖတ်မိနိုင်တဲ့ အန္တရာယ် ရှိတယ်။ Static file case မှာတော့ public folder က မှန်တယ်။",
+      "600 + gitignore + example ပုံစံက လုံခြုံရေးနဲ့ team အသုံးပြုမှု နှစ်ခုလုံး ပေးတယ်။"
+     ],
+     "options": [
+      ".env ကို Git ထဲ တင်ပြီး team အားလုံး တူညီတဲ့ password သုံးလို့ရအောင် လုပ်မယ်",
+      "README ထဲ ကူးထားပြီး server ပျက်ရင် ပြန်ရှာလို့ရအောင် သိမ်းထားလိုက်မယ်",
+      "Public folder ထဲ ရွှေ့ပြီး app က အလွယ်တကူ ဖတ်လို့ရအောင် ထားလိုက်မယ်",
+      "chmod 600 လုပ်ပြီး .gitignore ထဲ .env ထည့်ကာ .env.example ပဲ repo မှာ ထားမယ်"
+     ],
+     "question": "Server ပေါ်မှာ .env file ဆောက်ပြီး DATABASE_URL ထည့်ထားတယ်၊ ls -l မှာ -rw-r--r-- ဖြစ်နေပြီး project repo လည်း ရှိတယ်။ ဘယ်လို ကာကွယ်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Gitignore က untracked file ကိုပဲ တားပြီး tracked ဖြစ်ပြီးသားကို မဖယ်ပေးဘူး။",
+     "id": "m4q3",
+     "optionExplains": [
+      "Git က ပုံမှန် အပြုအမူ ပြနေတာဖြစ်ပြီး ပျက်တာ မဟုတ်ဘူး။ Repo ပျက်စီးတဲ့ case မှာတော့ အသစ် ဆောက်တာ စဉ်းစားရတယ်။",
+      "File အရွယ်က gitignore အလုပ်လုပ်မှုနဲ့ မဆိုင်ဘူး။ Large file case မှာတော့ Git LFS ကို စဉ်းစားရတယ်။",
+      "Cached က ဖယ်ပြီး gitignore က နောက်ပိုင်း တားပေးမယ်၊ push မိထားရင် password က ပေါက်ပြီးသားလို့ ယူဆရမယ်။",
+      "777 က secret ကို လူတိုင်း ဖတ်လို့ရအောင် လုပ်တာမို့ ဆန့်ကျင်ဘက် ဖြစ်တယ်။ Permission ပြဿနာ case မှာတော့ ပိုင်ရှင်ကို စစ်ရတယ်။"
+     ],
+     "options": [
+      "Git က ပျက်နေလို့ gitignore ကို မဖတ်တာဖြစ်ပြီး repo အသစ် ဆောက်ရမယ်",
+      "File ကြီးလွန်းလို့ Git က gitignore ကို ကျော်ပြီး အတင်း track လုပ်နေတာ",
+      "Tracked ဖြစ်နေလို့ git rm --cached လုပ်ပြီး rotate စဉ်းစားရမယ်",
+      "Permission မရှိလို့ Git က .env ကို ဖျောက်မရတာဖြစ်ပြီး chmod 777 လုပ်ရမယ်"
+     ],
+     "question": ".gitignore ထဲ .env ထည့်ပြီးပေမယ့် git status မှာ .env က modified အဖြစ် ဆက်ပေါ်နေတယ်၊ အရင်က commit တစ်ခါ လုပ်မိထားတယ်။ ဘာကြောင့်လဲ၊ ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — developer က DB password ပါတဲ့ config file ကို GitHub public repo ထဲ တင်မိတယ်။ မိနစ်ပိုင်းအတွင်း bot က တွေ့ပြီး database ထဲ ဝင်သွားတယ်။ File ကို ချက်ချင်း ဖျက်လိုက်ပေမယ့် history ထဲမှာ ကျန်နေပြီး bot က ကူးယူပြီးသား ဖြစ်နေတယ်။ Password ကို ချက်ချင်း rotate လုပ်ခဲ့ရင် ထိခိုက်မှု နည်းမှာ။ ဒါကြောင့် leak ဖြစ်ရင် ပထမဆုံး လုပ်ရမှာက rotate ပဲ။",
+   "theory": [
+    "**Secret ဆိုတာ** — password၊ API key၊ token၊ private key စတဲ့ သိသွားရင် အန္တရာယ်ရှိတဲ့ အချက်အလက်။ စည်းကမ်း သုံးခု — ၁) code ထဲ တိုက်ရိုက် မရေးရ၊ ၂) **Git ထဲ လုံးဝ မထည့်ရ** (public repo ဆိုရင် ကမ္ဘာတစ်ခုလုံး မြင်ရတယ်၊ private repo ဆိုရင်တောင် history ထဲမှာ ထာဝရ ကျန်နေတယ်)၊ ၃) လိုတဲ့သူပဲ သိရမယ်၊ chat/email နဲ့ မပို့ရ။ William ရဲ့ ကိုယ်ပိုင် စည်းကမ်းအတိုင်း — secret ကို AI ကိုတောင် မပြရ၊ `xxx` လို့ mask လုပ်ထားရမယ်။",
+    "**Env variable နဲ့ ထားနည်း** — server ပေါ်မှာ `.env` file တစ်ခု ဆောက်ပြီး `DATABASE_URL=postgresql://myapp_user:xxx@localhost:5432/myapp` လို ရေးထားတယ် (xxx က mask — တကယ့် password ကို ကိုယ်ပဲ သိရမယ်)။ App က ဒီ file ကနေ ဒါမှမဟုတ် environment ကနေ ဖတ်တယ်။ `.env` file ကို `chmod 600` လုပ်ပြီး ပိုင်ရှင်ပဲ ဖတ်လို့ရအောင် ထားပါ (Week 4 permissions)။ Code repo ထဲမှာ `.env.example` (password မပါတဲ့ ပုံစံ) ပဲ ထည့်ပြီး `.env` ကို `.gitignore` ထဲ ထည့်ထားပါ။",
+    "**`.gitignore` က အသက်ကယ်** — repo root မှာ `.gitignore` file ဆောက်ပြီး `.env` လို့ တစ်ကြောင်း ရေးထားရင် Git က အဲဒီ file ကို လုံးဝ မတင်ဘူး။ ဒါပေမယ့် သတိ — file ကို **commit လုပ်ပြီးမှ** gitignore ထည့်ရင် အလုပ်မလုပ်ဘူး (history ထဲ ရောက်သွားပြီ)။ Project စစချင်း ပထမဆုံး လုပ်ရမယ့် အရာထဲမှာ `.gitignore` ပါတယ်။ `git status` မှာ `.env` ပေါ်နေရင် တန်းရပ်ပြီး gitignore အရင် ပြင်ပါ။",
+    "**Secret ပေါက်သွားရင် (leak)** — GitHub public repo ထဲ password တင်မိသွားရင် **ချက်ချင်း password ပြောင်းပါ (rotate)**။ File ကို ဖျက်လိုက်ရုံနဲ့ မလုံလောက်ဘူး — Git history ထဲမှာ ကျန်နေတယ်၊ bot တွေက public repo တွေကို စက္ကန့်ပိုင်းအတွင်း scan လုပ်ပြီး secret ရှာနေတယ်။ အစဉ်က — ၁) password/key အသစ် ပြောင်း (အဟောင်းကို အသုံးမဝင်အောင် လုပ်)၊ ၂) app config မှာ အသစ် ထည့်၊ ၃) ပြီးမှ repo ကနေ ရှင်း၊ ၄) log တွေမှာ အလွဲသုံးထားတာ ရှိလား စစ်။ **Rotate က အရင်၊ ရှင်းတာက နောက်** — Exam case 1 က ဒါပဲ။",
+    "**Password ကောင်းကောင်း ဆောက်နည်း** — လူ ခန့်မှန်းတဲ့ စကားလုံး မသုံးဘဲ random string သုံးပါ။ Server ပေါ်မှာ `openssl rand -base64 24` နဲ့ random password ထုတ်လို့ရတယ်။ Password manager ထဲမှာ သိမ်းပါ — မှတ်စုစာအုပ်/chat ထဲ မသိမ်းရ။ Service တစ်ခုချင်းစီအတွက် password သီးသန့် သုံးပါ — တစ်ခု ပေါက်ရင် ကျန်တာ မထိအောင်။"
+   ],
+   "title": "Module 4 — Secrets: Passwords, Env Variables and Git"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "sudo -u postgres psql -c \"CREATE DATABASE myapp;\"",
+     "explain": "Admin အနေနဲ့ myapp database ဆောက်တယ် (psql ထဲ ဝင်စရာမလိုဘဲ တစ်ကြောင်းတည်း)။ Expected output: `CREATE DATABASE`။ Common failure: ရှိပြီးသားဆိုရင် error — ပုံမှန်ပဲ၊ ဆက်လုပ်ပါ။",
+     "parts": [
+      {
+       "label": "admin အဖြစ် psql",
+       "text": "sudo -u postgres psql"
+      },
+      {
+       "label": "ဒီ SQL ကို run ပါ",
+       "text": "-c \"CREATE DATABASE myapp;\""
+      }
+     ]
+    },
+    {
+     "cmd": "\\c myapp",
+     "explain": "psql ထဲမှာ myapp database ထဲ ပြောင်းဝင်တယ်။ Expected output: `You are now connected to database \"myapp\"` နဲ့ prompt က `myapp=#` ဖြစ်သွားမယ်။ Common failure: database မရှိရင် error — အရင် ဆောက်ပါ။",
+     "parts": [
+      {
+       "label": "database ပြောင်းဝင်ပါ (psql command)",
+       "text": "\\c"
+      },
+      {
+       "label": "database နာမည်",
+       "text": "myapp"
+      }
+     ]
+    },
+    {
+     "cmd": "SELECT * FROM users;",
+     "explain": "Table ထဲက data ဖတ်ပြီး lab အောင်မြင်လား အတည်ပြုတယ်။ Expected output: ကိုယ်ထည့်ထားတဲ့ row တွေ ဇယားနဲ့။ Common failure: table မရှိရင် Module 2 အတိုင်း အရင် ဆောက်ပါ။",
+     "parts": [
+      {
+       "label": "users အကုန် ပြပါ",
+       "text": "SELECT * FROM users"
+      }
+     ]
+    },
+    {
+     "cmd": "ls -l .env",
+     "explain": ".env file permission စစ်တယ်။ Expected output: `-rw-------` (600) ဖြစ်ရမယ်။ `-rw-r--r--` ဖြစ်နေရင် တခြား user တွေ ဖတ်လို့ရနေတယ် — `chmod 600 .env` လုပ်ပါ။ Common failure: file မရှိရင် အရင် ဆောက်ပါ (secret ကို ကိုယ်ပဲ ထည့်ပါ၊ chat ထဲ မပြရ)။",
+     "parts": [
+      {
+       "label": "permission အသေးစိတ် ပြပါ",
+       "text": "ls -l"
+      },
+      {
+       "label": "secret file",
+       "text": ".env"
+      }
+     ]
+    },
+    {
+     "cmd": "sudo systemctl stop postgresql",
+     "explain": "Lab ပြီးရင် PostgreSQL ကို ရပ်ပြီး RAM ပြန်လွှတ်တယ် (နောက်အပတ် Docker အတွက်)။ Expected output: ဘာမှ မပြဘူး။ ပြန်လိုရင် `sudo systemctl start postgresql`။ Common failure: ရပ်ထားတာ မေ့ပြီး နောက်တစ်ခါ ချိတ်မရရင် status အရင် စစ်ပါ။",
+     "parts": [
+      {
+       "label": "service ရပ်ပါ",
+       "text": "systemctl stop"
+      },
+      {
+       "label": "database service",
+       "text": "postgresql"
+      }
+     ]
+    }
+   ],
+   "id": "m5-guided-lab",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Service ရပ်တာက data မပျက်ဘဲ RAM ပြန်လွှတ်တဲ့ နည်းလမ်း ဖြစ်တယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ဖျက်ရင် data ပျောက်ပြီး ပြန်သုံးချင်တဲ့ ရည်ရွယ်ချက်နဲ့ ဆန့်ကျင်တယ်။ Lab data မလိုတော့တဲ့ case မှာတော့ ဖျက်တာ မှန်တယ်။",
+      "systemctl stop postgresql က RAM လွှတ်ပြီး start ပြန်လုပ်ရင် data က ရှိနေဆဲ ဖြစ်တယ်။",
+      "Swap ပိတ်တာက OOM အန္တရာယ် တိုးစေပြီး RAM ပြဿနာကို မဖြေရှင်းဘူး။ Swap အရွယ် ချိန်တဲ့ case မှာတော့ config ကို စစ်ရတယ်။",
+      "Superuser က အခွင့်အာဏာ ကိစ္စဖြစ်ပြီး RAM နဲ့ မဆိုင်ဘူး။ Admin အလုပ် case မှာတော့ superuser က ခဏ သုံးရတယ်။"
+     ],
+     "options": [
+      "Database ကို ဖျက်ပစ်ပြီး RAM လွှတ်ကာ နောက်မှ အစကနေ ပြန်ဆောက်မယ်",
+      "PostgreSQL service ကို ရပ်ထားပြီး လိုမှ ပြန်စပြီး data ကို ဆက်ထိန်းထားမယ်",
+      "Swap ကို ပိတ်ပြီး RAM ကို အတင်း လွှတ်ခိုင်းကာ service ကို ဆက် run ထားမယ်",
+      "App user ကို superuser ပြောင်းပြီး RAM သုံးတာ လျော့သွားအောင် လုပ်မယ်"
+     ],
+     "question": "Lab ပြီးပြီ၊ PostgreSQL က RAM စားနေပြီး နောက်အပတ် Docker အတွက် RAM လိုမယ်၊ ဒါပေမယ့် data ကို နောက်မှ ပြန်သုံးချင်သေးတယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Secret ကို မှတ်တမ်း/Git/chat ထဲ မထည့်ရဘဲ xxx mask က စည်းကမ်း ဖြစ်တယ်။",
+     "id": "m5q2",
+     "optionExplains": [
+      "အတိအကျ ရေးရင် repo ဖတ်သူတိုင်း password ကို သိသွားမယ်။ Password manager case မှာတော့ လုံခြုံစွာ သိမ်းရတယ်။",
+      "နောက်ပြန်ရေးတာက ပြန်ဖော်ရလွယ်ပြီး လုံခြုံရေး မဟုတ်ဘူး။ Encoding လိုတဲ့ case မှာတော့ base64 က ကာကွယ်မှု မဟုတ်ဘူး။",
+      "Screenshot ထဲက စာသားကိုလည်း လူနဲ့ bot က ဖတ်နိုင်တယ်။ UI မှတ်တမ်း case မှာတော့ secret မပါတဲ့ screenshot က မှန်တယ်။",
+      "Mask လုပ်ထားရင် မှတ်တမ်းက သင်ခန်းစာ အဖြစ် အသုံးဝင်ပြီး secret က မပေါက်ဘူး။"
+     ],
+     "options": [
+      "အတိအကျ ရေးပြီး နောက်တစ်ခါ ပြန်ကြည့်ရင် အလွယ်တကူ သုံးလို့ရအောင် ထားမယ်",
+      "နောက်ပြန် ရေးပြီး ဖတ်သူက တိုက်ရိုက် မမြင်အောင် ဖျောက်ထားလိုက်မယ်",
+      "Screenshot ထည့်ပြီး password ကို ပုံထဲမှာ ပါသွားအောင် မှတ်ထားလိုက်မယ်",
+      "xxx mask လုပ်ပြီး အဆင့်နဲ့ command ပဲ ရေးမယ်"
+     ],
+     "question": "Lab မှတ်တမ်းကို linux-notes repo ထဲ ရေးပြီး commit လုပ်မယ်၊ မှတ်တမ်းထဲမှာ .env နဲ့ connection string ဥပမာ ပါလာတယ်။ Password ကို ဘယ်လို ရေးရမလဲ?"
+    }
+   ],
+   "realLife": "Real life case — ဒီ lab က production app တစ်ခု စတင်တဲ့ ပုံစံ အတိအကျပဲ — database ဆောက်၊ app user ခွဲ၊ secret ကို env ထဲထား၊ backup ထုတ်။ Lab မှာ လက်တွေ့ လုပ်ဖူးရင် production မှာ အစဉ်လိုက် လုပ်နိုင်တယ်၊ secret ကိုလည်း ဘယ်တော့မှ Git ထဲ မထည့်မိတော့ဘူး။",
+   "theory": [
+    "ဒီ lab က **lab server ($1/month lab VPS) မှာပဲ** လုပ်ပါ။ အစဉ် — ၁) PostgreSQL တင်၊ ၂) myapp database + myapp_user ဆောက် (password က lab အတွက် သီးသန့်၊ production password လုံးဝ မသုံးရ)၊ ၃) GRANT ပေး၊ ၄) users table ဆောက်ပြီး row ထည့်/ဖတ်၊ ၅) app user အဖြစ် ဝင်စမ်း၊ ၆) `.env` file ဆောက်ပြီး chmod 600၊ ၇) pg_dump နဲ့ backup ထုတ်။",
+    "Lab password အတွက် `openssl rand -base64 24` နဲ့ ထုတ်ပြီး password manager ထဲ သိမ်းပါ — ဒီ lab အတွက်ပဲ သုံးပြီး နောက်ပိုင်း မသုံးတော့ရင် database ကို ဖျက်ပစ်လို့ရတယ်။ `.env` ထဲမှာ connection string ရေးပြီး `ls -l .env` နဲ့ permission စစ်ပါ။ ကိုယ့်စက်က project တစ်ခုမှာ `.gitignore` ထဲ `.env` ထည့်ပြီး `git status` မှာ မပေါ်တာ အတည်ပြုပါ။",
+    "အရေးကြီးတဲ့ စစ်ဆေးမှုနှစ်ခု — ၁) `ss -tlnp | grep 5432` မှာ `127.0.0.1` ပဲ ဖြစ်ရမယ် (internet ဘက် မဖွင့်ထားဘူး)၊ ၂) app user က တခြား database ကို ဝင်လို့မရတာ စမ်းကြည့်ပါ (least privilege အလုပ်လုပ်လား)။ Lab ပြီးရင် RAM ပြန်လွတ်အောင် `sudo systemctl stop postgresql` လုပ်ထားလို့ရတယ် — နောက်အပတ် Docker အတွက် RAM လိုမယ်။",
+    "ရလဒ်တွေကို linux-notes repo ထဲ ရေးပြီး commit လုပ်ပါ — **password ကို လုံးဝ မရေးရ**၊ `xxx` လို့ mask လုပ်ပါ။ ရေးရမှာက အဆင့်တွေ၊ command တွေ၊ ကြုံခဲ့တဲ့ error တွေပဲ။"
+   ],
+   "title": "Module 5 — Guided Lab: Database, App User and a Safe .env"
+  }
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-14-study.pdf",
+   "title": "Week 14 Study PDF — Database Basics + Secrets (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 14 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "sudo -u postgres psql",
+   "hint": "sudo -u postgres + psql",
+   "id": "tp1",
+   "prompt": "Database admin အဖြစ် psql ဝင်တဲ့ command"
+  },
+  {
+   "expected": "CREATE DATABASE myapp;",
+   "hint": "CREATE DATABASE + နာမည် + ;",
+   "id": "tp2",
+   "prompt": "myapp database ဆောက်တဲ့ SQL"
+  },
+  {
+   "expected": "SELECT * FROM users;",
+   "hint": "SELECT * FROM + table",
+   "id": "tp3",
+   "prompt": "users table ထဲက row အကုန် ပြတဲ့ SQL"
+  },
+  {
+   "expected": "DELETE FROM users WHERE id = 1;",
+   "hint": "DELETE FROM + WHERE",
+   "id": "tp4",
+   "prompt": "id=1 user ကို ဖျက်တဲ့ SQL (WHERE ပါရမယ်)"
+  },
+  {
+   "expected": "ss -tlnp | grep 5432",
+   "hint": "ss -tlnp + grep 5432",
+   "id": "tp5",
+   "prompt": "PostgreSQL port နားထောင်နေတဲ့ address စစ်တဲ့ command"
+  },
+  {
+   "expected": "openssl rand -base64 24",
+   "hint": "openssl rand + base64",
+   "id": "tp6",
+   "prompt": "Random password ထုတ်တဲ့ command"
+  },
+  {
+   "expected": "chmod 600 .env",
+   "hint": "chmod 600 + file",
+   "id": "tp7",
+   "prompt": ".env ကို ပိုင်ရှင်ပဲ ဖတ်လို့ရအောင် လုပ်တဲ့ command"
+  }
+ ],
+ "title": "Database Basics + Secrets",
+ "week": 14
 }

@@ -1,573 +1,4 @@
 {
- "week": 37,
- "title": "Kubernetes Networking",
- "intro": "ဒီအပတ်မှာ pod တွေ အချင်းချင်း ဘယ်လို စကားပြောလဲ ဆိုတာ အထဲကနေ ကြည့်မယ် — pod တိုင်း IP ရတဲ့ flat network နဲ့ CNI plugin၊ Service နောက်ကွယ်က kube-proxy နဲ့ endpoints၊ CoreDNS နဲ့ နာမည်ရှာတာ၊ NetworkPolicy နဲ့ ဘယ်သူ ဘယ်သူ့ကို ခေါ်လို့ရလဲ ကန့်သတ်တာ။ အပတ်ကုန်ရင် ✅ K8s networking ရှင်းပြတတ်၊ ✅ DNS discovery သိ၊ ✅ NetworkPolicy ရေးပြီး စမ်းသပ်တတ် ရမယ်။ Lab က database ကို app ကပဲ ခေါ်လို့ရအောင် policy နဲ့ ကာကွယ်ပြတာပဲ။",
- "modules": [
-  {
-   "id": "m1-pod-network-cni",
-   "title": "Module 1 — Pod Network and CNI: Every Pod Gets an IP",
-   "theory": [
-    "**Kubernetes networking ရဲ့ အခြေခံ စည်းမျဉ်း သုံးခု** — (၁) pod တိုင်းမှာ ကိုယ်ပိုင် IP တစ်ခု ရှိတယ်၊ (၂) pod တိုင်းက တခြား pod တိုင်းကို NAT မပါဘဲ တိုက်ရိုက် ခေါ်လို့ရတယ် (ဘယ် node ပေါ်မှာ ရှိရှိ)၊ (၃) pod က ကိုယ့်ကိုယ်ကို မြင်တဲ့ IP နဲ့ သူများ မြင်တဲ့ IP က အတူတူပဲ။ ဒါကို **flat network** လို့ ခေါ်တယ်။ Docker မှာ container တွေက port mapping နဲ့ ရှုပ်ခဲ့တာ မှတ်မိလား — Kubernetes မှာ pod တစ်ခုက VM တစ်လုံးလို ကိုယ်ပိုင် IP နဲ့ နေတယ်၊ app က port 80 မှာ နားထောင်ရင် တခြား pod က `<pod-ip>:80` နဲ့ တိုက်ရိုက် ခေါ်လို့ရတယ်။",
-    "**ဒီ flat network ကို ဆောက်ပေးတာ CNI plugin ပဲ။** CNI (Container Network Interface) ဆိုတာ Kubernetes က network plugin တွေနဲ့ စကားပြောတဲ့ စံနှုန်း။ Pod အသစ် ဆောက်တိုင်း kubelet က CNI plugin ကို ခေါ်ပြီး \"ဒီ pod အတွက် IP တစ်ခု ပေး၊ network ချိတ်ပေး\" လို့ ခိုင်းတယ်။ Plugin အမျိုးမျိုးရှိတယ် — **Flannel** (ရိုးရှင်းတယ်၊ k3s default), **Calico** (NetworkPolicy ကောင်းကောင်း ထောက်ပံ့တယ်), **Cilium** (eBPF နည်းပညာ၊ အဆင့်မြင့်)။ Node တစ်ခုချင်းစီကို pod IP အကွက်တစ်ကွက် (pod CIDR, ဥပမာ 10.42.1.0/24) ခွဲပေးထားပြီး အဲဒီ node ပေါ်က pod တွေက အဲဒီအကွက်ထဲက IP ရတယ်။",
-    "**Node မတူတဲ့ pod တွေ ဘယ်လို စကားပြောလဲ — overlay network။** Node A ပေါ်က pod က Node B ပေါ်က pod ကို packet ပို့ရင် CNI plugin က packet ကို နောက် packet တစ်ခုထဲ ထည့်ထုပ်ပြီး (encapsulation, ဥပမာ VXLAN) node အချင်းချင်း ပို့တယ်၊ ဟိုဘက်ရောက်မှ အထုပ်ဖြေပြီး pod ဆီ ပေးတယ်။ စာအိတ်ထဲ စာအိတ်ထည့်ပို့သလိုပဲ။ တချို့ plugin (Calico BGP mode) က ထုပ်မပိုးဘဲ routing table နဲ့ တိုက်ရိုက် လမ်းညွှန်းတယ် — ပိုမြန်ပေမယ့် network စီစဉ်မှု ပိုလိုတယ်။ Beginner အနေနဲ့ အသေးစိတ် မလိုဘူး၊ **\"CNI plugin က pod IP ပေးပြီး node အချင်းချင်း packet ရောက်အောင် လုပ်ပေးတယ်\"** ဆိုတာ သိရင် လုံလောက်တယ်။",
-    "**Pod IP က ယာယီပဲ — ဒါကြောင့် Service လိုတာ။** Pod သေပြီး အသစ်ပြန်တက်ရင် IP အသစ် ရတယ်။ ဒါကြောင့် app တွေက pod IP ကို တိုက်ရိုက် မမှတ်ထားရဘူး — Week 34 က **Service** က တည်ငြိမ်တဲ့ IP နဲ့ နာမည် ပေးထားပြီး နောက်ကွယ်မှာ ကျန်းမာတဲ့ pod တွေဆီ လမ်းခွဲပေးတယ်။ Pod IP တိုက်ရိုက် ခေါ်တာ debug လုပ်တဲ့အခါပဲ သုံးပါ။ Pod IP ကို `kubectl get pods -o wide` နဲ့ ကြည့်လို့ရတယ် — IP က 10.42.x.x လို အတွင်း IP ဖြစ်နေတာ မြင်ရမယ် (k3s default pod network က 10.42.0.0/16)။",
-    "**အရေးကြီး သတိပေးချက် — Flannel က NetworkPolicy ကို အကောင်အထည် မဖော်ဘူး။** k3s ရဲ့ default CNI ဖြစ်တဲ့ Flannel က pod တွေ ဆက်သွယ်လို့ရအောင်ပဲ လုပ်ပေးတယ်၊ Module 4 မှာ သင်မယ့် NetworkPolicy (ဘယ်သူ ဘယ်သူ့ကို ခေါ်လို့ရလဲ ကန့်သတ်တာ) ကို **လျစ်လျူရှုထားတယ်** — policy apply လုပ်ရင် error မပြပေမယ့် ဘာမှ ပိတ်မှာ မဟုတ်ဘူး။ Policy တကယ် အလုပ်လုပ်ချင်ရင် Calico/Cilium လို plugin လိုတယ်။ ဒီအပတ် lab အတွက် ရွေးချယ်စရာ နှစ်ခု notes Lab Files မှာ ရေးထားတယ် — (က) ကိုယ့် computer မှာ **kind** နဲ့ Calico ပါတဲ့ cluster အသစ် ဆောက်တာ (အခမဲ့၊ အကြံပြုတယ်)၊ (ခ) k3s lab မှာ policy ရေးပြီး apply လုပ်ကြည့်ပြီး မပိတ်တာကို ကိုယ်တိုင် သက်သေပြတာ (ဒါလည်း သင်ခန်းစာကောင်းပဲ)။"
-   ],
-   "realLife": "Real life case — team တစ်ခုက security audit အတွက် NetworkPolicy တွေ ရေးပြီး \"database ကို app ကပဲ ခေါ်လို့ရတယ်\" လို့ report တင်တယ်။ နောက်မှ စစ်ကြည့်တော့ cluster ရဲ့ CNI က Flannel ဖြစ်နေလို့ policy တွေက စာရွက်ပေါ်မှာပဲ ရှိပြီး တကယ် ဘာမှ မပိတ်ထားဘူး — frontend pod က database ကို တိုက်ရိုက် ခေါ်လို့ ရနေတုန်းပဲ။ သင်ခန်းစာ — **policy ရေးပြီးတိုင်း တကယ် ပိတ်မပိတ် စမ်းသပ်ပါ**၊ CNI က policy ထောက်ပံ့လား အရင် စစ်ပါ။ ဒီအပတ် exam case က ဒီအဖြစ်နဲ့ တိုက်ရိုက် ဆိုင်တယ်။",
-   "commands": [
-    {
-     "cmd": "kubectl get pods -o wide",
-     "explain": "Pod တွေရဲ့ IP နဲ့ ဘယ် node ပေါ်မှာ ရှိလဲ ပြတယ်။ Expected output: IP column မှာ 10.42.x.x လို pod IP တွေ၊ NODE column မှာ node နာမည်။ Common failure: pod မရှိရင် အရင် Week 36 capstone app ကို တင်ထားပါ။",
-     "parts": [
-      {
-       "text": "kubectl get pods",
-       "label": "pod စာရင်း ပြပါ"
-      },
-      {
-       "text": "-o wide",
-       "label": "IP နဲ့ node အပါအဝင် အသေးစိတ် ပြပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get nodes -o wide",
-     "explain": "Node တွေရဲ့ IP ကို ပြတယ် — pod IP (10.42.x.x) နဲ့ node IP (ဥပမာ 203.0.113.10) မတူတာ သတိထားကြည့်ပါ။ Expected output: INTERNAL-IP နဲ့ EXTERNAL-IP column တွေ။ Common failure: EXTERNAL-IP က <none> ဖြစ်နေတာ lab မှာ ပုံမှန်ပဲ။",
-     "parts": [
-      {
-       "text": "kubectl get nodes",
-       "label": "node စာရင်း ပြပါ"
-      },
-      {
-       "text": "-o wide",
-       "label": "IP အသေးစိတ် ပြပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get pods -n kube-system",
-     "explain": "CNI plugin pod တွေ run နေလား စစ်တယ်။ Expected output: k3s ဆိုရင် coredns, traefik, local-path-provisioner တို့ မြင်ရမယ် (Flannel က k3s ထဲမှာ built-in ပါလို့ သီးသန့် pod မပေါ်ဘူး)။ Calico သုံးတဲ့ cluster ဆိုရင် calico-node pod တွေ node တိုင်းမှာ ပေါ်မယ်။ Common failure: CNI pod က CrashLoopBackOff ဆိုရင် pod အသစ်တွေ network မရဘဲ ContainerCreating မှာ ပိတ်နေမယ်။",
-     "parts": [
-      {
-       "text": "kubectl get pods",
-       "label": "pod စာရင်း ပြပါ"
-      },
-      {
-       "text": "-n kube-system",
-       "label": "system namespace ထဲမှာ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl exec -it <pod-name> -- ip addr",
-     "explain": "Pod အတွင်းက network interface ကို ကြည့်တယ် (<pod-name> နေရာမှာ တကယ့် pod နာမည်)။ Expected output: eth0 interface မှာ pod IP (10.42.x.x) ပေါ်နေရမယ် — get pods -o wide က IP နဲ့ တူရမယ်။ Common failure: image မှာ `ip` command မပါရင် error ပြမယ် — `cat /etc/hosts` ဒါမှမဟုတ် busybox pod နဲ့ စမ်းပါ (Module 3 မှာ သုံးမယ်)။",
-     "parts": [
-      {
-       "text": "kubectl exec -it <pod-name>",
-       "label": "pod ထဲ ဝင်ပါ"
-      },
-      {
-       "text": "-- ip addr",
-       "label": "pod အတွင်းမှာ ip addr run ပါ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m1q1",
-     "question": "Kubernetes flat network ဆိုတာ ဘာလဲ?",
-     "options": [
-      "Pod တိုင်းမှာ ကိုယ်ပိုင် IP ရှိပြီး NAT မပါဘဲ အချင်းချင်း တိုက်ရိုက် ခေါ်လို့ရတာ",
-      "Network cable ကို ပြားအောင် ခင်းထားတာ",
-      "Pod တွေက IP မရှိဘူး",
-      "Node တစ်ခုတည်းမှာပဲ run လို့ရတာ"
-     ],
-     "answer": 0,
-     "explain": "Pod တိုင်း ကိုယ်ပိုင် IP၊ အချင်းချင်း တိုက်ရိုက် ဆက်သွယ်လို့ရတာ flat network ပဲ။"
-    },
-    {
-     "id": "m1q2",
-     "question": "CNI plugin ရဲ့ အလုပ်က ဘာလဲ?",
-     "options": [
-      "Container image ဆောက်ပေးတာ",
-      "Pod အတွက် IP ပေးပြီး network ချိတ်ဆက်ပေးတာ",
-      "Log စုပေးတာ",
-      "Certificate ထုတ်ပေးတာ"
-     ],
-     "answer": 1,
-     "explain": "CNI plugin က pod network ကို ဆောက်ပေးတယ် — IP ပေးတာ၊ node အချင်းချင်း packet ရောက်အောင် လုပ်တာ။"
-    },
-    {
-     "id": "m1q3",
-     "question": "k3s default CNI (Flannel) နဲ့ NetworkPolicy apply လုပ်ရင် ဘာဖြစ်မလဲ?",
-     "options": [
-      "Policy အတိုင်း ပိတ်သွားမယ်",
-      "Error ပြပြီး apply မရဘူး",
-      "Error မပြပေမယ့် ဘာမှ မပိတ်ဘူး — Flannel က policy ကို အကောင်အထည် မဖော်ဘူး",
-      "Cluster restart ဖြစ်သွားမယ်"
-     ],
-     "answer": 2,
-     "explain": "Flannel က NetworkPolicy မထောက်ပံ့ဘူး။ Policy လိုရင် Calico/Cilium လိုတယ်၊ ရေးပြီးတိုင်း စမ်းသပ်ပါ။"
-    }
-   ]
-  },
-  {
-   "id": "m2-services-kube-proxy",
-   "title": "Module 2 — Services and kube-proxy: The Stable Front Door",
-   "theory": [
-    "**Service IP က တကယ့် machine တစ်လုံးရဲ့ IP မဟုတ်ဘူး။** Week 34 မှာ Service ဆောက်ခဲ့တယ်၊ အခု အထဲက အလုပ်လုပ်ပုံကို ကြည့်မယ်။ ClusterIP (ဥပမာ 10.43.0.50) ဆိုတာ **virtual IP** — ဘယ် network card မှာမှ တကယ် မရှိဘူး။ Pod တစ်ခုက အဲဒီ IP ကို packet ပို့လိုက်ရင် node ပေါ်က **kube-proxy** က ကြိုစီစဉ်ထားတဲ့ စည်းမျဉ်းတွေက packet ကို ကျန်းမာတဲ့ backend pod တစ်ခုရဲ့ IP ဆီ လမ်းလွှဲပေးတယ် (DNAT)။ ဒါကြောင့် Service ကို ping လုပ်လို့ မရတတ်ဘူး — ping (ICMP) ကို လမ်းလွှဲပေးမယ့် စည်းမျဉ်း မရှိလို့၊ ဒါပေမယ့် TCP port ကိုတော့ ခေါ်လို့ရတယ်။",
-    "**kube-proxy က ဘယ်လို လမ်းလွှဲလဲ။** Node တိုင်းမှာ kube-proxy run နေပြီး Service နဲ့ endpoints ပြောင်းလဲမှုတွေကို စောင့်ကြည့်ကာ Linux kernel ရဲ့ **iptables** (ဒါမှမဟုတ် IPVS) စည်းမျဉ်းတွေ ရေးပေးတယ်။ Packet ရောက်လာရင် kernel ကိုယ်တိုင်က စည်းမျဉ်းအတိုင်း လမ်းလွှဲပေးတယ် — kube-proxy က packet လမ်းမှာ မပါဘူး၊ စည်းမျဉ်းရေးပေးသူပဲ။ Backend pod ရွေးတာက random နီးပါး ခွဲပေးတယ် (တစ်ခါခေါ် တစ်လုံး)။ Cilium လို plugin တွေက ဒီအလုပ်ကို eBPF နဲ့ အစားထိုးလုပ်တယ် — ပိုမြန်တယ်၊ ဒါပေမယ့် အခြေခံသဘောက အတူတူပဲ။",
-    "**Endpoints ဆိုတာ Service နောက်ကွယ်က တကယ့် pod စာရင်း။** Service ရဲ့ selector (ဥပမာ `app: capstone`) နဲ့ ကိုက်ပြီး **Ready** ဖြစ်တဲ့ pod တွေရဲ့ IP:port ကို endpoints အဖြစ် စုထားတယ်။ `kubectl get endpoints <service>` နဲ့ ကြည့်လို့ရတယ်။ **Endpoints ဗလာ ဖြစ်နေရင် Service က ဘယ်ကိုမှ ပို့စရာ မရှိဘူး** — connection refused/timeout ရမယ်။ အကြောင်းရင်း သုံးခု — selector label မှားနေတာ (အများဆုံး)၊ pod တွေ Ready မဖြစ်သေးတာ၊ Service port/targetPort မှားနေတာ။ Service ပြဿနာ စစ်ရင် endpoints ကို အရင် ကြည့်ပါ။",
-    "**Port သုံးမျိုးကို မရောပါနဲ့။** Service YAML မှာ — `port` = Service က နားထောင်တဲ့ port (ခေါ်သူက သုံးတာ)၊ `targetPort` = container က တကယ် နားထောင်တဲ့ port (pod ဆီ ပို့တာ)၊ `nodePort` = NodePort type ဆိုရင် node ပေါ်မှာ ဖွင့်တဲ့ port (30000-32767)။ ဥပမာ app က container ထဲမှာ 8080 နားထောင်တယ်၊ Service port က 80 ထားရင် ခေါ်သူက `http://capstone/` (80) နဲ့ ခေါ်ပြီး packet က pod ရဲ့ 8080 ဆီ ရောက်သွားတယ်။ targetPort မှားရင် endpoints ရှိပေမယ့် connection refused ရမယ် — container က အဲဒီ port မှာ နားမထောင်လို့။",
-    "**Headless Service** ဆိုတာ ClusterIP မရှိတဲ့ Service (`clusterIP: None`) — DNS က Service IP အစား pod IP တွေကို တိုက်ရိုက် ပြန်ပေးတယ်။ Database cluster လို pod တစ်ခုချင်းစီကို သီးသန့် ခေါ်ချင်တဲ့အခါ သုံးတယ် (StatefulSet နဲ့ တွဲသုံးတတ်တယ်)။ Beginner အဆင့်မှာ နာမည်နဲ့ သဘောတရား သိထားရင် လုံလောက်တယ်၊ နေ့တိုင်းသုံးတာက ပုံမှန် ClusterIP Service ပဲ။"
-   ],
-   "realLife": "Real life case — deployment အသစ် တင်ပြီးနောက် app က database ချိတ်မရတော့ဘူး။ စစ်ကြည့်တော့ database Service ရဲ့ endpoints က ဗလာ ဖြစ်နေတယ်။ အကြောင်းက deployment YAML မှာ label ကို `app: db` ကနေ `app: database` လို့ ပြောင်းလိုက်ပေမယ့် Service selector က `app: db` အဟောင်းပဲ ဖြစ်နေတာ — selector နဲ့ ကိုက်တဲ့ pod မရှိတော့ဘူး။ Label တစ်လုံး မှားတာနဲ့ Service တစ်ခုလုံး အလုပ်မလုပ်တော့ဘူး။ ဒါကြောင့် Service ပြဿနာဆိုရင် **endpoints → selector → pod label** ဒီအစဉ်နဲ့ စစ်ပါ။",
-   "commands": [
-    {
-     "cmd": "kubectl get svc",
-     "explain": "Service တွေရဲ့ ClusterIP နဲ့ port ကို ပြတယ်။ Expected output: capstone Service က 10.43.x.x IP နဲ့ 80/TCP port။ Common failure: Service မပေါ်ရင် namespace မှားနေတာ ဖြစ်နိုင်တယ် — `-A` ထည့်ပြီး အကုန် ကြည့်ပါ။",
-     "parts": [
-      {
-       "text": "kubectl get svc",
-       "label": "Service စာရင်း ပြပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get endpoints capstone",
-     "explain": "Service နောက်ကွယ်က တကယ့် pod IP:port စာရင်းကို ပြတယ်။ Expected output: ENDPOINTS column မှာ pod IP တွေ (ဥပမာ 10.42.0.15:8080)။ Common failure: `<none>` ပြနေရင် selector မကိုက်တာ ဒါမှမဟုတ် pod Ready မဖြစ်တာ — Service ပြဿနာရဲ့ ပထမဆုံး စစ်ရမယ့်နေရာ။",
-     "parts": [
-      {
-       "text": "kubectl get endpoints",
-       "label": "backend pod စာရင်း ပြပါ"
-      },
-      {
-       "text": "capstone",
-       "label": "Service နာမည်"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl describe svc capstone",
-     "explain": "Service အသေးစိတ် — selector, port, targetPort, endpoints အကုန် တစ်နေရာတည်း မြင်ရတယ်။ Expected output: Selector ကြောင်း၊ Port/TargetPort ကြောင်းတွေ၊ Endpoints ကြောင်း။ Common failure: TargetPort က container တကယ် နားထောင်တဲ့ port နဲ့ မတူရင် connection refused ရမယ်။",
-     "parts": [
-      {
-       "text": "kubectl describe svc",
-       "label": "Service အသေးစိတ် ပြပါ"
-      },
-      {
-       "text": "capstone",
-       "label": "Service နာမည်"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get pods --show-labels",
-     "explain": "Pod တွေရဲ့ label တွေကို ပြတယ် — Service selector နဲ့ ကိုက်လား နှိုင်းစစ်ဖို့။ Expected output: LABELS column မှာ app=capstone လို label တွေ။ Common failure: label စာလုံးပေါင်း မှားနေတာ (capstone vs capstnoe) က endpoints ဗလာ ဖြစ်စေတဲ့ အများဆုံး အကြောင်းပဲ။",
-     "parts": [
-      {
-       "text": "kubectl get pods",
-       "label": "pod စာရင်း ပြပါ"
-      },
-      {
-       "text": "--show-labels",
-       "label": "label တွေ ပါ ပြပါ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m2q1",
-     "question": "ClusterIP ကို ping လုပ်လို့ မရပေမယ့် TCP port ကို ခေါ်လို့ ရနေတယ်။ ဘာကြောင့်လဲ?",
-     "options": [
-      "Network ပျက်နေလို့",
-      "ClusterIP က virtual IP — kube-proxy စည်းမျဉ်းက TCP/UDP ကိုပဲ လမ်းလွှဲပေးတယ်၊ ICMP ping ကို မလွှဲဘူး",
-      "Pod က အိပ်နေလို့",
-      "DNS မရှိလို့"
-     ],
-     "answer": 1,
-     "explain": "ClusterIP က တကယ့် interface မဟုတ်ဘူး၊ kernel စည်းမျဉ်းတွေက packet လမ်းလွှဲပေးတာ။ Ping မရတာ ပုံမှန်ပဲ။"
-    },
-    {
-     "id": "m2q2",
-     "question": "Service ကို ခေါ်ရင် connection refused ရတယ်၊ endpoints က ဗလာ ဖြစ်နေတယ်။ အဖြစ်နိုင်ဆုံး အကြောင်းက?",
-     "options": [
-      "Ingress မရှိလို့",
-      "Service selector နဲ့ ကိုက်တဲ့ Ready pod မရှိလို့",
-      "Node RAM ကုန်လို့",
-      "Certificate သက်တမ်းကုန်လို့"
-     ],
-     "answer": 1,
-     "explain": "Endpoints ဗလာ = selector label မှား ဒါမှမဟုတ် pod Ready မဖြစ်။ အဲဒီနှစ်ခု အရင် စစ်ပါ။"
-    }
-   ]
-  },
-  {
-   "id": "m3-cluster-dns",
-   "title": "Module 3 — Cluster DNS and Service Discovery",
-   "theory": [
-    "**App တွေက IP နဲ့ မဟုတ်ဘဲ နာမည်နဲ့ ချိတ်တယ်။** Capstone app က database ကို ချိတ်ချင်ရင် config မှာ `db` ဆိုတဲ့ နာမည်ပဲ ရေးထားတယ် — IP မရေးထားဘူး။ ဒီနာမည်ကို IP ပြောင်းပေးတာ **CoreDNS** ဆိုတဲ့ cluster DNS server ပဲ (kube-system namespace မှာ pod အဖြစ် run နေတယ်)။ Pod တိုင်းရဲ့ `/etc/resolv.conf` မှာ CoreDNS ရဲ့ IP ကို nameserver အဖြစ် ရေးထားပေးတယ် — pod က နာမည်တစ်ခု ရှာတိုင်း CoreDNS ကို မေးတယ်။",
-    "**Service နာမည် အပြည့်အစုံ (FQDN)** က `<service>.<namespace>.svc.cluster.local` ပုံစံ — ဥပမာ `db.production.svc.cluster.local`။ ဒါပေမယ့် နေ့တိုင်းသုံးမှာ အတိုပဲ ရေးလို့ရတယ် — တူညီတဲ့ namespace အတွင်းမှာဆိုရင် `db` လို့ ရေးရုံနဲ့ ရတယ်၊ namespace မတူရင် `db.production` လို့ ရေးရတယ်။ ဒါက `/etc/resolv.conf` ထဲက **search domain** တွေကြောင့် — `db` လို့ ရှာရင် system က `db.<namespace>.svc.cluster.local`၊ `db.svc.cluster.local` စသဖြင့် အလိုအလျောက် ဖြည့်ပြီး စမ်းပေးတယ်။ **သတိ** — namespace မတူတဲ့ Service ကို နာမည်အတိုနဲ့ ခေါ်မိရင် မတွေ့ဘူး၊ ဒါက beginner တွေ ခဏခဏ ကြုံရတယ်။",
-    "**DNS debug လုပ်ပုံ** — busybox pod တစ်ခုကို ယာယီ တင်ပြီး အထဲကနေ `nslookup db` နဲ့ `wget` စမ်းတာက ပုံမှန် နည်းလမ်းပဲ။ `kubectl run debug --image=busybox:1.36 --rm -it -- sh` ဆိုရင် shell ဝင်သွားမယ်၊ ထွက်လိုက်ရင် pod က အလိုအလျောက် ပျောက်သွားတယ် (--rm)။ အထဲမှာ `nslookup capstone` ရိုက်ရင် Service ClusterIP ပြန်လာရမယ်၊ `wget -qO- http://capstone/` ရိုက်ရင် app response ပြန်လာရမယ်။ **ဒီ debug pod နည်းက production cluster မှာတော့ သတိထားပါ** — debug pod က network အတွင်းမှာ နေရာရသွားတာ ဖြစ်လို့ အဖွဲ့အများစုက production မှာ ဒါကို ကန့်သတ်ထားတယ်။ Lab မှာတော့ လွတ်လွတ်လပ်လပ် သုံးပါ။",
-    "**DNS ပြဿနာ ခွဲခြားပုံ** — error message ကို သေချာ ဖတ်ပါ။ `nslookup: can't resolve 'db'` ဆိုရင် DNS ပြဿနာ — Service နာမည်/namespace မှားတာ၊ Service မရှိတာ၊ CoreDNS pod ကျတာ။ နာမည်တော့ တွေ့ပြီး `Connection refused` ဆိုရင် DNS ကောင်းတယ်၊ backend pod/port ပြဿနာ (endpoints စစ်ပါ)။ `Connection timed out` ဆိုရင် packet က လမ်းမှာ ပိတ်နေတာ — NetworkPolicy ပိတ်ထားတာ ဖြစ်နိုင်တယ် (Module 4)။ **Error အမျိုးအစားက ဘယ်အလွှာမှာ ပြဿနာရှိလဲ ပြောပြတယ်** — ဒါကို ဖတ်တတ်ရင် debug မြန်တယ်။",
-    "**External name နဲ့ ပြင်ပ DNS** — Pod က `example.com` လို ပြင်ပ domain ရှာရင် CoreDNS က အပြင် DNS server တွေဆီ ဆက်မေးပေးတယ် (forwarding)။ ဒါကြောင့် pod တွေက internet domain တွေလည်း ရှာလို့ရတယ်။ CoreDNS config က ConfigMap တစ်ခုမှာ နေတယ် (`kubectl get configmap coredns -n kube-system`) — beginner အနေနဲ့ ကြည့်ရုံပဲ ကြည့်ပါ၊ လက်နဲ့ မပြင်ပါနဲ့၊ မှားသွားရင် cluster တစ်ခုလုံး နာမည်ရှာမရတော့ဘူး။"
-   ],
-   "realLife": "Real life case — app ကို namespace အသစ် (production) ကို ရွှေ့လိုက်ပြီးနောက် database ချိတ်မရတော့ဘူး။ Config မှာ `db` လို့ ရေးထားတာ — အရင်က app နဲ့ db က namespace တစ်ခုတည်းမှာ ရှိလို့ အလုပ်လုပ်ခဲ့တယ်၊ အခု db က `data` namespace မှာ ကျန်ခဲ့ပြီး app က production မှာ ဖြစ်နေလို့ `db` ဆိုတာ `db.production.svc.cluster.local` ကို ရှာနေပြီး မတွေ့ဘူး။ `db.data` လို့ ပြောင်းရေးလိုက်တာနဲ့ ပြီးသွားတယ်။ Namespace ရွှေ့တိုင်း Service နာမည် အတိုသုံးထားတာတွေ ပြန်စစ်ပါ။",
-   "commands": [
-    {
-     "cmd": "kubectl run debug --image=busybox:1.36 --rm -it -- sh",
-     "explain": "ယာယီ debug pod တစ်ခု တင်ပြီး shell ဝင်တယ် (lab မှာပဲ လုပ်ပါ)။ Expected output: `/ #` prompt ပေါ်လာမယ်။ `exit` ရိုက်ရင် pod က အလိုအလျောက် ပျောက်သွားတယ် (--rm ကြောင့်)။ Common failure: image ဆွဲမရရင် internet စစ်ပါ။ Pod က Pending မှာရပ်နေရင် quota/resource စစ်ပါ။",
-     "parts": [
-      {
-       "text": "kubectl run debug",
-       "label": "debug pod ဆောက်ပါ"
-      },
-      {
-       "text": "--image=busybox:1.36",
-       "label": "busybox image သုံးပါ"
-      },
-      {
-       "text": "--rm -it -- sh",
-       "label": "ထွက်ရင် ဖျက်ပါ၊ shell ဝင်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "nslookup capstone",
-     "explain": "Debug pod အထဲကနေ Service နာမည်ကို IP ပြောင်းကြည့်တယ်။ Expected output: Name: capstone... Address: 10.43.x.x (Service ClusterIP)။ Common failure: `can't resolve` ဆိုရင် Service နာမည်/namespace မှားတာ — namespace မတူရင် `nslookup capstone.capstone` လို namespace ပါ ထည့်ပါ။",
-     "parts": [
-      {
-       "text": "nslookup",
-       "label": "DNS ရှာပါ"
-      },
-      {
-       "text": "capstone",
-       "label": "Service နာမည်"
-      }
-     ]
-    },
-    {
-     "cmd": "wget -qO- http://capstone/",
-     "explain": "Debug pod အထဲကနေ Service ကို HTTP ခေါ်ကြည့်တယ်။ Expected output: app ရဲ့ HTML/response စာသား။ Common failure: Connection refused ဆိုရင် endpoints/port စစ်ပါ၊ timeout ဆိုရင် NetworkPolicy ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
-     "parts": [
-      {
-       "text": "wget -qO-",
-       "label": "response ကို screen မှာ ပြပါ"
-      },
-      {
-       "text": "http://capstone/",
-       "label": "Service နာမည်နဲ့ ခေါ်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get pods -n kube-system -l k8s-app=kube-dns",
-     "explain": "CoreDNS pod တွေ run နေလား စစ်တယ်။ Expected output: coredns pod တွေ Running ဖြစ်နေရမယ်။ Common failure: CoreDNS ကျနေရင် cluster တစ်ခုလုံး နာမည်ရှာမရတော့ဘူး — app အကုန် database ချိတ်မရ ဖြစ်သွားမယ်။",
-     "parts": [
-      {
-       "text": "kubectl get pods -n kube-system",
-       "label": "system pod တွေ ကြည့်ပါ"
-      },
-      {
-       "text": "-l k8s-app=kube-dns",
-       "label": "CoreDNS pod တွေပဲ စစ်ထုတ်ပါ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m3q1",
-     "question": "`data` namespace ထဲက `db` Service ကို `production` namespace က app က ခေါ်ချင်ရင် ဘာနာမည် သုံးရမလဲ?",
-     "options": [
-      "db",
-      "db.data",
-      "db.production",
-      "data.db"
-     ],
-     "answer": 1,
-     "explain": "Namespace မတူရင် `<service>.<namespace>` ပုံစံ သုံးရတယ် — db.data။ အပြည့်ဆိုရင် db.data.svc.cluster.local။"
-    },
-    {
-     "id": "m3q2",
-     "question": "Debug pod ကနေ `nslookup db` က အဆင်ပြေပေမယ့် `wget http://db/` က Connection refused ပြတယ်။ ပြဿနာက ဘယ်အလွှာမှာလဲ?",
-     "options": [
-      "DNS အလွှာ",
-      "Backend pod/port အလွှာ — endpoints နဲ့ targetPort စစ်ရမယ်",
-      "Ingress အလွှာ",
-      "Domain registrar"
-     ],
-     "answer": 1,
-     "explain": "နာမည်တွေ့ပြီဆိုရင် DNS ကောင်းတယ်။ Refused က backend မရှိ/port မှားတာ — endpoints စစ်ပါ။"
-    },
-    {
-     "id": "m3q3",
-     "question": "Cluster အတွင်း Service နာမည်တွေကို IP ပြောင်းပေးတာ ဘယ်သူလဲ?",
-     "options": [
-      "Traefik",
-      "kube-proxy",
-      "CoreDNS",
-      "etcd"
-     ],
-     "answer": 2,
-     "explain": "CoreDNS က cluster DNS server ပဲ။ kube-proxy က packet လမ်းလွှဲပေးသူ၊ Traefik က Ingress Controller။"
-    }
-   ]
-  },
-  {
-   "id": "m4-network-policies",
-   "title": "Module 4 — Network Policies: Who May Talk to Whom",
-   "theory": [
-    "**Default အနေနဲ့ pod အကုန်လုံး အချင်းချင်း ခေါ်လို့ရတယ်။** ဒါက အဆင်ပြေပေမယ့် အန္တရာယ်ရှိတယ် — frontend pod တစ်ခုကို hacker က ထိန်းချုပ်မိရင် အဲဒီကနေ database ကို တိုက်ရိုက် ခေါ်လို့ရနေတယ်။ **NetworkPolicy** က firewall စည်းမျဉ်းလိုပဲ — \"ဘယ် pod က ဘယ် pod ကို ဘယ် port နဲ့ ခေါ်လို့ရလဲ\" သတ်မှတ်ပေးတယ်။ ရည်မှန်းချက်က **least privilege** — လိုအပ်တဲ့ ဆက်သွယ်မှုပဲ ဖွင့်ထား၊ ကျန်တာ အကုန် ပိတ်။ Database ကို app ကပဲ ခေါ်လို့ရအောင်၊ frontend က database ကို တိုက်ရိုက် မခေါ်နိုင်အောင် လုပ်တာ ပုံမှန် ဥပမာပဲ။",
-    "**Policy ရဲ့ အလုပ်လုပ်ပုံ — ရွေးချယ်ခံရတဲ့ pod ပဲ ကန့်သတ်ခံရတယ်။** NetworkPolicy တစ်ခုမှာ `podSelector` နဲ့ ဘယ် pod တွေကို ကာကွယ်မလဲ ရွေးတယ်။ **အရေးကြီးတဲ့ စည်းမျဉ်း** — pod တစ်ခုကို policy တစ်ခုခုက ရွေးထားလိုက်တာနဲ့ အဲဒီ pod ဆီ ဝင်လာတဲ့ traffic က policy မှာ ခွင့်ပြုထားတာပဲ ရတော့တယ်၊ ကျန်တာ အကုန် ပိတ်သွားတယ် (ingress အတွက်)။ ဘယ် policy ကမှ မရွေးထားတဲ့ pod ကတော့ အကုန် လက်ခံတယ်။ Policy တွေ **ပေါင်းစည်းတယ် (additive)** — policy နှစ်ခုရှိရင် ခွင့်ပြုချက်က နှစ်ခုလုံးရဲ့ ပေါင်းလဒ်၊ \"ပိတ်တဲ့\" policy သီးသန့် မရှိဘူး။",
-    "**Default deny က စတင်ရမယ့်နေရာ။** Namespace တစ်ခုလုံးအတွက် `podSelector: {}` (pod အကုန် ရွေး) နဲ့ ingress/egress ဘာမှ ခွင့်မပြုတဲ့ policy ချလိုက်ရင် အဲဒီ namespace က pod အကုန် အဝင်အထွက် ပိတ်သွားတယ်။ ပြီးမှ လိုအပ်တဲ့ လမ်းကြောင်းတွေကို တစ်ခုချင်း ပြန်ဖွင့်တယ် — app → db port 5432၊ Ingress controller → frontend port 80၊ pod အကုန် → CoreDNS port 53 (UDP+TCP)။ **DNS egress ကို မေ့တာ အများဆုံး အမှားပဲ** — DNS ပိတ်မိရင် app က နာမည်ရှာမရတော့ဘဲ အကုန် ပျက်သွားသလို ထင်ရတယ်။",
-    "**Policy YAML အပိုင်းတွေ** (အပြည့် notes Lab Files မှာ) — `podSelector.matchLabels` က ကာကွယ်မယ့် pod ကို ရွေးတယ်၊ `policyTypes: [Ingress]` က အဝင်ကို ကန့်သတ်မယ် ပြောတာ၊ `ingress.from` မှာ ဘယ်သူ ခေါ်လို့ရလဲ (`podSelector` = တူညီတဲ့ namespace က pod၊ `namespaceSelector` = တခြား namespace က pod)၊ `ports` မှာ ဘယ် port ခွင့်ပြုလဲ။ ဥပမာ db ကို ကာကွယ်တဲ့ policy — podSelector `app: db`၊ from podSelector `app: api`၊ port 5432။ ဆိုလိုတာက api label ပါတဲ့ pod ကပဲ db ရဲ့ 5432 ကို ခေါ်လို့ရတယ်၊ frontend က ခေါ်ရင် timeout ရမယ်။",
-    "**မမေ့ပါနဲ့ — CNI က policy ကို ထောက်ပံ့မှ အလုပ်လုပ်တယ်။** Module 1 မှာ ပြောခဲ့သလို Flannel (k3s default) က policy ကို လျစ်လျူရှုတယ်။ Calico/Cilium ပါတဲ့ cluster မှာပဲ တကယ် ပိတ်တယ်။ ဒါကြောင့် policy ချပြီးတိုင်း **စမ်းသပ်မှု မဖြစ်မနေ လုပ်ပါ** — ခွင့်ပြုထားတဲ့ လမ်းကြောင်း အလုပ်လုပ်လား၊ ပိတ်ထားတဲ့ လမ်းကြောင်း တကယ် ပိတ်လား နှစ်ခုလုံး စမ်းပါ။ စမ်းမကြည့်ဘဲ \"လုံခြုံပြီ\" လို့ မပြောပါနဲ့။"
-   ],
-   "realLife": "Real life case — security စစ်ဆေးမှုမှာ frontend pod ကနေ database ကို တိုက်ရိုက် ခေါ်လို့ရနေတာ တွေ့တယ်။ Frontend က internet နဲ့ အနီးဆုံးအလွှာ၊ အဲဒီကနေ DB ကို တိုက်ရိုက် ရနေတာက hacker အတွက် လမ်းတိုပဲ။ မှန်တဲ့ ပုံစံက frontend → api → db ဆိုတဲ့ အဆင့်ဆင့် လမ်းကြောင်းပဲ ဖွင့်ထားပြီး frontend → db ကို ပိတ်ထားတာ။ NetworkPolicy နဲ့ ဒါကို အကောင်အထည် ဖော်ပြီး debug pod နှစ်ခုနဲ့ (api label ပါတာနဲ့ မပါတာ) စမ်းသပ် သက်သေပြခဲ့တယ်။ ဒီအပတ် exam case က ဒီအဖြစ်ပဲ။",
-   "commands": [
-    {
-     "cmd": "kubectl apply -f default-deny.yaml -n capstone",
-     "explain": "Namespace တစ်ခုလုံးကို default deny ချတယ် (YAML notes Lab Files မှာ)။ Expected output: `networkpolicy.networking.k8s.io/default-deny created`။ Common failure: Calico/Cilium မရှိတဲ့ cluster မှာ apply ရပေမယ့် ဘာမှ မပိတ်ဘူး — စမ်းသပ်ပြီး အတည်ပြုပါ။ သတိ — ဒါ ချလိုက်ရင် DNS အပါအဝင် အကုန် ပိတ်သွားမယ်၊ နောက်အဆင့် allow policy တွေ ဆက်ချဖို့ ပြင်ထားပါ။",
-     "parts": [
-      {
-       "text": "kubectl apply -f default-deny.yaml",
-       "label": "default deny policy ချပါ"
-      },
-      {
-       "text": "-n capstone",
-       "label": "capstone namespace မှာ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl apply -f allow-api-to-db.yaml -n capstone",
-     "explain": "api pod က db ရဲ့ port 5432 ကို ခေါ်ခွင့် ပေးတယ်။ Expected output: `networkpolicy.../allow-api-to-db created`။ Common failure: label စာလုံးပေါင်း မှားရင် policy က ဘယ် pod ကိုမှ မရွေးမိဘဲ အလုပ်မလုပ်ဘူး — `kubectl get pods --show-labels` နဲ့ တိုက်စစ်ပါ။",
-     "parts": [
-      {
-       "text": "kubectl apply -f allow-api-to-db.yaml",
-       "label": "allow policy ချပါ"
-      },
-      {
-       "text": "-n capstone",
-       "label": "capstone namespace မှာ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl get networkpolicy -n capstone",
-     "explain": "Policy စာရင်း ပြတယ်။ Expected output: default-deny နဲ့ allow-api-to-db နှစ်ခု ပေါ်ရမယ်။ Common failure: policy ပေါ်နေပေမယ့် CNI က မထောက်ပံ့ရင် တကယ် မပိတ်ဘူး — စာရင်းရှိတာနဲ့ လုံခြုံတာ မတူဘူး။",
-     "parts": [
-      {
-       "text": "kubectl get networkpolicy",
-       "label": "policy စာရင်း ပြပါ"
-      },
-      {
-       "text": "-n capstone",
-       "label": "capstone namespace ထဲမှာ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl describe networkpolicy allow-api-to-db -n capstone",
-     "explain": "Policy အသေးစိတ် — ဘယ် pod ကို ရွေးထားလဲ၊ ဘယ်သူ့ကို ခွင့်ပြုထားလဲ ပြတယ်။ Expected output: PodSelector, Allowing ingress traffic မှာ from နဲ့ port ပေါ်မယ်။ Common failure: selector က pod label နဲ့ မကိုက်ရင် ဒီမှာ မြင်ရမယ် — label တွေ ပြန်တိုက်ပါ။",
-     "parts": [
-      {
-       "text": "kubectl describe networkpolicy",
-       "label": "policy အသေးစိတ် ပြပါ"
-      },
-      {
-       "text": "allow-api-to-db",
-       "label": "policy နာမည်"
-      },
-      {
-       "text": "-n capstone",
-       "label": "capstone namespace ထဲမှာ"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m4q1",
-     "question": "Pod တစ်ခုကို NetworkPolicy တစ်ခုက ရွေးထားလိုက်ရင် ဘာဖြစ်သွားလဲ?",
-     "options": [
-      "အဲဒီ pod က ရပ်သွားတယ်",
-      "Policy မှာ ခွင့်ပြုထားတဲ့ traffic ပဲ လက်ခံတော့တယ်၊ ကျန်တာ ပိတ်သွားတယ်",
-      "IP ပြောင်းသွားတယ်",
-      "ဘာမှ မဖြစ်ဘူး"
-     ],
-     "answer": 1,
-     "explain": "Policy ရွေးခံရတဲ့ pod က ခွင့်ပြုစာရင်းထဲကပဲ လက်ခံတယ်။ မရွေးခံရတဲ့ pod က အကုန် လက်ခံတယ်။"
-    },
-    {
-     "id": "m4q2",
-     "question": "Default deny ချပြီးနောက် app က database နာမည်တောင် ရှာမရတော့ဘူး။ အဖြစ်နိုင်ဆုံး အကြောင်းက?",
-     "options": [
-      "Database သေသွားလို့",
-      "CoreDNS ဆီ DNS egress (port 53) ခွင့်ပြုဖို့ မေ့သွားလို့",
-      "Ingress ပျက်သွားလို့",
-      "Node restart ဖြစ်လို့"
-     ],
-     "answer": 1,
-     "explain": "Egress default deny ဆိုရင် DNS လည်း ပိတ်သွားတယ်။ Port 53 UDP+TCP ကို CoreDNS ဆီ ခွင့်ပြုရမယ်။"
-    }
-   ]
-  },
-  {
-   "id": "m5-lab-protect-db",
-   "title": "Module 5 — Guided Lab: Protect the Database with a Network Policy",
-   "theory": [
-    "**Lab ရည်မှန်းချက်** — frontend → api → db ဆိုတဲ့ သုံးလွှာ app မှာ db ကို api ကပဲ ခေါ်လို့ရအောင် NetworkPolicy နဲ့ ကာကွယ်ပြီး စမ်းသပ် သက်သေပြမယ်။ YAML file အကုန်လုံး notes Lab Files မှာ ရှိတယ်။ **ပထမဆုံး ဆုံးဖြတ်ရမှာက ဘယ် cluster မှာ လုပ်မလဲ** — policy တကယ် အလုပ်လုပ်ဖို့ Calico/Cilium လိုတယ်။ အကြံပြုတာက ကိုယ့် computer မှာ **kind** နဲ့ cluster အသစ် ဆောက်တာ (အခမဲ့) — prerequisite အဆင့်ဆင့် အောက်မှာ ရေးထားတယ်။ Computer က အားနည်းရင် k3s lab မှာပဲ လုပ်ပြီး policy မပိတ်တာကို သက်သေပြတဲ့ version ကို လုပ်ပါ — အဲဒါလည်း သင်ခန်းစာ အပြည့်ရတယ်။",
-    "**kind prerequisite အဆင့်ဆင့် (ကိုယ့် computer မှာ)** — (၁) Docker တင်ထားရမယ် (Week 29 မှာ တင်ခဲ့ပြီးသား ဖြစ်သင့်တယ်၊ `docker version` နဲ့ စစ်ပါ)၊ (၂) kind တင်ပါ — Linux ဆိုရင် `curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64 && chmod +x ./kind && sudo mv ./kind /usr/local/bin/kind` (version က ဥပမာ၊ kind official site မှာ နောက်ဆုံး စစ်ပါ)၊ Windows ဆိုရင် kind site က `.exe` download လုပ်ပြီး PATH ထဲ ထည့်ပါ၊ (၃) `kind create cluster --name netlab --config kind-calico.yaml` (config file notes မှာ ရှိတယ် — default CNI ပိတ်ထားတယ်)၊ (၄) Calico တင်ပါ — `kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml` (version ဥပမာ)၊ (၅) `kubectl get pods -n kube-system -w` နဲ့ calico-node တွေ Running ဖြစ်အောင် စောင့်ပါ။ အကုန် အခမဲ့ပဲ၊ ပြီးရင် `kind delete cluster --name netlab` နဲ့ ရှင်းလို့ရတယ်။",
-    "**Lab အဆင့်တွေ အကျဉ်းချုပ်** — (၁) `netlab` namespace ဆောက်၊ frontend/api/db Deployment + Service တွေ apply လုပ် (db အဖြစ် redis image သုံးထားတယ်၊ port 6379)၊ (၂) policy မချခင် frontend label ပါတဲ့ debug pod ကနေ db ကို ခေါ်ကြည့် — **ရနေရမယ်** (ဒါက ပြဿနာပဲ)၊ (၃) default deny + allow-api-to-db + allow-dns policy တွေ ချ၊ (၄) api label ပါတဲ့ debug pod ကနေ ခေါ်ကြည့် — ရရမယ်၊ (၅) frontend label ပါတဲ့ debug pod ကနေ ခေါ်ကြည့် — **timeout ဖြစ်ရမယ်** (ပိတ်ထားပြီ)၊ (၆) ရလဒ် သုံးခုလုံးကို မှတ်တမ်းတင်ပြီး commit လုပ်ပါ။ Debug pod ကို label နဲ့ တင်ဖို့ `kubectl run` မှာ `--labels=\"app=api\"` ထည့်ရတယ်။",
-    "**Timeout က ပိတ်ထားတဲ့ လက္ခဏာ** ဆိုတာ နားလည်ပါ။ NetworkPolicy က packet ကို တိတ်တိတ်လေး ပစ်ချတယ် (drop) — \"ငြင်းတယ်\" လို့ ပြန်မပြောဘူး။ ဒါကြောင့် ပိတ်ခံရတဲ့ connection က **timeout** ဖြစ်တယ်၊ connection refused မဟုတ်ဘူး။ Debug လုပ်တဲ့အခါ ဒီကွာခြားချက်က အရေးကြီးတယ် — refused ဆိုရင် ဟိုဘက်မှာ နားထောင်သူ မရှိတာ၊ timeout ဆိုရင် လမ်းမှာ ပိတ်ခံရတာ (policy/firewall)။ စမ်းသပ်တဲ့အခါ `timeout 5` ထည့်သုံးရင် အကြာကြီး စောင့်စရာ မလိုဘူး။",
-    "**Lab ပြီးရင် ရှင်းလင်းပါ။** kind cluster ဆိုရင် `kind delete cluster --name netlab`။ k3s lab မှာ လုပ်ခဲ့ရင် policy တွေကို `kubectl delete networkpolicy --all -n netlab` နဲ့ ဖြုတ်ပြီး namespace ကိုပါ ဖျက်ပါ — default deny ကျန်ခဲ့ရင် နောက်အပတ် lab တွေမှာ ဘာမှ အလုပ်မလုပ်ဘဲ လည်နေမယ်။ **စည်းကမ်း — lab မှာ ချခဲ့တဲ့ policy ကို lab ပြီးရင် ပြန်ဖြုတ်၊ မဟုတ်ရင် မှတ်တမ်းမှာ ရှင်းရှင်း ရေးထား။**"
-   ],
-   "realLife": "Real life case — အဖွဲ့တစ်ခုက production မှာ default deny ချလိုက်တာ app တစ်ခုလုံး ကျသွားတယ်။ အကြောင်းက DNS egress ခွင့်ပြုဖို့ မေ့တာရယ်၊ Ingress controller ကနေ frontend ဆီ ဝင်ခွင့် ခွင့်ပြုဖို့ မေ့တာရယ်။ မှန်တဲ့ နည်းက staging မှာ အရင် ချပြီး traffic လမ်းကြောင်း အကုန်လုံးကို စမ်းသပ်ပြီးမှ production ကို ရွှေ့တာ။ Policy ပြောင်းတာက firewall ပြောင်းတာနဲ့ အတူတူပဲ — **staging အရင်၊ စမ်းသပ်မှု အပြည့်၊ ပြီးမှ production**။",
-   "commands": [
-    {
-     "cmd": "kind create cluster --name netlab --config kind-calico.yaml",
-     "explain": "ကိုယ့် computer မှာ Calico သုံးမယ့် kind cluster ဆောက်တယ် (Docker run နေရမယ်၊ config file notes Lab Files မှာ — default CNI ပိတ်ထားတယ်)။ Expected output: `Creating cluster \"netlab\" ...` ပြီးရင် node တွေ NotReady ဖြစ်နေဦးမယ် (Calico မတင်ရသေးလို့ ပုံမှန်ပဲ)။ Common failure: Docker မ� run ရင် error ပြမယ် — Docker Desktop/service ကို အရင် စပါ။",
-     "parts": [
-      {
-       "text": "kind create cluster",
-       "label": "kind cluster ဆောက်ပါ"
-      },
-      {
-       "text": "--name netlab",
-       "label": "cluster နာမည်"
-      },
-      {
-       "text": "--config kind-calico.yaml",
-       "label": "CNI ပိတ်ထားတဲ့ config"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl run test-api --image=busybox:1.36 --labels=\"app=api\" --rm -it -n netlab -- sh",
-     "explain": "api label ပါတဲ့ debug pod တင်ပြီး shell ဝင်တယ်။ အထဲမှာ `timeout 5 wget -qO- http://db:6379/` လို စမ်းပါ (redis က HTTP မဟုတ်လို့ response က error ဖြစ်နိုင်ပေမယ့် connection ရမရ ကြည့်တာပဲ) — ဒါမှမဟုတ် `nc -zv db 6379` သုံးပါ။ Expected: api label ဆိုရင် connection ရရမယ်။ Common failure: label မှားထည့်ရင် policy က မခွင့်ပြုဘူး။",
-     "parts": [
-      {
-       "text": "kubectl run test-api",
-       "label": "debug pod ဆောက်ပါ"
-      },
-      {
-       "text": "--labels=\"app=api\"",
-       "label": "api label တပ်ပါ"
-      },
-      {
-       "text": "--rm -it -n netlab -- sh",
-       "label": "netlab မှာ shell ဝင်ပါ၊ ထွက်ရင် ဖျက်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kubectl run test-front --image=busybox:1.36 --labels=\"app=frontend\" --rm -it -n netlab -- sh",
-     "explain": "frontend label ပါတဲ့ debug pod — policy ချပြီးနောက် ဒီကနေ db ကို ခေါ်ရင် timeout ဖြစ်ရမယ်။ Expected output: `nc -zv db 6379` က timeout ဖြစ်သွားမယ် (ပိတ်ထားပြီ ဆိုတဲ့ သက်သေ)။ Common failure: connection ရနေသေးရင် CNI က policy မထောက်ပံ့တာ (Flannel) ဒါမှမဟုတ် label/policy selector မှားနေတာ။",
-     "parts": [
-      {
-       "text": "kubectl run test-front",
-       "label": "debug pod ဆောက်ပါ"
-      },
-      {
-       "text": "--labels=\"app=frontend\"",
-       "label": "frontend label တပ်ပါ"
-      },
-      {
-       "text": "--rm -it -n netlab -- sh",
-       "label": "netlab မှာ shell ဝင်ပါ"
-      }
-     ]
-    },
-    {
-     "cmd": "kind delete cluster --name netlab",
-     "explain": "Lab ပြီးရင် kind cluster ကို ဖျက်ပြီး ရှင်းတယ်။ Expected output: `Deleted nodes: [\"netlab-control-plane\"]`။ Common failure: cluster နာမည် မှားရင် error ပြမယ် — `kind get clusters` နဲ့ စာရင်း အရင် ကြည့်ပါ။",
-     "parts": [
-      {
-       "text": "kind delete cluster",
-       "label": "kind cluster ဖျက်ပါ"
-      },
-      {
-       "text": "--name netlab",
-       "label": "ဖျက်မယ့် cluster နာမည်"
-      }
-     ]
-    }
-   ],
-   "quiz": [
-    {
-     "id": "m5q1",
-     "question": "NetworkPolicy နဲ့ ပိတ်ခံရတဲ့ connection က ဘယ်လို error ပြတတ်လဲ?",
-     "options": [
-      "Connection refused",
-      "Timeout — packet ကို တိတ်တိတ်လေး ပစ်ချလို့",
-      "404 Not Found",
-      "DNS error"
-     ],
-     "answer": 1,
-     "explain": "Policy က drop လုပ်တယ်၊ ပြန်မဖြေဘူး — timeout ဖြစ်တယ်။ Refused က နားထောင်သူ မရှိတာ။"
-    },
-    {
-     "id": "m5q2",
-     "question": "Policy ချပြီးနောက် စမ်းသပ်မှုမှာ ဘာတွေ စစ်ရမလဲ?",
-     "options": [
-      "ပိတ်ထားတာ ပိတ်လား တစ်ခုပဲ",
-      "ခွင့်ပြုထားတာ အလုပ်လုပ်လားရော ပိတ်ထားတာ တကယ် ပိတ်လားရော နှစ်ခုလုံး",
-      "Pod အရေအတွက်ပဲ",
-      "Log တွေပဲ"
-     ],
-     "answer": 1,
-     "explain": "နှစ်ဘက်လုံး စမ်းမှ policy မှန်ကြောင်း သေချာတယ် — CNI မထောက်ပံ့ရင် ပိတ်တဲ့ဘက်က fail ဖြစ်မယ်။"
-    }
-   ]
-  }
- ],
- "terminalPractice": [
-  {
-   "id": "tp1",
-   "prompt": "Pod တွေရဲ့ IP နဲ့ node ကို ပြတဲ့ command",
-   "expected": "kubectl get pods -o wide",
-   "hint": "-o wide"
-  },
-  {
-   "id": "tp2",
-   "prompt": "capstone Service နောက်ကွယ်က pod IP စာရင်း ပြတဲ့ command",
-   "expected": "kubectl get endpoints capstone",
-   "hint": "get endpoints"
-  },
-  {
-   "id": "tp3",
-   "prompt": "Pod label တွေ ပြတဲ့ command (selector တိုက်စစ်ဖို့)",
-   "expected": "kubectl get pods --show-labels",
-   "hint": "--show-labels"
-  },
-  {
-   "id": "tp4",
-   "prompt": "ယာယီ busybox debug pod တင်ပြီး shell ဝင်တဲ့ command",
-   "expected": "kubectl run debug --image=busybox:1.36 --rm -it -- sh",
-   "hint": "run + --rm -it"
-  },
-  {
-   "id": "tp5",
-   "prompt": "Debug pod အထဲက Service နာမည် ရှာတဲ့ command (Service: db)",
-   "expected": "nslookup db",
-   "hint": "nslookup"
-  },
-  {
-   "id": "tp6",
-   "prompt": "capstone namespace က NetworkPolicy စာရင်း ပြတဲ့ command",
-   "expected": "kubectl get networkpolicy -n capstone",
-   "hint": "get networkpolicy -n"
-  },
-  {
-   "id": "tp7",
-   "prompt": "kind lab cluster (netlab) ကို ဖျက်တဲ့ command",
-   "expected": "kind delete cluster --name netlab",
-   "hint": "kind delete cluster"
-  }
- ],
  "checklist": [
   {
    "id": "flat-network",
@@ -604,31 +35,673 @@
  ],
  "exam": [
   {
-   "id": "exam1",
    "case": "Case: frontend pod က database ကို တိုက်ရိုက် ခေါ်လို့ရနေတယ်။ ဘာပြဿနာလဲ၊ ဘယ်လို ပိတ်မလဲ။",
-   "guide": "Frontend က internet နဲ့ အနီးဆုံးအလွှာ — အဲဒီကနေ DB တိုက်ရိုက် ရနေရင် hacker က frontend ကို ထိန်းမိတာနဲ့ DB ဆီ လမ်းတို ရသွားတယ်။ မှန်တဲ့ လမ်းကြောင်းက frontend → api → db ပဲ။ NetworkPolicy နဲ့ db ကို api label ပါတဲ့ pod ကပဲ သတ်မှတ် port နဲ့ ခေါ်လို့ရအောင် ကန့်သတ်ပါ၊ default deny က စပါ၊ DNS egress မမေ့ပါနဲ့။ CNI က policy ထောက်ပံ့လား (Flannel ဆိုရင် မပိတ်ဘူး) စစ်ပြီး debug pod နှစ်မျိုးနဲ့ စမ်းသပ် သက်သေပြပါ။"
+   "guide": "Frontend က internet နဲ့ အနီးဆုံးအလွှာ — အဲဒီကနေ DB တိုက်ရိုက် ရနေရင် hacker က frontend ကို ထိန်းမိတာနဲ့ DB ဆီ လမ်းတို ရသွားတယ်။ မှန်တဲ့ လမ်းကြောင်းက frontend → api → db ပဲ။ NetworkPolicy နဲ့ db ကို api label ပါတဲ့ pod ကပဲ သတ်မှတ် port နဲ့ ခေါ်လို့ရအောင် ကန့်သတ်ပါ၊ default deny က စပါ၊ DNS egress မမေ့ပါနဲ့။ CNI က policy ထောက်ပံ့လား (Flannel ဆိုရင် မပိတ်ဘူး) စစ်ပြီး debug pod နှစ်မျိုးနဲ့ စမ်းသပ် သက်သေပြပါ။",
+   "id": "exam1"
   },
   {
-   "id": "exam2",
    "case": "Case: app က `db` နာမည်ကို ရှာတွေ့တယ် (DNS အဆင်ပြေတယ်) ဒါပေမယ့် connection refused ရနေတယ်။ ဘာတွေ စစ်မလဲ။",
-   "guide": "DNS ကောင်းပြီဆိုရင် ပြဿနာက backend အလွှာမှာ။ `kubectl get endpoints db` နဲ့ endpoints ရှိလား အရင် ကြည့်ပါ — ဗလာဆိုရင် selector label မှား ဒါမှမဟုတ် pod Ready မဖြစ်။ Endpoints ရှိရင် targetPort က container တကယ် နားထောင်တဲ့ port နဲ့ ကိုက်လား၊ pod log မှာ app က စတက်နေလား စစ်ပါ။ Refused နဲ့ timeout ကွာခြားချက်ကိုပါ ရှင်းပြပါ။"
+   "guide": "DNS ကောင်းပြီဆိုရင် ပြဿနာက backend အလွှာမှာ။ `kubectl get endpoints db` နဲ့ endpoints ရှိလား အရင် ကြည့်ပါ — ဗလာဆိုရင် selector label မှား ဒါမှမဟုတ် pod Ready မဖြစ်။ Endpoints ရှိရင် targetPort က container တကယ် နားထောင်တဲ့ port နဲ့ ကိုက်လား၊ pod log မှာ app က စတက်နေလား စစ်ပါ။ Refused နဲ့ timeout ကွာခြားချက်ကိုပါ ရှင်းပြပါ။",
+   "id": "exam2"
   },
   {
-   "id": "exam3",
    "case": "Case: NetworkPolicy ချပြီးပြီ၊ ဒါပေမယ့် ပိတ်ထားတဲ့ လမ်းကြောင်းက ဆက်ပြီး အလုပ်လုပ်နေတုန်းပဲ။ ဘာတွေ စစ်မလဲ။",
-   "guide": "အရင်ဆုံး CNI plugin က policy ထောက်ပံ့လား စစ်ပါ — Flannel (k3s default) ဆိုရင် policy ကို လျစ်လျူရှုတယ်၊ Calico/Cilium လိုတယ်။ ထောက်ပံ့တယ်ဆိုရင် policy ရဲ့ podSelector က ကာကွယ်မယ့် pod label နဲ့ ကိုက်လား၊ namespace မှန်တဲ့နေရာမှာ ချထားလား၊ စမ်းတဲ့ pod ရဲ့ label မှန်လား စစ်ပါ။ `kubectl describe networkpolicy` နဲ့ selector တွေ တိုက်စစ်ပါ။"
+   "guide": "အရင်ဆုံး CNI plugin က policy ထောက်ပံ့လား စစ်ပါ — Flannel (k3s default) ဆိုရင် policy ကို လျစ်လျူရှုတယ်၊ Calico/Cilium လိုတယ်။ ထောက်ပံ့တယ်ဆိုရင် policy ရဲ့ podSelector က ကာကွယ်မယ့် pod label နဲ့ ကိုက်လား၊ namespace မှန်တဲ့နေရာမှာ ချထားလား၊ စမ်းတဲ့ pod ရဲ့ label မှန်လား စစ်ပါ။ `kubectl describe networkpolicy` နဲ့ selector တွေ တိုက်စစ်ပါ။",
+   "id": "exam3"
   }
  ],
- "resources": [
+ "intro": "ဒီအပတ်မှာ pod တွေ အချင်းချင်း ဘယ်လို စကားပြောလဲ ဆိုတာ အထဲကနေ ကြည့်မယ် — pod တိုင်း IP ရတဲ့ flat network နဲ့ CNI plugin၊ Service နောက်ကွယ်က kube-proxy နဲ့ endpoints၊ CoreDNS နဲ့ နာမည်ရှာတာ၊ NetworkPolicy နဲ့ ဘယ်သူ ဘယ်သူ့ကို ခေါ်လို့ရလဲ ကန့်သတ်တာ။ အပတ်ကုန်ရင် ✅ K8s networking ရှင်းပြတတ်၊ ✅ DNS discovery သိ၊ ✅ NetworkPolicy ရေးပြီး စမ်းသပ်တတ် ရမယ်။ Lab က database ကို app ကပဲ ခေါ်လို့ရအောင် policy နဲ့ ကာကွယ်ပြတာပဲ။",
+ "modules": [
   {
-   "type": "pdf",
-   "file": "week-37-study.pdf",
-   "title": "Week 37 Study PDF — Kubernetes Networking (complete theory)"
+   "commands": [
+    {
+     "cmd": "kubectl get pods -o wide",
+     "explain": "Pod တွေရဲ့ IP နဲ့ ဘယ် node ပေါ်မှာ ရှိလဲ ပြတယ်။ Expected output: IP column မှာ 10.42.x.x လို pod IP တွေ၊ NODE column မှာ node နာမည်။ Common failure: pod မရှိရင် အရင် Week 36 capstone app ကို တင်ထားပါ။",
+     "parts": [
+      {
+       "label": "pod စာရင်း ပြပါ",
+       "text": "kubectl get pods"
+      },
+      {
+       "label": "IP နဲ့ node အပါအဝင် အသေးစိတ် ပြပါ",
+       "text": "-o wide"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get nodes -o wide",
+     "explain": "Node တွေရဲ့ IP ကို ပြတယ် — pod IP (10.42.x.x) နဲ့ node IP (ဥပမာ 203.0.113.10) မတူတာ သတိထားကြည့်ပါ။ Expected output: INTERNAL-IP နဲ့ EXTERNAL-IP column တွေ။ Common failure: EXTERNAL-IP က <none> ဖြစ်နေတာ lab မှာ ပုံမှန်ပဲ။",
+     "parts": [
+      {
+       "label": "node စာရင်း ပြပါ",
+       "text": "kubectl get nodes"
+      },
+      {
+       "label": "IP အသေးစိတ် ပြပါ",
+       "text": "-o wide"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get pods -n kube-system",
+     "explain": "CNI plugin pod တွေ run နေလား စစ်တယ်။ Expected output: k3s ဆိုရင် coredns, traefik, local-path-provisioner တို့ မြင်ရမယ် (Flannel က k3s ထဲမှာ built-in ပါလို့ သီးသန့် pod မပေါ်ဘူး)။ Calico သုံးတဲ့ cluster ဆိုရင် calico-node pod တွေ node တိုင်းမှာ ပေါ်မယ်။ Common failure: CNI pod က CrashLoopBackOff ဆိုရင် pod အသစ်တွေ network မရဘဲ ContainerCreating မှာ ပိတ်နေမယ်။",
+     "parts": [
+      {
+       "label": "pod စာရင်း ပြပါ",
+       "text": "kubectl get pods"
+      },
+      {
+       "label": "system namespace ထဲမှာ",
+       "text": "-n kube-system"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl exec -it <pod-name> -- ip addr",
+     "explain": "Pod အတွင်းက network interface ကို ကြည့်တယ် (<pod-name> နေရာမှာ တကယ့် pod နာမည်)။ Expected output: eth0 interface မှာ pod IP (10.42.x.x) ပေါ်နေရမယ် — get pods -o wide က IP နဲ့ တူရမယ်။ Common failure: image မှာ `ip` command မပါရင် error ပြမယ် — `cat /etc/hosts` ဒါမှမဟုတ် busybox pod နဲ့ စမ်းပါ (Module 3 မှာ သုံးမယ်)။",
+     "parts": [
+      {
+       "label": "pod ထဲ ဝင်ပါ",
+       "text": "kubectl exec -it <pod-name>"
+      },
+      {
+       "label": "pod အတွင်းမှာ ip addr run ပါ",
+       "text": "-- ip addr"
+      }
+     ]
+    }
+   ],
+   "id": "m1-pod-network-cni",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Pod IP က pod အသစ်တက်တိုင်း ပြောင်းနိုင်တယ်။ Service က တည်ငြိမ်တဲ့ နာမည်နဲ့ IP ပေးပြီး Ready pod တွေဆီ လွှဲပေးတယ်။",
+     "id": "m1q1",
+     "optionExplains": [
+      "Pod သေပြီး အသစ်တက်ရင် config က IP အဟောင်းကို ညွှန်းနေမယ်။ Pod IP ကို မှတ်ထားတာက ခဏတာ debug case မှာပဲ အဆင်ပြေတယ်။",
+      "မှန်တယ် — တိုက်ရိုက်ခေါ်လို့ရတာက network အလုပ်လုပ်ကြောင်း ပြပေမယ့် တည်ငြိမ်တဲ့ လမ်းကြောင်းအတွက် Service လိုတယ်။",
+      "Cluster အတွင်း service discovery အတွက် မလိုအပ်ဘဲ ရှုပ်တယ်။ NodePort က အပြင်ကနေ node port နဲ့ ဝင်စမ်းတဲ့ case မှာ အသုံးဝင်တယ်။",
+      "Port ထပ်နိုင်ပြီး လုံခြုံရေးလည်း လျော့တယ်။ Host network က node network ကို တိုက်ရိုက် လိုတဲ့ အထူး case မှာပဲ သုံးတယ်။"
+     ],
+     "options": [
+      "Flat network ဖြစ်လို့ pod IP ကို config မှာ ရေးထားပြီး pod ပြန်တက်ရင်လည်း IP မပြောင်းဘူးလို့ ယူဆမယ်",
+      "Pod IP တိုက်ရိုက်ခေါ်တာကို debug အတွက်ပဲ သုံးပြီး app config မှာ Service နာမည်ကို သုံးမယ်",
+      "Pod တိုင်းကို NodePort ဖွင့်ပြီး node IP နဲ့ port ကို config ထဲမှာ အမြဲတမ်း ရေးထားမယ်",
+      "Host network သုံးပြီး pod က node IP ကိုပဲ ယူခိုင်းကာ IP တည်ငြိမ်အောင် လုပ်မယ်"
+     ],
+     "question": "Node မတူတဲ့ pod နှစ်ခုက pod IP နဲ့ တိုက်ရိုက် စကားပြောလို့ ရနေတယ်။ ဒါပေမယ့် app config ထဲမှာ အဲဒီ IP ကို အမြဲတမ်း ရေးထားချင်တယ်။ ဘယ်ဆုံးဖြတ်ချက်က မှန်လဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Pod sandbox ဆောက်ချိန်မှာ CNI က IP ပေးပြီး network ချိတ်ပေးရတယ်။ IP မရရင် container တောင် မစတင်နိုင်ဘူး။",
+     "id": "m1q2",
+     "optionExplains": [
+      "ဒီမှာ pod က IP တောင် မရသေးဘူး။ CoreDNS restart က နာမည် resolve မရတဲ့ case မှာ စဉ်းစားရတယ်။",
+      "Pod ဆောက်တဲ့ အဆင့်နဲ့ မဆိုင်ဘူး။ Ingress log က အပြင် traffic routing case မှာ အသုံးဝင်တယ်။",
+      "ရှိပြီးသား pod တစ်လုံး network မရတာကို မဖြေရှင်းဘူး။ HPA က replica အရေအတွက် ထိန်းတဲ့ case မှာ သုံးတယ်။",
+      "မှန်တယ် — CNI plugin ကျတာ၊ IP pool ကုန်တာတွေက ဒီလို event ကို ဖြစ်စေတယ်။"
+     ],
+     "options": [
+      "CoreDNS pod တွေကို restart ပြီး Service နာမည်တွေ ပြန် resolve ဖြစ်မလား စောင့်ကြည့်မယ်",
+      "Ingress controller log ကို ဖတ်ပြီး host rule က pod အသစ်ကို ပိတ်ထားလား စစ်မယ်",
+      "HPA max replicas ကို တိုးပြီး pod အသစ်အတွက် နေရာ ပိုရလာမလား စမ်းကြည့်မယ်",
+      "CNI plugin pod တွေနဲ့ node ပေါ်က CNI အခြေအနေကို စစ်ပြီး IP allocation ပြဿနာ ရှာမယ်"
+     ],
+     "question": "Pod အသစ်က ContainerCreating မှာ ပိတ်နေပြီး Events မှာ FailedCreatePodSandBox နဲ့ IP ပေးလို့ မရကြောင်း ပြတယ်။ တခြား pod အဟောင်းတွေက အလုပ်လုပ်နေတယ်။ ဘယ်အလွှာ စစ်မလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "k3s default Flannel က policy ကို လျစ်လျူရှုထားတတ်တယ်။ Policy YAML မှန်ပေမယ့် အကောင်အထည်ဖော်မယ့် CNI မရှိရင် ဘာမှ မပိတ်ဘူး။",
+     "id": "m1q3",
+     "optionExplains": [
+      "မှန်တယ် — policy ထောက်ပံ့တဲ့ CNI ရှိမှ ပိတ်ထားတဲ့ လမ်းကြောင်း တကယ် ပိတ်မယ်၊ ပြီးရင် နှစ်ဖက်လုံး ပြန်စမ်းရမယ်။",
+      "CNI က မထောက်ပံ့ရင် အကြိမ်ရေ တိုးလည်း မပိတ်ဘူး။ ထပ်� apply လုပ်တာက YAML ပြောင်းထားတဲ့ case မှာ လုပ်ရတယ်။",
+      "Default network က namespace ကျော်ပြီး ခေါ်လို့ ရနေသေးတယ်။ Namespace ရွှေ့တာက စီစဉ်မှုနဲ့ quota case မှာ အသုံးဝင်တယ်။",
+      "Policy enforcement ပြဿနာကို မဖြေရှင်းဘဲ အန္တရာယ် တိုးမယ်။ NodePort ပြောင်းတာက အပြင်က ဝင်ခွင့် လိုတဲ့ case မှာ သုံးတယ်။"
+     ],
+     "options": [
+      "Flannel က policy မဖော်လို့ Calico/Cilium လို CNI ပြောင်းပြီး ပြန်စမ်းမယ်",
+      "Policy ကို ထပ်ခါထပ်ခါ apply လုပ်ပြီး Flannel က နောက်ဆုံးမှာ policy ကို လက်ခံလာမလား စောင့်မယ်",
+      "Namespace ခွဲထားရုံနဲ့ မလုံလောက်လို့ frontend ကို တခြား namespace ရွှေ့ပြီး ပြန်စမ်းမယ်",
+      "db Service ကို ClusterIP ကနေ NodePort ပြောင်းပြီး policy က port အသစ်ကို ပိတ်မလား စမ်းမယ်"
+     ],
+     "question": "k3s cluster မှာ db ကို api ကပဲ ခေါ်ခွင့်ပေးတဲ့ NetworkPolicy apply အောင်တယ်။ ဒါပေမယ့် frontend label pod က db ကို ဆက်ခေါ်လို့ ရနေပြီး label တွေ မှန်ကြောင်း စစ်ပြီးသား။ ဘာဖြစ်နိုင်လဲ?"
+    }
+   ],
+   "realLife": "Real life case — team တစ်ခုက security audit အတွက် NetworkPolicy တွေ ရေးပြီး \"database ကို app ကပဲ ခေါ်လို့ရတယ်\" လို့ report တင်တယ်။ နောက်မှ စစ်ကြည့်တော့ cluster ရဲ့ CNI က Flannel ဖြစ်နေလို့ policy တွေက စာရွက်ပေါ်မှာပဲ ရှိပြီး တကယ် ဘာမှ မပိတ်ထားဘူး — frontend pod က database ကို တိုက်ရိုက် ခေါ်လို့ ရနေတုန်းပဲ။ သင်ခန်းစာ — **policy ရေးပြီးတိုင်း တကယ် ပိတ်မပိတ် စမ်းသပ်ပါ**၊ CNI က policy ထောက်ပံ့လား အရင် စစ်ပါ။ ဒီအပတ် exam case က ဒီအဖြစ်နဲ့ တိုက်ရိုက် ဆိုင်တယ်။",
+   "theory": [
+    "**Kubernetes networking ရဲ့ အခြေခံ စည်းမျဉ်း သုံးခု** — (၁) pod တိုင်းမှာ ကိုယ်ပိုင် IP တစ်ခု ရှိတယ်၊ (၂) pod တိုင်းက တခြား pod တိုင်းကို NAT မပါဘဲ တိုက်ရိုက် ခေါ်လို့ရတယ် (ဘယ် node ပေါ်မှာ ရှိရှိ)၊ (၃) pod က ကိုယ့်ကိုယ်ကို မြင်တဲ့ IP နဲ့ သူများ မြင်တဲ့ IP က အတူတူပဲ။ ဒါကို **flat network** လို့ ခေါ်တယ်။ Docker မှာ container တွေက port mapping နဲ့ ရှုပ်ခဲ့တာ မှတ်မိလား — Kubernetes မှာ pod တစ်ခုက VM တစ်လုံးလို ကိုယ်ပိုင် IP နဲ့ နေတယ်၊ app က port 80 မှာ နားထောင်ရင် တခြား pod က `<pod-ip>:80` နဲ့ တိုက်ရိုက် ခေါ်လို့ရတယ်။",
+    "**ဒီ flat network ကို ဆောက်ပေးတာ CNI plugin ပဲ။** CNI (Container Network Interface) ဆိုတာ Kubernetes က network plugin တွေနဲ့ စကားပြောတဲ့ စံနှုန်း။ Pod အသစ် ဆောက်တိုင်း kubelet က CNI plugin ကို ခေါ်ပြီး \"ဒီ pod အတွက် IP တစ်ခု ပေး၊ network ချိတ်ပေး\" လို့ ခိုင်းတယ်။ Plugin အမျိုးမျိုးရှိတယ် — **Flannel** (ရိုးရှင်းတယ်၊ k3s default), **Calico** (NetworkPolicy ကောင်းကောင်း ထောက်ပံ့တယ်), **Cilium** (eBPF နည်းပညာ၊ အဆင့်မြင့်)။ Node တစ်ခုချင်းစီကို pod IP အကွက်တစ်ကွက် (pod CIDR, ဥပမာ 10.42.1.0/24) ခွဲပေးထားပြီး အဲဒီ node ပေါ်က pod တွေက အဲဒီအကွက်ထဲက IP ရတယ်။",
+    "**Node မတူတဲ့ pod တွေ ဘယ်လို စကားပြောလဲ — overlay network။** Node A ပေါ်က pod က Node B ပေါ်က pod ကို packet ပို့ရင် CNI plugin က packet ကို နောက် packet တစ်ခုထဲ ထည့်ထုပ်ပြီး (encapsulation, ဥပမာ VXLAN) node အချင်းချင်း ပို့တယ်၊ ဟိုဘက်ရောက်မှ အထုပ်ဖြေပြီး pod ဆီ ပေးတယ်။ စာအိတ်ထဲ စာအိတ်ထည့်ပို့သလိုပဲ။ တချို့ plugin (Calico BGP mode) က ထုပ်မပိုးဘဲ routing table နဲ့ တိုက်ရိုက် လမ်းညွှန်းတယ် — ပိုမြန်ပေမယ့် network စီစဉ်မှု ပိုလိုတယ်။ Beginner အနေနဲ့ အသေးစိတ် မလိုဘူး၊ **\"CNI plugin က pod IP ပေးပြီး node အချင်းချင်း packet ရောက်အောင် လုပ်ပေးတယ်\"** ဆိုတာ သိရင် လုံလောက်တယ်။",
+    "**Pod IP က ယာယီပဲ — ဒါကြောင့် Service လိုတာ။** Pod သေပြီး အသစ်ပြန်တက်ရင် IP အသစ် ရတယ်။ ဒါကြောင့် app တွေက pod IP ကို တိုက်ရိုက် မမှတ်ထားရဘူး — Week 34 က **Service** က တည်ငြိမ်တဲ့ IP နဲ့ နာမည် ပေးထားပြီး နောက်ကွယ်မှာ ကျန်းမာတဲ့ pod တွေဆီ လမ်းခွဲပေးတယ်။ Pod IP တိုက်ရိုက် ခေါ်တာ debug လုပ်တဲ့အခါပဲ သုံးပါ။ Pod IP ကို `kubectl get pods -o wide` နဲ့ ကြည့်လို့ရတယ် — IP က 10.42.x.x လို အတွင်း IP ဖြစ်နေတာ မြင်ရမယ် (k3s default pod network က 10.42.0.0/16)။",
+    "**အရေးကြီး သတိပေးချက် — Flannel က NetworkPolicy ကို အကောင်အထည် မဖော်ဘူး။** k3s ရဲ့ default CNI ဖြစ်တဲ့ Flannel က pod တွေ ဆက်သွယ်လို့ရအောင်ပဲ လုပ်ပေးတယ်၊ Module 4 မှာ သင်မယ့် NetworkPolicy (ဘယ်သူ ဘယ်သူ့ကို ခေါ်လို့ရလဲ ကန့်သတ်တာ) ကို **လျစ်လျူရှုထားတယ်** — policy apply လုပ်ရင် error မပြပေမယ့် ဘာမှ ပိတ်မှာ မဟုတ်ဘူး။ Policy တကယ် အလုပ်လုပ်ချင်ရင် Calico/Cilium လို plugin လိုတယ်။ ဒီအပတ် lab အတွက် ရွေးချယ်စရာ နှစ်ခု notes Lab Files မှာ ရေးထားတယ် — (က) ကိုယ့် computer မှာ **kind** နဲ့ Calico ပါတဲ့ cluster အသစ် ဆောက်တာ (အခမဲ့၊ အကြံပြုတယ်)၊ (ခ) k3s lab မှာ policy ရေးပြီး apply လုပ်ကြည့်ပြီး မပိတ်တာကို ကိုယ်တိုင် သက်သေပြတာ (ဒါလည်း သင်ခန်းစာကောင်းပဲ)။"
+   ],
+   "title": "Module 1 — Pod Network and CNI: Every Pod Gets an IP"
   },
   {
-   "type": "notes",
-   "tab": "notes",
-   "title": "Week 37 Notes (also readable in the Notes tab)"
+   "commands": [
+    {
+     "cmd": "kubectl get svc",
+     "explain": "Service တွေရဲ့ ClusterIP နဲ့ port ကို ပြတယ်။ Expected output: capstone Service က 10.43.x.x IP နဲ့ 80/TCP port။ Common failure: Service မပေါ်ရင် namespace မှားနေတာ ဖြစ်နိုင်တယ် — `-A` ထည့်ပြီး အကုန် ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "Service စာရင်း ပြပါ",
+       "text": "kubectl get svc"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get endpoints capstone",
+     "explain": "Service နောက်ကွယ်က တကယ့် pod IP:port စာရင်းကို ပြတယ်။ Expected output: ENDPOINTS column မှာ pod IP တွေ (ဥပမာ 10.42.0.15:8080)။ Common failure: `<none>` ပြနေရင် selector မကိုက်တာ ဒါမှမဟုတ် pod Ready မဖြစ်တာ — Service ပြဿနာရဲ့ ပထမဆုံး စစ်ရမယ့်နေရာ။",
+     "parts": [
+      {
+       "label": "backend pod စာရင်း ပြပါ",
+       "text": "kubectl get endpoints"
+      },
+      {
+       "label": "Service နာမည်",
+       "text": "capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl describe svc capstone",
+     "explain": "Service အသေးစိတ် — selector, port, targetPort, endpoints အကုန် တစ်နေရာတည်း မြင်ရတယ်။ Expected output: Selector ကြောင်း၊ Port/TargetPort ကြောင်းတွေ၊ Endpoints ကြောင်း။ Common failure: TargetPort က container တကယ် နားထောင်တဲ့ port နဲ့ မတူရင် connection refused ရမယ်။",
+     "parts": [
+      {
+       "label": "Service အသေးစိတ် ပြပါ",
+       "text": "kubectl describe svc"
+      },
+      {
+       "label": "Service နာမည်",
+       "text": "capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get pods --show-labels",
+     "explain": "Pod တွေရဲ့ label တွေကို ပြတယ် — Service selector နဲ့ ကိုက်လား နှိုင်းစစ်ဖို့။ Expected output: LABELS column မှာ app=capstone လို label တွေ။ Common failure: label စာလုံးပေါင်း မှားနေတာ (capstone vs capstnoe) က endpoints ဗလာ ဖြစ်စေတဲ့ အများဆုံး အကြောင်းပဲ။",
+     "parts": [
+      {
+       "label": "pod စာရင်း ပြပါ",
+       "text": "kubectl get pods"
+      },
+      {
+       "label": "label တွေ ပါ ပြပါ",
+       "text": "--show-labels"
+      }
+     ]
+    }
+   ],
+   "id": "m2-services-kube-proxy",
+   "quiz": [
+    {
+     "answer": 2,
+     "explain": "ClusterIP က တကယ့် network card ပေါ်က IP မဟုတ်ဘူး။ TCP request ကိုပဲ backend pod ဆီ DNAT လွှဲပေးတာမို့ ping fail တာက ပြဿနာ မဟုတ်ဘူး။",
+     "id": "m2q1",
+     "optionExplains": [
+      "ဒီမှာ HTTP က Service နာမည်နဲ့ အလုပ်လုပ်နေတယ်။ DNS မှားတာက နာမည် resolve မရတဲ့ သို့မဟုတ် မှားတဲ့နေရာ ရောက်တဲ့ case မှာ စစ်ရတယ်။",
+      "HTTP လည်း fail ရမယ်။ Endpoint ဗလာ case မှာတော့ selector နဲ့ readiness ကို စစ်ရတယ်။",
+      "မှန်တယ် — Service အလုပ်လုပ်မလုပ်ကို ping နဲ့ မတိုင်းဘဲ တကယ့် port ကို curl နဲ့ စမ်းရမယ်။",
+      "Virtual IP ရှင်းပြချက်က ပိုရိုးရှင်းပြီး ကိုက်တယ်။ Policy က ICMP ပိတ်တာမျိုး ဖြစ်နိုင်တဲ့ case ရှိပေမယ့် ဒီမှာ policy အကြောင်း evidence မရှိဘူး။"
+     ],
+     "options": [
+      "CoreDNS က Service နာမည်ကို မှားတဲ့ IP ပြောင်းပေးနေလို့ ping က လမ်းလွဲနေတယ်",
+      "Endpoints ဗလာဖြစ်နေလို့ ICMP က ပြန်မလာဘဲ HTTP ကတော့ cache ကနေ ပြန်နေတယ်",
+      "ClusterIP က virtual IP ဖြစ်ပြီး kube-proxy စည်းမျဉ်းက TCP/UDP ကိုပဲ လွှဲပေးလို့ ping မရတာ ပုံမှန်ပဲ",
+      "NetworkPolicy က ping ကိုပဲ ရွေးပိတ်ထားပြီး HTTP traffic ကိုတော့ ခွင့်ပြုထားတယ်"
+     ],
+     "question": "ClusterIP ကို ping လုပ်ရင် မရဘူး။ ဒါပေမယ့် curl http://capstone/ က ပုံမှန် response ပြန်တယ်။ ဒီ evidence က ဘာကို ပြလဲ?"
+    },
+    {
+     "answer": 3,
+     "explain": "Endpoints က selector နဲ့ ကိုက်ပြီး Ready ဖြစ်တဲ့ pod တွေပဲ ပါတယ်။ Label မကိုက်ရင် Ready pod ရှိလည်း endpoint ဗလာ ဖြစ်မယ်။",
+     "id": "m2q2",
+     "optionExplains": [
+      "ဒီမှာ ပို့စရာ endpoint ကိုက မရှိသေးဘူး။ TargetPort စစ်တာက endpoint ရှိပြီး 502/refused ရတဲ့ case မှာ အဓိက ကျတယ်။",
+      "နာမည်က resolve ဖြစ်ပြီး endpoint ပဲ ဗလာဖြစ်နေတာ။ CoreDNS restart က NXDOMAIN များတဲ့ case မှာ စဉ်းစားရတယ်။",
+      "Cluster အတွင်း Service ကိုယ်တိုင် backend မရှိတာကို မဖြေရှင်းဘူး။ Host rule က အပြင် 404 case မှာ ပြင်ရတယ်။",
+      "မှန်တယ် — selector/label ကိုက်သွားရင် endpoint ပေါ်လာပြီး Service က pod ဆီ လွှဲနိုင်မယ်။"
+     ],
+     "options": [
+      "Service targetPort ကို container port နဲ့ တိုက်ပြီး port နံပါတ် မှားနေလား အရင် ပြင်မယ်",
+      "CoreDNS ကို restart ပြီး Service နာမည်က IP အသစ် ပြန်ရလာမလား စောင့်ကြည့်မယ်",
+      "Ingress host rule ကို ပြင်ပြီး အပြင် request က Service အသစ်ဆီ ရောက်အောင် လုပ်မယ်",
+      "Selector ကို pod label နဲ့ ကိုက်အောင် ပြင်ပြီး endpoint ပေါ်လာမလား စစ်မယ်"
+     ],
+     "question": "Service ကို ခေါ်ရင် connection refused ရပြီး endpoints က ဗလာ ဖြစ်နေတယ်။ Pod တွေက Ready ဖြစ်ပြီး label က app=backend၊ Service selector က app=api ဖြစ်နေတယ်။ ဘာပြင်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — deployment အသစ် တင်ပြီးနောက် app က database ချိတ်မရတော့ဘူး။ စစ်ကြည့်တော့ database Service ရဲ့ endpoints က ဗလာ ဖြစ်နေတယ်။ အကြောင်းက deployment YAML မှာ label ကို `app: db` ကနေ `app: database` လို့ ပြောင်းလိုက်ပေမယ့် Service selector က `app: db` အဟောင်းပဲ ဖြစ်နေတာ — selector နဲ့ ကိုက်တဲ့ pod မရှိတော့ဘူး။ Label တစ်လုံး မှားတာနဲ့ Service တစ်ခုလုံး အလုပ်မလုပ်တော့ဘူး။ ဒါကြောင့် Service ပြဿနာဆိုရင် **endpoints → selector → pod label** ဒီအစဉ်နဲ့ စစ်ပါ။",
+   "theory": [
+    "**Service IP က တကယ့် machine တစ်လုံးရဲ့ IP မဟုတ်ဘူး။** Week 34 မှာ Service ဆောက်ခဲ့တယ်၊ အခု အထဲက အလုပ်လုပ်ပုံကို ကြည့်မယ်။ ClusterIP (ဥပမာ 10.43.0.50) ဆိုတာ **virtual IP** — ဘယ် network card မှာမှ တကယ် မရှိဘူး။ Pod တစ်ခုက အဲဒီ IP ကို packet ပို့လိုက်ရင် node ပေါ်က **kube-proxy** က ကြိုစီစဉ်ထားတဲ့ စည်းမျဉ်းတွေက packet ကို ကျန်းမာတဲ့ backend pod တစ်ခုရဲ့ IP ဆီ လမ်းလွှဲပေးတယ် (DNAT)။ ဒါကြောင့် Service ကို ping လုပ်လို့ မရတတ်ဘူး — ping (ICMP) ကို လမ်းလွှဲပေးမယ့် စည်းမျဉ်း မရှိလို့၊ ဒါပေမယ့် TCP port ကိုတော့ ခေါ်လို့ရတယ်။",
+    "**kube-proxy က ဘယ်လို လမ်းလွှဲလဲ။** Node တိုင်းမှာ kube-proxy run နေပြီး Service နဲ့ endpoints ပြောင်းလဲမှုတွေကို စောင့်ကြည့်ကာ Linux kernel ရဲ့ **iptables** (ဒါမှမဟုတ် IPVS) စည်းမျဉ်းတွေ ရေးပေးတယ်။ Packet ရောက်လာရင် kernel ကိုယ်တိုင်က စည်းမျဉ်းအတိုင်း လမ်းလွှဲပေးတယ် — kube-proxy က packet လမ်းမှာ မပါဘူး၊ စည်းမျဉ်းရေးပေးသူပဲ။ Backend pod ရွေးတာက random နီးပါး ခွဲပေးတယ် (တစ်ခါခေါ် တစ်လုံး)။ Cilium လို plugin တွေက ဒီအလုပ်ကို eBPF နဲ့ အစားထိုးလုပ်တယ် — ပိုမြန်တယ်၊ ဒါပေမယ့် အခြေခံသဘောက အတူတူပဲ။",
+    "**Endpoints ဆိုတာ Service နောက်ကွယ်က တကယ့် pod စာရင်း။** Service ရဲ့ selector (ဥပမာ `app: capstone`) နဲ့ ကိုက်ပြီး **Ready** ဖြစ်တဲ့ pod တွေရဲ့ IP:port ကို endpoints အဖြစ် စုထားတယ်။ `kubectl get endpoints <service>` နဲ့ ကြည့်လို့ရတယ်။ **Endpoints ဗလာ ဖြစ်နေရင် Service က ဘယ်ကိုမှ ပို့စရာ မရှိဘူး** — connection refused/timeout ရမယ်။ အကြောင်းရင်း သုံးခု — selector label မှားနေတာ (အများဆုံး)၊ pod တွေ Ready မဖြစ်သေးတာ၊ Service port/targetPort မှားနေတာ။ Service ပြဿနာ စစ်ရင် endpoints ကို အရင် ကြည့်ပါ။",
+    "**Port သုံးမျိုးကို မရောပါနဲ့။** Service YAML မှာ — `port` = Service က နားထောင်တဲ့ port (ခေါ်သူက သုံးတာ)၊ `targetPort` = container က တကယ် နားထောင်တဲ့ port (pod ဆီ ပို့တာ)၊ `nodePort` = NodePort type ဆိုရင် node ပေါ်မှာ ဖွင့်တဲ့ port (30000-32767)။ ဥပမာ app က container ထဲမှာ 8080 နားထောင်တယ်၊ Service port က 80 ထားရင် ခေါ်သူက `http://capstone/` (80) နဲ့ ခေါ်ပြီး packet က pod ရဲ့ 8080 ဆီ ရောက်သွားတယ်။ targetPort မှားရင် endpoints ရှိပေမယ့် connection refused ရမယ် — container က အဲဒီ port မှာ နားမထောင်လို့။",
+    "**Headless Service** ဆိုတာ ClusterIP မရှိတဲ့ Service (`clusterIP: None`) — DNS က Service IP အစား pod IP တွေကို တိုက်ရိုက် ပြန်ပေးတယ်။ Database cluster လို pod တစ်ခုချင်းစီကို သီးသန့် ခေါ်ချင်တဲ့အခါ သုံးတယ် (StatefulSet နဲ့ တွဲသုံးတတ်တယ်)။ Beginner အဆင့်မှာ နာမည်နဲ့ သဘောတရား သိထားရင် လုံလောက်တယ်၊ နေ့တိုင်းသုံးတာက ပုံမှန် ClusterIP Service ပဲ။"
+   ],
+   "title": "Module 2 — Services and kube-proxy: The Stable Front Door"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "kubectl run debug --image=busybox:1.36 --rm -it -- sh",
+     "explain": "ယာယီ debug pod တစ်ခု တင်ပြီး shell ဝင်တယ် (lab မှာပဲ လုပ်ပါ)။ Expected output: `/ #` prompt ပေါ်လာမယ်။ `exit` ရိုက်ရင် pod က အလိုအလျောက် ပျောက်သွားတယ် (--rm ကြောင့်)။ Common failure: image ဆွဲမရရင် internet စစ်ပါ။ Pod က Pending မှာရပ်နေရင် quota/resource စစ်ပါ။",
+     "parts": [
+      {
+       "label": "debug pod ဆောက်ပါ",
+       "text": "kubectl run debug"
+      },
+      {
+       "label": "busybox image သုံးပါ",
+       "text": "--image=busybox:1.36"
+      },
+      {
+       "label": "ထွက်ရင် ဖျက်ပါ၊ shell ဝင်ပါ",
+       "text": "--rm -it -- sh"
+      }
+     ]
+    },
+    {
+     "cmd": "nslookup capstone",
+     "explain": "Debug pod အထဲကနေ Service နာမည်ကို IP ပြောင်းကြည့်တယ်။ Expected output: Name: capstone... Address: 10.43.x.x (Service ClusterIP)။ Common failure: `can't resolve` ဆိုရင် Service နာမည်/namespace မှားတာ — namespace မတူရင် `nslookup capstone.capstone` လို namespace ပါ ထည့်ပါ။",
+     "parts": [
+      {
+       "label": "DNS ရှာပါ",
+       "text": "nslookup"
+      },
+      {
+       "label": "Service နာမည်",
+       "text": "capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "wget -qO- http://capstone/",
+     "explain": "Debug pod အထဲကနေ Service ကို HTTP ခေါ်ကြည့်တယ်။ Expected output: app ရဲ့ HTML/response စာသား။ Common failure: Connection refused ဆိုရင် endpoints/port စစ်ပါ၊ timeout ဆိုရင် NetworkPolicy ပိတ်ထားတာ ဖြစ်နိုင်တယ်။",
+     "parts": [
+      {
+       "label": "response ကို screen မှာ ပြပါ",
+       "text": "wget -qO-"
+      },
+      {
+       "label": "Service နာမည်နဲ့ ခေါ်ပါ",
+       "text": "http://capstone/"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get pods -n kube-system -l k8s-app=kube-dns",
+     "explain": "CoreDNS pod တွေ run နေလား စစ်တယ်။ Expected output: coredns pod တွေ Running ဖြစ်နေရမယ်။ Common failure: CoreDNS ကျနေရင် cluster တစ်ခုလုံး နာမည်ရှာမရတော့ဘူး — app အကုန် database ချိတ်မရ ဖြစ်သွားမယ်။",
+     "parts": [
+      {
+       "label": "system pod တွေ ကြည့်ပါ",
+       "text": "kubectl get pods -n kube-system"
+      },
+      {
+       "label": "CoreDNS pod တွေပဲ စစ်ထုတ်ပါ",
+       "text": "-l k8s-app=kube-dns"
+      }
+     ]
+    }
+   ],
+   "id": "m3-cluster-dns",
+   "quiz": [
+    {
+     "answer": 1,
+     "explain": "Namespace မတူရင် <service>.<namespace> ပုံစံ လိုတယ်။ ဒီမှာ Service က db၊ namespace က data မို့ db.data ဖြစ်တယ်။",
+     "id": "m3q1",
+     "optionExplains": [
+      "production ကနေ ရှာရင် production ထဲက db ကိုပဲ ရှာမယ်။ နာမည်အတို db က တူညီတဲ့ namespace အတွင်း case မှာပဲ အလုပ်လုပ်တယ်။",
+      "မှန်တယ် — db.data က data namespace ထဲက Service ကို ညွှန်းပြီး FQDN အပြည့်အစုံကိုလည်း သုံးနိုင်တယ်။",
+      "ဒီမှာ db က data ထဲမှာ ရှိတယ်။ db.production က production namespace ထဲမှာ db Service ရှိတဲ့ case မှာပဲ မှန်တယ်။",
+      "Namespace ကျော်လွှဲပေးတဲ့ အလုပ်ကို မလုပ်ဘူး။ db.default က default namespace ထဲက Service ကို ရှာတဲ့ case မှာ သုံးတယ်။"
+     ],
+     "options": [
+      "db လို့ပဲ ရေးပြီး search domain က data namespace ကို အလိုအလျောက် ရှာပေးမယ်လို့ ထားမယ်",
+      "db.data လို့ ရေးပြီး namespace ပါတဲ့ Service နာမည်နဲ့ CoreDNS ကို ရှာခိုင်းမယ်",
+      "db.production လို့ ရေးပြီး app ရှိတဲ့ namespace နာမည်ကို Service နောက်မှာ ထည့်မယ်",
+      "db.default လို့ ရေးပြီး default namespace ကနေတစ်ဆင့် data ဆီ လွှဲပေးမယ်လို့ ထားမယ်"
+     ],
+     "question": "production namespace က app က data namespace ထဲက db Service ကို ခေါ်ချင်တယ်။ Config မှာ နာမည်အတို သုံးချင်ပြီး pod IP မရေးချင်ဘူး။ ဘာရေးမလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "DNS အောင်တာက နာမည်အလွှာ ကောင်းကြောင်း ပြတယ်။ Refused နဲ့ port မကိုက်တာက backend အလွှာကို ညွှန်းတယ်။",
+     "id": "m3q2",
+     "optionExplains": [
+      "ဒီမှာ ClusterIP ပြန်ရပြီးသား။ DNS ပြန်ဆောက်တာက NXDOMAIN သို့မဟုတ် resolve fail case မှာ စဉ်းစားရတယ်။",
+      "Refused က ဟိုဘက်မှာ နားထောင်သူ မရှိတာနဲ့ ပိုကိုက်တယ်။ Policy drop က timeout ဖြစ်စေတဲ့ case မှာ သံသယရှိရတယ်။",
+      "မှန်တယ် — targetPort က container တကယ် နားထောင်တဲ့ port ဖြစ်ရမယ်။",
+      "ဒီမှာ cluster အတွင်း Service ကို တိုက်ရိုက် ခေါ်နေတာ။ Host rule မှားတာက အပြင်က 404 ရတဲ့ case မှာ ဖြစ်တယ်။"
+     ],
+     "options": [
+      "CoreDNS က နာမည်ကို မှားပြောင်းပေးနေလို့ db Service ကို ပြန်ဆောက်ရမယ်",
+      "NetworkPolicy က packet ကို တိတ်တိတ်လေး ပစ်ချနေလို့ connection က timeout ဖြစ်နေတယ်",
+      "Backend port chain မှားနေလို့ targetPort ကို app port 3000 သို့မဟုတ် named port နဲ့ ကိုက်အောင် ပြင်ရမယ်",
+      "Ingress host rule မကိုက်လို့ controller က default backend 404 ပြန်ပေးနေတယ်"
+     ],
+     "question": "Debug pod ကနေ nslookup db အောင်ပြီး ClusterIP ပြန်ရတယ်။ ဒါပေမယ့် wget http://db/ က connection refused ပြပြီး Service targetPort က 8080၊ app က 3000 မှာ နားထောင်နေတယ်။ ပြဿနာ ဘယ်မှာလဲ?"
+    },
+    {
+     "answer": 0,
+     "explain": "Service နာမည်အားလုံးကို CoreDNS က ပြောင်းပေးနေတာမို့ သူကျရင် app အများကြီး တပြိုင်နက် ထိတယ်။ အရင်းအမြစ်ကို အရင် ပြင်ရမယ်။",
+     "id": "m3q3",
+     "optionExplains": [
+      "မှန်တယ် — CoreDNS ပြန်တက်မှ နာမည်ရှာမှုအားလုံး ပုံမှန် ပြန်ဖြစ်မယ်။",
+      "Pod ပြန်တက်ရင် IP ပြောင်းပြီး config တွေ ထပ်ပျက်မယ်။ Pod IP ပြောင်းရေးတာက ခဏတာ အရေးပေါ် case မှာတောင် အန္တရာယ်များတယ်။",
+      "Cluster အတွင်း DNS ကို မပြင်ဘူး။ Ingress rule က အပြင် domain routing case မှာ အသုံးဝင်တယ်။",
+      "အားလုံး တစ်ပြိုင်နက် restart ရင် outage ပိုကြီးသွားမယ်။ Node restart က node ပျက်တဲ့ case မှာ စဉ်းစားရတယ်။"
+     ],
+     "options": [
+      "CoreDNS pod log နဲ့ Events ကို စစ်ပြီး DNS service ကိုယ်တိုင် ပြန်တက်အောင် အရင် ပြင်မယ်",
+      "App config တိုင်းမှာ Service နာမည်အစား pod IP တွေ ပြောင်းရေးပြီး deploy ပြန်လုပ်မယ်",
+      "Ingress rule တွေကို ပြန်ရေးပြီး domain နာမည်တွေက အတွင်း Service တွေဆီ ရောက်အောင် လုပ်မယ်",
+      "Node တိုင်းကို တစ်ပြိုင်နက် restart ပြီး DNS cache အသစ် ပြန်ဖြစ်လာမလား စောင့်မယ်"
+     ],
+     "question": "App အများကြီးက တစ်ပြိုင်နက် NXDOMAIN ရလာတယ်။ Service တွေရှိပြီး မနေ့က အလုပ်လုပ်ခဲ့တယ်။ CoreDNS pod တွေက CrashLoopBackOff ဖြစ်နေတယ်။ ပထမဆုံး ဘာလုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — app ကို namespace အသစ် (production) ကို ရွှေ့လိုက်ပြီးနောက် database ချိတ်မရတော့ဘူး။ Config မှာ `db` လို့ ရေးထားတာ — အရင်က app နဲ့ db က namespace တစ်ခုတည်းမှာ ရှိလို့ အလုပ်လုပ်ခဲ့တယ်၊ အခု db က `data` namespace မှာ ကျန်ခဲ့ပြီး app က production မှာ ဖြစ်နေလို့ `db` ဆိုတာ `db.production.svc.cluster.local` ကို ရှာနေပြီး မတွေ့ဘူး။ `db.data` လို့ ပြောင်းရေးလိုက်တာနဲ့ ပြီးသွားတယ်။ Namespace ရွှေ့တိုင်း Service နာမည် အတိုသုံးထားတာတွေ ပြန်စစ်ပါ။",
+   "theory": [
+    "**App တွေက IP နဲ့ မဟုတ်ဘဲ နာမည်နဲ့ ချိတ်တယ်။** Capstone app က database ကို ချိတ်ချင်ရင် config မှာ `db` ဆိုတဲ့ နာမည်ပဲ ရေးထားတယ် — IP မရေးထားဘူး။ ဒီနာမည်ကို IP ပြောင်းပေးတာ **CoreDNS** ဆိုတဲ့ cluster DNS server ပဲ (kube-system namespace မှာ pod အဖြစ် run နေတယ်)။ Pod တိုင်းရဲ့ `/etc/resolv.conf` မှာ CoreDNS ရဲ့ IP ကို nameserver အဖြစ် ရေးထားပေးတယ် — pod က နာမည်တစ်ခု ရှာတိုင်း CoreDNS ကို မေးတယ်။",
+    "**Service နာမည် အပြည့်အစုံ (FQDN)** က `<service>.<namespace>.svc.cluster.local` ပုံစံ — ဥပမာ `db.production.svc.cluster.local`။ ဒါပေမယ့် နေ့တိုင်းသုံးမှာ အတိုပဲ ရေးလို့ရတယ် — တူညီတဲ့ namespace အတွင်းမှာဆိုရင် `db` လို့ ရေးရုံနဲ့ ရတယ်၊ namespace မတူရင် `db.production` လို့ ရေးရတယ်။ ဒါက `/etc/resolv.conf` ထဲက **search domain** တွေကြောင့် — `db` လို့ ရှာရင် system က `db.<namespace>.svc.cluster.local`၊ `db.svc.cluster.local` စသဖြင့် အလိုအလျောက် ဖြည့်ပြီး စမ်းပေးတယ်။ **သတိ** — namespace မတူတဲ့ Service ကို နာမည်အတိုနဲ့ ခေါ်မိရင် မတွေ့ဘူး၊ ဒါက beginner တွေ ခဏခဏ ကြုံရတယ်။",
+    "**DNS debug လုပ်ပုံ** — busybox pod တစ်ခုကို ယာယီ တင်ပြီး အထဲကနေ `nslookup db` နဲ့ `wget` စမ်းတာက ပုံမှန် နည်းလမ်းပဲ။ `kubectl run debug --image=busybox:1.36 --rm -it -- sh` ဆိုရင် shell ဝင်သွားမယ်၊ ထွက်လိုက်ရင် pod က အလိုအလျောက် ပျောက်သွားတယ် (--rm)။ အထဲမှာ `nslookup capstone` ရိုက်ရင် Service ClusterIP ပြန်လာရမယ်၊ `wget -qO- http://capstone/` ရိုက်ရင် app response ပြန်လာရမယ်။ **ဒီ debug pod နည်းက production cluster မှာတော့ သတိထားပါ** — debug pod က network အတွင်းမှာ နေရာရသွားတာ ဖြစ်လို့ အဖွဲ့အများစုက production မှာ ဒါကို ကန့်သတ်ထားတယ်။ Lab မှာတော့ လွတ်လွတ်လပ်လပ် သုံးပါ။",
+    "**DNS ပြဿနာ ခွဲခြားပုံ** — error message ကို သေချာ ဖတ်ပါ။ `nslookup: can't resolve 'db'` ဆိုရင် DNS ပြဿနာ — Service နာမည်/namespace မှားတာ၊ Service မရှိတာ၊ CoreDNS pod ကျတာ။ နာမည်တော့ တွေ့ပြီး `Connection refused` ဆိုရင် DNS ကောင်းတယ်၊ backend pod/port ပြဿနာ (endpoints စစ်ပါ)။ `Connection timed out` ဆိုရင် packet က လမ်းမှာ ပိတ်နေတာ — NetworkPolicy ပိတ်ထားတာ ဖြစ်နိုင်တယ် (Module 4)။ **Error အမျိုးအစားက ဘယ်အလွှာမှာ ပြဿနာရှိလဲ ပြောပြတယ်** — ဒါကို ဖတ်တတ်ရင် debug မြန်တယ်။",
+    "**External name နဲ့ ပြင်ပ DNS** — Pod က `example.com` လို ပြင်ပ domain ရှာရင် CoreDNS က အပြင် DNS server တွေဆီ ဆက်မေးပေးတယ် (forwarding)။ ဒါကြောင့် pod တွေက internet domain တွေလည်း ရှာလို့ရတယ်။ CoreDNS config က ConfigMap တစ်ခုမှာ နေတယ် (`kubectl get configmap coredns -n kube-system`) — beginner အနေနဲ့ ကြည့်ရုံပဲ ကြည့်ပါ၊ လက်နဲ့ မပြင်ပါနဲ့၊ မှားသွားရင် cluster တစ်ခုလုံး နာမည်ရှာမရတော့ဘူး။"
+   ],
+   "title": "Module 3 — Cluster DNS and Service Discovery"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "kubectl apply -f default-deny.yaml -n capstone",
+     "explain": "Namespace တစ်ခုလုံးကို default deny ချတယ် (YAML notes Lab Files မှာ)။ Expected output: `networkpolicy.networking.k8s.io/default-deny created`။ Common failure: Calico/Cilium မရှိတဲ့ cluster မှာ apply ရပေမယ့် ဘာမှ မပိတ်ဘူး — စမ်းသပ်ပြီး အတည်ပြုပါ။ သတိ — ဒါ ချလိုက်ရင် DNS အပါအဝင် အကုန် ပိတ်သွားမယ်၊ နောက်အဆင့် allow policy တွေ ဆက်ချဖို့ ပြင်ထားပါ။",
+     "parts": [
+      {
+       "label": "default deny policy ချပါ",
+       "text": "kubectl apply -f default-deny.yaml"
+      },
+      {
+       "label": "capstone namespace မှာ",
+       "text": "-n capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl apply -f allow-api-to-db.yaml -n capstone",
+     "explain": "api pod က db ရဲ့ port 5432 ကို ခေါ်ခွင့် ပေးတယ်။ Expected output: `networkpolicy.../allow-api-to-db created`။ Common failure: label စာလုံးပေါင်း မှားရင် policy က ဘယ် pod ကိုမှ မရွေးမိဘဲ အလုပ်မလုပ်ဘူး — `kubectl get pods --show-labels` နဲ့ တိုက်စစ်ပါ။",
+     "parts": [
+      {
+       "label": "allow policy ချပါ",
+       "text": "kubectl apply -f allow-api-to-db.yaml"
+      },
+      {
+       "label": "capstone namespace မှာ",
+       "text": "-n capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl get networkpolicy -n capstone",
+     "explain": "Policy စာရင်း ပြတယ်။ Expected output: default-deny နဲ့ allow-api-to-db နှစ်ခု ပေါ်ရမယ်။ Common failure: policy ပေါ်နေပေမယ့် CNI က မထောက်ပံ့ရင် တကယ် မပိတ်ဘူး — စာရင်းရှိတာနဲ့ လုံခြုံတာ မတူဘူး။",
+     "parts": [
+      {
+       "label": "policy စာရင်း ပြပါ",
+       "text": "kubectl get networkpolicy"
+      },
+      {
+       "label": "capstone namespace ထဲမှာ",
+       "text": "-n capstone"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl describe networkpolicy allow-api-to-db -n capstone",
+     "explain": "Policy အသေးစိတ် — ဘယ် pod ကို ရွေးထားလဲ၊ ဘယ်သူ့ကို ခွင့်ပြုထားလဲ ပြတယ်။ Expected output: PodSelector, Allowing ingress traffic မှာ from နဲ့ port ပေါ်မယ်။ Common failure: selector က pod label နဲ့ မကိုက်ရင် ဒီမှာ မြင်ရမယ် — label တွေ ပြန်တိုက်ပါ။",
+     "parts": [
+      {
+       "label": "policy အသေးစိတ် ပြပါ",
+       "text": "kubectl describe networkpolicy"
+      },
+      {
+       "label": "policy နာမည်",
+       "text": "allow-api-to-db"
+      },
+      {
+       "label": "capstone namespace ထဲမှာ",
+       "text": "-n capstone"
+      }
+     ]
+    }
+   ],
+   "id": "m4-network-policies",
+   "quiz": [
+    {
+     "answer": 0,
+     "explain": "Pod တစ်ခုကို policy က ရွေးလိုက်ရင် ခွင့်ပြုထားတဲ့ traffic ပဲ ဝင်ရတော့တယ်။ Policy တွေ ပေါင်းစည်းတာမို့ လိုတဲ့ လမ်းကြောင်းကို ထပ်ဖွင့်နိုင်တယ်။",
+     "id": "m4q1",
+     "optionExplains": [
+      "မှန်တယ် — least privilege ကို ထိန်းပြီး monitoring လိုတဲ့ port တစ်ခုတည်းကိုပဲ ဖွင့်ပေးတယ်။",
+      "Production မှာ frontend အပါအဝင် အားလုံး ပြန်ပွင့်သွားမယ်။ Policy ဖျက်တာက စမ်းသပ်မှု ပြန်စတဲ့ lab case မှာ လုပ်နိုင်တယ်။",
+      "နောက်ပိုင်း audit နဲ့ policy နားလည်မှုကို ပျက်စေမယ်။ Label ဟန်ဆောင်တာက identity ကို ရှုပ်ထွေးစေတဲ့ case မှာ မလုပ်သင့်ဘူး။",
+      "ဒီမှာ လုံခြုံရေး ရည်မှန်းချက်ကို ကျော်သွားမယ်။ NodePort ကျော်ဝင်တာက အပြင်က တိုက်ရိုက်ဝင်ဖို့ လိုတဲ့ case မှာပဲ စဉ်းစားရတယ်။"
+     ],
+     "options": [
+      "db policy မှာ monitoring label ကနေ လိုတဲ့ port ကိုပဲ ထပ်ခွင့်ပြုမယ်",
+      "Policy ကို ဖျက်ပြီး monitoring အပါအဝင် အားလုံး ပြန်ခေါ်လို့ရအောင် အရင်အတိုင်း ထားမယ်",
+      "Monitoring pod ကို api label ပြောင်းတပ်ပြီး api အဖြစ် ဟန်ဆောင်ကာ db ကို ခေါ်ခိုင်းမယ်",
+      "db Service ကို NodePort ပြောင်းပြီး monitoring က node port ကနေ ကျော်ဝင်ခိုင်းမယ်"
+     ],
+     "question": "db ကို api ကပဲ ခေါ်ခွင့်ပေးတဲ့ policy ချပြီးနောက် monitoring pod ကလည်း db ကို စစ်လို့ မရတော့ဘူး။ api က ဆက်ရနေပြီး monitoring ကို ခွင့်ပြုချင်တယ်။ ဘာလုပ်မလဲ?"
+    },
+    {
+     "answer": 2,
+     "explain": "Default deny egress က DNS မေးခွန်းကိုပါ ပိတ်လိုက်တယ်။ နာမည်မသိရင် db port ခွင့်ပြုထားလည်း ချိတ်လို့ မရဘူး။",
+     "id": "m4q2",
+     "optionExplains": [
+      "Default deny ရဲ့ လုံခြုံရေး ရည်မှန်းချက်ကို ပျက်စေမယ်။ Egress အားလုံး ဖွင့်တာက ခဏတာ debug case မှာ သုံးနိုင်တယ်။",
+      "ဒါပေမယ့် FQDN ကိုလည်း DNS နဲ့ပဲ resolve လုပ်ရတယ်။ FQDN ပြောင်းတာက namespace မတူတဲ့ case မှာ လိုအပ်တယ်။",
+      "မှန်တယ် — DNS egress က default deny ချတိုင်း မမေ့ရမယ့် လမ်းကြောင်းပဲ။",
+      "ဒီပြဿနာက အထွက် DNS မှာ ဖြစ်နေတယ်။ Ingress ဖျက်တာက အဝင်ပိတ်နေတဲ့ case မှာ စဉ်းစားရတယ်။"
+     ],
+     "options": [
+      "Egress အားလုံးကို ပြန်ဖွင့်ပြီး app က ဘယ်ကိုမဆို ခေါ်လို့ရအောင် လုပ်မယ်",
+      "db Service နာမည်ကို FQDN အပြည့်အစုံ ပြောင်းရေးပြီး DNS မလိုဘဲ ခေါ်ခိုင်းမယ်",
+      "CoreDNS ဆီ port 53 UDP+TCP egress ကို ခွင့်ပြုပြီး နာမည်ရှာမှု ပြန်ရအောင် လုပ်မယ်",
+      "Ingress policy ကို ဖျက်ပြီး အဝင်လမ်းကြောင်း ပွင့်လာရင် DNS လည်း ရလာမလား စမ်းမယ်"
+     ],
+     "question": "Default deny egress ချပြီးနောက် app က db နာမည်တောင် resolve မရတော့ဘူး။ db port 5432 ကို ခွင့်ပြုထားပြီး CoreDNS ဆီ သွားခွင့် မထည့်ရသေးဘူး။ ဘာဖြည့်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — security စစ်ဆေးမှုမှာ frontend pod ကနေ database ကို တိုက်ရိုက် ခေါ်လို့ရနေတာ တွေ့တယ်။ Frontend က internet နဲ့ အနီးဆုံးအလွှာ၊ အဲဒီကနေ DB ကို တိုက်ရိုက် ရနေတာက hacker အတွက် လမ်းတိုပဲ။ မှန်တဲ့ ပုံစံက frontend → api → db ဆိုတဲ့ အဆင့်ဆင့် လမ်းကြောင်းပဲ ဖွင့်ထားပြီး frontend → db ကို ပိတ်ထားတာ။ NetworkPolicy နဲ့ ဒါကို အကောင်အထည် ဖော်ပြီး debug pod နှစ်ခုနဲ့ (api label ပါတာနဲ့ မပါတာ) စမ်းသပ် သက်သေပြခဲ့တယ်။ ဒီအပတ် exam case က ဒီအဖြစ်ပဲ။",
+   "theory": [
+    "**Default အနေနဲ့ pod အကုန်လုံး အချင်းချင်း ခေါ်လို့ရတယ်။** ဒါက အဆင်ပြေပေမယ့် အန္တရာယ်ရှိတယ် — frontend pod တစ်ခုကို hacker က ထိန်းချုပ်မိရင် အဲဒီကနေ database ကို တိုက်ရိုက် ခေါ်လို့ရနေတယ်။ **NetworkPolicy** က firewall စည်းမျဉ်းလိုပဲ — \"ဘယ် pod က ဘယ် pod ကို ဘယ် port နဲ့ ခေါ်လို့ရလဲ\" သတ်မှတ်ပေးတယ်။ ရည်မှန်းချက်က **least privilege** — လိုအပ်တဲ့ ဆက်သွယ်မှုပဲ ဖွင့်ထား၊ ကျန်တာ အကုန် ပိတ်။ Database ကို app ကပဲ ခေါ်လို့ရအောင်၊ frontend က database ကို တိုက်ရိုက် မခေါ်နိုင်အောင် လုပ်တာ ပုံမှန် ဥပမာပဲ။",
+    "**Policy ရဲ့ အလုပ်လုပ်ပုံ — ရွေးချယ်ခံရတဲ့ pod ပဲ ကန့်သတ်ခံရတယ်။** NetworkPolicy တစ်ခုမှာ `podSelector` နဲ့ ဘယ် pod တွေကို ကာကွယ်မလဲ ရွေးတယ်။ **အရေးကြီးတဲ့ စည်းမျဉ်း** — pod တစ်ခုကို policy တစ်ခုခုက ရွေးထားလိုက်တာနဲ့ အဲဒီ pod ဆီ ဝင်လာတဲ့ traffic က policy မှာ ခွင့်ပြုထားတာပဲ ရတော့တယ်၊ ကျန်တာ အကုန် ပိတ်သွားတယ် (ingress အတွက်)။ ဘယ် policy ကမှ မရွေးထားတဲ့ pod ကတော့ အကုန် လက်ခံတယ်။ Policy တွေ **ပေါင်းစည်းတယ် (additive)** — policy နှစ်ခုရှိရင် ခွင့်ပြုချက်က နှစ်ခုလုံးရဲ့ ပေါင်းလဒ်၊ \"ပိတ်တဲ့\" policy သီးသန့် မရှိဘူး။",
+    "**Default deny က စတင်ရမယ့်နေရာ။** Namespace တစ်ခုလုံးအတွက် `podSelector: {}` (pod အကုန် ရွေး) နဲ့ ingress/egress ဘာမှ ခွင့်မပြုတဲ့ policy ချလိုက်ရင် အဲဒီ namespace က pod အကုန် အဝင်အထွက် ပိတ်သွားတယ်။ ပြီးမှ လိုအပ်တဲ့ လမ်းကြောင်းတွေကို တစ်ခုချင်း ပြန်ဖွင့်တယ် — app → db port 5432၊ Ingress controller → frontend port 80၊ pod အကုန် → CoreDNS port 53 (UDP+TCP)။ **DNS egress ကို မေ့တာ အများဆုံး အမှားပဲ** — DNS ပိတ်မိရင် app က နာမည်ရှာမရတော့ဘဲ အကုန် ပျက်သွားသလို ထင်ရတယ်။",
+    "**Policy YAML အပိုင်းတွေ** (အပြည့် notes Lab Files မှာ) — `podSelector.matchLabels` က ကာကွယ်မယ့် pod ကို ရွေးတယ်၊ `policyTypes: [Ingress]` က အဝင်ကို ကန့်သတ်မယ် ပြောတာ၊ `ingress.from` မှာ ဘယ်သူ ခေါ်လို့ရလဲ (`podSelector` = တူညီတဲ့ namespace က pod၊ `namespaceSelector` = တခြား namespace က pod)၊ `ports` မှာ ဘယ် port ခွင့်ပြုလဲ။ ဥပမာ db ကို ကာကွယ်တဲ့ policy — podSelector `app: db`၊ from podSelector `app: api`၊ port 5432။ ဆိုလိုတာက api label ပါတဲ့ pod ကပဲ db ရဲ့ 5432 ကို ခေါ်လို့ရတယ်၊ frontend က ခေါ်ရင် timeout ရမယ်။",
+    "**မမေ့ပါနဲ့ — CNI က policy ကို ထောက်ပံ့မှ အလုပ်လုပ်တယ်။** Module 1 မှာ ပြောခဲ့သလို Flannel (k3s default) က policy ကို လျစ်လျူရှုတယ်။ Calico/Cilium ပါတဲ့ cluster မှာပဲ တကယ် ပိတ်တယ်။ ဒါကြောင့် policy ချပြီးတိုင်း **စမ်းသပ်မှု မဖြစ်မနေ လုပ်ပါ** — ခွင့်ပြုထားတဲ့ လမ်းကြောင်း အလုပ်လုပ်လား၊ ပိတ်ထားတဲ့ လမ်းကြောင်း တကယ် ပိတ်လား နှစ်ခုလုံး စမ်းပါ။ စမ်းမကြည့်ဘဲ \"လုံခြုံပြီ\" လို့ မပြောပါနဲ့။"
+   ],
+   "title": "Module 4 — Network Policies: Who May Talk to Whom"
+  },
+  {
+   "commands": [
+    {
+     "cmd": "kind create cluster --name netlab --config kind-calico.yaml",
+     "explain": "ကိုယ့် computer မှာ Calico သုံးမယ့် kind cluster ဆောက်တယ် (Docker run နေရမယ်၊ config file notes Lab Files မှာ — default CNI ပိတ်ထားတယ်)။ Expected output: `Creating cluster \"netlab\" ...` ပြီးရင် node တွေ NotReady ဖြစ်နေဦးမယ် (Calico မတင်ရသေးလို့ ပုံမှန်ပဲ)။ Common failure: Docker မ� run ရင် error ပြမယ် — Docker Desktop/service ကို အရင် စပါ။",
+     "parts": [
+      {
+       "label": "kind cluster ဆောက်ပါ",
+       "text": "kind create cluster"
+      },
+      {
+       "label": "cluster နာမည်",
+       "text": "--name netlab"
+      },
+      {
+       "label": "CNI ပိတ်ထားတဲ့ config",
+       "text": "--config kind-calico.yaml"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl run test-api --image=busybox:1.36 --labels=\"app=api\" --rm -it -n netlab -- sh",
+     "explain": "api label ပါတဲ့ debug pod တင်ပြီး shell ဝင်တယ်။ အထဲမှာ `timeout 5 wget -qO- http://db:6379/` လို စမ်းပါ (redis က HTTP မဟုတ်လို့ response က error ဖြစ်နိုင်ပေမယ့် connection ရမရ ကြည့်တာပဲ) — ဒါမှမဟုတ် `nc -zv db 6379` သုံးပါ။ Expected: api label ဆိုရင် connection ရရမယ်။ Common failure: label မှားထည့်ရင် policy က မခွင့်ပြုဘူး။",
+     "parts": [
+      {
+       "label": "debug pod ဆောက်ပါ",
+       "text": "kubectl run test-api"
+      },
+      {
+       "label": "api label တပ်ပါ",
+       "text": "--labels=\"app=api\""
+      },
+      {
+       "label": "netlab မှာ shell ဝင်ပါ၊ ထွက်ရင် ဖျက်ပါ",
+       "text": "--rm -it -n netlab -- sh"
+      }
+     ]
+    },
+    {
+     "cmd": "kubectl run test-front --image=busybox:1.36 --labels=\"app=frontend\" --rm -it -n netlab -- sh",
+     "explain": "frontend label ပါတဲ့ debug pod — policy ချပြီးနောက် ဒီကနေ db ကို ခေါ်ရင် timeout ဖြစ်ရမယ်။ Expected output: `nc -zv db 6379` က timeout ဖြစ်သွားမယ် (ပိတ်ထားပြီ ဆိုတဲ့ သက်သေ)။ Common failure: connection ရနေသေးရင် CNI က policy မထောက်ပံ့တာ (Flannel) ဒါမှမဟုတ် label/policy selector မှားနေတာ။",
+     "parts": [
+      {
+       "label": "debug pod ဆောက်ပါ",
+       "text": "kubectl run test-front"
+      },
+      {
+       "label": "frontend label တပ်ပါ",
+       "text": "--labels=\"app=frontend\""
+      },
+      {
+       "label": "netlab မှာ shell ဝင်ပါ",
+       "text": "--rm -it -n netlab -- sh"
+      }
+     ]
+    },
+    {
+     "cmd": "kind delete cluster --name netlab",
+     "explain": "Lab ပြီးရင် kind cluster ကို ဖျက်ပြီး ရှင်းတယ်။ Expected output: `Deleted nodes: [\"netlab-control-plane\"]`။ Common failure: cluster နာမည် မှားရင် error ပြမယ် — `kind get clusters` နဲ့ စာရင်း အရင် ကြည့်ပါ။",
+     "parts": [
+      {
+       "label": "kind cluster ဖျက်ပါ",
+       "text": "kind delete cluster"
+      },
+      {
+       "label": "ဖျက်မယ့် cluster နာမည်",
+       "text": "--name netlab"
+      }
+     ]
+    }
+   ],
+   "id": "m5-lab-protect-db",
+   "quiz": [
+    {
+     "answer": 3,
+     "explain": "NetworkPolicy drop က ပြန်ပြောမနေဘဲ packet ကို ပစ်ချတာမို့ client က timeout စောင့်ရတယ်။ Api ရနေတာက db ကိုယ်တိုင် ကောင်းကြောင်း ပြတယ်။",
+     "id": "m5q1",
+     "optionExplains": [
+      "ဒီမှာ api က ရနေတယ်။ Refused က နားထောင်သူ မရှိတဲ့ case မှာ ဖြစ်ပြီး api ကလည်း မရသင့်ဘူး။",
+      "ဒီမှာ DNS ရကြောင်း ပေးထားတယ်။ NXDOMAIN က နာမည်မှားတဲ့ case မှာ ဖြစ်တယ်။",
+      "Plain db connection timeout နဲ့ မကိုက်ဘူး။ TLS ပြဿနာက certificate error အဖြစ် ပြတဲ့ case မှာ ဖြစ်တယ်။",
+      "မှန်တယ် — label အလိုက် ကွာခြားပြီး timeout ဖြစ်တာက policy drop ရဲ့ လက္ခဏာပဲ။"
+     ],
+     "options": [
+      "db app က နားမထောင်တော့လို့ connection ကို ချက်ချင်း refused ပြန်နေတယ်",
+      "Service နာမည် မှားနေလို့ CoreDNS က NXDOMAIN ပြန်ပေးနေတယ်",
+      "TLS certificate သက်တမ်းကုန်လို့ handshake က ရပ်သွားတယ်",
+      "Policy က frontend packet ကို drop လုပ်နေလို့ timeout ဖြစ်နေတယ်"
+     ],
+     "question": "Policy ချပြီးနောက် api label pod က db ကို ရတယ်။ Frontend label pod က db ကို ခေါ်ရင် timeout ဖြစ်ပြီး DNS တော့ ရတယ်။ ဒီ pattern က ဘာကို ပြလဲ?"
+    },
+    {
+     "answer": 1,
+     "explain": "Policy စမ်းသပ်မှုမှာ ခွင့်ပြုထားတာ အလုပ်လုပ်လားရော ပိတ်ထားတာ တကယ် ပိတ်လားရော နှစ်ဖက်လုံး လိုတယ်။ DNS ကိုပါ စစ်မှ default deny ရဲ့ ဘေးထွက်ဆိုးကျိုး မကျန်ဘူး။",
+     "id": "m5q2",
+     "optionExplains": [
+      "CNI က အကောင်အထည် ဖော်မဖော်ကို မပြဘူး။ Policy ရှိတာ ကြည့်တာက YAML apply ဖြစ်ကြောင်း စစ်တဲ့ case မှာပဲ အသုံးဝင်တယ်။",
+      "မှန်တယ် — allowed၊ denied၊ DNS သုံးခုလုံး အောင်မှ policy က ရည်မှန်းချက်အတိုင်း အလုပ်လုပ်တယ်လို့ ပြောနိုင်တယ်။",
+      "Api လမ်းကြောင်း ပျက်နေရင် app ကျနေတာ မသိရဘူး။ ပိတ်တာပဲ စမ်းတာက လုံခြုံရေး စစ်ဆေးမှု case မှာ တစ်ဝက်ပဲ ပြီးတယ်။",
+      "အခြေခံ allowed/denied စမ်းသပ်မှုကို အစားမထိုးဘူး။ Pod restart စမ်းတာက policy က pod အသစ်ကို လိုက်မလိုက် စစ်တဲ့ case မှာ ထပ်ဖြည့်နိုင်တယ်။"
+     ],
+     "options": [
+      "kubectl get networkpolicy နဲ့ policy ရှိကြောင်း ကြည့်ပြီး apply အောင်ရင် လုံလောက်ပြီလို့ ယူဆမယ်",
+      "Api က db ရတာ၊ frontend က timeout ဖြစ်တာ၊ DNS resolve ရတာ သုံးခုလုံး စမ်းပြီး မှတ်တမ်းတင်မယ်",
+      "Frontend က ပိတ်ခံရတာပဲ စမ်းပြီး api လမ်းကြောင်းက မနေ့က ရခဲ့လို့ ထပ်မစမ်းဘဲ ထားမယ်",
+      "db pod ကို restart ပြီး policy က pod အသစ်ပေါ်မှာလည်း အလုပ်လုပ်မလား တစ်ခုပဲ စမ်းမယ်"
+     ],
+     "question": "Lab မှာ db ကို api ကပဲ ခေါ်ခွင့်ပေးတဲ့ policy ချပြီးပြီ။ လုံခြုံပြီလို့ မပြောခင် ဘယ်စမ်းသပ်မှုအစုံ လုပ်မလဲ?"
+    }
+   ],
+   "realLife": "Real life case — အဖွဲ့တစ်ခုက production မှာ default deny ချလိုက်တာ app တစ်ခုလုံး ကျသွားတယ်။ အကြောင်းက DNS egress ခွင့်ပြုဖို့ မေ့တာရယ်၊ Ingress controller ကနေ frontend ဆီ ဝင်ခွင့် ခွင့်ပြုဖို့ မေ့တာရယ်။ မှန်တဲ့ နည်းက staging မှာ အရင် ချပြီး traffic လမ်းကြောင်း အကုန်လုံးကို စမ်းသပ်ပြီးမှ production ကို ရွှေ့တာ။ Policy ပြောင်းတာက firewall ပြောင်းတာနဲ့ အတူတူပဲ — **staging အရင်၊ စမ်းသပ်မှု အပြည့်၊ ပြီးမှ production**။",
+   "theory": [
+    "**Lab ရည်မှန်းချက်** — frontend → api → db ဆိုတဲ့ သုံးလွှာ app မှာ db ကို api ကပဲ ခေါ်လို့ရအောင် NetworkPolicy နဲ့ ကာကွယ်ပြီး စမ်းသပ် သက်သေပြမယ်။ YAML file အကုန်လုံး notes Lab Files မှာ ရှိတယ်။ **ပထမဆုံး ဆုံးဖြတ်ရမှာက ဘယ် cluster မှာ လုပ်မလဲ** — policy တကယ် အလုပ်လုပ်ဖို့ Calico/Cilium လိုတယ်။ အကြံပြုတာက ကိုယ့် computer မှာ **kind** နဲ့ cluster အသစ် ဆောက်တာ (အခမဲ့) — prerequisite အဆင့်ဆင့် အောက်မှာ ရေးထားတယ်။ Computer က အားနည်းရင် k3s lab မှာပဲ လုပ်ပြီး policy မပိတ်တာကို သက်သေပြတဲ့ version ကို လုပ်ပါ — အဲဒါလည်း သင်ခန်းစာ အပြည့်ရတယ်။",
+    "**kind prerequisite အဆင့်ဆင့် (ကိုယ့် computer မှာ)** — (၁) Docker တင်ထားရမယ် (Week 29 မှာ တင်ခဲ့ပြီးသား ဖြစ်သင့်တယ်၊ `docker version` နဲ့ စစ်ပါ)၊ (၂) kind တင်ပါ — Linux ဆိုရင် `curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64 && chmod +x ./kind && sudo mv ./kind /usr/local/bin/kind` (version က ဥပမာ၊ kind official site မှာ နောက်ဆုံး စစ်ပါ)၊ Windows ဆိုရင် kind site က `.exe` download လုပ်ပြီး PATH ထဲ ထည့်ပါ၊ (၃) `kind create cluster --name netlab --config kind-calico.yaml` (config file notes မှာ ရှိတယ် — default CNI ပိတ်ထားတယ်)၊ (၄) Calico တင်ပါ — `kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.28.2/manifests/calico.yaml` (version ဥပမာ)၊ (၅) `kubectl get pods -n kube-system -w` နဲ့ calico-node တွေ Running ဖြစ်အောင် စောင့်ပါ။ အကုန် အခမဲ့ပဲ၊ ပြီးရင် `kind delete cluster --name netlab` နဲ့ ရှင်းလို့ရတယ်။",
+    "**Lab အဆင့်တွေ အကျဉ်းချုပ်** — (၁) `netlab` namespace ဆောက်၊ frontend/api/db Deployment + Service တွေ apply လုပ် (db အဖြစ် redis image သုံးထားတယ်၊ port 6379)၊ (၂) policy မချခင် frontend label ပါတဲ့ debug pod ကနေ db ကို ခေါ်ကြည့် — **ရနေရမယ်** (ဒါက ပြဿနာပဲ)၊ (၃) default deny + allow-api-to-db + allow-dns policy တွေ ချ၊ (၄) api label ပါတဲ့ debug pod ကနေ ခေါ်ကြည့် — ရရမယ်၊ (၅) frontend label ပါတဲ့ debug pod ကနေ ခေါ်ကြည့် — **timeout ဖြစ်ရမယ်** (ပိတ်ထားပြီ)၊ (၆) ရလဒ် သုံးခုလုံးကို မှတ်တမ်းတင်ပြီး commit လုပ်ပါ။ Debug pod ကို label နဲ့ တင်ဖို့ `kubectl run` မှာ `--labels=\"app=api\"` ထည့်ရတယ်။",
+    "**Timeout က ပိတ်ထားတဲ့ လက္ခဏာ** ဆိုတာ နားလည်ပါ။ NetworkPolicy က packet ကို တိတ်တိတ်လေး ပစ်ချတယ် (drop) — \"ငြင်းတယ်\" လို့ ပြန်မပြောဘူး။ ဒါကြောင့် ပိတ်ခံရတဲ့ connection က **timeout** ဖြစ်တယ်၊ connection refused မဟုတ်ဘူး။ Debug လုပ်တဲ့အခါ ဒီကွာခြားချက်က အရေးကြီးတယ် — refused ဆိုရင် ဟိုဘက်မှာ နားထောင်သူ မရှိတာ၊ timeout ဆိုရင် လမ်းမှာ ပိတ်ခံရတာ (policy/firewall)။ စမ်းသပ်တဲ့အခါ `timeout 5` ထည့်သုံးရင် အကြာကြီး စောင့်စရာ မလိုဘူး။",
+    "**Lab ပြီးရင် ရှင်းလင်းပါ။** kind cluster ဆိုရင် `kind delete cluster --name netlab`။ k3s lab မှာ လုပ်ခဲ့ရင် policy တွေကို `kubectl delete networkpolicy --all -n netlab` နဲ့ ဖြုတ်ပြီး namespace ကိုပါ ဖျက်ပါ — default deny ကျန်ခဲ့ရင် နောက်အပတ် lab တွေမှာ ဘာမှ အလုပ်မလုပ်ဘဲ လည်နေမယ်။ **စည်းကမ်း — lab မှာ ချခဲ့တဲ့ policy ကို lab ပြီးရင် ပြန်ဖြုတ်၊ မဟုတ်ရင် မှတ်တမ်းမှာ ရှင်းရှင်း ရေးထား။**"
+   ],
+   "title": "Module 5 — Guided Lab: Protect the Database with a Network Policy"
   }
- ]
+ ],
+ "quizVersion": 2,
+ "resources": [
+  {
+   "file": "week-37-study.pdf",
+   "title": "Week 37 Study PDF — Kubernetes Networking (complete theory)",
+   "type": "pdf"
+  },
+  {
+   "tab": "notes",
+   "title": "Week 37 Notes (also readable in the Notes tab)",
+   "type": "notes"
+  }
+ ],
+ "terminalPractice": [
+  {
+   "expected": "kubectl get pods -o wide",
+   "hint": "-o wide",
+   "id": "tp1",
+   "prompt": "Pod တွေရဲ့ IP နဲ့ node ကို ပြတဲ့ command"
+  },
+  {
+   "expected": "kubectl get endpoints capstone",
+   "hint": "get endpoints",
+   "id": "tp2",
+   "prompt": "capstone Service နောက်ကွယ်က pod IP စာရင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "kubectl get pods --show-labels",
+   "hint": "--show-labels",
+   "id": "tp3",
+   "prompt": "Pod label တွေ ပြတဲ့ command (selector တိုက်စစ်ဖို့)"
+  },
+  {
+   "expected": "kubectl run debug --image=busybox:1.36 --rm -it -- sh",
+   "hint": "run + --rm -it",
+   "id": "tp4",
+   "prompt": "ယာယီ busybox debug pod တင်ပြီး shell ဝင်တဲ့ command"
+  },
+  {
+   "expected": "nslookup db",
+   "hint": "nslookup",
+   "id": "tp5",
+   "prompt": "Debug pod အထဲက Service နာမည် ရှာတဲ့ command (Service: db)"
+  },
+  {
+   "expected": "kubectl get networkpolicy -n capstone",
+   "hint": "get networkpolicy -n",
+   "id": "tp6",
+   "prompt": "capstone namespace က NetworkPolicy စာရင်း ပြတဲ့ command"
+  },
+  {
+   "expected": "kind delete cluster --name netlab",
+   "hint": "kind delete cluster",
+   "id": "tp7",
+   "prompt": "kind lab cluster (netlab) ကို ဖျက်တဲ့ command"
+  }
+ ],
+ "title": "Kubernetes Networking",
+ "week": 37
 }
