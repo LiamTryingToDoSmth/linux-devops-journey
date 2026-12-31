@@ -258,3 +258,7 @@ jobs / kill %1 %2   # Lab job ကြည့် / ရပ်
 ဒီအပတ် lesson ကို တိမ်တိမ်လေး မထားဘဲ အတွင်းထဲထိ နားလည်ချင်ရင် Library က Deep Theory note တွေကို ဆက်ဖတ်ပါ — ဆရာ Thet Khine နဲ့ Harry Yan တို့ရဲ့ theory/real-life အတွေ့အကြုံတွေကို အခြေခံထားတယ်။
 
 - **[Data Systems in Depth — Storage, CAP and Scale](#/deep/data-systems)** — Database ရွေးတာက B-Tree vs LSM လို storage mechanism ကနေ စဉ်းစားရတယ်။ Scale ကိစ္စတိုင်းကို ဂဏန်းနဲ့ တွက်ကြည့်တဲ့ အလေ့အကျင့်က senior နဲ့ junior ကွာခြားချက်ပါ။
+
+## Real Incident — Worker Connections (Week 09B Case)
+
+Scaling ပြဿနာက server ထပ်ထည့်မှ ပေါ်တာ မဟုတ်ဘူး — config limit တစ်ခုတည်းကလည်း peak time မှာ user တွေကို fail ဖြစ်စေနိုင်တယ်။ William ရဲ့ production server မှာ nginx `worker_connections` default 768 က WebSocket proxy session ~384 ခုမှာပဲ ပြည့်ပြီး HTTP 500 13,506 ကြိမ် ဖြစ်ခဲ့တယ်၊ CPU က 6% ပဲ ရှိချိန်မှာ။ အသေးစိတ်ကို [Week 09B Case — Worker Connections](#/case/9b) မှာ ဖတ်ပြီး test 20 ခု ဖြေကြည့်ပါ။

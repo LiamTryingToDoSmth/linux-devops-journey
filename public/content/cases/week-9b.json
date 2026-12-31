@@ -1,0 +1,501 @@
+{
+ "week": 9,
+ "id": "9b",
+ "title": "Worker Connections: When the Config Limit Hits Before the Hardware",
+ "subtitle": "CPU 6% ပဲ၊ ဒါပေမဲ့ user တွေ 500 ရနေတယ် — William ရဲ့ production incident အစစ်",
+ "sourceType": "real",
+ "sourceName": "William's production incident (2026-12-30)",
+ "sourceUrl": "",
+ "complexity": "Medium",
+ "summary": "Production VPN server မှာ peak time user တွေ HTTP 500 ရခဲ့တယ်။ CPU/RAM အေးနေပေမဲ့ nginx worker_connections default 768 က WebSocket proxy session ~384 ခုမှာပဲ ပြည့်သွားတာ။ Config limit, layered limits, sizing နဲ့ log alerting ကို သင်ပေးတဲ့ case အစစ်ပါ။",
+ "sections": [
+  {
+   "heading": "What Happened",
+   "body": [
+    "ဒါက William ရဲ့ production Singapore VPS မှာ 2026-12-30 က တကယ်ဖြစ်ခဲ့တဲ့ incident ပါ။ Server က 1 vCPU / 1 GB RAM၊ nginx က WebSocket VPN traffic အတွက် reverse proxy အဖြစ် ရှေ့ကခံထားတယ်။ Peak time မှာ user တချို့ ချိတ်မရဘဲ HTTP 500 ရခဲ့တယ်။",
+    "Log scan လုပ်ကြည့်တော့ nginx error log မှာ '768 worker_connections are not enough' alert 31,656 ကြိမ်၊ access log မှာ HTTP 500 စုစုပေါင်း 13,506 ကြိမ် တွေ့တယ်။ ဒါပေမဲ့ CPU က 6% လောက်ပဲ၊ RAM က ထက်ဝက်ပဲ သုံးနေတယ် — hardware က အေးဆေးပဲ။"
+   ]
+  },
+  {
+   "heading": "Timeline",
+   "body": [
+    "Dec 30 peak time — user များ လာတာနဲ့ nginx connection ပြည့်ပြီး 500 တွေ တက်လာတယ်။ Dec 31 မနက် log scan ကနေ alert 31,656 ကြိမ်နဲ့ 500 13,506 ကြိမ်ကို တွေ့တယ်။",
+    "အဲဒီနေ့မှာပဲ worker_connections ကို 768 ကနေ 4096 တိုး၊ worker_rlimit_nofile 8192 ထားပြီး reload လုပ်တယ်။ New worker ရဲ့ file limit 8192 ဖြစ်တာ verify လုပ်ပြီးပြီ။"
+   ]
+  },
+  {
+   "heading": "How to Approach",
+   "body": [
+    "User က 'ချိတ်မရဘူး' လို့ ပြောလာရင် အရင် မေးရမှာက — server သေနေတာလား၊ နှေးနေတာလား၊ ဒါမှမဟုတ် တချို့ပဲ fail ဖြစ်နေတာလား။ CPU/RAM အေးနေပြီး တချို့ပဲ fail ဆိုရင် resource မဟုတ်ဘဲ limit တစ်ခုခု ထိနေတာ ဖြစ်ဖို့များတယ်။",
+    "ပြီးရင် log ကို ကြည့်ပါ။ Error message ကိုယ်တိုင်က 'worker_connections are not enough' လို့ တိုက်ရိုက် ပြောနေတယ်။ ခန့်မှန်းတာထက် log ဖတ်တာက အမြဲ မြန်တယ်။"
+   ]
+  },
+  {
+   "heading": "Study and Investigate",
+   "body": [
+    "Nginx worker တစ်ခုက connection တစ်ခုချင်းစီကို file descriptor တစ်ခုအနေနဲ့ ကိုင်တယ်။ Default worker_connections 768 ဆိုတာ worker တစ်ခုက တစ်ပြိုင်နက် connection 768 ပဲ ကိုင်နိုင်တာ။ Worker process က 1 vCPU မို့ တစ်ခုပဲ ရှိတယ်။",
+    "WebSocket reverse proxy မှာ user session တစ်ခုက connection ၂ ခု သုံးတယ် — client ကနေ nginx ကို တစ်ခု၊ nginx ကနေ upstream Xray ကို တစ်ခု။ ဒါကြောင့် 768 ÷ 2 ≈ session 384 ခုမှာပဲ ပြည့်သွားတယ်။ Long-lived WebSocket က connection ကို ကြာကြာ ကိုင်ထားတော့ ပြည့်တာ ပိုမြန်တယ်။",
+    "စစ်နည်း: grep worker_connections /etc/nginx/nginx.conf၊ ss -tn state established | wc -l၊ nginx error log မှာ alert count၊ access log မှာ 500 count။"
+   ]
+  },
+  {
+   "heading": "Evaluate the Options",
+   "body": [
+    "Option A: worker_connections တိုးတာ — config တစ်ကြောင်း ပြောင်းရုံ၊ reload နဲ့ ပြီးတယ်။ ဒါပေမဲ့ connection တစ်ခုချင်းစီ memory သုံးတော့ RAM 1 GB မှာ အရမ်းတိုးရင် OOM အန္တရာယ် ရှိတယ်။",
+    "Option B: server upgrade (vertical scaling) — ပိုက်ဆံ ကုန်တယ်၊ ဒါပေမဲ့ config limit က 768 ပဲ ဆိုရင် server ကြီးလည်း အဲဒီ limit မှာပဲ ရပ်နေမယ်။ ပြဿနာက hardware မဟုတ်ဘူး။",
+    "Option C: server ထပ်ထည့် (horizontal) — load balancer၊ DNS၊ state ပြဿနာတွေ ပါလာတယ်။ Session 384 မှာ ပြည့်နေတဲ့ config ပြဿနာအတွက် overkill ပဲ။"
+   ]
+  },
+  {
+   "heading": "The Solution",
+   "body": [
+    "worker_connections ကို 768 ကနေ 4096 တိုးတယ် — session ~2000 လောက် ကိုင်နိုင်သွားတယ်။ အတူတူ worker_rlimit_nofile 8192 ထားတယ်၊ မဟုတ်ရင် OS ရဲ့ file descriptor limit (default 1024) က အရင် ထိမယ်။",
+    "Backup ယူ၊ nginx -t စစ်၊ reload (restart မဟုတ် — connection တွေ မပြတ်ဘူး)၊ ပြီးရင် new worker process ရဲ့ limit တကယ် 8192 ဖြစ်လား /proc ကနေ verify လုပ်တယ်။"
+   ]
+  },
+  {
+   "heading": "Why This Solution",
+   "body": [
+    "4096 က ဒီ server အတွက် ဟန်ချက်ညီတဲ့ ဂဏန်းပဲ — လက်ရှိ user အရေအတွက်ထက် အများကြီး ပိုကိုင်နိုင်ပြီး RAM 1 GB နဲ့လည်း OOM မဖြစ်လောက်ဘူး။ 65536 လို တိုးလိုက်ရင် connection flood ဖြစ်တဲ့အခါ memory ကုန်ပြီး server တစ်ခုလုံး ကျသွားနိုင်တယ်။ Limit ဆိုတာ ကာကွယ်ရေးလည်း ဖြစ်တယ်။",
+    "Reload သုံးတာက user session တွေ မပြတ်အောင်လို့။ Config ပြောင်းတိုင်း restart လုပ်စရာ မလိုဘူး။"
+   ]
+  },
+  {
+   "heading": "Root Cause and Lessons",
+   "body": [
+    "Root cause: default config limit ကို production load နဲ့ မကိုက်ဘဲ ထားမိတာ။ Hardware limit မထိခင် config limit က အရင် ထိတယ်။",
+    "Limit တွေက အလွှာလိုက် ရှိတယ် — app limit (worker_connections) → OS limit (file descriptor) → hardware limit (RAM/CPU)။ တစ်ခုတိုးရင် နောက်တစ်ခု ထိနိုင်တာ သတိထားရတယ်။",
+    "Monitoring/log alert ရှိရင် user complaint မတက်ခင် ကိုယ်အရင် သိတယ်။ အခုဆို Telegram bot က log စောင့်ကြည့်နေပြီမို့ ဒီ alert မျိုး ပြန်တက်ရင် ချက်ချင်း သိမယ်။"
+   ]
+  },
+  {
+   "heading": "What Would Harry Ask?",
+   "body": [
+    "'မင်း server က session ဘယ်နှခု ကိုင်နိုင်လဲ ဂဏန်းနဲ့ ပြောနိုင်လား?' — capacity ကို ဂဏန်းနဲ့ မသိရင် scale ပြဿနာကို ကြိုမမြင်နိုင်ဘူး။",
+    "'Limit တိုးလိုက်ပြီ၊ နောက် bottleneck က ဘာလဲ?' — limit တစ်ခုဖြေရှင်းတိုင်း နောက်တစ်ခု ပေါ်လာတယ်။ အဲဒါကို ကြိုစဉ်းစားထားရတယ်။"
+   ]
+  },
+  {
+   "heading": "In Your World",
+   "body": [
+    "မင်း Safe Route server မှာ အခု session ~2000 ကိုင်နိုင်ပြီ။ User တိုးလာရင် နောက် ထိမှာက RAM ဒါမှမဟုတ် bandwidth (လက်ရှိ 507 GB/month) ဖြစ်မယ်။",
+    "Lab မှာ စမ်းကြည့်ပါ: worker_connections ကို 16 လို နည်းနည်းထားပြီး connection အများကြီး ဖွင့်ကြည့် — 500 နဲ့ alert ကို ကိုယ်တိုင် မြင်ရမယ်။ Production မှာ မစမ်းနဲ့။"
+   ]
+  }
+ ],
+ "tests": [
+  {
+   "id": "q1",
+   "type": "mcq",
+   "topic": "Diagnosis",
+   "question": "Peak time မှာ user တချို့ 500 ရတယ်၊ CPU 6% RAM ထက်ဝက်ပဲ။ အဖြစ်နိုင်ဆုံး အကြောင်းက?",
+   "options": [
+    "CPU မလောက်လို့ request queue ပြည့်တာ",
+    "Config limit တစ်ခု ထိနေတာ",
+    "Disk ပြည့်လို့ log မရေးနိုင်တာ",
+    "DNS resolve နှေးတာ"
+   ],
+   "answer": 1,
+   "explain": "Hardware အေးနေပြီး တချို့ပဲ fail ဆိုတာ limit ထိတဲ့ လက္ခဏာပဲ။",
+   "optionExplains": [
+    "CPU 6% ဆိုတော့ CPU queue ပြဿနာ မဟုတ်ဘူး။ CPU ပြည့်တဲ့ case မှာ load တက်နေမယ်။",
+    "Resource အေးနေပေမဲ့ connection လက်မခံနိုင်တာ config limit ပဲ။",
+    "Disk ပြည့်ရင် error ပုံစံ မတူဘူး၊ df နဲ့ စစ်ရမယ့် case မှာ အဓိက ဖြစ်တယ်။",
+    "DNS နှေးရင် connection စတောင် မစရဘူး၊ 500 မပြဘူး။ DNS case မှာ resolve time က အဓိက ဖြစ်တယ်။"
+   ]
+  },
+  {
+   "id": "q2",
+   "type": "mcq",
+   "topic": "Connection Math",
+   "question": "worker_connections 768၊ WebSocket proxy session တစ်ခုက connection ၂ ခုသုံးရင် session ဘယ်နှခု ကိုင်နိုင်လဲ?",
+   "options": [
+    "768",
+    "384",
+    "1536",
+    "768 ÷ worker အရေအတွက်"
+   ],
+   "answer": 1,
+   "explain": "768 ÷ 2 = 384 session ပဲ။",
+   "optionExplains": [
+    "Session တစ်ခုက ၁ ခုပဲ သုံးတဲ့ direct server case မှာ 768 မှန်တယ်၊ proxy မှာတော့ ၂ ခု သုံးတယ်။",
+    "Client+upstream ၂ ခုမို့ ထက်ဝက်ပဲ ရတယ်။",
+    "မြှောက်တာ မှားတယ် — connection ပိုသုံးလေ session နည်းလေပဲ။",
+    "Worker အရေအတွက်နဲ့ စားတာ မဟုတ်ဘူး၊ worker တစ်ခုချင်းစီက 768 ကိုင်နိုင်တာ။ Multi-worker case မှာ စုစုပေါင်းက worker × 768 ဖြစ်တယ်။"
+   ]
+  },
+  {
+   "id": "q3",
+   "type": "mcq",
+   "topic": "First Check",
+   "question": "500 တွေ တက်နေတာ သိရင် ပထမဆုံး ဘာစစ်မလဲ?",
+   "options": [
+    "Server restart လုပ်လိုက်",
+    "Nginx error log ဖတ်",
+    "RAM တိုး",
+    "Config အကုန် ပြန်ရေး"
+   ],
+   "answer": 1,
+   "explain": "Log က အကြောင်းရင်းကို တိုက်ရိုက် ပြောတယ်။",
+   "optionExplains": [
+    "Restart က အကြောင်းမသိဘဲ လုပ်ရင် ပြဿနာ ပြန်ဖြစ်မယ်။ Hung process case မှာတော့ restart က အဖြေဖြစ်နိုင်တယ်။",
+    "'worker_connections are not enough' ဆိုတာ log ထဲမှာ ရှင်းရှင်းပဲ။",
+    "RAM ထက်ဝက်ပဲ သုံးနေတာ၊ တိုးစရာ မလိုဘူး။ OOM case မှာ RAM က အဓိက ဖြစ်တယ်။",
+    "Config ပြန်ရေးတာ အန္တရာယ်များပြီး နှေးတယ်။ Config ပျက်တဲ့ case မှာပဲ လုပ်ရတယ်။"
+   ]
+  },
+  {
+   "id": "q4",
+   "type": "mcq",
+   "topic": "Layered Limits",
+   "question": "worker_connections ကို 4096 တိုးလိုက်ပေမဲ့ worker_rlimit_nofile မတိုးရင် ဘာဖြစ်မလဲ?",
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး",
+    "OS file descriptor limit 1024 က အရင် ထိမယ်",
+    "CPU ပိုသုံးမယ်",
+    "Reload fail ဖြစ်မယ်"
+   ],
+   "answer": 1,
+   "explain": "Limit အလွှာလိုက် ရှိတယ် — OS limit က နောက်တစ်ခု။",
+   "optionExplains": [
+    "Connection တစ်ခုက fd တစ်ခုမို့ fd limit မတိုးရင် 4096 အပြည့် မရဘူး။",
+    "App limit တိုးပြီးရင် OS limit က bottleneck ဖြစ်လာတယ်။",
+    "CPU သုံးတာ connection အရေအတွက်နဲ့ပဲ ဆိုင်တယ်၊ rlimit နဲ့ မဆိုင်ဘူး။",
+    "Config syntax မှန်ရင် reload အောင်တယ်၊ limit က runtime မှာပဲ ထိတာ။"
+   ]
+  },
+  {
+   "id": "q5",
+   "type": "mcq",
+   "topic": "Sizing",
+   "question": "RAM 1 GB server မှာ worker_connections ကို 65536 တိုးလိုက်ရင် အန္တရာယ်က?",
+   "options": [
+    "ဘာမှ မရှိ၊ များလေ ကောင်းလေ",
+    "Connection flood မှာ memory ကုန်ပြီး OOM ဖြစ်နိုင်တယ်",
+    "Nginx က လက်မခံဘူး",
+    "Port ကုန်သွားမယ်"
+   ],
+   "answer": 1,
+   "explain": "Limit က ကာကွယ်ရေးလည်း ဖြစ်တယ်။",
+   "optionExplains": [
+    "Connection တစ်ခုချင်းစီ buffer memory သုံးတယ်၊ အကန့်အသတ်မရှိ တိုးတာ အန္တရာယ်ရှိတယ်။",
+    "RAM နည်းတဲ့ server မှာ limit ကို RAM နဲ့ ချိန်ရတယ်။",
+    "Nginx က ဂဏန်းကြီးလည်း လက်ခံတယ်၊ ပြဿနာက memory ပဲ။",
+    "Ephemeral port က outbound connection အတွက်၊ ဒီ case နဲ့ မတူဘူး။ Port exhaustion case မှာ အဓိက ဖြစ်တယ်။"
+   ]
+  },
+  {
+   "id": "q6",
+   "type": "mcq",
+   "topic": "Reload vs Restart",
+   "question": "Config ပြောင်းပြီးရင် reload နဲ့ restart ဘယ်ဟာ ရွေးမလဲ၊ ဘာကြောင့်လဲ?",
+   "options": [
+    "Restart — ပိုသန့်တယ်",
+    "Reload — session တွေ မပြတ်ဘူး",
+    "နှစ်ခုလုံး အတူတူပဲ",
+    "Server reboot"
+   ],
+   "answer": 1,
+   "explain": "Reload က new worker ထုတ်ပြီး old ကို ဖြည်းဖြည်း ပိတ်တယ်။",
+   "optionExplains": [
+    "Restart က connection အကုန် ဖြတ်တယ်။ Binary upgrade case မှာတော့ restart လိုနိုင်တယ်။",
+    "Production VPN session တွေ မပြတ်အောင် reload ပဲ။",
+    "မတူဘူး — reload က graceful၊ restart က ဖြတ်တယ်။",
+    "Reboot က အလွန်အကျွံပဲ၊ downtime အများကြီး ဖြစ်မယ်။ Kernel update case မှာပဲ လုပ်ရတယ်။"
+   ]
+  },
+  {
+   "id": "q7",
+   "type": "mcq",
+   "topic": "Verify",
+   "question": "Reload ပြီးရင် fix တကယ် အလုပ်လုပ်လား ဘယ်လို verify မလဲ?",
+   "options": [
+    "Config file ဖတ်ကြည့်",
+    "New worker ရဲ့ /proc limits နဲ့ log မှာ alert ရပ်သွားလား စစ်",
+    "User complaint စောင့်",
+    "CPU ကြည့်"
+   ],
+   "answer": 1,
+   "explain": "Running process ကို စစ်မှ တကယ် သိတယ်။",
+   "optionExplains": [
+    "File မှန်ပေမဲ့ process က အဟောင်း run နေနိုင်တယ်။",
+    "Limit တကယ် တက်သွားလား၊ alert ရပ်လား ဆိုတာ သက်သေပဲ။",
+    "Complaint စောင့်တာ monitoring မဟုတ်ဘူး။",
+    "CPU က ဒီ ပြဿနာနဲ့ မဆိုင်ဘူး။"
+   ]
+  },
+  {
+   "id": "q8",
+   "type": "mcq",
+   "topic": "Monitoring",
+   "question": "ဒီ incident ကို နောက်တစ်ခါ ကြိုသိအောင် အကောင်းဆုံးက?",
+   "options": [
+    "နေ့တိုင်း log ကိုယ်တိုင် ဖတ်",
+    "Log alert စနစ် — error pattern တွေ့ရင် Telegram ပို့",
+    "Server ပိုကြီး ဝယ်",
+    "User တွေကို မေး"
+   ],
+   "answer": 1,
+   "explain": "Alert စနစ်က complaint မတိုင်ခင် သိစေတယ်။",
+   "optionExplains": [
+    "ကိုယ်တိုင် ဖတ်တာ လွတ်နိုင်တယ်၊ scale မဖြစ်ဘူး။",
+    "Pattern-based alert က ချက်ချင်း သိစေပြီး spam ကို group လုပ်လို့ရတယ်။",
+    "Server ကြီးလည်း config limit က ထိနေဦးမယ်။",
+    "User complaint က နောက်အကျဆုံး signal ပဲ။"
+   ]
+  },
+  {
+   "id": "q9",
+   "type": "mcq",
+   "topic": "WebSocket Nature",
+   "question": "WebSocket session တွေက connection limit ကို ဘာလို့ ပိုမြန်မြန် ပြည့်စေတာလဲ?",
+   "options": [
+    "Data များများ ပို့လို့",
+    "Long-lived — connection ကို ကြာကြာ ကိုင်ထားလို့",
+    "Encryption လေးလို့",
+    "Port များများ သုံးလို့"
+   ],
+   "answer": 1,
+   "explain": "HTTP request က မြန်မြန် ပြီးတယ်၊ WebSocket က နာရီချီ ကိုင်ထားတယ်။",
+   "optionExplains": [
+    "Data ပမာဏက bandwidth ကိစ္စ၊ connection count မဟုတ်ဘူး။",
+    "ကိုင်ထားတဲ့ အချိန်ကြာလေ တစ်ပြိုင်နက် ရှိနေတဲ့ အရေအတွက် များလေပဲ။",
+    "Encryption က CPU ကိစ္စ၊ ဒီမှာ CPU အေးနေတယ်။",
+    "Session တစ်ခုက port တစ်စုံပဲ သုံးတယ်။"
+   ]
+  },
+  {
+   "id": "q10",
+   "type": "mcq",
+   "topic": "Capacity Number",
+   "question": "Fix ပြီးနောက် session capacity အသစ်က ခန့်မှန်း ဘယ်လောက်လဲ?",
+   "options": [
+    "4096",
+    "~2000",
+    "8192",
+    "384"
+   ],
+   "answer": 1,
+   "explain": "4096 ÷ 2 ≈ 2000 session။",
+   "optionExplains": [
+    "Connection အရေအတွက်ပဲ၊ session က ထက်ဝက်။",
+    "Proxy မို့ ၂ ခုစီ သုံးတယ်။",
+    "8192 က fd limit၊ session မဟုတ်ဘူး။",
+    "384 က အဟောင်း capacity ပဲ။"
+   ]
+  },
+  {
+   "id": "q11",
+   "type": "mcq",
+   "topic": "Wrong Fix",
+   "question": "ဒီ case မှာ server upgrade (RAM/CPU တိုး) က ဘာလို့ အဖြေ မဟုတ်တာလဲ?",
+   "options": [
+    "ပိုက်ဆံ ကုန်လို့",
+    "Config limit 768 က hardware နဲ့ မဆိုင်ဘဲ ရပ်နေမှာမို့",
+    "Upgrade က downtime ဖြစ်လို့",
+    "Vultr က မပေးလို့"
+   ],
+   "answer": 1,
+   "explain": "Bottleneck က config၊ hardware မဟုတ်ဘူး။",
+   "optionExplains": [
+    "ပိုက်ဆံက အကြောင်းတစ်ခု ဖြစ်ပေမဲ့ အဓိကက limit မပြောင်းတာပဲ။",
+    "Hardware ကြီးလည်း 768 မှာပဲ ပြည့်နေမယ်။",
+    "Downtime က ခဏပဲ၊ အဓိက ပြဿနာ မဟုတ်ဘူး။",
+    "Provider က upgrade ပေးတယ်၊ ဒါပေမဲ့ မလိုဘူး။"
+   ]
+  },
+  {
+   "id": "q12",
+   "type": "mcq",
+   "topic": "Log Reading",
+   "question": "Alert 31,656 ကြိမ်နဲ့ 500 13,506 ကြိမ် — ဂဏန်းနှစ်ခု မတူတာ ဘာကြောင့်လဲ?",
+   "options": [
+    "Log ပျက်နေလို့",
+    "Alert က connection လက်မခံနိုင်တိုင်း၊ 500 က request fail တိုင်း — တိုင်းတာ မတူဘူး",
+    "500 က alert ရဲ့ ထက်ဝက်မို့",
+    "အချိန်ဇုန် ကွာလို့"
+   ],
+   "answer": 1,
+   "explain": "တိုင်းတဲ့ အရာ မတူရင် ဂဏန်း မတူဘူး။",
+   "optionExplains": [
+    "Log ပျက်တာ မဟုတ်ဘူး၊ နှစ်ခုလုံး အမှန်ပဲ။",
+    "တစ်ခုက nginx internal alert၊ တစ်ခုက client မြင်တဲ့ response။",
+    "တိုက်ဆိုင်မှု မဟုတ်ဘူး၊ အချိုးက အမြဲ မတူဘူး။",
+    "အချိန်ဇုန်က count ကို မပြောင်းဘူး။"
+   ]
+  },
+  {
+   "id": "q13",
+   "type": "mcq",
+   "topic": "Next Bottleneck",
+   "question": "4096 တိုးပြီးနောက် နောက် bottleneck အဖြစ်နိုင်ဆုံးက?",
+   "options": [
+    "worker_connections ထပ်ထိမယ်",
+    "RAM ဒါမှမဟုတ် bandwidth",
+    "DNS",
+    "TLS cert"
+   ],
+   "answer": 1,
+   "explain": "Limit တစ်ခု ဖြေရှင်းရင် နောက်တစ်ခု ပေါ်တယ်။",
+   "optionExplains": [
+    "~2000 session ဆိုတာ လက်ရှိ user ထက် အများကြီး ပိုတယ်။",
+    "RAM 1 GB နဲ့ bandwidth 507 GB/month က နောက် စစ်ရမှာတွေ။",
+    "DNS က connection count နဲ့ မဆိုင်ဘူး။",
+    "Cert က expiry ကိစ္စ၊ load နဲ့ မဆိုင်ဘူး။"
+   ]
+  },
+  {
+   "id": "q14",
+   "type": "mcq",
+   "topic": "Worker Count",
+   "question": "1 vCPU server မှာ worker_processes ကို 4 ထားရင် session capacity တက်မလား?",
+   "options": [
+    "4 ဆ တက်မယ်",
+    "CPU ၁ လုံးတည်းမို့ context switch ပဲ များလာမယ်",
+    "ထက်ဝက် ကျမယ်",
+    "Reload မရတော့ဘူး"
+   ],
+   "answer": 1,
+   "explain": "Worker အရေအတွက်က CPU core နဲ့ ကိုက်ရတယ်။",
+   "optionExplains": [
+    "Core မရှိဘဲ worker တိုးတာ capacity မတက်ဘူး။ Multi-core case မှာတော့ တက်တယ်။",
+    "Auto က core အရေအတွက်အတိုင်း ထားတာ အကောင်းဆုံးပဲ။",
+    "ကျတော့ မကျဘူး၊ အကျိုးမရှိတာပဲ။",
+    "Reload ရတယ်၊ အကျိုးပဲ မရှိတာ။"
+   ]
+  },
+  {
+   "id": "q15",
+   "type": "mcq",
+   "topic": "Alert Design",
+   "question": "Log alert စနစ်မှာ ဒီ alert မျိုး spam မဖြစ်အောင် ဘယ်လို လုပ်မလဲ?",
+   "options": [
+    "Alert ပိတ်ထား",
+    "တူညီတဲ့ error ကို group လုပ်ပြီး count နဲ့ တစ်ခါပဲ ပို့",
+    "နေ့တိုင်း summary ပဲ ပို့",
+    "Error တိုင်း ပို့"
+   ],
+   "answer": 1,
+   "explain": "Grouping က signal ကို ထိန်းပြီး spam ကို ရပ်တယ်။",
+   "optionExplains": [
+    "ပိတ်ထားရင် incident လွတ်သွားမယ်။",
+    "၅ မိနစ် window မှာ ×count နဲ့ ပို့တာ အကောင်းဆုံးပဲ။",
+    "Daily summary ပဲဆိုရင် peak incident ကို နောက်ကျမှ သိမယ်။ Daily report case မှာတော့ သင့်တော်တယ်။",
+    "31,656 message ပို့ရင် ဘယ်သူမှ မဖတ်တော့ဘူး။"
+   ]
+  },
+  {
+   "id": "q16",
+   "type": "mcq",
+   "topic": "Default Config",
+   "question": "Default config က production မှာ ဘာလို့ အန္တရာယ်ရှိတာလဲ?",
+   "options": [
+    "Default က အမြဲ မှားလို့",
+    "Default က general case အတွက်၊ ကိုယ့် load နဲ့ မကိုက်နိုင်လို့",
+    "Default က security မရှိလို့",
+    "Default က နှေးလို့"
+   ],
+   "answer": 1,
+   "explain": "Default က စမှတ်ပဲ၊ production sizing မဟုတ်ဘူး။",
+   "optionExplains": [
+    "Default တချို့က ကောင်းတယ်၊ ပြဿနာက မစစ်မိတာပဲ။",
+    "768 က သာမန် website အတွက် လုံလောက်ပေမဲ့ VPN proxy အတွက် မလောက်ဘူး။",
+    "Security default တချို့လည်း ပြဿနာ ဖြစ်နိုင်ပေမဲ့ ဒီ case က capacity ပဲ။",
+    "နှေးတာ မဟုတ်ဘူး၊ limit ထိတာ။"
+   ]
+  },
+  {
+   "id": "q17",
+   "type": "mcq",
+   "topic": "Estimate",
+   "question": "User 1000 session မျှော်မှန်းရင် worker_connections အနည်းဆုံး ဘယ်လောက် ထားရမလဲ (proxy)?",
+   "options": [
+    "1000",
+    "2000 အထက် margin နဲ့",
+    "768",
+    "10000"
+   ],
+   "answer": 1,
+   "explain": "Session × 2 + margin။",
+   "optionExplains": [
+    "Proxy မို့ ၂ ဆ လိုတယ်။ Direct server case မှာ 1000 လုံလောက်တယ်။",
+    "2000 + headroom က မှန်တဲ့ တွက်ချက်မှုပဲ။",
+    "768 က အဟောင်း limit၊ 384 session ပဲ ရတယ်။",
+    "10000 က RAM 1 GB အတွက် များလွန်းတယ်။"
+   ]
+  },
+  {
+   "id": "q18",
+   "type": "mcq",
+   "topic": "Root Cause",
+   "question": "Root cause ကို တစ်ကြောင်းနဲ့ ပြောရင်?",
+   "options": [
+    "Server သေးလို့",
+    "Production load နဲ့ မကိုက်တဲ့ default config limit ကို မစစ်မိတာ",
+    "User များလာလို့",
+    "Nginx bug"
+   ],
+   "answer": 1,
+   "explain": "Config sizing ကို မစစ်မိတာက အရင်းပဲ။",
+   "optionExplains": [
+    "Server က CPU/RAM အေးနေတယ်၊ သေးတာ မဟုတ်ဘူး။",
+    "Limit ကို ကြိုတွက်ထားရင် မဖြစ်ဘူး။",
+    "User များတာ ကောင်းတဲ့ အရာပဲ၊ system က လက်ခံနိုင်ရမယ်။",
+    "Nginx က သူ့ limit အတိုင်း အလုပ်လုပ်နေတာ၊ bug မဟုတ်ဘူး။"
+   ]
+  },
+  {
+   "id": "q19",
+   "type": "mcq",
+   "topic": "Lab Test",
+   "question": "Lab မှာ ဒီ ပြဿနာကို ပြန်ဖန်တီးချင်ရင်?",
+   "options": [
+    "Production မှာ limit လျှော့",
+    "Lab မှာ worker_connections 16 ထားပြီး connection အများကြီး ဖွင့်",
+    "Server ပိတ်ပြီး ပြန်ဖွင့်",
+    "Log ဖျက်"
+   ],
+   "answer": 1,
+   "explain": "Lab မှာ တမင် ဖြစ်အောင်လုပ်ပြီး မြင်ရတာ အကောင်းဆုံး သင်ခန်းစာပဲ။",
+   "optionExplains": [
+    "Production မှာ မစမ်းရဘူး။",
+    "Alert နဲ့ 500 ကို ကိုယ်တိုင် မြင်ရမယ်။",
+    "Restart က ပြဿနာ မဖန်တီးဘူး။",
+    "Log ဖျက်တာ သက်သေ ဖျောက်တာပဲ။"
+   ]
+  },
+  {
+   "id": "q20",
+   "type": "mcq",
+   "topic": "Trade-off",
+   "question": "Limit တိုးတာနဲ့ limit ကာကွယ်ရေး ဖြစ်တာ ဘယ်လို ဟန်ချက်ညှိမလဲ?",
+   "options": [
+    "အမြဲ အများဆုံး တိုး",
+    "မျှော်မှန်း load ထက် margin ထားပြီး RAM နဲ့ ချိန်",
+    "Limit အကုန် ဖြုတ်",
+    "Default ပဲ ထား"
+   ],
+   "answer": 1,
+   "explain": "Sizing ဆိုတာ ဂဏန်းနဲ့ ချိန်တာ။",
+   "optionExplains": [
+    "အများဆုံး တိုးရင် OOM အန္တရာယ် ရှိတယ်။",
+    "Load estimate + headroom + resource check က မှန်တဲ့ နည်းပဲ။",
+    "Limit ဖြုတ်ရင် flood က server ကို သတ်သွားမယ်။",
+    "Default က ဒီ incident ရဲ့ အကြောင်းပဲ။"
+   ]
+  }
+ ],
+ "testsVersion": 1,
+ "openQuestions": [
+  {
+   "id": "o1",
+   "question": "မင်း server က session ဘယ်နှခု ကိုင်နိုင်လဲ ဂဏန်းနဲ့ တွက်ပြပါ — limit အလွှာတိုင်းကို ထည့်စဉ်းစားပြီး နောက် bottleneck က ဘာဖြစ်မလဲ ပြောပါ။",
+   "prompt": "Case Week 09B Q1: Capacity calculation — I will answer in chat, please grade with explanation."
+  },
+  {
+   "id": "o2",
+   "question": "Peak time မှာ 500 တွေ တက်လာရင် မင်းရဲ့ diagnosis အစဉ်ကို အဆင့်လိုက် ရေးပြပါ — ဘယ် log/command ကို ဘာကြောင့် အရင် ကြည့်မလဲ။",
+   "prompt": "Case Week 09B Q2: Peak-time 500 diagnosis — I will answer in chat, please grade with explanation."
+  }
+ ]
+}

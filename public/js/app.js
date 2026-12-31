@@ -348,7 +348,7 @@
   }
 
   async function renderWeek(n, tab) {
-    const w = roadmap.weeks.find((x) => x.week === n);
+    const w = roadmap.weeks.find((x) => x.week === parseInt(n, 10));
     if (!w) { app.innerHTML = `<div class="card"><h2>Week Not Found</h2><p><a href="#/">Dashboard ကို ပြန်သွား</a></p></div>`; return; }
     const content = w.status === "available" ? await loadWeekContent(n) : null;
     syncQuizVersion(n, content);
@@ -699,6 +699,7 @@
     famous: "Famous Case",
     harry: "Harry Yan",
     scenario: "Production Scenario",
+    real: "Real Incident",
   };
 
   function caseScore(n, tests) {
@@ -714,7 +715,7 @@
   }
 
   function caseCard(entry) {
-    const n = entry.week;
+    const n = entry.id || entry.week;
     const stale = entry.testsVersion &&
       Store.get(`case:week${pad(n)}:ver`) !== entry.testsVersion;
     const saved = stale ? null : Store.get(`case:week${pad(n)}:score`);
@@ -725,7 +726,7 @@
     return `
       <article class="deep-card case-card${complete ? " done" : ""}">
         <div class="deep-card-top">
-          <span class="badge available">Week ${pad(n)} Case</span>
+          <span class="badge available">Week ${pad(entry.week)} Case</span>
           <span class="badge case-source case-source-${esc(entry.sourceType || "scenario")}">${esc(SOURCE_LABELS[entry.sourceType] || "Case Study")}</span>
           ${complete ? '<span class="badge done">✓ Complete</span>' : ""}
         </div>
@@ -741,7 +742,7 @@
   async function renderCases() {
     const cases = await loadCaseIndex();
     const byWeek = {};
-    for (const c of cases) byWeek[c.week] = c;
+    for (const c of cases) (byWeek[c.week] = byWeek[c.week] || []).push(c);
     const phases = [];
     for (const w of roadmap.weeks) {
       let ph = phases.find((p) => p.name === w.phase);
@@ -749,13 +750,13 @@
       ph.weeks.push(w);
     }
     const doneCount = cases.filter((c) =>
-      Store.get(`case:week${pad(c.week)}:complete`)).length;
+      Store.get(`case:week${pad(c.id || c.week)}:complete`)).length;
     const totalTests = cases.reduce((sum, c) => sum + (c.tests || 0), 0);
     app.innerHTML = `
       <h1 class="page-title">Case Studies</h1>
       <p class="muted">Week တိုင်းအတွက် case တစ်ခု — Harry Yan ရဲ့ ချဉ်းကပ်ပုံအတိုင်း: ဘယ်လိုချဉ်းကပ်၊ လေ့လာ၊ အကဲဖြတ်၊ ဖြေရှင်း၊ ဘာကြောင့် ဒီနည်းနဲ့ ဖြေရှင်းတာလဲ။ Case ${cases.length} ခု · interactive test ${totalTests} ခု · ပြီးတာ ${doneCount}/${cases.length}။ Card ကို နှိပ်လိုက်ရုံနဲ့ ဖွင့်လို့ရတယ်။</p>
       ${phases.map((ph) => {
-        const entries = ph.weeks.map((w) => byWeek[w.week]).filter(Boolean);
+        const entries = ph.weeks.flatMap((w) => byWeek[w.week] || []);
         if (!entries.length) return "";
         return `
         <h2 class="phase-title">${esc(ph.name)}
@@ -909,14 +910,14 @@
       return;
     }
     syncCaseVersion(n, data);
-    const w = roadmap.weeks.find((x) => x.week === n);
+    const w = roadmap.weeks.find((x) => x.week === parseInt(n, 10));
     const score = caseScore(n, data.tests);
     const pct = score.total ? Math.round((score.answered / score.total) * 100) : 0;
     app.innerHTML = `
       <p><a class="back-btn" href="#/cases">← Case Studies</a></p>
       <section class="card case-hero">
         <div class="deep-card-top">
-          <span class="badge available">Week ${pad(n)} Case</span>
+          <span class="badge available">Week ${pad(parseInt(n, 10))} Case</span>
           <span class="badge case-source case-source-${esc(data.sourceType || "scenario")}">${esc(SOURCE_LABELS[data.sourceType] || "Case Study")}</span>
           ${data.complexity ? `<span class="badge coming">${esc(data.complexity)}</span>` : ""}
         </div>
@@ -925,7 +926,7 @@
         ${data.summary ? `<p>${inline(data.summary)}</p>` : ""}
         <p class="muted">${w ? esc(w.title) + " · " : ""}${esc(data.sourceName || "")}
           ${data.sourceUrl ? ` · <a href="${esc(data.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source →</a>` : ""}
-          · <a href="#/week/${n}">Week ${pad(n)} lesson →</a></p>
+          · <a href="#/week/${parseInt(n, 10)}">Week ${pad(parseInt(n, 10))} lesson →</a></p>
         <div class="progress-track light"><div class="progress-fill" style="width:${pct}%"></div></div>
         <div class="muted" id="case-score-line">Tests: answered ${score.answered}/${score.total} · correct ${score.correct}/${score.total}</div>
       </section>
@@ -969,8 +970,8 @@
       </section>` : ""}
 
       <p class="prev-next">
-        ${n > 1 ? `<a class="btn secondary" href="#/case/${n - 1}">← Week ${pad(n - 1)} Case</a>` : "<span></span>"}
-        ${n < 53 ? `<a class="btn" href="#/case/${n + 1}">Week ${pad(n + 1)} Case →</a>` : "<span></span>"}
+        ${typeof n === "number" && n > 1 ? `<a class="btn secondary" href="#/case/${n - 1}">← Week ${pad(n - 1)} Case</a>` : "<span></span>"}
+        ${typeof n === "number" && n < 53 ? `<a class="btn" href="#/case/${n + 1}">Week ${pad(n + 1)} Case →</a>` : "<span></span>"}
       </p>`;
 
     wireCaseInteractions(n, data);
@@ -1114,7 +1115,7 @@
     for (const c of await loadCaseIndex()) {
       if (hit(c.title) || hit(c.subtitle) || hit(c.summary) || hit(c.sourceName)) results.push({
         where: "Case Studies · Week " + pad(c.week), title: c.title,
-        snippet: c.summary || c.subtitle || "", href: "#/case/" + c.week,
+        snippet: c.summary || c.subtitle || "", href: "#/case/" + (c.id || c.week),
       });
     }
     for (const cs of library.cheatSheets) {
@@ -1170,7 +1171,7 @@
     else if (parts[0] === "library") { setActiveNav("library"); renderLibrary(); }
     else if (parts[0] === "deep-learning") { setActiveNav("deep"); renderDeepLearning(); }
     else if (parts[0] === "cases") { setActiveNav("cases"); await renderCases(); }
-    else if (parts[0] === "case" && parts[1]) { setActiveNav("cases"); await renderCase(Number(parts[1])); }
+    else if (parts[0] === "case" && parts[1]) { setActiveNav("cases"); await renderCase(/\d/.test(parts[1]) && /[a-z]/i.test(parts[1]) ? parts[1] : Number(parts[1])); }
     else if (parts[0] === "deep" && parts[1]) { setActiveNav("deep"); await renderDeep(parts[1]); }
     else if (parts[0] === "harry" && parts[1]) { setActiveNav("deep"); await renderHarry(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }
