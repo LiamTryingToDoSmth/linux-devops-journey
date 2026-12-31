@@ -1,0 +1,481 @@
+{
+ "openQuestions": [
+  {
+   "id": "o1",
+   "prompt": "Limits Q1: Rate limit key design for NAT plus deviceId spoofing — I will answer in chat, please grade with explanation.",
+   "question": "Registration API အတွက် rate limit design ရေးပြပါ: ကျောင်းလို NAT IP တစ်ခုတည်းနောက်မှာ user 300 ရှိနိုင်ပြီး attacker က deviceId အသစ်တွေ အလွယ်တကူ ဖန်တီးနိုင်တယ်။ Key ဘယ်နှစ်ခု သုံးမလဲ၊ limit ကိန်းဂဏန်း ဘယ်လောက် ထားမလဲ၊ legitimate user block ဖြစ်နေတာ ဘယ်လို သိမလဲ ဆိုတာ အကြောင်းပြချက်နဲ့ ရေးပါ။"
+  },
+  {
+   "id": "o2",
+   "prompt": "Limits Q2: Sizing worker_connections, fd limit and ephemeral ports for 5000 clients — I will answer in chat, please grade with explanation.",
+   "question": "Proxy server တစ်ခုမှာ client 5000 တစ်ပြိုင်နက် မျှော်မှန်းထားတယ်။ worker_connections, file descriptor limit, ephemeral port နဲ့ TIME_WAIT ကို ကိန်းဂဏန်းနဲ့ တွက်ပြပြီး ဘယ် limit က အရင် ထိမလဲ၊ ဘယ်လို ကာကွယ်မလဲ ရှင်းပြပါ။"
+  },
+  {
+   "id": "o3",
+   "prompt": "Limits Q3: DB pool sizing under autoscaling — I will answer in chat, please grade with explanation.",
+   "question": "App pod က HPA နဲ့ 4 ကနေ 16 အထိ scale ဖြစ်နိုင်ပြီး database max_connections က 200 ဖြစ်တယ် (admin အတွက် 20 ချန်ရမယ်)။ Pod တစ်ခုလျှင် pool အရွယ် ဘယ်လောက် ထားမလဲ၊ pooler လိုမလား၊ deploy overlap ဖြစ်ချိန်မှာ ဘာဖြစ်မလဲ ကိန်းဂဏန်းနဲ့ ရေးပြပါ။"
+  },
+  {
+   "id": "o4",
+   "prompt": "Limits Q4: Distinguishing TIME_WAIT, conntrack, fd limit and OOMKill in an incident — I will answer in chat, please grade with explanation.",
+   "question": "Incident တစ်ခုမှာ connection အသစ်တွေ fail ဖြစ်နေတယ်။ TIME_WAIT စုတာ၊ conntrack table ပြည့်တာ၊ fd limit ထိတာနဲ့ OOMKill ဖြစ်တာကို ဘယ် command/metric နဲ့ ခွဲခြားမလဲ၊ တစ်ခုချင်းစီရဲ့ ပြင်ဆင်မှုက ဘာလဲ ရေးပြပါ။"
+  },
+  {
+   "id": "o5",
+   "prompt": "Limits Q5: Bandwidth quota math with caps and alert headroom — I will answer in chat, please grade with explanation.",
+   "question": "VPS တစ်ခုမှာ bandwidth quota 3 TB/month ရှိပြီး user 50 က ပျမ်းမျှ 1 Mbps စီ သုံးတယ်။ Quota ဘယ်နှစ်ရက်မှာ ကုန်မလဲ တွက်ပြပြီး per-user cap, quota alert threshold နဲ့ headroom ကို fix lead time ထည့်စဉ်းစားပြီး စီစဉ်ပြပါ။"
+  }
+ ],
+ "tests": [
+  {
+   "answer": 2,
+   "explain": "worker_connections က worker process တစ်ခု ဖွင့်နိုင်တဲ့ connection စုစုပေါင်းပါ။ Reverse proxy မှာ client တစ်ယောက်က connection ၂ ခု သုံးလို့ 768 ÷ 2 = 384 client ဝန်းကျင်ပဲ ရတယ်။",
+   "id": "q1",
+   "optionExplains": [
+    "ဒီမှာ upstream connection ကလည်း worker_connections ထဲက ကုန်တာမို့ 768 client မရဘူး။ Static file တိုက်ရိုက် serve လုပ်ပြီး upstream မရှိတဲ့ case မှာတော့ 768 နီးပါး ရနိုင်တယ်။",
+    "နှစ်ဖက်လုံးက pool တစ်ခုတည်းကနေ ကုန်တာပါ၊ သီးခြား 768 စီ မဟုတ်ဘူး။ worker_processes 2 ထားတဲ့ case မှာတော့ စုစုပေါင်း 1536 connection ရတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ client 384 ယောက်က connection 768 ခု ပြည့်စေပြီး နောက်ထပ် client တွေ worker_connections are not enough ဆိုတဲ့ error တွေ့ရမယ်။",
+    "256 ဆိုတဲ့ fixed reserve မရှိဘူး၊ ကန့်သတ်ချက်က ၂ ခုနှုန်း ကုန်တာပဲ။ File descriptor limit က 512 ပဲ ရှိတဲ့ case မှာတော့ အဲဒီ ကိန်းက အရင် ထိမယ်။"
+   ],
+   "options": [
+    "768 — worker_connections က client အရေအတွက်ပဲ ဖြစ်ပြီး upstream က သီးခြား pool ကနေ သွားတယ်",
+    "1536 — client ဘက်နဲ့ upstream ဘက် နှစ်ဖက်လုံးအတွက် 768 စီ သီးခြား ရတယ်",
+    "384 ဝန်းကျင် — 768 ကို client တစ်ခုလျှင် ၂ ခုနှုန်းနဲ့ စားရတယ်",
+    "512 — ကျန်တဲ့ 256 ကို operating system နဲ့ log file တွေအတွက် အမြဲ ချန်ထားရတယ်"
+   ],
+   "question": "Nginx reverse proxy တစ်ခုမှာ worker_processes 1, worker_connections 768 ထားတယ်။ Proxy လုပ်တဲ့ client တစ်ယောက်စီအတွက် client connection တစ်ခုနဲ့ upstream connection တစ်ခု၊ စုစုပေါင်း connection ၂ ခု ကုန်တယ်။ တစ်ပြိုင်နက် proxy လုပ်နိုင်တဲ့ client အများဆုံး ဘယ်လောက်လဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "Token bucket က burst ကို capacity အထိ ခွင့်ပြုပြီး refill rate နဲ့ ပြန်ဖြည့်တယ်။ 20 ကုန်သွားပြီး ၂ စက္ကန့်မှာ 10 tokens ပဲ ပြန်ရတယ်။",
+   "id": "q2",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ burst အရွယ်က လက်ရှိ tokens 10 ခုပဲ ဖြစ်ပြီး ရေရှည် ပျမ်းမျှနှုန်းက 5/second ကို မကျော်ဘူး။",
+    "Token bucket က fixed window လို reset မဖြစ်ဘူး၊ တဖြည်းဖြည်းချင်း refill ဖြစ်တယ်။ ၄ စက္ကန့် စောင့်တဲ့ case မှာတော့ 20 အပြည့် ပြန်ရမယ်။",
+    "5 က တစ်စက္ကန့်လျှင် ပြန်ပြည့်နှုန်းပါ၊ burst ကို တိုက်ရိုက် မကန့်သတ်ဘူး။ Bucket ဗလာကနေ စပြီး စောင့်ချိန် ၁ စက္ကန့်ပဲ ရှိတဲ့ case မှာတော့ 5 ခုပဲ ရမယ်။",
+    "Capacity က အများဆုံး စုနိုင်တဲ့ tokens ဖြစ်လို့ refill က capacity ကို ကျော်ပြီး မစုဘူး။ Capacity 25 ထားတဲ့ case မှာမှသာ 25 burst ရမယ်။"
+   ],
+   "options": [
+    "10 — ၂ စက္ကန့်အတွင်း 5 × 2 = 10 tokens ပြန်ပြည့်သွားတယ်",
+    "20 — bucket က ၂ စက္ကန့်တိုင်း အပြည့် reset ဖြစ်ပြီး capacity အပြည့် ပြန်ရတယ်",
+    "5 — refill rate 5/second က burst အများဆုံးကိုပါ တိုက်ရိုက် ကန့်သတ်ထားတယ်",
+    "25 — capacity 20 နဲ့ refill ဖြစ်တဲ့ 5 tokens ကို ပေါင်းပြီး သုံးလို့ ရတယ်"
+   ],
+   "question": "Token bucket တစ်ခုမှာ capacity 20 tokens, refill rate 5 tokens/second ရှိတယ်။ Bucket ပြည့်နေချိန် t=0 မှာ request 20 ခု တစ်ပြိုင်နက် လက်ခံလိုက်တယ်။ နောက် ၂ စက္ကန့် request လုံးဝ မလာဘူး။ t=2 မှာ တစ်ပြိုင်နက် burst လက်ခံနိုင်တာ အများဆုံး ဘယ်လောက်လဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "Fixed window ရဲ့ အားနည်းချက်က boundary ပါ။ Window အဟောင်းအဆုံး 30 နဲ့ window အသစ်အစ 30 ပေါင်းပြီး အချိန်တိုတိုအတွင်း 60 ရောက်နိုင်တယ်။",
+   "id": "q3",
+   "optionExplains": [
+    "30 က window တစ်ခုချင်းစီရဲ့ limit ပါ၊ မည်သည့် ၆၀ စက္ကန့် span မဆို မဟုတ်ဘူး။ Sliding window သုံးတဲ့ case မှာတော့ 30 ပဲ ဝင်မယ်။",
+    "Window အသစ်က counter အသစ်နဲ့ 30 လုံး ခွင့်ပြုတယ်၊ တစ်ခုတည်း မဟုတ်ဘူး။ Token bucket capacity 31 ထားတဲ့ case မျိုးမှာမှ အဲဒီ ကိန်း ထွက်မယ်။",
+    "Fixed window မှာ overlap weighting မရှိဘူး၊ counter က reset ဖြစ်တာပဲ။ Sliding window counter approximation သုံးတဲ့ case မှာတော့ အလေးချိန် ခွဲတွက်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ limit ကို မကျိုးဘဲ downstream က ၂ စက္ကန့်အတွင်း 60 requests ထိလို့ boundary burst ကို ခံနိုင်အောင် စီစဉ်ရတယ်။"
+   ],
+   "options": [
+    "30 — မည်သည့် ၆၀ စက္ကန့် span အတွင်းမှာမဆို 30 ထက် ပို မဝင်နိုင်ဘူး",
+    "31 — window အသစ်စချိန်မှာ request တစ်ခုပဲ အရင် ထပ်ခွင့်ပြုတယ်",
+    "45 — window နှစ်ခု overlap ဖြစ်လို့ အလေးချိန် တစ်ဝက်စီ ခွဲပြီး ဝင်တယ်",
+    "60 — boundary မှာ window နှစ်ခုက 30 စီ ပေါင်းပြီး 60 ဖြစ်တယ်"
+   ],
+   "question": "Fixed window rate limit က 30 requests/minute per IP ဖြစ်ပြီး window က clock minute အလိုက် reset ဖြစ်တယ်။ Attacker က 12:00:59 မှာ request 30 ခု၊ 12:01:00 မှာ နောက် 30 ခု ပို့တယ်။ Limit မကျိုးဘဲ ၂ စက္ကန့်ဝန်းကျင်အတွင်း ရောက်သွားတဲ့ request က ဘယ်လောက်လဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Sliding window log က timestamp တစ်ခုချင်းစီကို ကြည့်တယ်။ t=61 မှာ t=0 က 40 ခု ထွက်သွားပြီး t=30 က 60 ကျန်လို့ 40 ထပ် ရတယ်။",
+   "id": "q4",
+   "optionExplains": [
+    "Fixed window ဆိုရင် အဲဒီလို စောင့်ရနိုင်ပေမယ့် sliding log က expire ဖြစ်တဲ့ timestamp အလိုက် နေရာ ပြန်ပေးတယ်။ Request အားလုံး t=30 မှာ လာတဲ့ case မှာတော့ t=61 မှာ 0 ပဲ ရမယ်။",
+    "မှန်တယ်။ ဒီ case မှာ window ထဲ 60 ကျန်နေလို့ နေရာ 40 ပဲ လွတ်ပြီး t=91 ရောက်မှ နောက် 60 လွတ်မယ်။",
+    "Expire ဖြစ်တာ အဟောင်းဆုံး t=0 က 40 ပါ၊ t=30 က 60 က t=90 အထိ ရှိနေသေးတယ်။ t=91 မှာ စစ်တဲ့ case မှာတော့ 100 လုံး လွတ်မယ်။",
+    "ပထမ request ကနေ ၆၀ စက္ကန့် ကျော်ရုံနဲ့ နောက်ပိုင်း request တွေ မပျောက်ဘူး။ Fixed window reset ဖြစ်တဲ့ case မှာတော့ 100 အပြည့် ပြန်ရတယ်။"
+   ],
+   "options": [
+    "0 — 100 ပြည့်သွားလို့ နောက် fixed window စတဲ့အထိ စောင့်ရမယ်",
+    "40 — t=0 က 40 ခု window ထဲက ထွက်သွားပြီး 60 ပဲ ကျန်တယ်",
+    "60 — t=30 က request တွေက အရင် expire ဖြစ်ပြီး နေရာ လွတ်တယ်",
+    "100 — ပထမ request ကနေ ၆၀ စက္ကန့် ကျော်သွားလို့ အားလုံး reset ဖြစ်တယ်"
+   ],
+   "question": "Sliding window log limit က 100 requests / 60 seconds ဖြစ်တယ်။ User တစ်ယောက်က t=0 မှာ 40 ခု၊ t=30 မှာ 60 ခု ပို့ထားတယ်။ t=61 မှာ request အသစ် ဘယ်နှခု ထပ်ခွင့်ပြုမလဲ?"
+  },
+  {
+   "answer": 2,
+   "explain": "Per-IP ပဲဆိုရင် NAT နောက်က လူအများကြီးကို တစ်ယောက်လို မြင်တယ်။ Per-deviceId ပဲဆိုရင် attacker က ID အသစ် ဖန်တီးပြီး ကျော်နိုင်တယ်။ နှစ်ခုတွဲမှ နှစ်ဖက်လုံး ကာကွယ်တယ်။",
+   "id": "q5",
+   "optionExplains": [
+    "Limit လျှော့ရင် NAT နောက်က ကျောင်းသားတွေ ပိုပြီး block ဖြစ်မယ်၊ attacker ကတော့ IP ပြောင်းနိုင်သေးတယ်။ IP တစ်ခုက လူတစ်ယောက်တည်း သုံးတဲ့ case မှာတော့ တင်းကျပ်တဲ့ per-IP limit က အသုံးဝင်တယ်။",
+    "DeviceId က client ပို့တဲ့ တန်ဖိုးဖြစ်လို့ attacker က အသစ်တွေ အကန့်အသတ်မရှိ ဖန်တီးနိုင်တယ်။ Hardware-bound attestation ရှိတဲ့ case မှာတော့ device key က ပိုယုံကြည်ရတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ deviceId တစ်ခုချင်းစီကို တင်းကျပ်ပြီး IP ceiling ကို NAT လူအုပ်အတွက် မြှင့်ထားမှ legitimate user နဲ့ abuse နှစ်ခုလုံးကို ခွဲနိုင်မယ်။",
+    "Unique constraint က duplicate ကိုပဲ တားတယ်၊ account အသစ် ထောင်ချီ ဖန်တီးတာကို မတားဘူး။ Internal trusted service ချင်း ခေါ်တဲ့ case မှာတော့ rate limit မလိုဘဲ ဖြစ်နိုင်တယ်။"
+   ],
+   "options": [
+    "Per-IP limit ကို 3/minute အထိ လျှော့ချပြီး attacker ရဲ့ အခွင့်အရေးကို ပိုတင်းကျပ်ပါ",
+    "Per-deviceId limit ပဲ သုံးပါ — deviceId ကို client က ပြောင်းလို့ မရဘူးလို့ ယူဆပါ",
+    "Per-deviceId တင်းကျပ်တဲ့ limit နဲ့ per-IP မြင့်တဲ့ ceiling ကို တွဲပြီး သုံးပါ",
+    "Rate limit အားလုံး ဖြုတ်ပြီး database unique constraint တစ်ခုတည်းကိုပဲ အားကိုးပါ"
+   ],
+   "question": "Registration API မှာ new account limit က 10/minute per IP ဖြစ်တယ်။ ကျောင်းတစ်ခုလုံး NAT public IP တစ်ခုတည်း သုံးပြီး ကျောင်းသား 300 က တစ်ပြိုင်နက် register လုပ်တော့ အများစု block ဖြစ်တယ်။ တစ်ဖက်မှာလည်း attacker က deviceId အသစ်တွေ အလွယ်တကူ ဖန်တီးနိုင်တယ်။ အကောင်းဆုံး key design က ဘာလဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "Little's Law: concurrency = arrival rate × latency။ 200 × 2 = 400 ဖြစ်လို့ thread pool / connection pool 50 ပဲ ရှိရင် queue ရှည်လာမယ်။",
+   "id": "q6",
+   "optionExplains": [
+    "Arrival မပြောင်းပေမယ့် request တစ်ခုချင်း ကြာကြာ နေလို့ in-flight ပိုများလာတယ်။ Latency 0.25 second ပြန်ကျတဲ့ case မှာတော့ 50 ပြန်ဖြစ်မယ်။",
+    "၂ ဆ ထပ်ယူစရာ မရှိဘူး၊ 200 × 2 ကိုက 400 ပါ။ Arrival 400/second ဖြစ်တဲ့ case မှာတော့ 800 ထွက်မယ်။",
+    "Latency ကြာတာက request တွေ စုလာစေတယ်၊ မြန်စေတာ မဟုတ်ဘူး။ Arrival rate ကျသွားတဲ့ case မှာမှသာ concurrency ကျမယ်။",
+    "မှန်တယ်။ ဒီ case မှာ pool ကို 400 အထိ မမြှင့်ရင် ဒါမှမဟုတ် load မလျှော့ရင် queueing latency က ထပ်တိုးလာမယ်။"
+   ],
+   "options": [
+    "50 — arrival rate 200/second မပြောင်းလို့ concurrency လည်း မပြောင်းဘူး",
+    "800 — latency 2 seconds ကို arrival နဲ့ မြှောက်ပြီး safety အတွက် ၂ ဆ ထပ်ယူရတယ်",
+    "25 — latency ကြာလေလေ request တွေ ပိုမြန်မြန် ပြီးပြီး in-flight နည်းလေလေပဲ",
+    "400 — 200 × 2 = 400 request တစ်ပြိုင်နက် in-flight ဖြစ်နေမယ်"
+   ],
+   "question": "API တစ်ခုကို arrival rate 200 requests/second လာနေတယ်။ ပုံမှန် average latency 0.25 second မှာ concurrency 50 ရှိတယ်။ Downstream နှေးသွားလို့ latency 2 seconds ဖြစ်သွားပြီး arrival rate မပြောင်းဘူး။ Little's Law အရ လိုအပ်တဲ့ concurrency က ဘယ်လောက်လဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "6 × 20 = 120 က သုံးနိုင်တဲ့ 90 ကို ကျော်နေတယ်။ Pool လျှော့တာ ဒါမှမဟုတ် PgBouncer လို pooler ခံတာက database ကို ကာကွယ်တယ်။",
+   "id": "q7",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ စုစုပေါင်း pool က database limit အောက် ရောက်မှ deploy နှစ်ခု overlap ဖြစ်ချိန်မှာပါ error မတက်ဘူး။",
+    "Connection တစ်ခုချင်းစီက database ဘက်မှာ memory နဲ့ process ကုန်ကျစရိတ် ရှိတယ်၊ 500 ဆိုရင် database ကိုယ်တိုင် နှေးသွားနိုင်တယ်။ RAM အများကြီး ရှိပြီး connection တွေက တကယ် active ဖြစ်တဲ့ case မှာတော့ မြှင့်တာ စဉ်းစားနိုင်တယ်။",
+    "Idle ဖြစ်နေတဲ့ pooled connection ကလည်း database connection တစ်ခုကို ယူထားတုန်းပဲ။ Pool က idle ကို အမြန် ပိတ်တဲ့ case မှာတော့ ဖိအား လျော့နိုင်တယ်။",
+    "Pod လျှော့ရင် CPU capacity ပါ ကျသွားပြီး traffic spike ကို မခံနိုင်ဘူး။ Traffic နည်းပြီး pod တွေ idle ဖြစ်နေတဲ့ case မှာတော့ scale down က အသုံးဝင်တယ်။"
+   ],
+   "options": [
+    "Pod pool ကို 12 ဝန်းကျင် လျှော့ပြီး (6 × 12 = 72) pooler စီစဉ်ပါ",
+    "max_connections ကို 500 အထိ မြှင့်ပါ — connection တစ်ခုက memory မကုန်သလောက်ပဲ ဖြစ်တယ်",
+    "Pool 20 ဆက်ထားပါ — idle connection တွေက max_connections အရေအတွက်ထဲ မပါဘူး",
+    "Pod ကို 6 ကနေ 3 လျှော့ပါ — traffic ကို pod အနည်းငယ်နဲ့ ခံတာ အမြဲ ပိုကောင်းတယ်"
+   ],
+   "question": "Database max_connections = 100 ဖြစ်ပြီး admin/migration အတွက် 10 ချန်ရမယ်။ App pod 6 ခုက pod တစ်ခုလျှင် pool 20 စီ ထားတယ်။ Deploy အသစ်မှာ 'too many connections' error တက်တယ်။ အသင့်တော်ဆုံး ပြင်ဆင်မှုက ဘာလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Destination တစ်ခုတည်းအတွက် port တစ်ခုကို TIME_WAIT 60 seconds အတွင်း ပြန်သုံးလို့ မရဘူး။ 28232 ÷ 60 ≈ 470 new connections/second က အများဆုံးပါ။",
+   "id": "q8",
+   "optionExplains": [
+    "28232 က စုစုပေါင်း port အရေအတွက်ပါ၊ တစ်စက္ကန့်လျှင် နှုန်း မဟုတ်ဘူး။ Destination IP:port အများကြီးဆီ ဖြန့်ပို့တဲ့ case မှာတော့ port pool က သီးခြားစီ ရတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ connection reuse/keepalive မလုပ်ရင် 800/second က 470/second ceiling ကို ကျော်လို့ 'cannot assign requested address' error တက်မယ်။",
+    "Port ပေါင်း 28232 ရှိလို့ 60/second ထက် အများကြီး ပိုရတယ်။ Port range ကို 60 ခုပဲ ထားတဲ့ case မျိုးမှာမှ အဲဒီ ကိန်း ထွက်မယ်။",
+    "ပြဿနာက DNS မဟုတ်ဘဲ local ephemeral port ကုန်တာပါ။ Hostname အသစ်တွေ အဆက်မပြတ် resolve လုပ်တဲ့ case မှာတော့ DNS က bottleneck ဖြစ်နိုင်တယ်။"
+   ],
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး — 28232 ports က 800/second နှုန်းကို အချိန်အကန့်အသတ်မရှိ ခံနိုင်တယ်",
+    "Port ကုန်ပြီး fail ဖြစ်မယ် — အများဆုံး ≈ 470/second ပဲ",
+    "60/second ပဲ ရမယ် — TIME_WAIT 60 seconds က port တစ်ခုတည်းကိုပဲ လှည့်သုံးခွင့် ပေးတယ်",
+    "800/second ရတယ်၊ ဒါပေမယ့် DNS lookup က အရင် fail ဖြစ်ပြီး error တက်မယ်"
+   ],
+   "question": "App တစ်ခုက upstream IP:port တစ်ခုတည်းဆီ connection အသစ် 800/second ဖွင့်ပြီး reuse လုံးဝ မလုပ်ဘူး။ Ephemeral port range က 32768–60999 (28232 ports) ဖြစ်ပြီး TIME_WAIT က 60 seconds ကြာတယ်။ ဘာဖြစ်လာမလဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "TIME_WAIT က အရင် ပိတ်တဲ့ဘက်မှာ ဖြစ်ပြီး ပုံမှန် mechanism ပါ။ အရင်းခံက connection churn ဖြစ်လို့ reuse လုပ်တာက အမှန်ဆုံး ပြင်ဆင်မှုပါ။",
+   "id": "q9",
+   "optionExplains": [
+    "Backlog က inbound connection စောင့်တဲ့ queue ပါ၊ outbound TIME_WAIT နဲ့ မဆိုင်ဘူး။ Inbound burst မှာ SYN drop ဖြစ်တဲ့ case မှာတော့ backlog မြှင့်တာ အသုံးဝင်တယ်။",
+    "tcp_tw_recycle က NAT နောက်က client တွေကို ချိုးဖျက်နိုင်လို့ kernel အသစ်တွေမှာ ဖယ်ရှားထားတယ်။ Controlled network ထဲက စမ်းသပ်တဲ့ case မှာတောင် အန္တရာယ် များတယ်။",
+    "SO_REUSEADDR က server restart မှာ bind ပြန်လုပ်နိုင်အောင် ကူညီတာပါ၊ outbound port ကုန်တာကို မဖြေရှင်းဘူး။ 'Address already in use' နဲ့ restart မရတဲ့ case မှာတော့ အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ reuse လုပ်ရင် connection အသစ်နှုန်း ကျပြီး TIME_WAIT စုနှုန်းလည်း အချိုးကျ ကျသွားမယ်။"
+   ],
+   "options": [
+    "Listen backlog ကို အများကြီး မြှင့်ပါ — TIME_WAIT ဆိုတာ accept queue ပြည့်တာပဲ",
+    "tcp_tw_recycle ကို ဖွင့်ပါ — TIME_WAIT socket တွေကို လုံးဝ ဖျောက်ပစ်လို့ ရတယ်",
+    "SO_REUSEADDR ထည့်ပါ — outbound TIME_WAIT socket အားလုံး ပျောက်သွားမယ်",
+    "Connection pool/keepalive နဲ့ reuse လုပ်ပြီး connection အသစ်နှုန်း လျှော့ပါ"
+   ],
+   "question": "Server တစ်ခုမှာ outbound connection တွေ ပိတ်ပြီးနောက် TIME_WAIT socket ထောင်ချီ စုနေပြီး connection အသစ် fail ဖြစ်နေတယ်။ App က request တစ်ခုလျှင် connection အသစ် ဖွင့်ပြီး ကိုယ်တိုင် အရင် ပိတ်တယ်။ ပထမဆုံး လုပ်သင့်တာက ဘာလဲ?"
+  },
+  {
+   "answer": 2,
+   "explain": "ulimit က လက်ရှိ shell ရဲ့ limit ပါ။ Systemd service က unit ရဲ့ LimitNOFILE ကို ရပြီး /proc/<pid>/limits က အမှန်တကယ် အခြေအနေကို ပြတယ်။",
+   "id": "q10",
+   "optionExplains": [
+    "Process တိုင်းက သူ့ရဲ့ file descriptor limit ကို လိုက်နာရတယ်၊ လျစ်လျူရှုလို့ မရဘူး။ Limit က အရမ်းမြင့်ထားတဲ့ case မှာတော့ error မမြင်ရတာ ဖြစ်နိုင်တယ်။",
+    "limits.conf က login session တွေအတွက်ပါ၊ systemd service ကို တိုက်ရိုက် မသက်ရောက်ဘူး။ SSH login shell ကနေ app run တဲ့ case မှာတော့ limits.conf က အရေးပါတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ shell နဲ့ service က limit အရင်းအမြစ် မတူလို့ /proc/<pid>/limits ကိုပဲ ယုံရမယ်။",
+    "1024 က shell process ရဲ့ limit ပဲ ဖြစ်ပြီး machine တစ်ခုလုံးရဲ့ fs.file-max နဲ့ မတူဘူး။ System-wide file-max ကုန်တဲ့ case မှာတော့ machine တစ်ခုလုံး ထိမယ်။"
+   ],
+   "options": [
+    "App က limit ကို လျစ်လျူရှုထားတယ်၊ ဘယ်မှာမှ စစ်စရာ မလိုဘူး",
+    "/etc/security/limits.conf ကို ပြင်ရင် running service က ချက်ချင်း တန်ဖိုးအသစ် ရမယ်",
+    "Systemd LimitNOFILE ကြောင့်ပါ၊ /proc/<pid>/limits မှာ စစ်ပါ",
+    "Shell ulimit 1024 က machine တစ်ခုလုံးရဲ့ limit ဖြစ်လို့ app ကလည်း 1024 ပဲ ရတယ်"
+   ],
+   "question": "Admin က shell မှာ ulimit -n ကြည့်တော့ 1024 ပြတယ်။ ဒါပေမယ့် systemd service အဖြစ် run နေတဲ့ app က 'too many open files' မဖြစ်ဘဲ connection 5000 ကျော် ခံနေတယ်။ ဘာကြောင့်လဲ၊ ဘယ်မှာ စစ်ရမလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "ENOSPC က ဒီနေရာမှာ inotify watch limit ကုန်တာပါ၊ disk မဟုတ်ဘူး။ Watch limit မြှင့်တာနဲ့ မလိုတဲ့ folder exclude လုပ်တာ နှစ်ခုလုံး လုပ်ရမယ်။",
+   "id": "q11",
+   "optionExplains": [
+    "Disk က 40% ပဲ ရှိပြီး error က watcher limit ကို တိုက်ရိုက် ပြောထားတယ်။ df မှာ 100% ပြတဲ့ case မှာတော့ disk ရှင်းတာက အမှန်ပဲ။",
+    "မှန်တယ်။ ဒီ case မှာ watch လိုအပ်ချက်က 65536 ကျော်နေလို့ limit မြှင့်ရုံနဲ့ မလုံလောက်ဘဲ exclude ပါ လုပ်မှ ရေရှည် တည်ငြိမ်မယ်။",
+    "Permission error ဆိုရင် EACCES ပြမယ်၊ ENOSPC မဟုတ်ဘူး။ File ဖတ်ခွင့် မရှိတဲ့ case မှာတော့ permission စစ်ရတယ်။",
+    "Inotify watch limit နဲ့ fd limit က သီးခြား kernel limit နှစ်ခုပါ။ 'Too many open files' EMFILE error တက်တဲ့ case မှာတော့ ulimit မြှင့်တာ အသုံးဝင်တယ်။"
+   ],
+   "options": [
+    "Disk ရှင်းပါ — ENOSPC error က disk ပြည့်တာကိုပဲ အမြဲ ဆိုလိုတယ်",
+    "max_user_watches မြှင့်ပြီး node_modules/.git လို folder တွေ exclude လုပ်ပါ",
+    "Project folder ကို chmod 777 ပေးပါ — permission ကြောင့် watch မရတာ ဖြစ်တယ်",
+    "ulimit -n မြှင့်ပါ — inotify watch limit က file descriptor limit နဲ့ အတူတူပဲ"
+   ],
+   "question": "Developer machine မှာ file watcher က 'ENOSPC: System limit for number of file watchers reached' error တက်တယ်။ Disk usage က 40% ပဲ ရှိပြီး project မှာ file 80000 ကျော် ရှိတယ်။ fs.inotify.max_user_watches က 65536 ဖြစ်တယ်။ အမှန်ဆုံး ပြင်ဆင်မှုက ဘာလဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "Exit 137 = SIGKILL (128+9) ဖြစ်ပြီး memory limit ထိရင် OOMKill ဖြစ်တယ်။ CPU limit က throttle ပဲ လုပ်တယ်၊ kill မလုပ်ဘူး။",
+   "id": "q12",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ memory က limit ကို ထိတာနဲ့ kernel က process ကို kill လုပ်လို့ memory ဘက်ကိုပဲ ပြင်ရမယ်။",
+    "CPU throttle က latency တက်စေပေမယ့် process ကို မသတ်ဘူး။ Latency မြင့်ပြီး throttled seconds များတဲ့ case မှာတော့ CPU limit မြှင့်တာ အသုံးဝင်တယ်။",
+    "Probe fail ရင် container restart ဖြစ်နိုင်ပေမယ့် memory limit ထိတဲ့ အထောက်အထားက OOMKill ကို ပိုညွှန်တယ်။ App hang ဖြစ်ပြီး memory မပြည့်တဲ့ case မှာတော့ probe ကို စစ်ရတယ်။",
+    "Restart policy က kill ပြီးနောက် ဘာလုပ်မလဲ ဆိုတာပဲ ဆုံးဖြတ်တယ်၊ kill ကို မတားဘူး။ Batch job ပြီးသွားတဲ့ case မှာတော့ Never policy က သင့်တော်တယ်။"
+   ],
+   "options": [
+    "OOMKill ပါ — memory limit မြှင့်ပါ ဒါမှမဟုတ် memory leak ကို ပြင်ပါ",
+    "CPU throttle ကြောင့် kill ဖြစ်တာပါ — CPU limit ကို 2 core မြှင့်ရင် restart ရပ်မယ်",
+    "Liveness probe ကြောင့်ပါ — probe ကို လုံးဝ ဖြုတ်လိုက်ရင် အဆင်ပြေသွားမယ်",
+    "Restart policy ကြောင့်ပါ — policy ကို Never ပြောင်းရင် app က ဆက် run နေမယ်"
+   ],
+   "question": "Container တစ်ခုက exit code 137 နဲ့ restart ဖြစ်နေတယ်။ Memory limit 512Mi, CPU limit 500m ထားတယ်။ Metrics မှာ memory usage က 512Mi ကို ထိပြီး CPU throttling လည်း အနည်းငယ် ရှိတယ်။ Restart ရဲ့ အကြောင်းရင်းနဲ့ ပြင်ဆင်မှုက ဘာလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Synchronized retry က retry storm ဖန်တီးတယ်။ Backoff နဲ့ jitter က retry တွေကို အချိန်ဖြန့်ပြီး budget က စုစုပေါင်း ဖိအားကို ကန့်သတ်တယ်။",
+   "id": "q13",
+   "optionExplains": [
+    "အားလုံး အချိန်တူ စောင့်ရင် အားလုံး အချိန်တူ ပြန်ထိပြီး storm က ဆက်ဖြစ်နေမယ်။ Client အနည်းငယ်ပဲ ရှိတဲ့ case မှာတော့ fixed delay က လုံလောက်နိုင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ jitter က 1000 client ရဲ့ retry ကို ဖြန့်ပေးပြီး downstream ပြန်နာလန်ထူဖို့ အခွင့်အရေး ရမယ်။",
+    "Timeout ရှည်ရင် in-flight request တွေ စုပြီး thread/connection ကုန်သွားမယ်။ Downstream နှေးပေမယ့် နောက်ဆုံး အောင်မြင်တဲ့ case မှာတော့ timeout မြှင့်တာ အသုံးဝင်တယ်။",
+    "Retry ပိုများလေ downstream ဖိအား ပိုများလေပဲ ဖြစ်ပြီး လဲတာကို ပိုကြာစေတယ်။ Transient error တစ်ခုတည်း ဖြစ်တဲ့ case မှာတော့ retry အနည်းငယ်က အသုံးဝင်တယ်။"
+   ],
+   "options": [
+    "Client အားလုံး ၁ စက္ကန့် အတိအကျ စောင့်ပြီး retry လုပ်ပါ — စည်းကမ်း ရှိပြီး ခန့်မှန်းရ လွယ်တယ်",
+    "Exponential backoff + full jitter သုံးပြီး retry budget ကန့်သတ်ပါ",
+    "Timeout ကို 60 seconds အထိ မြှင့်ပါ — request တွေ စောင့်နေရင် retry မလိုတော့ဘူး",
+    "Retry အကြိမ်ကို 10 ကြိမ်အထိ မြှင့်ပါ — နောက်ဆုံး တစ်ကြိမ်မှာ အောင်မြင်မှာ သေချာတယ်"
+   ],
+   "question": "Downstream service ခဏ down သွားချိန်မှာ client 1000 က request ကို ချက်ချင်း 3 ကြိမ်စီ retry လုပ်လို့ downstream ပြန်တက်လာချိန်မှာ request 4000 ဝန်းကျင် တစ်ပြိုင်နက် ထိပြီး ထပ်လဲတယ်။ အကောင်းဆုံး retry policy က ဘာလဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "400/second ကွာဟချက်က ၆၀၀ စက္ကန့်မှာ 240,000 backlog ဖြစ်တယ်။ Queue က burst ကိုပဲ စုပ်နိုင်တယ်၊ ရေရှည် rate ကွာဟချက်ကို မဖြေရှင်းဘူး။",
+   "id": "q14",
+   "optionExplains": [
+    "Queue ကြီးရင် memory ပြည့်တာ နောက်ကျရုံပဲ၊ backlog က ဆက်ကြီးနေမယ်။ Burst က စက္ကန့်ပိုင်းပဲ ကြာတဲ့ case မှာတော့ queue ကြီးတာက အသုံးဝင်တယ်။",
+    "Producer မြန်လေ ကွာဟချက် ကြီးလေပဲ ဖြစ်မယ်။ Consumer က producer ထက် မြန်ပြီး idle ဖြစ်နေတဲ့ case မှာတော့ producer မြှင့်တာ အဓိပ္ပာယ် ရှိတယ်။",
+    "Retry က consumer အလုပ်ကို ပိုများစေပြီး throughput ကို ပိုချမယ်။ Transient failure ကြောင့် message ကျတဲ့ case မှာတော့ retry က အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ bounded queue က ပြဿနာကို စောစော မြင်စေပြီး producer ကို နှေးစေတာ ဒါမှမဟုတ် shed လုပ်တာက system ကို ကာကွယ်တယ်။"
+   ],
+   "options": [
+    "Queue ကို ပိုကြီးအောင် လုပ်ပါ — queue ကြီးလေလေ rate ကွာဟချက် ပြဿနာ ပျောက်လေလေပဲ",
+    "Producer ကို ပိုမြန်အောင် လုပ်ပါ — consumer က အရှိန်ရလာပြီး နောက်က လိုက်လာမယ်",
+    "Consumer မှာ retry ထည့်ပါ — message တွေက နောက်ဆုံး အကုန် ပြီးသွားမယ်",
+    "Backlog 240,000 စုလာမယ် — bounded queue ထားပြီး backpressure/load shed လုပ်ပါ"
+   ],
+   "question": "Producer က 1000 messages/second ပို့ပြီး consumer က 600/second ပဲ process လုပ်နိုင်တယ်။ အကြားက queue က unbounded ဖြစ်တယ်။ ၁၀ မိနစ်ကြာရင် ဘာဖြစ်မလဲ၊ ဘယ်လို ပြင်မလဲ?"
+  },
+  {
+   "answer": 2,
+   "explain": "Slow brute force က findtime တိုရင် လွတ်တယ်၊ NAT IP ban က လူအများကြီးကို ထိတယ်။ Key-only auth က password guessing ကိုယ်တိုင်ကို အဓိပ္ပာယ် မရှိအောင် လုပ်တယ်။",
+   "id": "q15",
+   "optionExplains": [
+    "Permanent ban က NAT နောက်က legitimate user အားလုံးကိုပါ အမြဲ ပိတ်ပစ်မယ်။ Attacker IP က static ဖြစ်ပြီး legitimate user မရှိတဲ့ case မှာတော့ bantime ရှည်တာ အသုံးဝင်တယ်။",
+    "Maxretry 1 ဆိုရင် typo တစ်ခုတည်းနဲ့ ကျောင်းတစ်ခုလုံး ban ဖြစ်မယ်။ Admin တစ်ယောက်တည်း static IP ကနေ ဝင်တဲ့ case မှာတော့ တင်းကျပ်တဲ့ maxretry က အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ key-only auth က brute force ကို အရင်းက ဖြတ်ပြီး whitelist က NAT collateral damage ကို ကာကွယ်တယ်။",
+    "Password ခိုင်ပေမယ့် credential stuffing နဲ့ log noise က ဆက်ရှိနေမယ်။ VPN နောက်မှာ SSH ပိတ်ထားတဲ့ case မှာတော့ fail2ban ရဲ့ အရေးပါမှုက လျော့သွားတယ်။"
+   ],
+   "options": [
+    "Bantime ကို permanent ပြောင်းပါ — attacker က တစ်ခါတည်း လုံးဝ ရပ်သွားမယ်",
+    "Maxretry ကို 1 ချပါ — တစ်ကြိမ်မှားတာနဲ့ ban လုပ်တာ အလုံခြုံဆုံး နည်းလမ်းပဲ",
+    "Key-only auth သုံးပြီး admin IP/VPN whitelist နဲ့ findtime ရှည်ရှည် ထားပါ",
+    "Fail2ban ကို ပိတ်ပါ — password ခိုင်ခိုင်မာမာ ထားရင် လုံလောက်ပြီ ဖြစ်တယ်"
+   ],
+   "question": "SSH fail2ban က maxretry 5, findtime 10 minutes, bantime 1 hour ထားတယ်။ Attacker က 10 မိနစ်လျှင် 4 ကြိမ်နှုန်းနဲ့ ဖြည်းဖြည်းချင်း brute force လုပ်နေပြီး ကျောင်းရဲ့ NAT IP ကနေ admin မှားနှိပ်မိတော့ ကျောင်းတစ်ခုလုံး ၁ နာရီ ban ဖြစ်သွားတယ်။ အကောင်းဆုံး tuning က ဘာလဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "20 × 1.5 = 30 Mbps = 3.75 MB/s ဖြစ်ပြီး တစ်ရက်မှာ 324 GB ဝန်းကျင် ကုန်တယ်။ 2000 ÷ 324 ≈ ၆ ရက်ပါ။ Bit နဲ့ byte ကို မရောဖို့ အရေးကြီးတယ်။",
+   "id": "q16",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ quota က လမကုန်ခင် ကုန်သွားမှာမို့ per-user bandwidth cap ဒါမှမဟုတ် quota မြှင့်တာ စီစဉ်ရမယ်။",
+    "32 GB ဆိုတာ bit ကို byte လို့ မှားတွက်တဲ့ ကိန်းပါ၊ ၈ ဆ ကွာတယ်။ Usage က 30 MB/s (byte) ဖြစ်တဲ့ case မှာတော့ တွက်ပုံ ပြောင်းရမယ်။",
+    "User အရေအတွက်နဲ့ ရက် ခွဲတာ မဟုတ်ဘူး၊ စုစုပေါင်း throughput ကိုပဲ တွက်ရတယ်။ User တွေ အလှည့်ကျ သုံးတဲ့ case မှာတော့ ပျမ်းမျှနှုန်း ကျသွားနိုင်တယ်။",
+    "30 Mbps က တစ်နာရီမှာ 13.5 GB ဝန်းကျင်ပဲ ကုန်တယ်၊ 1 TB မဟုတ်ဘူး။ Throughput 2.2 Gbps ဝန်းကျင် ရှိတဲ့ case မှာမှ တစ်နာရီ 1 TB ကုန်မယ်။"
+   ],
+   "options": [
+    "၆ ရက်ဝန်းကျင် — စုစုပေါင်း 30 Mbps = တစ်ရက် 324 GB ဝန်းကျင် ကုန်တယ်",
+    "၆၂ ရက်ဝန်းကျင် — 30 Mbps ဆိုတာ တစ်ရက်မှာ 32 GB ပဲ ကုန်တဲ့ နှုန်း ဖြစ်တယ်",
+    "၂၀ ရက်ဝန်းကျင် — user တစ်ယောက်လျှင် quota ကို တစ်ရက်စီ ခွဲပြီး ယူရတယ်",
+    "၂ ရက်ဝန်းကျင် — 30 Mbps throughput က တစ်နာရီမှာ 1 TB ကုန်တဲ့ နှုန်း ဖြစ်တယ်"
+   ],
+   "question": "VPS bandwidth quota က 2 TB/month ဖြစ်တယ်။ User 20 ယောက်က ပျမ်းမျှ 1.5 Mbps စီ အဆက်မပြတ် သုံးနေတယ်။ Quota ကုန်ဖို့ ဘယ်လောက် ကြာမလဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "90% of 65536 ≈ 58982 ဖြစ်ပြီး 52000 ကနေ တစ်ရက် 1000 နှုန်းနဲ့ ၇ ရက်ပဲ လိုတယ်။ Alert က ပြင်ဆင်ချိန် lead time ထက် စောပြီး တက်ရမယ်။",
+   "id": "q17",
+   "optionExplains": [
+    "Threshold က growth rate နဲ့ fix lead time ကို ထည့်မတွက်ရင် standard ဖြစ်ရုံနဲ့ မလုံလောက်ဘူး။ Growth နှေးတဲ့ case မှာတော့ 90% က လုံလောက်နိုင်တယ်။",
+    "99% ဆိုရင် alert တက်ချိန်မှာ ပြင်ဖို့ အချိန် လုံးဝ မကျန်တော့ဘူး။ Spike ခဏပဲ တက်ပြီး ပြန်ကျတဲ့ case မှာတော့ မြင့်တဲ့ threshold က noise လျှော့ပေးတယ်။",
+    "Fd leak က CPU မတက်ဘဲ ဖြစ်နိုင်တယ်၊ သီးခြား metric ကို စောင့်ကြည့်ရမယ်။ CPU-bound service ရဲ့ case မှာတော့ CPU alert က အဓိက ဖြစ်နိုင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ headroom က အချိန်နဲ့ တိုင်းရမှာဖြစ်ပြီး 'ဘယ်နှစ်ရက်အတွင်း ပြည့်မလဲ' ဆိုတဲ့ projection က အသုံးအဝင်ဆုံးပဲ။"
+   ],
+   "options": [
+    "ပြဿနာ မရှိဘူး — 90% threshold က industry standard အဖြစ် အမြဲ သုံးနေကျ ဖြစ်တယ်",
+    "Alert ကို 99% ထားပါ — false alarm လုံးဝ မဖြစ်တော့ဘဲ သေချာမှ သိရမယ်",
+    "CPU alert ပဲ ထားပါ — fd usage က CPU usage နဲ့အတူ အမြဲ တက်လာတယ်",
+    "90% ရောက်ဖို့ ၇ ရက်ပဲ လိုတယ် — threshold နိမ့်နိမ့်နဲ့ growth projection alert ထားပါ"
+   ],
+   "question": "File descriptor limit 65536 ရှိတဲ့ service မှာ usage က 52000 (79%) ရောက်နေပြီး တစ်ရက်လျှင် 1000 နှုန်း တိုးနေတယ်။ Fix deploy လုပ်ဖို့ ၁၄ ရက် ကြာမယ်။ Alert threshold ကို 90% ထားရင် ဘာပြဿနာ ရှိလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Retry-After က server ပြောတဲ့ စောင့်ချိန်ပါ။ မလိုက်နာဘဲ retry လုပ်ရင် limit ကို ဆက်ထိပြီး ကိုယ့် request တွေပဲ ဆက်ကျမယ်။",
+   "id": "q18",
+   "optionExplains": [
+    "၅ စက္ကန့်တိုင်း retry က 120 seconds အတွင်း အကြိမ် 24 ကြိမ် အလဟဿ ထိမယ်။ Retry-After မပါတဲ့ transient 503 case မှာတော့ backoff နဲ့ retry က အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ server ညွှန်ကြားချက်ကို လိုက်နာပြီး jitter ထည့်မှ client အားလုံး တစ်ပြိုင်နက် ပြန်မထိဘူး။",
+    "Key ပြောင်းပြီး ကျော်တာက abuse ဖြစ်ပြီး account ban အထိ ဖြစ်နိုင်တယ်။ Legitimate failover အတွက် region ပြောင်းတဲ့ case မှာတော့ endpoint ပြောင်းတာ သင့်တော်နိုင်တယ်။",
+    "Concurrency မြှင့်ရင် 429 ပိုများလာပြီး server ဖိအား ပိုတက်မယ်။ Limit အောက် ရောက်နေပြီး throughput လိုတဲ့ case မှာတော့ concurrency မြှင့်တာ အသုံးဝင်တယ်။"
+   ],
+   "options": [
+    "၅ စက္ကန့်တိုင်း ဆက်ကြိုးစားပါ — တစ်ချိန်ချိန်မှာ request တစ်ခု ဝင်သွားမယ်",
+    "120 seconds စောင့်ပြီး jitter ထည့်ပါ၊ ကြားမှာ queue/shed လုပ်ပါ",
+    "IP/deviceId ပြောင်းပြီး limit ကို ကျော်ပါ — limit က key အလိုက် သတ်မှတ်ထားတာ ဖြစ်တယ်",
+    "Concurrency မြှင့်ပါ — request များများ ပို့ရင် အချို့က limit ကို ကျော်ပြီး ဝင်သွားမယ်"
+   ],
+   "question": "API က 429 Too Many Requests နဲ့ Retry-After: 120 ပြန်တယ်။ Client က ၅ စက္ကန့်တိုင်း retry လုပ်နေပြီး request တွေ ဆက်ကျနေတယ်။ Client ဘက်က အမှန်ဆုံး အပြုအမူက ဘာလဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "Concurrency limit နဲ့ latency က throughput ကို ဆုံးဖြတ်တယ်: 10 ÷ 2 = 5/second။ Rate limit မြှင့်ရုံနဲ့ concurrency ကန့်သတ်ချက်ကို မကျော်ဘူး။",
+   "id": "q19",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ rate limit က မထိသေးဘဲ concurrency က အရင် ပြည့်လို့ throughput က 5/second မှာ ရပ်နေမယ်။",
+    "Rate limit 100 က ceiling တစ်ခုပဲ ဖြစ်ပြီး concurrency က ပိုနိမ့်တဲ့ ceiling ဖြစ်နေတယ်။ Latency 0.1s ပဲ ရှိတဲ့ case မှာတော့ rate limit က အရင် ထိနိုင်တယ်။",
+    "မြှောက်ရမှာ မဟုတ်ဘူး၊ စားရမှာပါ — Little's Law ကို ပြောင်းပြန် သုံးရတယ်။ Arrival 20/second လိုတဲ့ case မှာတော့ concurrency 40 လိုမယ်။",
+    "Concurrency နဲ့ throughput က latency 1 second ဖြစ်မှသာ ကိန်းချင်း တူတယ်။ Latency အတိအကျ 1s ရှိတဲ့ case မှာတော့ 10/second ရမယ်။"
+   ],
+   "options": [
+    "5 requests/second — concurrency 10 ÷ latency 2s က အကန့်အသတ် ဖြစ်တယ်",
+    "100 requests/second — rate limit 100/second က အဓိက ကန့်သတ်ချက် ဖြစ်တယ်",
+    "20 requests/second — concurrency 10 ကို latency 2 seconds နဲ့ မြှောက်ရတယ်",
+    "10 requests/second — concurrency ကိန်းက throughput ကိန်းနဲ့ အမြဲ အတူတူပဲ"
+   ],
+   "question": "API တစ်ခုမှာ concurrency limit 10 (တစ်ပြိုင်နက် in-flight 10 ခု) ရှိပြီး request တစ်ခုချင်း 2 seconds ကြာတယ်။ Rate limit ကိုတော့ 100 requests/second အထိ မြှင့်ထားတယ်။ အမှန်တကယ် ရနိုင်တဲ့ throughput က ဘယ်လောက်လဲ?"
+  },
+  {
+   "answer": 2,
+   "explain": "Rate က အချိန်တိုအတွင်း နှုန်းကို ကန့်သတ်ပြီး quota က စုစုပေါင်း ပမာဏကို ကန့်သတ်တယ်။ 100,000 ÷ 10 = 10,000 seconds မှာ quota ကုန်မယ်။",
+   "id": "q20",
+   "optionExplains": [
+    "Rate မကျိုးတာက quota မကုန်တာကို မဆိုလိုဘူး၊ နှစ်ခုက သီးခြား တိုင်းတာတယ်။ Rate က အရမ်းနိမ့်လို့ လတစ်လလုံး quota မကုန်တဲ့ case မှာတော့ အဲဒီလို ဖြစ်နိုင်တယ်။",
+    "Quota က burst ကို မတားဘူး၊ စုစုပေါင်း ကုန်မှ ရပ်တာပါ။ Burst တားဖို့က rate limit/concurrency limit ရဲ့ အလုပ်ဖြစ်တဲ့ case မျိုးမှာ ခွဲမြင်ရတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ budget alert နဲ့ usage pacing မရှိရင် လအစ ရက်ပိုင်းမှာတင် service ရပ်သွားမယ်။",
+    "Reset ဖြစ်တာက quota window ပါ၊ rate limit က စက္ကန့်အလိုက် အမြဲ သက်ရောက်နေတယ်။ Quota reset ရက်ရောက်တဲ့ case မှာတော့ service ပြန်ရမယ်။"
+   ],
+   "options": [
+    "ဘာမှ မဖြစ်ဘူး — rate limit ကို မကျိုးရင် monthly quota လည်း မကုန်နိုင်ဘူး",
+    "Quota က burst ကိုပါ တားလို့ client က အလိုလို နှေးသွားပြီး လုံခြုံတယ်",
+    "Quota က 10000 seconds (2.8 နာရီဝန်းကျင်) မှာ ကုန်သွားမယ်",
+    "Rate limit က လအလိုက် reset ဖြစ်လို့ quota က အမြဲ အလိုလို ပြန်ပြည့်နေတယ်"
+   ],
+   "question": "API plan မှာ quota 100,000 requests/month နဲ့ rate limit 10 requests/second ရှိတယ်။ Client က 10/second နှုန်း အဆက်မပြတ် ပို့နေပြီး rate limit ကို တစ်ခါမှ မကျိုးဘူး။ ဘာဖြစ်လာမလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Autoscaling က app capacity ကို မြှင့်ပေမယ့် downstream connection ကိုပါ မြှောက်ပစ်တယ်။ 240 > 150 ဖြစ်လို့ database က bottleneck ဖြစ်သွားတယ်။",
+   "id": "q21",
+   "optionExplains": [
+    "Pod ပိုများရင် connection ပိုများပြီး DB ပိုလဲမယ်။ Stateless CPU-bound service ဖြစ်ပြီး downstream မရှိတဲ့ case မှာတော့ HPA မြှင့်တာ အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ scale limit ကို downstream က ဆုံးဖြတ်တာမို့ PgBouncer လို pooler ဒါမှမဟုတ် pool အရွယ်လျှော့တာ မရှိရင် autoscaling က အန္တရာယ် ဖြစ်တယ်။",
+    "Error က connection အရေအတွက် ကျော်တာပါ၊ CPU နဲ့ တိုက်ရိုက် မဆိုင်ဘူး။ Query နှေးပြီး CPU ပြည့်နေတဲ့ case မှာတော့ DB CPU မြှင့်တာ အသုံးဝင်တယ်။",
+    "Health check ပိတ်ရင် မကျန်းမာတဲ့ pod တွေ traffic ဆက်ရပြီး ပိုဆိုးမယ်။ Probe ကြောင့် restart loop ဖြစ်နေတဲ့ case မှာတော့ probe timing ပြင်ရတယ်။"
+   ],
+   "options": [
+    "HPA max ကို 30 အထိ မြှင့်ပါ — pod များလေလေ traffic load ကို ခံနိုင်လေလေပဲ",
+    "240 connection > DB limit 150 — pooler/pool လျှော့/max replicas ကန့်သတ်ပါ",
+    "Database CPU ကို မြှင့်ပါ — connection error က CPU မလုံလောက်လို့ ဖြစ်တာပဲ",
+    "Health check ကို ပိတ်ပါ — pod တွေ restart ဖြစ်လို့ connection တွေ တက်တာပါ"
+   ],
+   "question": "Kubernetes HPA က CPU တက်လို့ pod 3 ကနေ 12 အထိ scale လုပ်လိုက်တယ်။ Pod တစ်ခုလျှင် DB pool 20 စီ ရှိပြီး database max_connections က 150 ဖြစ်တယ်။ Scale လုပ်ပြီးမှ error ပိုတက်လာတယ်။ ဘာကြောင့်လဲ၊ ဘယ်လို ပြင်မလဲ?"
+  },
+  {
+   "answer": 3,
+   "explain": "Reuse လုပ်ရင် handshake ကုန်ကျစရိတ်နဲ့ ephemeral port ဖိအား ကျတယ်။ Client idle timeout က LB ထက် တိုမှ stale connection ကို သုံးမိတဲ့ race မဖြစ်ဘူး။",
+   "id": "q22",
+   "optionExplains": [
+    "Connection အသစ်တိုင်းက handshake latency နဲ့ port ကုန်ကျစရိတ် ရှိတယ်။ တစ်ခါတလေမှ ခေါ်တဲ့ one-off request case မှာတော့ keepalive မလိုဘူး။",
+    "Timeout မရှိရင် LB က ပိတ်ပြီးသား connection ကို client က သုံးမိပြီး error တက်မယ်။ အလယ်မှာ LB မရှိတဲ့ direct connection case မှာတော့ idle timeout ရှည်ရှည် ထားနိုင်တယ်။",
+    "Upstream က HTTP/1.1 ပဲ ဆိုရင် HTTP/2 multiplexing သုံးလို့ မရဘူး။ နှစ်ဖက်လုံး HTTP/2 support လုပ်တဲ့ case မှာတော့ multiplexing က connection အရေအတွက်ကို အများကြီး လျှော့ပေးတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ pool အရွယ်ကို concurrency နဲ့ ချိန်ပြီး idle timeout ကို LB အောက် ထားမှ reuse က လုံခြုံစိတ်ချရမယ်။"
+   ],
+   "options": [
+    "Keepalive ပိတ်ထားပါ — connection အသစ် ဖွင့်တာက အမြဲ ပိုမြန်တယ်",
+    "Idle pool ကို အကန့်အသတ်မရှိ ထားပြီး timeout လုံးဝ မထားပါ — connection တွေ အမြဲ အသင့် ဖြစ်နေမယ်",
+    "HTTP/2 multiplexing ကိုပဲ အားကိုးပါ — upstream က HTTP/1.1 ပဲ support လုပ်လည်း ရတယ်",
+    "Pool/keepalive သုံးပြီး client idle timeout ကို LB အောက် ထားပါ"
+   ],
+   "question": "App က upstream HTTPS API ကို 500 requests/second ပို့ပြီး request တိုင်းအတွက် TCP+TLS connection အသစ် ဖွင့်တယ်။ Load balancer idle timeout က 60 seconds ဖြစ်တယ်။ အကောင်းဆုံး ပြင်ဆင်မှုက ဘာလဲ?"
+  },
+  {
+   "answer": 0,
+   "explain": "8000 × 2 + 500 = 16500 fd လိုတယ်။ Headroom ပါတဲ့ 32768 က spike နဲ့ growth ကို ခံပြီး monitor လုပ်လို့ ရတယ်။",
+   "id": "q23",
+   "optionExplains": [
+    "မှန်တယ်။ ဒီ case မှာ လိုအပ်ချက်ရဲ့ ၂ ဆ ဝန်းကျင်က spike ကို ခံပြီး leak ဖြစ်ရင်လည်း alert နဲ့ သိနိုင်တဲ့ အရွယ်ပါ။",
+    "Client တစ်ခုလျှင် fd 2 ခု ကုန်လို့ 8192 က client 4000 ဝန်းကျင်မှာတင် ပြည့်သွားမယ်။ Static file serve လုပ်ပြီး fd 1 ခုပဲ ကုန်တဲ့ case မှာတော့ 8192 က ပိုနီးစပ်တယ်။",
+    "Limit အရမ်းမြင့်ရင် fd leak က memory ကုန်တဲ့အထိ မသိဘဲ ကြီးလာနိုင်ပြီး တခြား resource တွေ အရင် ကုန်မယ်။ Connection သိန်းချီ ခံတဲ့ case မှာတော့ မြင့်တဲ့ limit က တကယ် လိုတယ်။",
+    "အတိအကျ ထားရင် spike အနည်းငယ် ဒါမှမဟုတ် file အသစ်ဖွင့်တာနဲ့ limit ထိမယ်။ Memory ကို တင်းကျပ်စွာ ကန့်သတ်ရတဲ့ embedded case မှာတော့ အတိအကျ sizing က သင့်တော်နိုင်တယ်။"
+   ],
+   "options": [
+    "32768 — လိုအပ်ချက် 16500 ရဲ့ ၂ ဆ ဝန်းကျင် headroom ရှိတယ်",
+    "8192 — client connection 8000 ထက် အနည်းငယ် ကြီးရင် လုံလောက်ပြီ ဖြစ်တယ်",
+    "1048576 — အများဆုံး တန်ဖိုး ထားလိုက်ရင် fd limit ပြဿနာ လုံးဝ မရှိတော့ဘူး",
+    "16500 အတိအကျ — တွက်ထားတဲ့ ကိန်းထက် ပိုပြီး headroom ထားစရာ မလိုဘူး"
+   ],
+   "question": "Proxy server တစ်ခုမှာ client connection 8000 မျှော်မှန်းထားပြီး client တစ်ခုလျှင် fd 2 ခု (client + upstream) ကုန်တယ်။ Log/file အတွက် fd 500 လိုတယ်။ File descriptor limit ကို ဘယ်လောက် ထားသင့်လဲ?"
+  },
+  {
+   "answer": 2,
+   "explain": "Overload မှာ အားလုံးကို တန်းတူ ခံရင် အားလုံး ကျတယ်။ Low-priority ကို စောစော shed လုပ်မှ core က အသက်ရှင်တယ် — graceful degradation ပါ။",
+   "id": "q24",
+   "optionExplains": [
+    "Queue ရှည်လေ စောင့်ချိန် ကြာလေဖြစ်ပြီး timeout ကြောင့် အလုပ်တွေ အလဟဿ ဖြစ်မယ်။ Burst က စက္ကန့်ပိုင်းပဲ ကြာတဲ့ case မှာတော့ queue က အသုံးဝင်တယ်။",
+    "Retry က load ကို ပိုများစေပြီး overload ကို ပိုဆိုးစေတယ်။ Transient error တစ်ခုတည်း ဖြစ်တဲ့ case မှာတော့ backoff နဲ့ retry က အသုံးဝင်တယ်။",
+    "မှန်တယ်။ ဒီ case မှာ optional feature ကို စွန့်လွှတ်လိုက်တာက login/payment ကို ဆက်အလုပ်လုပ်စေပြီး user အများစုကို ကယ်တင်တယ်။",
+    "Limit ဖြုတ်ရင် downstream ပိုလဲပြီး အားလုံး ပိုမြန်မြန် ကျမယ်။ Limit ကို မှားပြီး နိမ့်နိမ့် ထားမိတဲ့ case မှာတော့ limit ပြန်ချိန်တာ အသုံးဝင်တယ်။"
+   ],
+   "options": [
+    "Queue ကို ပိုရှည်အောင် လုပ်ပြီး အားလုံးကို စောင့်ခိုင်းပါ — တစ်ချိန်ချိန်မှာ အကုန် ပြီးသွားမယ်",
+    "Client အားလုံးကို ချက်ချင်း retry လုပ်ခိုင်းပါ — အောင်မြင်နှုန်း တက်လာမယ်",
+    "Optional function ကို စောစော shed လုပ်ပြီး (429/503) core ကို ကာကွယ်ပါ",
+    "Rate limit အားလုံး ဖြုတ်ပါ — limit တွေကြောင့် timeout ဖြစ်နေတာ ဖြစ်တယ်"
+   ],
+   "question": "Traffic က capacity ရဲ့ ၃ ဆ တက်လာတယ်။ Service မှာ login/payment လို core function နဲ့ recommendation လို optional function ရှိတယ်။ အားလုံးကို queue ထဲ ထည့်ထားတော့ latency တက်ပြီး အားလုံး timeout ဖြစ်နေတယ်။ အကောင်းဆုံး တုံ့ပြန်မှုက ဘာလဲ?"
+  },
+  {
+   "answer": 1,
+   "explain": "Conntrack table ပြည့်ရင် NAT/firewall က connection အသစ်ကို drop လုပ်တယ်။ Table အရွယ်၊ timeout နဲ့ churn သုံးခုလုံးကို ကြည့်ရမယ်။",
+   "id": "q25",
+   "optionExplains": [
+    "Worker_connections က nginx process ရဲ့ limit ပါ၊ kernel conntrack table နဲ့ မဆိုင်ဘူး။ Nginx မှာ 'worker_connections are not enough' error တက်တဲ့ case မှာတော့ အဲဒါကို မြှင့်ရတယ်။",
+    "မှန်တယ်။ ဒီ case မှာ table က bottleneck ဖြစ်နေလို့ အရွယ်မြှင့်တာနဲ့ entry တွေ မြန်မြန် လွတ်အောင် timeout ချိန်တာက တိုက်ရိုက် ဖြေရှင်းတယ်။",
+    "Bandwidth က 30% ပဲ သုံးနေပြီး log က table full ကို တိုက်ရိုက် ပြောထားတယ်။ Link saturation ဖြစ်ပြီး drop တက်တဲ့ case မှာတော့ bandwidth က အကြောင်းရင်း ဖြစ်နိုင်တယ်။",
+    "Firewall ပိတ်ရင် လုံခြုံရေး ပျက်ပြီး NAT လိုအပ်ချက်လည်း ရှိနေသေးတယ်။ Lab မှာ ပြဿနာ ခွဲခြားစမ်းသပ်တဲ့ case မှာတော့ ခဏ ပိတ်ကြည့်တာ diagnostic အဖြစ် အသုံးဝင်နိုင်တယ်။"
+   ],
+   "options": [
+    "Nginx worker_connections မြှင့်ပါ — connection limit ဆိုတာ အဲဒါတစ်ခုပဲ ရှိတယ်",
+    "Conntrack table အရွယ် မြှင့်ပြီး timeout ချိန်ကာ connection churn လျှော့ပါ",
+    "Bandwidth မြှင့်ပါ — packet drop ဖြစ်တာ bandwidth ပြည့်သွားလို့ပဲ ဖြစ်တယ်",
+    "Firewall ကို ပိတ်ပါ — conntrack table က firewall နဲ့ပဲ ဆိုင်တဲ့ အရာဖြစ်တယ်"
+   ],
+   "question": "NAT gateway server မှာ 'nf_conntrack: table full, dropping packet' log တက်ပြီး connection အသစ်တွေ ကျတယ်။ Bandwidth က 30% ပဲ သုံးနေပြီး nf_conntrack_max က 262144 ဖြစ်တယ်။ Short-lived connection အများကြီး ဖြတ်နေတယ်။ အမှန်ဆုံး ပြင်ဆင်မှုက ဘာလဲ?"
+  }
+ ]
+}

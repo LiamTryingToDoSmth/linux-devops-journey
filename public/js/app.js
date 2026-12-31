@@ -659,6 +659,119 @@
   }
 
 
+
+  // ---- special deep learning lessons ------------------------------------
+  async function renderSpecial(id) {
+    const entry = (library.specialLessons || []).find((d) => d.id === id);
+    if (!entry) {
+      app.innerHTML = `<div class="card"><h2>Special Lesson</h2><p class="muted">ဒီ lesson ကို မတွေ့ဘူး။ <a href="#/deep-learning">Deep Learning</a> ကနေ ရွေးဖတ်ပါ။</p></div>`;
+      return;
+    }
+    let md = null, data = { tests: [], openQuestions: [] };
+    try { const r = await fetch(`/content/notes/${entry.file}`); if (r.ok) md = await r.text(); } catch {}
+    try { data = await fetchJson(`/content/${entry.testsFile}`); } catch {}
+    const tests = data.tests || [];
+    const scoreOf = () => {
+      let correct = 0, answered = 0;
+      for (const t of tests) {
+        const c = Store.get(`special:${id}:q${t.id}`);
+        if (c !== undefined) { answered++; if (c === t.answer) correct++; }
+      }
+      return { correct, answered, total: tests.length };
+    };
+    const sc = scoreOf();
+    const pct = sc.total ? Math.round((sc.answered / sc.total) * 100) : 0;
+    const done = Boolean(Store.get(`special:${id}:complete`));
+    app.innerHTML = `
+      <p><a class="back-btn" href="#/deep-learning">← Deep Learning</a></p>
+      ${md ? `<article class="card notes-body">${Markdown.render(md)}</article>`
+           : `<div class="card"><h2>${esc(entry.title)}</h2><p class="muted">Lesson ကို load လုပ်လို့မရဘူး။</p></div>`}
+      <section class="card" id="special-tests">
+        <h2>Interactive Tests — Challenge Yourself</h2>
+        <p class="muted">Test ${sc.total} ခု။ အဖြေနှိပ်တာနဲ့ မှန်/မှားနဲ့ ရှင်းလင်းချက် ချက်ချင်းပြမယ်။</p>
+        <div class="progress-track light"><div class="progress-fill" id="special-test-fill" style="width:${pct}%"></div></div>
+        <div class="muted" id="special-test-line">Answered ${sc.answered}/${sc.total} · Correct ${sc.correct}</div>
+        ${tests.map((t, i) => {
+          const chosen = Store.get(`special:${id}:q${t.id}`);
+          return `<div class="quiz case-test" data-special-test="${esc(t.id)}">
+            <div class="case-test-head"><span class="muted">Test ${i + 1}</span></div>
+            <div class="q">${inline(t.question)}</div>
+            <div class="quiz-options">
+              ${t.options.map((opt, oi) => {
+                let cls = "";
+                if (chosen !== undefined) cls = oi === t.answer ? "correct" : oi === chosen ? "wrong" : "";
+                const mark = chosen === undefined ? "" : oi === t.answer ? "✓" : oi === chosen ? "✕" : "";
+                return `<button type="button" class="quiz-option case-option ${cls}${oi === chosen ? " chosen" : ""}" data-special-option="${oi}">
+                  <span class="opt-letter">${OPT_LETTERS[oi] || oi + 1}</span>
+                  <span class="opt-text">${inline(opt)}</span>
+                  ${mark ? `<span class="opt-mark" aria-hidden="true">${mark}</span>` : ""}
+                </button>`;
+              }).join("")}
+            </div>
+            <div class="quiz-feedback case-feedback ${chosen !== undefined ? "show" : ""}">
+              ${chosen !== undefined ? feedbackHtml(t, chosen, "case") : ""}
+            </div>
+          </div>`;
+        }).join("")}
+        <p style="margin-top:16px"><button type="button" class="btn secondary" id="special-reset-btn">Reset Tests — Try Again</button></p>
+      </section>
+      ${(data.openQuestions || []).length ? `<section class="card">
+        <h2>Open Questions — Answer in Chat</h2>
+        <p class="muted">Prompt ကို copy လုပ်ပြီး Muse နဲ့ chat မှာ ဖြေပါ — result နဲ့ explanation ပြန်ပေးလိမ့်မယ်။</p>
+        ${data.openQuestions.map((oq, i) => {
+          const q = typeof oq === "string" ? oq : oq.question;
+          const prompt = typeof oq === "string" ? oq : (oq.prompt || oq.question);
+          return `<div class="open-question"><h3>Open Question ${i + 1}</h3><p>${inline(q)}</p>
+            <div class="case-prompt"><code>${esc(prompt)}</code>
+            <button type="button" class="copy-btn" data-copy="${esc(prompt)}">Copy Prompt</button></div></div>`;
+        }).join("")}
+      </section>` : ""}
+      <div class="card">
+        <button type="button" class="btn ${done ? "secondary" : ""}" id="special-complete-btn">
+          ${done ? "Lesson Complete — Undo" : "Mark Lesson as Complete"}</button>
+      </div>`;
+    const byId = {}; for (const t of tests) byId[t.id] = t;
+    app.querySelectorAll("[data-special-test]").forEach((box) => {
+      const t = byId[box.dataset.specialTest]; if (!t) return;
+      box.querySelectorAll("[data-special-option]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const chosen = Number(btn.dataset.specialOption);
+          Store.set(`special:${id}:q${t.id}`, chosen);
+          box.querySelectorAll("[data-special-option]").forEach((b, i) => {
+            b.classList.toggle("correct", i === t.answer);
+            b.classList.toggle("wrong", i === chosen && chosen !== t.answer);
+            b.classList.toggle("chosen", i === chosen);
+          });
+          const fb = box.querySelector(".quiz-feedback");
+          fb.className = "quiz-feedback case-feedback show";
+          fb.innerHTML = feedbackHtml(t, chosen, "case");
+          const s2 = scoreOf();
+          Store.set(`special:${id}:score`, s2);
+          const line = document.getElementById("special-test-line");
+          const fill = document.getElementById("special-test-fill");
+          if (line) line.textContent = `Answered ${s2.answered}/${s2.total} · Correct ${s2.correct}`;
+          if (fill) fill.style.width = (s2.total ? Math.round((s2.answered / s2.total) * 100) : 0) + "%";
+        });
+      });
+    });
+    const rb = document.getElementById("special-reset-btn");
+    if (rb) rb.addEventListener("click", () => {
+      for (const t of tests) Store.delete(`special:${id}:q${t.id}`);
+      renderSpecial(id);
+    });
+    app.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied ✓"; }
+        catch { btn.textContent = "Copy failed"; }
+        setTimeout(() => { btn.textContent = "Copy Prompt"; }, 1500);
+      });
+    });
+    document.getElementById("special-complete-btn").addEventListener("click", () => {
+      Store.set(`special:${id}:complete`, done ? 0 : 1);
+      renderSpecial(id);
+    });
+  }
+
   // ---- case studies -----------------------------------------------------
   // One case per week: public/content/cases/week-<nn>.json, indexed by
   // public/content/cases/index.json. Harry Yan's approach: approach ->
@@ -1106,6 +1219,12 @@
         snippet: d.summary, href: "#/deep/" + d.id,
       });
     }
+    for (const m of library.specialLessons || []) {
+      if (hit(m.title) || hit(m.summary)) results.push({
+        where: "Deep Learning · Special Lesson", title: m.title,
+        snippet: m.summary, href: "#/special/" + m.id,
+      });
+    }
     for (const m of library.harryTrack || []) {
       if (hit(m.title) || hit(m.summary)) results.push({
         where: "Deep Learning · Harry Yan Track · Module " + m.module, title: m.title,
@@ -1173,6 +1292,7 @@
     else if (parts[0] === "cases") { setActiveNav("cases"); await renderCases(); }
     else if (parts[0] === "case" && parts[1]) { setActiveNav("cases"); await renderCase(/\d/.test(parts[1]) && /[a-z]/i.test(parts[1]) ? parts[1] : Number(parts[1])); }
     else if (parts[0] === "deep" && parts[1]) { setActiveNav("deep"); await renderDeep(parts[1]); }
+    else if (parts[0] === "special" && parts[1]) { setActiveNav("deep"); await renderSpecial(parts[1]); }
     else if (parts[0] === "harry" && parts[1]) { setActiveNav("deep"); await renderHarry(parts[1]); }
     else if (parts[0] === "search") { setActiveNav(""); await renderSearch(params.get("q") || ""); }
     else { setActiveNav("home"); await renderDashboard(); }

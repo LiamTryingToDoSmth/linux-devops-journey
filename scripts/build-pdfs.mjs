@@ -329,6 +329,21 @@ async function main() {
     console.log(`built ${path.relative(root, pdfPath)} (${fs.statSync(pdfPath).size} bytes)`);
     built++;
   }
+
+  // Special Deep Learning lesson PDFs (notes-only, same Typst pipeline)
+  for (const mod of library.specialLessons || []) {
+    const notesPath = path.join(root, `public/content/notes/${mod.file}`);
+    if (!fs.existsSync(notesPath)) { console.warn(`skip special ${mod.id}: no notes`); continue; }
+    const notesMd = fs.readFileSync(notesPath, "utf8");
+    const typPath = path.join(cache, `special-${mod.id}.typ`);
+    const pdfPath = path.join(outDir, `special-${mod.id}-study.pdf`);
+    fs.writeFileSync(typPath, harryTypst({ ...mod, module: "Special" }, notesMd)
+      .replaceAll("Harry Yan Track", "Special Deep Learning")
+      .replace("Based on Harry Yan's blog (harryyan.uk) and The Journey to DevOps — paraphrased with credit", "Special Deep Learning Lesson — 2 hours"));
+    execFileSync(typstBin, ["compile", "--font-path", fontsDir, typPath, pdfPath], { stdio: "inherit" });
+    console.log(`built ${path.relative(root, pdfPath)} (${fs.statSync(pdfPath).size} bytes)`);
+    built++;
+  }
   if (!built) throw new Error("no PDFs built");
 }
 
